@@ -1,0 +1,33 @@
+﻿Title:    How to Make Slash VFX | Roblox Studio
+Channel:  Twist VFX
+Length:   58:09
+Uploaded: 20260404
+Views:    287689
+URL:      https://www.youtube.com/watch?v=zlKdwujvP2A
+
+Chapters:
+  [00:00] Intro
+  [00:13] Basic Slash
+  [09:48] Beams
+  [26:02] Scripting Animation Events
+  [35:36] Ground Effects
+  [39:55] Ground Meshes
+  [41:42] Highlight/Impact
+  [46:16] Debris
+  [52:12] Final Sword Effect
+
+Description:
+I had some people ask to do a slash tutorial so I decided I'd do some beam slash vfx with some meshes and a tiny bit of scripting.
+
+Server: https://discord.gg/YTEUwyyFKH
+Rone's Server: https://discord.gg/HwGuKVhMn5
+
+0:00 Intro
+0:13 Basic Slash
+9:48 Beams
+26:02 Scripting Animation Events
+35:36 Ground Effects
+39:55 Ground Meshes
+41:42 Highlight/Impact
+46:16 Debris
+52:12 Final Sword Effect

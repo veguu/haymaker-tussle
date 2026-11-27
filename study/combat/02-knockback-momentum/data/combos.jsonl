@@ -1,0 +1,12 @@
+// Combo test: a server-owned chaser (heavy run, ControllerManager, recoil "light") runs at the flee bot (same run,
+// edge-safe flee) and presses punch whenever it is within 5.5 studs. Stagger off. Build knock-11.
+// "caught" = after a hit, the chaser was ready with the target within 6 studs before 3 s passed. It undercounts:
+// a pending catch is replaced when the next hit lands first, so use chains (hits < 2.5 s apart) for follow-up share.
+// follow-up share = (hits - chains) / hits.
+// 40 s runs (first version of the chaser, which still ran itself off the edge in the first):
+[STUDY-COMBO-SUM] {"share":0.5833333333333334,"seconds":40,"meanChain":2,"meanCatch":0.6477257524217878,"ringouts":0,"longest":3,"recoil":8,"knock":"moderate: 20 + 0.8 x speed, cap 70, friction 0.35","chains":[1,3,3,2,2,1],"caught":7,"meanRan":16.213830924495946,"hits":12}
+[STUDY-COMBO-SUM] {"share":0.125,"seconds":40,"meanChain":1,"meanCatch":0.8054828643798828,"ringouts":5,"longest":1,"recoil":8,"knock":"far: 24 + 1.2 x speed, cap 100, friction 0.3","chains":[1,1,1,1,1,1,1,1],"caught":1,"meanRan":30.768143457263073,"hits":8}
+// 90 s runs, build knock-11 (both bots edge-safe):
+[STUDY-COMBO-SUM] {"share":0.3627450980392157,"seconds":90,"meanChain":8.5,"meanCatch":0.43398044560406659,"ringouts":0,"longest":31,"recoil":8,"knock":"short: 16 + 0.5 x speed, cap 50, friction 0.45","chains":[1,12,2,1,11,12,9,2,31,3,5,13],"caught":37,"meanRan":4.776745746549407,"hits":102}
+[STUDY-COMBO-SUM] {"share":0.6666666666666666,"seconds":90,"meanChain":2.5384615384615385,"meanCatch":0.8155429254878651,"ringouts":0,"longest":8,"recoil":8,"knock":"moderate: 20 + 0.8 x speed, cap 70, friction 0.35","chains":[2,8,3,2,1,2,2,1,2,2,2,2,4],"caught":22,"meanRan":19.107295250096859,"hits":33}
+[STUDY-COMBO-SUM] {"share":0.07692307692307693,"seconds":90,"meanChain":1.0833333333333333,"meanCatch":0.755936861038208,"ringouts":11,"longest":2,"recoil":8,"knock":"far: 24 + 1.2 x speed, cap 100, friction 0.3","chains":[1,1,1,1,1,1,2,1,1,1,1,1],"caught":1,"meanRan":29.3291129120149,"hits":13}

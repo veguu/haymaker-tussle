@@ -1,0 +1,45 @@
+﻿Title:    How to Make VFX in Roblox with AI (Claude Opus 5.5 + FREE SKILL)
+Channel:  fwjelaa
+Length:   12:38
+Uploaded: 20261020
+Views:    39464
+URL:      https://www.youtube.com/watch?v=-Ax_uc0x-UE
+
+Chapters:
+  [00:00] The aura we're making
+  [01:46] Step 1: the reference image
+  [03:43] Step 2: picture + VFX file into Claude
+  [05:45] Why Blender + VFX Studio
+  [06:29] Claude builds the aura
+  [08:43] Refining it while it works
+  [09:58] The result: Studio + in game
+
+Description:
+FREE VFX skill (the .md file from the video) + all my files (Discord): https://discord.gg/GgV7TWpwd9
+How I make Roblox VFX with AI: I make a reference picture, drop it into Claude Code together with my VFX skill file, and Claude builds the aura in Roblox Studio with VFX Studio's effects, animates it and puts it on my character. This one is a blue spiral energy pillar: crystals, crescent moons, stars, a spinning ring on the floor and a spawn burst, all moving. One reference picture and a couple of follow-up prompts.
+
+🌐 velt.lol - my own site: free bio-link profiles + custom Discord rich presence: https://velt.lol/
+🎮 My game, +1 Lift a Rock for CUH: https://www.roblox.com/games/79409359952462/1-Lift-a-Rock-for-CUH
+
+Previous videos
+- How to make 3D models in Roblox with AI: https://youtube.com/@fwjelaa
+- How to make a Roblox game with AI: https://youtube.com/@fwjelaa
+
+Tools used
+- Claude Code (Claude Opus 5.5): https://claude.com/claude-code
+- Roblox Studio (Assistant → MCP Servers): https://create.roblox.com
+- VFX Studio plugin (Roblox Studio)
+- Reference picture: ChatGPT (free)
+VFX skill by fwjelaa (FWJ STUDIOS).
+
+0:00 The aura we're making
+1:46 Step 1: the reference image
+3:43 Step 2: picture + VFX file into Claude
+5:45 Why Blender + VFX Studio
+6:29 Claude builds the aura
+8:43 Refining it while it works
+9:58 The result: Studio + in game
+
+What VFX should I make next: an ability, a sword effect or an anime aura?
+
+#roblox #claudecode #robloxvfx

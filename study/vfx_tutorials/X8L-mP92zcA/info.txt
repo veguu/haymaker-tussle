@@ -1,0 +1,45 @@
+﻿Title:    How I made all my Roblox sword animations with Opus 5.5
+Channel:  YorusDevs
+Length:   06:37
+Uploaded: 20261107
+Views:    115287
+URL:      https://www.youtube.com/watch?v=X8L-mP92zcA
+
+Chapters:
+  [00:00] intro
+  [00:37] what you need
+  [01:00] step 1: get the moves (fab and unreal)
+  [01:24] step 2: export them from unreal
+  [01:51] step 3: 71 bones onto 15 parts
+  [02:51] last step: into the game
+  [03:21] no animation for it? motion capture with freemocap
+  [03:45] freemocap step 1: install it
+  [03:59] freemocap step 2: film it
+  [04:31] freemocap steps 3-4: import it, one key setting
+  [05:05] freemocap last step: onto a roblox body
+  [05:32] what it gets wrong
+  [06:05] the whole workflow
+
+Description:
+how i made all my roblox sword animations without animating a single frame, with existing animations, free motion capture and claude opus 5.5. both ways can be free, and you dont need to know what a rig is, you just tell your ai what you want
+
+freemocap, free and open source: https://freemocap.org
+the capture in this video is freemocap's own test recording
+play the game on roblox: https://www.roblox.com/games/85283177571368
+join the yorusdevs discord, we share ai workflows and ai tools there: https://discord.gg/P9zKXJdWpj
+
+0:00 intro
+0:37 what you need
+1:00 step 1: get the moves (fab and unreal)
+1:24 step 2: export them from unreal
+1:51 step 3: 71 bones onto 15 parts
+2:51 last step: into the game
+3:21 no animation for it? motion capture with freemocap
+3:45 freemocap step 1: install it
+3:59 freemocap step 2: film it
+4:31 freemocap steps 3-4: import it, one key setting
+5:05 freemocap last step: onto a roblox body
+5:32 what it gets wrong
+6:05 the whole workflow
+
+#ai #claude #animation #freemocap #motioncapture #aiworkflow #aitools #roblox #robloxdev #gamedev

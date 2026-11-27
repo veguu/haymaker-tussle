@@ -1,0 +1,467 @@
+﻿[00:00] Welcome back to another VFX tutorial.
+[00:01] Today, I decided I'd do an explosion
+[00:03] effect cuz it's pretty easy and I think
+[00:05] it's one of the more common effects
+[00:06] you're going to make. Explosion effects
+[00:08] also have a lot of things like wind and
+[00:10] impacts that you're going to end up
+[00:12] using pretty much every effect you make.
+[00:14] So, it's good to practice it with
+[00:15] something easy. I won't waste any more
+[00:17] your time though. Let's get into the
+[00:18] video. I'm going to assume you guys
+[00:21] already know the basic particle
+[00:22] properties. So, if you don't know it,
+[00:24] you can either go to my last video or
+[00:26] I'll try and link one. Explosions are
+[00:28] pretty easy. It's really just like a
+[00:29] flash and then debris shooting out. So,
+[00:33] I usually go from anywhere to like
+[00:35] 0.03 to 0.05-ish.
+[00:38] Kind of just depends. I try and find a
+[00:41] texture like this or it's full on the
+[00:43] inside so your flash will cover the
+[00:45] entire effect.
+[00:47] Cuz some of these
+[00:49] you'll see they have holes in them and
+[00:50] it'll end up looking weird if we do this
+[00:53] and then have particles in the middle
+[00:54] under it. See the offset? Probably going
+[00:56] to want Probably not that high, but
+[00:59] crank it up a bit. I'm also going to try
+[01:01] and put another particle under here with
+[01:03] slightly higher lifetime to give it a
+[01:05] little like one-two effect. I like using
+[01:08] stars a lot and you
+[01:10] you see I flipped the size graph there.
+[01:12] It's That's just personal preference. I
+[01:14] think it looks better when they shrink.
+[01:17] But, it's pretty hard to notice so
+[01:18] probably doesn't matter that much. For
+[01:20] fire effects, it's kind of hard to make
+[01:23] cuz I feel like a lot of textures aren't
+[01:25] that amazing.
+[01:27] So, you're kind of just going to have to
+[01:28] play around with these until you find
+[01:30] something you like.
+[01:32] But, what I'm going to do is I'm going
+[01:34] to emit these all out in a ring. We're
+[01:35] going to do 180 in velocity parallel.
+[01:39] Some people try to leave it like face
+[01:41] camera and then just emit it as a
+[01:44] circle, but that'll end up looking super
+[01:45] flat. So, if you do this, it's hard to
+[01:48] tell now, but it'll look a lot more 3D
+[01:49] once we're done with it. Since this is
+[01:51] an explosion effect, I'm going to crank
+[01:53] the speed up probably pretty high.
+[01:58] I want a bit higher than that. And
+[01:59] you're going to up the drag. So, this is
+[02:01] going to
+[02:02] you know, fling it out and then it'll
+[02:03] slow down really fast. A common mistake
+[02:05] you'll see a lot of beginners make is
+[02:07] they won't use any dragon and they'll
+[02:08] just emit these particles out with like
+[02:11] a super slow speed and it doesn't really
+[02:13] look like an explosion.
+[02:15] Cuz it doesn't have that impact when it
+[02:17] moves so slow. So, yeah, just try and
+[02:19] avoid that. And I'm probably actually
+[02:21] going to randomize the speed. Cuz we
+[02:24] don't want them all to shoot out of same
+[02:25] spot or it'll just look like a sphere. I
+[02:28] kind of did this backwards, honestly.
+[02:31] I'd actually recommend starting with
+[02:33] making your like actual explosion shape
+[02:36] and then doing these small little specs
+[02:39] on the outside. For your explosion,
+[02:41] you're just going to want somewhat of a
+[02:43] bigger fire texture.
+[02:45] If I can find one. But we're going to
+[02:47] make the speed a lot lower. And I think
+[02:50] I actually will keep face camera on for
+[02:52] this one.
+[02:53] We essentially just want this to be at
+[02:54] the center to make your actual like
+[02:56] fireball shape.
+[02:59] Something like this.
+[03:00] Yeah, so it looks a lot fuller now.
+[03:03] And all I did was I added one particle.
+[03:05] I'm also going to add some smoke in
+[03:07] here.
+[03:08] So, I think I'm actually just going to
+[03:09] copy this same one I just used. Okay,
+[03:12] we're going to make it black. We're
+[03:13] going to layer it under everything.
+[03:16] And then we're going to crank this
+[03:17] transparency up a bit. You don't want
+[03:20] your smoke to be like pitch black, but
+[03:22] you still want to see it. Okay, I messed
+[03:24] this up a bit. We actually want to like
+[03:26] make the size grow like this. I had that
+[03:29] linear.
+[03:30] For particles that really aren't moving
+[03:32] in the center, you want to do
+[03:34] this kind of shape for size.
+[03:37] Cuz it's going to end up being the same
+[03:38] principle as
+[03:40] these things that just shoot out. You
+[03:41] want it to go fast at the start and then
+[03:43] slow down. So, we're going to do size,
+[03:45] not transparency.
+[03:47] 7.5-ish.
+[03:50] And that's a bit better.
+[03:52] Same thing here with our smoke.
+[03:55] And I've made these giant so I have to
+[03:57] turn my impact size way up. That'll also
+[04:00] make your smoke last a bit longer
+[04:02] probably.
+[04:03] You want your smoke to stick around just
+[04:05] a tiny bit longer than your flames do.
+[04:08] I think I'm also going to change my
+[04:09] texture for the fire.
+[04:12] Because it's if you can see, it's kind
+[04:14] of hard to tell, it's flat on the
+[04:15] bottom.
+[04:16] I thought I could work around it, but
+[04:18] it's not really working. If you're doing
+[04:20] a fire effect like me, something you got
+[04:22] to keep in mind is you want some natural
+[04:24] contrast in the actual texture. Cuz a
+[04:26] lot of these will be super white and
+[04:28] then you'll see it'll
+[04:30] end up looking a little flat.
+[04:32] But stuff like the one I was just using
+[04:34] with contrast looks a lot more like
+[04:36] fire.
+[04:38] Just works better usually. This one
+[04:40] might work.
+[04:42] It's not horrible. I might actually just
+[04:44] use this for the outside.
+[04:47] Like that. Get a little ring of texture.
+[04:50] I think this texture will work.
+[04:53] We're definitely going to drag up the
+[04:54] transparency cuz it doesn't actually end
+[04:57] very well.
+[04:59] Kind of just abruptly cuts off.
+[05:02] I might make it a bit smaller and then
+[05:03] make it shoot out further.
+[05:07] Cuz it feels like it's all sticking
+[05:09] together.
+[05:10] Now for a lot of fire effects, you can
+[05:12] find some spec textures that are offset
+[05:14] a little bit.
+[05:16] And then it'll look like embers
+[05:17] floating.
+[05:18] Let's see. Uh That's not what I wanted
+[05:21] to type.
+[05:22] It's like this. We find an off-centered
+[05:24] spec.
+[05:25] And then we size it down instead of up.
+[05:29] Which
+[05:35] you'll see they kind of rotate and
+[05:36] shrink. We're going to have to mess with
+[05:38] it so it looks natural, but
+[05:41] we're going to want these.
+[05:42] I think my start was just a bit too big.
+[05:45] If we keep them small like that, it
+[05:47] should work, but we're definitely going
+[05:48] to want to drag up the transparency at
+[05:50] the start cuz it's kind of just
+[05:51] appearing
+[05:53] and I don't like that.
+[05:55] Uh we're going to make them shoot out
+[05:57] further, a lot.
+[05:59] We want to actually lower the drag
+[06:03] wherever that is.
+[06:05] And make the speed low.
+[06:08] And you also want these to
+[06:10] kind of match your smoke lifetime so
+[06:12] they stay a bit longer.
+[06:14] There we go, something like that.
+[06:16] I might get rid of the random rotation
+[06:20] so they all rise up at the end.
+[06:23] We'll probably give it a bit of an
+[06:25] envelope here.
+[06:26] Like Oh, don't want that negative.
+[06:31] We'll randomize it slightly.
+[06:34] But yeah, I want them to rise.
+[06:36] You could also add another spec texture
+[06:39] and make it like flash.
+[06:42] You'll see this a lot more with like
+[06:43] lava effects. We don't really do it with
+[06:45] fire, but it still looks good.
+[06:48] Going to not pick a texture with a black
+[06:49] background cuz that just makes it look
+[06:51] weird.
+[06:53] If I put light emission, it's just going
+[06:54] to make that color super bright and I
+[06:57] don't like that.
+[06:59] There we go, something like this will
+[07:00] probably work. I try and find shapes
+[07:02] that aren't perfect circles.
+[07:04] If you have like cubes or something like
+[07:07] this,
+[07:09] that usually looks a bit better.
+[07:11] Although it's not super noticeable, so
+[07:13] probably won't be the end of the world.
+[07:15] But we're going to take the size here.
+[07:16] We're just going to do some little bumps
+[07:18] just randomly.
+[07:20] And then we can tweak it however we
+[07:21] want. I think I'll make these shoot out
+[07:24] a bit further.
+[07:26] Look like 35 50, maybe.
+[07:30] And for textures like this that, you
+[07:32] know, the size goes up and down, we want
+[07:34] to randomize the lifetime a lot more cuz
+[07:37] it's going to be more noticeable. If we
+[07:39] have it super close like this, they'll
+[07:40] all kind of flash together and looks
+[07:42] weird.
+[07:43] So, we want to randomize that a lot. And
+[07:45] I'm also going to randomize the actual
+[07:47] size, so they don't all flash the same.
+[07:52] Uh,
+[07:54] it's probably
+[07:56] good enough.
+[07:58] They actually seem really big.
+[08:00] So, I'm going to
+[08:03] decrease these a bit.
+[08:04] I might add some realistic smoke
+[08:06] textures now that I think about it, just
+[08:08] to give us some texture variety.
+[08:11] You kind of want to be careful mixing
+[08:13] styles of textures cuz it can look weird
+[08:15] really easily.
+[08:17] Just play around with it, and if it
+[08:18] looks stupid, you can always get rid of
+[08:20] it, but I always like a bit of a
+[08:22] realistic texture in mine.
+[08:24] Like that, it's not super noticeable,
+[08:26] but it doesn't ruin the effect.
+[08:28] I have a like stylized anime look, but
+[08:31] it still works with the realistic
+[08:32] texture.
+[08:34] I might throw in some smaller smoke
+[08:36] textures, actually.
+[08:38] We can try and mess with that. It might
+[08:40] look dumb.
+[08:42] It kind of works, but I don't really
+[08:43] like it.
+[08:44] I know I have a
+[08:46] better texture that I could use for
+[08:48] this.
+[08:49] Uh
+[08:52] Yeah, this.
+[08:55] I kind of like these vertical textures
+[08:57] cuz they work really well for explosions
+[08:59] when you're emitting everything
+[09:01] in multiple directions.
+[09:04] Let's see.
+[09:06] Uh,
+[09:07] we want it to actually point outward.
+[09:10] Wait a minute.
+[09:10] There we go, -90.
+[09:13] You can see it it looks pretty good.
+[09:16] I might squash it a bit.
+[09:21] Other direction.
+[09:24] There we go.
+[09:28] That's really opaque, so we're going to
+[09:30] up this.
+[09:32] And I'm probably going to
+[09:35] set this up so it matches our little
+[09:37] specs.
+[09:39] I also just realized I never even added
+[09:41] like a glow over it.
+[09:44] For most effects you do.
+[09:46] This might just be personal preference,
+[09:48] but I'm always adding glows to stuff.
+[09:51] Cuz it's a really easy way to make it
+[09:52] look better.
+[09:54] So I'm just going to put the speed
+[09:57] that's already down.
+[09:59] 0 0 face camera.
+[10:02] We're going to make it last longer. I
+[10:04] think my longest specs are about 0.7
+[10:06] seconds. So I'll probably put this to
+[10:07] like
+[10:09] 0.8 to 1 because when it gets lower on
+[10:11] transparency you're barely going to see
+[10:13] it.
+[10:16] >> [snorts]
+[10:16] >> I'll keep the size. That's not the size
+[10:19] at all.
+[10:21] Keep the size constant. We're going to
+[10:23] put the Z offset pretty high cuz it's a
+[10:25] glow you're going to want it to go
+[10:26] through the ground a bit and be over
+[10:28] everything.
+[10:32] Uh and then transparency we're going to
+[10:34] do a little V shape.
+[10:38] And I'll probably actually move it a bit
+[10:40] more towards the left.
+[10:43] We just want it to
+[10:45] grow less transparent as the effect
+[10:47] starts and then slowly fade out.
+[10:50] So we're going to size that up a bit
+[10:52] actually.
+[10:55] And I really don't like this texture
+[10:56] because it doesn't
+[10:58] I feel like the edge is really sharp.
+[11:01] I think I'm going to up the transparency
+[11:03] a bit cuz it's sticking out a lot.
+[11:06] We want it to be kind of subtle.
+[11:08] But yeah, having a glow over everything
+[11:09] makes it look just a little bit better.
+[11:12] And I might also take this.
+[11:15] You can add kind of circle textures as
+[11:17] it explodes like a shockwave. We don't
+[11:19] really want to like overpower
+[11:21] everything, but if we keep it subtle
+[11:23] it'll probably work pretty well. Texture
+[11:25] like this will probably work.
+[11:29] And that's really visible.
+[11:31] Whatever, I'll try it.
+[11:34] Put that to like 12 maybe? Nope, 15.
+[11:38] Want to grow more at the start.
+[11:42] See, just something like this. Like
+[11:44] just have a little ring on the outside,
+[11:46] but we are going to make it less
+[11:48] visible.
+[11:50] Because
+[11:51] it's not subtle at all, I guess.
+[11:55] Maybe
+[11:56] down like this a bit. Just up the
+[11:58] transparency.
+[12:01] Going to randomize our rotation. It's
+[12:03] not a huge deal since you're only
+[12:04] emitting one, but
+[12:07] if you actually use this in a game
+[12:09] it's probably not a bad idea to have
+[12:11] some randomization in there.
+[12:13] Then I'm probably going to add some wind
+[12:15] in here.
+[12:17] Some effects you don't want wind for.
+[12:20] You kind of just got to play with it and
+[12:21] see if it looks good.
+[12:23] We might end up getting rid of this.
+[12:25] But it's never going to hurt to try, so
+[12:27] we might as well. So, for wind again, we
+[12:29] want it to be 3D. So, we're going to set
+[12:31] it to perpendicular.
+[12:33] Spread angle to 180. That's already 360.
+[12:36] We're going to emit a lot more than one.
+[12:39] Try like five.
+[12:41] Going to up the size. I like to
+[12:43] randomize the size a lot on wind.
+[12:47] Wind kind of looks weird if it's all the
+[12:48] same size. Most particles you can get
+[12:51] away with it, but wind is you're going
+[12:53] to notice it. It's going to look like
+[12:55] garbage. I'm also going to rotate it a
+[12:57] bit after it comes out.
+[12:59] We'll probably do like -20 20. We don't
+[13:02] want it to spin super obviously, but we
+[13:04] want it to rotate just a little bit.
+[13:07] Just for some movement. It kind of works
+[13:09] though.
+[13:10] I also like to mix in some larger wind
+[13:12] textures. Like you saw that one was
+[13:14] really tiny.
+[13:16] Let's see if I can find one here.
+[13:18] Uh,
+[13:19] this one might work.
+[13:22] I'm going to set this down and only emit
+[13:23] like one or two.
+[13:26] Cuz those are a lot easier to see. And
+[13:28] then we could add like a shockwave. I
+[13:31] think we want to set this to face camera
+[13:33] cuz it looks weird when it's
+[13:34] perpendicular cuz of how large it is.
+[13:38] We're going to make it a bit more linear
+[13:39] and probably speed it up just a little
+[13:42] bit. It kind of looks weird.
+[13:44] I might make it black and see if it fits
+[13:46] the smoke.
+[13:47] Uh that's a black texture, so that's not
+[13:49] going to work.
+[13:52] I'll work with this, I think.
+[13:54] Maybe.
+[13:56] Wherever it is.
+[14:00] Yeah.
+[14:07] Yeah, that works a bit better. I'm
+[14:09] thinking that looks pretty good. We
+[14:10] might take the glow and add a rainbow
+[14:12] effect. Let's see. Flares.
+[14:15] Uh that might work.
+[14:18] Set the light emission to one, size that
+[14:20] up a lot. We're definitely going to make
+[14:22] that
+[14:23] a lot more transparent.
+[14:26] We don't want to see it that easily, but
+[14:28] we want it to be slightly noticeable.
+[14:31] Probably make it even bigger than that.
+[14:33] Like that, probably.
+[14:36] Could add another one.
+[14:37] We could also add a bit more detail
+[14:41] if we want.
+[14:42] We're going to add some
+[14:45] embers
+[14:46] with a spec texture.
+[14:48] Uh we'll probably put those above it.
+[14:51] 10, maybe. Turn transparency off. Speed
+[14:54] that up a lot. We want to fade out with
+[14:56] everything else. You kind of got to be
+[14:58] careful adding ember textures in,
+[15:00] especially if you're doing something
+[15:02] stylized like this.
+[15:04] It kind of works, but it kind of looks
+[15:06] weird, so I might find a different one.
+[15:10] I'm not sure if I'm going to find
+[15:11] anything better, though, so I might just
+[15:12] have to get rid of it.
+[15:14] I mean, I guess it's really not that
+[15:15] bad, but
+[15:18] it's sticking out quite a lot.
+[15:21] Eh, it's probably fine. And again, after
+[15:23] I mess with stuff, I'm starting to
+[15:25] realize my impact is not showing as well
+[15:28] as it should. So, I'm just going to size
+[15:29] this whole thing up again. There we go,
+[15:31] just like that.
+[15:33] I think this is fine. We probably don't
+[15:35] need to go too crazy with it cuz this is
+[15:38] supposed to be a beginner tutorial. I
+[15:40] probably already did more than I should
+[15:41] have.
+[15:42] All right, I hope this video helped you.
+[15:44] I definitely explained less in this
+[15:46] video than I did in the last one cuz I
+[15:48] feel like last time I went way too
+[15:49] in-depth and this is supposed to be a
+[15:51] beginner tutorial. So, if you had
+[15:53] questions, just comment them or you can
+[15:55] join my Discord. It's in the
+[15:57] description. Also, just let me know if
+[15:59] there's any specific tutorials you guys
+[16:01] would like to see. I don't really have a
+[16:03] clear idea of what tutorials I want to
+[16:05] make yet. So, if there's something you
+[16:07] want to learn, just let me know. I'll
+[16:08] make it. And then most of the time, I'll
+[16:10] end up just giving the effect that I
+[16:12] make in my Discord for free so you can
+[16:13] go download it and take it apart to
+[16:15] learn how I made certain stuff or just
+[16:18] use it for yourself. This one won't be
+[16:19] in there cuz it was for somebody's game.
+[16:21] They just allowed me to do this for a
+[16:23] video.
+[16:24] But usually, they will be in there. So,
+[16:26] if you'd like to download the stuff I
+[16:28] make, just join the server. Again, I
+[16:30] hope I was able to help you a little
+[16:31] bit. I hope you enjoyed this video and
+[16:33] have a good day.

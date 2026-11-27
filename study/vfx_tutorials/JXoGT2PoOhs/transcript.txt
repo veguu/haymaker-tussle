@@ -1,0 +1,426 @@
+﻿[00:00] hey everyone it's Arro here welcome back
+[00:02] to the channel today we're going to be
+[00:04] making two visual effects a slash and an
+[00:06] explosion I'll basically walk you guys
+[00:08] through it step by step so that you can
+[00:10] see the process of making effects like
+[00:11] these also be putting texture IDs in the
+[00:14] description so you can follow along I
+[00:16] decided to make another VFX tutorial
+[00:18] since you guys seem to really like the
+[00:19] previous one but before we get into it
+[00:21] I'd like to say that I spent many hours
+[00:23] trying to find all the right textures
+[00:24] and create these effects so I'd really
+[00:26] appreciate it if you guys dropped a like
+[00:28] and a sub thanks a lot
+[00:30] now let's get right into
+[00:33] it okay let's start with the slash
+[00:35] effect it's really just eight textures
+[00:38] and these are the eight textures uh just
+[00:40] a slash slash wind two different wind
+[00:44] textures and then for the hit effect is
+[00:47] honestly just a bunch of dots and
+[00:51] shards so here's a look at what the
+[00:53] particle looks like um all separately so
+[00:57] we got the main slash
+[01:00] and then this slash wind effect there's
+[01:04] actually two of them just with different
+[01:06] colors to kind of create like
+[01:09] layering same with the Crescent I'm
+[01:11] pretty
+[01:12] sure uh the wind three is Just Wind one
+[01:15] just white they're basically the same
+[01:17] thing as you can see it creates a little
+[01:19] bit of like nice layering you play them
+[01:22] all at once kind of creates like a cool
+[01:24] looking texture alt together and then if
+[01:27] you play the whole thing there you go
+[01:29] that's like the Baseline
+[01:31] slash for the hit effect um as I said
+[01:34] before it's just a bunch of dots of
+[01:37] shards dots the little flash of
+[01:41] light the break apart effect of like
+[01:45] smaller
+[01:47] shards um that's basically that
+[01:50] too and then just a like little lighter
+[01:54] color to create layering and when you
+[01:56] play that you get that effect
+[02:00] play it all at once and that's our slash
+[02:05] effect so now we're going to try to
+[02:07] reproduce this effect starting from just
+[02:10] these eight
+[02:13] textures all right so we're going to
+[02:16] start with just making a
+[02:17] part um you can size it however you want
+[02:20] I don't know what I was doing here but
+[02:22] kind of mess up few
+[02:26] times you're also going to want to pull
+[02:28] up the part just a little bit
+[02:30] uh because when you pull it up you can
+[02:32] see the bottom of your um VFX as well
+[02:36] for some reason during this recording
+[02:38] the popups weren't showing up so
+[02:40] wherever I can I just edited it back
+[02:43] into it but yeah just know that
+[02:46] something was going wrong with the
+[02:48] recording and um you guys can't see any
+[02:50] of the popups I'm going to change the
+[02:53] texture um I'm going to set it to the
+[02:56] slash make sure you set the flip book to
+[02:59] a one shot I don't know why it reverted
+[03:01] to Loop
+[03:02] there I didn't even I don't think I
+[03:05] manually set that it just kind of
+[03:06] reverted for some
+[03:08] reason yeah set it to one shot and for
+[03:11] the
+[03:13] lifetime I went for something around
+[03:15] point4 but you can you can do it based
+[03:17] on how fast you want the slash to
+[03:19] be or how long you want the slash to
+[03:23] last uh it's also important to note that
+[03:26] whenever you set it to Velocity
+[03:28] perpendicular like I did earlier
+[03:31] you want to set the speed pretty low I
+[03:33] kind of forget to uh set the speed there
+[03:37] it's still five but really it should be
+[03:38] like
+[03:41] 0.1 um yeah the rotation is just the
+[03:44] initial rotation the rotation speed is
+[03:46] how fast it spins I use the negative
+[03:48] number there because that's just the
+[03:50] correct orientation for the uh Slash for
+[03:53] the light influence light emission and
+[03:55] brightness you can honestly do whatever
+[03:56] you want with it based on how realistic
+[03:58] you want it to be
+[04:00] um I go for something really bright and
+[04:02] flashy here just cuz that was what the
+[04:05] reference
+[04:07] was I think it's about here where I
+[04:09] realized that the the flip book is still
+[04:12] set on Loop but yeah once it's on one
+[04:13] shot it looks really
+[04:17] nice um when you're done with that um
+[04:21] you can honestly set the color to
+[04:23] whatever you want as you can see the
+[04:24] color thing is not showing up cuz the
+[04:26] popup didn't
+[04:28] record but yeah set the color to
+[04:30] whatever you want and you can name it uh
+[04:32] just name it accordingly so you don't
+[04:35] mix it up with other
+[04:37] particles next thing we're going to do
+[04:38] we're going to add the like slash winds
+[04:40] they're just like the little wind
+[04:41] effects that go around the slash um it's
+[04:44] pretty
+[04:46] basic um I'm going to put it in here I'm
+[04:50] going
+[04:51] to set it velocity perpendicular as well
+[04:54] light emission one light influence I
+[04:57] think I said it's zero or I think I said
+[05:00] it's zero right yeah okay then the
+[05:02] brightness once again you can play
+[05:04] around with that based on how realistic
+[05:06] you want it to be how flashy you want
+[05:08] the slash to
+[05:10] look
+[05:12] um for the size I have a plugin for this
+[05:15] but this is what the graph looks
+[05:17] like um I just took a screenshot of what
+[05:20] it looked like I put it
+[05:22] here as you can see it already starts
+[05:25] looking dramatically different set the
+[05:27] mid count to something oh also make sure
+[05:28] you have a emit count plugin because
+[05:31] this makes it way easier to view your
+[05:33] bfx any emit count thing works even the
+[05:36] I think the Aussie Pig one should work
+[05:38] if you just go in the toolbox and search
+[05:40] for the plugin so the rotation speed of
+[05:42] like 500 and3 just to give it a little
+[05:45] variation in spin speed so not every um
+[05:49] little wind Circle spins at the same
+[05:51] speed and set the speed as as I said
+[05:54] before to
+[05:55] 01 cuz you still want velocity pric to
+[05:58] work but you don't want it to like fly
+[06:00] off into the sky lifetime I'm going to
+[06:03] go for like 04 to 1.2 here just so it
+[06:07] has some variation to how long it lasts
+[06:09] and the transparency graph is also just
+[06:11] not showing up here but I will edit the
+[06:15] picture in as you can
+[06:16] see um it's a really simple graph but
+[06:21] [Music]
+[06:24] yeah um and with that that should be the
+[06:29] the slash wind or I call it wind slash
+[06:31] here I think I changed it back to slash
+[06:36] wind and if I emit it you can see that
+[06:39] it already looks pretty similar to the
+[06:42] final product uh I'm going to duplicate
+[06:45] that now and just change the
+[06:47] color back to like that blue create a
+[06:50] layering effect looks pretty nice in my
+[06:54] opinion I don't notice it but yeah the
+[06:57] slash is supposed to have a zero
+[07:00] 001 speed but I have it on
+[07:04] five uh from here the rest of the
+[07:07] slashes are pretty similar to the slash
+[07:11] wind they're just called winds and they
+[07:15] literally spin in the same way have a
+[07:17] slightly lower spread angle but you can
+[07:20] honestly ignore that if you want to you
+[07:23] can change it to whatever you want just
+[07:25] not too extreme just it still looks
+[07:28] relatively close to slash that should be
+[07:30] fine um yeah so this is the B just a
+[07:33] basic like Crescent
+[07:35] texture I'm probably just going to
+[07:38] duplicate that after yeah and then this
+[07:42] is going to be slash three you can name
+[07:43] it slash two but I just had or yeah win
+[07:47] 3 I had win two set on a different
+[07:49] texture so I named that one win
+[07:54] 3 uh so I'm going to add the wind two
+[07:58] here
+[08:01] and yeah it should have the a slightly
+[08:04] different texture than win one but it's
+[08:06] also just a
+[08:08] crescent right okay now when you play
+[08:11] the whole thing it's already starting to
+[08:13] look
+[08:15] correct um the transparency for these
+[08:19] are going to be slightly different cuz I
+[08:20] don't I want it to appear transparent in
+[08:22] the
+[08:23] beginning just so it doesn't immediate
+[08:27] it doesn't look like it's like expanding
+[08:28] r or something it should just appear
+[08:32] wherever the slash is or at the radius
+[08:34] of the
+[08:36] slash uh it's the same graph for win two
+[08:39] and I'm going to do the same thing for
+[08:41] three as
+[08:46] well yeah the transparency graph is
+[08:49] exactly the
+[08:52] same all right so now when you got all
+[08:55] that um you can go ahead and play the
+[08:58] whole thing once
+[09:00] again make sure your slash is not on
+[09:03] speed five it should be
+[09:05] 01 so yeah that's that's where I Chang
+[09:08] it there and there you go that is the
+[09:10] Baseline slash effect uh it looks pretty
+[09:14] good checking it from every
+[09:18] angle yeah uh I'm going to compare it
+[09:22] really quick with the reference slash
+[09:25] the one that I made earlier and yeah it
+[09:27] looks pretty darn similar so
+[09:30] yeah I would count that as a
+[09:35] win all right this part of the video
+[09:37] does have the popups
+[09:41] thankfully had a particle emitter um set
+[09:44] it to dots
+[09:47] one it's just going to look like a bunch
+[09:49] of dots floating up not too much of a
+[09:52] difference from what it was before I
+[09:54] mess with a squash here just to make it
+[09:56] not be a perfect circle just having a
+[10:00] little bit of squash just makes it kind
+[10:02] of like ovalish more natural looking a
+[10:05] little bit more varied I'm going to
+[10:07] stretch that a little bit
+[10:10] too as you can see it's no longer
+[10:12] perfect
+[10:14] circles uh we just left here and then if
+[10:17] you set the shape to like in and out it
+[10:20] goes both directions which is pretty
+[10:22] cool and that's what we actually
+[10:24] want um I'm going to add a little bit of
+[10:26] variation there I'm going to
+[10:29] just mess with the drag here just to
+[10:31] show you guys kind of how a drag can
+[10:34] affect the way the things
+[10:36] look uh so I actually used three drag on
+[10:39] the original
+[10:41] one so I'm going to use that as well
+[10:46] here and then if you just set the speed
+[10:49] oh I set the spread on accident yeah it
+[10:52] should be the speed if you set the speed
+[10:53] to 50 to 50 as you can see we're
+[10:56] starting to get to what we
+[10:59] need I'm going to set the lifetime to 1
+[11:03] 1.2 kind of like the slash
+[11:07] winds and as you can see those kind of
+[11:10] fly out now you set a velocity parallel
+[11:13] um It'll point that direction but we
+[11:16] don't really need it for this one since
+[11:17] they are just basically specs so just
+[11:20] set it to faing camera uh rotation speed
+[11:23] I'm going to add a little bit of
+[11:24] rotation here you don't have
+[11:25] to it honestly kind of looks weird with
+[11:29] a little bit of rotation but I'm just
+[11:30] going to add it cuz I thought it looked
+[11:32] kind of
+[11:35] cool so basically because the texture is
+[11:38] a little bit offset from the center when
+[11:39] you add rotation it kind of spins around
+[11:41] a pivot so it doesn't spin like
+[11:45] perfectly so it looks like it has a
+[11:47] little bit of randomized movement when
+[11:49] in reality it
+[11:50] doesn't
+[11:52] transparency you can honestly leave that
+[11:54] alone um if you set the size you're
+[11:57] going to see another interesting
+[12:00] effect here because of the
+[12:03] um offset
+[12:05] texture when you run this it kind of
+[12:07] shrinks back towards the end creating
+[12:11] yet another
+[12:13] movement I just thought it looked kind
+[12:15] of cool cuzz it's like sort of
+[12:16] unpredictable like where it
+[12:20] goes and that's just the dots um the
+[12:24] rest of the particles are pretty similar
+[12:28] uh we're just going to not rotate them
+[12:31] instead they're just going to go in a
+[12:34] line this is going to be the
+[12:37] shards texture is going to look like
+[12:40] that and as you can see you kind of see
+[12:41] the shards you're going to need to get
+[12:44] rid of the rotation here and then I
+[12:46] realize that you need to also get rid of
+[12:49] the
+[12:50] uh to get rid of the rotation
+[12:54] speed I'm not going to set it yet cuz
+[12:56] I'm going to preset the the velocity of
+[12:59] velocity parallel or the orientation to
+[13:01] Velocity parallel and then set the
+[13:04] rotation to 90 because that's how you
+[13:07] get to point in the
+[13:09] direction that you want it to be
+[13:12] in and then if you set the spread to
+[13:15] zero you can kind of see like how get
+[13:17] that dissolving effect of like the main
+[13:19] flash you rewatch The showcase portion
+[13:23] you can see that there's like a little
+[13:24] Flash and then it like Fades into these
+[13:27] little specs and that's kind of how I
+[13:29] achieve this I just make them little
+[13:34] pieces with a bit squash here and there
+[13:37] and yeah it looks like a main beam just
+[13:41] like separated into little
+[13:44] beams uh shards one is just a typical
+[13:48] Shard texture um it's going to be almost
+[13:51] identical to this one except um it's
+[13:54] going to have a little bit of an angle
+[13:56] to
+[13:57] it
+[13:59] you can see it's just a basic Shard
+[14:01] texture uh spread angle set it to like
+[14:04] 12 12 or I think I ended up changing
+[14:07] that maybe I'm not too
+[14:10] sure uh I duplicate it here
+[14:12] [Music]
+[14:14] and I check the size yeah it's it's
+[14:17] basically the same thing all across I
+[14:20] set this one to
+[14:21] White and then set both of the light
+[14:24] emissions to zero you should probably
+[14:25] set all the light emissions to zero I
+[14:28] think that's what I end up
+[14:31] doing um transparency for the second one
+[14:34] since I made it white I wanted it to be
+[14:36] a little bit more
+[14:38] transparent so it's kind of like a
+[14:41] background color like it's kind of
+[14:44] like backing up the main Shard
+[14:48] thing now when you played it there's a
+[14:51] little bit of layering
+[14:52] there you're just missing one thing
+[14:55] really um and that's going to be the
+[14:57] flash or the
+[14:59] light and this is just going to be a
+[15:02] really big Shard and it's going
+[15:05] to flash and then
+[15:08] disappear it'll do that all really
+[15:10] quickly too so it's almost unvisible so
+[15:13] yeah I'm going to duplicate that
+[15:16] duplicate shards and then just replace
+[15:17] the texture it's going toit
+[15:19] one get rid of that speed it's going to
+[15:22] really slow like
+[15:25] 01 okay and then
+[15:29] the size is going to go up I don't think
+[15:31] I got the size correct the first time or
+[15:34] the second time I don't
+[15:37] know I think I almost got it not quite
+[15:41] it's like a little too
+[15:42] small um and also fiddle with a squash I
+[15:45] going want it to be a little bit more
+[15:47] squashed kind of like squeezing the line
+[15:53] down it makes the line a little bit
+[15:57] longer that looks a little bit more
+[16:00] correct and lifetime is going to be
+[16:02] really low on this one just so when we
+[16:05] play it it acts more like a
+[16:11] flash I think I messed up the big Shard
+[16:16] again should
+[16:19] be just a little
+[16:22] bit a little bit more visible so I'm
+[16:24] going to just ramp that thing
+[16:27] up okay yeah that that looks a little
+[16:29] bit more like so when you kind of play
+[16:32] that you can see like the flash
+[16:36] um you can see the flash appear and then
+[16:38] it kind of breaks down into like the
+[16:40] little particles and then I'm going to
+[16:41] set the position of the hit attachment a
+[16:44] little bit more forward you're just
+[16:46] going have to play around with the
+[16:48] offset there on your own and then I'm
+[16:49] going to reduce these they kind of went
+[16:51] too far yeah that that's a little bit
+[16:54] more tight looks a little bit more in
+[16:57] form
+[17:01] and then yeah and I set the light
+[17:02] emission for that one also equal to zero
+[17:04] just so it doesn't get overwhelmed by
+[17:07] white same with the shards here you want
+[17:09] it to actually appear in the right color
+[17:12] so yeah so that basically creates the
+[17:15] effect
+[17:17] um if we just play the whole thing now
+[17:20] you'll see that it looks rather
+[17:23] good and we can compare it over to the
+[17:26] original one that I made
+[17:29] you'll see that they're rather similar
+[17:32] one thing I do notice is that the
+[17:33] original one is a little bit more blue
+[17:35] uh that's just probably because I chose
+[17:36] like a more blue
+[17:38] color um you can honestly change the
+[17:42] color to however you
+[17:44] want so yeah that's going to be it for
+[17:47] this video I wanted to fit the explosion
+[17:49] effect into this part as well but
+[17:52] unfortunately time is just not going to
+[17:53] allow it video is already pretty long
+[17:56] and uh I have been editing this for
+[17:58] quite a minute leave down in the
+[18:00] comments what you think about this type
+[18:02] of video and I'll definitely consider
+[18:04] what to do in the future based on that
+[18:07] and if you like what you saw today make
+[18:09] sure you guys like the video and
+[18:11] subscribe um I also got a Discord server
+[18:13] that you could join if you need help on
+[18:16] anything uh but yeah stay tuned for part
+[18:19] two and I will see you guys next time
+[18:23] thank you and
+[18:27] bye-bye

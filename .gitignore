@@ -63,3 +63,13 @@ design/vfx/smoke/out/*
 design/vfx/smoke-study/*.png
 design/vfx/smoke-study/refs-2026-11-22/*
 !design/vfx/smoke-study/refs-2026-11-22/*.py
+
+# Combat study media (previews, reference copies, stills) stay local; code, notes, data and models are kept
+study/**/*.mp4
+study/**/*.webm
+study/**/*.mov
+study/**/*.jpg
+study/**/*.jpeg
+study/**/*.png
+study/**/*.webp
+*.blend1

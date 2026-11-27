@@ -1,0 +1,14 @@
+Server cost and network, solo Play (1 client + server bot), build punch-15, 0 ms simulated ping, 2026-11-23.
+
+Per missed punch, os.clock around the sweep and resolve (from "[STUDY] miss ... cost" lines):
+  n=77  avg 66 us  median 60 us  p90 118 us  max 148 us
+Whole Heartbeat handler (record + sweep + resolve + advance), 10 s windows:
+  avg of 15 windows 22.4 us per frame, worst single frame 831 us; server ~56 fps.
+
+Remote payload (the script's own count: 8 bytes a number, 4 an instance, length+1 a string, 1 a bool; no Roblox
+packet overhead): about 35 bytes per event (9672 bytes / 276 events).
+  per missed punch, per listening client: start 51 + active 27 + miss 25 = 103 bytes
+  per landed punch: start 51 + active 27 + land ~41 = ~119 bytes (+ cancel ~29 if it cancelled a windup)
+  presser only: request up ~24 bytes, reply ~24 bytes
+Stats.DataSendKbps on the server, 15 s averages: bot punching every 1.2 s 2.252 KB/s, bot off 2.288 KB/s.
+  -> a punch is ~0.08 KB/s at this rate, well under the noise from character replication. Not measurable this way.

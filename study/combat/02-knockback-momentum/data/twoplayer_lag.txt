@@ -1,0 +1,23 @@
+Two-player tests, build lag-2, Studio "Clients and Servers" (2 players), 2026-11-23. Network simulator set in EACH
+player window (InboundNetworkMinDelayMs = OutboundNetworkMinDelayMs = ping/2), read back with GetNetworkPing; reset to 0
+at the end. Both player windows were in the background: client 12-15 fps throughout (biggest caveat on every number).
+Running: heavy preset, ControllerManager drive.
+
+== 1. How Player2 sees Player1 running laps (auto-lap, radius 35, top speed ~51-52 seen). Per 5 s window.
+"back-step" = a rendered step going backwards > 0.05 studs; "jump" = a step > 2.5x the average of the last 10.
+0 ms   (ping 2-3):    0 back-steps, 0 jumps, biggest step 6.9 / 8.4 studs, avg speed 51.7 / 51.5   (first window: arrival from spawn)
+100 ms (ping 103):    0 back-steps, 0 jumps, biggest step 5.6 / 7.4, avg speed 51.1 / 51.7
+200 ms (ping 203):    0 back-steps, 1 / 0 jumps, biggest step 7.4 / 6.4, avg speed 51.2 / 51.4
+(At ~14 fps a 52 st/s runner moves ~3.7 studs a frame, so 6-8 stud steps are frame hitches, not teleports.)
+=> Steady running replicates smoothly at 0-200 ms: no rubber-banding seen.
+
+== 2. Bumped by the bot (server decides the bump; Player1's own client runs the slide). Bot placed 14 studs away,
+launched at 55 (bump demo), Player1 standing. Delay = from the server seeing the bot within 3.5 studs (the bump) to
+the server seeing Player1's replicated speed above 6 studs/s.
+0 ms   (ping 2):   348, 368, 396, 417 ms  (5 bumps, 1 not detected: the speed spike was under the threshold)
+200 ms (ping 203): 467, 484, 532, 832 ms  (6 bumps, 2 not detected)
+=> Even at 0 ms the server sees a bumped player start moving ~0.35-0.42 s late (client at 14 fps + the round trip +
+   the replication buffer of a client-owned body). 200 ms adds ~0.1-0.4 s. During that time the server still has the
+   victim where they were: a second bump or a follow-up punch is judged on a body that hasn't started sliding yet.
+   Player2's view of those bumps: 0 back-steps, 1-5 "jumps" of ~1 stud per 5 s (small; the victim only moved ~1 stud
+   per window at the bump speeds used).

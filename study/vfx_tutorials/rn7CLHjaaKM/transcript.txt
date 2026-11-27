@@ -1,0 +1,1 @@
+﻿YouTube rate-limited the caption download (HTTP 429). Captions may exist; wait a while and run again.

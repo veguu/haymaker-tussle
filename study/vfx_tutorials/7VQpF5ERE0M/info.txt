@@ -1,0 +1,38 @@
+﻿Title:    How Opus 5.5 drew every visual effect in my Roblox game
+Channel:  YorusDevs
+Length:   05:01
+Uploaded: 20261108
+Views:    32191
+URL:      https://www.youtube.com/watch?v=7VQpF5ERE0M
+
+Chapters:
+  [00:00] intro
+  [00:29] what you need
+  [00:55] step 1: why not an image generator
+  [01:19] step 2: connect your ai to the editor (mcp)
+  [01:44] step 3: drawing a slash live
+  [02:32] step 4: everything is white
+  [02:56] step 5: making it move
+  [03:25] last step: into the game
+  [03:48] what it gets wrong
+  [04:30] the whole workflow
+
+Description:
+how i used claude opus 5.5 to draw every effect in my roblox game, without touching a brush. you dont need to know how to draw, you just tell your ai what you want
+
+photocraft, free and open source: https://github.com/storytold/photocraft
+play the game on roblox: https://www.roblox.com/games/85283177571368
+join the yorusdevs discord, we share ai workflows and ai tools there: https://discord.gg/P9zKXJdWpj
+
+0:00 intro
+0:29 what you need
+0:55 step 1: why not an image generator
+1:19 step 2: connect your ai to the editor (mcp)
+1:44 step 3: drawing a slash live
+2:32 step 4: everything is white
+2:56 step 5: making it move
+3:25 last step: into the game
+3:48 what it gets wrong
+4:30 the whole workflow
+
+#ai #claude #vfx #photocraft #aiworkflow #aitools #roblox #robloxdev #gamedev #animevfx

@@ -1,0 +1,65 @@
+﻿Title:    Roblox Studio [Guide] VFX/ParticleEmitter. - How to make Energy Beam VFX
+Channel:  TerKungTH
+Length:   25:42
+Uploaded: 20260915
+Views:    25502
+URL:      https://www.youtube.com/watch?v=HJoVSZfK2Dw
+
+Chapters:
+  [00:00] Intro
+  [00:30] Beam
+  [04:29] Particle(1)
+  [04:46] Flare(1)
+  [07:00] Impact(1)
+  [08:37] Impact(Shockwave(1))
+  [12:37] Spec/Spark(1)
+  [15:38] Particle(2)
+  [15:58] Flare(2)
+  [17:11] Spec/Spark(2)
+  [21:51] Impact(Shockwave)2))
+  [23:07] Slash(2)
+  [24:08] Result
+
+Description:
+┄[Roblox Profile]┄
+https://www.roblox.com/users/3331072774/profile
+
+Plugin-
+VFX Studio: https://create.roblox.com/store/asset/135581141962270/VFX-Studio?assetType=Plugin&externalSource=www
+Ros Particle Editor: https://create.roblox.com/store/asset/8813198599/Ros-Particle-Editor?keyword=ros+particle+editor&pageNumber=0&pagePosition=0
+
+┄[Socials]┄
+X(Twitter): https://x.com/TerKungTH_FR
+SoundCloud: https://on.soundcloud.com/GTvfxHgIZ5erKaw8hO
+Discord VFX Portfolio: https://discord.gg/W6RStmWtK
+
+┄[Timestamp]┄
+Intro: 0:00
+Beam: 0:30
+Particle(1): 4:29
+Flare(1): 4:46
+Impact(1): 7:00
+Impact(Shockwave(1)): 8:37
+Spec/Spark(1): 12:37
+Particle(2): 15:38
+Flare(2): 15:58
+Spec/Spark(2): 17:11
+Impact(Shockwave)2)): 21:51
+Slash(2): 23:07
+Result: 24:08
+
+
+RBXM(Beam): https://drive.google.com/file/d/1HmDwSpl2igCrjh5MymjKKg6F95LFb6oT/view?usp=drivesdk
+RBXM(Lighting): https://drive.google.com/file/d/1WOkyXkEM4rebIoEWSWN3go5l7EPLU65p/view?usp=drivesdk
+
+┄[Music]┄
+https://www.youtube.com/watch?v=Sf94WAkenM8&list=RDSf94WAkenM8&start_radio=1
+https://www.youtube.com/watch?v=dnDHpbyqXik&list=RDdnDHpbyqXik&start_radio=1
+https://www.youtube.com/watch?v=3UJZ8CndI8Y&list=RD3UJZ8CndI8Y&start_radio=1
+https://www.youtube.com/watch?v=UPvgG2oTKqE&list=RDUPvgG2oTKqE&start_radio=1
+https://www.youtube.com/watch?v=mjCcH8pED6Q&list=RDmjCcH8pED6Q&start_radio=1
+https://www.youtube.com/watch?v=u7gRr5MAp1c&list=RDu7gRr5MAp1c&start_radio=1
+https://www.youtube.com/watch?v=ufyxFmuhAWQ&list=RDufyxFmuhAWQ&start_radio=1
+
+┄[Tag]┄
+#roblox #robloxstudio #vfx #showcases #robloxvfx #tutorial #guide #robloxedit #solrng #starglitcher #osu #music

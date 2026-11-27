@@ -1,0 +1,240 @@
+﻿[00:00] These are Roblox VFX, 100 moves, all
+[00:02] running live in Roblox Studio.
+[00:05] But I didn't place a single particle. AI
+[00:07] built every single one of them.
+[00:08] Everything from the textures to the 3D
+[00:10] models
+[00:11] to the timing.
+[00:13] And when I started, my AI made stuff
+[00:15] like this. A water dragon that's
+[00:17] actually just a beam with a blob on the
+[00:18] front. And let's be honest, it looks
+[00:20] pretty
+[00:21] So in this video, I'll show you exactly
+[00:23] what changed. And by the end, you'll be
+[00:25] able to make effects like these for your
+[00:26] own game.
+[00:28] Here's what you need.
+[00:29] First, Claude code. If you've never set
+[00:31] it up, I've got a full tutorial on that
+[00:33] linked up here, so I won't repeat it.
+[00:35] Second, my Roblox VFX skill. It's free
+[00:38] on my GitHub, link in the description.
+[00:40] I've rebuilt most of it since the first
+[00:42] version, so if you downloaded it before,
+[00:44] grab it again. It comes with the
+[00:45] simulator, the texture and model
+[00:48] generators, a hit system so the dummy
+[00:50] actually reacts when it gets hit,
+[00:52] and three example effects you can pull
+[00:53] apart to see how they're built.
+[00:55] Third, Blender. It's free, and you never
+[00:58] open it. Claude writes a script for each
+[01:00] model, and Blender runs it in the
+[01:01] background with no window. That's how it
+[01:03] makes the 3D models, swords, dragons,
+[01:07] craters, rocks, and so on.
+[01:09] Fourth, Roblox Studio with the Studio
+[01:12] MCP turned on, so that Claude can build
+[01:14] straight into your game.
+[01:15] And fifth, a Roblox open cloud key, so
+[01:18] Claude can upload its own textures and
+[01:19] models to your account. You make one in
+[01:21] the creator dashboard. Claude can
+[01:23] install everything else it needs, like
+[01:24] Python.
+[01:26] And that's everything for the setup. So
+[01:27] let's get on to the how.
+[01:29] The first version of this skill did one
+[01:31] thing. It took free VFX packs from the
+[01:33] creator store, read every setting out of
+[01:35] every particle call, and reused them by
+[01:37] creating building blocks. I asked it for
+[01:39] eight effects, an energy orb, lightning,
+[01:43] a fireball, and a black hole. They all
+[01:45] worked, but they didn't look amazing.
+[01:47] And I realized why. They used the same
+[01:49] free packs everyone else uses, so
+[01:51] nothing about them looked custom.
+[01:53] The bigger problem was that the AI had
+[01:54] no way to tell if they were any good.
+[01:57] Nothing outside Roblox runs a particle
+[01:59] emitter. So my first fix was to have
+[02:01] Claude take screenshots of the effect in
+[02:02] studio frame by frame through the MCP,
+[02:05] but every screenshot costs usage. One
+[02:07] effect needs dozens of them, and even
+[02:09] then it's only seeing a handful of
+[02:10] frames out of hundreds. It was
+[02:12] expensive, and the results came out
+[02:13] sloppy.
+[02:15] So, first I had Claude study how the
+[02:16] pros do it. Seven pro VFX videos, 14
+[02:19] effects step through one frame at a time
+[02:21] 60 frames a second. And the rules are
+[02:23] really specific.
+[02:25] The flash is one to four frames, then
+[02:27] it's gone, not faded, gone.
+[02:29] And the slash is full size on its very
+[02:30] first frame, it doesn't grow in.
+[02:33] The charge up is long, and the hit is
+[02:34] tiny. 800 milliseconds of charge, 70 for
+[02:37] the release.
+[02:38] The middle is white hot, and the color
+[02:40] only sits at the edges. 12 of the 14
+[02:42] effects did that.
+[02:44] Under every bright stroke, there's a
+[02:45] dark copy, so it reads on any
+[02:46] background.
+[02:48] And these black and white impact frames,
+[02:49] every ultimate had them. Not one normal
+[02:51] move did.
+[02:53] And this matters because left on its
+[02:54] own, an AI does the opposite of almost
+[02:56] every one of these. It fades the flash
+[02:58] out slowly.
+[03:00] It grows the slash in from nothing.
+[03:02] And it puts the impact frames on
+[03:03] everything.
+[03:04] Then I fixed the AI can't see it
+[03:06] problem. I built a simulator of Roblox's
+[03:08] VFX that runs in browser. Same property
+[03:11] names as studio, and every frame plays
+[03:13] back exactly the same. So, Claude can
+[03:15] render a numbered strip of frames,
+[03:16] measure how bright every frame is, count
+[03:18] exactly how many frames the flash
+[03:20] lasted,
+[03:21] and fix it all before anything touches
+[03:23] your game. And because it doesn't need
+[03:24] studio, it's fast, and it costs almost
+[03:26] nothing.
+[03:27] I also had it stop using other people's
+[03:29] textures. It generates its own
+[03:31] programmatically using maths, over 2,000
+[03:33] of them. Slashes, rings, fire, smoke,
+[03:37] [music] lightning in four styles, hard
+[03:40] cell shading, soft, glowing, and brush
+[03:43] ink. And they follow the same rules the
+[03:44] pros use, hard edges with a separate
+[03:46] glow, two or three shades with a darker
+[03:48] rim.
+[03:49] And nothing perfectly symmetric. They're
+[03:51] all white, so Roblox can tint them any
+[03:54] color you want. If you want this
+[03:55] effect's texture pack, join my Discord.
+[03:57] By the time this video is released, I'll
+[03:59] have posted them in the resources
+[04:00] channel.
+[04:01] And I checked the simulator against real
+[04:03] studio until they matched. That found
+[04:04] some nasty ones. The simulator drew
+[04:06] particles half as big as Roblox does. In
+[04:09] Roblox, a particle with a size of four
+[04:11] is actually eight studs wide. And every
+[04:13] 3D model was coming into Roblox turned
+[04:15] round. The Phoenix flew tail first.
+[04:18] Every one of those lessons went straight
+[04:19] back into the skill. So, the next effect
+[04:21] starts with it already [music] fixed.
+[04:23] That's the whole method.
+[04:25] Right, let's make one. And I'm making an
+[04:27] original move, not a copy of an anime
+[04:28] one.
+[04:30] Claude doesn't start with particles. It
+[04:31] starts with a brief what kind of move it
+[04:33] is, how big and how long. It picks one
+[04:36] shape word like crescent or needle, the
+[04:38] main color and an accent color, and the
+[04:40] one moment people should remember. Then
+[04:42] it pulls the timing skeleton for that
+[04:44] kind of move out of 55 pro effects it
+[04:46] studied and splits the move into layers.
+[04:48] A flash, a core, the body,
+[04:51] thin strokes, something on the ground,
+[04:54] and something that hangs around after
+[04:55] the hit. Every layer dies at a different
+[04:57] time because when everything fades out
+[04:59] together, it looks like one flat
+[05:00] sticker.
+[05:01] Here's the first sim strip frame by
+[05:03] frame.
+[05:04] Then a checker runs on it. Is the flash
+[05:07] under five frames? Does the peak land in
+[05:09] the first quarter? Is anything perfectly
+[05:11] symmetric?
+[05:12] Does it still read in black and white?
+[05:14] Anything that fails gets fixed and it
+[05:16] runs again.
+[05:17] Then there's a blind review. A second AI
+[05:19] gets our strip mixed in with strips from
+[05:21] real pro effects with no labels and has
+[05:22] to rank them and say exactly what's
+[05:24] wrong with the weakest one. If ours
+[05:26] comes last, Claude fixes what it said
+[05:28] and tries again.
+[05:29] Then into studio. Before anything goes
+[05:31] in, Claude checks the code actually
+[05:33] compiles. Then it uploads the textures
+[05:35] and models with your open cloud key and
+[05:37] builds the effect in your place through
+[05:38] the MCP.
+[05:40] And here it is.
+[05:44] Now, there's something I haven't
+[05:45] mentioned yet, and this is the real
+[05:46] difference between a good-looking VFX
+[05:48] and the shitty ones from before.
+[05:50] Remember the water dragon? That was
+[05:52] literally just a beam with a blob for a
+[05:53] head. A water dragon needs to actually
+[05:55] be a dragon. So, now the skill makes the
+[05:57] meshes and effects needs using Blender.
+[06:00] A creature gets a real creature model.
+[06:02] A sword move gets real swords. A slam
+[06:04] leaves a real crater with real rocks,
+[06:06] not a flat picture of one like it was
+[06:08] before.
+[06:09] The dragon got rebuilt properly. A real
+[06:11] dragon head made in Blender. A body made
+[06:13] of segments that follows the head's path
+[06:15] like a snake.
+[06:16] And its own water textures on both.
+[06:19] And now before any effect counts as
+[06:20] done, Claude goes through every single
+[06:22] thing on screen and asks one question.
+[06:24] Is this what the effect actually is or a
+[06:26] stand-in for it?
+[06:28] When I made it ask that about the
+[06:29] effects that I had already built, it
+[06:30] found stand-ins everywhere. Swords that
+[06:32] were just boxes. Punches that were
+[06:34] glowing sprites instead of fists.
+[06:36] Craters painted onto the floor. 29
+[06:38] effects got rebuilt with real models.
+[06:41] Sprites still have a job. Dust, gravel,
+[06:43] and sparks on top of the real thing look
+[06:45] great. They just never replace it. A
+[06:47] nine-tailed fox made from a dog model
+[06:48] read as a blob. A proper fox model with
+[06:51] tall ears read instantly.
+[06:54] So, that's how I make VFX with AI. Study
+[06:56] the pros frame by frame. Give the AI a
+[06:58] way to see its own work.
+[07:00] Make every part for real and check it
+[07:02] with numbers and a blind review, not
+[07:03] just your eyes.
+[07:05] It's not perfect. Claude still can't
+[07:06] tell you if a move feels good to play.
+[07:08] That part's still your job. So, always
+[07:10] watch it back and tell it what you see.
+[07:12] The skill is linked in the description.
+[07:14] And if you want my whole system, there's
+[07:16] a walk-through of my entire workflow in
+[07:17] my AI Roblox dev course, also linked
+[07:19] below.
+[07:20] If there's anything in this video that
+[07:21] you don't understand, join my Discord. I
+[07:24] have a lovely community of almost 2,000
+[07:26] members that are always willing to help.
+[07:28] Also, join to vote for what I teach
+[07:29] next. See you in the next one.

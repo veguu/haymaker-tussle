@@ -1,0 +1,22 @@
+Cancel and buffer tests, solo (player A vs server bot B), startup 0.16, grace 0.10, 2026-11-23.
+Network simulator: inbound = outbound = ping/2, no jitter, no loss.
+
+CANCEL (build punch-14, punch row re-run on punch-15). Each case ran twice per ping; every run gave the same result.
+case             | when the hit landed (after A's server start) | 0 ms      | 100 ms    | 200 ms
+hazard, windup   | 0.050-0.052 s                                | cancelled | cancelled | cancelled
+hazard, throw    | 0.181-0.185 s (throw is 0.16-0.21)           | not       | not       | not
+hazard, recovery | 0.300-0.302 s                                | not       | not       | not
+punch, windup    | throw still 0.113-0.130 s away (> grace)     | cancelled | cancelled | cancelled
+punch, windup    | throw 0.096-0.097 s away (< grace 0.10)      | TRADE     | TRADE     | TRADE   (punch-14 timing: a near-tie, correct)
+
+Earlier wrong rows (fixture, not rules): hazard timed from the planned press hit 0.055 s early (reach) and before the
+press arrived; bot punch timed from the plan hit A while A was still idle at 100/200 ms (A's press had not arrived).
+
+BUFFER (build punch-14): A punches (misses), presses 0.06 s before ready, mashes again 0.03 s later. 4 rows per ping.
+ping   | rows with exactly one buffered punch | frame lag of the throw | presses refused locally (never sent)
+0 ms   | 4/4                                  | 7-8 ms                 | 0
+100 ms | 4/4                                  | 6-7 ms                 | 0
+200 ms | 4/4                                  | 6-7 ms                 | 0
+Before the fix (build punch-13): 100 ms -> 3/4 rows, 5 local refusals; 200 ms -> 0/4 rows, 8 local refusals.
+The local refusals said "ready in 108-143 ms" (100 ms ping) and "159-178 ms" (200 ms ping) for presses that were
+0.06 s early on screen: the client re-bases its schedule on the server's, which is one-way-lag later.

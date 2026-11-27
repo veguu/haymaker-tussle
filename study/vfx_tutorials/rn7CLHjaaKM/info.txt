@@ -1,0 +1,39 @@
+﻿Title:    The RIGHT Way to Use VFX in Roblox
+Channel:  Develuper
+Length:   09:37
+Uploaded: 20261118
+Views:    14865
+URL:      https://www.youtube.com/watch?v=rn7CLHjaaKM
+
+Chapters:
+  [00:00] Intro
+  [00:30] Main Problem
+  [01:24] Laser Blast
+  [05:16] Transformation
+  [09:17] Outro
+
+Description:
+In this video, I'll show you how to ACTUALLY use VFX in Roblox — and this time, focusing on the RIGHT WAY to replicate VFX on other clients.
+
+Yo btw ---- new vid before gta 6 🙏🥀
+
+Scripts 📝
+
+- Transformation: https://pastebin.com/JZ5VRWPF
+- Blast: https://pastebin.com/917MmWwA
+
+❗ Please ADAPT every SCRIPT so it's compatible with your set up ❗
+
+PART 1 🔥
+
+- https://www.youtube.com/watch?v=TkNZETIu0CM&t=4s
+
+🕖 Timestamps
+
+00:00 - Intro
+00:30 - Main Problem
+01:24 - Laser Blast
+05:16 - Transformation
+09:17 - Outro
+
+Did this help you? Let me know Twin 👇

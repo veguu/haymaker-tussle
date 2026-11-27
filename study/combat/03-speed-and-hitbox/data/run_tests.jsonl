@@ -1,0 +1,13 @@
+{"build":"speed-1","note":"bot on the RunTrack, Run page 'fast', Coast 'short stop'; Studio check 1"}
+{"top":90,"mode":"controller","kind":"accel","t95":0.583,"t100":0.634,"peak":92.3,"dist":60.1}
+{"top":90,"mode":"controller","kind":"coast","seconds":0.649,"dist":22.9}
+{"top":90,"mode":"controller","kind":"brake","from":90.8,"seconds":0.436,"dist":12.3}
+{"top":90,"mode":"controller","kind":"turn","target":15,"held":15.2,"endSpeed":11.3,"degPerSec":784,"radius":0.79}
+{"top":90,"mode":"controller","kind":"turn","target":30,"held":30.8,"endSpeed":20.0,"degPerSec":697,"radius":1.91}
+{"top":90,"mode":"controller","kind":"turn","target":90,"held":89.1,"endSpeed":84.3,"degPerSec":357,"radius":13.59}
+{"top":90,"mode":"humanoid","kind":"accel","t95":0.600,"t100":0.651,"peak":96.5,"dist":60.7}
+{"top":90,"mode":"humanoid","kind":"coast","seconds":0.484,"dist":24.5}
+{"top":90,"mode":"humanoid","kind":"brake","from":91.1,"seconds":0.366,"dist":14.6}
+{"top":90,"mode":"humanoid","kind":"turn","target":15,"held":14.8,"endSpeed":14.5,"degPerSec":837,"radius":1.03}
+{"top":90,"mode":"humanoid","kind":"turn","target":30,"held":30.0,"endSpeed":28.8,"degPerSec":734,"radius":2.33}
+{"top":90,"mode":"humanoid","kind":"turn","target":90,"held":96.8,"endSpeed":86.7,"degPerSec":380,"radius":13.52}

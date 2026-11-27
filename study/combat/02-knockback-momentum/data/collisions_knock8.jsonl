@@ -1,0 +1,23 @@
+// Wall test, build knock-4 (bot knocked straight at the wall's face from 7 studs, controller drive). before/after = server-measured flat speed.
+[STUDY-WALL] {"before":41.37610187730342,"after":0,"wall":"stop (bounce 0)","ratio":0,"bounced":false,"launch":40}
+[STUDY-WALL] {"before":87.52647912703975,"after":1.14679305759198,"wall":"stop (bounce 0)","ratio":0.013102241390602204,"bounced":true,"launch":70}
+[STUDY-WALL] {"before":41.17673156342183,"after":11.292587540425414,"wall":"half (bounce 0.5)","ratio":0.2742468163854185,"bounced":true,"launch":40}
+[STUDY-WALL] {"before":71.13118174009081,"after":35.547569112233329,"wall":"half (bounce 0.5)","ratio":0.49974664053975756,"bounced":true,"launch":70}
+[STUDY-WALL] {"before":39.84384614252278,"after":33.3975321451069,"wall":"bouncy (bounce 0.9)","ratio":0.8382105488923636,"bounced":true,"launch":40}
+[STUDY-WALL] {"before":68.71645078924594,"after":59.50554462659381,"wall":"bouncy (bounce 0.9)","ratio":0.865957772020239,"bounced":true,"launch":70}
+// ("before 87.5" for a 70 launch is a sampling spike at the impact frame.)
+// Bump test, build knock-8 (ownership guard on). Bot slides from x=-24 into a standing dummy at x=-12.
+[STUDY-BUMPTEST] {"launch":40,"dummyTravel":0,"sliderTravel":23.299816370012175,"bump":"pass through (no bumps)"}
+[STUDY-BUMPTEST] {"launch":70,"dummyTravel":0,"sliderTravel":47.692399978638807,"bump":"pass through (no bumps)"}
+[STUDY-BUMP] {"other":"BumpDummy","preset":"T0.8 K0.2 R0.0","sliderAfter":4.436242221906468,"otherAfter":17.74496888753945,"otherBefore":0,"before":22.181211109428636,"slider":"SparringBot"}
+[STUDY-BUMPTEST] {"launch":40,"dummyTravel":2.1831464767456056,"sliderTravel":8.65283204148909,"bump":"billiard: hit body takes 80%, slider keeps 20%"}
+[STUDY-BUMP] {"other":"BumpDummy","preset":"T0.8 K0.2 R0.0","sliderAfter":12.57354004430131,"otherAfter":50.294160177179808,"otherBefore":0,"before":62.867700221476038,"slider":"SparringBot"}
+[STUDY-BUMPTEST] {"launch":70,"dummyTravel":26.02488613128662,"sliderTravel":9.764252662744085,"bump":"billiard: hit body takes 80%, slider keeps 20%"}
+[STUDY-BUMP] {"other":"BumpDummy","preset":"T0.5 K0.5 R0.0","sliderAfter":11.213106406452863,"otherAfter":11.213106406452754,"otherBefore":0,"before":22.42621281290556,"slider":"SparringBot"}
+[STUDY-BUMPTEST] {"launch":40,"dummyTravel":0.8416948318481445,"sliderTravel":9.371844307313797,"bump":"split: both slide on at 50%"}
+[STUDY-BUMP] {"other":"BumpDummy","preset":"T0.5 K0.5 R0.0","sliderAfter":30.320232531106386,"otherAfter":30.32023253109967,"otherBefore":0,"before":60.6404650622027,"slider":"SparringBot"}
+[STUDY-BUMPTEST] {"launch":70,"dummyTravel":17.79853105545044,"sliderTravel":26.49654817581344,"bump":"split: both slide on at 50%"}
+[STUDY-BUMP] {"other":"BumpDummy","preset":"T0.6 K0.0 R0.4","sliderAfter":8.69285379058393,"otherAfter":13.03928068585733,"otherBefore":0,"before":21.73213447643384,"slider":"SparringBot"}
+[STUDY-BUMPTEST] {"launch":40,"dummyTravel":1.1520633697509766,"sliderTravel":7.872020722134657,"bump":"bounce: hit body takes 60%, slider bounces back 40%"}
+[STUDY-BUMP] {"other":"BumpDummy","preset":"T0.6 K0.0 R0.4","sliderAfter":24.948607030590919,"otherAfter":37.42291054588165,"otherBefore":0,"before":62.37151757647068,"slider":"SparringBot"}
+[STUDY-BUMPTEST] {"launch":70,"dummyTravel":21.581101417541505,"sliderTravel":2.8369693756187628,"bump":"bounce: hit body takes 60%, slider bounces back 40%"}

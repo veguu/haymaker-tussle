@@ -1,0 +1,116 @@
+﻿[00:00] Okay, today I'm going to show you how I
+[00:02] used AI to draw every effect in my
+[00:04] Roblox game, without touching a brush.
+[00:07] Every slash, every explosion, every
+[00:10] aura, every lightning bolt. About 500
+[00:13] textures, all of them drawn by code. And
+[00:17] I can't draw, [music] not going to lie.
+[00:19] I got elephant hands for these things.
+[00:22] So today we're drawing a new one live so
+[00:25] you can see it actually work and see
+[00:27] everything it gets wrong.
+[00:29] Here's what you need. Yora's photo, my
+[00:31] own image editor. It's my fork of
+[00:33] PhotoCraft, which is free and open
+[00:35] source, and an AI that can run things on
+[00:37] your PC, like Claude or Codex.
+[00:40] You don't need to know how to draw. You
+[00:42] don't even need a steady hand. And
+[00:44] Photoshop would work too, but you don't
+[00:46] need it. Use this free open source one
+[00:49] instead.
+[00:50] Every step comes with what to tell your
+[00:52] AI in normal words. You just copy it.
+[00:56] Step one, why not just use an image
+[00:57] generator? I tried. You get one flat
+[01:00] picture. It's pretty, but it's stuck.
+[01:03] One shape, one color, and it just sits
+[01:05] there like a sticker. A good effect
+[01:07] isn't a picture. It's layers, and every
+[01:10] layer has its own color and its own
+[01:12] timing. So don't ask your AI to imagine
+[01:15] it. Ask it to draw it, shape by shape
+[01:18] with code.
+[01:19] Step two, connect your AI to the editor.
+[01:22] Same as Blender, an MCP, basically a
+[01:24] cable. Yora's photo comes with one
+[01:26] because PhotoCraft does, and
+[01:28] PhotoCraft's right there on GitHub for
+[01:30] free. And don't stress. You don't set it
+[01:32] up by hand. You tell your AI, clone the
+[01:35] PhotoCraft repo, build it, and connect
+[01:37] to its MCP. Now it can make layers, draw
+[01:40] shapes, run filters, and take a picture
+[01:43] of what it just did.
+[01:44] [music] Step three, let's draw one live.
+[01:47] I told it, draw a sword slash in white
+[01:49] on a dark canvas. It doesn't use a
+[01:51] mouse. It writes the outline as a list
+[01:53] of points and the editor fills it in.
+[01:55] First try, a perfect moon or a banana.
+[02:00] So I gave my rules, [music] my actual
+[02:04] long thin tail. Then torn edges and it
+[02:08] cut square steps out of it. Looks like
+[02:10] someone took a bite.
+[02:12] It saw that, threw it out and tore it
+[02:14] along the flow instead. Then little rips
+[02:16] inside so it feels fast. And the layers,
+[02:19] rim, body, hot core and glow, each one
+[02:22] separate.
+[02:24] 40 seconds ago this was a banana.
+[02:27] Before we continue, subscribe and turn
+[02:28] on notifications. More AI workflows for
+[02:30] game dev are coming.
+[02:32] Step four, the best trick in this video.
+[02:34] Everything is white on purpose. Because
+[02:37] now the game can color each layer on its
+[02:39] own. Blue,
+[02:41] fire, poison, void. One drawing, every
+[02:44] color. You tell your AI, draw it in four
+[02:47] white layers so the game can color them.
+[02:50] That's how one slash works for every VFX
+[02:52] pack in my game. All 37 of them.
+[02:56] Step five, make it move. A slash isn't
+[02:59] one picture, it's 16. You tell your AI,
+[03:02] make it a 4x4 flip book. It grows in, it
+[03:06] lives and it breaks apart.
+[03:08] And look at the first try. Flat [music]
+[03:10] ends. That was my very first note. Where
+[03:14] a frame stops, the shape gets cut off.
+[03:17] So it tapered both ends to a point on
+[03:19] all 16. And now it plays like this.
+[03:25] [music]
+[03:25] Last step, into the game. You tell your
+[03:28] AI, upload them and stack the layers on
+[03:30] every slash. The game draws each layer
+[03:33] on the swing itself, one on top of the
+[03:35] other and plays the frames.
+[03:37] Same swing, before and after.
+[03:41] And every effect gets it. Hits, smoke,
+[03:44] ground marks, lightning, even the
+[03:46] tornados.
+[03:48] Now, what it gets wrong. First, it has
+[03:50] no taste. It'll tell you it's done.
+[03:53] My actual note on one ring. This looks
+[03:55] like Nintendo 64, so it drew it again.
+[03:59] Second, squares. If paint touches the
+[04:01] edge of the picture, you see a box
+[04:03] around your fire.
+[04:05] So now it checks every picture. Nothing
+[04:07] gets within four pixels of the edge.
+[04:10] Third, red. Red drops on a red slash
+[04:13] look like blood. And on Roblox, that can
+[04:15] get your account a warning. Ask me how I
+[04:18] know. So now red is only ever glow,
+[04:21] flame, or smoke
+[04:23] from a blank canvas to this.
+[04:30] So that's the whole workflow. Connect
+[04:32] it, make it draw in white layers one
+[04:34] frame at a time. If you make something
+[04:36] with this, show me in my Discord. The
+[04:38] links in the description. Next video,
+[04:40] animations. How I put real sword moves
+[04:42] on a Roblox body with AI. See you in the
+[04:45] next one.
+[04:46] >> [music]
+[04:54] [music]

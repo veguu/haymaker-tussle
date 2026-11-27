@@ -1,0 +1,21 @@
+﻿Title:    I Let AI Make Roblox VFX Abilities...  we are so finished😭
+Channel:  Roni
+Length:   07:12
+Uploaded: 20260328
+Views:    100375
+URL:      https://www.youtube.com/watch?v=IsOaOGhq93M
+
+Chapters:
+  [00:00] Introduction to project
+  [01:02] First AI prompt attempt
+  [02:22] Testing the first ability
+  [03:36] Second prompt implementation
+  [05:09] Final tests and reflection
+
+Description:
+im roni and this is my first post! the mic is all weird because im using a 10€ headphone mic...
+
+
+
+
+tags: #roblox #robloxstudio #robloxscripting #robloxvfx #gamedev #ai #aicoding #robloxdev

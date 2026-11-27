@@ -1,0 +1,165 @@
+﻿[00:00] Okay, today I'm going to show you how I
+[00:02] got real sword animations into my Roblox
+[00:04] game without animating a single frame
+[00:06] because I can't animate and AI can't
+[00:09] either, not yet. I asked it for a sword
+[00:11] swing and got a folding chair falling
+[00:13] down the stairs.
+[00:16] So, there's two ways that actually work.
+[00:18] One, take existing animations made for
+[00:20] Unreal Engine and move them onto a
+[00:22] Roblox body. Two, free motion capture.
+[00:26] Film a real person and the computer
+[00:28] copies the moves. Today, I'm doing both
+[00:31] and both can be free so you can see them
+[00:33] actually work and see everything that
+[00:36] goes wrong.
+[00:37] Here's what you need, an AI agent like
+[00:39] Claude or Codex, Unreal Engine, Blender
+[00:42] and Free Mocap and those three are all
+[00:44] free and some existing sword animations.
+[00:47] You can buy them or get them another
+[00:49] way. There's free ones, too. So, besides
+[00:51] your AI, this can cost you nothing. You
+[00:53] don't need to know what a rig is. Every
+[00:55] step comes with what to tell your AI in
+[00:57] normal words. You just copy it.
+[01:00] Step one, get the moves. Any existing
+[01:02] animations work, bought or free. Fab is
+[01:05] a good place to buy them and it has a
+[01:06] free filter, too. Just check the license
+[01:08] lets you use them outside Unreal. Then,
+[01:10] add them to a project. Most of these are
+[01:12] made for this guy, Unreal's mannequin,
+[01:14] 71 bones, every finger, every twist. A
+[01:18] Roblox body has 15 parts, 15. It doesn't
+[01:22] even have fingers.
+[01:24] Step two, get the moves out of Unreal
+[01:26] without clicking anything. Unreal can
+[01:29] run a Python script with no window open.
+[01:31] So, your AI writes one that goes through
+[01:33] a clip and saves where every bone is on
+[01:35] every frame and don't stress, you don't
+[01:38] write that. You tell your AI, "Open my
+[01:40] Unreal project with no window and export
+[01:43] every bone of this clip frame by frame."
+[01:46] Now, it's just numbers and numbers are
+[01:48] something your AI can actually read.
+[01:51] Step three, the hard part. 71 bones onto
+[01:54] 15 parts. The fingers and the twist
+[01:56] bones, gone. The spine folds into two
+[01:59] pieces. Every arm and leg copies where
+[02:01] the real one points. But a Roblox body
+[02:04] isn't shaped like a person. The arms are
+[02:06] short and the torso is a brick. So if
+[02:09] you just copy the angles, the hands miss
+[02:11] the sword. So it works backwards. It
+[02:13] puts the hand on the sword first and
+[02:15] then bends the arm to reach it. You tell
+[02:18] your AI, move this onto the Roblox R15
+[02:21] body and keep both hands on the sword.
+[02:24] And now he's stabbing himself a lot.
+[02:28] A long sword on a short body goes
+[02:29] straight through the torso. Over all my
+[02:31] weapon types, that was 1,700 frames.
+[02:34] >> [music]
+[02:35] >> So it checks every single frame, blade
+[02:37] against body. When they touch, it moves
+[02:39] the hands and clears the blade. 1,700
+[02:43] down to 67. I can live with 67.
+[02:46] You tell your AI, check every frame and
+[02:49] keep the blade out of the body.
+[02:51] Last step, into the game. You tell your
+[02:53] AI, turn these into game data and play
+[02:55] them on my character. And here's the
+[02:57] part I love. The sword is in the data,
+[02:59] too, frame by frame. So the server
+[03:02] swings the exact same blade you see. If
+[03:05] it looks like it hit, it hit.
+[03:07] Unreal on the left, Roblox on the right.
+[03:10] Same moves, 15 parts.
+[03:15] >> [music]
+[03:16] >> Before we continue, subscribe and turn
+[03:17] on notifications. More AI workflows for
+[03:19] game dev are coming.
+[03:21] >> [music]
+[03:21] >> Now, what if the move you want doesn't
+[03:23] exist? That's motion capture. And you
+[03:25] don't need one of those suits with the
+[03:27] little balls on it.
+[03:28] >> Free MoCap is free and open source. It
+[03:31] tracks your body from normal videos,
+[03:33] webcams, GoPros, phones. One thing
+[03:36] first, I don't own three cameras. So
+[03:38] this guy is a random example video from
+[03:40] Free MoCap's own GitHub. You can
+[03:42] download it for free right here.
+[03:45] Step one, install it. Go to
+[03:47] freemocap.org,
+[03:49] hit download, and run the installer. If
+[03:52] Windows warns you, click more info then
+[03:54] run anyway. Or just tell your AI,
+[03:57] install Free MoCap for me.
+[03:59] Step two, film it. Put two or three
+[04:01] cameras around the same spot and print a
+[04:03] checkerboard. Wave the board where every
+[04:05] camera can see it. That's how the app
+[04:07] works out where each camera is standing.
+[04:09] One camera works, too, but you only get
+[04:12] flat 2D because one camera can't see
+[04:14] depth. Then step into the middle and do
+[04:16] your moves.
+[04:18] Like our example guy, real room, three
+[04:20] cameras. And don't stress. You can just
+[04:23] give your AI your videos and tell it,
+[04:25] "Use free mocap to turn these into an
+[04:27] animation." That's how I did this one.
+[04:29] Here's what it does.
+[04:31] Step three, into the app. Playback,
+[04:33] import videos, one video per camera.
+[04:36] Tell it your board size and hit
+[04:37] calibrate. That took about 15 seconds.
+[04:40] Step four, one setting really matters.
+[04:43] Change the detector to mediapipe.
+[04:45] Otherwise, it won't make you a Blender
+[04:47] file. Hit process mocap. This short clip
+[04:50] took 45 seconds on the CPU alone. No
+[04:53] graphics card needed. And there he is.
+[04:56] Every joint tracked in all three
+[04:58] cameras. And it hands you a Blender file
+[05:00] with a moving skeleton. Plus FBX and BVH
+[05:04] if you need those.
+[05:05] Last step, Roblox. You tell your AI,
+[05:08] "Take this capture and put it on a
+[05:10] Roblox R15 body."
+[05:12] This time, there's no bones to copy,
+[05:14] just dots. So it aims every part at the
+[05:17] dots. Shoulder to elbow, elbow to wrist,
+[05:20] hip to knee. From a guy in a room to
+[05:23] this.
+[05:24] >> [music]
+[05:32] >> Now, [music] what it gets wrong. First,
+[05:34] straight arms. When your arm is
+[05:36] straight, the dots can't say which way
+[05:38] it's twisted. So it keeps the last good
+[05:40] bend. Second, it's body only. Mocap has
+[05:44] no idea you're holding a sword. That's a
+[05:46] separate step. Third, it doesn't know
+[05:48] where the floor is. So on every frame,
+[05:51] it puts the lowest foot back on the
+[05:53] ground. And it's only as good as your
+[05:55] video. This one's six frames a second.
+[05:57] Fast moves need a lot more.
+[06:00] So use existing animations when you can,
+[06:02] and can the moves nobody has.
+[06:05] So that's the whole workflow. Get the
+[06:07] moves, export them, move them onto the
+[06:08] body, and clean them up. And both ways
+[06:10] can be free. If you make something with
+[06:12] this, show me in my Discord. The link's
+[06:14] in the description. Next video, music.
+[06:17] How I make my game songs for free on my
+[06:19] own PC.
+[06:20] See you in the next one.
+[06:22] >> [music]
+[06:32] [music]

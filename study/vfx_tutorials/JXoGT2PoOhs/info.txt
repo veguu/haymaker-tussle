@@ -1,0 +1,47 @@
+﻿Title:    Roblox VFX Tutorial Part 2
+Channel:  Ampro
+Length:   18:29
+Uploaded: 20240219
+Views:    188376
+URL:      https://www.youtube.com/watch?v=JXoGT2PoOhs
+
+Description:
+Second part will have the explosion effect. Let me know what you guys think about this video format in the comments. Also thanks for all the support!
+
+--Discord--
+https://discord.com/invite/FBHuztQyyM
+
+--Textures--
+Main Slash
+Slash: rbxassetid://13805841956
+SlashWind: rbxassetid://16009567511
+Wind1: rbxassetid://13832097149
+Wind2: rbxassetid://14858385745
+
+Hit
+Dots1: rbxassetid://14111878332
+Light: rbxassetid://16010390262
+Shards: rbxassetid://16010204912
+Shards1: rbxassetid://13802469635
+
+--Music Credits--
+
+Music: herbal tea by Artificial.Music
+Source: https://soundcloud.com/artificial-music/tea
+License: http://creativecommons.org/licenses/by/3.0/
+
+Music: And So It Begins by Artificial.Music
+Source: https://soundcloud.com/artificial-music/and-so-it-begins
+License: http://creativecommons.org/licenses/by/3.0/
+
+Music: New Window by Artificial.Music
+Source: https://soundcloud.com/artificial-music/window
+License: http://creativecommons.org/licenses/by/3.0/
+
+Music: Sticky Puddles by Artificial.Music
+Source: https://soundcloud.com/artificial-music/sticky-puddles
+License: http://creativecommons.org/licenses/by/3.0/
+
+Music: Your Time Has Come by Artificial.Music
+Source: https://soundcloud.com/artificial-music/ythc
+License: http://creativecommons.org/licenses/by/3.0/

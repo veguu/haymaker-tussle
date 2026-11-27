@@ -1,0 +1,65 @@
+﻿Title:    2025 Roblox VFX Scripting Tutorial | In under 10 Minutes
+Channel:  MoldySugar
+Length:   10:49
+Uploaded: 20250214
+Views:    121219
+URL:      https://www.youtube.com/watch?v=XXCGWREKpo0
+
+Chapters:
+  [00:00] Intro
+  [00:09] Quick Setup
+  [00:28] Cloning
+  [02:53] Emitting Particles
+  [03:45] How to play Audio
+  [04:16] Enabling Effects
+  [05:46] Rock Module
+  [08:04] Camera Shake
+  [08:51] Color Correction
+  [09:21] Outro
+  [09:40] VFX Showcases
+
+Description:
+This video took quite a while to make but that's what happens when marvel rivals is taunting me but anyways, I show how to use modules, how to script vfx, how to play sounds through code, and many other things in this video that hopefully help you on your VFX journey and please ask questions in the comments if your stuck or need help. Other than that Ill see you all next time and subscribe and like if you can!
+All Links mentioned are here below:
+
+Script/Code Links from order in video:
+https://github.com/Cdet3452/2025VFXScriptingTutorialScripts
+I made it copyable from github and as simple as I could 
+
+Model and Audio Links:
+
+Tutorial Example Model-https://create.roblox.com/store/asset/118138043592328/2025VFXTutorialExampleModel
+
+Tutorial Audio-
+https://create.roblox.com/store/asset/128690660595672/VFXTutorialAudio
+
+Debri Floor-https://create.roblox.com/store/asset/76211305832672/DebriFloor
+
+Modules Used:
+Rock Module-https://create.roblox.com/store/asset/18226131230/RockModule-V10?viewFromStudio=true&keyword=&searchId=61c28784-7288-4819-b045-8391a4de2cbc
+
+CamShakeModule-https://create.roblox.com/store/asset/1461025953/Camera-Shaker
+
+Music:
+And So It Begins (Inspired By Crush - Sometimes)
+Sticky Puddles
+Lukrembo - Bread (freetouse.com)
+03 - some endings are just so dissatisfying
+
+Video Chapters:
+0:00-Intro
+0:09-Quick Setup
+0:28-Cloning
+2:53-Emitting Particles
+3:45-How to play Audio
+4:16-Enabling Effects
+5:46-Rock Module
+8:04-Camera Shake
+8:51-Color Correction
+9:21-Outro
+9:40-VFX Showcases
+
+
+
+#robloxdev #robloxvfx #RobloxStudio #Tutorial #RobloxTutorial #VFX #VFXTutorial
+I don't own or claim the music used in this video

@@ -1,0 +1,54 @@
+﻿Title:    How to Make VFX in Roblox Studio With AI
+Channel:  SyphoDev
+Length:   07:42
+Uploaded: 20261107
+Views:    37792
+URL:      https://www.youtube.com/watch?v=a1OgxDbcapA
+
+Chapters:
+  [00:00] 100 Roblox VFX made by AI
+  [00:28] What you need
+  [01:29] Why AI VFX look bad
+  [03:04] Letting Claude see its own VFX
+  [04:25] Making a move from scratch
+  [05:44] Making it look pro
+  [06:54] Wrap up
+
+Description:
+How to make VFX in Roblox Studio with AI: 100 moves, all running live in Roblox, and I didn't place a single particle.
+
+From anime and battlegrounds-style ultimates to fireballs, lightning and black holes, Claude Code built every one of these effects, the textures, the 3D models and the timing. My first AI VFX looked bad, like a water dragon that was just a beam with a blob on the front. This video shows exactly what changed, so you can make effects like these for your own Roblox game.
+
+You'll see why AI-made VFX usually look bad, and the rules pro Roblox anime VFX artists actually follow, measured frame by frame at 60 fps: a flash that lasts 1-4 frames, slashes that are full size on frame one, a long charge with a tiny hit, and a white-hot core with colour only at the edges. Then I show how I gave Claude a way to see its own work, a browser simulator of Roblox's ParticleEmitter, so it can check every frame before anything touches your game. Plus over 2,000 textures made with code instead of borrowed VFX packs, and real 3D models made in Blender for dragons, swords and craters.
+
+Then we make an original move from scratch: the brief, the layers, the automatic frame checks, a blind review against real pro effects, and building it straight into Roblox Studio through the Studio MCP.
+
+You need Claude Code, my free Roblox VFX skill, Blender, Roblox Studio with the Studio MCP turned on, and a Roblox Open Cloud API key. Never set up Claude Code? Full setup tutorial: https://youtu.be/afuKhenJldY
+
+CHAPTERS
+0:00 100 Roblox VFX made by AI
+0:28 What you need
+1:29 Why AI VFX look bad
+3:04 Letting Claude see its own VFX
+4:25 Making a move from scratch
+5:44 Making it look pro
+6:54 Wrap up
+
+LINKS
+Free Roblox VFX skill (and my other Roblox skills): https://github.com/SyphoDev-yt/roblox-ai-skills
+Claude Code + Roblox Studio setup tutorial: https://youtu.be/afuKhenJldY
+AI Roblox Dev Course (£20 Paid): https://payhip.com/b/S9gWL
+Discord (help, the VFX texture pack, vote on the next video): https://discord.gg/Q3QAdegewT
+Claude Code: https://claude.com/claude-code
+Blender: https://www.blender.org
+Roblox Creator Hub: https://create.roblox.com
+
+CREDITS
+Pro effects shown briefly for study and commentary:
+Frigid Rush by Hazaze (YouTube)
+Saber's Excalibur Morgan in ROBLOX by Pidgey (YouTube)
+Fire Moveset Showcase by Pew (YouTube)
+All Battlegrounds Impact Frames by Footyeeeee (YouTube)
+Music: "Hip Hop 02" by Lily J (Mixkit Stock Music Free License)
+
+#roblox #robloxstudio #claudecode
