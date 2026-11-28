@@ -187,8 +187,10 @@ return {
 		local behind = Environment.lobbyBehindCorridor(LOBBY, ARENA)
 		assert(Environment.inCorridor(behind, 0, 20, -300, 1), "right behind the arena")
 		assert(not Environment.inCorridor(behind, 0, 20, 150, 1), "the behind view stays behind")
-		-- beside the oval arena (Quarry's; Gnomon's before it was deleted), level with it, is not in either view
-		local gnomon = Round.arenaFor(ARENA, Envs.Maps.quarry, nil)
+		-- beside the old oval arena (Gnomon's, then the old Quarry's; no map keeps it since map2s-2, so a stand-in
+		-- with its numbers: the widest shape a map has had), level with it, is not in either view
+		local gnomon =
+			Round.arenaFor(ARENA, { arena = { semiX = 213, semiZ = 176, spawnShare = 0.65 } }, nil)
 		assert(
 			not Environment.inCorridor(Environment.lobbyCorridor(LOBBY, gnomon), 330, 30, -150, 16),
 			"beside, near"

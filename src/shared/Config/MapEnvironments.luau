@@ -656,8 +656,11 @@ meadowEnvironment.sunRays = { intensity = 0.05, spread = 0.15 }
 -- (haze 0: at the LOWEST graphics quality the Atmosphere's haze paints a blue band under the horizon, the split he
 -- disliked, MEASURED 2026-11-26 at quality 1; the gradient sky blends the horizon by itself, and density still hazes
 -- the far islands at every quality)
+-- (density 0.34, was 0.28: THE FAR ISLANDS HARD TO SEE AT EVERY GRAPHICS SETTING, his pick B, 2026-11-28, for EVERY
+-- map: Roblox draws the distance blur only at the top settings (measured: Studio Level17 and up), so for most players
+-- the haze is what softens the far islands; a little more of it, the blur still adds on top where it draws)
 meadowEnvironment.atmosphere = {
-	density = 0.28,
+	density = 0.34,
 	offset = 0.35,
 	colour = { 196, 225, 251 },
 	decay = { 150, 196, 246 },
@@ -708,7 +711,9 @@ MapEnvironments.Maps.meadow = {
 	-- the phone path: far islands and small far detail come out of a phone's copy of the map, and so does the floor
 	-- flowers' B layer (meadow.py floor_flowers: phones keep layer A, 40% of the flowers), and the grass grain under
 	-- the studs (life-4: a second see-through layer over most of the screen, about 0.35 ms of GPU on a PC at quality
-	-- 10, measured 2026-11-26; phones keep the painted ground map, which carries the look)
+	-- 10, measured 2026-11-26; phones keep the painted ground map, which carries the look); and the waterfall's
+	-- spray, splash drops and ripples (its parts named "..._PhoneOff", HT_Waterfalls, design/maps/suite/studio_falls.py:
+	-- phones keep the sheets, the lip foam and the landing foam and mist)
 	phoneHide = {
 		"_FarN",
 		"_FarNE",
@@ -719,6 +724,7 @@ MapEnvironments.Maps.meadow = {
 		"_FarHouse_",
 		"_FloorFlowers_B_",
 		"HT_GrassGrain",
+		"_PhoneOff",
 	},
 	-- FULL OF LIFE (owner 2026-11-26, his picks from a list; every model and motion checked by him in the Blender
 	-- preview, design/maps/suite/meadow_life.py): the pieces are in the map's model under HT_Life (Studio:
@@ -862,9 +868,10 @@ MapEnvironments.FieldGrassRing = {
 	height = 2.6, -- the tallest clump at scale 1 (field_grass.py), under a fighter's 5
 }
 
--- MAP 2 OF THE ARENA SUITE, "The Limestone Pit" (Sunbaked Quarry; owner's pick 2026-11-21 from the design sheet
--- design/maps/out/suite/design_2-6/; design/maps/suite/quarry.py): the freshly sawn top of a sandstone block in open
--- sky, the quarry's works floating round it, the Great Derrick for its landmark. Map 1's clear air with a warmer sun.
+-- MAP 2 OF THE ARENA SUITE, "The Old Quarry" (rebuilt 2026-11-26/27 to Map 1's bar, the owner's pick C, every piece
+-- approved in Blender: design/maps/suite/quarry.py, quarry_game.py; HANDOFF map2-1 .. map2-16, map2s-1, map2s-2): a
+-- circle of blue-grey flagstones with orange sand drifts, high in the sky, the old quarry's ruined islands round it and
+-- the Great Derrick swinging on its island to the north. Golden afternoon light (his pick "A + D", 2026-11-26).
 -- NOT IN THE ROTATION until the owner approves it (game.json Maps.Rotation).
 -- A DEEP copy: Quarry owns every table in it, so tuning Map 1's air (meadowEnvironment) never changes Map 2's.
 local function deepCopy(t: any): any
@@ -875,15 +882,58 @@ local function deepCopy(t: any): any
 	return out
 end
 local quarryEnvironment = deepCopy(meadowEnvironment)
+-- THE GOLDEN AFTERNOON (his pick "A + D", design/maps/suite/quarry_look.py LIGHTS["A"]): the sun low in the west of
+-- the afternoon, warm on the sandstone, the flags blue-grey. TUNED ON SCREEN (map2s-2, 2026-11-28; LESSONS: measure
+-- the pixels): LIGHTS["A"]'s own numbers came out about 1.3x too bright and orange all over (floor 180,157,146 against
+-- the painted preview's 133,136,144 from the same camera, work/map2s-2/); a less orange sun, cooler shade light, a
+-- milder grade and exposure -0.4 bring the floor, sand and derrick within a few levels of the preview. The
+-- atmosphere takes the preview's mid-sky blue instead of peach (peach over a sky that is already peach at the horizon
+-- washed everything out). Haze 0 for the same reason as Map 1 (the band under the horizon at the lowest quality);
+-- density softens the far islands: 0.27, a little more than the 0.2 tuned against the preview (his pick B, 2026-11-28,
+-- for every map: the blur only draws at the top graphics settings, so the haze does that job for most players).
 quarryEnvironment.sun =
-	{ clockTime = 14.6, latitude = 50, colour = { 255, 228, 190 }, brightness = 2.5 }
+	{ clockTime = 16.4, latitude = 40, colour = { 255, 214, 172 }, brightness = 2.6 }
+quarryEnvironment.ambient = {
+	ambient = { 100, 100, 112 },
+	outdoor = { 132, 136, 150 },
+	bottom = { 40, 28, 16 },
+	shadowSoftness = 0.18,
+	diffuse = 0.7,
+	specular = 0,
+}
+quarryEnvironment.exposure = -0.4
 quarryEnvironment.grade =
-	{ saturation = 0.06, contrast = 0.18, brightness = 0, tint = { 255, 249, 240 } }
--- the clouds keep out of the view to the Great Derrick (mast at 560, -760, 416 tall; the boom and its block swing out
--- to about x 265): Gnomon's landmarks (sundial, balloons) don't exist here (fresh review 2026-11-21: a cloud crossed
--- the mast head)
-quarryEnvironment.landmarks =
-	{ { name = "Great Derrick", x = 430, y = 210, z = -720, radius = 230 } }
+	{ saturation = 0.08, contrast = 0.14, brightness = 0, tint = { 255, 248, 238 } }
+quarryEnvironment.bloom = { intensity = 0.3, size = 24, threshold = 1.5 }
+quarryEnvironment.sunRays = { intensity = 0.06, spread = 0.2 }
+quarryEnvironment.atmosphere = {
+	density = 0.27,
+	offset = 0.3,
+	colour = { 164, 176, 194 },
+	decay = { 190, 160, 130 },
+	glare = 0,
+	haze = 0,
+}
+-- the preview's own sky (design/maps/suite/quarry_sky.py): deep blue overhead, pale blue, peach at the horizon, one
+-- gradient with no line (no sky split, ever)
+quarryEnvironment.sky = {
+	textures = {
+		side = "rbxassetid://87534065196624",
+		up = "rbxassetid://102905826084723",
+		down = "rbxassetid://75181086120460",
+	},
+}
+-- Map 1's leaves and petals fall from Map 1's trees and beds: none of them are here (the quarry's own leaves in gusts
+-- come with its life, piece 3)
+quarryEnvironment.motes = { list = {} }
+-- the clouds keep out of the view to the Great Derrick: its island top at +50, the mast to 458 up, and the boom with its
+-- block swinging 25 degrees each way round the mast. Two boxes from the painted build's own vertices (map2s-2,
+-- work/map2s-2/derrick_bounds.py): the mast and its island (x 489..725, y 45..458, z -899..-671) and everything the
+-- boom sweeps over the whole swing (x 173..561, y 22..430, z -865..-468). Map 1's landmarks don't exist here.
+quarryEnvironment.landmarks = {
+	{ name = "Great Derrick", x = 607, y = 251, z = -785, radius = 207 },
+	{ name = "Derrick boom", x = 367, y = 226, z = -666, radius = 204 },
+}
 -- so the north side's drift lanes fly HIGH, over the derrick's head (Map 1's six north lanes at 210-350 studs all
 -- crossed its view); the lobby side's lanes are Map 1's
 do
@@ -896,9 +946,10 @@ do
 	for _, high in
 		{
 			-- high over the derrick (a scan of across x height on 2026-11-21: on this side only lanes about 700+ studs up
-			-- clear its view, which the check sweeps as a box out to twice its distance)
+			-- clear its view, which the check sweeps as a box out to twice its distance; re-scanned 2026-11-27 for the
+			-- rebuilt derrick and its wider swing, map2s-2: the middle lane 800 -> 850, the others still clear)
 			{ across = -650, y = 700, length = 150, speed = 1.0, phase = 0.15, stretched = 0.5 },
-			{ across = -900, y = 800, length = 160, speed = 0.9, phase = 0.6, stretched = 0.6 },
+			{ across = -900, y = 850, length = 160, speed = 0.9, phase = 0.6, stretched = 0.6 },
 			{ across = -1300, y = 950, length = 150, speed = 1.1, phase = 0.85, stretched = 0.5 },
 		}
 	do
@@ -907,18 +958,21 @@ do
 	quarryEnvironment.clouds.drift.lanes = lanes
 end
 MapEnvironments.Maps.quarry = {
-	name = "The Limestone Pit",
+	name = "The Old Quarry",
 	model = "Quarry",
 	codeObstacles = false,
+	-- THE CIRCLE, Map 1's: radius 180 (design/maps/suite/quarry.py RADIUS, the floor's collider in the map model), the
+	-- spawns at 0.9 of it, almost at the edge (Map 1's ruling, 2026-11-26)
 	arena = {
-		semiX = 213,
-		semiZ = 176,
-		spawnShare = 0.65,
+		semiX = 180,
+		semiZ = 180,
+		spawnShare = 0.9,
 	},
 	environment = quarryEnvironment,
-	-- Shared/MapExtras: the derrick's boom, its ropes and its hanging block swing slowly round the mast (5 parts).
-	-- The hub is the mast's foot (quarry.py DERRICK, arena-local; the boom's own foot, landmarks.json "pivot", sits
-	-- 16.9 studs off it), so the stay from the mast head stays on the mast.
+	-- Shared/MapExtras: the derrick's boom, its ropes and its hanging block swing round the mast (5 parts), and the
+	-- lowest-quality backdrop's boom with them (Map_Quarry_Backdrop_Boom sits inside the real one: quarry_backdrop.py),
+	-- 25 degrees each way, a full swing every 16 s, as in his preview. The hub is the mast's foot on its island
+	-- (landmarks.json "derrick" mast, arena-local), so the stay from the mast head stays on the mast.
 	spinners = {
 		{
 			mode = "swing",
@@ -928,15 +982,18 @@ MapEnvironments.Maps.quarry = {
 				"Map_Quarry_DerrickBoom_Lantern_Derrick",
 				"Map_Quarry_DerrickBoom_Rope_Derrick",
 				"Map_Quarry_DerrickBoom_Rose_Derrick",
+				"Map_Quarry_Backdrop_Boom",
 			},
-			hub = { 560, 31.4, -760 },
+			hub = { 560, 50, -760 },
 			axis = { 0, 1, 0 },
-			amp = 12, -- degrees each way: the hanging block sweeps about 60 studs
-			period = 60, -- seconds a full swing
+			amp = 25, -- degrees each way: the hanging block sweeps about 290 studs
+			period = 16, -- seconds a full swing
 		},
 	},
-	-- the phone path: the three far blocks and the far ledge come out of a phone's copy of the map
-	phoneHide = { "_FarN", "_Ledge" },
+	-- the phone path: the three far islands (_FarN, _FarNE, _FarNW) and the far ledge come out of a phone's copy of
+	-- the map, and so does the stone grain over the painted ground (Map 1's HT_GrassGrain rule, life-4), and the
+	-- waterfalls' spray, splash drops and ripples (parts named "..._PhoneOff": Map 1's rule above)
+	phoneHide = { "_FarN", "_Ledge", "HT_StoneGrain", "_PhoneOff" },
 }
 
 return MapEnvironments

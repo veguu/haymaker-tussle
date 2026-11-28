@@ -8,7 +8,11 @@
 --     this client's copy (never replicated back), so far detail costs nothing there (the phone path).
 --   * life: the map's small life (butterflies, bees, birds, balloons, animals, vines, dandelions, splashes, cloud
 --     shadows, petals; Map 1 since 2026-11-26), Shared/MapLife, stepped here in the same frame.
--- Reduced Motion: movers run at a third of the speed. Missing parts are skipped; nothing errors.
+--   * waterfalls (HT_Waterfalls, design/maps/suite/studio_falls.py; map2s-3): they move by themselves (the Beams'
+--     TextureSpeed, the particles' own clock), so nothing is stepped; only Reduced Motion touches them, set once and
+--     again when the setting changes, never per frame.
+-- Reduced Motion: movers, and the waterfalls' flow and spray, run at a third of the speed. Missing parts are skipped;
+-- nothing errors.
 
 local GuiService = game:GetService("GuiService")
 local UserInputService = game:GetService("UserInputService")
@@ -81,6 +85,31 @@ function MapExtras.new(model: Instance?, entry: any): Extras?
 		end
 	end
 	local life = if entry.life then MapLife.new(model :: Model, entry, touch) else nil
+	-- the waterfalls: their own speeds kept, so Reduced Motion scales them and turning it off puts them back exactly
+	local falls = model:FindFirstChild("HT_Waterfalls")
+	local fallBeams: { [Beam]: number } = {}
+	local fallEmitters: { ParticleEmitter } = {}
+	local fallWatch: RBXScriptConnection? = nil
+	if falls then
+		for _, d in falls:GetDescendants() do
+			if d:IsA("Beam") then
+				fallBeams[d] = d.TextureSpeed
+			elseif d:IsA("ParticleEmitter") then
+				table.insert(fallEmitters, d)
+			end
+		end
+		local function pace()
+			local k = if GuiService.ReducedMotionEnabled then MapMotion.REDUCED else 1
+			for b, speed in fallBeams do
+				b.TextureSpeed = speed * k
+			end
+			for _, e in fallEmitters do
+				e.TimeScale = k
+			end
+		end
+		pace()
+		fallWatch = GuiService:GetPropertyChangedSignal("ReducedMotionEnabled"):Connect(pace)
+	end
 	local moveParts: { BasePart } = {}
 	local clock, last = 0, nil :: number?
 	local moveFrames: { CFrame } = {}
@@ -115,6 +144,10 @@ function MapExtras.new(model: Instance?, entry: any): Extras?
 		if life then
 			life:destroy()
 			life = nil
+		end
+		if fallWatch then
+			fallWatch:Disconnect()
+			fallWatch = nil
 		end
 		for _, s in spinners do
 			for i, p in s.parts do

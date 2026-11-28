@@ -1,8 +1,9 @@
 --!strict
 -- Spec files are required BY the runner, so this path is relative to tests/.
--- The arena shapes on the game's real settings: the oval (Gnomon's doubled oval of 2026-11-10, which the maps not yet
--- rebuilt keep; Gnomon itself was deleted 2026-11-26, so Quarry stands in for it), Map 1's circle, their ring-out lines,
--- spawns, obstacles, the bots round them, and the lobby kept past the out line.
+-- The arena shapes on the game's real settings: Map 1's and Map 2's circle, their ring-out lines, spawns, obstacles,
+-- the bots round them, and the lobby kept past the out line. And the oval (Gnomon's doubled oval of 2026-11-10): no
+-- map keeps it since Map 2 was rebuilt as a circle (map2s-2, 2026-11-27), but Round still takes one, so it is
+-- checked on a stand-in entry with the old Quarry's numbers.
 local GameConfig = require("../src/shared/Config/GameConfig")
 local Envs = require("../src/shared/Config/MapEnvironments")
 local MapObstacles = require("../src/shared/Config/MapObstacles")
@@ -12,32 +13,31 @@ local BotBrain = require("../src/shared/Core/BotBrain")
 local BASE: any = GameConfig.Arena
 local LOBBY: any = GameConfig.Lobby
 local BOT: any = GameConfig.TestBot
-local OVAL: any = Round.arenaFor(BASE, (Envs :: any).Maps.quarry, nil) -- the oval, on Map 2 (Quarry)
--- Map 1, "Grassy Plains": a CIRCLE since 2026-11-22 (the owner's size, 180)
+local OVAL_ENTRY = { arena = { semiX = 213, semiZ = 176, spawnShare = 0.65 } }
+local OVAL: any = Round.arenaFor(BASE, OVAL_ENTRY, nil) -- the oval, on a stand-in map
+-- Map 1, "Grassy Plains": a CIRCLE since 2026-11-22 (the owner's size, 180); Map 2, "The Old Quarry", the same circle
+-- since its rebuild (2026-11-27)
 local MEADOW: any = Round.arenaFor(BASE, (Envs :: any).Maps.meadow, nil)
 local MEADOW_RADIUS = 180
+local CIRCLES = { meadow = true, quarry = true }
 
 return {
-	["the oval is Gnomon's doubled oval, 426 x 352 studs, as absolute numbers"] = function()
-		local shape = (Envs :: any).Maps.quarry.arena
-		assert(shape.semiX == 213 and shape.semiZ == 176, "426 x 352 studs")
+	["the oval stand-in is Gnomon's doubled oval, 426 x 352 studs, as absolute numbers"] = function()
+		assert(OVAL.SemiX == 213 and OVAL.SemiZ == 176, "426 x 352 studs")
 	end,
 
-	["a map with its own shape has the oval (owner 2026-11-20) until it is rebuilt as a circle (Map 1 is); the rest keep the base circle"] = function()
-		local g = (Envs :: any).Maps.quarry.arena
+	["Map 1 and Map 2 are circles of 180 with the spawns at 0.9; the rest keep the base circle"] = function()
 		for id, entry in (Envs :: any).Maps do
-			if id ~= "quarry" then
-				local a: any = Round.arenaFor(BASE, entry, nil)
-				if id == "meadow" then
-					assert(
-						a.SemiX == MEADOW_RADIUS and a.SemiZ == MEADOW_RADIUS,
-						"Map 1 is a circle of 180"
-					)
-				elseif entry.arena then
-					assert(a.SemiX == g.semiX and a.SemiZ == g.semiZ, id)
-				else
-					assert(a.SemiX == nil and a.StartRadius == BASE.StartRadius, id)
-				end
+			local a: any = Round.arenaFor(BASE, entry, nil)
+			if CIRCLES[id] then
+				assert(
+					a.SemiX == MEADOW_RADIUS and a.SemiZ == MEADOW_RADIUS,
+					`{id} is a circle of 180`
+				)
+				assert(entry.arena.spawnShare == 0.9, `{id} spawns almost at the edge`)
+			else
+				assert(entry.arena == nil, `{id} has its own shape: add it here`)
+				assert(a.SemiX == nil and a.StartRadius == BASE.StartRadius, id)
 			end
 		end
 	end,
