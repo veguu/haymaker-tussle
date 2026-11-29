@@ -93,6 +93,9 @@ function KnockbackService:Launch(
 	selfRecoil: boolean?
 )
 	local player = Combatants.playerOf(target)
+	if player and player:GetAttribute("HT_AdminGuard") == true then
+		return -- the admin panel's "no knockback" (AdminService sets it, the owner only)
+	end
 	if player then
 		self._remote:FireClient(player, Vector3.new(x, up, z), airUp, speedKeep, selfRecoil)
 	else

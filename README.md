@@ -1,56 +1,94 @@
 # Haymaker Tussle
 
-<!-- tldr:start -->
-> [!tldr] TL;DR
-> - Disk is the only source of truth. Studio connects via `rojo serve`.
-> - Pure logic lives in `src/shared/Core/`, Instances live at the edges.
-> - Gameplay and cross-client paths use `src/shared/Net.luau` (plain
->
-> Cost: TL;DR ~90 tok · whole note ~420 tok. Read more: ## The five standing rules · ## Layout
-<!-- tldr:end -->
+A Roblox momentum-based ring-out brawler for up to 25 players. Combat is server-authoritative:
+hits build stagger, which scales knockback; there is no conventional health/damage system.
 
-## The five standing rules
+## Architecture
 
-1. **Disk is the only source of truth.** Studio connects via `rojo serve`. Never
-   edit scripts inside Studio, never `set_script_source` over MCP. MCP is for
-   building geometry, inspection and screenshots only.
-2. **Pure logic lives in `src/shared/Core/`, Instances live at the edges.** If a
-   function can be written without touching an Instance, it must be. That is
-   what makes it testable when play mode cannot be inspected.
-3. **Gameplay and cross-client paths use `src/shared/Net.luau`** (plain
-   RemoteEvents). Knit is lifecycle and DI scaffolding, not transport.
-4. **Cosmetics can never break gameplay.** Effects resolve async, fail inert,
-   and every one is pcall-isolated.
-5. **Every tunable lives in `src/shared/Config/`.** Never hardcode a number in a
-   Service or Controller.
+- Files are the source of truth for Rojo-managed content. Never edit mapped scripts directly in Studio.
+- Keep pure rules in `src/shared/Core/`, with Instances at the edges and headless specs in `tests/`.
+- Knit provides Services, Controllers, lifecycle, and dependency injection. Gameplay networking uses
+  plain remotes in `src/shared/Net.luau`.
+- Keep cosmetic failures isolated from gameplay. Keep tunables in `src/shared/Config/`.
+- `default.project.json` defines mapped paths and properties; Studio-only content is saved separately.
 
-## Layout
+| Location | Purpose |
+| --- | --- |
+| `src/server/Services/` | Authoritative server logic |
+| `src/client/Controllers/` | Input, camera, presentation, prediction |
+| `src/shared/Core/` | Pure Luau rules |
+| `src/shared/Config/` | Configuration, including generated modules |
+| `tests/`, `lune/test.luau` | Assertion specs and custom Lune runner (not TestEZ) |
+| `tools/gen_config.py` | Repository-owned GameConfig generator |
 
-```
-src/shared/Core/        pure Luau, headless-tested   - no Instances
-src/shared/Config/      every design tunable         - data only
-src/shared/Net.luau     the one networking module    - plain RemoteEvents
-src/server/Services/    server-authoritative logic   - Knit Services
-src/client/Controllers/ input, camera, rendering     - Knit Controllers
-tests/                  *.spec.luau, headless        - `lune run test`
-```
+## Setup
 
-## Commands
+Use **either Aftman or Rokit**, not both for this project. From the Git repository root,
+run `aftman install` or `rokit install`, then `wally install` to populate ignored `Packages/`.
+Both manifests intentionally pin the same shared tools. They are the source of truth:
+
+| Tool | Shared pin |
+| --- | --- |
+| Rojo | 7.4.1 |
+| Wally | 0.3.2 |
+| Selene | 0.28.0 |
+| StyLua | 0.20.0 |
+| Lune | 0.8.9 |
+
+Rokit additionally pins `luau-lsp` 1.70.1 for editor type checking. Keep shared pins aligned
+when intentionally upgrading. Use a compatible Studio Rojo plugin (7.4.x for the current pin).
+Configuration generation requires Python 3.10+ and the pinned StyLua on PATH; no pip packages,
+Claude subscription, personal skills, MCP connector, or vault installation are required.
+On Windows, `py -3` can replace `python` if it selects Python 3.10 or newer.
+
+## Generate configuration
+
+Edit `design/game.json`, then run from the repository root:
 
 ```sh
-aftman install                 # pinned tools
-wally install                  # Knit, Promise, Signal, Trove -> Packages/
-rojo serve                     # live-sync to Studio (the ONLY sync path)
-lune run test                  # headless test suite
-selene src                     # lint
-stylua src lune                # format
-python check.py                # all gates in order
+python tools/gen_config.py
+python tools/gen_config.py --check
 ```
 
-## Working from a Rokit machine
+Never hand-edit `src/shared/Config/GameConfig.luau`. Generation formats with StyLua before
+writing; missing or failing StyLua stops generation. `--check` writes nothing and exits nonzero
+when output is missing or differs. The default root comes from the script location, so invoking
+the script by its absolute path from another directory also works. `--dir` selects another
+project; explicit `--game` and `--out` relative paths are relative to the calling directory.
+Submit the JSON source and regenerated module together when changing settings.
 
-One machine uses Rokit instead of Aftman. `rokit.toml` pins its tools (Rojo 7.7.1, Wally 0.3.2,
-Selene 0.32.0, StyLua 2.6.0, luau-lsp 1.70.1): run `rokit install`, then `wally install`. Its Rojo
-Studio plugin must match its own Rojo version. `.vscode/settings.json` points the Luau extension at this
-Rojo project. How the systems fit together is in `Haymaker Tussle - System Overview.md`, and the
-controls and punch hitbox in `docs/Controls and Punch Hitbox.md`.
+`LobbyLayout.luau` has a separate existing generator: `python design/lobby/gen_layout.py`
+(also supports `--check`), requiring `design/lobby/out/cliffside/collision.json` from the lobby build.
+See `tools/PROVENANCE.md` for GameConfig generator attribution and license terms.
+
+## Verify changes
+
+Run from the repository root before syncing changed code:
+
+```sh
+rojo build default.project.json -o build-check.rbxl
+lune run test
+selene src
+stylua --check src lune tests
+python tools/gen_config.py --check
+```
+
+The `.rbxl` build output is ignored by Git. Check each command's result: missing tools,
+skipped checks, or zero tests do not count as a pass. Format only intended files with
+`stylua <paths>`; preserve existing StyLua/Selene configuration. Run generator regression
+tests with `python -B tools/test_gen_config.py` when changing the generator.
+Headless tests do not replace targeted Studio multiplayer/input playtests.
+
+## Collaborate and synchronize
+
+1. Inspect `git status`; preserve both developers' uncommitted work and coordinate overlapping edits.
+2. Fetch and pull safely before syncing. Resolve conflicts without discarding another person's work.
+3. Agree who is syncing: only one developer and one sync mechanism writes to Team Create at a time.
+4. In Studio Edit mode, run `rojo serve default.project.json` and connect the matching Rojo plugin.
+   It live-syncs mapped content; disconnect while preparing changes that must not sync yet.
+5. Share only intended changes. AI assistants commit/push only with explicit developer approval.
+   Coordinate Studio-only saves separately; Rojo does not save or publish the place.
+
+See `WORKING TOGETHER.md` for team rules, relevant recent `HANDOFF.md` sections for current work,
+`BUILD.md` for build stages, and `Haymaker Tussle - System Overview.md` for orientation.
+Use current manifests and code when older documentation disagrees.

@@ -41,6 +41,8 @@ export type EventName =
 	| "BodyReset" -- server to a player's client: you've been moved: drop all momentum, face this way, and why
 	| "AfkToggle" -- client to server: switch my AFK (sit out rounds) on or off. No arguments, ever.
 	| "BotsFreezeToggle" -- client to server: stop or restart every bot (inspection; Studio or the place's owner only). No arguments, ever.
+	| "AdminCommand" -- client to server: an admin panel command (a name from Core/Admin.COMMANDS) and at most one value; the owner or a Studio test only (Config/Admin), checked on every call
+	| "AdminState" -- server to the admin's client only: the panel's state (a table) and a line saying what the last command did
 	| "AbilityBuy" -- client to server: buy this ability kit (a kit id string) with Coins
 	| "AbilityEquip" -- client to server: wear this owned ability kit (a kit id string)
 	| "AbilityResult" -- server to client: how your buy or equip went: action, kit id, "ok" or why not
@@ -57,8 +59,9 @@ export type EventName =
 	| "CoinsEarned" -- server to client: what the round just paid you: total Coins, and each line (label, Coins)
 	| "QuestState" -- server to one client: your daily quest board (Core/Quests.view) and a line for the toast, or nil
 	| "QuestClaim" -- client to server: claim this daily quest (its id string), or nil for "send me my board"
-	| "LobbyFlight" -- server to one client: the Haymaker glove threw you: from, to, apex, seconds (your client flies you)
-	| "LobbyFx" -- server to all: a lobby set piece moved: "bell" (it rang) or "glove" (it punched)
+	| "LobbyFlight" -- server to one client: the Haymaker glove threw you: from, to, apex, seconds (your client flies you); nil = stop
+	| "LobbyFx" -- server to all: a lobby set piece moved: "bell" (it rang) or "glove" (it punched); to one: "stand" (get up off your seat)
+	| "LobbyStand" -- client to server: get me up off this lobby seat. No arguments, ever.
 
 local Net = {}
 

@@ -75,6 +75,13 @@ local lastAfkToggle: { [Player]: number } = {}
 local folder: Folder
 local ringOut: RemoteEvent
 local filling = false
+-- THE ADMIN PANEL (AdminService checks who asks; the owner only, 2026-11-27): a held countdown, a time limit on the
+-- fight (the game has none: nil), and bot fill switched off.
+local paused = false
+local pausedLeft: number? = nil -- the held countdown's seconds left (nil: none was running)
+local fightLimit: number? = nil
+local noFill = false
+local GUARD = "HT_AdminGuard" -- on a player: never counted out by where they are (the panel's "no ring-out")
 local BOT_COLOURS = {
 	Color3.fromRGB(226, 88, 72),
 	Color3.fromRGB(72, 120, 226),
@@ -122,19 +129,35 @@ local function publish()
 		total += 1
 	end
 	folder:SetAttribute("Total", total)
-	folder:SetAttribute("CountdownEnd", if endsAt then serverTime(endsAt) else nil)
+	-- (a fight's admin time limit goes out as FightEnd, so the HUD's countdowns never see it; a held countdown
+	-- goes out as Paused, its seconds left, with no CountdownEnd)
+	local running = endsAt ~= nil and not paused
+	folder:SetAttribute(
+		"CountdownEnd",
+		if running and phase ~= "Fighting" then serverTime(endsAt :: number) else nil
+	)
+	folder:SetAttribute(
+		"FightEnd",
+		if running and phase == "Fighting" then serverTime(endsAt :: number) else nil
+	)
+	folder:SetAttribute("Paused", if paused then pausedLeft or 0 else nil)
 end
 
 local function setPhase(nextPhase: string, seconds: number?)
 	phase = nextPhase
 	endsAt = if seconds then os.clock() + seconds else nil
+	if paused then
+		pausedLeft = seconds -- a new countdown starts held too
+	end
 	trace(`phase {phase}{if seconds then ` for {seconds} s` else ""}`)
 	publish()
 end
 
 -- The Studio test bot, when it exists and is allowed to count.
 local function fillOn(): boolean
-	return (cfg.BotFill or 0) > 0 and (RunService:IsStudio() or not cfg.BotFillStudioOnly)
+	return not noFill
+		and (cfg.BotFill or 0) > 0
+		and (RunService:IsStudio() or not cfg.BotFillStudioOnly)
 end
 
 -- The test bot counts in Studio, and anywhere bots fill the rounds (Team Test runs on a real server).
@@ -174,19 +197,10 @@ end
 -- Builds the fill bots a round starting now would need, in rows just BEHIND the lobby's spawn patch (in the
 -- background: building rigs takes a moment). The round waits while `filling`. (They stood along the viewing
 -- edge until 2026-11-10 b, right in everyone's view of the arena.)
-local function fillUp()
-	if filling or not fillOn() then
-		return
-	end
-	local need = math.min(cfg.BotFill, cfg.MaxPlayers) - #ready()
-	if need <= 0 then
-		return
-	end
-	filling = true
+local function lobbySpots(need: number): { CFrame }
 	local lobby: any = GameConfig.Lobby
 	local x0, x1 = Lobby.bounds(lobby)
 	local z0 = lobby.SpawnZ + lobby.SpawnSpread + 8 -- behind the spawn patch, facing the arena over it
-	local have = #Knit.GetService("DummyService"):FillBots()
 	local spots: { CFrame } = {}
 	local perRow = 8
 	for i = 0, need - 1 do
@@ -196,6 +210,20 @@ local function fillUp()
 		local at = Vector3.new(x, lobby.FloorY + Lobby.heightAt(lobby, z) + STAND_HEIGHT, z)
 		table.insert(spots, CFrame.lookAt(at, at - Vector3.zAxis))
 	end
+	return spots
+end
+
+local function fillUp()
+	if filling or not fillOn() then
+		return
+	end
+	local need = math.min(cfg.BotFill, cfg.MaxPlayers) - #ready()
+	if need <= 0 then
+		return
+	end
+	filling = true
+	local have = #Knit.GetService("DummyService"):FillBots()
+	local spots = lobbySpots(need)
 	task.spawn(function()
 		local ok, err = pcall(function()
 			Knit.GetService("DummyService"):SpawnFill(spots, BOT_COLOURS, have + 1)
@@ -356,7 +384,11 @@ local function checkOuts()
 			continue
 		end
 		local root = Combatants.rootOf(model)
-		if root and Round.isOut(live, root.Position.X, root.Position.Y, root.Position.Z) then
+		if
+			root
+			and not (player ~= nil and player:GetAttribute(GUARD) == true)
+			and Round.isOut(live, root.Position.X, root.Position.Y, root.Position.Z)
+		then
 			noteOut(model, false)
 		end
 	end
@@ -369,7 +401,7 @@ local function beginFight()
 	settleOuts()
 	local result = Round.settle(countStanding())
 	if result == "fight" then
-		setPhase("Fighting", nil)
+		setPhase("Fighting", fightLimit) -- nil unless the admin panel set a time limit
 		return
 	end
 	-- Everyone else left during the countdown: there's no fight to have.
@@ -416,6 +448,9 @@ end
 
 local function step()
 	local now = os.clock()
+	if paused and endsAt and pausedLeft then
+		endsAt = now + pausedLeft -- held by the admin panel: the countdown stays where it was
+	end
 	if phase == "Intermission" then
 		local list = ready()
 		local count = #list
@@ -455,7 +490,11 @@ local function step()
 		end
 	elseif phase == "Fighting" then
 		checkOuts()
-		if Round.batchDue(arena, firstOutAt, now) then
+		if endsAt and now >= endsAt then
+			-- the admin panel's time limit ran out: whoever is out goes out, and nobody wins
+			settleOuts()
+			finishRound(nil)
+		elseif Round.batchDue(arena, firstOutAt, now) then
 			settleOuts()
 			local result = Round.settle(countStanding())
 			if result == "winner" then
@@ -511,6 +550,129 @@ function RoundService:NoteHit(victim: Model, by: Model)
 	if phase == "Fighting" and self:IsStanding(victim) and self:IsStanding(by) then
 		Knit.GetService("RewardService"):Hit(by)
 	end
+end
+
+-- THE ADMIN PANEL (owner 2026-11-27). AdminService has already checked who is asking and what they sent; each of
+-- these just does it and returns a line for the panel.
+
+--- Start a round now: an intermission's countdown is cut to nothing (the map and any fill bots still come in first,
+--- and it still needs Round.MinPlayers fighters), a round's own countdown ends at once, the winner's moment is
+--- skipped. Lets go of a held countdown.
+function RoundService:AdminStart(): string
+	if not cfg.Enabled then
+		return "rounds are switched off"
+	end
+	paused, pausedLeft = false, nil
+	if phase == "Starting" then
+		beginFight()
+		return "countdown skipped: fight"
+	elseif phase == "Fighting" then
+		publish()
+		return "a round is already being fought"
+	elseif phase == "RoundOver" then
+		endRound()
+	end
+	setPhase("Intermission", 0)
+	return "starting a round now"
+end
+
+--- End the round now with no winner and go straight back to the intermission (its countdown starts again).
+function RoundService:AdminStop(): string
+	paused, pausedLeft = false, nil
+	if phase == "Starting" or phase == "Fighting" then
+		settleOuts()
+		finishRound(nil)
+		endRound()
+		return "round stopped: no winner"
+	elseif phase == "RoundOver" then
+		endRound()
+		return "round ended"
+	end
+	publish()
+	return "no round to stop"
+end
+
+--- Hold (true) or carry on (false) whichever countdown is running: the intermission's, the round's start, a fight's
+--- time limit, the winner's moment. Outs are still settled while it's held.
+function RoundService:AdminPause(on: boolean): string
+	if on and not paused then
+		paused = true
+		pausedLeft = if endsAt then math.max(endsAt - os.clock(), 0.1) else nil
+	elseif not on and paused then
+		paused = false
+		if pausedLeft then
+			endsAt = os.clock() + pausedLeft
+		end
+		pausedLeft = nil
+	end
+	publish()
+	return if paused then "countdown held" else "countdown running"
+end
+
+--- Stop the round and start another at once: on the map that's up when `sameMap` (MapService keeps it for the
+--- next round), otherwise on the rotation's next (or the locked map).
+function RoundService:AdminRestart(sameMap: boolean): string
+	if sameMap then
+		Knit.GetService("MapService"):AdminKeepNext()
+	end
+	self:AdminStop()
+	return self:AdminStart() .. (if sameMap then " on the same map" else " on the next map")
+end
+
+--- A time limit on the fight in seconds (0: none, the game's own rule). A fight under way gets it from now.
+function RoundService:AdminLength(seconds: number): string
+	fightLimit = if seconds > 0 then seconds else nil
+	if phase == "Fighting" then
+		endsAt = if fightLimit then os.clock() + fightLimit else nil
+		if paused then
+			pausedLeft = fightLimit
+		end
+		publish()
+	end
+	return if fightLimit then `fights end after {fightLimit} s` else "no time limit"
+end
+
+--- Bot fill on or off (off: a round is only the players and the bots already here).
+function RoundService:AdminFill(on: boolean): string
+	noFill = not on
+	return if on then "bot fill on" else "bot fill off"
+end
+
+--- The round as the panel shows it.
+function RoundService:AdminState(): { [string]: any }
+	return { paused = paused, fightLimit = fightLimit or 0, fill = not noFill, phase = phase }
+end
+
+--- Builds `count` fill bots for the panel: on the live arena's spawn oval, or behind the lobby's spawn patch when
+--- there's no arena; a round that's on takes them in at once. Yields while they're built. How many were made.
+function RoundService:AdminSpawn(count: number): number
+	local dummies = Knit.GetService("DummyService")
+	local have = #dummies:FillBots()
+	local spots: { CFrame } = {}
+	if ActiveArena.hasArena() then
+		for _, spawn in Round.spawnPoints(ActiveArena.get(), count, math.random() * math.pi * 2) do
+			local at = Vector3.new(spawn.x, arena.CenterY + STAND_HEIGHT, spawn.z)
+			table.insert(spots, CFrame.lookAt(at, at + Vector3.new(spawn.faceX, 0, spawn.faceZ)))
+		end
+	else
+		spots = lobbySpots(count)
+	end
+	local made = dummies:SpawnFill(spots, BOT_COLOURS, have + 1)
+	if phase == "Starting" or phase == "Fighting" then
+		for _, model in made do
+			if model.Parent and not roster[model] then
+				roster[model] = nameOf(model)
+				standing[model] = true
+				lastHits[model] = nil
+				CollectionService:AddTag(model, FIGHTER_TAG)
+				if phase == "Starting" then
+					model:SetAttribute(HOLD, true)
+				end
+			end
+		end
+		publish()
+	end
+	return #made
 end
 
 function RoundService:KnitInit()

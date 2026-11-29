@@ -12,9 +12,15 @@
 -- out 5 studs and spring back), "bell" swings the bell (Lobby_Bell_*) on its hanger. Each plays its sound if one
 -- is set (Lobby.Sky.Bell.Sound, Lobby.Sky.Glove.Sound). Reduced Motion: the sound only.
 --
+-- THE PICNIC LAWN'S SEATS (owner, 2026-11-20: Bell Rock as a hangout; LobbyService puts a Seat, attribute
+-- HT_LobbySeat, on every bench, cushion and stool): the game switches Roblox's own jumping off, and jumping is how
+-- Roblox lets you out of a seat, so while you sit on one of these a "Stand" action is bound (Space, gamepad A or Y,
+-- and an on-screen button on a touch screen, above the game's own Space binding) that stands you up.
+--
 -- COST: nothing runs until an event arrives; a flight binds one render step for its few seconds, a swing tweens
--- at most four parts.
+-- at most four parts; a seat binds one action while you sit.
 
+local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -30,12 +36,22 @@ local LobbyFlightController = Knit.CreateController({ Name = "LobbyFlightControl
 
 local cfg: any = GameConfig.Lobby
 local STEP_NAME = "HT_LobbyFlight"
+local STAND_ACTION = "HT_LobbyStand"
+local SEAT_ATTRIBUTE = "HT_LobbySeat"
 local PUNCH_OUT = 5 -- studs the glove shoots out
 local rest: { [BasePart]: CFrame } = {} -- each moving mesh's place in the model, so repeated swings never drift
+local found: { [string]: { BasePart } } = {} -- the meshes per prefix, looked up once
+local standRemote: RemoteEvent? = nil
 
 -- The lobby model's meshes whose names start with `prefix` (and are not the frame or the rock of the same name).
+-- Looked up once and kept; looked up again only if the model was replaced.
 local function meshes(prefix: string): { BasePart }
+	local cached = found[prefix]
+	if cached and #cached > 0 and cached[1].Parent then
+		return cached
+	end
 	local list: { BasePart } = {}
+	found[prefix] = list
 	local lobby = workspace:FindFirstChild("HT_Lobby")
 	local model = lobby and lobby:FindFirstChild("Model")
 	if not model then
@@ -146,6 +162,13 @@ local function ringBell()
 	nextSwing()
 end
 
+-- Stops a flight under way (the server cancelled it: a round took you, or you were moved).
+local function stopFlying()
+	pcall(function()
+		RunService:UnbindFromRenderStep(STEP_NAME)
+	end)
+end
+
 local function fly(from: Vector3, to: Vector3, apex: number, seconds: number)
 	local player = Players.LocalPlayer
 	local character = player.Character
@@ -179,18 +202,86 @@ local function fly(from: Vector3, to: Vector3, apex: number, seconds: number)
 	end)
 end
 
+-- While this humanoid sits on a lobby seat, a Stand action is bound; it is unbound the moment they get up.
+local function watchSeats(humanoid: Humanoid)
+	humanoid.Seated:Connect(function(active: boolean, seat: BasePart?)
+		ContextActionService:UnbindAction(STAND_ACTION)
+		if not active or not seat or seat:GetAttribute(SEAT_ATTRIBUTE) ~= true then
+			return
+		end
+		ContextActionService:BindActionAtPriority(
+			STAND_ACTION,
+			function(_name: string, state: Enum.UserInputState)
+				if state ~= Enum.UserInputState.Begin then
+					return Enum.ContextActionResult.Pass
+				end
+				-- the server breaks the seat's weld (the game's jump is off, so this is the way out); the button
+				-- goes away when the humanoid reports it is up (Seated false), not before
+				humanoid.Sit = false
+				if standRemote then
+					standRemote:FireServer()
+				end
+				return Enum.ContextActionResult.Sink
+			end,
+			true,
+			Enum.ContextActionPriority.High.Value + 10,
+			Enum.KeyCode.Space,
+			Enum.KeyCode.ButtonA,
+			Enum.KeyCode.ButtonY
+		)
+		ContextActionService:SetTitle(STAND_ACTION, "Stand")
+	end)
+	humanoid.Destroying:Connect(function()
+		ContextActionService:UnbindAction(STAND_ACTION)
+	end)
+	local character = humanoid.Parent
+	local player = Players.LocalPlayer
+	local removing
+	removing = player.CharacterRemoving:Connect(function(old: Model)
+		if old == character then
+			ContextActionService:UnbindAction(STAND_ACTION)
+			removing:Disconnect()
+		end
+	end)
+end
+
 function LobbyFlightController:KnitStart()
 	if not cfg.Enabled or not cfg.Sky or not cfg.Sky.Enabled then
 		return
+	end
+	local player = Players.LocalPlayer
+	local function onCharacter(character: Model)
+		local humanoid = character:WaitForChild("Humanoid", 10)
+		if humanoid and humanoid:IsA("Humanoid") then
+			watchSeats(humanoid)
+		end
+	end
+	player.CharacterAdded:Connect(onCharacter)
+	if player.Character then
+		task.spawn(onCharacter, player.Character)
 	end
 	task.spawn(function()
 		local flight = Net.client("LobbyFlight")
 		if flight then
 			flight.OnClientEvent:Connect(
-				function(from: Vector3, to: Vector3, apex: number, seconds: number)
-					fly(from, to, apex, seconds)
+				function(from: Vector3?, to: Vector3?, apex: number?, seconds: number?)
+					if from and to and apex and seconds then
+						fly(from, to, apex, seconds)
+					else
+						stopFlying()
+					end
 				end
 			)
+		end
+	end)
+	task.spawn(function()
+		standRemote = Net.client("LobbyStand")
+		-- any move the server makes of your body (a round's spawn, a catch, the lobby's spawn) ends a flight
+		local reset = Net.client("BodyReset")
+		if reset then
+			reset.OnClientEvent:Connect(function()
+				stopFlying()
+			end)
 		end
 	end)
 	task.spawn(function()
@@ -201,6 +292,13 @@ function LobbyFlightController:KnitStart()
 					punchGlove()
 				elseif kind == "bell" then
 					ringBell()
+				elseif kind == "stand" then
+					-- the server stood us up off a lobby seat (a round is about to move us): stand here too
+					local character = Players.LocalPlayer.Character
+					local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+					if humanoid then
+						humanoid.Sit = false
+					end
 				end
 			end)
 		end
