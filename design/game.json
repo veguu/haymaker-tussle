@@ -855,7 +855,8 @@
   "Maps": {
    "Enabled": true,
    "Rotation": [
-    "meadow"
+    "meadow",
+    "quarry"
    ],
    "StartMap": "",
    "ChangeEveryRounds": 1,

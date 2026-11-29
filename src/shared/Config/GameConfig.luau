@@ -718,6 +718,7 @@ local GameConfig = {
 		Enabled = true,
 		Rotation = {
 			"meadow",
+			"quarry",
 		},
 		StartMap = "",
 		ChangeEveryRounds = 1,
