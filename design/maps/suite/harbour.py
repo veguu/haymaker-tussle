@@ -1350,7 +1350,11 @@ def breaker_isle():
 
 
 # ---------------------------------------------------------------------------------- the four floes near the arena
-FLOES = (("FloeNW", -330.0, -150.0, 14.0, "buoy"), ("FloeNE", 330.0, -160.0, 4.0, "flag"), ("FloeSW", -300.0, 230.0, -6.0, "crates"), ("FloeSE", 310.0, 230.0, 8.0, "cairn"))
+# map3-6 (owner 2026-11-29: "put the little islands next to the main arena a little further ... players shouldn't be able to
+# land on them, they're there purely to be visual background islands"): moved out so each one's near edge is ~382 studs from
+# the centre (they were 315-340; the ring-out line is 240), 40+ studs clear of every other island; was
+# (-330,-150), (330,-160), (-300,230), (310,230).
+FLOES = (("FloeNW", -407.0, -138.0, 14.0, "buoy"), ("FloeNE", 394.0, -172.0, 4.0, "flag"), ("FloeSW", -403.0, 149.0, -6.0, "crates"), ("FloeSE", 389.0, 183.0, 8.0, "cairn"))
 
 
 def floes():
@@ -1428,7 +1432,9 @@ def far_peaks():
 # snow and ice (no pines, no people): an open-water hole they dive into, broken ice round it, a drift mound they slide
 # down, granite boulders on the shore. The penguins themselves are life (harbour_life.py). Built LAST, so every other
 # island's geometry is exactly as before.
-ROOKERY = dict(cx=-352.0, cz=36.0, rx=66.0, rz=56.0, top=-10.0, depth=90.0)
+# map3-6: moved further out (near edge 288 -> ~374 from the centre); the west gap had no room that far out, so it turned
+# to the NNW gap between the town and the lighthouse rock (low, under the sight line to the lighthouse). Was (-352, 36).
+ROOKERY = dict(cx=-136.0, cz=-424.0, rx=66.0, rz=56.0, top=-10.0, depth=90.0)
 
 
 def rookery_isle():
@@ -1600,6 +1606,143 @@ def arena():
     arena_edge()
 
 
+# ---------------------------------------------------------------------------------- SNOWMEN (map3-6, 2026-11-28)
+# Owner: "wait cna we add snowman on some of the islands". Five, each its own, on the arena side of five islands, clear of
+# everything the islands and the life put there (the life anchors), in their OWN element and one region ("Snowmen"), so
+# the approved islands' meshes are untouched; built LAST (`--only Snowmen` builds just them from harbour_r4_dry's frames).
+PAL.update({"paint_carrot": (srgb(232, 122, 44), srgb(250, 164, 84), srgb(160, 70, 34))})
+SNOWMEN = (("Town", "top", "paint_red"), ("Lighthouse", "bucket", "paint_teal"), ("Camp", "beanie", "paint_mustard"),
+           ("Racks", "pot", "paint_navy"), ("Bay", "beanie", "paint_red"))
+SNOW_R4 = os.path.join(_d, "..", "out", "suite", "harbour_r4_dry", "landmarks.json")
+
+
+class _Frame:
+    """An island's frame from its recorded data (harbour.py's Isle maths, nothing built or registered)."""
+
+    def __init__(self, name, d):
+        self.name, self.M = name, Matrix(d["M"])
+        self.rx, self.rz, self.top, self.hole, self.hill = d["rx"], d["rz"], d["top"], d["hole"], d["hill"] or 0.0
+        s = sum(map(ord, name))
+        self.shape = lambda a: 1.0 + 0.06 * math.sin(3 * a + s) + 0.035 * math.sin(5 * a + s * 0.7) + 0.02 * math.sin(9 * a + s * 1.3)
+
+    def f(self, u, v):
+        return math.hypot(u / self.rx, v / self.rz) / self.shape(math.atan2(v / self.rz, u / self.rx))
+
+    def surf(self, u, v):
+        f = self.f(u, v)
+        if self.hole and f < self.hole:
+            return self.top - 0.9
+        return self.top + 0.8 * (1.0 - min(1.0, f)) + self.hill * math.exp(-((f / 0.5) ** 2))
+
+    def pt(self, u, v, h):
+        return self.M @ Vector((u, v, h))
+
+
+def snowman(p, yaw, s, hat, scarf, rng, reg, el="Snowman"):
+    """A snowman facing local -y: three faceted snowballs on a drift, coal eyes and buttons, a carrot nose, stick arms
+    with twigs, a scarf with a hanging end, and a hat (top hat, bucket, knit beanie with a bobble, or an old pot)."""
+    m = Matrix.Translation(p) @ Rz(yaw) @ Matrix.Scale(s, 4)
+    place(el, "snow_top", flatlump(3.6, rng, squash=0.3), m @ T(0, 0, -0.3) @ Rz(rng.uniform(0, 6.28)), reg)
+    for r, z in ((2.7, 2.1), (2.0, 5.5), (1.4, 8.0)):
+        place(el, "snow_top", lump(r, rng, squash=0.94, jitter=0.05, subdiv=2, flat_bottom=0.1), m @ T(0, 0, z) @ Rz(rng.uniform(0, 6.28)), reg)
+    for sx in (-0.48, 0.48):  # coal eyes
+        place(el, "bark_tar", bbox((0.36, 0.3, 0.36), 0.08), m @ T(sx, -1.22, 8.2), reg)
+    place(el, "paint_carrot", cone(0.32, 1.8, 6), m @ T(0, -1.2, 7.95) @ Rx(math.pi / 2 - 0.12), reg)  # the carrot
+    for z in (4.9, 5.6, 6.3):  # coal buttons
+        y = -math.sqrt(max(0.1, 2.0 ** 2 - (z - 5.5) ** 2)) + 0.05
+        place(el, "bark_tar", bbox((0.42, 0.34, 0.42), 0.08), m @ T(0, y, z - 0.21), reg)
+    for sd in (-1, 1):  # stick arms with twigs
+        a0, a1 = Vector((sd * 1.7, 0.0, 6.0)), Vector((sd * 4.3, -0.3, 7.7 + rng.uniform(-0.6, 0.6)))
+        place(el, "bark", rod(a0, a1, 0.15, 5), m, reg)
+        mid = a0.lerp(a1, 0.75)
+        place(el, "bark", rod(mid, mid + Vector((sd * 0.5, -0.2, 1.0)), 0.09, 4), m, reg)
+        place(el, "bark", rod(a1, a1 + Vector((sd * 0.7, 0.1, 0.3)), 0.08, 4), m, reg)
+    place(el, scarf, hoop(1.5, 0.34, sides=6, n=20), m @ T(0, 0, 7.05) @ Rx(math.pi / 2), reg)  # the scarf, its end hanging
+    place(el, scarf, bbox((0.75, 0.3, 2.3), 0.08), m @ T(0.8, -1.55, 4.75) @ Ry(0.12) @ Rx(-0.12), reg)
+    if hat == "top":
+        place(el, "bark_tar", disc(1.55, 0.22, 12), m @ T(0, 0, 9.15), reg)
+        place(el, "bark_tar", cone(0.95, 2.1, 10, r2=0.98), m @ T(0, 0, 9.3), reg)
+        place(el, "paint_red", cone(1.0, 0.38, 10, r2=1.0), m @ T(0, 0, 9.4), reg)
+    elif hat == "bucket":
+        place(el, "paint_navy", cone(1.25, 1.6, 10, r2=1.0), m @ T(0, 0, 9.0) @ Ry(0.16), reg)
+        place(el, "paint_white", hoop(1.1, 0.07, sides=4, n=12, arc=math.pi), m @ T(0, 0, 10.1) @ Ry(0.16), reg)
+    elif hat == "beanie":
+        place(el, scarf, cone(1.38, 1.3, 10, r2=0.55), m @ T(0, 0, 8.95), reg)
+        place(el, "paint_white", cone(1.46, 0.45, 10, r2=1.46), m @ T(0, 0, 8.85), reg)
+        place(el, "paint_white", lump(0.5, rng, squash=0.95, jitter=0.05, subdiv=1, flat_bottom=0.0), m @ T(0, 0, 10.45), reg)
+    elif hat == "pot":
+        place(el, "stone_slate", cone(1.25, 1.1, 10, r2=1.15), m @ T(0, 0, 9.0) @ Ry(-0.12), reg)
+        place(el, "stone_slate", rod(Vector((1.1, 0, 9.5)), Vector((2.5, 0, 9.3)), 0.14, 4), m @ Ry(-0.12), reg)
+
+
+def snowmen():
+    rng = random.Random(3901)
+    full = bool(LIFE_AT.get("pine"))  # a whole-map build has recorded everything; `--only Snowmen` reads harbour_r4_dry's
+    src = DATA if full else json.load(open(SNOW_R4, encoding="utf-8"))
+    LA, IS = (LIFE_AT if full else src["life"]), src["isles"]
+    obs = []  # (x, y, radius) in Blender: everything a snowman must keep clear of
+    for p in LA.get("pine", []):
+        obs.append((p["p"][0], p["p"][1], 11.0 * p["s"] * 0.95 + 1.0))
+    for r in LA.get("roof", []):
+        t = Matrix(r["m"]).translation
+        obs.append((t.x, t.y, math.hypot(r["w"] + 2 * r["over_l"], r["d"] + 2 * r["over_d"]) / 2 + 3.0))
+    for h in LA.get("hut", []):
+        for k, rad in (("m", 8.5), ("hole", 4.0), ("stool", 3.0)):
+            q = Matrix(h["m"]).translation if k == "m" else Vector(h[k])
+            obs.append((q.x, q.y, rad))
+    for r in LA.get("rack", []):
+        t = Matrix(r["m"]).translation
+        obs.append((t.x, t.y, r["length"] / 2 + 5.0))
+    for ln in LA.get("lane", []):
+        obs += [(p[0], p[1], ln["w"] / 2 + 2.5) for p in ln["pts"]]
+    obs += [(p["p"][0], p["p"][1], 3.0) for p in LA.get("lamp", [])]
+    obs += [(p["p"][0], p["p"][1], 5.0) for p in LA.get("door", [])]
+    obs += [(Matrix(c["m"]).translation.x, Matrix(c["m"]).translation.y, math.hypot(c["w"], c["d"]) / 2 + 12.0) for c in LA.get("cabin", [])]
+    obs += [(Matrix(b["m"]).translation.x, Matrix(b["m"]).translation.y, 20.0) for b in LA.get("boat", [])]
+    obs += [(h["top"][0], h["top"][1], 5.0) for h in LA.get("hoist", [])]
+    obs += [(t["hole"][0], t["hole"][1], 3.5) for t in LA.get("tipup", [])]
+    obs += [(Matrix(p["m"]).translation.x, Matrix(p["m"]).translation.y, 3.0) for p in LA.get("pennant", [])]
+    for key, rad in (("smokehouse", 16.0), ("campfire", 10.0), ("lamp", 40.0)):
+        d = src.get(key)
+        if d:
+            obs.append((d["x"], -d["z"], rad))
+    sh, racks = src.get("smokehouse"), LA.get("rack", [])
+    if sh and racks:  # the fox's path from the smokehouse to the rack nearest the arena (harbour_life.py Q)
+        a = Vector((sh["x"], -sh["z"], 0.0))
+        b = min((Matrix(r["m"]).translation for r in racks), key=lambda t: t.length)
+        obs += [(a.lerp(b, q / 10).x, a.lerp(b, q / 10).y, 6.0) for q in range(11)]
+    O = np.array(obs)
+    placed = []
+    for name, hat, scarf in SNOWMEN:
+        I = _Frame(name, IS[name])
+        fmin = (I.hole + 0.08) if I.hole else 0.3
+        best = None
+        for _ in range(4000):
+            ang = rng.uniform(math.pi * 1.12, math.pi * 1.88)  # the arena side (local -y)
+            f = rng.uniform(fmin, 0.84)
+            u, v = math.cos(ang) * I.rx * f * I.shape(ang), math.sin(ang) * I.rz * f * I.shape(ang)
+            if not (fmin <= I.f(u, v) <= 0.86):
+                continue
+            p = I.pt(u, v, 0.0)
+            gap = np.hypot(O[:, 0] - p.x, O[:, 1] - p.y) - O[:, 2]
+            if gap.min() < 3.2 or any((p - q).length < 30 for q in placed):
+                continue
+            score = p.length + rng.uniform(0, 6)
+            if best is None or score < best[0]:
+                best = (score, u, v, float(gap.min()))
+        if best is None:
+            print("SNOWMAN no clear spot on", name, flush=True)
+            continue
+        _, u, v, gap = best
+        p = I.pt(u, v, I.surf(u, v))
+        d = Vector((-p.x, -p.y, 0.0)).normalized()
+        yaw = math.atan2(d.x, -d.y) + rng.uniform(-0.3, 0.3)
+        snowman(p, yaw, 0.9, hat, scarf, rng, "Snowmen")
+        placed.append(Vector((p.x, p.y, 0.0)))
+        life("snowman", p=p, yaw=yaw, isle=name, hat=hat, reg="Snowmen")
+        print(f"SNOWMAN {name} at {p.x:.0f},{p.y:.0f},{p.z:.1f} clear by {gap:.1f}", flush=True)
+
+
 import random  # noqa: E402
 
 paint_floor = lambda *a, **k: None  # noqa: E731  (the floor is flat-colour meshes: arena_floor)
@@ -1612,6 +1755,6 @@ DATA["jobs"] = {
 }
 ALL_ISLES = {"Town": harbour_town, "Lighthouse": lighthouse_isle, "Bay": bay_isle, "Quay": quay_isle, "Camp": camp_isle, "Racks": racks_isle,
              "Pines": pine_isle, "Cliff": cliff_isle, "Breaker": breaker_isle, "Floes": floes, "Far": far_peaks, "Rookery": rookery_isle,
-             "Arena": arena}
+             "Arena": arena, "Snowmen": snowmen}
 BUILDERS = [harbour_town] if SAMPLE else ([ALL_ISLES[n] for n in ONLY] if ONLY else list(ALL_ISLES.values()))
 sketch_run(NAME, BUILDERS, lambda X, Z: None, landmark=())

@@ -41,6 +41,8 @@ GROUPS = (
     ("Arena", lambda n: n in ("Fighter", "Over") or n.startswith(("Look_Floor", "Look_Rim", "Look_IceMarks"))),
     ("Islands", lambda n: n.startswith("Look_") and n.count("_") == 1 and not n.startswith(("Look_Floor", "Look_Rim"))),
     ("Life", lambda n: n.startswith("Look_") and len(n) > 6 and n[6] == "_"),
+    ("Snowmen", lambda n: n.startswith("Look_Snowman_") and not n.startswith(("Look_Snowman_Show", "Look_Snowman_Smash", "Look_Snowman_Round"))),
+    ("Snowman showroom", lambda n: n.startswith(("Look_Snowman_Show", "Look_Snowman_Smash", "Look_Snowman_Round"))),
 )
 
 

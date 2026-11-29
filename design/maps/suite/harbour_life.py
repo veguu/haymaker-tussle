@@ -27,11 +27,12 @@ import json
 import math
 import os
 import random
+import sys
 
 import bmesh
 import bpy
 import numpy as np
-from mathutils import Euler, Matrix, Vector
+from mathutils import Euler, Matrix, Quaternion, Vector
 
 SRC = globals().get("LIFE_FROM") or os.path.dirname(bpy.data.filepath)
 DATA = json.load(open(os.path.join(SRC, "landmarks.json"), encoding="utf-8"))
@@ -2099,10 +2100,190 @@ def piece_V():
     REPORT["V"] = f"{n} walkers on the town lanes, a shoveller (3 throws, twice a loop)" + (", two kids sledding on the pine hill" if made_sled else ", no clear sledding run")
 
 
+# ===================================================================================================================== W
+def arena_snowman(name, col, rng, k=0.62):
+    """A snowman for the arena (the island snowmen's build at ~6 studs; a fighter is 5), its pieces separate so it can
+    break: three snowballs (eyes and carrot on the head, buttons, stick arms and the scarf on the middle) and the hat.
+    Returns {piece: (object, local centre at the root, radius)}; the root faces local -y."""
+    snow = mat((242, 246, 252), alpha=True)
+    coal, carrot, bark = mat((40, 40, 46)), mat((232, 122, 44)), mat((96, 74, 60))
+    scarf = mat(rng.choice(((190, 52, 44), (52, 128, 132), (214, 166, 60), (52, 70, 110))))
+    P = {}
+    for nm, r, z in (("base", 2.7, 2.1), ("mid", 2.0, 5.5), ("head", 1.4, 8.0)):
+        o = obj(f"{name}_{nm}", BALL, col, (0, 0, 0), snow)
+        P[nm] = (o, Vector((0, 0, z * k)), r * k)
+
+    def detail(ball, nm, build):  # a Blocks child of a ball, laid out in studs round the ball's centre
+        o_, _, r_ = P[ball]
+        b = Blocks()
+        build(b)
+        c = b.make(f"{name}_{nm}", col, parent=o_)
+        c.scale = (1 / r_, 1 / r_, 1 / r_)
+        return c
+    detail("head", "Face", lambda b: b.box(coal, (0.3 * k * 1.6, -1.22 * k, 0.2 * k), (0.36 * k, 0.3 * k, 0.36 * k))
+           .box(coal, (-0.3 * k * 1.6, -1.22 * k, 0.2 * k), (0.36 * k, 0.3 * k, 0.36 * k))
+           .box(carrot, (0, -1.2 * k - 0.85 * k, -0.05 * k), (0.5 * k, 0.5 * k, 1.8 * k), taper=0.15, rot=(math.pi / 2, 0, 0)))
+
+    def mid_bits(b):
+        for dz in (-0.6, 0.1, 0.8):
+            b.box(coal, (0, -math.sqrt(max(0.1, 4.0 - dz * dz)) * k, dz * k), (0.42 * k, 0.34 * k, 0.42 * k))
+        for sd in (-1, 1):
+            b.box(bark, (sd * 2.9 * k, -0.15 * k, 1.3 * k), (2.8 * k, 0.28 * k, 0.28 * k), rot=(0, -sd * 0.55, 0))
+            b.box(bark, (sd * 3.9 * k, -0.2 * k, 2.3 * k), (0.9 * k, 0.18 * k, 0.18 * k), rot=(0, -sd * 1.1, 0))
+        for i in range(10):  # the scarf: a ring of blocks at the neck and its end hanging down the front
+            a = i / 10 * TAU
+            b.box(scarf, (math.cos(a) * 1.45 * k, math.sin(a) * 1.45 * k, 1.55 * k), (1.0 * k, 0.6 * k, 0.6 * k), rot=(0, 0, a + math.pi / 2))
+        b.box(scarf, (0.8 * k, -1.75 * k, 0.4 * k), (0.75 * k, 0.3 * k, 2.3 * k), rot=(-0.12, 0.12, 0))
+    detail("mid", "Bits", mid_bits)
+    hb = Blocks()
+    hat = rng.choice(("top", "bucket", "beanie", "pot"))
+    if hat == "top":
+        hb.box(coal, (0, 0, 0.1 * k), (3.0 * k, 3.0 * k, 0.22 * k)).box(coal, (0, 0, 1.2 * k), (1.9 * k, 1.9 * k, 2.1 * k)).box(scarf, (0, 0, 0.45 * k), (1.95 * k, 1.95 * k, 0.38 * k))
+    elif hat == "bucket":
+        hb.box(mat((52, 70, 110)), (0, 0, 0.8 * k), (2.4 * k, 2.4 * k, 1.6 * k), taper=0.8)
+    elif hat == "beanie":
+        hb.box(scarf, (0, 0, 0.7 * k), (2.6 * k, 2.6 * k, 1.3 * k), taper=0.45).box(mat((246, 246, 246)), (0, 0, 0.22 * k), (2.8 * k, 2.8 * k, 0.45 * k)).box(mat((246, 246, 246)), (0, 0, 1.55 * k), (0.8 * k, 0.8 * k, 0.8 * k))
+    else:
+        hb.box(mat((76, 82, 98)), (0, 0, 0.55 * k), (2.4 * k, 2.4 * k, 1.1 * k)).box(mat((76, 82, 98)), (1.8 * k, 0, 0.9 * k), (1.4 * k, 0.28 * k, 0.28 * k))
+    ho = hb.make(f"{name}_Hat", col)
+    P["hat"] = (ho, Vector((0, 0, (8.0 + 1.25) * k)), 1.0)
+    return P
+
+
+def piece_W():
+    """Snowmen ON THE ARENA (owner 2026-11-28: "add the SNOWMAN on the arena ... scattered and random ... if players run
+    towards them itll just break the snowman"): a few at random spots on the snow (never on the ice), no collision. Two
+    run-throughs a loop: a fighter runs into one (A at 9 s, B at 24 s) and it BREAKS (the balls fly and slump into the
+    snow and fade, the hat spins off, a puff); a new one builds itself at the other spot (B at 15 s, A again at 27 s).
+    (Game: a client effect; a new random set each round; break when a character comes within ~3 studs; rebuild at a
+    random snow cell some seconds later; a few small parts tweened + a puff burst; phones fewer snowmen.)"""
+    C = coll("W_ArenaSnowmen")
+    rng = random.Random(3623)
+    suite = os.path.dirname(os.path.abspath(globals().get("__file__") or ""))
+    sys.path.insert(0, suite)
+    import harbour_floor as HF
+    L = HF.layout()
+    okm = (L["snow"] | L["trod"]) & ~HF.grow(L["stream"] | L["plate"], 3) & (HF.DIST > 0.15) & (HF.DIST < 0.85)
+    js, is_ = np.nonzero(okm)
+    xy = np.stack((-HF.R + is_ * 2 + 1.0, -HF.R + js * 2 + 1.0), 1)
+    cam = bpy.data.objects["Fighter"].matrix_world.translation.copy()
+    seen = xy[(xy[:, 1] > -125) & (xy[:, 1] < 30) & (np.abs(xy[:, 0]) < 95)]
+    spots = [Vector((*seen[rng.randrange(len(seen))], 0.0))]
+    while len(spots) < 2:
+        q = Vector((*seen[rng.randrange(len(seen))], 0.0))
+        if (q - spots[0]).length > 45:
+            spots.append(q)
+    tries = 0
+    while len(spots) < 6 and tries < 5000:
+        tries += 1
+        q = Vector((*xy[rng.randrange(len(xy))], 0.0))
+        if all((q - s).length > 40 for s in spots):
+            spots.append(q)
+
+    def yaw_for(p):
+        d = Vector((cam.x - p.x, cam.y - p.y, 0)).normalized()
+        return math.atan2(d.x, -d.y) + rng.uniform(-0.5, 0.5)
+    for k, p in enumerate(spots[2:]):  # the standing ones
+        P = arena_snowman(f"Life_ArenaSnowman_S{k}", C, rng)
+        yw = yaw_for(p)
+        R = Matrix.Rotation(yw, 3, "Z")
+        for nm, (o, loc, r) in P.items():
+            o.location = p + R @ loc
+            o.rotation_euler = (0, 0, yw)
+            if nm != "hat":
+                o.scale = (r, r, r)
+    G, FR = 70.0, frames_every(1)
+    msnow = mat((242, 246, 252), alpha=True)
+    for k, (spot, t_build, t_break) in enumerate(((spots[0], 27.0, 9.0), (spots[1], 15.0, 24.0))):
+        P = arena_snowman(f"Life_ArenaSnowman_{'AB'[k]}", C, rng)
+        yw = yaw_for(spot)
+        R = Matrix.Rotation(yw, 3, "Z")
+        d_cam = Vector((spot.x - cam.x, spot.y - cam.y, 0)).normalized()
+        run = (Vector((d_cam.y, -d_cam.x, 0)) * (1 if k == 0 else -1) - d_cam * 0.3).normalized()
+        sims = {}
+        for nm, (o, loc, r) in P.items():
+            p0 = spot + R @ loc
+            out = Vector((p0.x - spot.x, p0.y - spot.y, 0))
+            out = out.normalized() if out.length > 0.1 else Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), 0)).normalized()
+            up = {"base": 3.0, "mid": 7.0, "head": 11.0, "hat": 15.0}[nm]
+            v = run * rng.uniform(7, 12) + out * rng.uniform(2, 5) + Vector((0, 0, up * rng.uniform(0.85, 1.15)))
+            ax = Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1))).normalized()
+            zg = r * 0.35 if nm != "hat" else 0.25
+            tl = (v.z + math.sqrt(v.z * v.z + 2 * G * max(0.0, p0.z - zg))) / G
+            sims[nm] = (o, p0, v, ax, rng.uniform(5, 10), tl, zg, r)
+        for nm, (o, p0, v, ax, w, tl, zg, r) in sims.items():
+            L_, Rr, S, A = [], [], [], []
+            for f in FR:
+                t = ((f - F0) / FPS) % 30.0
+                sb, sk = (t - t_build) % 30.0, (t - t_break) % 30.0
+                base_scale = r if nm != "hat" else 1.0
+                q = Euler((0, 0, yw))
+                alpha, sc_ = 1.0, (base_scale,) * 3
+                pos = p0.copy()
+                if sk < sb:  # broken (or gone)
+                    if sk < 3.4:
+                        tf = min(sk, tl)
+                        pos = p0 + v * tf + Vector((0, 0, -0.5 * G * tf * tf))
+                        if sk > tl:  # landed: slide to a stop
+                            tau = min(sk - tl, 0.35)
+                            vh = Vector((v.x, v.y, 0))
+                            pos = pos + vh * (tau - tau * tau / 0.7)
+                            pos.z = zg
+                        rq = Euler((0, 0, yw)).to_quaternion() @ Quaternion(ax, w * min(sk, tl))
+                        q = rq.to_euler()
+                        if nm != "hat" and sk > tl:
+                            sq = min(1.0, (sk - tl) / 0.15)
+                            sc_ = (base_scale * (1 + 0.35 * sq), base_scale * (1 + 0.35 * sq), base_scale * (1 - 0.6 * sq))
+                        alpha = 1.0 - ease((sk - 2.0) / 1.2)
+                        if nm == "hat" and sk > 3.2:
+                            sc_ = (0.0, 0.0, 0.0)
+                    else:
+                        sc_ = (0.0, 0.0, 0.0)
+                else:  # built (or building)
+                    if sb < 1.5:
+                        win = {"base": (0.0, 0.45), "mid": (0.35, 0.8), "head": (0.7, 1.15), "hat": (1.05, 1.5)}[nm]
+                        g = ease((sb - win[0]) / (win[1] - win[0]))
+                        sc_ = (base_scale * g,) * 3 if nm != "hat" else ((1.0,) * 3 if g > 0 else (0.0,) * 3)
+                        if nm == "hat":
+                            pos = p0 + Vector((0, 0, 3.0 * (1 - g)))
+                L_.append(pos)
+                Rr.append(tuple(q))
+                S.append(sc_)
+                A.append(alpha)
+            for i in range(3):
+                anim(o, "location", i, FR, [p[i] for p in L_])
+                anim(o, "rotation_euler", i, FR, unwrap([r_[i] for r_ in Rr]))
+                anim(o, "scale", i, FR, [s_[i] for s_ in S])
+            if nm != "hat":
+                anim(o, "color", 3, FR, A)
+        for j in range(6):  # the puff where it bursts, and a smaller one where it builds
+            p0 = spot + Vector((rng.uniform(-1.5, 1.5), rng.uniform(-1.5, 1.5), rng.uniform(1.0, 4.0)))
+            po = obj(f"Life_ArenaSnowman_{'AB'[k]}_Puff{j}", PUFF, C, p0, msnow)
+            puff_keys(po, p0, p0 + run * 2 + Vector((0, 0, 1.5)), p0 + run * rng.uniform(3, 6) + Vector((rng.uniform(-2, 2), rng.uniform(-2, 2), 2.0)), 0.8, rng.uniform(2.5, 4.0), 0.6, sec(t_break), 30, hold=True)
+        for j in range(3):
+            p0 = spot + Vector((rng.uniform(-1.5, 1.5), rng.uniform(-1.5, 1.5), 0.6))
+            po = obj(f"Life_ArenaSnowman_{'AB'[k]}_Build{j}", PUFF, C, p0, msnow)
+            puff_keys(po, p0, p0 + Vector((0, 0, 1.0)), p0 + Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), 1.8)), 0.6, 2.0, 0.45, sec(t_build), 26, hold=True)
+        root, parts = person(f"Life_ArenaSnowman_{'AB'[k]}_Runner", C, ((190, 52, 44), (52, 128, 132))[k], (60, 60, 70), ((52, 70, 110), (214, 166, 60))[k])
+        t0, t1 = t_break - 40 / 24.0, t_break + 35 / 24.0
+
+        def rfn(t, t0=t0, t1=t1, spot=spot, run=run, tb=t_break):
+            tt = min(max(t * 30.0, t0), t1)
+            return spot + run * 24.0 * (tt - tb), (0, 0, yaw_to(run))
+        bake(root, rfn, step=1)
+        visible(root, [(t0, t1)])
+        walk_limbs(parts, 144, amp=0.8)
+        side = Vector((-run.y, run.x, 0))
+        camera(f"Look_W_Snowman{'AB'[k]}", spot + side * 26 * (1 if (side.dot(Vector((cam.x - spot.x, cam.y - spot.y, 0))) > 0) else -1) + Vector((0, 0, 7)), spot + Vector((0, 0, 3)), 40)
+    camera("Look_W_ArenaSnowmen", (0.0, -215.0, 70.0), (0.0, 0.0, 0.0), 32)
+    REPORT["W"] = (f"{len(spots)} snowmen on the arena's snow ({len(spots) - 2} standing; A breaks at 9 s and comes back at 27 s, "
+                   f"B builds at 15 s and breaks at 24 s), spots {[(round(s.x), round(s.y)) for s in spots]}")
+
+
 # ===================================================================================================================== run
 PIECES = {"A": piece_A, "B": piece_B, "C": piece_C, "D": piece_D, "E": piece_E, "F": piece_F, "G": piece_G, "H": piece_H, "I": piece_I,
           "J": piece_J, "K": piece_K, "L": piece_L, "M": piece_M, "P": piece_P, "Q": piece_Q, "R": piece_R, "S": piece_S, "T": piece_T,
-          "U": piece_U, "V": piece_V}
+          "U": piece_U, "V": piece_V}  # W (the first arena snowmen) is superseded by snowman_kit.py ARENA (map3-6, his showroom pick)
 CAMS = bpy.data.collections.get("Life_Cameras")
 if CAMS is None:
     CAMS = bpy.data.collections.new("Life_Cameras")
