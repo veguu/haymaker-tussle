@@ -1,21 +1,22 @@
 --!strict
 -- RoamLight - the pure rules for Map 3's lighthouse light that ROAMS the arena (owner 2026-11-28: "make it so the
 -- lighthouse makes it so moves around teh arena randomly ... do what I asked"; 2026-11-29: "light from light tower will
--- light up the arena HUGELY"). Shared/MapBeam draws it; the tunables are a map's `beam` table in Config/MapEnvironments.
+-- light up the arena HUGELY"; then, on the first build: "i dont want the light to be like, glitching, it should be smooth
+-- conisistently"). Shared/MapBeam draws it; the tunables are a map's `beam` table in Config/MapEnvironments.
 --
--- THE PATH: the lamp aims at a new random spot on the floor every `every[1]`..`every[2]` seconds and GLIDES through the
--- spots without ever stopping (a cubic Hermite curve through them, each spot's tangent along the bisector of the hop in
--- and the hop out, at the slower hop's speed: so the curve never doubles back into a cusp, where it would all but
--- stop; the Catmull-Rom tangent did, measured 0.8 studs a second). Every spot is a function of (seed, its index) only,
--- so the path needs no state, never repeats (no loop), and two clients with the same seed and clock see the same
--- light. A new seed (the map's Seq: bumped on every map load) is a new path.
---   * spot times: knot k sits at k * mean + a jitter of at most a quarter of the range each way, so every gap between
---     two spots is inside `every` exactly (the jitters of two neighbours add at most half the range).
---   * no lingering: odd spots are free (uniform over the disc of radius `reach`); each even spot is drawn again (up to
---     8 tries, then the best) until it is at least `hop` studs from BOTH odd neighbours, so every hop is long and the
---     light always travels. If the spots either side of one coincide, its tangent turns across the hop instead of
---     vanishing, so it loops round rather than stopping to reverse.
---   * on the floor: past `reach` the curve's overshoot is eased in (never past `edge`), so the patch stays on the arena.
+-- THE PATH, A STEADY GLIDE: the patch moves at ONE constant `speed` and STEERS toward a new random spot every
+-- `every[1]`..`every[2]` seconds, its heading turning at most `turn` degrees a second and that turn rate itself easing
+-- in and out (`turnAccel`), so it never surges, brakes, stops or snaps round: smooth arcs at a steady pace. (The first
+-- build passed exactly THROUGH each spot on a Hermite curve, so every random hop set its own speed: measured 22 to 85
+-- studs a second, with a hard bend at each spot; he saw it as glitching.)
+--   * the spots: knot k at k * mean + a jitter of at most a quarter of the range each way (every gap inside `every`);
+--     odd spots uniform over the disc of radius `reach`, each even one at least `hop` from both odd neighbours, so the
+--     aim keeps moving across the arena. A function of (seed, index) only: no loop, ever. It aims at a spot, it does not
+--     have to reach it; within `arrive` studs it holds its heading until the next one.
+--   * on the floor: past `reach` (looking 1.5 s ahead) the aim bends toward the middle, fully at `edge`, so the patch
+--     turns back inside; `place` clamps to `edge` as a last guard (the specs never see it needed).
+--   * the walk is stepped at a FIXED `STEP` from a start on a 30 s grid of the clock, so clients that start together walk
+--     the same path; the client draws between two steps (`place`), so it is smooth at any frame rate.
 -- THE GLOW (life D, harbour_life.py piece D): the lantern brightens as the beam turns toward the viewer: `glow` maps the
 -- angle at the lamp between the beam and the camera to 0..1.
 -- THE ICE (life D): `isIce` reads a floor mask (Config/HarbourIce, the floor picture's ice cells) at an arena-local x, z.
@@ -25,25 +26,25 @@
 local RoamLight = {}
 
 export type Params = {
-	every: { number }, -- seconds between spots: { shortest, longest }
-	reach: number, -- studs from the centre the spots fall within
+	every: { number }, -- seconds between new aims: { shortest, longest }
+	reach: number, -- studs from the centre the spots fall within; past it the aim bends inward
 	edge: number, -- studs from the centre the patch's centre never passes
 	hop: number, -- studs: the shortest hop between two neighbouring spots
+	speed: number?, -- studs a second, constant (45)
+	turn: number?, -- degrees a second at most (100)
+	turnAccel: number?, -- degrees a second, a second: how fast the turn itself eases in and out (300)
+	arrive: number?, -- studs: this close to its spot it stops steering until the next (25)
 }
 
-export type Segment = {
-	k: number, -- the knot this segment starts at
-	t0: number, -- its start time
-	span: number, -- its length in seconds
-	ax: number,
-	az: number,
-	bx: number,
-	bz: number,
-	-- tangents at both ends, studs per second
-	max: number,
-	maz: number,
-	mbx: number,
-	mbz: number,
+export type Walk = {
+	t: number, -- clock time of this step
+	x: number,
+	z: number,
+	heading: number, -- radians, 0 = +x, turning toward +z
+	turnRate: number, -- radians a second
+	k: number, -- the knot it is aiming at
+	tx: number, -- that knot's spot
+	tz: number,
 }
 
 export type Mask = {
@@ -52,9 +53,13 @@ export type Mask = {
 	rows: { string }, -- one hex string a row (4 cells a digit, the lowest bit first), row 1 the NORTH edge (-z)
 }
 
+RoamLight.STEP = 1 / 30 -- seconds a walk step
+RoamLight.GRID = 30 -- a walk starts at a multiple of this many seconds of the clock
+
 local P31 = 2147483647 -- 2^31 - 1: a Lehmer generator's modulus (products stay exact in a double)
 local TAU = 2 * math.pi
 local TRIES = 8
+local LOOK = 1.5 -- seconds ahead it checks the floor's edge
 
 local function lehmer(x: number): number
 	return (x * 48271) % P31
@@ -81,10 +86,22 @@ local function mean(p: Params): number
 	return (p.every[1] + p.every[2]) / 2
 end
 
---- When knot `k` is reached.
+--- When knot `k` is reached (the light takes aim at spot k).
 function RoamLight.knotTime(p: Params, seed: number, k: number): number
 	local jitter = (p.every[2] - p.every[1]) / 4
 	return k * mean(p) + (RoamLight.hash(seed, k, 1) * 2 - 1) * jitter
+end
+
+--- The knot whose aim holds at time `t`.
+function RoamLight.knotAt(p: Params, seed: number, t: number): number
+	local k = math.floor(t / mean(p))
+	-- a knot is at most a quarter of the range off k * mean, less than half a mean: k - 1, k or k + 1
+	if RoamLight.knotTime(p, seed, k) > t then
+		return k - 1
+	elseif RoamLight.knotTime(p, seed, k + 1) <= t then
+		return k + 1
+	end
+	return k
 end
 
 local function uniform(p: Params, seed: number, k: number, try: number): (number, number)
@@ -93,7 +110,7 @@ local function uniform(p: Params, seed: number, k: number, try: number): (number
 	return r * math.cos(a), r * math.sin(a)
 end
 
---- Spot `k` (arena-local x, z), where the light aims at knot k.
+--- Spot `k` (arena-local x, z), where the light aims from knot k.
 function RoamLight.spot(p: Params, seed: number, k: number): (number, number)
 	if k % 2 ~= 0 then
 		return uniform(p, seed, k, 0)
@@ -115,102 +132,90 @@ function RoamLight.spot(p: Params, seed: number, k: number): (number, number)
 	return bestX, bestZ
 end
 
--- the tangent at knot k (studs a second), from its neighbours and the gaps either side
-local function tangent(
-	p: Params,
-	seed: number,
-	k: number,
-	x: number,
-	z: number,
-	gapIn: number,
-	gapOut: number
-): (number, number)
-	local px, pz = RoamLight.spot(p, seed, k - 1)
-	local nx, nz = RoamLight.spot(p, seed, k + 1)
-	local ix, iz = x - px, z - pz
-	local ox, oz = nx - x, nz - z
-	local li, lo = math.sqrt(ix * ix + iz * iz), math.sqrt(ox * ox + oz * oz)
-	if li < 1e-6 or lo < 1e-6 then
-		return 0, 0
-	end
-	-- the slower hop's speed: the curve never overshoots its chords into a cusp (a near-stop)
-	local speed = math.min(li / gapIn, lo / gapOut)
-	-- along the bisector of the way in and the way out, so it is never more than 90 degrees off either hop
-	local cx, cz = ix / li + ox / lo, iz / li + oz / lo
-	local c = math.sqrt(cx * cx + cz * cz)
-	if c < 1e-3 then
-		-- straight back the way it came: turn across the hop instead (loop round, never stop and reverse)
-		cx, cz = -oz, ox
-		c = lo
-	end
-	return cx / c * speed, cz / c * speed
+local function wrap(a: number): number
+	return (a + math.pi) % TAU - math.pi
 end
 
---- The segment that starts at knot `k` (its ends, times and tangents), for `eval`.
-function RoamLight.segment(p: Params, seed: number, k: number): Segment
-	local t0 = RoamLight.knotTime(p, seed, k)
-	local t1 = RoamLight.knotTime(p, seed, k + 1)
-	local tPrev = RoamLight.knotTime(p, seed, k - 1)
-	local t2 = RoamLight.knotTime(p, seed, k + 2)
-	local ax, az = RoamLight.spot(p, seed, k)
-	local bx, bz = RoamLight.spot(p, seed, k + 1)
-	local max, maz = tangent(p, seed, k, ax, az, t0 - tPrev, t1 - t0)
-	local mbx, mbz = tangent(p, seed, k + 1, bx, bz, t1 - t0, t2 - t1)
+--- A walk at time `t`, as if it had just passed the previous spot heading for the current one.
+function RoamLight.start(p: Params, seed: number, t: number): Walk
+	local k = RoamLight.knotAt(p, seed, t)
+	local x, z = RoamLight.spot(p, seed, k - 1)
+	local tx, tz = RoamLight.spot(p, seed, k)
 	return {
+		t = t,
+		x = x,
+		z = z,
+		heading = math.atan2(tz - z, tx - x),
+		turnRate = 0,
 		k = k,
-		t0 = t0,
-		span = t1 - t0,
-		ax = ax,
-		az = az,
-		bx = bx,
-		bz = bz,
-		max = max,
-		maz = maz,
-		mbx = mbx,
-		mbz = mbz,
+		tx = tx,
+		tz = tz,
 	}
 end
 
---- The knot whose segment holds time `t`.
-function RoamLight.knotAt(p: Params, seed: number, t: number): number
-	local k = math.floor(t / mean(p))
-	-- a knot is at most a quarter of the range off k * mean, less than half a mean: k - 1, k or k + 1
-	if RoamLight.knotTime(p, seed, k) > t then
-		return k - 1
-	elseif RoamLight.knotTime(p, seed, k + 1) <= t then
-		return k + 1
+--- The walk one step of `dt` seconds on (a new table; `w` is not changed).
+function RoamLight.advance(p: Params, seed: number, w: Walk, dt: number): Walk
+	local speed = p.speed or 45
+	local maxTurn = math.rad(p.turn or 100)
+	local accel = math.rad(p.turnAccel or 300)
+	local arrive = p.arrive or 25
+	local k, tx, tz = w.k, w.tx, w.tz
+	local nk = RoamLight.knotAt(p, seed, w.t)
+	if nk ~= k then
+		k = nk
+		tx, tz = RoamLight.spot(p, seed, k)
 	end
-	return k
+	-- where it wants to head: its spot, or straight on once there
+	local dx, dz = tx - w.x, tz - w.z
+	local want = if dx * dx + dz * dz > arrive * arrive then math.atan2(dz, dx) else w.heading
+	-- near the floor's edge (looking 1.5 s ahead) the aim bends toward the middle, fully at `edge`
+	local ax = w.x + math.cos(w.heading) * speed * LOOK
+	local az = w.z + math.sin(w.heading) * speed * LOOK
+	local ra = math.sqrt(ax * ax + az * az)
+	if ra > p.reach then
+		local pull = math.clamp((ra - p.reach) / math.max(p.edge - p.reach, 1e-6), 0, 1)
+		local inward = math.atan2(-w.z, -w.x)
+		want = want + wrap(inward - want) * pull
+	end
+	-- the turn eases toward what is wanted, its rate and its change of rate both limited
+	local err = wrap(want - w.heading)
+	local wantRate = math.clamp(err * 3, -maxTurn, maxTurn)
+	local turnRate = w.turnRate + math.clamp(wantRate - w.turnRate, -accel * dt, accel * dt)
+	local heading = wrap(w.heading + turnRate * dt)
+	return {
+		t = w.t + dt,
+		x = w.x + math.cos(heading) * speed * dt,
+		z = w.z + math.sin(heading) * speed * dt,
+		heading = heading,
+		turnRate = turnRate,
+		k = k,
+		tx = tx,
+		tz = tz,
+	}
 end
 
--- past `reach`, ease the distance in so it never passes `edge`
-local function onFloor(p: Params, x: number, z: number): (number, number)
+--- Where to draw the patch's centre a share `u` (0..1) of the way from step `a` to the next step `b`; never past `edge`.
+function RoamLight.place(p: Params, a: Walk, b: Walk, u: number): (number, number)
+	local x = a.x + (b.x - a.x) * u
+	local z = a.z + (b.z - a.z) * u
 	local r = math.sqrt(x * x + z * z)
-	if r <= p.reach or r < 1e-9 then
-		return x, z
+	if r > p.edge then
+		x, z = x / r * p.edge, z / r * p.edge
 	end
-	local room = p.edge - p.reach
-	local eased = p.reach + room * (1 - math.exp(-(r - p.reach) / math.max(room, 1e-6)))
-	return x / r * eased, z / r * eased
+	return x, z
 end
 
---- Where the patch's centre is at time `t` within segment `s` (arena-local x, z).
-function RoamLight.eval(p: Params, s: Segment, t: number): (number, number)
-	local u = math.clamp((t - s.t0) / s.span, 0, 1)
-	local u2, u3 = u * u, u * u * u
-	local h00 = 2 * u3 - 3 * u2 + 1
-	local h10 = u3 - 2 * u2 + u
-	local h01 = -2 * u3 + 3 * u2
-	local h11 = u3 - u2
-	local x = h00 * s.ax + h10 * s.span * s.max + h01 * s.bx + h11 * s.span * s.mbx
-	local z = h00 * s.az + h10 * s.span * s.maz + h01 * s.bz + h11 * s.span * s.mbz
-	return onFloor(p, x, z)
-end
-
---- Where the patch's centre is at time `t` (arena-local x, z). The client keeps the segment (`segment`, `eval`) and
---- builds a new one only when `t` passes its end; this does both, for the specs.
-function RoamLight.at(p: Params, seed: number, t: number): (number, number)
-	return RoamLight.eval(p, RoamLight.segment(p, seed, RoamLight.knotAt(p, seed, t)), t)
+--- Does this client light the patch with the moving SpotLight? Not without a `light` table, not on phones when
+--- `light.phone` is false, and not where the player's graphics slider (`saved`, 1..10; nil on Automatic) is below
+--- `light.minSlider`: Roblox's lowest-quality lighting moved the light in lagging blocks (map3s-2, measured).
+function RoamLight.useLight(light: any, saved: number?, touch: boolean): boolean
+	if type(light) ~= "table" then
+		return false
+	end
+	if touch and light.phone == false then
+		return false
+	end
+	return saved == nil or saved >= (light.minSlider or 2)
 end
 
 --- The lantern's glow, 0..1, from the angle in degrees at the lamp between the beam and the camera: 1 when the beam
@@ -234,6 +239,10 @@ function RoamLight.isIce(mask: Mask, x: number, z: number): boolean
 	end
 	local digit = tonumber(string.sub(row, i // 4 + 1, i // 4 + 1), 16)
 	return digit ~= nil and bit32.btest(digit, bit32.lshift(1, i % 4))
+end
+
+local function between(v: any, lo: number, hi: number): boolean
+	return v == nil or (type(v) == "number" and v >= lo and v <= hi)
 end
 
 --- What is wrong with a `beam` table's path numbers (empty when nothing).
@@ -261,6 +270,18 @@ function RoamLight.problems(p: any): { string }
 	end
 	if type(p.hop) ~= "number" or p.hop < 0 or (type(p.reach) == "number" and p.hop > p.reach) then
 		table.insert(out, "hop must be 0 to reach")
+	end
+	if not between(p.speed, 5, 150) then
+		table.insert(out, "speed must be 5 to 150 studs a second")
+	end
+	if not between(p.turn, 10, 720) then
+		table.insert(out, "turn must be 10 to 720 degrees a second")
+	end
+	if not between(p.turnAccel, 10, 3600) then
+		table.insert(out, "turnAccel must be 10 to 3600")
+	end
+	if not between(p.arrive, 0, 100) then
+		table.insert(out, "arrive must be 0 to 100 studs")
 	end
 	return out
 end

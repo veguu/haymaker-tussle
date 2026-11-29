@@ -1,7 +1,16 @@
 --!strict
 local RoamLight = require("../src/shared/Core/RoamLight")
 
-local P: RoamLight.Params = { every = { 1.8, 3.6 }, reach = 120, edge = 140, hop = 60 }
+local P: RoamLight.Params = {
+	every = { 1.8, 3.6 },
+	reach = 120,
+	edge = 122,
+	hop = 60,
+	speed = 45,
+	turn = 100,
+	turnAccel = 300,
+	arrive = 25,
+}
 local SEEDS = { 1, 2, 7, 33, 404, 9001, 123457 }
 
 local function dist(ax: number, az: number, bx: number, bz: number): number
@@ -61,7 +70,7 @@ return {
 		assert(worst >= 0.5 * P.hop, `shortest hop {worst}`)
 	end,
 
-	["knotAt finds the segment that holds t"] = function()
+	["knotAt finds the aim that holds t"] = function()
 		for _, seed in SEEDS do
 			for i = 0, 2000 do
 				local t = i * 0.731 - 40
@@ -72,49 +81,78 @@ return {
 		end
 	end,
 
-	["it glides: continuous, passes each spot, never stops, never leaves the floor"] = function()
-		local dt = 1 / 30
-		local slowest, fastest, farthest = math.huge, 0, 0
+	["a steady glide: one speed, turns that ease in and out, never stops, stays on the floor"] = function()
+		local step = RoamLight.STEP
+		local speed, maxTurn, accel =
+			P.speed :: number, math.rad(P.turn :: number), math.rad(P.turnAccel :: number)
+		local farthest, nearest = 0, math.huge
+		local quadrants = {}
 		for _, seed in SEEDS do
-			local lx, lz = RoamLight.at(P, seed, 100)
-			for i = 1, 30 * 120 do -- two minutes at 30 frames a second
-				local t = 100 + i * dt
-				local x, z = RoamLight.at(P, seed, t)
-				local v = dist(x, z, lx, lz) / dt
-				slowest = math.min(slowest, v)
-				fastest = math.max(fastest, v)
-				farthest = math.max(farthest, math.sqrt(x * x + z * z))
-				lx, lz = x, z
-			end
-			for k = 40, 80 do
-				local t = RoamLight.knotTime(P, seed, k)
-				local sx, sz = RoamLight.spot(P, seed, k)
-				local x, z = RoamLight.at(P, seed, t)
-				assert(dist(x, z, sx, sz) < 1e-6, "passes through its spot")
-				-- both segments meet there
-				local ex, ez = RoamLight.eval(P, RoamLight.segment(P, seed, k - 1), t)
-				assert(dist(x, z, ex, ez) < 1e-6, "a jump between segments")
+			for _, t0 in { 0, math.floor(1.8e9 / RoamLight.GRID) * RoamLight.GRID } do
+				local w = RoamLight.start(P, seed, t0)
+				for _ = 1, 3 * 60 * 30 do -- three minutes
+					local n = RoamLight.advance(P, seed, w, step)
+					local d = dist(w.x, w.z, n.x, n.z)
+					assert(math.abs(d - speed * step) < 1e-9, `the speed changed: {d / step}`)
+					local turned =
+						math.abs((n.heading - w.heading + math.pi) % (2 * math.pi) - math.pi)
+					assert(
+						turned <= maxTurn * step + 1e-9,
+						`a snap turn: {math.deg(turned / step)} degrees a second`
+					)
+					assert(
+						math.abs(n.turnRate - w.turnRate) <= accel * step + 1e-9,
+						"the turn rate jumped"
+					)
+					local r = math.sqrt(n.x * n.x + n.z * n.z)
+					assert(r <= P.edge, `left the floor: {r} at seed {seed}`)
+					farthest = math.max(farthest, r)
+					nearest = math.min(nearest, r)
+					quadrants[(if n.x > 0 then 1 else 0) + (if n.z > 0 then 2 else 0)] = true
+					w = n
+				end
 			end
 		end
-		assert(farthest <= P.edge + 1e-9, `left the floor: {farthest}`)
-		assert(slowest > 8, `it all but stopped: {slowest} studs a second`)
-		assert(fastest < 250, `a jump: {fastest} studs a second`)
+		assert(farthest > 0.75 * P.reach, `it never goes out toward the edge: {farthest}`)
+		assert(nearest < 0.25 * P.reach, `it never crosses the middle: {nearest}`)
+		assert(
+			quadrants[0] and quadrants[1] and quadrants[2] and quadrants[3],
+			"it roams every quarter"
+		)
+	end,
+
+	["drawn between two steps it never jumps"] = function()
+		local a = RoamLight.start(P, 5, 300)
+		local b = RoamLight.advance(P, 5, a, RoamLight.STEP)
+		local lx, lz = RoamLight.place(P, a, b, 0)
+		assert(dist(lx, lz, a.x, a.z) < 1e-9)
+		for i = 1, 10 do
+			local x, z = RoamLight.place(P, a, b, i / 10)
+			assert(
+				dist(x, z, lx, lz) <= (P.speed :: number) * RoamLight.STEP / 10 + 1e-9,
+				"uneven between steps"
+			)
+			lx, lz = x, z
+		end
+		assert(dist(lx, lz, b.x, b.z) < 1e-9)
 	end,
 
 	["a seed is its own path, and the path never loops"] = function()
-		local same = 0
-		for i = 0, 200 do
-			local t = i * 0.37
-			local ax, az = RoamLight.at(P, 11, t)
-			local bx, bz = RoamLight.at(P, 11, t)
-			assert(ax == bx and az == bz, "the same seed and clock: the same light")
-			local cx, cz = RoamLight.at(P, 12, t)
-			if dist(ax, az, cx, cz) < 1 then
-				same += 1
+		local a = RoamLight.start(P, 11, 600)
+		local b = RoamLight.start(P, 11, 600)
+		local c = RoamLight.start(P, 12, 600)
+		local apart = 0
+		for _ = 1, 30 * 60 do
+			a = RoamLight.advance(P, 11, a, RoamLight.STEP)
+			b = RoamLight.advance(P, 11, b, RoamLight.STEP)
+			c = RoamLight.advance(P, 12, c, RoamLight.STEP)
+			assert(a.x == b.x and a.z == b.z, "the same seed and start: the same light")
+			if dist(a.x, a.z, c.x, c.z) > 20 then
+				apart += 1
 			end
 		end
-		assert(same < 10, "another seed is another path")
-		-- no repeat at any shift of the knots: a run of 12 spots never comes back in 2,000 knots
+		assert(apart > 30 * 60 * 0.8, "another seed is another path")
+		-- the aims never repeat: a run of 12 spots never comes back in 2,000 knots
 		local first = {}
 		for k = 0, 11 do
 			first[k] = { RoamLight.spot(P, 11, k) }
@@ -179,6 +217,50 @@ return {
 		end
 		local share = ice / inside
 		assert(share > 0.17 and share < 0.22, `ice share {share}`)
+	end,
+
+	["every map's beam is sound and its whole patch stays on the floor"] = function()
+		local Envs: any = require("../src/shared/Config/MapEnvironments")
+		local any = false
+		for id, entry in Envs.Maps do
+			local b = entry.beam
+			if b then
+				any = true
+				local bad = RoamLight.problems(b)
+				assert(#bad == 0, `{id}: {table.concat(bad, "; ")}`)
+				local pc = b.patch or {}
+				local radius = math.max(pc.radius or 45, (pc.noLight and pc.noLight.radius) or 0)
+				assert(
+					b.edge + radius <= entry.arena.semiX,
+					`{id}: the patch's disc can leave the floor`
+				)
+				assert(type(b.lamp) == "table" and #b.lamp == 3, `{id}: lamp is not 3 numbers`)
+				assert(
+					b.every[1] == 1.8 and b.every[2] == 3.6,
+					`{id}: the owner's 1.8-3.6 s between spots`
+				)
+			end
+		end
+		assert(any, "the harbour has its beam")
+	end,
+
+	["the moving spotlight is off on phones and at the lowest graphics setting, on everywhere else"] = function()
+		local light = { phone = false, minSlider = 2 }
+		assert(RoamLight.useLight(light, nil, false), "a computer on Automatic")
+		assert(
+			RoamLight.useLight(light, 10, false) and RoamLight.useLight(light, 2, false),
+			"graphics 2 and up"
+		)
+		assert(
+			not RoamLight.useLight(light, 1, false),
+			"graphics 1: its light moved in lagging blocks"
+		)
+		assert(not RoamLight.useLight(light, nil, true), "phones: the disc alone")
+		assert(
+			RoamLight.useLight({ minSlider = 2 }, 5, true),
+			"phones keep it unless `phone` is false"
+		)
+		assert(not RoamLight.useLight(nil, 10, false), "no light table, no light")
 	end,
 
 	["problems catches a bad beam path"] = function()

@@ -13,9 +13,11 @@
 --   * life D (harbour_life.py piece D): the lantern's HALO, a billboard of the same soft disc at the lamp, brighter as
 --     the beam turns toward this player's camera (Core/RoamLight.glow); and GLINTS on the ice the patch crosses: one
 --     emitter whose attachment hops to a random ice cell under the patch (Config/<glint.mask>, Core/RoamLight.isIce).
--- The patch roams by Core/RoamLight's rule, seeded by the map's Seq (a new path every map load; every client with the
--- same seed and server clock sees the same light). Reduced Motion: it roams at a third of the speed (Core/MapMotion).
--- PHONES (touch, no keyboard): the entry's `phone*` numbers (fewer shaft layers, fewer glints). What it costs:
+-- The patch roams by Core/RoamLight's steady glide (one speed, eased turns: the owner's "smooth conisistently"), seeded
+-- by the map's Seq (a new path every map load; clients that start together walk together), walked at a fixed step and
+-- drawn between two steps so it is smooth at any frame rate. Reduced Motion: it roams at a third of the speed.
+-- PHONES (touch, no keyboard): the entry's `phone*` numbers (fewer shaft layers, fewer glints, no spotlight: the
+-- disc alone, bigger and brighter). The same disc-only look at the lowest graphics setting. What it costs:
 -- HT_Beam's BeamAvgMs / BeamPeakMs on this client, each second.
 
 local GuiService = game:GetService("GuiService")
@@ -49,28 +51,36 @@ local function ghost(name: string, size: Vector3, cf: CFrame, parent: Instance):
 	return p
 end
 
--- A soft disc of `n` nested circles whose alphas stack to peak * (1 - r^2)^2 from the middle (r 0) to the rim (r 1).
--- Returns the circles and each one's own alpha, so a caller can fade the whole disc.
+-- Each ring's own alpha for a soft disc of `n` nested circles whose alphas stack to peak * (1 - r^2)^2 from the middle
+-- (r 0) to the rim (r 1).
+local function ringAlphas(n: number, peak: number): { number }
+	local function profile(r: number): number
+		return peak * (1 - r * r) ^ 2
+	end
+	local alphas = {}
+	for i = 1, n do
+		local inner = profile((i - 0.5) / n)
+		local outer = if i < n then profile((i + 0.5) / n) else 0
+		table.insert(alphas, 1 - (1 - inner) / (1 - outer))
+	end
+	return alphas
+end
+
+-- A soft disc (see ringAlphas). Returns the circles and each one's own alpha, so a caller can fade the whole disc.
 local function disc(
 	parent: Instance,
 	n: number,
 	peak: number,
 	colour: Color3
 ): ({ Frame }, { number })
-	local function profile(r: number): number
-		return peak * (1 - r * r) ^ 2
-	end
-	local frames, alphas = {}, {}
+	local frames, alphas = {}, ringAlphas(n, peak)
 	for i = 1, n do
-		local inner = profile((i - 0.5) / n)
-		local outer = if i < n then profile((i + 0.5) / n) else 0
-		local a = 1 - (1 - inner) / (1 - outer)
 		local fr = Instance.new("Frame")
 		fr.AnchorPoint = Vector2.new(0.5, 0.5)
 		fr.Position = UDim2.fromScale(0.5, 0.5)
 		fr.Size = UDim2.fromScale(i / n, i / n)
 		fr.BackgroundColor3 = colour
-		fr.BackgroundTransparency = 1 - a
+		fr.BackgroundTransparency = 1 - alphas[i]
 		fr.BorderSizePixel = 0
 		fr.ZIndex = n - i + 1
 		local corner = Instance.new("UICorner")
@@ -78,9 +88,19 @@ local function disc(
 		corner.Parent = fr
 		fr.Parent = parent
 		table.insert(frames, fr)
-		table.insert(alphas, a)
 	end
 	return frames, alphas
+end
+
+-- the player's graphics slider (1..10), nil on Automatic or where it can't be read (EnvironmentKit's way)
+local function savedQuality(): number?
+	local ok, v = pcall(function()
+		return (UserSettings():GetService("UserGameSettings") :: any).SavedQualityLevel
+	end)
+	if not ok or typeof(v) ~= "EnumItem" or v == Enum.SavedQualitySetting.Automatic then
+		return nil
+	end
+	return (v :: EnumItem).Value
 end
 
 --- The light for `model` (the live map, pivoted on the arena's centre) from its entry, or nil when it has none.
@@ -102,7 +122,7 @@ function MapBeam.new(model: Model, entry: any, touch: boolean): Beam?
 	local pc = cfg.patch or {}
 	local radius = pc.radius or 45
 	local lift = pc.lift or 0.15
-	local x0, z0 = RoamLight.at(cfg, seed, 0)
+	local x0, z0 = RoamLight.spot(cfg, seed, 0) -- moved onto its walk at the first step
 	local patch = ghost(
 		"Patch",
 		Vector3.new(2 * radius, 0.05, 2 * radius),
@@ -116,23 +136,57 @@ function MapBeam.new(model: Model, entry: any, touch: boolean): Beam?
 	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
 	gui.PixelsPerStud = pc.pixelsPerStud or 3
 	gui.Parent = patch
-	disc(gui, pc.rings or 16, pc.peak or 0.5, colour)
+	local rings = pc.rings or 32
+	local discFrames = disc(gui, rings, pc.peak or 0.5, colour)
 
-	-- the light over it (lights the fighters in the patch too)
+	-- the light over it (lights the floor round it and the fighters in it). Not made on phones (`phone` false); where
+	-- the player's graphics slider is below `minSlider` it is switched off and the disc grows brighter instead
+	-- (`patch.noLight`): Roblox's lowest-quality lighting moved it in blocks that lagged and popped (map3s-2, measured
+	-- at Studio's Level01; clean at Level03 and up). Rechecked whenever the slider moves.
 	local lc = cfg.light
 	local holder: BasePart? = nil
+	local spot: SpotLight? = nil
 	if lc and not (touch and lc.phone == false) then
 		local h = ghost("Light", Vector3.one, CFrame.new(world(x0, lc.height or 60, z0)), folder)
-		local spot = Instance.new("SpotLight")
-		spot.Face = Enum.NormalId.Bottom
-		spot.Angle = lc.angle or 110
-		spot.Range = lc.range or 120
-		spot.Brightness = lc.brightness or 8
-		spot.Color = colour
-		spot.Shadows = false
-		spot.Parent = h
-		holder = h
+		local s = Instance.new("SpotLight")
+		s.Face = Enum.NormalId.Bottom
+		s.Angle = lc.angle or 110
+		s.Range = lc.range or 120
+		s.Brightness = lc.brightness or 8
+		s.Color = colour
+		s.Shadows = false
+		s.Parent = h
+		holder, spot = h, s
 	end
+	local lit: boolean? = nil
+	local function style()
+		local on = RoamLight.useLight(lc, savedQuality(), touch)
+		if on == lit then
+			return
+		end
+		lit = on
+		local nl = pc.noLight or {}
+		local r = if on then radius else (nl.radius or radius)
+		patch.Size = Vector3.new(2 * r, 0.05, 2 * r)
+		gui.Brightness = if on
+			then (pc.brightness or 1.6)
+			else (nl.brightness or pc.brightness or 1.6)
+		local alphas =
+			ringAlphas(rings, if on then (pc.peak or 0.5) else (nl.peak or pc.peak or 0.5))
+		for i, fr in discFrames do
+			fr.BackgroundTransparency = 1 - alphas[i]
+		end
+		if spot then
+			spot.Enabled = on
+		end
+	end
+	style()
+	local sliderWatch: RBXScriptConnection? = nil
+	pcall(function()
+		sliderWatch = (UserSettings():GetService("UserGameSettings") :: any)
+			:GetPropertyChangedSignal("SavedQualityLevel")
+			:Connect(style)
+	end)
 
 	-- the lamp, the shaft and the halo
 	local lampAt = world(cfg.lamp[1], cfg.lamp[2], cfg.lamp[3])
@@ -159,11 +213,14 @@ function MapBeam.new(model: Model, entry: any, touch: boolean): Beam?
 			b.LightEmission = 1
 			b.LightInfluence = 0
 			b.Color = ColorSequence.new(colour)
+			-- even down the length, then gone right where it meets the patch: a ribbon that ended at full strength
+			-- showed a hard line in the air across the patch (map3s-2 mock)
 			local t = layer[3]
 			b.Transparency = NumberSequence.new({
 				NumberSequenceKeypoint.new(0, t),
-				NumberSequenceKeypoint.new(0.75, math.min(1, t + 0.04)),
-				NumberSequenceKeypoint.new(1, math.min(1, t + 0.06)),
+				NumberSequenceKeypoint.new(0.9, math.min(1, t + 0.03)),
+				NumberSequenceKeypoint.new(0.97, t + (1 - t) * 0.6),
+				NumberSequenceKeypoint.new(1, 1),
 			})
 			b.Parent = lamp
 		end
@@ -219,7 +276,9 @@ function MapBeam.new(model: Model, entry: any, touch: boolean): Beam?
 
 	local rng = Random.new(seed)
 	local clock, last = 0, nil :: number?
-	local seg: RoamLight.Segment? = nil
+	-- the walk: `cur` is the last fixed step at or before the clock, `nxt` the one after; drawn between them
+	local cur: RoamLight.Walk? = nil
+	local nxt: RoamLight.Walk? = nil
 	local glintDue = 0
 	local lastGlow = -1
 	local moveParts: { BasePart } = { patch }
@@ -233,18 +292,31 @@ function MapBeam.new(model: Model, entry: any, touch: boolean): Beam?
 
 	function self.step(_self: Beam, t: number)
 		local began = os.clock()
+		-- the clock starts on the server's time (clients starting together walk together) and then runs on this
+		-- machine's own steady timer, so the server clock's small corrections never jolt the light
 		if not last then
-			clock = t -- on the server's clock, so every client starting together sees the same light
+			clock = t
 		end
-		clock = MapMotion.advance(clock, last, t, GuiService.ReducedMotionEnabled)
-		local dt = if last then math.clamp(t - last, 0, 0.25) else 0
-		last = t
-		local s = seg
-		if not s or clock < s.t0 or clock >= s.t0 + s.span then
-			s = RoamLight.segment(cfg, seed, RoamLight.knotAt(cfg, seed, clock))
-			seg = s
+		clock = MapMotion.advance(clock, last, began, GuiService.ReducedMotionEnabled)
+		local dt = if last then math.clamp(began - (last :: number), 0, 0.25) else 0
+		last = began
+		local step = RoamLight.STEP
+		if not (cur and nxt) then
+			-- start on the 30 s grid before now and walk up to it (at most 900 steps, once)
+			local w =
+				RoamLight.start(cfg, seed, math.floor(clock / RoamLight.GRID) * RoamLight.GRID)
+			local n = RoamLight.advance(cfg, seed, w, step)
+			while n.t <= clock do
+				w, n = n, RoamLight.advance(cfg, seed, n, step)
+			end
+			cur, nxt = w, n
 		end
-		local x, z = RoamLight.eval(cfg, s :: RoamLight.Segment, clock)
+		local a, b = cur :: RoamLight.Walk, nxt :: RoamLight.Walk
+		while b.t <= clock do
+			a, b = b, RoamLight.advance(cfg, seed, b, step)
+		end
+		cur, nxt = a, b
+		local x, z = RoamLight.place(cfg, a, b, math.clamp((clock - a.t) / step, 0, 1))
 		local centre = world(x, lift, z)
 		moveFrames[1] = CFrame.new(centre)
 		if holder then
@@ -277,9 +349,9 @@ function MapBeam.new(model: Model, entry: any, touch: boolean): Beam?
 			while glintDue >= 1 do
 				glintDue -= 1
 				for _ = 1, 6 do
-					local a = rng:NextNumber() * 2 * math.pi
+					local angle = rng:NextNumber() * 2 * math.pi
 					local q = reach * math.sqrt(rng:NextNumber())
-					local gx, gz = x + math.cos(a) * q, z + math.sin(a) * q
+					local gx, gz = x + math.cos(angle) * q, z + math.sin(angle) * q
 					if RoamLight.isIce(mask, gx, gz) then
 						spark.WorldPosition = world(gx, 0.3, gz)
 						emitter:Emit(1)
@@ -302,6 +374,10 @@ function MapBeam.new(model: Model, entry: any, touch: boolean): Beam?
 	end
 
 	function self.destroy(_self: Beam)
+		if sliderWatch then
+			sliderWatch:Disconnect()
+			sliderWatch = nil
+		end
 		folder:Destroy()
 	end
 

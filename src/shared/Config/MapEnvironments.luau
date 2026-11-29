@@ -1268,6 +1268,60 @@ MapEnvironments.Maps.harbour = {
 	-- the phone path: the ring of far peaks (_Far0 .. _Far11: 1,200-1,540 studs out, hazed) and the snow grain over the
 	-- painted ground (Map 1's HT_GrassGrain rule, life-4) come out of a phone's copy of the map
 	phoneHide = { "_Far", "HT_SnowGrain" },
+	-- THE LIGHTHOUSE'S ROAMING LIGHT (owner 2026-11-28/29: "make it so the lighthouse makes it so moves around teh arena
+	-- randomly"; "light from light tower will light up the arena HUGELY"): Shared/MapBeam on each client, the path by
+	-- Core/RoamLight. HIS PICK B ("B for sure", 2026-11-29, map3s-2, work/map3s-2/map3s2_light_sheet.jpg): COOL WHITE,
+	-- the shaft from the lantern and a 45-stud patch, exactly as the sheet showed it.
+	beam = {
+		lamp = { 0, 418, -640 }, -- arena-local: the lantern (harbour landmarks.json `lamp`)
+		every = { 1.8, 3.6 }, -- seconds between the random spots it steers toward
+		reach = 120, -- the spots fall within this of the centre
+		edge = 122, -- the patch's centre never passes this, so even the 58-stud no-light disc stays on the 180 floor
+		hop = 60, -- neighbouring spots at least this far apart: it always travels
+		-- a STEADY GLIDE (owner 2026-11-29: "i dont want the light to be like, glitching, it should be smooth
+		-- conisistently"): one speed, the heading turning at most `turn` degrees a second, that turn easing in and out
+		speed = 45,
+		turn = 100,
+		turnAccel = 300,
+		arrive = 25, -- this close to its spot it holds its heading until the next
+		colour = { 226, 238, 255 },
+		-- 32 rings (16 showed bands once brightened); `noLight`: where the spotlight is off (phones, the lowest graphics
+		-- setting) the disc alone carries the light, bigger and brighter (map3s-2: 0.9 / 3 read clearly at quality 1)
+		patch = {
+			radius = 45,
+			peak = 0.5,
+			brightness = 1.6,
+			rings = 32,
+			noLight = { radius = 58, peak = 0.85, brightness = 3 },
+		},
+		-- over the patch: lights the floor round it and the fighters in it (Range 120, the engine's most)
+		-- off on phones and below graphics slider 2: Roblox's lowest-quality lighting moved it in lagging blocks (the
+		-- owner's "glitching", measured at Studio Level01; clean from Level03 up)
+		light = { brightness = 8, height = 60, angle = 110, phone = false, minSlider = 2 },
+		-- { width at the lamp, width on the floor as a share of the patch's radius, transparency }; phones the 2 widest
+		shaft = {
+			layers = {
+				{ 16, 1.5, 0.82 },
+				{ 11, 1.05, 0.78 },
+				{ 7, 0.65, 0.73 },
+				{ 3.5, 0.3, 0.66 },
+			},
+			phoneLayers = 2,
+		},
+		-- life D: the lantern's halo, brighter as the beam turns toward this player (full within 0 degrees, none past 12)
+		glow = {
+			size = 50,
+			peak = 0.8,
+			low = 0.12,
+			high = 0.87,
+			wide = 12,
+			power = 2,
+			brightness = 2,
+			rings = 10,
+		},
+		-- life D: a few glints a second on the ice the patch crosses (Config/HarbourIce), fewer on phones
+		glint = { mask = "HarbourIce", rate = 6, phoneRate = 3, radius = 22 },
+	},
 }
 
 return MapEnvironments
