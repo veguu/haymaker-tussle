@@ -4,8 +4,8 @@
 -- drifting cartoon clouds, the falling leaves, and the slow bob of a map's floating scenery. Used by EnvironmentController at runtime and by the Edit-mode preview.
 --
 -- ONE OWNER: this is the only thing that writes Lighting. It adopts the first Sky / Atmosphere / Bloom /
--- ColorCorrection / SunRays it finds in Lighting (creating HT_* ones if missing) and switches off any extra
--- copies of the post effects, so two systems never fight over the look.
+-- ColorCorrection / SunRays / DepthOfField it finds in Lighting (creating HT_* ones if missing) and switches off any
+-- extra copies of the post effects, so two systems never fight over the look.
 --
 -- A Scene is everything one map adds to the world. It's built unparented (so an incoming map's sky can be
 -- made while the screen is still covered), shown in one step, moved by `step(t)` from the shared server
@@ -13,11 +13,12 @@
 --
 -- EDIT-MODE PREVIEW (Studio command bar or MCP, no Play needed):
 --   local Kit = require(game.ReplicatedStorage.Shared.EnvironmentKit)
---   Kit.preview("gnomon", Vector3.new(0, 100, 0))   -- lighting snapshot taken, clouds/leaves built
+--   Kit.preview("meadow", Vector3.new(0, 100, 0))   -- lighting snapshot taken, clouds/leaves built
 --   Kit.endPreview()                                  -- Lighting restored, preview parts removed
 -- Run endPreview before saving: the preview is for looking, not for keeping in the place.
 
 local Lighting = game:GetService("Lighting")
+local UserInputService = game:GetService("UserInputService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Environment = require(script.Parent.Core.Environment)
@@ -28,6 +29,17 @@ local PlantField = require(script.Parent.PlantField)
 local Envs = require(script.Parent.Config.MapEnvironments)
 
 local EnvironmentKit = {}
+
+-- the player's graphics slider (1..10), nil on Automatic or where it can't be read (Core/Environment.hazeDensity)
+local function savedQuality(): number?
+	local ok, v = pcall(function()
+		return (UserSettings():GetService("UserGameSettings") :: any).SavedQualityLevel
+	end)
+	if not ok or typeof(v) ~= "EnumItem" or v == Enum.SavedQualitySetting.Automatic then
+		return nil
+	end
+	return (v :: EnumItem).Value
+end
 
 local function rgb(c: { number }): Color3
 	return Color3.fromRGB(c[1], c[2], c[3])
@@ -40,6 +52,7 @@ local OWNED = {
 	{ class = "BloomEffect", name = "HT_Bloom", effect = true },
 	{ class = "ColorCorrectionEffect", name = "HT_Grade", effect = true },
 	{ class = "SunRaysEffect", name = "HT_SunRays", effect = true },
+	{ class = "DepthOfFieldEffect", name = "HT_DistanceBlur", effect = true },
 }
 
 local LIGHTING_PROPS = {
@@ -57,11 +70,26 @@ local LIGHTING_PROPS = {
 	"GlobalShadows",
 }
 local CHILD_PROPS: { [string]: { string } } = {
-	Sky = { "SunAngularSize" },
+	Sky = {
+		"SunAngularSize",
+		"SkyboxBk",
+		"SkyboxDn",
+		"SkyboxFt",
+		"SkyboxLf",
+		"SkyboxRt",
+		"SkyboxUp",
+	},
 	Atmosphere = { "Density", "Offset", "Color", "Decay", "Glare", "Haze" },
 	BloomEffect = { "Enabled", "Intensity", "Size", "Threshold" },
 	ColorCorrectionEffect = { "Enabled", "Brightness", "Contrast", "Saturation", "TintColor" },
 	SunRaysEffect = { "Enabled", "Intensity", "Spread" },
+	DepthOfFieldEffect = {
+		"Enabled",
+		"FarIntensity",
+		"NearIntensity",
+		"FocusDistance",
+		"InFocusRadius",
+	},
 }
 
 -- The first child of a class (adopted), or a new HT_ one; extra post effects of that class are switched off.
@@ -108,6 +136,13 @@ function EnvironmentKit.applyLighting(p: any, created: { Instance }?)
 
 	local sky = own(OWNED[1], created) :: Sky
 	sky.SunAngularSize = p.sky.sunAngularSize
+	-- the sky's own pictures (a preset's sky.textures: side, up, down); none keeps the place's
+	local tex = p.sky.textures
+	if tex then
+		sky.SkyboxBk, sky.SkyboxFt, sky.SkyboxLf, sky.SkyboxRt =
+			tex.side, tex.side, tex.side, tex.side
+		sky.SkyboxUp, sky.SkyboxDn = tex.up, tex.down
+	end
 	local atmo = own(OWNED[2], created) :: Atmosphere
 	atmo.Density = p.atmosphere.density
 	atmo.Offset = p.atmosphere.offset
@@ -130,6 +165,28 @@ function EnvironmentKit.applyLighting(p: any, created: { Instance }?)
 	rays.Enabled = p.sunRays.intensity > 0
 	rays.Intensity = p.sunRays.intensity
 	rays.Spread = p.sunRays.spread
+	-- the distance blur (owner 2026-11-26: "some sort of blur in the distance so it makes the isaldns from far out
+	-- hard to see, this should apply to everything"): sharp out to `inFocusRadius` studs from the camera, softening
+	-- past it; off on phones when the preset says so (the atmosphere's haze still softens the far islands there)
+	local blur = own(OWNED[6], created) :: DepthOfFieldEffect
+	local b = p.blur
+	local phone = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+	blur.Enabled = b ~= nil and b.farIntensity > 0 and not (phone and b.phone == false)
+	if b then
+		blur.FarIntensity = b.farIntensity
+		blur.NearIntensity = 0
+		blur.FocusDistance = b.focusDistance or 0
+		blur.InFocusRadius = b.inFocusRadius
+	end
+	EnvironmentKit.applyHaze(p, created)
+end
+
+--- The haze's density for this player's graphics (Core/Environment.hazeDensity): thicker where the distance blur can't
+--- draw, if the preset says so. Run again when the player moves the graphics slider (EnvironmentController).
+function EnvironmentKit.applyHaze(p: any, created: { Instance }?)
+	local atmo = own(OWNED[2], created) :: Atmosphere
+	local blur = own(OWNED[6], created) :: DepthOfFieldEffect
+	atmo.Density = Environment.hazeDensity(p.atmosphere, savedQuality(), blur.Enabled)
 end
 
 --- Everything applyLighting can change, recorded so `restore()` puts it back (the Edit preview uses it).

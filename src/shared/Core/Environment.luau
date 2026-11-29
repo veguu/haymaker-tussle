@@ -132,6 +132,23 @@ function Environment.wind(wind: { number }?): (number, number)
 	return x / len, z / len
 end
 
+--- The haze's density for this player (owner 2026-11-29, map3s-1, on Map 3 at graphics 1: "i still want it to be like
+--- HAZY at graphics 1. you shouldn't se the background islands so clearly"). The distance blur draws only at the top
+--- graphics settings (measured: Studio Level17 and up), so where it can't, a preset's `atmosphere.lowDensity` stands in
+--- for it: when the blur is off here (`blurOn` false: a phone, by the preset's rule), or when the player set the
+--- graphics slider below `atmosphere.lowBelow` (default 9). `saved` is UserGameSettings.SavedQualityLevel as a number
+--- (1..10), nil on Automatic: the level then running is not known to the game, so the preset's density stays.
+function Environment.hazeDensity(atmosphere: any, saved: number?, blurOn: boolean): number
+	local low = atmosphere.lowDensity
+	if low == nil then
+		return atmosphere.density
+	end
+	if not blurOn or (saved ~= nil and saved < (atmosphere.lowBelow or 9)) then
+		return low
+	end
+	return atmosphere.density
+end
+
 --- Where a cloud's centre is at time `t`: swaying along the wind, with a slow rise and fall.
 function Environment.cloudCentre(
 	cloud: any,

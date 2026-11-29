@@ -53,7 +53,22 @@ MapEnvironments.Default = {
 		glare = 0,
 		haze = 0.4,
 	},
-	sky = { sunAngularSize = 11 }, -- the place's own Sky textures are kept
+	-- THE SKY (owner 2026-11-26: "i dont like how the sky is splitn betwee two colors"): the place's photo sky had an
+	-- ocean under the horizon; a plain gradient instead (design/maps/suite/sky_and_shadow_images.py: deep blue overhead,
+	-- pale at the horizon, the same pale haze below it), so the horizon never splits. On every map.
+	sky = {
+		sunAngularSize = 11,
+		textures = {
+			side = "rbxassetid://97101757266736",
+			up = "rbxassetid://117323388355592",
+			down = "rbxassetid://130411038001935",
+		},
+	},
+	-- THE DISTANCE BLUR (owner 2026-11-26: "some sort of blur in the distance so it makes the isaldns from far out hard
+	-- to see, this should apply to everything"): sharp to `inFocusRadius` studs from the camera (the arena), softening
+	-- past it (the islands). Off on phones (phone = false): a full-screen blur costs them most; the haze still softens
+	-- the islands there.
+	blur = { farIntensity = 0.4, focusDistance = 0, inFocusRadius = 220, phone = false },
 	-- One wind per map: grass sways with it (gusts roll across the meadow along it), clouds sway along it,
 	-- leaves drift with it, and Workspace.GlobalWind is set from it (particles, terrain decoration).
 	wind = {
@@ -90,255 +105,6 @@ MapEnvironments.Default = {
 -- owner), rise (studs, each way), period, sway (studs along the wind).
 
 MapEnvironments.Maps = {
-	gnomon = {
-		name = "Gnomon Meadow",
-		model = "Gnomon",
-		-- THE ARENA'S SIZE (user, 2026-11-10: double this map's length and width, once). Semi-axes in studs
-		-- of the walkable oval (rim included), X along the long axis, Z toward the lobby. Absolute numbers,
-		-- never a multiplier, so nothing can double it twice. The original oval was 106.5 x 88 (213 x 176
-		-- studs; design/maps/common.py ORIGINAL_OVAL); the Blender build is common.OVALS.gnomon. Spawns sit
-		-- on the oval at spawnShare of it; Round.isOut is this oval plus Arena.PlayAreaMargin.
-		-- 2026-11-11 (user): the props are placed by hand in Studio, each with its own collision, so the game adds
-		-- none of Config/MapObstacles' colliders here (they were invisible walls once the meshes came out).
-		codeObstacles = false,
-		-- THE POND (user, 2026-11-11): a shallow basin in the middle of the battlefield, carved by the Blender build
-		-- from these same numbers (design/maps/gnomon_dress.py POND) and read by Core/Pond for the wading slowdown.
-		-- x, z from the arena's centre; semi-axes in studs; wobble = { cycles, amount, phase } round the shore;
-		-- the bed is `depth` deep inside rho `inner`; the water's surface is `water` below the floor.
-		pond = {
-			x = 0,
-			z = 0,
-			semiX = 24,
-			semiZ = 18,
-			wobble = { { 3, 0.08, 0.6 }, { 5, 0.05, 2.1 } },
-			depth = 1.6,
-			inner = 0.68,
-			water = 0.55,
-		},
-		arena = {
-			semiX = 213,
-			semiZ = 176,
-			spawnShare = 0.65,
-			original = { semiX = 106.5, semiZ = 88 },
-		},
-		environment = {
-			-- fresh greens, gently warm sun low over the lobby's left shoulder (azimuth -55, elevation 38) so
-			-- the cliff's layers, the islets and the tufts model in light and shade; soft cool shade.
-			-- Tuned 2026-11-10 from the gameplay camera and lobby spawn on the reworked island (no outlines).
-			-- Sunny grass pass (2026-11-11): modest saturation lift, clear greens, and a gentle
-			-- sun, lighter and softer shade, a little more haze; the sky is kept blue (desaturating further
-			-- turned it grey).
-			-- LIGHTING PASS 2026-11-12 (user brief, five references: bright airy daylight with warm sun, cool readable
-			-- shade and gentle distance haze). The sun is higher and warmer and the shade cooler and bluer, so lit and
-			-- shaded sides separate by hue as well as value; a soft shadow edge; more sky light in the shade so it stays
-			-- readable; exposure near neutral (no global brightening); the atmosphere's haze is raised and its offset
-			-- pushed out, so the battlefield stays clear while the distant islets soften toward the sky colour; very
-			-- light bloom with a threshold above 1, so white flowers, pale rocks and clouds keep their detail.
-			sun = { clockTime = 14.6, latitude = 50, colour = { 255, 234, 204 }, brightness = 2.45 },
-			ambient = {
-				ambient = { 98, 114, 146 },
-				outdoor = { 124, 142, 178 },
-				bottom = { 26, 34, 20 },
-				shadowSoftness = 0.38,
-				diffuse = 0.55,
-				specular = 0.08,
-			},
-			exposure = 0,
-			grade = {
-				saturation = 0.02,
-				contrast = 0.16,
-				brightness = 0,
-				tint = { 255, 252, 246 },
-			},
-			bloom = { intensity = 0.3, size = 28, threshold = 1.35 },
-			sunRays = { intensity = 0.02, spread = 0.12 },
-			atmosphere = {
-				density = 0.3,
-				offset = 0.3,
-				colour = { 206, 228, 250 },
-				decay = { 150, 186, 232 },
-				glare = 0.15,
-				haze = 1.3,
-			},
-			-- a summer breeze across the meadow from the lobby's left. Raised 2026-11-10 (user: "too subtle",
-			-- wanted "a teeny bit stronger"): about half again the lean and gusts, a livelier shiver, gust
-			-- bands passing a little faster so the waves read across the meadow.
-			wind = {
-				direction = { 1, 0.3 },
-				lean = 0.09,
-				strength = 0.3,
-				gustLength = 42,
-				gustSeconds = 4,
-				flutter = 0.05,
-			},
-			clouds = {
-				-- 2026-11-12: the fixed swaying clouds became DRIFTING lanes (Environment.driftCloud): each lane's cloud
-				-- crosses 3000 studs down-wind at about 5.5 studs/s (8-11 min a crossing), fades out at the far end and
-				-- comes back up-wind as a new cloud (its own size, height, offset, shape, heading). `across` is the
-				-- lane's side offset from the arena (+ = the lobby's side), `y` its height, `phase` where it starts.
-				list = {},
-				drift = {
-					span = 3000,
-					speed = 5.5,
-					edge = 0.14,
-					acrossJitter = 60,
-					yJitter = 25,
-					sizeJitter = 0.15,
-					headingJitter = 20,
-					rise = 6,
-					risePeriod = 90,
-					lanes = {
-						{
-							across = -600,
-							y = 210,
-							length = 140,
-							speed = 1.0,
-							phase = 0.05,
-							stretched = 0.4,
-						},
-						{
-							across = -600,
-							y = 240,
-							length = 130,
-							speed = 1.0,
-							phase = 0.55,
-							stretched = 0.6,
-						},
-						{
-							across = -800,
-							y = 270,
-							length = 150,
-							speed = 0.85,
-							phase = 0.3,
-							stretched = 0.5,
-						},
-						{
-							across = -950,
-							y = 300,
-							length = 160,
-							speed = 1.15,
-							phase = 0.78,
-							stretched = 0.6,
-						},
-						{
-							across = -1100,
-							y = 330,
-							length = 160,
-							speed = 0.8,
-							phase = 0.12,
-							stretched = 0.7,
-						},
-						{
-							across = -1250,
-							y = 350,
-							length = 150,
-							speed = 1.05,
-							phase = 0.95,
-							stretched = 0.5,
-						},
-						{
-							across = 600,
-							y = 160,
-							length = 130,
-							speed = 0.9,
-							phase = 0.85,
-							stretched = 0.4,
-						},
-						{
-							across = 650,
-							y = 185,
-							length = 140,
-							speed = 0.9,
-							phase = 0.35,
-							stretched = 0.5,
-						},
-						{
-							across = 800,
-							y = 210,
-							length = 150,
-							speed = 1.1,
-							phase = 0.18,
-							stretched = 0.5,
-						},
-						{
-							across = 950,
-							y = 240,
-							length = 160,
-							speed = 0.95,
-							phase = 0.62,
-							stretched = 0.6,
-						},
-						{
-							across = 1100,
-							y = 270,
-							length = 150,
-							speed = 1.2,
-							phase = 0.42,
-							stretched = 0.6,
-						},
-					},
-				},
-			},
-			motes = {
-				list = {
-					-- leaves off the grove and the tall pair, petals off the hollow log's flowers and the sundial's beds
-					{
-						x = 325,
-						y = 30,
-						z = -151,
-						radius = 16,
-						count = 6,
-						kind = "leaf",
-						fall = 26,
-						colours = { { 92, 160, 70 }, { 150, 190, 74 } },
-					},
-					{
-						x = -354,
-						y = 34,
-						z = -65,
-						radius = 14,
-						count = 5,
-						kind = "leaf",
-						fall = 26,
-						colours = { { 70, 140, 74 }, { 120, 176, 70 } },
-					},
-					{
-						x = -391,
-						y = 18,
-						z = 196,
-						radius = 16,
-						count = 5,
-						kind = "petal",
-						fall = 18,
-						colours = { { 240, 120, 96 }, { 250, 214, 120 } },
-					},
-					{
-						x = 478,
-						y = -6,
-						z = -28,
-						radius = 18,
-						count = 5,
-						kind = "petal",
-						fall = 18,
-						colours = { { 250, 232, 196 }, { 240, 120, 96 } },
-					},
-				},
-			},
-			scenery = {
-				bob = {
-					{ match = "^Sight_BalloonNear", rise = 2.5, period = 11, sway = 4 },
-					{ match = "^Sight_BalloonFar", rise = 3, period = 14, sway = 6 },
-				},
-			},
-			landmarks = {
-				-- moved out with the doubled rim (2026-11-10 b): each by how far the rim moved at its bearing
-				{ name = "Sundial", x = 486, y = 60, z = -38, radius = 95 },
-				{ name = "Launch isle", x = 378, y = -20, z = 290, radius = 95 },
-				{ name = "Near balloon", x = -320, y = 78, z = -301, radius = 22 },
-			},
-			standIn = { floor = { 110, 168, 92 }, ring = { 240, 236, 214 } },
-		},
-	},
 	kitestead = {
 		name = "Kitestead",
 		model = "Kitestead",
@@ -636,22 +402,270 @@ MapEnvironments.Maps = {
 }
 
 -- MAP 1 OF THE ARENA SUITE, "Grassy Plains" (owner brief 2026-11-20; design/maps/suite/meadow.py): Gnomon revamped.
--- A CIRCLE of radius 180 since 2026-11-22 (owner: "more circle than oval"; his size), clean (no pond, no obstacles),
--- floating in open sky with floating islands for a background. Gnomon's light and wind for now. NOT IN THE ROTATION until the owner approves it (game.json
--- Maps.Rotation); until its model is at ServerStorage.HT_Maps.Meadow a stand-in floor is built.
+-- A CIRCLE of radius 180 since 2026-11-22 (owner: "more circle than oval"; his size), no obstacles, and since 2026-11-26
+-- the old Gnomon pond in its middle (`pond` below),
+-- floating in open sky with floating islands for a background. The ONLY map in the rotation since 2026-11-26 (owner: "Only Map 1",
+-- until the other maps are rebuilt); until its model is at ServerStorage.HT_Maps.Meadow a stand-in floor is built.
 -- Gnomon's light, but clearer air: the fresh review (2026-11-22) found the game milky and the floor pale next to the
 -- Blender look, and the haze line under the arena reading as a sea.
-local meadowEnvironment = table.clone(MapEnvironments.Maps.gnomon.environment)
-meadowEnvironment.exposure = -0.1
+-- Map 1's light, sky, clouds and wind. They were the old Gnomon map's (Map 1 is Gnomon revamped) and live here since the
+-- old Gnomon was deleted from the game (owner 2026-11-26: "just delte the old one from everything too"): the values are
+-- Gnomon's exactly, then Map 1's own clearer air below.
+local meadowEnvironment = {
+	-- fresh greens, gently warm sun low over the lobby's left shoulder (azimuth -55, elevation 38) so
+	-- the cliff's layers, the islets and the tufts model in light and shade; soft cool shade.
+	-- Tuned 2026-11-10 from the gameplay camera and lobby spawn on the reworked island (no outlines).
+	-- Sunny grass pass (2026-11-11): modest saturation lift, clear greens, and a gentle
+	-- sun, lighter and softer shade, a little more haze; the sky is kept blue (desaturating further
+	-- turned it grey).
+	-- LIGHTING PASS 2026-11-12 (user brief, five references: bright airy daylight with warm sun, cool readable
+	-- shade and gentle distance haze). The sun is higher and warmer and the shade cooler and bluer, so lit and
+	-- shaded sides separate by hue as well as value; a soft shadow edge; more sky light in the shade so it stays
+	-- readable; exposure near neutral (no global brightening); the atmosphere's haze is raised and its offset
+	-- pushed out, so the battlefield stays clear while the distant islets soften toward the sky colour; very
+	-- light bloom with a threshold above 1, so white flowers, pale rocks and clouds keep their detail.
+	sun = { clockTime = 14.6, latitude = 50, colour = { 255, 234, 204 }, brightness = 2.45 },
+	ambient = {
+		ambient = { 98, 114, 146 },
+		outdoor = { 124, 142, 178 },
+		bottom = { 26, 34, 20 },
+		shadowSoftness = 0.38,
+		diffuse = 0.55,
+		specular = 0.08,
+	},
+	exposure = 0,
+	grade = {
+		saturation = 0.02,
+		contrast = 0.16,
+		brightness = 0,
+		tint = { 255, 252, 246 },
+	},
+	bloom = { intensity = 0.3, size = 28, threshold = 1.35 },
+	sunRays = { intensity = 0.02, spread = 0.12 },
+	atmosphere = {
+		density = 0.3,
+		offset = 0.3,
+		colour = { 206, 228, 250 },
+		decay = { 150, 186, 232 },
+		glare = 0.15,
+		haze = 1.3,
+	},
+	-- a summer breeze across the meadow from the lobby's left. Raised 2026-11-10 (user: "too subtle",
+	-- wanted "a teeny bit stronger"): about half again the lean and gusts, a livelier shiver, gust
+	-- bands passing a little faster so the waves read across the meadow.
+	wind = {
+		direction = { 1, 0.3 },
+		lean = 0.09,
+		strength = 0.3,
+		gustLength = 42,
+		gustSeconds = 4,
+		flutter = 0.05,
+	},
+	clouds = {
+		-- 2026-11-12: the fixed swaying clouds became DRIFTING lanes (Environment.driftCloud): each lane's cloud
+		-- crosses 3000 studs down-wind at about 5.5 studs/s (8-11 min a crossing), fades out at the far end and
+		-- comes back up-wind as a new cloud (its own size, height, offset, shape, heading). `across` is the
+		-- lane's side offset from the arena (+ = the lobby's side), `y` its height, `phase` where it starts.
+		list = {},
+		drift = {
+			span = 3000,
+			speed = 5.5,
+			edge = 0.14,
+			acrossJitter = 60,
+			yJitter = 25,
+			sizeJitter = 0.15,
+			headingJitter = 20,
+			rise = 6,
+			risePeriod = 90,
+			lanes = {
+				{
+					across = -600,
+					y = 210,
+					length = 140,
+					speed = 1.0,
+					phase = 0.05,
+					stretched = 0.4,
+				},
+				{
+					across = -600,
+					y = 240,
+					length = 130,
+					speed = 1.0,
+					phase = 0.55,
+					stretched = 0.6,
+				},
+				{
+					across = -800,
+					y = 270,
+					length = 150,
+					speed = 0.85,
+					phase = 0.3,
+					stretched = 0.5,
+				},
+				{
+					across = -950,
+					y = 300,
+					length = 160,
+					speed = 1.15,
+					phase = 0.78,
+					stretched = 0.6,
+				},
+				{
+					across = -1100,
+					y = 330,
+					length = 160,
+					speed = 0.8,
+					phase = 0.12,
+					stretched = 0.7,
+				},
+				{
+					across = -1250,
+					y = 350,
+					length = 150,
+					speed = 1.05,
+					phase = 0.95,
+					stretched = 0.5,
+				},
+				{
+					across = 600,
+					y = 160,
+					length = 130,
+					speed = 0.9,
+					phase = 0.85,
+					stretched = 0.4,
+				},
+				{
+					across = 650,
+					y = 185,
+					length = 140,
+					speed = 0.9,
+					phase = 0.35,
+					stretched = 0.5,
+				},
+				{
+					across = 800,
+					y = 210,
+					length = 150,
+					speed = 1.1,
+					phase = 0.18,
+					stretched = 0.5,
+				},
+				{
+					across = 950,
+					y = 240,
+					length = 160,
+					speed = 0.95,
+					phase = 0.62,
+					stretched = 0.6,
+				},
+				{
+					across = 1100,
+					y = 270,
+					length = 150,
+					speed = 1.2,
+					phase = 0.42,
+					stretched = 0.6,
+				},
+			},
+		},
+	},
+	motes = {
+		list = {
+			-- leaves off the grove and the tall pair, petals off the hollow log's flowers and the sundial's beds
+			{
+				x = 325,
+				y = 30,
+				z = -151,
+				radius = 16,
+				count = 6,
+				kind = "leaf",
+				fall = 26,
+				colours = { { 92, 160, 70 }, { 150, 190, 74 } },
+			},
+			{
+				x = -354,
+				y = 34,
+				z = -65,
+				radius = 14,
+				count = 5,
+				kind = "leaf",
+				fall = 26,
+				colours = { { 70, 140, 74 }, { 120, 176, 70 } },
+			},
+			{
+				x = -391,
+				y = 18,
+				z = 196,
+				radius = 16,
+				count = 5,
+				kind = "petal",
+				fall = 18,
+				colours = { { 240, 120, 96 }, { 250, 214, 120 } },
+			},
+			{
+				x = 478,
+				y = -6,
+				z = -28,
+				radius = 18,
+				count = 5,
+				kind = "petal",
+				fall = 18,
+				colours = { { 250, 232, 196 }, { 240, 120, 96 } },
+			},
+		},
+	},
+	scenery = {
+		bob = {
+			{ match = "^Sight_BalloonNear", rise = 2.5, period = 11, sway = 4 },
+			{ match = "^Sight_BalloonFar", rise = 3, period = 14, sway = 6 },
+		},
+	},
+	landmarks = {
+		-- moved out with the doubled rim (2026-11-10 b): each by how far the rim moved at its bearing
+		{ name = "Sundial", x = 486, y = 60, z = -38, radius = 95 },
+		{ name = "Launch isle", x = 378, y = -20, z = 290, radius = 95 },
+		{ name = "Near balloon", x = -320, y = 78, z = -301, radius = 22 },
+	},
+	standIn = { floor = { 110, 168, 92 }, ring = { 240, 236, 214 } },
+}
+-- SUNNY (owner 2026-11-26: "change lighting to make it more like idk, sunny or smth"): a higher, brighter, warm midday
+-- sun with crisper shadows, warmer lighter shade, a little more colour; and a hazier distance with the blur (the far
+-- islands "hard to see"), the haze the sky's own pale horizon colour so the horizon line disappears. Tuned live in a
+-- play test from a fighter's eye (2026-11-26, life-2).
+-- LESS PLASTIC (owner 2026-11-26: "it kinda has that plastic vibe ... yes i want it to be sunny but add some realism";
+-- he picked B, life-4): a stronger sun against a lower, cooler shade, no specular sheen on the smooth floor, calmer
+-- colour and less glow. The ground's realism itself is the painted map under the studs (HT_GroundMap, HT_GrassGrain),
+-- which draws the same at the lowest quality; this light only adds to it where the quality allows.
+meadowEnvironment.sun =
+	{ clockTime = 13.2, latitude = 50, colour = { 255, 238, 208 }, brightness = 3.1 }
+meadowEnvironment.ambient = {
+	ambient = { 96, 104, 124 },
+	outdoor = { 118, 128, 152 },
+	bottom = { 26, 34, 20 },
+	shadowSoftness = 0.12,
+	diffuse = 0.9,
+	specular = 0,
+}
+meadowEnvironment.exposure = -0.05
 meadowEnvironment.grade =
-	{ saturation = 0.06, contrast = 0.18, brightness = 0, tint = { 255, 252, 246 } }
+	{ saturation = -0.04, contrast = 0.14, brightness = 0, tint = { 255, 248, 236 } }
+meadowEnvironment.bloom = { intensity = 0.2, size = 28, threshold = 1.6 }
+meadowEnvironment.sunRays = { intensity = 0.05, spread = 0.15 }
+-- (offset 0.35, not more: with the pale gradient sky a high offset pulls the far islands into the sky's colour and the
+-- windmill, which he wants seen turning, went ghostly; measured from a fighter's eye 2026-11-26)
+-- (haze 0: at the LOWEST graphics quality the Atmosphere's haze paints a blue band under the horizon, the split he
+-- disliked, MEASURED 2026-11-26 at quality 1; the gradient sky blends the horizon by itself, and density still hazes
+-- the far islands at every quality)
+-- (density 0.34, was 0.28: THE FAR ISLANDS HARD TO SEE AT EVERY GRAPHICS SETTING, his pick B, 2026-11-28, for EVERY
+-- map: Roblox draws the distance blur only at the top settings (measured: Studio Level17 and up), so for most players
+-- the haze is what softens the far islands; a little more of it, the blur still adds on top where it draws)
 meadowEnvironment.atmosphere = {
-	density = 0.2,
-	offset = 0.15,
-	colour = { 196, 222, 250 },
-	decay = { 132, 174, 230 },
-	glare = 0.05,
-	haze = 0.5,
+	density = 0.34,
+	offset = 0.35,
+	colour = { 196, 225, 251 },
+	decay = { 150, 196, 246 },
+	glare = 0,
+	haze = 0,
 }
 MapEnvironments.Maps.meadow = {
 	name = "Grassy Plains",
@@ -664,21 +678,48 @@ MapEnvironments.Maps.meadow = {
 	arena = {
 		semiX = 180,
 		semiZ = 180,
-		spawnShare = 0.65,
+		-- the spawns ALMOST AT THE EDGE (owner 2026-11-26: "make it so they're almost a thte edge of the arena"): a ring
+		-- at 0.9 of the radius, 162 studs out, 18 studs (about a dash) in from the drop, every fighter facing the middle
+		spawnShare = 0.9,
+	},
+	-- THE POND (owner 2026-11-26, his idea; the lily pond look picked from a sheet): the old Gnomon map's wading pond,
+	-- the same shape, in the middle of the circle (Core/Pond: wading in it slows you by GameConfig.Pond). The numbers
+	-- are design/maps/suite/meadow.py POND's in Roblox axes (z = -Blender y); the basin, the water, the lily pads and
+	-- the reeds are in the map's model (Map_Meadow_Floor_Pond*, Map_Meadow_Pond_*), the bowl's collider in HT_Collision.
+	pond = {
+		x = 0,
+		z = 0,
+		semiX = 24,
+		semiZ = 18,
+		wobble = { { 3, 0.08, 0.6 }, { 5, 0.05, 2.1 } },
+		depth = 1.6,
+		inner = 0.68,
+		water = 0.55,
 	},
 	environment = meadowEnvironment,
 	-- Shared/MapExtras: the windmill's sails turn about their hub (arena-local; design/maps/out/suite/meadow_r3/
-	-- landmarks.json; the axis points at the arena), slowly
+	-- landmarks.json; the axis points at the arena), at 9 turns a minute: noticeably moving from the arena (owner
+	-- 2026-11-26: "it should be notiacble that its moving tho, dont make it slow"; it was 3; MapMotion allows up to 12)
 	spinners = {
 		{
-			parts = { "Map_Meadow_WindmillSails_Timber_N", "Map_Meadow_WindmillSails_Cream_N" },
+			-- with the lowest-quality copy of the sails (backdrop_extras.py, map2s-3: drawn at quality 1, where the real
+			-- sails are dropped; 1.5% smaller and just behind them, so it hides wherever they draw)
+			parts = {
+				"Map_Meadow_WindmillSails_Timber_N",
+				"Map_Meadow_WindmillSails_Cream_N",
+				"Map_Meadow_Backdrop_Sails",
+			},
 			hub = { -375.39, 292.69, -797.7 }, -- the 1.7x mill on its lifted island (meadow.py, out/suite/meadow_r3)
 			axis = { 0.4258, 0, 0.9048 },
-			rpm = 3,
+			rpm = 9,
 		},
 	},
 	-- the phone path: far islands and small far detail come out of a phone's copy of the map, and so does the floor
-	-- flowers' B layer (meadow.py floor_flowers: phones keep layer A, 40% of the flowers)
+	-- flowers' B layer (meadow.py floor_flowers: phones keep layer A, 40% of the flowers), and the grass grain under
+	-- the studs (life-4: a second see-through layer over most of the screen, about 0.35 ms of GPU on a PC at quality
+	-- 10, measured 2026-11-26; phones keep the painted ground map, which carries the look); and the waterfall's
+	-- spray, splash drops and ripples (its parts named "..._PhoneOff", HT_Waterfalls, design/maps/suite/studio_falls.py:
+	-- phones keep the sheets, the lip foam and the landing foam and mist)
 	phoneHide = {
 		"_FarN",
 		"_FarNE",
@@ -688,6 +729,107 @@ MapEnvironments.Maps.meadow = {
 		"_Hedges_",
 		"_FarHouse_",
 		"_FloorFlowers_B_",
+		"HT_GrassGrain",
+		"_PhoneOff",
+	},
+	-- FULL OF LIFE (owner 2026-11-26, his picks from a list; every model and motion checked by him in the Blender
+	-- preview, design/maps/suite/meadow_life.py): the pieces are in the map's model under HT_Life (Studio:
+	-- design/maps/suite/studio_life.py from the game build meadow_life_game.py), moved on each client by
+	-- Shared/MapLife with Core/MapLife's rules. Cosmetic only: nothing collides, is hit or is sent anywhere.
+	-- PHONES: `phone` = how many are kept; the vines and roots under the rim are left out (rimOnPhones).
+	life = {
+		near = 260, -- studs from the camera: past this the floor's creatures and the vines freeze
+		far = 1600, -- studs: past this the birds and the animals freeze
+		-- "you'll NEVER be able to hit the butterfly, if u dash towards a butterfly they'll move out the way while
+		-- making their wings flap faster": a fighter within `reach` coming AT one at `speed` or more (a dash, a charge),
+		-- or anyone closer than `close`, makes it dart `dart` studs aside and `rise` up, wings 4 -> 12 beats a second;
+		-- `lead`: a fighter coming at it is seen that much sooner (a 60-stud dash is within 8 studs for ~0.13 s).
+		-- `see`: farther from the camera than this it stands still (a 1-stud butterfly, a 0.3-stud bee: too small)
+		-- MORE (owner 2026-11-26, life-5: "subtle yes, but at least noticeable"), then FEWER AND FLYING (life-6: "you
+		-- kinda overdid it with the butterflies, also they should smoothly move out the way. not instantly teleport. they
+		-- also like fly around, not just fly in cricles in one spot"): the model's 14 plus copies made on each client up
+		-- to `count` (Core.extraHomes: a companion beside each in turn); `scale` 1.4 = a 1.4-stud wingspan. Each FLIES
+		-- from stop to stop up to `wander.range` studs round its home (and `lift` up), at most `speed` studs a second,
+		-- lingering `linger` seconds at each; a dodge is a quicker glide (`flee`: `quick`, `speed`, for `time` s) to a
+		-- point `dart` aside and `rise` up, so it starts and stops smoothly, never jumps. `flutter`: the little loop laid
+		-- on the flight. `lead` 0.25: seen sooner, so the smooth swerve is ~3 studs aside by the time a dash arrives.
+		butterflies = {
+			calm = 4,
+			fast = 12,
+			reach = 8,
+			close = 2.5,
+			speed = 18,
+			lead = 0.25,
+			dart = 4.2,
+			rise = 2,
+			phone = 8,
+			see = 80, -- (120 before life-5: past 80 studs a 1.4-stud butterfly is a 10-pixel dot)
+			count = 24,
+			scale = 1.4,
+			flutter = 0.3,
+			wander = {
+				range = 28,
+				lift = 2.5,
+				speed = 5,
+				quick = 1.2,
+				linger = { 0.6, 2.5 },
+				edge = 165,
+			},
+			flee = { quick = 7, speed = 14, time = 0.9 },
+			spread = { pair = { 3, 6 }, ring = { 35, 160 }, apart = 14, lift = 1.2 },
+		},
+		bees = { phone = 3, see = 60 },
+		-- birds (the preview's loops, arena-local): two gull flocks round the north and east islands, swallows under
+		-- the rim; a lap every 20 s
+		flocks = {
+			{
+				kind = "Gull",
+				centre = { -150, 70, -420 },
+				radii = { 170, 110 },
+				dir = 1,
+				period = 20,
+				count = 6,
+				spread = 14,
+				flap = 3,
+				amp = 0.55,
+			},
+			{
+				kind = "Gull",
+				centre = { 420, 55, -120 },
+				radii = { 150, 120 },
+				dir = -1,
+				period = 20,
+				count = 5,
+				spread = 14,
+				flap = 3,
+				amp = 0.55,
+				phone = false,
+			},
+			{
+				kind = "Swallow",
+				centre = { 0, -24, 0 },
+				radii = { 198, 198 },
+				dir = 1,
+				period = 20,
+				count = 6,
+				spread = 5.6,
+				flap = 5,
+				amp = 0.7,
+				phone = false,
+			},
+		},
+		balloons = { loop = 120, speed = 2.5 }, -- studs across their slow loop, studs a second
+		rimOnPhones = false,
+		rimSee = 150, -- studs: the vines and roots sway only this near the camera (at the arena's edge, looking over)
+		-- "dandelion puffs that burst when run through": within `reach` at `least` studs a second; back after `regrow` s
+		dandelions = { reach = 1.2, least = 2, regrow = 25, grow = 2, seeds = 8 },
+		splashes = { moving = 0.4, standing = 0.9, drops = 4, above = 4.5 }, -- seconds apart; `above`: root height wading
+		petals = { every = 4, count = 28, phone = 10 }, -- a gust every 4 s (the wind's gustSeconds)
+		-- NO CLOUD SHADOWS (owner 2026-11-26, after two tries: "remove the shadow shade i dont like it ... it kinda just
+		-- makes like the map isn't fully rendered"): no `shadows` entry, so MapLife hides any HT_CloudShadow it finds
+		-- and slides nothing. The ground's light and dark now come from the painted ground map (still, under the studs).
+		-- A map that wants them back gives `shadows = { tile, speed, transparency }` (Core/MapLife.problems checks it).
+		smoke = { phone = 10, phoneRate = 1.2 }, -- chimneys a phone keeps (the nearest), and their puffs a second
 	},
 	-- THE FLOOR (owner 2026-11-22, the stud style): one flat green with dirt patches and small stud flowers, all in
 	-- the map's own meshes (Map_Meadow_Floor_*, Map_Meadow_FloorFlowers_*), the studs a Texture on the floor
@@ -732,9 +874,10 @@ MapEnvironments.FieldGrassRing = {
 	height = 2.6, -- the tallest clump at scale 1 (field_grass.py), under a fighter's 5
 }
 
--- MAP 2 OF THE ARENA SUITE, "The Limestone Pit" (Sunbaked Quarry; owner's pick 2026-11-21 from the design sheet
--- design/maps/out/suite/design_2-6/; design/maps/suite/quarry.py): the freshly sawn top of a sandstone block in open
--- sky, the quarry's works floating round it, the Great Derrick for its landmark. Map 1's clear air with a warmer sun.
+-- MAP 2 OF THE ARENA SUITE, "The Old Quarry" (rebuilt 2026-11-26/27 to Map 1's bar, the owner's pick C, every piece
+-- approved in Blender: design/maps/suite/quarry.py, quarry_game.py; HANDOFF map2-1 .. map2-16, map2s-1, map2s-2): a
+-- circle of blue-grey flagstones with orange sand drifts, high in the sky, the old quarry's ruined islands round it and
+-- the Great Derrick swinging on its island to the north. Golden afternoon light (his pick "A + D", 2026-11-26).
 -- NOT IN THE ROTATION until the owner approves it (game.json Maps.Rotation).
 -- A DEEP copy: Quarry owns every table in it, so tuning Map 1's air (meadowEnvironment) never changes Map 2's.
 local function deepCopy(t: any): any
@@ -745,15 +888,60 @@ local function deepCopy(t: any): any
 	return out
 end
 local quarryEnvironment = deepCopy(meadowEnvironment)
+-- THE GOLDEN AFTERNOON (his pick "A + D", design/maps/suite/quarry_look.py LIGHTS["A"]): the sun low in the west of
+-- the afternoon, warm on the sandstone, the flags blue-grey. TUNED ON SCREEN (map2s-2, 2026-11-28; LESSONS: measure
+-- the pixels): LIGHTS["A"]'s own numbers came out about 1.3x too bright and orange all over (floor 180,157,146 against
+-- the painted preview's 133,136,144 from the same camera, work/map2s-2/); a less orange sun, cooler shade light, a
+-- milder grade and exposure -0.4 bring the floor, sand and derrick within a few levels of the preview. The
+-- atmosphere takes the preview's mid-sky blue instead of peach (peach over a sky that is already peach at the horizon
+-- washed everything out). Haze 0 for the same reason as Map 1 (the band under the horizon at the lowest quality);
+-- density softens the far islands: 0.27, a little more than the 0.2 tuned against the preview (his pick B, 2026-11-28,
+-- for every map: the blur only draws at the top graphics settings, so the haze does that job for most players); then
+-- 0.34, Map 1's (his pick from a quality-1 sheet, map2s-3, 2026-11-28: at the lowest quality Map 2's islands are still
+-- the real full-colour models, so 0.27 read as no haze there; work/map2s-3/q1_mock_sheet.jpg).
 quarryEnvironment.sun =
-	{ clockTime = 14.6, latitude = 50, colour = { 255, 228, 190 }, brightness = 2.5 }
+	{ clockTime = 16.4, latitude = 40, colour = { 255, 214, 172 }, brightness = 2.6 }
+quarryEnvironment.ambient = {
+	ambient = { 100, 100, 112 },
+	outdoor = { 132, 136, 150 },
+	bottom = { 40, 28, 16 },
+	shadowSoftness = 0.18,
+	diffuse = 0.7,
+	specular = 0,
+}
+quarryEnvironment.exposure = -0.4
 quarryEnvironment.grade =
-	{ saturation = 0.06, contrast = 0.18, brightness = 0, tint = { 255, 249, 240 } }
--- the clouds keep out of the view to the Great Derrick (mast at 560, -760, 416 tall; the boom and its block swing out
--- to about x 265): Gnomon's landmarks (sundial, balloons) don't exist here (fresh review 2026-11-21: a cloud crossed
--- the mast head)
-quarryEnvironment.landmarks =
-	{ { name = "Great Derrick", x = 430, y = 210, z = -720, radius = 230 } }
+	{ saturation = 0.08, contrast = 0.14, brightness = 0, tint = { 255, 248, 238 } }
+quarryEnvironment.bloom = { intensity = 0.3, size = 24, threshold = 1.5 }
+quarryEnvironment.sunRays = { intensity = 0.06, spread = 0.2 }
+quarryEnvironment.atmosphere = {
+	density = 0.34,
+	offset = 0.3,
+	colour = { 164, 176, 194 },
+	decay = { 190, 160, 130 },
+	glare = 0,
+	haze = 0,
+}
+-- the preview's own sky (design/maps/suite/quarry_sky.py): deep blue overhead, pale blue, peach at the horizon, one
+-- gradient with no line (no sky split, ever)
+quarryEnvironment.sky = {
+	textures = {
+		side = "rbxassetid://87534065196624",
+		up = "rbxassetid://102905826084723",
+		down = "rbxassetid://75181086120460",
+	},
+}
+-- Map 1's leaves and petals fall from Map 1's trees and beds: none of them are here (the quarry's own leaves in gusts
+-- come with its life, piece 3)
+quarryEnvironment.motes = { list = {} }
+-- the clouds keep out of the view to the Great Derrick: its island top at +50, the mast to 458 up, and the boom with its
+-- block swinging 25 degrees each way round the mast. Two boxes from the painted build's own vertices (map2s-2,
+-- work/map2s-2/derrick_bounds.py): the mast and its island (x 489..725, y 45..458, z -899..-671) and everything the
+-- boom sweeps over the whole swing (x 173..561, y 22..430, z -865..-468). Map 1's landmarks don't exist here.
+quarryEnvironment.landmarks = {
+	{ name = "Great Derrick", x = 607, y = 251, z = -785, radius = 207 },
+	{ name = "Derrick boom", x = 367, y = 226, z = -666, radius = 204 },
+}
 -- so the north side's drift lanes fly HIGH, over the derrick's head (Map 1's six north lanes at 210-350 studs all
 -- crossed its view); the lobby side's lanes are Map 1's
 do
@@ -766,9 +954,10 @@ do
 	for _, high in
 		{
 			-- high over the derrick (a scan of across x height on 2026-11-21: on this side only lanes about 700+ studs up
-			-- clear its view, which the check sweeps as a box out to twice its distance)
+			-- clear its view, which the check sweeps as a box out to twice its distance; re-scanned 2026-11-27 for the
+			-- rebuilt derrick and its wider swing, map2s-2: the middle lane 800 -> 850, the others still clear)
 			{ across = -650, y = 700, length = 150, speed = 1.0, phase = 0.15, stretched = 0.5 },
-			{ across = -900, y = 800, length = 160, speed = 0.9, phase = 0.6, stretched = 0.6 },
+			{ across = -900, y = 850, length = 160, speed = 0.9, phase = 0.6, stretched = 0.6 },
 			{ across = -1300, y = 950, length = 150, speed = 1.1, phase = 0.85, stretched = 0.5 },
 		}
 	do
@@ -777,18 +966,21 @@ do
 	quarryEnvironment.clouds.drift.lanes = lanes
 end
 MapEnvironments.Maps.quarry = {
-	name = "The Limestone Pit",
+	name = "The Old Quarry",
 	model = "Quarry",
 	codeObstacles = false,
+	-- THE CIRCLE, Map 1's: radius 180 (design/maps/suite/quarry.py RADIUS, the floor's collider in the map model), the
+	-- spawns at 0.9 of it, almost at the edge (Map 1's ruling, 2026-11-26)
 	arena = {
-		semiX = 213,
-		semiZ = 176,
-		spawnShare = 0.65,
+		semiX = 180,
+		semiZ = 180,
+		spawnShare = 0.9,
 	},
 	environment = quarryEnvironment,
-	-- Shared/MapExtras: the derrick's boom, its ropes and its hanging block swing slowly round the mast (5 parts).
-	-- The hub is the mast's foot (quarry.py DERRICK, arena-local; the boom's own foot, landmarks.json "pivot", sits
-	-- 16.9 studs off it), so the stay from the mast head stays on the mast.
+	-- Shared/MapExtras: the derrick's boom, its ropes and its hanging block swing round the mast (5 parts), and the
+	-- lowest-quality backdrop's boom with them (Map_Quarry_Backdrop_Boom sits inside the real one: quarry_backdrop.py),
+	-- 25 degrees each way, a full swing every 16 s, as in his preview. The hub is the mast's foot on its island
+	-- (landmarks.json "derrick" mast, arena-local), so the stay from the mast head stays on the mast.
 	spinners = {
 		{
 			mode = "swing",
@@ -798,15 +990,284 @@ MapEnvironments.Maps.quarry = {
 				"Map_Quarry_DerrickBoom_Lantern_Derrick",
 				"Map_Quarry_DerrickBoom_Rope_Derrick",
 				"Map_Quarry_DerrickBoom_Rose_Derrick",
+				"Map_Quarry_Backdrop_Boom",
 			},
-			hub = { 560, 31.4, -760 },
+			hub = { 560, 50, -760 },
 			axis = { 0, 1, 0 },
-			amp = 12, -- degrees each way: the hanging block sweeps about 60 studs
-			period = 60, -- seconds a full swing
+			amp = 25, -- degrees each way: the hanging block sweeps about 290 studs
+			period = 16, -- seconds a full swing
 		},
 	},
-	-- the phone path: the three far blocks and the far ledge come out of a phone's copy of the map
-	phoneHide = { "_FarN", "_Ledge" },
+	-- the phone path: the three far islands (_FarN, _FarNE, _FarNW) and the far ledge come out of a phone's copy of
+	-- the map, and so does the stone grain over the painted ground (Map 1's HT_GrassGrain rule, life-4), and the
+	-- waterfalls' spray, splash drops and ripples (parts named "..._PhoneOff": Map 1's rule above), and the joint
+	-- moss's B layer (phones keep layer A, about a third of the moss spots: design/maps/suite/quarry_life_game.py)
+	phoneHide = { "_FarN", "_Ledge", "HT_StoneGrain", "_PhoneOff", "_JointMoss_B" },
+	-- THE OLD QUARRY's LIFE (owner 2026-11-26/27, every model and motion approved in his Blender preview:
+	-- design/maps/suite/quarry_life.py, tumbleweed_kit.py, quarry_details.py, HANDOFF map2-10 .. map2-16; the game
+	-- build map2s-4: quarry_life_game.py -> studio_quarry_life.py builds HT_Life). Moved on each client by Shared/MapLife
+	-- (the jackdaws, as flocks) and Shared/MapLifeKinds (the rest), Core/MapLifeKinds' rules. Cosmetic only: nothing
+	-- collides, is hit or is sent anywhere. NO lizards (owner 2026-11-26). The joint moss and its tiny flowers are a
+	-- still mesh (HT_Life.Static). NOT here: chalk dust on landings and slides (it overlaps floor effects the owner has
+	-- given to someone else: his word first).
+	life = {
+		near = 260,
+		far = 1600,
+		-- six jackdaws wheeling round the derrick's mast head (its top: 560, 410, -760), each on its own circle as in
+		-- his preview (radius, height, way round, 2 or 3 laps in 16 s, where it starts), flapping then gliding
+		flocks = {
+			{
+				kind = "Jackdaw",
+				centre = { 560, 411.7, -760 },
+				radii = { 80.6, 68.5 },
+				dir = -1,
+				period = 8,
+				phase = 0,
+				count = 1,
+				spread = 0,
+				flap = 4,
+				amp = 0.7,
+			},
+			{
+				kind = "Jackdaw",
+				centre = { 560, 423.4, -760 },
+				radii = { 65.1, 55.4 },
+				dir = -1,
+				period = 8,
+				phase = 0.155,
+				count = 1,
+				spread = 0,
+				flap = 4,
+				amp = 0.7,
+			},
+			{
+				kind = "Jackdaw",
+				centre = { 560, 407.5, -760 },
+				radii = { 89.4, 76 },
+				dir = 1,
+				period = 5.333,
+				phase = 0.345,
+				count = 1,
+				spread = 0,
+				flap = 4,
+				amp = 0.7,
+			},
+			{
+				kind = "Jackdaw",
+				centre = { 560, 427.3, -760 },
+				radii = { 81.6, 69.4 },
+				dir = 1,
+				period = 8,
+				phase = 0.5,
+				count = 1,
+				spread = 0,
+				flap = 4,
+				amp = 0.7,
+			},
+			{
+				kind = "Jackdaw",
+				centre = { 560, 414.5, -760 },
+				radii = { 93.5, 79.4 },
+				dir = 1,
+				period = 8,
+				phase = 0.655,
+				count = 1,
+				spread = 0,
+				flap = 4,
+				amp = 0.7,
+			},
+			{
+				kind = "Jackdaw",
+				centre = { 560, 422.7, -760 },
+				radii = { 79, 67.2 },
+				dir = 1,
+				period = 8,
+				phase = 0.845,
+				count = 1,
+				spread = 0,
+				flap = 4,
+				amp = 0.7,
+			},
+		},
+		-- two jackdaws perched ON the boom, swinging with it (the swing above), bobbing their heads
+		perches = { bob = 0.18, period = 1.6 },
+		-- three old ropes hanging from the boom (they swing with it): each of 4 segments sways (radians, more down the
+		-- rope) and twists a little, each a beat behind the one above
+		ropes = { swing = { 0.16, 0.04 }, period = 4, twist = 0.08, twistPeriod = 16 / 3 },
+		-- two torn banners on poles, 4 strips each waving out from the pole
+		banners = { wave = { 0.35, 0.08 }, period = 16 / 6, lag = 0.9 },
+		-- the twelve mossy cut blocks drifting in the sky (the map's own Map_Quarry_Loose_* meshes, HT_Block): each
+		-- bobbing 2.5-5 studs once or twice in 16 s, turning a quarter turn every 16 s, tilting a little
+		blocks = { bob = { 2.5, 5 }, period = 16, turn = 0.25, tilt = 0.05 },
+		-- the kestrel hovering over the tumbled yard: a little sway, a dive of 18 studs twice in 16 s, fast wings
+		kestrel = { sway = 2, swayPeriod = 4, dive = 18, divePeriod = 8, flap = 6, amp = 0.45 },
+		-- dragonflies over the flooded pit (4) and the cliff lake (3): hover 0.6-1.5 s, dart at 40 studs/s to another
+		-- spot 1.5-5 studs over the water, wings a blur; they move only within `see` studs of the camera
+		dragonflies = {
+			hover = { 0.6, 1.5 },
+			speed = 40,
+			lift = { 1.5, 5 },
+			flap = 7.5,
+			amp = 0.35,
+			see = 300,
+			lakes = {
+				{ centre = { -150, 118.1, -1205 }, radius = 60 },
+				{ centre = { 1180, 98.2, -560 }, radius = 28 },
+			},
+		},
+		-- TUMBLEWEEDS (his picks, map2-15: "1-2 in random positions ... appear randomly ... subtle but noticable most of
+		-- the time", "it shouildnt just stop midway", "1-4 ALL randomly ... both A and D"): a scene effect each client
+		-- rolls itself (no collision, not a map model): at most `most` at once, the next `gap` seconds after the last,
+		-- each on its own line (arena z in `lines`) at up to `spread` radians to the wind, the wicker ball (A) or the
+		-- branching one (D), in a motion from a shuffled bag (1 steady roll, 2 gusty bounds, 3 wander, 4 skip), over the
+		-- upwind rim and off the downwind edge. DETAIL 3 (map2-16): a fighter within `touch` studs of its edge bats it
+		-- off its path, `push` of his speed (a run or a dash: `moving` studs/s or more) and a hop of `hop` studs/s, and
+		-- it rolls on; a fighter standing in its way, it bounces off him. The same on phones (2 balls, 2,360 triangles).
+		tumbleweeds = {
+			most = 2,
+			gap = { 5, 13 },
+			lines = { -150, 150 },
+			spread = 0.2,
+			edge = 178,
+			radius = 1.6,
+			gravity = 45,
+			motions = { 1, 2, 3, 4 },
+			touch = 1,
+			push = 0.7,
+			moving = 8,
+			hop = { 6, 12 },
+		},
+		-- DETAIL 7 (map2-16, "scatter them like the flowers in map 1", "REMEMBER ABOUT OPTIMIZATION"): 1,517 dry tufts in
+		-- the floor's cracks; a fighter's feet within `reach` lean them away up to `bend`, and they spring back with a
+		-- small overshoot (`spring`, `damping`). Only tufts at feet within `see` studs of the camera move, at most `pool`
+		-- at once (`phonePool` on phones); phones keep `phone` of the tufts (Map 1's flower share)
+		tufts = {
+			reach = 3,
+			bend = math.rad(50),
+			spring = 140,
+			damping = 0.38,
+			pool = 160,
+			phonePool = 40,
+			see = 120,
+			phone = 0.4,
+		},
+		-- GUSTS (his "make the desert particle more subtle, it feels like its too consistent ... higher too ... almost
+		-- everywhere"): three gusts in each 16 s, the middle one weaker, calm between; the blown sand's emitters follow
+		-- the gust (HT_Life.Gusts, phones half), and leaves fly as each gust comes in (`count` a full gust, `phone` on
+		-- phones). The wind's way: +x, as in his preview. `follow`: the sand's and leaves' boxes (160 studs across) sit
+		-- `upwind` studs upwind of the camera, never past `within` of the arena's middle, so the same few specks his
+		-- preview shows are in every player's view (map2s-4: spread over the whole floor they read as nothing).
+		gusts = {
+			cycle = 16,
+			list = { { 0.4, 4.4, 1 }, { 6.2, 9.2, 0.55 }, { 10.8, 14.8, 0.9 } },
+			ramp = 0.6,
+			way = { 1, 0 },
+			sand = { phone = 0.5 },
+			leaves = { count = 9, phone = 4 },
+			follow = { upwind = 70, within = 200 },
+		},
+	},
+}
+
+-- MAP 3 OF THE ARENA SUITE, "The Frozen Harbour" (owner 2026-11-28/29; design/maps/suite/harbour.py, HANDOFF map3-1 ..
+-- map3-6, map3s-1): a sky fishing town frozen in for winter round a HUGE lighthouse to the north, islands all round, the
+-- same circle as Maps 1 and 2. LIGHT B, the snowy grey afternoon (his pick, design/maps/suite/harbour_look.py LIGHTS["B"]):
+-- a soft grey-white overcast, a cool sun 32 degrees up from the north-west (clock 15.39 at latitude -9.5 puts Roblox's
+-- sun exactly on the preview's, found in Studio with Lighting:GetSunDirection, map3s-1), soft shadows, far islands hazy.
+-- NOT IN THE ROTATION until the owner approves it (game.json Maps.Rotation); his admin panel can switch to it.
+local harbourEnvironment = deepCopy(meadowEnvironment)
+-- TUNED ON SCREEN (map3s-1, 2026-11-29; LESSONS: measure the pixels): from the approved preview's own camera (arena-local
+-- eye 0, 22, 165 to 0, 40, -640; work/map3s-1/measure.py vs ref_north.png) light B's raw numbers came out 30-45 levels
+-- brighter and bluer all over; a warmer grade, greyer shade light and a darker blue-grey haze colour bring the snow within
+-- about 6-12 levels of the preview (letter A of his sheet). Then HIS PICK C (out/suite/harbour_env/game_mood_sheet.jpg:
+-- "C darker still, STILL SHOULD BE SEEABLE THO", after "greyish blueish, SLIGHTLY dark, but still able to see everybody"):
+-- exposure -1.1, a step and a half darker than the preview, the fighters and the lighthouse still reading.
+harbourEnvironment.sun =
+	{ clockTime = 15.39, latitude = -9.5, colour = { 244, 246, 255 }, brightness = 1.6 }
+harbourEnvironment.ambient = {
+	ambient = { 118, 120, 130 },
+	outdoor = { 150, 154, 166 },
+	bottom = { 70, 74, 84 },
+	shadowSoftness = 0.6,
+	diffuse = 0.8,
+	specular = 0,
+}
+harbourEnvironment.exposure = -1.1
+harbourEnvironment.grade =
+	{ saturation = -0.04, contrast = 0.1, brightness = 0, tint = { 255, 252, 246 } }
+harbourEnvironment.bloom = { intensity = 0.2, size = 24, threshold = 1.6 }
+harbourEnvironment.sunRays = { intensity = 0.02, spread = 0.12 }
+-- haze 0 (Map 1's rule: at the lowest quality the Atmosphere's haze paints a band under the horizon); density 0.34 as
+-- Maps 1 and 2 (his C kept it; at 0.42 the lighthouse all but vanished, at 0.28 the islands read clearest); the haze's
+-- colour a darker blue-grey than light B's fog (214, 220, 228 washed the far islands white)
+-- HAZY AT GRAPHICS 1 TOO (his pick C from out/suite/harbour_env/q1_haze_sheet.jpg, 2026-11-29: "prob c"): where the
+-- distance blur can't draw (phones; a graphics slider set at 8 or lower: `lowBelow` 9) the haze thickens to 0.40, so the
+-- islands soften there as the blur softens them at the top settings (Core/Environment.hazeDensity). Players on
+-- Automatic keep 0.34 (the game can't tell the level then running). The far islands' backdrop is also faded 45% toward
+-- the haze (design/maps/suite/backdrop_haze.py harbour 0.45): it draws only where Roblox drops the far islands.
+harbourEnvironment.atmosphere = {
+	density = 0.34,
+	lowDensity = 0.40,
+	lowBelow = 9,
+	offset = 0.3,
+	colour = { 176, 188, 204 },
+	decay = { 150, 164, 186 },
+	glare = 0,
+	haze = 0,
+}
+-- HIS SKY C (owner 2026-11-29, map3s-1, from out/suite/harbour_env/sky_sheet.jpg: design/maps/suite/harbour_sky.py
+-- OPTIONS["C"]): pale grey at the horizon easing to a clearer cool blue-grey overhead, one gradient with no line (no sky
+-- split, ever)
+harbourEnvironment.sky = {
+	textures = {
+		side = "rbxassetid://118851641774375",
+		up = "rbxassetid://71035072414595",
+		down = "rbxassetid://133005407985057",
+	},
+}
+-- Map 1's leaves and petals fall from Map 1's trees and beds: none here (the falling snow comes with the life, piece 3)
+harbourEnvironment.motes = { list = {} }
+-- the clouds keep out of the view to the LIGHTHOUSE (the landmark): its rock's top at +46, the tower, gallery, lantern
+-- (the lamp at 418) and dome to about 455 up, on the axis (0, -640)
+harbourEnvironment.landmarks = {
+	{ name = "Lighthouse", x = 0, y = 250, z = -640, radius = 210 },
+}
+-- the north side's drift lanes fly HIGH, over the lighthouse (Map 2's way round its derrick); the lobby side's are Map 1's.
+-- Heights from a scan of Environment.problems (work/map3s-1/lane_scan.luau): on this side only 900+ studs clear the
+-- lighthouse's view (Map 2's 700 and 850 crossed it)
+do
+	local lanes = {}
+	for _, lane in harbourEnvironment.clouds.drift.lanes do
+		if lane.across > 0 then
+			table.insert(lanes, lane)
+		end
+	end
+	for _, high in
+		{
+			{ across = -650, y = 900, length = 150, speed = 1.0, phase = 0.15, stretched = 0.5 },
+			{ across = -900, y = 1000, length = 160, speed = 0.9, phase = 0.6, stretched = 0.6 },
+			{ across = -1300, y = 950, length = 150, speed = 1.1, phase = 0.85, stretched = 0.5 },
+		}
+	do
+		table.insert(lanes, high)
+	end
+	harbourEnvironment.clouds.drift.lanes = lanes
+end
+MapEnvironments.Maps.harbour = {
+	name = "The Frozen Harbour",
+	model = "Harbour",
+	codeObstacles = false,
+	-- THE CIRCLE, Map 1's: radius 180 (design/maps/suite/harbour.py RADIUS, the floor's collider in the map model), the
+	-- spawns at 0.9 of it, almost at the edge (Map 1's ruling, 2026-11-26)
+	arena = {
+		semiX = 180,
+		semiZ = 180,
+		spawnShare = 0.9,
+	},
+	environment = harbourEnvironment,
+	-- the phone path: the ring of far peaks (_Far0 .. _Far11: 1,200-1,540 studs out, hazed) and the snow grain over the
+	-- painted ground (Map 1's HT_GrassGrain rule, life-4) come out of a phone's copy of the map
+	phoneHide = { "_Far", "HT_SnowGrain" },
 }
 
 return MapEnvironments
