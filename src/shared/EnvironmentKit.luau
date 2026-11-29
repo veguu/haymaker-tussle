@@ -30,6 +30,17 @@ local Envs = require(script.Parent.Config.MapEnvironments)
 
 local EnvironmentKit = {}
 
+-- the player's graphics slider (1..10), nil on Automatic or where it can't be read (Core/Environment.hazeDensity)
+local function savedQuality(): number?
+	local ok, v = pcall(function()
+		return (UserSettings():GetService("UserGameSettings") :: any).SavedQualityLevel
+	end)
+	if not ok or typeof(v) ~= "EnumItem" or v == Enum.SavedQualitySetting.Automatic then
+		return nil
+	end
+	return (v :: EnumItem).Value
+end
+
 local function rgb(c: { number }): Color3
 	return Color3.fromRGB(c[1], c[2], c[3])
 end
@@ -167,6 +178,15 @@ function EnvironmentKit.applyLighting(p: any, created: { Instance }?)
 		blur.FocusDistance = b.focusDistance or 0
 		blur.InFocusRadius = b.inFocusRadius
 	end
+	EnvironmentKit.applyHaze(p, created)
+end
+
+--- The haze's density for this player's graphics (Core/Environment.hazeDensity): thicker where the distance blur can't
+--- draw, if the preset says so. Run again when the player moves the graphics slider (EnvironmentController).
+function EnvironmentKit.applyHaze(p: any, created: { Instance }?)
+	local atmo = own(OWNED[2], created) :: Atmosphere
+	local blur = own(OWNED[6], created) :: DepthOfFieldEffect
+	atmo.Density = Environment.hazeDensity(p.atmosphere, savedQuality(), blur.Enabled)
 end
 
 --- Everything applyLighting can change, recorded so `restore()` puts it back (the Edit preview uses it).

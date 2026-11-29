@@ -1745,6 +1745,118 @@ def snowmen():
 
 import random  # noqa: E402
 
+# --- map3s-1 (2026-11-29): THE GAME BUILD (`--game`) -----------------------------------------------------------------
+# The swinging pieces of life I and G (harbour_life.py: 7 hoisted crates, 16 cod pairs on the rack nearest the arena,
+# the fluttering flags, the 2 tip-ups that spring) were MOVED OUT of the baked meshes in his Blender (split_out). For
+# the game they are made their OWN meshes at build time, before the paint: the same faces, chosen by the same anchors
+# (LIFE_AT) and the same tests as harbour_life.py, moved into bags of element "Life", region = the piece
+# (Map_Harbour_Life_<Material>_<Piece>), so each is baked on its own; harbour_game.py then packs each piece's keys into
+# one mesh. Their pivots go into DATA["swings"] (Blender world frames) for the game's MapMotion (piece 3). No rng is drawn.
+GAME = "--game" in sys.argv
+KEYNAME = {"paint_red": "Red", "paint_mustard": "Mustard", "paint_navy": "Navy", "paint_white": "White", "paint_teal": "Teal"}
+
+
+def _move_faces(element, material, region, pred, piece):
+    """Moves the faces whose centres pass `pred` out of every bag (element, material, *, *, region) into the bag
+    ("Life", material, key, family, piece). Returns the number of faces moved."""
+    moved = 0
+    for (el, mat, key, fam, reg), bags in list(BAGS.items()):
+        if (el, mat, reg) != (element, material, region):
+            continue
+        for bag in bags:
+            bm = bag[0]
+            sel = [f for f in bm.faces if pred(f.calc_center_median())]
+            if not sel:
+                continue
+            dst = BAGS.setdefault(("Life", mat, key, fam, piece), [[bmesh.new(), 0]])[0]
+            vmap = {}
+            for f in sel:
+                vs = []
+                for v in f.verts:
+                    if v not in vmap:
+                        vmap[v] = dst[0].verts.new(v.co)
+                    vs.append(vmap[v])
+                try:
+                    dst[0].faces.new(vs)
+                except ValueError:
+                    continue
+            dst[1] += len(sel)
+            bag[1] -= len(sel)
+            bmesh.ops.delete(bm, geom=sel, context="FACES")
+            moved += len(sel)
+    return moved
+
+
+def _pennant_pred(pen):
+    mi = Matrix(pen["m"]).inverted()
+    h, k = pen["h"], pen["k"]
+
+    def pred(c):
+        q = mi @ c
+        return -0.1 < q.x < 2.6 * k + 0.1 and abs(q.y) < 0.2 and h - 1.6 * k - 0.1 < q.z < h + 0.1
+    return pred
+
+
+def game_swings():
+    """harbour_life.py piece G's two tip-ups and piece I's hoists, cod and flags, as their own meshes (see above)."""
+    LA = LIFE_AT
+    V = Vector
+    swings = DATA.setdefault("swings", [])
+
+    def keep(piece, kind, pivot, n, **kw):
+        assert n > 0, f"swing piece {piece}: no faces found"
+        swings.append({"piece": piece, "mesh": f"Map_{NAME}_Life_{piece}", "kind": kind, "m": _j(pivot), "faces": n, **kw})
+    # G: the two tip-ups nearest the arena (stick + flag, pivoted at the pennant's frame on the ice)
+    tips = sorted(LA["tipup"], key=lambda t: V(t["stick"]).length)[:2]
+    pens = [p for p in LA["pennant"] if p["reg"] == "Camp"]
+    springing = []
+    for k, t in enumerate(tips):
+        st = V(t["stick"])
+        pen = min(pens, key=lambda p: (Matrix(p["m"]).translation - st).length)
+        springing.append(st)
+        n = _move_faces("Town", "Bark", "Camp", lambda c, st=st: math.hypot(c.x - st.x, c.y - st.y) < 0.35 and st.z - 0.2 < c.z < st.z + 4.6, f"Tipup{k}")
+        n += _move_faces("Town", KEYNAME[pen["key"]], "Camp", _pennant_pred(pen), f"Tipup{k}")
+        keep(f"Tipup{k}", "tipup", Matrix(pen["m"]), n)
+    # I: hoisted crates on their ropes (the warehouses' hoists and the jib crane)
+    for k, h in enumerate(LA["hoist"]):
+        top = V(h["top"])
+        cw, cd, ch = h["crate"]
+        r = math.hypot(cw, cd) / 2 + 0.4
+        lo = top.z - h["drop"] - ch - 0.6
+        n = 0
+        for mat in ("Bark", "Plank", "Top"):
+            n += _move_faces("Town", mat, h["reg"], lambda c, top=top, r=r, lo=lo: math.hypot(c.x - top.x, c.y - top.y) < r and lo < c.z < top.z + 0.05, f"Hoist{k}")
+        keep(f"Hoist{k}", "hoist", Matrix.Translation(top) @ Matrix.Rotation(h["yaw"], 4, "Z"), n, crane=bool(h.get("crane")))
+    # I: up to 16 cod pairs on the rack nearest the arena, at least 3 studs apart, each pivoted on the bar
+    rack = min(LA["rack"], key=lambda r_: Matrix(r_["m"]).translation.length)
+    rm = Matrix(rack["m"])
+    rmi = rm.inverted()
+    near = [c for c in LA["cod"] if abs((rmi @ V(c["p"])).x) < rack["length"] / 2 + 1 and abs((rmi @ V(c["p"])).y) < 3]
+    near.sort(key=lambda c: V(c["p"]).length)
+    chosen = []
+    for c in near:
+        p = V(c["p"])
+        if all((p - V(q["p"])).length > 3.0 for q in chosen):
+            chosen.append(c)
+        if len(chosen) >= 16:
+            break
+    rot = rm.to_3x3().normalized().to_4x4()
+    for k, c in enumerate(chosen):
+        p, fl = V(c["p"]), c["fl"]
+        n = _move_faces("Town", "Fish", "Racks", lambda q, p=p, fl=fl: math.hypot(q.x - p.x, q.y - p.y) < 1.3 and p.z - fl - 0.3 < q.z < p.z + 0.25, f"Cod{k}")
+        keep(f"Cod{k}", "cod", Matrix.Translation(p) @ rot, n)
+    # I: the flags (every pennant but the two springing tip-ups'), pivoted at the pole
+    nf = 0
+    for pen in LA["pennant"]:
+        pm = Matrix(pen["m"])
+        if pen["reg"] == "Camp" and any((pm.translation - s).length < 0.3 for s in springing):
+            continue
+        n = _move_faces("Town", KEYNAME[pen["key"]], pen["reg"], _pennant_pred(pen), f"Flag{nf}")
+        keep(f"Flag{nf}", "flag", pm @ Matrix.Translation((0, 0, pen["h"] - 0.8 * pen["k"])), n, tall=pen["h"] > 10)
+        nf += 1
+    print("SWINGS", len(swings), [(s["piece"], s["faces"]) for s in swings], flush=True)
+
+
 paint_floor = lambda *a, **k: None  # noqa: E731  (the floor is flat-colour meshes: arena_floor)
 DATA["jobs"] = {
     "Town": "the harbour town (NW)", "Lighthouse": "the lighthouse rock (N, landmark)", "Bay": "the frozen bay, the fleet iced in (NE)",
@@ -1757,4 +1869,7 @@ ALL_ISLES = {"Town": harbour_town, "Lighthouse": lighthouse_isle, "Bay": bay_isl
              "Pines": pine_isle, "Cliff": cliff_isle, "Breaker": breaker_isle, "Floes": floes, "Far": far_peaks, "Rookery": rookery_isle,
              "Arena": arena, "Snowmen": snowmen}
 BUILDERS = [harbour_town] if SAMPLE else ([ALL_ISLES[n] for n in ONLY] if ONLY else list(ALL_ISLES.values()))
+if GAME:  # map3s-1: the swinging pieces become their own meshes after everything is built, before flush and the paint
+    assert not ONLY and not SAMPLE, "--game builds the whole map"
+    BUILDERS.append(game_swings)
 sketch_run(NAME, BUILDERS, lambda X, Z: None, landmark=())

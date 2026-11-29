@@ -16,17 +16,17 @@ local BOT: any = GameConfig.TestBot
 local OVAL_ENTRY = { arena = { semiX = 213, semiZ = 176, spawnShare = 0.65 } }
 local OVAL: any = Round.arenaFor(BASE, OVAL_ENTRY, nil) -- the oval, on a stand-in map
 -- Map 1, "Grassy Plains": a CIRCLE since 2026-11-22 (the owner's size, 180); Map 2, "The Old Quarry", the same circle
--- since its rebuild (2026-11-27)
+-- since its rebuild (2026-11-27); Map 3, "The Frozen Harbour", the same circle (map3s-1, 2026-11-29)
 local MEADOW: any = Round.arenaFor(BASE, (Envs :: any).Maps.meadow, nil)
 local MEADOW_RADIUS = 180
-local CIRCLES = { meadow = true, quarry = true }
+local CIRCLES = { meadow = true, quarry = true, harbour = true }
 
 return {
 	["the oval stand-in is Gnomon's doubled oval, 426 x 352 studs, as absolute numbers"] = function()
 		assert(OVAL.SemiX == 213 and OVAL.SemiZ == 176, "426 x 352 studs")
 	end,
 
-	["Map 1 and Map 2 are circles of 180 with the spawns at 0.9; the rest keep the base circle"] = function()
+	["Maps 1, 2 and 3 are circles of 180 with the spawns at 0.9; the rest keep the base circle"] = function()
 		for id, entry in (Envs :: any).Maps do
 			local a: any = Round.arenaFor(BASE, entry, nil)
 			if CIRCLES[id] then

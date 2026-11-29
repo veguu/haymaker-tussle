@@ -28,6 +28,9 @@ MAPS = {
     # (measured in the game from a fighter's eye just above the horizon, map2s-2)
     "quarry": {"folder": "quarry_backdrop_v3", "model": "Quarry", "horizon": (208, 190, 165)},
     "meadow": {"folder": "meadow_backdrop", "model": "Meadow", "horizon": (190, 209, 214)},
+    # map3s-1 (owner 2026-11-29, at quality 1: "i still want it to be like HAZY at graphics 1. you shouldn't se the
+    # background islands so clearly"): light C's sky just above the horizon at quality 1 (work/map3s-1/final_C_q1.jpg)
+    "harbour": {"folder": "harbour_backdrop", "model": "Harbour", "horizon": (152, 156, 162)},
 }
 
 

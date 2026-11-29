@@ -44,6 +44,33 @@ return {
 		end
 	end,
 
+	["the haze thickens only where the distance blur can't draw, and only on maps that ask (map3s-1)"] = function()
+		local a = { density = 0.34, lowDensity = 0.4, lowBelow = 9 }
+		assert(
+			Environment.hazeDensity(a, nil, true) == 0.34,
+			"Automatic with the blur on: the preset's density"
+		)
+		assert(Environment.hazeDensity(a, 10, true) == 0.34, "the top setting: the blur draws")
+		assert(Environment.hazeDensity(a, 9, true) == 0.34, "the second setting: the blur draws")
+		assert(Environment.hazeDensity(a, 8, true) == 0.4, "a lower slider: no blur, thicker haze")
+		assert(Environment.hazeDensity(a, 1, true) == 0.4, "graphics 1")
+		assert(Environment.hazeDensity(a, nil, false) == 0.4, "a phone (the blur off)")
+		assert(
+			Environment.hazeDensity({ density = 0.34 }, 1, false) == 0.34,
+			"a map without lowDensity never changes"
+		)
+		local p = Environment.resolve(Envs, "harbour")
+		assert(p.atmosphere.lowDensity == 0.4 and p.atmosphere.density == 0.34, "Map 3's pick C")
+		assert(
+			Environment.resolve(Envs, "meadow").atmosphere.lowDensity == nil,
+			"Maps 1 and 2 unchanged until he says"
+		)
+		assert(
+			Environment.resolve(Envs, "quarry").atmosphere.lowDensity == nil,
+			"Maps 1 and 2 unchanged until he says"
+		)
+	end,
+
 	["an unknown map falls back to the shared sunny default"] = function()
 		local p = Environment.resolve(Envs, "nowhere")
 		assert(p.sun.clockTime == Envs.Default.sun.clockTime)

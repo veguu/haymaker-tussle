@@ -45,6 +45,7 @@ local coveredSince: number? = os.clock()
 local generation = 0
 local scene: EnvironmentKit.Scene? = nil
 local prepared: { id: string, scene: EnvironmentKit.Scene }? = nil
+local current: any = nil -- the active map's resolved preset (the haze re-applies from it when the graphics slider moves)
 local overlay: Frame
 
 local function trace(message: string)
@@ -121,6 +122,7 @@ local function enter(id: string, seq: number, revealSeconds: number)
 	end
 	local p = EnvironmentKit.preset(id)
 	EnvironmentKit.applyLighting(p)
+	current = p
 	if not (prepared and prepared.id == id) then
 		prepare(id)
 	end
@@ -165,6 +167,16 @@ end
 
 function EnvironmentController:KnitStart()
 	makeOverlay()
+
+	-- the haze follows the player's graphics slider (thicker where the distance blur can't draw: EnvironmentKit.applyHaze)
+	pcall(function()
+		local settings = UserSettings():GetService("UserGameSettings") :: any
+		settings:GetPropertyChangedSignal("SavedQualityLevel"):Connect(function()
+			if current then
+				EnvironmentKit.applyHaze(current)
+			end
+		end)
+	end)
 
 	RunService.RenderStepped:Connect(function(dt)
 		local now = os.clock()

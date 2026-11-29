@@ -1169,4 +1169,105 @@ MapEnvironments.Maps.quarry = {
 	},
 }
 
+-- MAP 3 OF THE ARENA SUITE, "The Frozen Harbour" (owner 2026-11-28/29; design/maps/suite/harbour.py, HANDOFF map3-1 ..
+-- map3-6, map3s-1): a sky fishing town frozen in for winter round a HUGE lighthouse to the north, islands all round, the
+-- same circle as Maps 1 and 2. LIGHT B, the snowy grey afternoon (his pick, design/maps/suite/harbour_look.py LIGHTS["B"]):
+-- a soft grey-white overcast, a cool sun 32 degrees up from the north-west (clock 15.39 at latitude -9.5 puts Roblox's
+-- sun exactly on the preview's, found in Studio with Lighting:GetSunDirection, map3s-1), soft shadows, far islands hazy.
+-- NOT IN THE ROTATION until the owner approves it (game.json Maps.Rotation); his admin panel can switch to it.
+local harbourEnvironment = deepCopy(meadowEnvironment)
+-- TUNED ON SCREEN (map3s-1, 2026-11-29; LESSONS: measure the pixels): from the approved preview's own camera (arena-local
+-- eye 0, 22, 165 to 0, 40, -640; work/map3s-1/measure.py vs ref_north.png) light B's raw numbers came out 30-45 levels
+-- brighter and bluer all over; a warmer grade, greyer shade light and a darker blue-grey haze colour bring the snow within
+-- about 6-12 levels of the preview (letter A of his sheet). Then HIS PICK C (out/suite/harbour_env/game_mood_sheet.jpg:
+-- "C darker still, STILL SHOULD BE SEEABLE THO", after "greyish blueish, SLIGHTLY dark, but still able to see everybody"):
+-- exposure -1.1, a step and a half darker than the preview, the fighters and the lighthouse still reading.
+harbourEnvironment.sun =
+	{ clockTime = 15.39, latitude = -9.5, colour = { 244, 246, 255 }, brightness = 1.6 }
+harbourEnvironment.ambient = {
+	ambient = { 118, 120, 130 },
+	outdoor = { 150, 154, 166 },
+	bottom = { 70, 74, 84 },
+	shadowSoftness = 0.6,
+	diffuse = 0.8,
+	specular = 0,
+}
+harbourEnvironment.exposure = -1.1
+harbourEnvironment.grade =
+	{ saturation = -0.04, contrast = 0.1, brightness = 0, tint = { 255, 252, 246 } }
+harbourEnvironment.bloom = { intensity = 0.2, size = 24, threshold = 1.6 }
+harbourEnvironment.sunRays = { intensity = 0.02, spread = 0.12 }
+-- haze 0 (Map 1's rule: at the lowest quality the Atmosphere's haze paints a band under the horizon); density 0.34 as
+-- Maps 1 and 2 (his C kept it; at 0.42 the lighthouse all but vanished, at 0.28 the islands read clearest); the haze's
+-- colour a darker blue-grey than light B's fog (214, 220, 228 washed the far islands white)
+-- HAZY AT GRAPHICS 1 TOO (his pick C from out/suite/harbour_env/q1_haze_sheet.jpg, 2026-11-29: "prob c"): where the
+-- distance blur can't draw (phones; a graphics slider set at 8 or lower: `lowBelow` 9) the haze thickens to 0.40, so the
+-- islands soften there as the blur softens them at the top settings (Core/Environment.hazeDensity). Players on
+-- Automatic keep 0.34 (the game can't tell the level then running). The far islands' backdrop is also faded 45% toward
+-- the haze (design/maps/suite/backdrop_haze.py harbour 0.45): it draws only where Roblox drops the far islands.
+harbourEnvironment.atmosphere = {
+	density = 0.34,
+	lowDensity = 0.40,
+	lowBelow = 9,
+	offset = 0.3,
+	colour = { 176, 188, 204 },
+	decay = { 150, 164, 186 },
+	glare = 0,
+	haze = 0,
+}
+-- HIS SKY C (owner 2026-11-29, map3s-1, from out/suite/harbour_env/sky_sheet.jpg: design/maps/suite/harbour_sky.py
+-- OPTIONS["C"]): pale grey at the horizon easing to a clearer cool blue-grey overhead, one gradient with no line (no sky
+-- split, ever)
+harbourEnvironment.sky = {
+	textures = {
+		side = "rbxassetid://118851641774375",
+		up = "rbxassetid://71035072414595",
+		down = "rbxassetid://133005407985057",
+	},
+}
+-- Map 1's leaves and petals fall from Map 1's trees and beds: none here (the falling snow comes with the life, piece 3)
+harbourEnvironment.motes = { list = {} }
+-- the clouds keep out of the view to the LIGHTHOUSE (the landmark): its rock's top at +46, the tower, gallery, lantern
+-- (the lamp at 418) and dome to about 455 up, on the axis (0, -640)
+harbourEnvironment.landmarks = {
+	{ name = "Lighthouse", x = 0, y = 250, z = -640, radius = 210 },
+}
+-- the north side's drift lanes fly HIGH, over the lighthouse (Map 2's way round its derrick); the lobby side's are Map 1's.
+-- Heights from a scan of Environment.problems (work/map3s-1/lane_scan.luau): on this side only 900+ studs clear the
+-- lighthouse's view (Map 2's 700 and 850 crossed it)
+do
+	local lanes = {}
+	for _, lane in harbourEnvironment.clouds.drift.lanes do
+		if lane.across > 0 then
+			table.insert(lanes, lane)
+		end
+	end
+	for _, high in
+		{
+			{ across = -650, y = 900, length = 150, speed = 1.0, phase = 0.15, stretched = 0.5 },
+			{ across = -900, y = 1000, length = 160, speed = 0.9, phase = 0.6, stretched = 0.6 },
+			{ across = -1300, y = 950, length = 150, speed = 1.1, phase = 0.85, stretched = 0.5 },
+		}
+	do
+		table.insert(lanes, high)
+	end
+	harbourEnvironment.clouds.drift.lanes = lanes
+end
+MapEnvironments.Maps.harbour = {
+	name = "The Frozen Harbour",
+	model = "Harbour",
+	codeObstacles = false,
+	-- THE CIRCLE, Map 1's: radius 180 (design/maps/suite/harbour.py RADIUS, the floor's collider in the map model), the
+	-- spawns at 0.9 of it, almost at the edge (Map 1's ruling, 2026-11-26)
+	arena = {
+		semiX = 180,
+		semiZ = 180,
+		spawnShare = 0.9,
+	},
+	environment = harbourEnvironment,
+	-- the phone path: the ring of far peaks (_Far0 .. _Far11: 1,200-1,540 studs out, hazed) and the snow grain over the
+	-- painted ground (Map 1's HT_GrassGrain rule, life-4) come out of a phone's copy of the map
+	phoneHide = { "_Far", "HT_SnowGrain" },
+}
+
 return MapEnvironments
