@@ -702,7 +702,13 @@ MapEnvironments.Maps.meadow = {
 	-- 2026-11-26: "it should be notiacble that its moving tho, dont make it slow"; it was 3; MapMotion allows up to 12)
 	spinners = {
 		{
-			parts = { "Map_Meadow_WindmillSails_Timber_N", "Map_Meadow_WindmillSails_Cream_N" },
+			-- with the lowest-quality copy of the sails (backdrop_extras.py, map2s-3: drawn at quality 1, where the real
+			-- sails are dropped; 1.5% smaller and just behind them, so it hides wherever they draw)
+			parts = {
+				"Map_Meadow_WindmillSails_Timber_N",
+				"Map_Meadow_WindmillSails_Cream_N",
+				"Map_Meadow_Backdrop_Sails",
+			},
 			hub = { -375.39, 292.69, -797.7 }, -- the 1.7x mill on its lifted island (meadow.py, out/suite/meadow_r3)
 			axis = { 0.4258, 0, 0.9048 },
 			rpm = 9,
@@ -890,7 +896,9 @@ local quarryEnvironment = deepCopy(meadowEnvironment)
 -- atmosphere takes the preview's mid-sky blue instead of peach (peach over a sky that is already peach at the horizon
 -- washed everything out). Haze 0 for the same reason as Map 1 (the band under the horizon at the lowest quality);
 -- density softens the far islands: 0.27, a little more than the 0.2 tuned against the preview (his pick B, 2026-11-28,
--- for every map: the blur only draws at the top graphics settings, so the haze does that job for most players).
+-- for every map: the blur only draws at the top graphics settings, so the haze does that job for most players); then
+-- 0.34, Map 1's (his pick from a quality-1 sheet, map2s-3, 2026-11-28: at the lowest quality Map 2's islands are still
+-- the real full-colour models, so 0.27 read as no haze there; work/map2s-3/q1_mock_sheet.jpg).
 quarryEnvironment.sun =
 	{ clockTime = 16.4, latitude = 40, colour = { 255, 214, 172 }, brightness = 2.6 }
 quarryEnvironment.ambient = {
@@ -907,7 +915,7 @@ quarryEnvironment.grade =
 quarryEnvironment.bloom = { intensity = 0.3, size = 24, threshold = 1.5 }
 quarryEnvironment.sunRays = { intensity = 0.06, spread = 0.2 }
 quarryEnvironment.atmosphere = {
-	density = 0.27,
+	density = 0.34,
 	offset = 0.3,
 	colour = { 164, 176, 194 },
 	decay = { 190, 160, 130 },
@@ -992,8 +1000,173 @@ MapEnvironments.Maps.quarry = {
 	},
 	-- the phone path: the three far islands (_FarN, _FarNE, _FarNW) and the far ledge come out of a phone's copy of
 	-- the map, and so does the stone grain over the painted ground (Map 1's HT_GrassGrain rule, life-4), and the
-	-- waterfalls' spray, splash drops and ripples (parts named "..._PhoneOff": Map 1's rule above)
-	phoneHide = { "_FarN", "_Ledge", "HT_StoneGrain", "_PhoneOff" },
+	-- waterfalls' spray, splash drops and ripples (parts named "..._PhoneOff": Map 1's rule above), and the joint
+	-- moss's B layer (phones keep layer A, about a third of the moss spots: design/maps/suite/quarry_life_game.py)
+	phoneHide = { "_FarN", "_Ledge", "HT_StoneGrain", "_PhoneOff", "_JointMoss_B" },
+	-- THE OLD QUARRY's LIFE (owner 2026-11-26/27, every model and motion approved in his Blender preview:
+	-- design/maps/suite/quarry_life.py, tumbleweed_kit.py, quarry_details.py, HANDOFF map2-10 .. map2-16; the game
+	-- build map2s-4: quarry_life_game.py -> studio_quarry_life.py builds HT_Life). Moved on each client by Shared/MapLife
+	-- (the jackdaws, as flocks) and Shared/MapLifeKinds (the rest), Core/MapLifeKinds' rules. Cosmetic only: nothing
+	-- collides, is hit or is sent anywhere. NO lizards (owner 2026-11-26). The joint moss and its tiny flowers are a
+	-- still mesh (HT_Life.Static). NOT here: chalk dust on landings and slides (it overlaps floor effects the owner has
+	-- given to someone else: his word first).
+	life = {
+		near = 260,
+		far = 1600,
+		-- six jackdaws wheeling round the derrick's mast head (its top: 560, 410, -760), each on its own circle as in
+		-- his preview (radius, height, way round, 2 or 3 laps in 16 s, where it starts), flapping then gliding
+		flocks = {
+			{
+				kind = "Jackdaw",
+				centre = { 560, 411.7, -760 },
+				radii = { 80.6, 68.5 },
+				dir = -1,
+				period = 8,
+				phase = 0,
+				count = 1,
+				spread = 0,
+				flap = 4,
+				amp = 0.7,
+			},
+			{
+				kind = "Jackdaw",
+				centre = { 560, 423.4, -760 },
+				radii = { 65.1, 55.4 },
+				dir = -1,
+				period = 8,
+				phase = 0.155,
+				count = 1,
+				spread = 0,
+				flap = 4,
+				amp = 0.7,
+			},
+			{
+				kind = "Jackdaw",
+				centre = { 560, 407.5, -760 },
+				radii = { 89.4, 76 },
+				dir = 1,
+				period = 5.333,
+				phase = 0.345,
+				count = 1,
+				spread = 0,
+				flap = 4,
+				amp = 0.7,
+			},
+			{
+				kind = "Jackdaw",
+				centre = { 560, 427.3, -760 },
+				radii = { 81.6, 69.4 },
+				dir = 1,
+				period = 8,
+				phase = 0.5,
+				count = 1,
+				spread = 0,
+				flap = 4,
+				amp = 0.7,
+			},
+			{
+				kind = "Jackdaw",
+				centre = { 560, 414.5, -760 },
+				radii = { 93.5, 79.4 },
+				dir = 1,
+				period = 8,
+				phase = 0.655,
+				count = 1,
+				spread = 0,
+				flap = 4,
+				amp = 0.7,
+			},
+			{
+				kind = "Jackdaw",
+				centre = { 560, 422.7, -760 },
+				radii = { 79, 67.2 },
+				dir = 1,
+				period = 8,
+				phase = 0.845,
+				count = 1,
+				spread = 0,
+				flap = 4,
+				amp = 0.7,
+			},
+		},
+		-- two jackdaws perched ON the boom, swinging with it (the swing above), bobbing their heads
+		perches = { bob = 0.18, period = 1.6 },
+		-- three old ropes hanging from the boom (they swing with it): each of 4 segments sways (radians, more down the
+		-- rope) and twists a little, each a beat behind the one above
+		ropes = { swing = { 0.16, 0.04 }, period = 4, twist = 0.08, twistPeriod = 16 / 3 },
+		-- two torn banners on poles, 4 strips each waving out from the pole
+		banners = { wave = { 0.35, 0.08 }, period = 16 / 6, lag = 0.9 },
+		-- the twelve mossy cut blocks drifting in the sky (the map's own Map_Quarry_Loose_* meshes, HT_Block): each
+		-- bobbing 2.5-5 studs once or twice in 16 s, turning a quarter turn every 16 s, tilting a little
+		blocks = { bob = { 2.5, 5 }, period = 16, turn = 0.25, tilt = 0.05 },
+		-- the kestrel hovering over the tumbled yard: a little sway, a dive of 18 studs twice in 16 s, fast wings
+		kestrel = { sway = 2, swayPeriod = 4, dive = 18, divePeriod = 8, flap = 6, amp = 0.45 },
+		-- dragonflies over the flooded pit (4) and the cliff lake (3): hover 0.6-1.5 s, dart at 40 studs/s to another
+		-- spot 1.5-5 studs over the water, wings a blur; they move only within `see` studs of the camera
+		dragonflies = {
+			hover = { 0.6, 1.5 },
+			speed = 40,
+			lift = { 1.5, 5 },
+			flap = 7.5,
+			amp = 0.35,
+			see = 300,
+			lakes = {
+				{ centre = { -150, 118.1, -1205 }, radius = 60 },
+				{ centre = { 1180, 98.2, -560 }, radius = 28 },
+			},
+		},
+		-- TUMBLEWEEDS (his picks, map2-15: "1-2 in random positions ... appear randomly ... subtle but noticable most of
+		-- the time", "it shouildnt just stop midway", "1-4 ALL randomly ... both A and D"): a scene effect each client
+		-- rolls itself (no collision, not a map model): at most `most` at once, the next `gap` seconds after the last,
+		-- each on its own line (arena z in `lines`) at up to `spread` radians to the wind, the wicker ball (A) or the
+		-- branching one (D), in a motion from a shuffled bag (1 steady roll, 2 gusty bounds, 3 wander, 4 skip), over the
+		-- upwind rim and off the downwind edge. DETAIL 3 (map2-16): a fighter within `touch` studs of its edge bats it
+		-- off its path, `push` of his speed (a run or a dash: `moving` studs/s or more) and a hop of `hop` studs/s, and
+		-- it rolls on; a fighter standing in its way, it bounces off him. The same on phones (2 balls, 2,360 triangles).
+		tumbleweeds = {
+			most = 2,
+			gap = { 5, 13 },
+			lines = { -150, 150 },
+			spread = 0.2,
+			edge = 178,
+			radius = 1.6,
+			gravity = 45,
+			motions = { 1, 2, 3, 4 },
+			touch = 1,
+			push = 0.7,
+			moving = 8,
+			hop = { 6, 12 },
+		},
+		-- DETAIL 7 (map2-16, "scatter them like the flowers in map 1", "REMEMBER ABOUT OPTIMIZATION"): 1,517 dry tufts in
+		-- the floor's cracks; a fighter's feet within `reach` lean them away up to `bend`, and they spring back with a
+		-- small overshoot (`spring`, `damping`). Only tufts at feet within `see` studs of the camera move, at most `pool`
+		-- at once (`phonePool` on phones); phones keep `phone` of the tufts (Map 1's flower share)
+		tufts = {
+			reach = 3,
+			bend = math.rad(50),
+			spring = 140,
+			damping = 0.38,
+			pool = 160,
+			phonePool = 40,
+			see = 120,
+			phone = 0.4,
+		},
+		-- GUSTS (his "make the desert particle more subtle, it feels like its too consistent ... higher too ... almost
+		-- everywhere"): three gusts in each 16 s, the middle one weaker, calm between; the blown sand's emitters follow
+		-- the gust (HT_Life.Gusts, phones half), and leaves fly as each gust comes in (`count` a full gust, `phone` on
+		-- phones). The wind's way: +x, as in his preview. `follow`: the sand's and leaves' boxes (160 studs across) sit
+		-- `upwind` studs upwind of the camera, never past `within` of the arena's middle, so the same few specks his
+		-- preview shows are in every player's view (map2s-4: spread over the whole floor they read as nothing).
+		gusts = {
+			cycle = 16,
+			list = { { 0.4, 4.4, 1 }, { 6.2, 9.2, 0.55 }, { 10.8, 14.8, 0.9 } },
+			ramp = 0.6,
+			way = { 1, 0 },
+			sand = { phone = 0.5 },
+			leaves = { count = 9, phone = 4 },
+			follow = { upwind = 70, within = 200 },
+		},
+	},
 }
 
 return MapEnvironments

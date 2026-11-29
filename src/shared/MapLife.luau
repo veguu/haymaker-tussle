@@ -25,6 +25,7 @@ local GuiService = game:GetService("GuiService")
 local Core = require(script.Parent.Core.MapLife)
 local MapMotion = require(script.Parent.Core.MapMotion)
 local Pond = require(script.Parent.Core.Pond)
+local MapLifeKinds = require(script.Parent.MapLifeKinds)
 
 local MapLife = {}
 
@@ -350,6 +351,9 @@ function MapLife.new(model: Model, entry: any, touch: boolean): Life?
 			table.insert(petals, e)
 		end
 	end
+	-- Map 2's kinds (perches, ropes, banners, drifting blocks, kestrel, dragonflies, tumbleweeds, tufts, gusts):
+	-- Shared/MapLifeKinds, stepped in this loop, its parts in this loop's one BulkMoveTo
+	local kinds = MapLifeKinds.new(model, entry, touch, root)
 
 	-- ---- the loop ---------------------------------------------------------------------------------------------------
 	local near, far = cfg.near or 260, cfg.far or 1600
@@ -370,6 +374,7 @@ function MapLife.new(model: Model, entry: any, touch: boolean): Life?
 	type Fighter = {
 		root: BasePart,
 		x: number,
+		y: number,
 		z: number,
 		vx: number,
 		vz: number,
@@ -401,7 +406,10 @@ function MapLife.new(model: Model, entry: any, touch: boolean): Life?
 				else nil
 			if r and r:IsA("BasePart") then
 				local p = r.Position
-				table.insert(fighters, known[r] or { root = r, x = p.X, z = p.Z, vx = 0, vz = 0 })
+				table.insert(
+					fighters,
+					known[r] or { root = r, x = p.X, y = p.Y, z = p.Z, vx = 0, vz = 0 }
+				)
 			end
 		end
 	end
@@ -409,7 +417,7 @@ function MapLife.new(model: Model, entry: any, touch: boolean): Life?
 	local function trackFighters(t: number)
 		for _, f in fighters do
 			local p = f.root.Position
-			f.x, f.z = p.X, p.Z
+			f.x, f.y, f.z = p.X, p.Y, p.Z
 			local dt = if f.at then t - (f.at :: number) else 0
 			if f.at == nil or dt >= 0.03 then
 				if f.at and dt < 0.5 then
@@ -700,6 +708,20 @@ function MapLife.new(model: Model, entry: any, touch: boolean): Life?
 			end
 		end
 
+		if kinds then
+			kinds:step({
+				t = t,
+				clock = clock,
+				frame = frame,
+				cam = cam,
+				seen = seen,
+				far = far,
+				fighters = fighters,
+				parts = parts,
+				frames = frames,
+			})
+		end
+
 		if #parts > 0 then
 			workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
 		end
@@ -718,6 +740,9 @@ function MapLife.new(model: Model, entry: any, touch: boolean): Life?
 	end
 
 	function self.destroy(_self: Life)
+		if kinds then
+			kinds:destroy()
+		end
 		for i, p in moved do
 			if p.Parent then
 				p.CFrame = homes[i]

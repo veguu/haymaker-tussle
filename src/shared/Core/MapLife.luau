@@ -281,11 +281,12 @@ export type Flock = {
 	radii: { number }, -- along x, along z
 	dir: number, -- 1 or -1: which way round
 	period: number, -- seconds a lap
-	kind: string, -- a template kind: "Gull" or "Swallow"
+	kind: string, -- a template kind: "Gull", "Swallow" or "Jackdaw" (Map 2's, round the derrick's mast head)
 	count: number,
 	spread: number, -- studs: how far each bird keeps off the flock's line
 	flap: number, -- wing beats a second
 	amp: number, -- radians: wing beat size
+	phase: number?, -- where round its loop it starts (0 to 1; Map 2's jackdaws each start somewhere else)
 }
 
 --- Bird `b` of a flock at clock `t`: its position (arena-local x, y, z) and its velocity (x, y, z, studs a second).
@@ -295,7 +296,7 @@ function MapLife.orbit(
 	t: number
 ): (number, number, number, number, number, number)
 	local w = fl.dir * TAU / fl.period
-	local a = w * t - b * 0.035 * fl.dir * TAU
+	local a = w * t + (fl.phase or 0) * TAU - b * 0.035 * fl.dir * TAU
 	local ox = (rand(b, 21 + fl.period) - 0.5) * 2 * fl.spread
 	local oy = (rand(b, 22 + fl.period) - 0.5) * fl.spread
 	local oz = (rand(b, 23 + fl.period) - 0.5) * 2 * fl.spread
@@ -505,15 +506,16 @@ function MapLife.problems(c: any): { string }
 				and #fl.radii == 2
 				and (fl.dir == 1 or fl.dir == -1)
 				and positive(fl.period)
-				and fl.period >= 8
+				-- jackdaws wheel tightly round the derrick's mast head (Map 2, his preview: 2 or 3 laps in 16 s)
+				and fl.period >= (if fl.kind == "Jackdaw" then 5 else 8)
 				and positive(fl.count)
 				and fl.count <= 12
-				and (fl.kind == "Gull" or fl.kind == "Swallow")
+				and (fl.kind == "Gull" or fl.kind == "Swallow" or fl.kind == "Jackdaw")
 			)
 		then
 			table.insert(
 				out,
-				"a flock needs centre {x, y, z}, radii {x, z}, dir 1 or -1, period 8+ s, 1 to 12 birds, kind Gull or Swallow"
+				"a flock needs centre {x, y, z}, radii {x, z}, dir 1 or -1, period 8+ s (jackdaws 5+), 1 to 12 birds, kind Gull, Swallow or Jackdaw"
 			)
 		end
 	end
