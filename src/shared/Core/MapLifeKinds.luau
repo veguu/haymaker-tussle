@@ -374,14 +374,15 @@ function Kinds.problems(c: any): { string }
 			table.insert(out, "gusts.sand: phone 0-1 (a share of the rate)")
 		end
 		if
-			g.leaves and not (num(g.leaves.count, 0, 40) and num(g.leaves.phone, 0, g.leaves.count))
+			g.leaves
+			and not (num(g.leaves.count, 0, 100) and num(g.leaves.phone, 0, g.leaves.count))
 		then
-			table.insert(out, "gusts.leaves: count 0-40 a gust, phone at most that")
+			table.insert(out, "gusts.leaves: count 0-100 a gust, phone at most that")
 		end
-		if g.follow and not (num(g.follow.upwind, 0, 300) and num(g.follow.within, 0, 1000)) then
+		if g.follow ~= nil then
 			table.insert(
 				out,
-				"gusts.follow: upwind 0-300 studs, within 0-1000 studs of the arena's middle"
+				"gusts.follow: weather never follows the camera (owner 2026-11-29/30): fixed fields only"
 			)
 		end
 	end

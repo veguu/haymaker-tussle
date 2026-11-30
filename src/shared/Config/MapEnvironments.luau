@@ -1154,17 +1154,17 @@ MapEnvironments.Maps.quarry = {
 		-- GUSTS (his "make the desert particle more subtle, it feels like its too consistent ... higher too ... almost
 		-- everywhere"): three gusts in each 16 s, the middle one weaker, calm between; the blown sand's emitters follow
 		-- the gust (HT_Life.Gusts, phones half), and leaves fly as each gust comes in (`count` a full gust, `phone` on
-		-- phones). The wind's way: +x, as in his preview. `follow`: the sand's and leaves' boxes (160 studs across) sit
-		-- `upwind` studs upwind of the camera, never past `within` of the arena's middle, so the same few specks his
-		-- preview shows are in every player's view (map2s-4: spread over the whole floor they read as nothing).
+		-- phones). The wind's way: +x, as in his preview. FIXED FIELDS (owner 2026-11-30, his Map 3 ruling "it should
+		-- already be scattered around the map", then "Yes, change Map 2"): the sand's and leaves' boxes no longer
+		-- follow the camera; they cover the whole floor and 130 studs upwind of it (a grain's flight), with the rates
+		-- and the leaves' counts raised by the area (x 7.9), so near the eye they are as thick as his approved look.
 		gusts = {
 			cycle = 16,
 			list = { { 0.4, 4.4, 1 }, { 6.2, 9.2, 0.55 }, { 10.8, 14.8, 0.9 } },
 			ramp = 0.6,
 			way = { 1, 0 },
 			sand = { phone = 0.5 },
-			leaves = { count = 9, phone = 4 },
-			follow = { upwind = 70, within = 200 },
+			leaves = { count = 71, phone = 31 },
 		},
 	},
 }

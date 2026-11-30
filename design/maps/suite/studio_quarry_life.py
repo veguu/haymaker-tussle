@@ -238,24 +238,28 @@ local function emitter(name, parent, p)
 	e.Parent = parent
 	return e
 end
--- the boxes follow each player's camera, upwind of it (Config gusts.follow; map2s-4: spread over the whole floor a
--- full gust put about three grains near the eye and none read)
-local low = box("SandLow", Vector3.new(160, 4, 140), Vector3.new(-70, 2.3, 0))
-local high = box("SandHigh", Vector3.new(160, 40, 140), Vector3.new(-70, 25, 0))
+-- FIXED boxes (owner 2026-11-30: weather never follows the camera): the whole floor (a circle of 180) and 130 studs
+-- upwind of it (a grain's flight, so the upwind floor is as thick as the rest): x -310..180, z -180..180. The rates
+-- are the old camera box's (160 x 140) times the area (x 7.9), so near the eye the specks are as thick as his approved
+-- look (map2s-4 spread the OLD rates over the floor and they read as nothing)
+local FIELD = Vector3.new(490, 0, 360)
+local AT = Vector3.new(-65, 0, 0)
+local low = box("SandLow", FIELD + Vector3.new(0, 4, 0), AT + Vector3.new(0, 2.3, 0))
+local high = box("SandHigh", FIELD + Vector3.new(0, 40, 0), AT + Vector3.new(0, 25, 0))
 local grain = ns(0, 1, 0.2, 0.35, 0.8, 0.4, 1, 1)
 emitter("Sand_1", low, {tex = TEX.Glow, colour = Color3.fromRGB(GRAINS[1][1], GRAINS[1][2], GRAINS[1][3]), glow = 0.2,
 	size = ns(0, 0.32, 1, 0.24), transparency = grain, life = NumberRange.new(3, 4.5), speed = NumberRange.new(26, 40),
-	spread = Vector2.new(4, 8), accel = Vector3.new(0, -0.6, 0), rate = 7})
+	spread = Vector2.new(4, 8), accel = Vector3.new(0, -0.6, 0), rate = 55})
 emitter("Sand_2", low, {tex = TEX.Glow, colour = Color3.fromRGB(GRAINS[2][1], GRAINS[2][2], GRAINS[2][3]), glow = 0.25,
 	size = ns(0, 0.3, 1, 0.22), transparency = grain, life = NumberRange.new(3, 4.5), speed = NumberRange.new(26, 40),
-	spread = Vector2.new(4, 8), accel = Vector3.new(0, -0.6, 0), rate = 7})
+	spread = Vector2.new(4, 8), accel = Vector3.new(0, -0.6, 0), rate = 55})
 emitter("Sand_3", high, {tex = TEX.Glow, colour = Color3.fromRGB(GRAINS[1][1], GRAINS[1][2], GRAINS[1][3]), glow = 0.2,
 	size = ns(0, 0.45, 1, 0.35), transparency = grain, life = NumberRange.new(3.5, 5), speed = NumberRange.new(29, 44),
-	spread = Vector2.new(6, 10), rate = 4})
+	spread = Vector2.new(6, 10), rate = 32})
 emitter("Sand_4", high, {tex = TEX.Glow, colour = Color3.fromRGB(GRAINS[3][1], GRAINS[3][2], GRAINS[3][3]), glow = 0.15,
 	size = ns(0, 0.45, 1, 0.35), transparency = grain, life = NumberRange.new(3.5, 5), speed = NumberRange.new(29, 44),
-	spread = Vector2.new(6, 10), rate = 4})
-local rim = box("Leaves", Vector3.new(160, 8, 140), Vector3.new(-70, 4.5, 0))
+	spread = Vector2.new(6, 10), rate = 32})
+local rim = box("Leaves", FIELD + Vector3.new(0, 8, 0), AT + Vector3.new(0, 4.5, 0))
 for i, c in LEAVES do
 	emitter("Leaf_" .. i, rim, {tex = TEX.Leaf, colour = Color3.fromRGB(c[1], c[2], c[3]), light = 0.8,
 		size = ns(0, 0.75, 1, 0.7), transparency = ns(0, 1, 0.12, 0, 0.85, 0, 1, 1), life = NumberRange.new(2.5, 3.8),

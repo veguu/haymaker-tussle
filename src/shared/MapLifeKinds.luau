@@ -12,7 +12,8 @@
 --   Dragonflies/<one each, HT_Lake>: Body, WingFR, WingBR, WingFL, WingBL (the right wings carry HT_Hinge)
 --   Tumbleweeds: A, D (the two models, parked; each client rolls its own copies across the floor)
 --   Tufts (HT_Offset<shape> CFrames): Tuft<shape>_<n> in the floor's cracks
---   Gusts: parts holding the blown sand's emitters (Sand*, HT_Rate = the rate in a full gust) and the leaves' (Leaf*)
+--   Gusts: parts holding the blown sand's emitters (Sand*, HT_Rate = the rate in a full gust) and the leaves' (Leaf*):
+--     FIXED boxes over the whole floor and upwind of it (owner 2026-11-30: weather never follows the camera)
 -- and, in the map itself, the drifting blocks: every part with HT_Block (its number) and HT_BlockPivot (arena-local).
 -- Every moving part carries HT_PivotOffset (a CFrame: the part from its pivot), as in Shared/MapLife.
 --
@@ -352,19 +353,12 @@ function MapLifeKinds.new(model: Model, entry: any, touch: boolean, root: Instan
 	local bent: { [number]: Bent } = {}
 	local bentCount = 0
 
-	-- gusts: the blown sand's rate follows the gust; the leaves fly once at each gust's start
-	-- the gusts' boxes follow the camera, upwind of it (map2s-4: spread over the whole floor, a full gust put about
-	-- three grains near a player's eye and none read; a box round each player's view keeps the same few specks in
-	-- sight anywhere on the arena, with fewer particles in all), held within `follow.within` of the arena's middle
-	local followers: { { part: BasePart, y: number } } = {}
+	-- gusts: the blown sand's rate follows the gust; the leaves fly once at each gust's start. Their boxes stay where
+	-- the map put them, over the whole floor (owner 2026-11-30: never a box that follows the camera; the rates are
+	-- raised by the area instead, so near the eye they are as thick as the old camera box was)
 	local sand: { { e: ParticleEmitter, rate: number } } = {}
 	local leaves: { ParticleEmitter } = {}
 	local gf = root:FindFirstChild("Gusts")
-	for _, d in if gcfg and gf and gcfg.follow then gf:GetChildren() else {} do
-		if d:IsA("BasePart") then
-			table.insert(followers, { part = d, y = d.Position.Y - centre.Y })
-		end
-	end
 	for _, d in if gcfg and gf then gf:GetDescendants() else {} do
 		if d:IsA("ParticleEmitter") then
 			if string.sub(d.Name, 1, 4) == "Sand" then
@@ -697,18 +691,6 @@ function MapLifeKinds.new(model: Model, entry: any, touch: boolean, root: Instan
 		end
 
 		-- the gusts (every other frame): the sand's rate follows the wind; leaves fly once as each gust comes in
-		if gcfg and #followers > 0 and frame % 6 == 3 then
-			local up = gcfg.follow.upwind
-			local ox, oz = ctx.cam.X - centre.X - wx * up, ctx.cam.Z - centre.Z - wz * up
-			local d = math.sqrt(ox * ox + oz * oz)
-			local most = gcfg.follow.within
-			if d > most then
-				ox, oz = ox / d * most, oz / d * most
-			end
-			for _, f in followers do
-				f.part.CFrame = CFrame.new(centre.X + ox, centre.Y + f.y, centre.Z + oz)
-			end
-		end
 		if gcfg and frame % 2 == 1 then
 			local g = Core.gust(clock, gcfg)
 			if math.abs(g - gustNow) > 0.04 or (g == 0 and gustNow ~= 0) then
