@@ -18,6 +18,7 @@ behind the real pieces so it stays hidden wherever those draw.
 
     blender -b --factory-startup -P backdrop_extras.py -- quarry <out folder>
     blender -b --factory-startup -P backdrop_extras.py -- meadow <out folder>
+    blender -b --factory-startup -P backdrop_extras.py -- meadow <out folder> --sails=meadow_r7_art --only=Sails
         -> extras.glb, extras.json (centres, sizes, triangles), extras_palette.png, studio_extras.luau (Edit; the
            upload's id goes in ASSET), extras.blend
 """
@@ -48,6 +49,12 @@ CFG = {
                # MapEnvironments meadow spinners (arena-local): the hub and the turning axis
                "hub": (-375.39, 292.69, -797.7), "axis": (0.4258, 0.0, 0.9048)},
 }[MAP]
+# artpass-2 (2026-11-30): `--sails=<build folder under out/suite>` takes the sails from another build (the art pass's
+# mill), `--only=<Falls|Sails>` exports that one mesh alone (a patch: the other backdrop pieces stay as uploaded)
+_sails_from = next((a.split("=", 1)[1] for a in ARGS if a.startswith("--sails=")), None)
+ONLY_MESH = next((a.split("=", 1)[1] for a in ARGS if a.startswith("--only=")), None)
+if _sails_from and "sails" in CFG:
+    CFG["sails"] = os.path.join(OUTS, _sails_from, "meadow.blend")
 LIFT = 1.12  # as quarry_backdrop.py: the painted average lifted a little to read like the sunlit paint
 ANCHOR = [Vector((0.0, 0.0, -300.0)), Vector((0.1, 0.0, -300.0)), Vector((0.0, 0.1, -300.0))]  # Blender: under the arena
 for o in list(bpy.data.objects):
@@ -212,6 +219,10 @@ if MAP == "meadow":
 
     for ob in load(CFG["sails"], names=CFG["sail_names"]):
         copy_into(sb, ob, sxf)
+
+if ONLY_MESH:
+    assert ONLY_MESH in MESHES, f"no backdrop mesh {ONLY_MESH}: {sorted(MESHES)}"
+    MESHES = {ONLY_MESH: MESHES[ONLY_MESH]}
 
 # --- the palette and the objects ---------------------------------------------------------------------------------------
 anchor_cell = cell(CFG["horizon"])

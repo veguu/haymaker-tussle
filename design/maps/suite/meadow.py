@@ -1,6 +1,6 @@
 """Map 1 of the suite, "Grassy Plains" (Gnomon's revamp; owner brief 2026-11-20). The BENCHMARK the other five follow.
 
-    blender -b --factory-startup -P meadow.py -- <out folder> [--dry] [--fast] [--no-render]
+    blender -b --factory-startup -P meadow.py -- <out folder> [--dry] [--fast] [--no-render] [--near | --art]
 
 Owner, 2026-11-20: "it should look like grass plains", "props in the background, like houses, so it looks like a
 small village". My reading: grass everywhere, not a stone stadium.
@@ -104,12 +104,15 @@ POND = dict(x=0.0, y=0.0, semiX=24.0, semiY=18.0, wobble=[(3, 0.08, 0.6), (5, 0.
 POND_SAND = (226, 200, 146)  # the shore, as on the approved sheet
 POND_WET = (150, 132, 96)  # the bed under the water
 POND_WATER = (64, 166, 186)
+POND_WATER_DEEP, POND_WATER_LIP = (38, 122, 152), (126, 204, 208)  # artpass-2, his A: the darker centre, the pale shallow lip
+POND_BANDS = (0.56, 0.885)  # where they change, as shares of the water's own oval radius (smooth lines, not on the grid)
 POND_WATER_CLEAR = 0.2  # the water's Transparency in the game (0.8 opaque on the sheet)
 # the game's colours: first guesses from the floor's own retune (the game's light lifts colours), measured and
 # retuned in a play test like the floor (part Color and Transparency: no upload)
 POND_SAND_GAME = (190, 170, 128)
 POND_WET_GAME = (126, 112, 88)
 POND_WATER_GAME = (56, 140, 160)
+POND_WATER_DEEP_GAME, POND_WATER_LIP_GAME = (33, 103, 131), (110, 172, 179)  # the same step down as the water's own
 
 
 def _pond_ss(e0, e1, x):
@@ -393,6 +396,13 @@ def bake_paint_lit_edges(obj, px):
 
 K["bake_paint"] = bake_paint_lit_edges
 
+# --- the art pass (artpass-2, 2026-11-30): TINTS and painted DETAILS, for the meshes that ask for them (the mill's
+# cloth, its timber boss, the plaster under the eave). art_paint.py is the suite's own copy of the shared baker with
+# those two hooks; the lobby's baker is untouched, and every mesh nothing names keeps the baker above.
+_art_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "art_paint.py")
+exec(compile(open(_art_file, encoding="utf-8").read(), _art_file, "exec"))
+K["bake_paint"] = lambda obj, px: (bake_paint_art if art_wants(obj) else bake_paint_lit_edges)(obj, px)  # noqa: F821
+
 LIP_REACH = FLOOR_OUT  # how far past the oval a rock may reach: no further out than the soil's face
 
 
@@ -461,7 +471,8 @@ def crag():
 # a stud stretched up a 5-stud stalk would read as a smear)
 POND_DECO = [(86, 172, 80), (124, 198, 98), (255, 150, 190), (255, 206, 60),  # pad, pad lit, bloom, yolk
              (70, 150, 74), (96, 172, 84), (58, 128, 66), (122, 84, 60),  # reeds (three greens), cattail
-             (150, 156, 176), (184, 188, 200), (128, 134, 156)]  # pebbles
+             (150, 156, 176), (184, 188, 200), (128, 134, 156),  # pebbles
+             (255, 244, 214)]  # a cream bloom (artpass-2): cell 11 and its plain twin 27, the image stays 512 x 256
 POND_WADE = (5.0, 3.0)  # the review's wading fighter (the pads keep clear of it, as on the sheet)
 POND_RIM = []  # the bank's rim for the collider, arena-local Roblox (x, height, z)
 POND_TRIS = []  # the bowl's collider triangles, the same axes
@@ -525,22 +536,50 @@ def pond():
         obj.data.materials.append(flat_material(f"Map_{NAME}_Floor_{part}_Flat", rgb))
         PAINTED.append(obj)
         made[part] = len(obj.data.polygons)
-    # the water: a flat surface at the waterline along a smooth shore, thick to below the bed (never paper-thin)
-    pts = pond_outline(rho_w * 1.01, 160)
+    # the water: a flat surface at the waterline along a smooth shore, thick to below the bed (never paper-thin).
+    # artpass-2 (his A, 2026-11-30, "smooth bands"): THREE flat colours on one plane that never overlap: a darker
+    # centre, the water, a pale shallow lip along the shore. The outline, the waterline and the depth are as before;
+    # the lip's piece carries the wall and the underside. Flat colours: he can retune them in Studio, no upload.
+    n_out, n_in = 160, 80
+    outer = pond_outline(rho_w * 1.01, n_out)
+    lip_in = pond_outline(rho_w * POND_BANDS[1], n_in)
+    deep_out = pond_outline(rho_w * POND_BANDS[0], n_in)
+    zt, zb = -POND["water"], -POND["depth"] - 0.1
+
+    def water_piece(part, rgb, bm):
+        bmesh.ops.triangulate(bm, faces=bm.faces[:])
+        bm.normal_update()
+        assert all(f.normal.z > 0.99 for f in bm.faces if abs(f.calc_center_median().z - zt) < 1e-4), part  # tops face up
+        obj = make(f"Map_{NAME}_Pond", part, "stone_slate", bm, "Map")
+        obj.data.materials.append(flat_material(f"Map_{NAME}_Pond_{part}_Flat", rgb))
+        PAINTED.append(obj)
+        made[part] = len(obj.data.polygons)
+
     bm = bmesh.new()
-    top = [bm.verts.new((x, y, -POND["water"])) for x, y in pts]
-    bot = [bm.verts.new((x, y, -POND["depth"] - 0.1)) for x, y in pts]
-    bm.faces.new(top)
+    bm.faces.new([bm.verts.new((x, y, zt)) for x, y in deep_out])
+    water_piece("WaterDeep", POND_WATER_DEEP, bm)
+    bm = bmesh.new()
+    d = [bm.verts.new((x, y, zt)) for x, y in deep_out]
+    lp = [bm.verts.new((x, y, zt)) for x, y in lip_in]
+    for k in range(n_in):
+        m = (k + 1) % n_in
+        bm.faces.new((d[k], lp[k], lp[m], d[m]))
+    water_piece("Water", POND_WATER, bm)
+    bm = bmesh.new()
+    lp = [bm.verts.new((x, y, zt)) for x, y in lip_in]
+    top = [bm.verts.new((x, y, zt)) for x, y in outer]
+    bot = [bm.verts.new((x, y, zb)) for x, y in outer]
+    for k in range(n_in):  # one inner edge to two outer ones
+        m = (k + 1) % n_in
+        o0, o1, o2 = top[2 * k], top[2 * k + 1], top[(2 * k + 2) % n_out]
+        bm.faces.new((lp[k], o0, o1))
+        bm.faces.new((lp[k], o1, lp[m]))
+        bm.faces.new((lp[m], o1, o2))
     bm.faces.new(list(reversed(bot)))
-    for k in range(len(pts)):
-        m = (k + 1) % len(pts)
+    for k in range(n_out):
+        m = (k + 1) % n_out
         bm.faces.new((top[k], bot[k], bot[m], top[m]))
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    bmesh.ops.triangulate(bm, faces=bm.faces[:])
-    obj = make(f"Map_{NAME}_Pond", "Water", "stone_slate", bm, "Map")
-    obj.data.materials.append(flat_material(f"Map_{NAME}_Pond_Water_Flat", POND_WATER))
-    PAINTED.append(obj)
-    made["Water"] = len(obj.data.polygons)
+    water_piece("WaterLip", POND_WATER_LIP, bm)
     # the lily pads, blooms and pebbles (no shadows), the tall reeds (shadows): pond_options.py look C, the same draws
     bags = {}
     for name in ("Deco", "Reeds"):
@@ -561,23 +600,75 @@ def pond():
     rng = random.Random(1126)  # the sheet's seed
     w = POND["water"]
     u = 0.3
-    pads = []
-    while len(pads) < 11:
+    # THE LILY PADS (artpass-2, 2026-11-30, shown on the pond edge sheet): four CLUSTERS at the margins beside the reed
+    # clumps, open water between them; each leaf round with a V notch, a few turned off the grid; a bloom (rose or
+    # cream) on each cluster's big leaf. Only the faces that can be seen are built. The old 11 scattered pads' random
+    # draws are still made and thrown away, so the reeds and pebbles after them stand exactly where they were approved.
+    _old = []  # the old pads' draws, thrown away, so the reeds and pebbles after them fall exactly where they did
+    while len(_old) < 11:
         x, y = rng.uniform(-22, 22), rng.uniform(-16, 16)
-        if float(pond_rho(x, y)) < rho_w * 0.86 and math.dist((x, y), POND_WADE) > 4.5 and all(math.dist((x, y), p) > 3.2 for p in pads):
-            pads.append((x, y))
-    for k, (x, y) in enumerate(pads):
-        leaf = POND_DECO[0] if k % 3 else POND_DECO[1]
-        notch = rng.randrange(4)
-        for a in range(-2, 3):
-            for b in range(-2, 3):
-                if abs(a) + abs(b) > 3 or (notch == 0 and a == 0 and b > 0) or (notch == 1 and a == 0 and b < 0) or \
-                        (notch == 2 and b == 0 and a > 0) or (notch == 3 and b == 0 and a < 0):
+        if float(pond_rho(x, y)) < rho_w * 0.86 and math.dist((x, y), POND_WADE) > 4.5 and all(math.dist((x, y), p) > 3.2 for p in _old):
+            _old.append((x, y))
+    for _k in _old:
+        rng.randrange(4)
+
+    def rblock(name, rgb, cx, cy, lx, ly, cr, sr, z0, s, sz, sides=(True, True, True, True)):
+        b, uvl = bags[name]
+        k = POND_DECO.index(rgb)
+        vs = []
+        for dz in (0, 1):
+            for dx, dy in ((-0.5, -0.5), (0.5, -0.5), (0.5, 0.5), (-0.5, 0.5)):
+                px_, py_ = lx + dx * s, ly + dy * s
+                vs.append(b.verts.new((cx + px_ * cr - py_ * sr, cy + px_ * sr + py_ * cr, z0 + dz * sz)))
+        faces = [((0, 1, 5, 4), s, sz), ((1, 2, 6, 5), s, sz), ((2, 3, 7, 6), s, sz), ((3, 0, 4, 7), s, sz)]
+        for f, wd, h in [fc for fc, on in zip(faces, sides) if on] + [((4, 5, 6, 7), s, s)]:
+            cell = k if max(wd, h) <= 2.0 * min(wd, h) else 16 + k
+            u0, v0 = (cell % 8 * 64 + 16) / 512.0, (cell // 8 * 64 + 16) / 256.0
+            face = b.faces.new([vs[q] for q in f])
+            for lp, uv in zip(face.loops, ((u0, v0), (u0 + 0.0625, v0), (u0 + 0.0625, v0 + 0.125), (u0, v0 + 0.125))):
+                lp[uvl].uv = uv
+
+    def pad(cx, cy, R, leaf, notch, rot=0.0):
+        """A round leaf of blocks with a V notch; only the faces that can be seen are built."""
+        cx, cy = round(cx / u) * u, round(cy / u) * u
+        cr, sr = math.cos(rot), math.sin(rot)
+        n = int(R) + 1
+        cells = set()
+        for a in range(-n, n + 1):
+            for b in range(-n, n + 1):
+                d = math.hypot(a, b)
+                if d > R + 0.01:
                     continue
-                block("Deco", leaf, x + a * u - u / 2, y + b * u - u / 2, -w - 0.04, u, u, 0.1)
-        if k % 3 == 0:
-            block("Deco", POND_DECO[2], x - u / 2 + 0.3, y - u / 2 + 0.3, -w + 0.06, u, u, u)
-            block("Deco", POND_DECO[3], x + 0.38, y + 0.38, -w + 0.36, 0.14, 0.14, 0.14)
+                if d > 0.9 and abs((math.atan2(b, a) - notch + math.pi) % math.tau - math.pi) < 0.42:
+                    continue
+                cells.add((a, b))
+        for a, b in cells:
+            rblock("Deco", leaf, cx, cy, a * u, b * u, cr, sr, -w - 0.04, u, 0.1,
+                   sides=((a, b - 1) not in cells, (a + 1, b) not in cells, (a, b + 1) not in cells, (a - 1, b) not in cells))
+        pads.append((cx, cy))
+        return cx, cy
+
+    def bloom(cx, cy, petal):
+        for a, b in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
+            rblock("Deco", petal, cx, cy, a * u * 0.8, b * u * 0.8, 1.0, 0.0, -w + 0.06, u * 0.8, 0.2 if (a, b) != (0, 0) else 0.3)
+        rblock("Deco", POND_DECO[3], cx, cy, 0.0, 0.0, 1.0, 0.0, -w + 0.36, 0.16, 0.14)
+
+    def spot(th, rr):
+        wob = 1.0 + sum(a * math.sin(kk * th + ph) for kk, a, ph in POND["wobble"])
+        return math.cos(th) * POND["semiX"] * rr * wob, math.sin(th) * POND["semiY"] * rr * wob
+
+    pads = []
+    # (angle round the pond, bloom, how many leaves round the big one): beside the reed clumps, clear of the wader
+    for ci, (th, petal, extra) in enumerate(((3.22, POND_DECO[2], 4), (5.12, POND_DECO[11], 4), (2.02, POND_DECO[11], 4), (0.5, POND_DECO[2], 2))):
+        ax, ay = spot(th, rho_w * 0.7)
+        ax, ay = pad(ax, ay, 3.6, POND_DECO[1], th + 2.3)
+        bloom(ax + 0.3, ay + 0.3, petal)
+        rad, tan = (math.cos(th), math.sin(th)), (-math.sin(th), math.cos(th))
+        # offsets in studs: (toward the bank, along the bank), then the leaf's size in blocks and its turn
+        for q, (dr, dt, R, rot) in enumerate(((0.35, 2.0, 2.5, 0.0), (-0.45, -2.05, 2.5, 0.45 if ci in (0, 2) else 0.0), (-1.75, 0.55, 1.6, 0.0), (0.9, 3.45, 1.6, 0.0))[:extra]):
+            x, y = ax + rad[0] * dr + tan[0] * dt, ay + rad[1] * dr + tan[1] * dt
+            if float(pond_rho(x, y)) < rho_w * 0.9 and math.dist((x, y), POND_WADE) > 4.5:
+                pad(x, y, R, POND_DECO[0] if q % 2 == 0 else POND_DECO[1], th + 2.3 + 1.3 * (q + 1), rot)
     # TALL reeds in clumps at the waterline (owner: "make the plants next to the pond look tall"): chest height to a
     # little over a fighter's head, stalks of three blocks stepping a little sideways (a bend on the grid), cattail
     # heads, long flat leaves
@@ -650,7 +741,8 @@ def pond():
     DATA["pond"] = {
         "shape": {"x": POND["x"], "z": 0.0 - POND["y"], "semiX": POND["semiX"], "semiZ": POND["semiY"], "wobble": POND["wobble"],
                   "depth": POND["depth"], "inner": POND["inner"], "water": POND["water"]},
-        "water": {"mesh": f"Map_{NAME}_Pond_Water", "colour": list(POND_WATER_GAME), "transparency": POND_WATER_CLEAR},
+        "water": {"mesh": f"Map_{NAME}_Pond_Water", "colour": list(POND_WATER_GAME), "transparency": POND_WATER_CLEAR,
+                  "bands": {f"Map_{NAME}_Pond_WaterDeep": list(POND_WATER_DEEP_GAME), f"Map_{NAME}_Pond_WaterLip": list(POND_WATER_LIP_GAME)}},
         "decor": {f"Map_{NAME}_Pond_Deco": {"shadow": False}, f"Map_{NAME}_Pond_Reeds": {"shadow": True}},
         "cells": len(basin), "water_cells": len(wet), "pads": len(pads), "reeds": reeds,
     }
@@ -1035,7 +1127,14 @@ def windmill(x, z, face_x, face_z):
     """THE landmark (owner, 2026-11-20: "a lot bigger"): about 200 studs to the top of the sails. A stone foot, a
     tapered plaster tower with a slight belly, timber bands at the joins, a gallery with a railing, a thatched
     dome with a gold finial, and four lattice sails, two of them half reefed. The sails are their own meshes
-    (WindmillSails) round the hub, so the game can turn them; the hub is recorded in landmarks.json."""
+    (WindmillSails) round the hub, so the game can turn them; the hub is recorded in landmarks.json.
+
+    THE ART PASS (artpass-1 and -2, 2026-11-30; he approved it in Blender, "Yes, all four"): the sails are CLOTH held
+    between ribs (a billow per bay, a firm warm hem on the leading edge, a furled roll where a sail is reefed); the
+    hub is a JOINT (a stout axle through dark cheeks and a lintel, an ochre collar, a stepped stone corbel carrying it
+    down into the wall, a dark boss with a gold cap where the four stocks cross); brackets under the gallery; a thick
+    thatch eave with a dark soffit. Sail count, span, reef, axis, hub and every mesh name are as before. No new mesh:
+    the dark and ochre pieces use keys the mill already has, or TINTS (art_paint.py)."""
     y = H(x, z)
     yaw = facing(x, z, face_x, face_z)
     # suite-1c review: still "tree-high" from the lobby, so the whole mill is built at WINDMILL_SCALE (about 400
@@ -1057,7 +1156,6 @@ def windmill(x, z, face_x, face_z):
         bb = bmesh.new()
         annulus(bb, r_at(hb) - 0.5, r_at(hb) + 1.2, hb, hb + 2.4, n)
         vput("Windmill", "bark_timber", bb, m)
-    # the gallery: a deck on brackets and a railing
     gh = 40.0
     deck = bmesh.new()
     annulus(deck, r_at(gh) - 0.5, r_at(gh) + 7.5, gh - 1.4, gh + 0.8, n)
@@ -1069,26 +1167,42 @@ def windmill(x, z, face_x, face_z):
         a = (k + 0.5) / n * math.tau
         rr = r_at(gh) + 7.0
         vput("Windmill", "bark_timber", bbox((0.9, 0.9, 5.0), 0.2), m @ T(math.cos(a) * rr, math.sin(a) * rr, gh + 0.6))
-    # door, windows (front and sides), the gallery door
+        # NEW: a bracket under the deck at every post, so the gallery is carried, not stuck on
+        c, s = math.cos(a), math.sin(a)
+        bm_, mt = beam((c * (r_at(gh - 9.0) - 0.3), s * (r_at(gh - 9.0) - 0.3), gh - 9.0), (c * (r_at(gh) + 6.4), s * (r_at(gh) + 6.4), gh - 1.5), 1.2, 1.2)
+        vput("Windmill", "bark_door", bm_, m @ mt)
     vput("Windmill", "bark_door", bbox((7.0, 2.0, 12.0), 0.4), m @ T(0, -24.6, 0))
     vput("Windmill", "cloth_teal", bbox((5.6, 1.4, 10.0), 0.3), m @ T(0, -25.0, 1.0))
     for h in (24.0, 56.0, 84.0):
         for a in (0.0, -0.9, 0.9):
             rr = r_at(h) - 0.2
             vput("Windmill", "bark_door", bbox((4.2, 1.6, 6.0), 0.3), m @ Matrix.Rotation(a, 4, "Z") @ T(0, -rr, h))
-    # the cap: a thatched dome, a gold finial
+    # the cap: the thatch now has a THICK eave (3 studs of edge to read from the arena) over a dark soffit
     cap = bmesh.new()
     rt = r_at(HT)
-    ring_prism(cap, [(rt + 3.0, HT - 1.0), (rt + 4.6, HT + 5.0), (rt + 3.2, HT + 14.0), (rt * 0.55, HT + 23.0), (1.2, HT + 28.0)], n)
+    ring_prism(cap, [(rt + 3.0, HT - 1.0), (rt + 5.6, HT + 0.6), (rt + 5.2, HT + 4.2), (rt + 3.2, HT + 14.0), (rt * 0.55, HT + 23.0), (1.2, HT + 28.0)], n)
     vput("Windmill", "bark_thatch", cap, m)
+    sof = bmesh.new()
+    annulus(sof, rt + 0.4, rt + 4.8, HT - 2.2, HT - 0.9, n)
+    vput("Windmill", "bark_door", sof, m)
     vput("Windmill", "cloth_gold", bbox((2.0, 2.0, 8.0), 0.3), m @ T(0, 0, HT + 27.0))
-    # sails, round the hub on the arena side
-    # the hub stands well out from the tower on a windshaft, so the sails clear the gallery
+    # THE HUB JOINT. The axle (a stout turned shaft, mid timber) leaves the cap between two dark cheeks under a dark
+    # lintel; an ochre collar fastens it; a stepped stone corbel carries the load down into the pale wall.
     hub = (0.0, -34.0, HT + 6.0)
-    vput("Windmill", "bark_timber", bbox((6.0, 26.0, 6.0), 0.5), m @ T(0, -21.0, HT + 3.0))
-    vput("WindmillSails", "bark_timber", bbox((7.0, 8.0, 7.0), 0.5), m @ T(hub[0], hub[1], hub[2] - 3.5))
+    vput("Windmill", "bark_timber", turned([(3.7, 6.0), (3.7, 33.0)], 8, axis_y=True), m @ T(0, 0, HT + 6.0))
+    for sx in (-1, 1):
+        vput("Windmill", "bark_door", bbox((3.6, 12.5, 12.5), 0.5), m @ T(sx * 6.0, -20.5, HT - 0.6))
+    vput("Windmill", "bark_door", bbox((17.2, 13.5, 3.0), 0.5), m @ T(0, -20.5, HT + 11.6))
+    vput("Windmill", "cloth_gold", turned([(5.6, 27.6), (5.6, 30.0)], 8, axis_y=True), m @ T(0, 0, HT + 6.0))
+    for wd, dp, zz, yy in ((15.6, 11.0, HT - 4.2, -19.6), (12.0, 7.6, HT - 8.0, -17.4), (8.4, 4.6, HT - 11.8, -15.6)):
+        vput("Windmill", "stone_wall", bbox((wd, dp, 3.8), 0.4), m @ T(0, yy, zz))
+    # the boss where the four stocks cross (it turns with the sails): timber key, tinted dark, a gold cap on its nose
+    vput("WindmillSails", "bark_timber", turned([(6.4, 31.6), (6.9, 33.0), (6.9, 38.6), (5.4, 40.0)], 8, axis_y=True), m @ T(0, 0, hub[2]))
+    vput("WindmillSails", "bark_timber", turned([(2.6, 40.0), (2.0, 42.2)], 8, axis_y=True), m @ T(0, 0, hub[2]))
+    tint("WindmillSails_Timber", m @ T(*hub), (-7.2, -6.2, -7.2), (7.2, 2.6, 7.2), "bark_door")
+    tint("WindmillSails_Timber", m @ T(*hub), (-2.8, -8.6, -2.8), (2.8, -5.9, 2.8), "cloth_gold")
     reef = (1.0, 0.6, 1.0, 0.5)
-    # thicker stocks, rails and bars, fewer bars (suite-1c review: the thin lattice would shimmer at 1,000 studs)
+    BAY, Z0, Z1, BILLOW, TH = 10.6, 4.6, 17.6, 1.0, 0.5  # a SHALLOW belly: at 2.3 the ribs shaded the cloth and it read grey from the floor
     for k in range(4):
         a = math.radians(30 + 90 * k)
         r = Matrix.Translation((hub[0], hub[1] - 2.0, hub[2])) @ Matrix.Rotation(-a, 4, "Y")
@@ -1098,13 +1212,74 @@ def windmill(x, z, face_x, face_z):
         for q in range(7):
             vput("WindmillSails", "bark_timber", bbox((2.2, 2.2, 17.0), 0.35), m @ r @ T(21.0 + q * 10.6, 0, 1.0))
         span = 66.0 * reef[k]
-        vput("WindmillSails", "cloth_cream", bbox((span, 0.6, 13.0), 0.2), m @ r @ T(21.0 + span / 2, 0.8, 4.6))
+        # the cloth: a sheet behind the ribs, pulled flat AT each rib and bellying between them and across its width
+        c = bmesh.new()
+        xs = [21.0 + i * BAY / 2 for i in range(int(span / (BAY / 2)) + 1)]
+        if xs[-1] < 21.0 + span - 0.5:
+            xs.append(21.0 + span)
+        vs = (0.0, 0.3, 0.7, 1.0)
+        grid = {}
+        for i, xx in enumerate(xs):
+            for j, v in enumerate(vs):
+                bay = abs(math.sin(math.pi * (xx - 21.0) / BAY))
+                yy = 0.8 + BILLOW * math.sin(math.pi * v) ** 0.8 * (0.35 + 0.65 * bay)
+                zz = Z0 + (Z1 - Z0) * v
+                grid[i, j, 0] = c.verts.new((xx, yy - TH / 2, zz))
+                grid[i, j, 1] = c.verts.new((xx, yy + TH / 2, zz))
+        for i in range(len(xs) - 1):
+            for j in range(len(vs) - 1):
+                c.faces.new((grid[i, j, 0], grid[i + 1, j, 0], grid[i + 1, j + 1, 0], grid[i, j + 1, 0]))
+                c.faces.new((grid[i, j + 1, 1], grid[i + 1, j + 1, 1], grid[i + 1, j, 1], grid[i, j, 1]))
+            for j in (0, len(vs) - 1):
+                c.faces.new((grid[i, j, 0], grid[i, j, 1], grid[i + 1, j, 1], grid[i + 1, j, 0]))
+        for i in (0, len(xs) - 1):
+            for j in range(len(vs) - 1):
+                c.faces.new((grid[i, j, 0], grid[i, j + 1, 0], grid[i, j + 1, 1], grid[i, j, 1]))
+        bmesh.ops.recalc_face_normals(c, faces=c.faces[:])
+        vput("WindmillSails", "cloth_cream", c, m @ r)
+        # the hem: a firm rolled edge along the leading side, warmer than the cloth
+        vput("WindmillSails", "cloth_cream", bbox((span + 0.8, 1.5, 1.5), 0.3), m @ r @ T(21.0 + span / 2, 1.4, Z1 - 2.4))
+        tint("WindmillSails_Cream", m @ r, (20.0, 0.4, Z1 - 2.6), (22.0 + span, 2.6, Z1 - 0.7), "ap_hem")
+        if reef[k] < 1.0:  # a reefed sail: its spare cloth furled in a roll at the reef point, tied twice
+            roll, mt = beam((21.0 + span + 1.6, 1.4, Z0 - 0.2), (21.0 + span + 1.6, 1.4, Z1 + 0.2), 3.2, 3.2, 0.9)
+            vput("WindmillSails", "cloth_cream", roll, m @ r @ mt)
+            for zt in (Z0 + 3.2, Z1 - 3.2):
+                tint("WindmillSails_Cream", m @ r, (21.0 + span - 0.4, -0.6, zt - 0.5), (21.0 + span + 3.8, 3.6, zt + 0.5), "bark_door")
+        MILL_SAILS.append(((m @ r).inverted(), span))
+    inv = m.inverted()
+    DETAILS.append(("Windmill_Plaster", lambda c, inv=inv, HT=HT: _eave_shadow(c, inv, HT)))
+    DETAILS.append(("WindmillSails_Cream", _cloth_paint))
     hub_world = m @ Vector(hub)
     DATA["windmill"] = {
-        "hub": [round(hub_world.x, 2), round(hub_world.z, 2), round(-hub_world.y, 2)],  # arena-local x, y, z
-        "axis": [round(math.sin(yaw), 4), 0.0, round(math.cos(yaw), 4)],  # toward the arena, arena-local
+        "hub": [round(hub_world.x, 2), round(hub_world.z, 2), round(-hub_world.y, 2)],
+        "axis": [round(math.sin(yaw), 4), 0.0, round(math.cos(yaw), 4)],
         "meshes": "Map_Meadow_WindmillSails_*",
     }
+
+
+MILL_SAILS = []  # (a sail's inverse frame, its cloth's span): what the cloth's painted seams and folds follow
+
+
+def _eave_shadow(c, inv, HT):
+    """The wall darkens and warms under the cap, so a cream sail passing in front of the tower still reads."""
+    _lx, _ly, lz = art_local(inv, c["x"], c["y"], c["z"])
+    t = P.smoothstep(HT - 26.0, HT - 2.0, lz) * 0.36
+    return P.mix(c["col"], np.array(srgb(198, 166, 126)), t)
+
+
+def _cloth_paint(c):
+    """Inside each cloth panel: a faint seam where it is lashed to each rib, and a warm shadow where it folds back
+    toward the hub end and the trailing edge."""
+    col = c["col"]
+    warm = np.array(srgb(232, 204, 158))
+    for inv, span in MILL_SAILS:
+        lx, ly, lz = art_local(inv, c["x"], c["y"], c["z"])
+        on = (lx > 20.5) & (lx < 21.5 + span) & (lz > 4.0) & (lz < 14.9) & (ly > 0.0) & (ly < 5.0)
+        bay = np.abs(np.sin(np.pi * (lx - 21.0) / 10.6))
+        seam = (1.0 - P.smoothstep(0.0, 0.16, bay)) * 0.15
+        fold = (1.0 - P.smoothstep(21.0, 30.0, lx)) * 0.26 + (1.0 - P.smoothstep(4.6, 7.4, lz)) * 0.16
+        col = np.where(on[..., None], P.mix(P.mix(col, warm, np.clip(fold, 0, 0.4)), c["dark"] * np.array([1.1, 1.0, 0.9]), seam), col)
+    return col
 
 
 # --- island details: lines laid on the ground, hedgerows, cheap far trees -----------------------------------
@@ -1231,10 +1406,20 @@ def village():
             put(asset, fx, fz, H(fx, fz), rng.uniform(0, 6.28), rng.uniform(3.0, 4.0))
     # the windmill on its own island
     windmill(MILL[0], MILL[1], 0.0, 0.0)
+    village_flush()
+
+
+def village_flush():
     for (element, key, region), bm in VILLAGE.items():
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
         add(element, key.split("_")[-1].capitalize(), key, bm, region=region)
     VILLAGE.clear()
+
+
+def mill_only():
+    """`--art`: the windmill alone, exactly as village() builds it (the same call, the same meshes and names)."""
+    windmill(MILL[0], MILL[1], 0.0, 0.0)
+    village_flush()
 
 
 def farm():
@@ -1689,11 +1874,12 @@ def add_lobby():
                 if obj is not None:
                     obj.data.materials.clear()
                     obj.data.materials.append(_stud_material(obj.name + "_Studs", rgb))
-            water = bpy.data.objects.get(f"Map_{NAME}_Pond_Water")
-            if water is not None:
-                bsdf = water.data.materials[0].node_tree.nodes["Principled BSDF"]
-                bsdf.inputs["Alpha"].default_value = 1.0 - POND_WATER_CLEAR
-                bsdf.inputs["Roughness"].default_value = 0.35
+            for band in ("Water", "WaterDeep", "WaterLip"):
+                water = bpy.data.objects.get(f"Map_{NAME}_Pond_{band}")
+                if water is not None:
+                    bsdf = water.data.materials[0].node_tree.nodes["Principled BSDF"]
+                    bsdf.inputs["Alpha"].default_value = 1.0 - POND_WATER_CLEAR
+                    bsdf.inputs["Roughness"].default_value = 0.35
             _fighter(*POND_WADE, (52, 96, 214), 2.4, z=-float(pond_bed(*POND_WADE)))
     if NEAR_ONLY:
         build = os.path.join(MAPS, "out", "suite", ISLANDS_FROM)
@@ -1709,4 +1895,6 @@ def add_lobby():
 
 
 BUILDERS = [surface, edge, crag, pond, floor_flowers] if NEAR_ONLY else [surface, edge, crag, pond, islands, village, farm, groves, pack, floor_flowers]
+if "--art" in sys.argv:  # artpass-2: ONLY what the art pass changed (the pond, the mill), for a patch upload (art_patch_export.py)
+    BUILDERS = [surface, pond, mill_only]
 run(NAME, BUILDERS, cameras=meadow_cameras)
