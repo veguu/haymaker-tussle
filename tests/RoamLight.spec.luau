@@ -270,4 +270,118 @@ return {
 		assert(#RoamLight.problems({ every = { 1, 3 }, reach = 30, edge = 40, hop = 50 }) > 0)
 		assert(#RoamLight.problems(nil) > 0)
 	end,
+
+	["focus: it reaches a still fighter, holds on them, then roams on, never jumping or surging"] = function()
+		local F = table.clone(P) :: any
+		F.focus = { share = 1, hold = 2.5, accel = 60, gain = 2, lockAt = 8 }
+		local fighters = { { id = "Bot_1", x = 40, z = -30 } }
+		local step = RoamLight.STEP
+		local w = RoamLight.start(F, 7, 0)
+		local held, after, lastHold = 0, nil :: number?, nil :: number?
+		local maxV = (F.speed or 45) * 1.3
+		for i = 1, 30 * 40 do
+			local n = RoamLight.advance(F, 7, w, step, fighters)
+			local move = math.sqrt((n.x - w.x) ^ 2 + (n.z - w.z) ^ 2)
+			assert(move <= maxV * step + 1e-6, `a jump of {move} at step {i}`)
+			assert(math.abs((n.v or 0) - (w.v or 0)) <= 60 * step + 1e-6, `a surge at step {i}`)
+			if n.mode == "hold" then
+				held += step
+				lastHold = n.t
+				local d = math.sqrt((n.x - 40) ^ 2 + (n.z + 30) ^ 2)
+				-- (it locks on at 8 studs still moving, and settles; its patch is 45 studs across)
+				assert(d < 12, `it slid off them while holding: {d}`)
+			elseif lastHold and not after then
+				after = n.t
+			end
+			w = n
+		end
+		assert(held >= 2.4, `held only {held} s in 40 s`)
+		assert(after ~= nil, "it never let go")
+	end,
+
+	["focus: it follows a fighter who runs, and lets go when they leave the floor"] = function()
+		local F = table.clone(P) :: any
+		F.focus = { share = 1, hold = 4, accel = 60, gain = 2, lockAt = 8, seek = 8 }
+		local step = RoamLight.STEP
+		local w = RoamLight.start(F, 3, 0)
+		local worst, holding = 0, 0
+		for i = 1, 30 * 30 do
+			local t = i * step
+			-- a fighter running a circle of 60 studs at about 20 studs a second, then off the edge after 20 s
+			local a = t / 3
+			local r = if t < 20 then 60 else 60 + (t - 20) * 40
+			local fighters = { { id = "Runner", x = math.cos(a) * r, z = math.sin(a) * r } }
+			local n = RoamLight.advance(F, 3, w, step, fighters)
+			if n.mode == "hold" and t < 20 then -- (while they run the circle, not while they fly off)
+				holding += 1
+				worst = math.max(
+					worst,
+					math.sqrt((n.x - fighters[1].x) ^ 2 + (n.z - fighters[1].z) ^ 2)
+				)
+			end
+			if t > 24 then -- (off past edge + 35 + 4 = 161 studs at 22.5 s)
+				assert(
+					n.mode ~= "hold" and n.mode ~= "seek",
+					"it kept a fighter who left the floor"
+				)
+			end
+			w = n
+		end
+		assert(holding > 0, "it never held the runner")
+		assert(worst < 15, `it fell {worst} studs behind the runner`)
+	end,
+
+	["focus: searching, it eases to a stop at each spot and eases off again"] = function()
+		local F = table.clone(P) :: any
+		F.focus = { share = 0, hold = 1, pause = 0.8, accel = 60 }
+		local step = RoamLight.STEP
+		local w = RoamLight.start(F, 11, 0)
+		local stops, minV, back = 0, math.huge, false
+		for i = 1, 30 * 30 do
+			local n = RoamLight.advance(F, 11, w, step, {})
+			assert(math.abs((n.v or 0) - (w.v or 0)) <= 60 * step + 1e-6, "a jolt")
+			if n.mode == "pause" and w.mode ~= "pause" then
+				stops += 1
+			end
+			minV = math.min(minV, n.v or 0)
+			if stops > 0 and (n.v or 0) > 44 then
+				back = true
+			end
+			w = n
+		end
+		assert(stops >= 4, `stopped {stops} times in 30 s`)
+		assert(minV < 1, `never slowed to a stop: {minV}`)
+		assert(back, "never got back up to speed")
+	end,
+
+	["focus: every client picks the same fighter, and a near second shares the light"] = function()
+		local F = table.clone(P) :: any
+		F.focus = { share = 1, hold = 2, pair = 30 }
+		local list = {
+			{ id = "A", x = 0, z = 0 },
+			{ id = "B", x = 20, z = 0 },
+			{ id = "C", x = 100, z = 0 },
+			{ id = "Far", x = 200, z = 0 }, -- off the floor (past edge + 35): never picked
+		}
+		for k = 1, 50 do
+			local a, b = RoamLight.pick(F, 5, k, list)
+			local a2, b2 = RoamLight.pick(F, 5, k, list)
+			assert(a == a2 and b == b2)
+			assert(a ~= "Far" and b ~= "Far")
+			if a == "A" then
+				assert(b == "B")
+			elseif a == "C" then
+				assert(b == nil)
+			end
+		end
+		assert(RoamLight.pick(F, 5, 1, {}) == nil)
+	end,
+
+	["focus: a broken focus table is named"] = function()
+		local F = table.clone(P) :: any
+		F.focus = { share = 2, hold = 0 }
+		assert(#RoamLight.problems(F) == 1)
+		F.focus = { share = 0.4, hold = 2.5, pause = 0.6, scale = 0.8, bright = 1.4, pair = 30 }
+		assert(#RoamLight.problems(F) == 0)
+	end,
 }

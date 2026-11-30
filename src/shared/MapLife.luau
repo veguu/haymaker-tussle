@@ -26,6 +26,7 @@ local Core = require(script.Parent.Core.MapLife)
 local MapMotion = require(script.Parent.Core.MapMotion)
 local Pond = require(script.Parent.Core.Pond)
 local MapLifeKinds = require(script.Parent.MapLifeKinds)
+local MapLifeTracks = require(script.Parent.MapLifeTracks)
 
 local MapLife = {}
 
@@ -354,6 +355,8 @@ function MapLife.new(model: Model, entry: any, touch: boolean): Life?
 	-- Map 2's kinds (perches, ropes, banners, drifting blocks, kestrel, dragonflies, tumbleweeds, tufts, gusts):
 	-- Shared/MapLifeKinds, stepped in this loop, its parts in this loop's one BulkMoveTo
 	local kinds = MapLifeKinds.new(model, entry, touch, root)
+	-- Map 3's life, played from the approved preview's own keys (Shared/MapLifeTracks), in this loop too
+	local tracks = MapLifeTracks.new(model, entry, touch, root)
 
 	-- ---- the loop ---------------------------------------------------------------------------------------------------
 	local near, far = cfg.near or 260, cfg.far or 1600
@@ -722,6 +725,17 @@ function MapLife.new(model: Model, entry: any, touch: boolean): Life?
 			})
 		end
 
+		if tracks then
+			tracks:step({
+				clock = clock,
+				frame = frame,
+				cam = cam,
+				seen = seen,
+				parts = parts,
+				frames = frames,
+			})
+		end
+
 		if #parts > 0 then
 			workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
 		end
@@ -742,6 +756,9 @@ function MapLife.new(model: Model, entry: any, touch: boolean): Life?
 	function self.destroy(_self: Life)
 		if kinds then
 			kinds:destroy()
+		end
+		if tracks then
+			tracks:destroy()
 		end
 		for i, p in moved do
 			if p.Parent then

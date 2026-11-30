@@ -16,10 +16,15 @@
 -- The patch roams by Core/RoamLight's steady glide (one speed, eased turns: the owner's "smooth conisistently"), seeded
 -- by the map's Seq (a new path every map load; clients that start together walk together), walked at a fixed step and
 -- drawn between two steps so it is smooth at any frame rate. Reduced Motion: it roams at a third of the speed.
+-- FOCUS (the entry's `beam.focus`, owner 2026-11-29 map3s-3a: "hold on 1-2 people for a couple seconds"): the fighters
+-- (every HT_Combatant, by name so every client sorts them alike) are read twice a second, their positions each step;
+-- Core/RoamLight picks one now and then, holds on them, and the patch (and its spotlight) tightens and brightens by
+-- the entry's `scale` / `bright` while it does (a held pair: wide enough for both).
 -- PHONES (touch, no keyboard): the entry's `phone*` numbers (fewer shaft layers, fewer glints, no spotlight: the
 -- disc alone, bigger and brighter). The same disc-only look at the lowest graphics setting. What it costs:
 -- HT_Beam's BeamAvgMs / BeamPeakMs on this client, each second.
 
+local CollectionService = game:GetService("CollectionService")
 local GuiService = game:GetService("GuiService")
 
 local MapMotion = require(script.Parent.Core.MapMotion)
@@ -159,6 +164,7 @@ function MapBeam.new(model: Model, entry: any, touch: boolean): Beam?
 		holder, spot = h, s
 	end
 	local lit: boolean? = nil
+	local baseR, baseB, focusSeen = radius, pc.brightness or 1.6, -1
 	local function style()
 		local on = RoamLight.useLight(lc, savedQuality(), touch)
 		if on == lit then
@@ -171,6 +177,7 @@ function MapBeam.new(model: Model, entry: any, touch: boolean): Beam?
 		gui.Brightness = if on
 			then (pc.brightness or 1.6)
 			else (nl.brightness or pc.brightness or 1.6)
+		baseR, baseB, focusSeen = r, gui.Brightness, -1
 		local alphas =
 			ringAlphas(rings, if on then (pc.peak or 0.5) else (nl.peak or pc.peak or 0.5))
 		for i, fr in discFrames do
@@ -196,6 +203,7 @@ function MapBeam.new(model: Model, entry: any, touch: boolean): Beam?
 	local a1 = Instance.new("Attachment")
 	a1.Parent = patch
 	local sc = cfg.shaft
+	local shafts: { { beam: any, share: number } } = {} -- (their floor ends follow the patch's size on a fighter; `Beam` here is this module's type)
 	if sc and sc.layers then
 		local keep = if touch then (sc.phoneLayers or #sc.layers) else #sc.layers
 		for i, layer in sc.layers do
@@ -208,6 +216,7 @@ function MapBeam.new(model: Model, entry: any, touch: boolean): Beam?
 			b.Attachment1 = a1
 			b.Width0 = layer[1]
 			b.Width1 = layer[2] * radius
+			table.insert(shafts, { beam = b, share = layer[2] })
 			b.FaceCamera = true
 			b.Segments = 1
 			b.LightEmission = 1
@@ -250,9 +259,12 @@ function MapBeam.new(model: Model, entry: any, touch: boolean): Beam?
 		end)
 		if ok and m then
 			mask = m
+			-- on the patch, the sparks locked to it: made where they were and left behind as it moved on, they read as
+			-- parts of the light lagging (owner 2026-11-29, map3s-3a: "like it lags behind")
 			local at = Instance.new("Attachment")
-			at.Parent = lamp
+			at.Parent = patch
 			local e = Instance.new("ParticleEmitter")
+			e.LockedToPart = true
 			e.Rate = 0
 			e.Lifetime = NumberRange.new(ic.lifetime or 0.45)
 			e.Speed = NumberRange.new(0)
@@ -275,6 +287,38 @@ function MapBeam.new(model: Model, entry: any, touch: boolean): Beam?
 	folder.Parent = model
 
 	local rng = Random.new(seed)
+	local fo = cfg.focus
+	local fighters: { RoamLight.Fighter } = {}
+	local roots: { { id: string, part: BasePart } } = {}
+	local rootsAt = -1
+	local function readFighters(t: number): { RoamLight.Fighter }?
+		if not fo then
+			return nil
+		end
+		if t - rootsAt >= 0.5 then
+			rootsAt = t
+			table.clear(roots)
+			for _, m in CollectionService:GetTagged("HT_Combatant") do
+				local r = if m:IsA("Model")
+					then (m.PrimaryPart or m:FindFirstChild("HumanoidRootPart"))
+					else nil
+				if r and r:IsA("BasePart") then
+					table.insert(roots, { id = m.Name, part = r })
+				end
+			end
+			table.sort(roots, function(a, b): boolean
+				return a.id < b.id
+			end)
+		end
+		table.clear(fighters)
+		for _, r in roots do
+			if r.part.Parent then
+				local q = pivot:PointToObjectSpace(r.part.Position)
+				table.insert(fighters, { id = r.id, x = q.X, z = q.Z })
+			end
+		end
+		return fighters
+	end
 	local clock, last = 0, nil :: number?
 	-- the walk: `cur` is the last fixed step at or before the clock, `nxt` the one after; drawn between them
 	local cur: RoamLight.Walk? = nil
@@ -312,12 +356,35 @@ function MapBeam.new(model: Model, entry: any, touch: boolean): Beam?
 			cur, nxt = w, n
 		end
 		local a, b = cur :: RoamLight.Walk, nxt :: RoamLight.Walk
+		local seen = if b.t <= clock then readFighters(clock) else nil
 		while b.t <= clock do
-			a, b = b, RoamLight.advance(cfg, seed, b, step)
+			a, b = b, RoamLight.advance(cfg, seed, b, step, seen)
 		end
 		cur, nxt = a, b
-		local x, z = RoamLight.place(cfg, a, b, math.clamp((clock - a.t) / step, 0, 1))
+		local u = math.clamp((clock - a.t) / step, 0, 1)
+		local x, z = RoamLight.place(cfg, a, b, u)
 		local centre = world(x, lift, z)
+		-- on a fighter: the patch tightens and brightens (a held pair: wide enough for both)
+		if fo and (fo.scale or fo.bright or fo.pair) then
+			local f, sep = RoamLight.focusAt(a, b, u)
+			if math.abs(f - focusSeen) > 0.01 then
+				focusSeen = f
+				local k = 1 + ((fo.scale or 1) - 1) * f
+				if sep > 0 then
+					k = math.max(k, 1 + ((sep + 12) / baseR - 1) * f)
+				end
+				patch.Size = Vector3.new(2 * baseR * k, 0.05, 2 * baseR * k)
+				-- the shaft's floor end with it: wider than a tightened patch it showed a flat edge on the snow
+				for _, sh in shafts do
+					sh.beam.Width1 = sh.share * radius * k
+				end
+				local bk = 1 + ((fo.bright or 1) - 1) * f
+				gui.Brightness = baseB * bk
+				if spot then
+					spot.Brightness = (lc.brightness or 8) * bk
+				end
+			end
+		end
 		moveFrames[1] = CFrame.new(centre)
 		if holder then
 			moveFrames[2] = CFrame.new(world(x, (lc :: any).height or 60, z))

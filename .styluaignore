@@ -2,3 +2,4 @@ src/shared/Config/AnimClips.luau
 src/shared/Config/GrassLayouts/*.luau
 src/shared/Config/AnimClipsHand.luau
 src/shared/Config/CameraTracks.luau
+src/shared/Config/HarbourLife/*.luau
