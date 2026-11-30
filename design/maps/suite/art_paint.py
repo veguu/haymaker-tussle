@@ -31,6 +31,7 @@ PAL.update(
 
 TINTS = []  # (part of the mesh name, inverse frame, lo, hi, palette key)
 DETAILS = []  # (part of the mesh name, fn(ctx) -> colour array)
+KEEP_UV = []  # parts of mesh names that bring their own texture layout (artpass-3: the rim's long bands): no unwrap
 
 
 def tint(name_part, frame, lo, hi, key):
@@ -51,10 +52,11 @@ def bake_paint_art(obj, px):
         obj.data.materials.append(C.flat_material(f"{obj.name}_Flat", tuple(float(c) for c in PAL[key][0]), 0.95))
     if not obj.data.uv_layers:
         obj.data.uv_layers.new(name="UVMap")
-    bpy.ops.object.mode_set(mode="EDIT")
-    bpy.ops.mesh.select_all(action="SELECT")
-    bpy.ops.uv.smart_project(angle_limit=1.15, island_margin=0.01)
-    bpy.ops.object.mode_set(mode="OBJECT")
+    if not any(part in obj.name for part in KEEP_UV):
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_all(action="SELECT")
+        bpy.ops.uv.smart_project(angle_limit=1.15, island_margin=0.01)
+        bpy.ops.object.mode_set(mode="OBJECT")
     K["facet_mask"](obj)
     imgs = {k: bpy.data.images.new(f"bake_{k}", px, px, float_buffer=True) for k in ("Position", "Normal", "AO", "Pointiness", "Mask")}
     K["_bake_mask"](obj, imgs["Mask"])

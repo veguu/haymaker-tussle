@@ -1,6 +1,6 @@
 """Map 1 of the suite, "Grassy Plains" (Gnomon's revamp; owner brief 2026-11-20). The BENCHMARK the other five follow.
 
-    blender -b --factory-startup -P meadow.py -- <out folder> [--dry] [--fast] [--no-render] [--near | --art]
+    blender -b --factory-startup -P meadow.py -- <out folder> [--dry] [--fast] [--no-render] [--near | --art | --art=mill | --art=rim]
 
 Owner, 2026-11-20: "it should look like grass plains", "props in the background, like houses, so it looks like a
 small village". My reading: grass everywhere, not a stone stadium.
@@ -291,27 +291,275 @@ def surface():
     DATA["floor_studs"] = dict(FLOOR_STUDS, colours={f"Map_{NAME}_Floor_Grass": list(GRASS_GAME), f"Map_{NAME}_Floor_Dirt": list(DIRT_GAME)})
 
 
+# --- THE RIM (artpass-3, 2026-11-30; the owner's pick B from `Arena art pass - piece 3 sheets/`) ------------------------
+# His brief: "let the turf roll over the edge into a slim soil layer, a few rooted cracks and large interlocking rock
+# planes. Put roots where living soil could hold them." Built here, used by edge() and crag():
+#   - THE TURF (Lip): the roll at the floor's edge is the one it was (the same chamfer, the same line, 0.45 past the
+#     collider at most); below it the hem hangs in rounded tongues with short stretches between, never shorter than the
+#     old lip's shortest (2.6) nor longer than its longest (5.0), so the life's vines and lip flowers sit where they sat.
+#   - THE SOIL: one slim painted band between the turf's hem and the rock's top, deep only in the cracks.
+#   - THE ROCK's first ring: large slabs that interlock (keystones: one wider at its top, the next at its foot), each a
+#     few broad planes, their tops stepped. 12 CRACKS, exactly where the life's 12 hanging roots are (RIM_ROOTS), so
+#     each root hangs out of a soil-filled crack and nothing of the life moves.
+#   - BELOW the first ring: the boulders as they were (his pick: B, over A the whole hang rebuilt), see crag().
+# No slab reaches past the old rock's own silhouette (RIM_HULL) or past the soil's face: no new ledge.
+RIM_ROOTS = [(180.082, -6.515), (153.532, -94.34), (76.396, -163.204), (-16.648, -179.429), (-99.962, -149.932), (-160.696, -81.54),
+             (-180.198, -0.905), (-146.79, 104.522), (-87.963, 157.272), (9.194, 179.965), (91.054, 155.503),
+             (158.643, 85.466)]  # arena-local (x, z) of the life's roots (meadow_life.py's HANGS, as exported: life.json "rim")
+# the old rock's silhouette before artpass-3 (meadow_r5, what was in the game): the furthest any of it reached at or
+# below a height, in 2-stud steps from -90 up (measured by artpass/ap_rim.py's BEFORE, rim_hull.json)
+RIM_HULL = (-90.0, 2.0, [164.795, 164.795, 165.743, 165.743, 169.422, 169.831, 169.831, 169.831, 169.831, 169.831, 169.831, 169.986,
+                         170.038, 170.038, 175.446, 175.446, 175.446, 175.446, 176.468, 176.468, 176.806, 176.806, 176.806, 177.653,
+                         177.653, 180.201, 180.201, 180.201, 180.201, 180.201, 180.201, 180.293, 180.293, 180.293, 180.293, 180.293,
+                         180.293, 180.293, 180.293, 180.293, 180.293, 180.293, 180.293, 180.293, 180.293, 180.293, 180.293])
+RIM_REACH = 0.1  # no rock further past the circle than the soil's face (crag()'s LIP_REACH, FLOOR_OUT)
+RIM_UP = Vector((0.0, 0.0, 1.0))
+RIM_UV_ROWS = 16
+assert A == B, "the rim's plan is written for Map 1's circle"
+RIM_S = sorted((math.atan2(z, x) % math.tau) * RADIUS for x, z in RIM_ROOTS)  # the cracks, as arc lengths (oval(t))
+
+
+def rim_dist(s, c):
+    """Signed distance along the rim from c to s (it wraps)."""
+    return (s - c + PERIM / 2) % PERIM - PERIM / 2
+
+
+def rim_crack(s):
+    return min(abs(rim_dist(s, c)) for c in RIM_S)
+
+
+def rim_frame(s, inset=0.0):
+    """At arc length s: the point on the circle moved `inset` inward (Blender, z = 0), the tangent (toward growing
+    s) and the outward normal."""
+    x, z, nx, nz = oval(t_at(s), inset)
+    return Vector((x, -z, 0.0)), Vector((-nz, -nx, 0.0)), Vector((nx, -nz, 0.0))
+
+
+def rim_cut(bm, co, no):
+    """Keeps what is behind the plane (the side its normal points away from) and closes the cut."""
+    geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
+    bmesh.ops.bisect_plane(bm, geom=geom, plane_co=co, plane_no=Vector(no).normalized(), clear_outer=True)
+    edges = [e for e in bm.edges if e.is_boundary]
+    if edges:
+        bmesh.ops.holes_fill(bm, edges=edges, sides=0)
+
+
+def rim_hull_r(z):
+    z0, step, r = RIM_HULL
+    return r[max(0, min(len(r) - 1, int((z - z0) / step)))]
+
+
+def rim_keep_in(bm):
+    """Pulls a rock in until every vertex is inside the old silhouette (and no further out than the soil's face):
+    each step moves it along the worst vertex's own radius; a rock too broad for its place is narrowed."""
+    for step in range(40):
+        over, v = max(((math.hypot(u.co.x, u.co.y) - min(rim_hull_r(u.co.z), RADIUS + RIM_REACH), u) for u in bm.verts), key=lambda t: t[0])
+        if over <= 0.0:
+            return
+        if step % 8 == 7:
+            mid = sum((u.co for u in bm.verts), Vector()) / len(bm.verts)
+            bmesh.ops.scale(bm, vec=(0.9, 0.9, 1.0), space=Matrix.Translation(-mid), verts=bm.verts[:])
+            continue
+        bmesh.ops.translate(bm, vec=-Vector((v.co.x, v.co.y, 0.0)).normalized() * (over + 0.03), verts=bm.verts[:])
+    raise RuntimeError("a rim slab would not fit inside the old silhouette")
+
+
+def rim_plan():
+    """The first ring: a crack at every root, two to four slabs between cracks, their joints leaning one way then
+    the other (so each slab is a keystone)."""
+    rng = random.Random(311)
+    slabs = []
+    sign = 1
+    for i, c in enumerate(RIM_S):
+        nxt = RIM_S[(i + 1) % len(RIM_S)] + (PERIM if i == len(RIM_S) - 1 else 0.0)
+        span = nxt - c
+        n = max(2, round(span / rng.uniform(27.0, 33.0)))
+        marks = [c] + [c + span * (k + rng.uniform(-0.16, 0.16)) / n for k in range(1, n)] + [nxt]
+        joints = []
+        for k, m in enumerate(marks):
+            if k in (0, n):  # a crack: a V, its sides leaning apart toward the top
+                joints.append(dict(s=m, crack=True, hw=rng.uniform(1.5, 2.0), deep=rng.uniform(12.0, 18.0), lean=rng.uniform(-0.1, 0.1)))
+            else:
+                sign = -sign
+                joints.append(dict(s=m, crack=False, k=sign * math.tan(math.radians(rng.uniform(7.0, 16.0))), tw=rng.uniform(-0.14, 0.14)))
+        if i > 0:
+            joints[0] = slabs[-1]["j1"]  # the crack the last span ended at
+        for k in range(n):
+            slabs.append(dict(j0=joints[k], j1=joints[k + 1], top=-rng.uniform(4.5, 5.7), inset=rng.choice((0.0, 0.0, 0.5, 1.1, 1.8))))
+    slabs[-1]["j1"] = slabs[0]["j0"]
+    return slabs
+
+
+RIM_SLABS = rim_plan()
+
+
+def rim_rock_top(s):
+    """The first ring's top under arc length s (the lower of two slabs at a joint, so the soil covers both)."""
+    best = -4.5
+    for sl in RIM_SLABS:
+        a = sl["j0"]["s"]
+        w, u = (sl["j1"]["s"] - a) % PERIM, (s - a) % PERIM
+        if u <= w + 1.2 or u >= PERIM - 1.2:
+            best = min(best, sl["top"])
+    return best
+
+
+def rim_lobe(s):
+    """Broad variation round the island (0 to 1): where the slabs hang lower, where they are slight."""
+    t = s / PERIM * math.tau
+    return max(0.0, min(1.0, 0.5 + 0.34 * math.sin(3 * t + 0.7) + 0.22 * math.sin(5 * t + 2.9) + 0.1 * math.sin(11 * t + 1.3)))
+
+
+def rim_strip(rows_at, stations):
+    """A band round the rim: rows_at(i) -> [(inset, height), ...] at stations[i]; quads between neighbours, facing out."""
+    bm = bmesh.new()
+    uvl = bm.loops.layers.uv.new("UVMap")
+    loops, profs = [], []
+    for i, s in enumerate(stations):
+        t = t_at(s)
+        profs.append(rows_at(i))
+        loops.append([bm.verts.new(W(*oval(t, w)[:2], h)) for w, h in profs[-1]])
+    n = len(loops)
+    # ITS OWN TEXTURE LAYOUT (art_paint.py KEEP_UV): the band is 1,131 studs long and a few tall, and the baker's
+    # automatic unwrap gave it about a pixel a stud (paint on it came out as blurred blocks: SYMPTOMS). Cut into
+    # RIM_UV_ROWS lengths laid one over another: about 14 px a stud along and 9 across, in the same 1024 px image.
+    steps = [max(0.5, math.dist(p, q)) for p, q in zip(profs[0], profs[0][1:])]
+    vs = [sum(steps[:r]) / sum(steps) for r in range(len(steps) + 1)]
+    per = -(-n // RIM_UV_ROWS)
+    for i in range(n):
+        j = (i + 1) % n
+        row = i // per
+        i0, i1 = row * per, min(n, row * per + per)
+        s0 = stations[i0]
+        s1 = stations[i1 % n] + (PERIM if i1 == n else 0.0)
+        sj = stations[j] + (PERIM if j == 0 else 0.0)
+        u0, u1 = 0.004 + 0.992 * (stations[i] - s0) / (s1 - s0), 0.004 + 0.992 * (sj - s0) / (s1 - s0)
+        vb, vh = (row + 0.06) / RIM_UV_ROWS, 0.88 / RIM_UV_ROWS
+        for r in range(len(loops[i]) - 1):
+            f = bm.faces.new((loops[i][r], loops[j][r], loops[j][r + 1], loops[i][r + 1]))
+            for lp, (u, v) in zip(f.loops, ((u0, vs[r]), (u1, vs[r]), (u1, vs[r + 1]), (u0, vs[r + 1]))):
+                lp[uvl].uv = (u, vb + vh * v)
+    bm.normal_update()
+    bm.faces.ensure_lookup_table()
+    # the hanging face must look outward: flip the whole band if the first one does not
+    f = bm.faces[1] if len(bm.faces) > 1 else bm.faces[0]
+    mid = f.calc_center_median()
+    if f.normal.dot(Vector((mid.x, mid.y, 0.0))) < 0:
+        bmesh.ops.reverse_faces(bm, faces=bm.faces[:])
+    return bm
+
+
+def rim_lip_soil():
+    rng = random.Random(19)
+    # the hem: (arc length, how far it hangs below the floor, how far its tip tucks in)
+    knots = []
+    s = 0.0
+    while s < PERIM - 3.0:
+        room = PERIM - s
+        if rng.random() < 0.45 and rim_crack(s) > 9.0 and rim_crack(s + 8.0) > 5.0 and room > 18.0:
+            # a tongue of turf: a rounded drape, fuller on one side
+            wd, dep = rng.uniform(6.0, 11.0), rng.uniform(3.9, 4.95)
+            shape = [(0.0, 0.0), (0.16, 0.55), (0.36, 0.9), (0.55, 1.0), (0.76, 0.78), (0.92, 0.3)]
+            if rng.random() < 0.5:
+                shape = shape[:1] + [(1.0 - u, v) for u, v in reversed(shape[1:])]  # the same drape, fuller on its other side
+            for u, v in shape:
+                knots.append((s + wd * u, 2.7 + (dep - 2.7) * v, 0.26 * v))
+            s += wd
+        else:
+            knots.append((s, 2.62 + 0.4 * (0.5 + 0.5 * math.sin(s / 6.3 + 0.8)) + rng.uniform(0.0, 0.1), rng.uniform(0.0, 0.1)))
+            s += rng.uniform(4.0, 7.0)
+    # a point out of order folds the band over itself (seen as dark triangles in the bake, artpass-3)
+    assert all(b[0] - a[0] > 0.3 for a, b in zip(knots, knots[1:])), "the hem's points must run one way round the rim"
+    assert all(2.6 <= k[1] <= 5.0 for k in knots), "the hem left the old lip's range: the life's vines would not be seated"
+
+    def lip_rows(i):
+        _s, dep, tuck = knots[i]
+        # THE DARK LINE (suite-1c review): the first three rows ARE the roll as it was. The floor reaches FLOOR_OUT
+        # past the circle and the roll starts exactly at the floor's edge, 0.02 under it (no flat strip, no groove);
+        # its top runs on only 0.3 under the floor, and bake_paint_lit_edges repaints that hidden strip light so
+        # nothing dark can bleed out. 0.45 past the collider's edge at most, so a fighter never seems to stand on
+        # grass and fall.
+        return [(0.19, -0.02), (-FLOOR_OUT, -0.02), (-0.45, -0.37), (-0.45, -2.3), (-0.45 + tuck, -dep), (0.2, -dep + 0.1)]
+
+    add("Lip", "Grass", "leaf_lip", rim_strip(lip_rows, [k[0] for k in knots]))
+
+    # the soil: a face just behind the lip's, its foot on the rock's top; deep only in the cracks
+    marks = set()
+    s = 0.0
+    while s < PERIM:
+        marks.add(round(s, 2))
+        s += 2.6
+    for sl in RIM_SLABS:
+        j = sl["j0"]
+        if j["crack"]:
+            marks.update(round((j["s"] + d) % PERIM, 2) for d in (-2.6, -1.5, -0.6, 0.0, 0.6, 1.5, 2.6))
+        else:
+            marks.update(round((j["s"] + d) % PERIM, 2) for d in (-1.2, 1.2))
+    marks = sorted(marks)
+    marks = [m for i, m in enumerate(marks) if i == 0 or m - marks[i - 1] > 0.5]
+    jit = [(rng.uniform(0.02, 0.18), rng.uniform(-0.06, 0.18)) for _ in marks]
+
+    def soil_rows(i):
+        s_ = marks[i]
+        d = rim_crack(s_)
+        foot = rim_rock_top(s_) - 0.6
+        face, mid = jit[i]
+        if d < 2.7:  # the crack: soil runs down between the slabs, its face a little forward so the root sits in it
+            k = 1.0 - d / 2.7
+            foot = min(foot, -6.9 - 3.6 * k * k * (3 - 2 * k))
+            face, mid = 0.0, -0.05
+        return [(face, -0.6), (mid, -3.1), (face + 0.04, foot), (6.0, foot)]
+
+    add("Soil", "Earth", "stone_soil", rim_strip(soil_rows, marks))
+
+
+def rim_slab(rng, sl):
+    """One slab of the first ring, cut from a block by broad planes: its face (receding going down), two returns back
+    to its joints, an undercut, its two joints (a crack's side or a keystone's), sometimes one more off a corner."""
+    j0, j1 = sl["j0"], sl["j1"]
+    s0 = j0["s"]
+    w = rim_dist(j1["s"], s0) % PERIM
+    sc = s0 + w / 2
+    h, d = rng.uniform(30.0, 40.0) + 14.0 * rim_lobe(sc), rng.uniform(15.0, 21.0)
+    P0, T, O = rim_frame(sc, sl["inset"])
+    P0 = P0 + RIM_UP * sl["top"]
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    rot = Matrix((T, O, RIM_UP)).transposed().to_4x4()
+    bmesh.ops.transform(bm, matrix=Matrix.Translation(P0 - O * (d / 2) - RIM_UP * (h / 2)) @ rot @ Matrix.Diagonal((w + 40.0, d + 24.0, h + 30.0, 1.0)), verts=bm.verts[:])
+    rim_cut(bm, P0, RIM_UP)
+    rim_cut(bm, P0 - O * d, -O)
+    lean, yaw = math.radians(rng.uniform(4.0, 11.0)), math.radians(rng.uniform(-5.0, 5.0))
+    rim_cut(bm, P0, (O * math.cos(yaw) + T * math.sin(yaw)) * math.cos(lean) - RIM_UP * math.sin(lean))
+    for side in (-1, 1):
+        f, c, l2 = rng.uniform(0.16, 0.32), math.radians(rng.uniform(12.0, 24.0)), math.radians(rng.uniform(2.0, 14.0))
+        rim_cut(bm, P0 + T * (side * w * f), (O * math.cos(c) + T * (side * math.sin(c))) * math.cos(l2) - RIM_UP * math.sin(l2))
+    q = math.radians(rng.uniform(26.0, 44.0))
+    rim_cut(bm, P0 - RIM_UP * (h * rng.uniform(0.38, 0.6)), O * math.cos(q) - RIM_UP * math.sin(q) + T * rng.uniform(-0.25, 0.25))
+    for j, side in ((j0, -1), (j1, 1)):
+        Pj = rim_frame(j["s"])[0] + RIM_UP * sl["top"]
+        if j["crack"]:
+            k = math.tan(j["lean"]) - side * j["hw"] / j["deep"]  # each side leans toward the crack's middle going down
+            rim_cut(bm, Pj + T * (-side * j["hw"]), T * side - RIM_UP * (side * k) + O * (side * 0.06))
+        else:
+            rim_cut(bm, Pj + T * (side * 0.35), T * side - RIM_UP * (side * j["k"]) + O * (side * j["tw"]))
+    if rng.random() < 0.6:  # one more broad plane off an upper corner, so no two slabs share an outline
+        side = rng.choice((-1, 1))
+        rim_cut(bm, P0 + T * (side * w * rng.uniform(0.2, 0.4)) - RIM_UP * (h * rng.uniform(0.12, 0.3)),
+                (O * 0.75 + T * (side * 0.5)) * math.cos(0.5) + RIM_UP * math.sin(0.5) * -1.0)
+    rim_cut(bm, P0 - RIM_UP * h - O * (d * 0.3), -RIM_UP + T * rng.uniform(-0.3, 0.3) + O * rng.uniform(0.2, 0.55))
+    rim_keep_in(bm)
+    bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(4), verts=bm.verts[:], edges=bm.edges[:])
+    # its top (under the soil) and its back (inside the island) are never seen: not built
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.dot(RIM_UP) > 0.96 or f.normal.dot(-O) > 0.96], context="FACES")
+    bmesh.ops.triangulate(bm, faces=bm.faces[:])
+    return bm
+
+
 # --- the edge and the island under it -----------------------------------------------------------------------------
 def edge():
-    rng = random.Random(19)
-    # the turf rolls over: a grass lip just under the floor's edge, its outer top rounded, its hanging edge a soft wave
-    # (the first pass's stepped, per-block bottoms read as game blocks)
-    def wave(amp, k1, k2, ph):
-        return lambda s: amp * (0.5 + 0.3 * math.sin(s / k1 + ph) + 0.2 * math.sin(s / k2 + ph * 2.3))
-
-    # THE DARK LINE (suite-1c review): the lip's rounded corner began 0.15 inside the floor's edge, so the floor's
-    # zero-thick edge hung over a gap with a shadow under it, and the lip's top ran 2.2 studs on under the floor,
-    # where the bake painted it black (occluded) and that bled out along the visible edge. Now the floor reaches
-    # FLOOR_OUT past the oval and the lip's roll starts exactly at the floor's edge, 0.02 under it (no flat strip,
-    # no groove); its top runs on only 0.3 under the floor (covering the two outlines' chord mismatch), and
-    # bake_paint_lit_edges repaints that hidden strip light so nothing dark can bleed out. 0.45 past the collider's
-    # edge at most, so a fighter never seems to stand on grass and fall.
-    course("Lip", "Grass", "leaf_lip", -0.45, 0.2, -2.6, -0.02, rng, 3.0, 5.0, gap=0.0, outer_chamfer=0.45 - FLOOR_OUT,
-           inner_chamfer=0.01, bottom_fn=wave(2.4, 9.0, 3.7, 0.4))
-    # soil under it, flush with the lip's inner face (so no slot opens up under the floor's rim), its own slower
-    # wave; painted as stone (a tone per block, painted edge light, hue shift)
-    course("Soil", "Earth", "stone_soil", -FLOOR_OUT, 6.0, -6.6, -2.6, rng, 4.0, 7.0, gap=0.0, top_chamfer=0.6,
-           bottom_fn=wave(3.0, 14.0, 5.1, 1.7))
+    # the turf and the soil (artpass-3: rim_lip_soil above; until then two course()s of blocks, git 6d75ea6)
+    rim_lip_soil()
     # hidden fill so no joint shows sky
     core = bmesh.new()
     n = 96
@@ -401,12 +649,71 @@ K["bake_paint"] = bake_paint_lit_edges
 # those two hooks; the lobby's baker is untouched, and every mesh nothing names keeps the baker above.
 _art_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "art_paint.py")
 exec(compile(open(_art_file, encoding="utf-8").read(), _art_file, "exec"))
-K["bake_paint"] = lambda obj, px: (bake_paint_art if art_wants(obj) else bake_paint_lit_edges)(obj, px)  # noqa: F821
+# a mesh a tint or a detail names is painted by bake_paint_art, every other by the baker it had; the rim's edge light
+# (bake_paint_lit_edges) then runs on either (artpass-3: the rim has details AND keeps its edge light; the mill's and
+# the pond's meshes are not in EDGE_LIT, so they come out as they did)
+_plain_bake = _shared_bake
+_shared_bake = lambda obj, px: (bake_paint_art if art_wants(obj) else _plain_bake)(obj, px)  # noqa: E731, F821
+K["bake_paint"] = bake_paint_lit_edges
+
+
+# --- the rim's paint (artpass-3; his pick B): what stays inside a face ------------------------------------------------
+def _rim_band_base(c, seed):
+    """A band's colour from its base alone: the shared painter's tone per facet would give every triangle of the band
+    its own shade."""
+    x, y, z = c["x"], c["y"], c["z"]
+    col = c["base"] * (1.0 + 0.14 * (P.fbm3(x * 0.11, y * 0.11, z * 0.3, seed, 2) - 0.5))[..., None]
+    return P.mix(col, c["dark"], 0.5 * np.clip(-c["N"][..., 2], 0.0, 1.0))  # its underside
+
+
+def _rim_lip_paint(c):
+    x, y, z = c["x"], c["y"], c["z"]
+    down = np.clip((-z - 0.4) / 4.4, 0.0, 1.0)
+    blades = P.fbm3(x * 2.4, y * 2.4, z * 0.14, 7, 2)  # stretched down the face: blades of grass
+    col = P.mix(_rim_band_base(c, 5), c["light"], 0.55 * (1.0 - down) ** 2)  # the sunlit roll
+    col = P.mix(col, c["dark"], 0.42 * down * (0.5 + 0.9 * P.smoothstep(0.44, 0.6, blades)))  # darker toward the hem
+    return P.mix(col, c["light"], 0.3 * P.smoothstep(0.58, 0.72, blades) * (1.0 - 0.6 * down))
+
+
+def _rim_soil_paint(c):
+    x, y, z = c["x"], c["y"], c["z"]
+    humus = P.smoothstep(-5.4, -3.0, z)
+    col = P.mix(_rim_band_base(c, 9), c["dark"], 0.55 * humus)  # dark and cool under the turf, warm below
+    wob = 0.5 * (P.fbm3(x * 0.16, y * 0.16, 0.0, 12, 2) - 0.5)
+    seam = np.exp(-(((z + 4.75 - wob) / 0.16) ** 2))  # one pale line of subsoil, wandering a little
+    col = P.mix(col, c["light"], 0.4 * seam)
+    return P.mix(col, c["light"], 0.2 * (1.0 - humus) * P.fbm3(x * 0.2, y * 0.2, z * 0.5, 12, 2))
+
+
+def _rim_rock_paint(c):
+    x, y, z = c["x"], c["y"], c["z"]
+    deep = 1.0 - P.smoothstep(-120.0, -18.0, z)
+    col = P.mix(c["col"], P.fill(z.shape, PAL["stone_deep"][2]), 0.42 * deep)  # cooler and deeper the lower it hangs
+    stain = P.smoothstep(-12.5, -4.5, z) * (0.35 + 0.65 * P.fbm3(x * 0.3, y * 0.3, z * 0.05, 44, 2))
+    return P.mix(col, P.fill(z.shape, PAL["stone_soil"][0]), 0.5 * stain)  # damp soil washed down from the band
+
+
+def _rim_deep_paint(c):
+    low = 1.0 - P.smoothstep(-210.0, -90.0, c["z"])
+    return P.mix(c["col"], c["dark"], 0.3 * low)
+
+
+DETAILS.append(("_Lip_", _rim_lip_paint))  # noqa: F821
+DETAILS.append((f"Map_{NAME}_Soil_", _rim_soil_paint))  # noqa: F821
+DETAILS.append(("_Crag_Rock", _rim_rock_paint))  # noqa: F821
+DETAILS.append(("_Crag_Deep", _rim_deep_paint))  # noqa: F821
+KEEP_UV.extend(("_Lip_", f"Map_{NAME}_Soil_"))  # noqa: F821  the two bands bring their own layout (rim_strip)
 
 LIP_REACH = FLOOR_OUT  # how far past the oval a rock may reach: no further out than the soil's face
 
 
 def crag():
+    # THE FIRST RING (artpass-3, his pick B): the interlocking slabs, in a mesh (and so a whole texture) of their own:
+    # Crag_Rock_1 is the rock a fighter sees at arm's length; every rock below goes to Crag_Rock_2 and Crag_Deep
+    slab_rng = random.Random(53)
+    for sl in RIM_SLABS:
+        add("Crag", "Rock", "stone_rock", rim_slab(slab_rng, sl))
+    BAGS[("Crag", "Rock", "stone_rock", "Map", "")].append([bmesh.new(), 0])
     rng = random.Random(53)
 
     def rock(key, x, z, foot, size, top=None, lean=0.0, cuts=None, clamp_t=None):
@@ -421,6 +728,9 @@ def crag():
             reach = max(((m @ v.co).x - ox) * nx + (-(m @ v.co).y - oz) * nz for v in c.verts)
             if reach > LIP_REACH:
                 m = Matrix.Translation(W(-nx * (reach - LIP_REACH), -nz * (reach - LIP_REACH), 0.0)) @ m
+        if top is not None:  # the old first ring (the flat-topped one): drawn, so every rock below is the one it was, not kept
+            c.free()
+            return
         add("Crag", key.split("_")[1].capitalize(), key, c, m)
 
     # jumbled, overlapping bands: sizes from half to one and a half, spacing under a rock's width, each rock's height
@@ -1895,6 +2205,8 @@ def add_lobby():
 
 
 BUILDERS = [surface, edge, crag, pond, floor_flowers] if NEAR_ONLY else [surface, edge, crag, pond, islands, village, farm, groves, pack, floor_flowers]
-if "--art" in sys.argv:  # artpass-2: ONLY what the art pass changed (the pond, the mill), for a patch upload (art_patch_export.py)
-    BUILDERS = [surface, pond, mill_only]
+ART = next((a for a in sys.argv if a == "--art" or a.startswith("--art=")), None)
+if ART:  # ONLY what the art pass changed, for a patch upload (art_patch_export.py); --art=mill (artpass-2: the pond, the
+    # mill) and --art=rim (artpass-3: the lip, the soil, the rock) build one piece of it
+    BUILDERS = {"--art": [surface, edge, crag, pond, mill_only], "--art=mill": [surface, pond, mill_only], "--art=rim": [surface, edge, crag]}[ART]
 run(NAME, BUILDERS, cameras=meadow_cameras)
