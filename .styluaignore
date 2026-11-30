@@ -2,3 +2,7 @@ src/shared/Config/AnimClips.luau
 src/shared/Config/GrassLayouts/*.luau
 src/shared/Config/AnimClipsHand.luau
 src/shared/Config/CameraTracks.luau
+src/shared/Config/AnimClipsHandMirror.luau
+src/shared/Config/AnimClipsHandSamurai.luau
+src/shared/Config/AnimClipsHandGreataxe.luau
+src/shared/Config/AnimClipsHandArcher.luau

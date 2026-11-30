@@ -14,6 +14,7 @@
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
@@ -160,8 +161,11 @@ function SpecialController:KnitStart()
 		return nil
 	end
 
+	-- How long a special's RUN takes to reach its speed (rework-13: both used to jump from rest to full speed
+	-- in one frame, 0 to 75 studs/s).
+	local RUN_RAMP = 0.14
 	play.GutPunch = function(character, root, cfg, token)
-		anim:PlaySwing(character, "Right", cfg.Startup + 0.12)
+		anim:PlaySwing(character, "Gut", cfg.Startup + 0.12)
 		afterStartup(token, cfg.Startup, function()
 			local dir = facing(root)
 			local distance = clip(root.Position, dir, cfg.Speed * cfg.MaxSeconds)
@@ -173,7 +177,8 @@ function SpecialController:KnitStart()
 				dir = dir,
 				speed = cfg.Speed,
 				distance = distance,
-				seconds = distance / cfg.Speed + 0.05,
+				seconds = distance / cfg.Speed + 0.05 + RUN_RAMP * 0.4,
+				ramp = RUN_RAMP, -- the first steps build up to the run
 				ground = true,
 				exitSpeed = 12, -- a skid on a miss
 				stopWhen = function(): boolean
@@ -223,12 +228,36 @@ function SpecialController:KnitStart()
 		return nil
 	end
 
-	play.PowerArrow = function(character, _root, cfg)
+	play.PowerArrow = function(character, root, cfg)
 		movement:HeavyKickStarted(cfg.Startup)
 		anim:PlaySwing(character, "Right", cfg.Startup)
-		-- Aimed with the camera, up and down too.
+		-- Aimed at what the cursor is on: a fighter in the air is shot at where they are; the floor only
+		-- gives the direction, and the arrow flies level that way. It never aims DOWN from a standing
+		-- archer. (Until rework-13 it flew along the camera's own look, and an ordinary third-person
+		-- camera looks down a little: measured 2026-11-29, the arrow went into the floor 12 studs out and
+		-- never reached a fighter standing 60 studs straight ahead.)
 		local camera = workspace.CurrentCamera
-		return if camera then camera.CFrame.LookVector else nil
+		if not camera then
+			return nil
+		end
+		local from = root.Position + Vector3.new(0, 1.5, 0)
+		local cursor = UserInputService:GetMouseLocation()
+		local ray = camera:ViewportPointToRay(cursor.X, cursor.Y)
+		local params = RaycastParams.new()
+		params.FilterType = Enum.RaycastFilterType.Exclude
+		params.FilterDescendantsInstances = { character }
+		params.IgnoreWater = true
+		local hit = workspace:Raycast(ray.Origin, ray.Direction * 600, params)
+		local spot = if hit then hit.Position else ray.Origin + ray.Direction * 600
+		local to = spot - from
+		local level = Vector3.new(to.X, 0, to.Z)
+		if level.Magnitude < 1 then
+			return facing(root)
+		end
+		if to.Y <= 0 then
+			return level.Unit
+		end
+		return to.Unit
 	end
 
 	play.ArrowRain = function(character, root, cfg, token)
@@ -239,7 +268,7 @@ function SpecialController:KnitStart()
 			for beat = 1, cfg.Beats do
 				task.delay(cfg.FirstBeat + (beat - 1) * cfg.BeatSeconds - 0.04, function()
 					if castToken == token and casting == "ArrowRain" and character.Parent then
-						anim:PlaySwing(character, if beat % 2 == 1 then "Left" else "Right", 0.04)
+						anim:PlaySwing(character, "Rain", 0.04) -- the kit's downward shot, where it has one
 					end
 				end)
 			end
@@ -264,7 +293,8 @@ function SpecialController:KnitStart()
 					dir = dir,
 					speed = cfg.Speed,
 					distance = distance,
-					seconds = distance / cfg.Speed + 0.05,
+					seconds = distance / cfg.Speed + 0.05 + RUN_RAMP * 0.4,
+					ramp = RUN_RAMP, -- the spin winds in to its travel speed
 					ground = true,
 					exitSpeed = 10,
 				})
@@ -368,7 +398,11 @@ function SpecialController:KnitStart()
 				return
 			end
 			local cfg = specials[skillId]
-			anim:PlaySwing(character, "Right", cfg.Startup)
+			anim:PlaySwing(
+				character,
+				if skillId == "ArrowRain" then "Rain" else "Right",
+				cfg.Startup
+			)
 			if skillId == "GutPunch" or skillId == "BlinkCut" or skillId == "Spin" then
 				task.delay(cfg.Startup, function()
 					if character.Parent then

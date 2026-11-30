@@ -60,7 +60,14 @@ local kickCfg = GameConfig.Kick
 local airCfg = GameConfig.AirRecovery
 local jumpCfg = GameConfig.Jump
 local punchCfg = GameConfig.Punch
+-- How near a puncher throwing a chain may come to whoever is in front: about a fist's reach, so the fist
+-- lands ON them. (At the stock LockMinDistance of 2.4 the jab and the straight, which reach 3.3 to 3.9
+-- studs, went through the target's body: seen in a side recording, 2026-11-29.)
+local stringRoomCfg: any = table.clone(GameConfig.Punch :: any)
+stringRoomCfg.LockMinDistance = CombatConfig.Punch.StepStop
 local GLIDE_LAND_SECONDS = 0.05 -- an air punch's glide can't count as landed this soon
+-- A dive that has met the floor counts as landed after this long even if FloorMaterial never says so.
+local DIVE_TOUCH_SECONDS = 0.2
 
 local MovementController = Knit.CreateController({
 	Name = "MovementController",
@@ -95,6 +102,7 @@ export type Flight = {
 	seconds: number, -- ... or this long
 	ground: boolean, -- a ground dash: it runs along the floor, and the body's own rise and fall are left alone
 	landEnds: boolean?, -- an air dive: over the moment it touches the floor
+	ramp: number?, -- seconds to build up to `speed` (none: at full speed from the first step)
 	exitSpeed: number, -- the running speed kept along it afterwards
 	-- With a taper the speed is a curve (Moves.dashSpeedAt): most of the push at the start, easing down to
 	-- exitSpeed, covering the same distance in the same time. Without one it is `speed` throughout.
@@ -279,6 +287,7 @@ function MovementController:_bind(
 	-- The last ground punch's press: for Punch.MoveSeconds after it you run no faster than Punch.MoveSpeed
 	-- (Combat.stringSpeed). M1s don't stop you or step you any more (2026-11-16, kits-5b).
 	local punchPressedAt: number? = nil
+	local stepUntil = 0 -- a chain punch's step-in walks the puncher toward whoever is in front until then
 	-- A dash pressed while a punch's stun held you: it goes off as the stun ends (Combat.dashBuffered).
 	local dashPressedInStun: number? = nil
 	-- A jump asked for (MoveController owns Space): `up` is its upward speed, or nil for the running jump's own.
@@ -556,6 +565,42 @@ function MovementController:_bind(
 			turned.headingX, turned.headingZ = faceX, faceZ
 			state = turned
 		end
+		-- THE STEP-IN (rework-13). Each chain hit knocks its target about Push studs ahead of the puncher
+		-- (the dribble), which is just past a standing punch's reach: measured 2026-11-29, a player
+		-- standing still landed hit 1 and whiffed 2 to 4. So a chain punch thrown with someone in front
+		-- steps toward them at Punch.StepSpeed and walks on at them for Punch.MoveSeconds (see `stepUntil`),
+		-- so the next fist actually reaches. With nobody in front there is no step.
+		local step = CombatConfig.Punch.StepSpeed
+		if not keepSpeed then
+			local someoneAhead = false
+			for _, other in CollectionService:GetTagged("HT_Combatant") do
+				local otherRoot = other ~= character and other:FindFirstChild("HumanoidRootPart")
+				if otherRoot and otherRoot:IsA("BasePart") then
+					local offset = otherRoot.Position - root.Position
+					local along = offset.X * faceX + offset.Z * faceZ
+					local across = math.abs(offset.X * faceZ - offset.Z * faceX)
+					if
+						along > punchCfg.LockMinDistance
+						and along <= CombatConfig.Punch.StepRange
+						and across < 2 * punchCfg.LockBodyRadius
+						and math.abs(offset.Y) < 6
+					then
+						someoneAhead = true
+						break
+					end
+				end
+			end
+			if someoneAhead then
+				stepUntil = os.clock() + punchCfg.MoveSeconds
+			end
+			if someoneAhead and state.speed < step then
+				state = Momentum.moving(state, faceX, faceZ, step)
+				-- One push on the body itself: the wall check below reads a speed the body doesn't have
+				-- yet as "blocked" and takes it away again (measured: 18 asked, 6 for one frame, then 0).
+				local falling = root.AssemblyLinearVelocity.Y
+				root.AssemblyLinearVelocity = Vector3.new(faceX * step, falling, faceZ * step)
+			end
+		end
 	end
 	-- The server refused that punch, so it never happened: its push goes back too.
 	self._punchRefused = function()
@@ -677,6 +722,10 @@ function MovementController:_bind(
 		local started = table.clone(spec)
 		started.t, started.steps = 0, 0
 		started.vx, started.vy, started.vz = now3.X, now3.Y, now3.Z
+		-- The steering corrects the arc; it is not a new push. It never asks for more flat speed than the
+		-- body had at the click (or `minSpeed`, so a standing hop can still lean a little toward its aim).
+		local entry = math.sqrt(now3.X * now3.X + now3.Z * now3.Z)
+		started.maxSpeed = math.min(spec.maxSpeed, math.max(entry, spec.minSpeed or 0))
 		dive = started
 	end
 	self._diving = function(): boolean
@@ -800,6 +849,10 @@ function MovementController:_bind(
 		local rooted = os.clock() < rootedUntil
 		if rooted then
 			inputX, inputZ = 0, 0
+		elseif inputX == 0 and inputZ == 0 and os.clock() < stepUntil then
+			-- The step-in: with no key held, a chain punch walks on at whoever it was thrown at, exactly
+			-- as if forward were held (so it is capped at Punch.MoveSpeed and stops short of them).
+			inputX, inputZ = Momentum.facing(state)
 		end
 		local drive, side = driveOf(inputX, inputZ)
 		-- Locked on: the keys lean a little toward them, when they already point roughly their way.
@@ -1127,10 +1180,26 @@ function MovementController:_bind(
 			local d = dive
 			d.t += dt
 			local moving = root.AssemblyLinearVelocity
-			if grounded and d.t >= GLIDE_LAND_SECONDS then
+			-- The body met the floor a frame or more before FloorMaterial says so: the fall it was asked for
+			-- has stopped. From then the dive keeps the speeds it had just BEFORE contact (they pick the
+			-- impact's tier and what carries along the floor) and stops driving the body down.
+			local touchedFloor = d.touchedAt ~= nil or (d.vy < -20 and moving.Y > d.vy * 0.5)
+			if touchedFloor and not d.touchedAt then
+				d.touchedAt = d.t
+			end
+			if
+				(grounded and d.t >= GLIDE_LAND_SECONDS)
+				or (d.touchedAt and d.t - d.touchedAt >= DIVE_TOUCH_SECONDS)
+			then
 				dive = nil
-				local carried = math.sqrt(d.vx * d.vx + d.vz * d.vz)
-				-- What is left of the flat speed carries along the floor, and traction takes over.
+				local flatSpeed = math.sqrt(d.vx * d.vx + d.vz * d.vz)
+				-- What is left of the flat speed carries along the floor, and traction takes over. The floor
+				-- takes the share of the motion that was going INTO it: a steep dive plants, a shallow one
+				-- skids on (rework-13; before it the landing kept all of it or, most runs, none: see below).
+				local into = math.max(-d.vy, 0)
+				local carried = if flatSpeed > 0.01
+					then flatSpeed * flatSpeed / math.sqrt(flatSpeed * flatSpeed + into * into)
+					else 0
 				state = if carried > 1
 					then Momentum.moving(
 						state,
@@ -1143,7 +1212,18 @@ function MovementController:_bind(
 			else
 				-- Something solid took the flat travel (a wall): the dive carries on from what is left of it,
 				-- still falling. It never pushes on into the wall.
+				-- The FLOOR also takes the flat travel, a frame before FloorMaterial says "landed" (a Humanoid
+				-- at WalkSpeed 0 brakes on touch). That is told apart by the fall having stopped too, and it
+				-- must not count as a wall, or the landing has no speed left to carry (measured 2026-11-29:
+				-- 52 studs/s to 0.1 in one frame on most landings).
 				local asked = math.sqrt(d.vx * d.vx + d.vz * d.vz)
+				if touchedFloor then
+					propelRequested, punchRequested = false, false
+					pushX, pushZ, lift, steerX, steerZ = 0, 0, 0, 0, 0
+					humanoid.WalkSpeed = 0
+					humanoid:Move(Vector3.zero, false)
+					return
+				end
 				if
 					d.steps > 2
 					and Vector3.new(moving.X, 0, moving.Z).Magnitude < asked * 0.5 - 2
@@ -1238,7 +1318,17 @@ function MovementController:_bind(
 						f.t / math.max(length, 0.001)
 					)
 					else f.speed
-				local pace = math.min(asked, (f.distance - travelled) / math.max(dt, 1 / 240));
+				-- A run that builds up (`ramp` seconds to its full speed) rather than starting at it: the gut
+				-- punch's first steps and the spin's wind-in. It starts at a quarter so the first frame moves.
+				if f.ramp and f.ramp > 0 then
+					asked *= math.clamp(0.25 + 0.75 * f.t / f.ramp, 0.25, 1)
+				end
+				-- ... but never slower than the speed it leaves with: the last step used to crawl in at whatever
+				-- was left, then jump back up to the exit speed (measured 2026-11-29: 838, 19, then 44 studs/s).
+				local pace = math.min(
+					asked,
+					math.max((f.distance - travelled) / math.max(dt, 1 / 240), f.exitSpeed or 0)
+				);
 				(f :: any).lastPace = pace
 				if f.ground and along then
 					humanoid.WalkSpeed = pace
@@ -1423,13 +1513,16 @@ function MovementController:_bind(
 				end
 			end
 			wasSideSteering = not nothingHeld and drive == "side"
-			-- In an air run the controls work just as they do on the floor.
+			-- In the air nothing pushes off the floor: a jump keeps the speed it left with (airKeep below)
+			-- and the keys only get Movement.AirControl of the floor's turning, braking and speeding up. So
+			-- a small correction answers, and neither a hard turn nor S can reverse a flight (rework-13;
+			-- before it an air run steered, braked and sped up exactly as on the floor).
 			state = Momentum.step(
 				state,
 				cfg,
 				inputX,
 				inputZ,
-				grounded or airRun ~= nil,
+				grounded,
 				dt,
 				drive,
 				side,
@@ -1456,7 +1549,8 @@ function MovementController:_bind(
 							end
 						end
 					end
-					capped = math.min(capped, Combat.frontRoom(punchCfg, faceX, faceZ, others) / dt)
+					capped =
+						math.min(capped, Combat.frontRoom(stringRoomCfg, faceX, faceZ, others) / dt)
 				end
 				if capped < state.speed then
 					local slowed = table.clone(state)

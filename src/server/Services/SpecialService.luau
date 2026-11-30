@@ -44,6 +44,7 @@ local CAST_ATTRIBUTE = "HT_Casting"
 local MIN_REQUEST_GAP = 0.05
 local MOVE_LATENCY = 0.12 -- how long after a client's own move this server sees the body arrive
 local BLINK_ARRIVE_WAIT = 0.6 -- the longest the blink cut waits to see the body arrive
+local BLINK_SETTLE = 0.12 -- no new position for this long: the blink has arrived
 
 local SpecialService = Knit.CreateService({
 	Name = "SpecialService",
@@ -334,8 +335,13 @@ function SpecialService:KnitStart()
 		end
 		-- Wait for the body to ARRIVE here: it has moved, and then stopped moving. (Measured 2026-11-29: a
 		-- fixed wait cut from where this server still saw the body, at the START of its blink, and missed.)
+		-- "Stopped" means no new position for BLINK_SETTLE seconds, not for one step: the body's position
+		-- reaches this server in jumps, several steps apart. (Measured 2026-11-29, rework-13: it showed
+		-- half the blink, then nothing for one step; the cut went from 14 studs along a 28 stud blink and
+		-- missed a fighter standing 5 studs past the arrival.) The full distance ends the wait at once.
 		local from = root.Position
 		local before = 0
+		local changedAt = os.clock()
 		local deadline = os.clock() + cfg.Seconds + BLINK_ARRIVE_WAIT
 		while os.clock() < deadline do
 			RunService.Heartbeat:Wait()
@@ -343,10 +349,15 @@ function SpecialService:KnitStart()
 				return
 			end
 			local moved = (root.Position - from).Magnitude
-			if moved > 2 and moved - before < 0.5 then
+			if math.abs(moved - before) >= 0.5 then
+				changedAt = os.clock()
+				before = moved
+			end
+			if
+				moved >= cfg.Distance - 1 or (moved > 2 and os.clock() - changedAt >= BLINK_SETTLE)
+			then
 				break
 			end
-			before = moved
 		end
 		if not canAct(character) then
 			return

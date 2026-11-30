@@ -589,6 +589,19 @@ local function finishPunch(self: any, punch: Punch)
 	local heavy = HEAVY[punch.side]
 	local keepsMomentum = (heavy ~= nil and heavy.cfg.Roots == false)
 		or (heavy == nil and punch.step > 0)
+	-- A LANDED momentum or charged punch gives some of the puncher's speed to the hit (rework-13). Before
+	-- it the puncher kept all of it and ran straight through the fighter they had just launched (measured
+	-- 2026-11-29: 66 studs/s at the hit, 86 a moment later, past a target leaving at 63). A miss costs
+	-- nothing here: the puncher carries on, which is what makes a sidestep near an edge matter.
+	local landedKeep = (CombatConfig.Punch :: any).LandedSpeedKeep
+	if
+		punch.hits > 0
+		and not punch.repelled
+		and (punch.kind == "momentum" or punch.kind == "charged")
+		and landedKeep < 1
+	then
+		Knit.GetService("KnockbackService"):Launch(punch.attacker, 0, 0, 0, 0, landedKeep, true)
+	end
 	if not punch.repelled and not keepsMomentum then
 		local flat = punch.flat or Vector3.new(0, 0, -1)
 		local pushX, pushZ, keep =

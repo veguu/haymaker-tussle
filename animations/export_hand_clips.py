@@ -79,13 +79,22 @@ for path in sorted(glob.glob(os.path.join(HAND, "*.blend"))):
               f"{clip['seconds']:.3f} s, strike {clip.get('strike')}, joints {sorted(clip['frames'][0]['pose'])}")
 
 assert clips, "no hand-keyed clips found"
-source = bc.to_luau(clips).replace(
-    "-- GENERATED FILE - DO NOT EDIT BY HAND. Source: animations/build_clips.py",
-    "-- GENERATED FILE - DO NOT EDIT BY HAND. Source: the .blend files in animations/hand/, written by\n"
-    "-- animations/export_hand_clips.py (hand-keyed in Blender, sampled from the R6 rig at 60 fps).\n"
-    "-- Same format as Config/AnimClips; AnimController merges it in.",
-)
-assert len(source) < bc.MAX_SCRIPT_CHARS, f"AnimClipsHand is {len(source)} characters"
-with open(TARGET, "w", encoding="utf-8", newline="\n") as out:
-    out.write(source)
-print("WROTE", TARGET, len(source), "characters")
+# One module per kit: Studio refuses a script much past 185,000 characters. A clip whose name starts with a kit's
+# prefix goes to that kit's file; the rest (the Boxer's and the shared ones) stay in AnimClipsHand.
+KIT_FILES = {"Sam": "AnimClipsHandSamurai", "Axe": "AnimClipsHandGreataxe", "Bow": "AnimClipsHandArcher"}
+groups = {"AnimClipsHand": {}}
+for name, clip in clips.items():
+    module = next((KIT_FILES[prefix] for prefix in KIT_FILES if name.startswith(prefix)), "AnimClipsHand")
+    groups.setdefault(module, {})[name] = clip
+for module, group in groups.items():
+    source = bc.to_luau(group).replace(
+        "-- GENERATED FILE - DO NOT EDIT BY HAND. Source: animations/build_clips.py",
+        "-- GENERATED FILE - DO NOT EDIT BY HAND. Source: the .blend files in animations/hand/, written by\n"
+        "-- animations/export_hand_clips.py (hand-keyed in Blender, sampled from the R6 rig at 60 fps).\n"
+        "-- Same format as Config/AnimClips; AnimController merges it in.",
+    )
+    assert len(source) < bc.MAX_SCRIPT_CHARS, f"{module} is {len(source)} characters"
+    target = os.path.join(os.path.dirname(TARGET), module + ".luau")
+    with open(target, "w", encoding="utf-8", newline="\n") as out:
+        out.write(source)
+    print("WROTE", target, len(source), "characters,", len(group), "clips")

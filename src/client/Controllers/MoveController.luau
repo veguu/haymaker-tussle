@@ -358,6 +358,7 @@ function MoveController:KnitStart()
 			blend = cfg.Slam.DiveBlend,
 			steer = cfg.Slam.SteerAccel,
 			maxSpeed = cfg.Slam.MaxSteerSpeed,
+			minSpeed = cfg.Slam.MinSteerSpeed,
 			onLand = function(closingSpeed: number, landed: Vector3)
 				-- One strength picks the reaction, the area, the sound, the camera and the effect.
 				local impact = Moves.slamImpact(cfg.Slam, strength, closingSpeed)
@@ -386,7 +387,7 @@ function MoveController:KnitStart()
 			end,
 		})
 		-- PROVISIONAL: the punch swing stands in for a slam animation.
-		anim:PlaySwing(character, "Right", 0.3)
+		anim:PlaySwing(character, "Slam", 0.3)
 		send("move", "slam", Vector3.new(tx, floorY or at.Y, tz))
 	end
 
@@ -447,7 +448,7 @@ function MoveController:KnitStart()
 				-- swing is the beat before its impacts land.
 				if kind == "dashPunch" then
 					send("move", "dashEnd")
-					combat:MoveSwing("Right", cfg.DashPunch.Windup, true)
+					combat:MoveSwing("DashPunch", cfg.DashPunch.Windup, true)
 				else
 					combat:MoveSwing("Left", cfg.DelayedStrike.Delay * 0.6, true)
 				end
@@ -467,7 +468,7 @@ function MoveController:KnitStart()
 		local character = body()
 		if character then
 			-- PROVISIONAL: a quick jab stands in for a counter animation.
-			anim:PlaySwing(character, "Left", 0.06)
+			anim:PlaySwing(character, "Counter", 0.06)
 		end
 		send("move", "counter")
 	end
@@ -525,16 +526,21 @@ function MoveController:KnitStart()
 		return action ~= nil and action.move == "punch"
 	end
 
+	-- Which keys are physically down right now, whatever the key rules have done with them since.
+	local physical: { [string]: boolean } = {}
+	local guardRetryAt = 0
 	local function bind(actionName: string, name: ComboInput.Key, title: string, ...: Enum.KeyCode)
 		ContextActionService:BindActionAtPriority(
 			actionName,
 			function(_name: string, inputState: Enum.UserInputState)
 				if inputState == Enum.UserInputState.Begin then
+					physical[name] = true
 					key(name, true)
 				elseif
 					inputState == Enum.UserInputState.End
 					or inputState == Enum.UserInputState.Cancel
 				then
+					physical[name] = false
 					key(name, false)
 				end
 				return Enum.ContextActionResult.Sink
@@ -577,8 +583,27 @@ function MoveController:KnitStart()
 		end
 	end
 	player.CharacterAdded:Connect(reset)
+	-- The server owns the guard (HT_Blocking on the body). When it opens or drops it without a key event
+	-- here (a held F after a stun or a missed counter; a guard break), this side follows.
+	local function followGuard(character: Model)
+		character:GetAttributeChangedSignal("HT_Blocking"):Connect(function()
+			local on = character:GetAttribute("HT_Blocking") ~= nil
+			if on ~= state.blocking and character == player.Character then
+				if on then
+					combat:DropHold()
+				end
+				movement:SetBlocking(on)
+				state.blocking = on
+			end
+		end)
+	end
+	player.CharacterAdded:Connect(followGuard)
+	if player.Character then
+		followGuard(player.Character)
+	end
 	UserInputService.WindowFocusReleased:Connect(function()
 		-- The releases would never arrive: let go of everything, here and on the server.
+		table.clear(physical)
 		for _, name in { "M1", "Space", "Q", "F" } do
 			if machine.down[name] ~= nil then
 				send("up", name)
@@ -624,6 +649,15 @@ function MoveController:KnitStart()
 					send("up", "F")
 				end
 			end
+		end
+
+		-- A HELD F comes back up as soon as it legally can (rework-13). A stun ends the block and throws the
+		-- key away (ComboInput.tick), and until now the guard stayed down with F still held: the fighter
+		-- had to let go and press again. Now the hold is pressed again for them once they can act.
+		if physical.F and not machine.blocking and ctx.canAct and now >= guardRetryAt then
+			guardRetryAt = now + 0.1
+			machine.down.F = nil
+			key("F", true)
 		end
 
 		-- A flight of your own ends when you land (a slam's dive ends it itself).
@@ -794,6 +828,18 @@ function MoveController:KnitStart()
 				note("COUNTER MISSED")
 				movement:SetBlocking(false)
 				state.blocking = false
+				-- A held F may not come back up before the server's lock is over (Block.MissLock).
+				guardRetryAt = os.clock() + cfg.Block.MissLock + 0.05
+			elseif result == "break" then
+				-- A guard-breaking hit forced the block open: the same lock, and the stance is down.
+				if mine then
+					note("GUARD BROKEN")
+					movement:SetBlocking(false)
+					state.blocking = false
+					guardRetryAt = os.clock() + cfg.Block.MissLock + 0.05
+				elseif attacker == player.Character then
+					note("GUARD BREAK!")
+				end
 			end
 		end)
 	end

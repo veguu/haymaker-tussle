@@ -43,7 +43,164 @@ if RunService:IsStudio() then
 	for name, clip in require(ReplicatedStorage.Shared.Config.AnimClipsHand) :: any do
 		Clips[name] = clip
 	end
+	-- The left jab: the hand-keyed right jab mirrored on the same Guard (animations/hand/mirror_jab.py).
+	for name, clip in require(ReplicatedStorage.Shared.Config.AnimClipsHandMirror) :: any do
+		Clips[name] = clip
+	end
+	-- The weapon kits' own clips, one module per kit (Studio's script size limit).
+	for _, module in { "AnimClipsHandSamurai", "AnimClipsHandGreataxe", "AnimClipsHandArcher" } do
+		for name, clip in require((ReplicatedStorage.Shared.Config :: any)[module]) :: any do
+			Clips[name] = clip
+		end
+	end
+	-- A jab thrown ON THE MOVE: the same clip without its leg tracks, so the legs keep walking under
+	-- it. (The standing jab keys both feet to the floor; played while the chain carries the puncher
+	-- forward, those planted feet would slide.) Nothing is posed here: tracks are only left out.
+	for _, name in
+		{
+			"JabRight",
+			"JabLeft",
+			"StraightRight",
+			"BoxHookLeft",
+			"BoxHook",
+			"BoxUppercut",
+			"BoxCharged",
+			"BoxGut",
+			"BoxSlam",
+			"BlockHold",
+			"SamCut1",
+			"SamCut2",
+			"SamCut3",
+			"SamCut4",
+			"AxeCut1",
+			"AxeCut2",
+			"AxeCut3",
+			"AxeCut4",
+			"BowShot",
+			"BowShotFull",
+			"BowRain",
+		}
+	do
+		local standing = Clips[name]
+		if standing then
+			local moving = table.clone(standing)
+			moving.frames = {}
+			for index, frame in standing.frames do
+				local pose = table.clone(frame.pose)
+				pose["Right Leg"], pose["Left Leg"] = nil, nil
+				moving.frames[index] = { t = frame.t, pose = pose }
+			end
+			Clips[`{name}Run`] = moving
+		end
+	end
+	-- The charged haymaker waits coiled (two frames before its wind-up ends) while M1 is held.
+	for _, name in { "BoxCharged", "BoxChargedRun" } do
+		if Clips[name] then
+			Clips[name].hold = 11 / 60
+		end
+	end
+	-- A WEAPON KIT'S OWN GUARD (animations/hand/sam_guard.py). The boxing Guard holds the fist at the chin, which
+	-- puts a sword held along the arm through the head. The kit's stance takes Guard's place for its wearer: the
+	-- same joints Guard poses and no others, at Guard's own priority, so everything layered on Guard (the run,
+	-- the flinches, the block) sits on it exactly as before.
+	for _, name in { "SamGuard" } do
+		local keyed, guard = Clips[name], Clips.Guard
+		if keyed and guard then
+			local stance = table.clone(keyed)
+			stance.priority = guard.priority
+			stance.loop = true
+			stance.frames = {}
+			for index, frame in keyed.frames do
+				local pose = {}
+				for joint in guard.frames[1].pose do
+					pose[joint] = frame.pose[joint]
+				end
+				stance.frames[index] = { t = frame.t, pose = pose }
+			end
+			Clips[`{name}Stance`] = stance
+		end
+	end
 end
+-- Which stance stands in for Guard, by kit. Only where the clip exists (Studio, until it is uploaded).
+local KIT_STANCES: { [string]: string } = {
+	Samurai = "SamGuardStance",
+}
+
+-- THE BOXER'S OWN CHAIN, by its place in the chain (not by the server's left or right): lead jab, rear
+-- jab, lead hook, then the planted driving straight that launches (animations/hand/straight_right.py).
+-- A momentum or charged punch comes in as the chain's last place, so it is the straight too. Only where
+-- those clips exist (Studio, until they are uploaded): anywhere else the Boxer throws the shared hooks.
+local CHAIN_SWINGS: { [string]: { string } } = {
+	Boxer = { "JabLeft", "JabRight", "BoxHookLeft", "StraightRight" },
+	-- The Samurai's four katana cuts (animations/hand/sam_cuts.py): diagonal, flat return, rising, overhead.
+	Samurai = { "SamCut1", "SamCut2", "SamCut3", "SamCut4" },
+	-- The Greataxe's four swings (animations/hand/axe_cuts.py): sweep, backhand, overhead chop, the cleave.
+	Greataxe = { "AxeCut1", "AxeCut2", "AxeCut3", "AxeCut4" },
+	-- The Archer's bow shots (animations/hand/bow_shots.py): three snap shots, then the full draw.
+	Archer = { "BowShot", "BowShot", "BowShot", "BowShotFull" },
+}
+-- Which arm each of those clips punches with (for the swing's effects), whatever side the server named.
+local CLIP_ARMS: { [string]: string } = {
+	JabLeft = "Left Arm",
+	JabRight = "Right Arm",
+	StraightRight = "Right Arm",
+	BoxHookLeft = "Left Arm",
+	BoxHook = "Right Arm",
+	BoxUppercut = "Right Arm",
+	BoxCharged = "Right Arm",
+	BoxGut = "Right Arm",
+	BoxSlam = "Right Arm",
+	SamCut1 = "Right Arm",
+	SamCut2 = "Right Arm",
+	SamCut3 = "Right Arm",
+	SamCut4 = "Right Arm",
+	AxeCut1 = "Right Arm",
+	AxeCut2 = "Right Arm",
+	AxeCut3 = "Right Arm",
+	AxeCut4 = "Right Arm",
+	BowShot = "Left Arm",
+	BowShotFull = "Left Arm",
+	BowRain = "Left Arm",
+}
+-- A KIT'S OWN MOVES, by the swing's name (the `side` PlaySwing is given). Only where the clips exist (Studio,
+-- until they are uploaded); a kit with none, or a name it has no clip for, throws the shared swing below.
+local KIT_SWINGS: { [string]: { [string]: string } } = {
+	Boxer = {
+		Uppercut = "BoxUppercut",
+		Charged = "BoxCharged", -- M1 held: an overhand haymaker
+		Gut = "BoxGut", -- T
+		Slam = "BoxSlam", -- the falling hammer fist
+		Counter = "BoxHook", -- the rear hook
+		DashPunch = "StraightRight",
+		-- Any other plain left or right (the air punch, the barrage's beats) is a jab.
+		Left = "JabLeft",
+		Right = "JabRight",
+	},
+	Samurai = {
+		Charged = "SamCut4", -- the overhead cut
+		Slam = "SamCut4",
+		Uppercut = "SamCut3", -- the rising cut
+		Counter = "SamCut2",
+		DashPunch = "SamCut1",
+		Left = "SamCut2",
+		Right = "SamCut1",
+	},
+	Greataxe = {
+		Charged = "AxeCut4", -- the cleave
+		Slam = "AxeCut3", -- the overhead chop
+		Uppercut = "AxeCut2",
+		Counter = "AxeCut2",
+		DashPunch = "AxeCut1",
+		Left = "AxeCut2",
+		Right = "AxeCut1",
+	},
+	Archer = {
+		Charged = "BowShotFull",
+		Rain = "BowRain", -- T: loosed straight down under the vault
+		Left = "BowShot",
+		Right = "BowShot",
+	},
+}
 
 -- The kit a fighter is wearing, for the punches it throws. Nil for bots and bodies with no player.
 local function kitOf(model: Model): string?
@@ -66,6 +223,11 @@ local SWING_ARMS: { [string]: string } = {
 	Uppercut = "Right Arm",
 	Cyclone = "Right Arm",
 	HaymakerUp = "Right Arm",
+	Charged = "Right Arm",
+	Gut = "Right Arm",
+	Slam = "Right Arm",
+	Counter = "Left Arm",
+	DashPunch = "Right Arm",
 }
 
 local SWING_CLIPS: { [string]: string } = {
@@ -77,6 +239,13 @@ local SWING_CLIPS: { [string]: string } = {
 	Cyclone = "HookRight",
 	-- the ultimate's rising haymaker, up and away (Haymaker Rush, held then let go)
 	HaymakerUp = "HaymakerUp",
+	-- Named moves of the rework: a kit with its own clip plays that (KIT_SWINGS); the rest borrow a hook.
+	Charged = "HookRight",
+	Gut = "HookRight",
+	Slam = "HookRight",
+	Counter = "HookLeft",
+	DashPunch = "HookRight",
+	Rain = "HookRight",
 }
 -- How long each heavy swing takes to strike; the rest use the punch's windup.
 local SWING_WINDUPS: { [string]: number } = {
@@ -213,7 +382,19 @@ local function setUpFighter(model: Model): Fighter?
 		end
 	end
 	-- These run the whole time and are only ever faded, so they never restart mid-stride.
-	for _, name in { "Guard", "Stance", "Sprint", "Brake", "AirTumble", "Slammed", "HitSkid" } do
+	for _, name in
+		{
+			"Guard",
+			"Stance",
+			"Sprint",
+			"Brake",
+			"AirTumble",
+			"Slammed",
+			"HitSkid",
+			"BlockHoldRun",
+			"SamGuardStance",
+		}
+	do
 		local track = fighter.tracks[name]
 		if track then
 			track:Play(0, OFF_WEIGHT)
@@ -512,7 +693,23 @@ local function updateFighter(model: Model, dt: number)
 		fighter.tracks.Stance,
 		if grounded and speed < cfg.StanceMaxSpeed and not fighter.dashing then 1 else 0
 	)
-	setWeight(fighter.tracks.Guard, 1)
+	-- The guard: the kit's own stance where it has one (KIT_STANCES), the boxing Guard otherwise.
+	local kit = kitOf(model)
+	local stanceName = kit and KIT_STANCES[kit]
+	local kitStance = stanceName and fighter.tracks[stanceName]
+	setWeight(fighter.tracks.Guard, if kitStance then 0 else 1, 0.15)
+	for _, name in KIT_STANCES do
+		local track = fighter.tracks[name]
+		if track then
+			setWeight(track, if track == kitStance then 1 else 0, 0.15)
+		end
+	end
+	-- Blocking (F held; the server's HT_Blocking): the high guard, over everything but a swing.
+	setWeight(
+		fighter.tracks.BlockHoldRun,
+		if model:GetAttribute("HT_Blocking") == true then 1 else 0,
+		0.08
+	)
 
 	-- The skid shows at once, as strongly as how fast you were going. When it ends the momentum rocks
 	-- you forward over your feet, unless you're running again, which simply takes over.
@@ -542,10 +739,35 @@ local function updateFighter(model: Model, dt: number)
 	fighter.wasBraking = braking
 end
 
+--- Where a clip is on a fighter, in the clip's own seconds; nil when it is not playing. For what rides on a
+--- clip without being part of it (WeaponController: the Archer's string and arrow follow the bow clips).
+function AnimController:ClipTime(model: Model?, name: string): number?
+	local fighter = model and fighters[model]
+	local track = fighter and fighter.tracks[name]
+	if track and track.IsPlaying then
+		return track.TimePosition
+	end
+	return nil
+end
+
 --- Throws a swing on a fighter. `side` is the server's: Left, Right or Uppercut.
-function AnimController:PlaySwing(model: Model, side: string, windupOverride: number?)
+function AnimController:PlaySwing(
+	model: Model,
+	side: string,
+	windupOverride: number?,
+	step: number?
+)
 	-- An ordinary punch is the kit's own, when the kit has one (only the look: the swing is the same).
-	local clip = AnimVariants.swing(kitOf(model), side) or SWING_CLIPS[side]
+	-- `step` is the punch's place in the chain (1 to Punch.ComboHits), for kits with a clip per place.
+	local kit = kitOf(model)
+	local chain = if step and kit then CHAIN_SWINGS[kit] else nil
+	local chainClip = if chain and step then chain[step] else nil
+	local kitClip = if kit and KIT_SWINGS[kit] then KIT_SWINGS[kit][side] else nil
+	local own = if chainClip and Clips[chainClip]
+		then chainClip
+		elseif kitClip and Clips[kitClip] then kitClip
+		else nil
+	local clip = own or AnimVariants.swing(kit, side) or SWING_CLIPS[side]
 	local fighter = fighters[model]
 	if not clip or not fighter then
 		return
@@ -589,7 +811,7 @@ function AnimController:PlaySwing(model: Model, side: string, windupOverride: nu
 		end
 		fighter.swingName = chosen
 		fighter.lastSide = side
-		fighter.strikeArm = SWING_ARMS[side]
+		fighter.strikeArm = (own and CLIP_ARMS[own]) or SWING_ARMS[side]
 		fighter.strikePending = {}
 		fighter.strikeTip = nil
 		-- The lead-in to the strike is stretched over the whole windup, so the fist lands when the server
@@ -609,8 +831,16 @@ function AnimController:PlaySwing(model: Model, side: string, windupOverride: nu
 			end
 		end
 		if held == chosen and track.IsPlaying then
-			-- Let go of a held attack skill (R): it carries on from where it waited.
-			track:AdjustSpeed(1)
+			-- Let go of a held attack skill (R): it carries on from where it waited. A kit's own held
+			-- move is paced so its fist lands when the hit does (hold point to strike over the windup).
+			local holdAt = Clips[chosen].hold
+			track:AdjustSpeed(
+				if own
+						and holdAt
+						and strike > holdAt
+					then math.clamp((strike - holdAt) / windup, 0.1, 1)
+					else 1
+			)
 		else
 			track:Play(SWING_FADE, 1, if strike > 0 then math.min(strike / windup, 1) else 1)
 		end
@@ -620,7 +850,11 @@ end
 --- A punch held back: its swing plays up to the clip's hold point (where the arm is drawn back) and
 --- waits there until it's thrown (PlaySwing carries on from there) or let go (CancelSwing).
 function AnimController:HoldSwing(model: Model, side: string)
-	local clip = AnimVariants.swing(kitOf(model), side) or SWING_CLIPS[side]
+	local kit = kitOf(model)
+	local kitClip = if kit and KIT_SWINGS[kit] then KIT_SWINGS[kit][side] else nil
+	local clip = (if kitClip and Clips[kitClip] then kitClip else nil)
+		or AnimVariants.swing(kit, side)
+		or SWING_CLIPS[side]
 	local fighter = fighters[model]
 	if not clip or not fighter then
 		return
@@ -993,7 +1227,12 @@ function AnimController:KnitStart()
 					and attacker.Parent
 					and attacker ~= game:GetService("Players").LocalPlayer.Character
 				then
-					self:PlaySwing(attacker, side, windup)
+					self:PlaySwing(
+						attacker,
+						side,
+						windup,
+						if type(_step) == "number" and _step >= 1 then _step else nil
+					)
 				end
 			end
 		)

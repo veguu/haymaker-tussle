@@ -73,3 +73,9 @@ study/**/*.jpeg
 study/**/*.png
 study/**/*.webp
 *.blend1
+
+# Kit models (design/kits): the builders, the exported GLBs, their textures and the review sheets are kept. The
+# .blend files (rebuilt by the scripts) and the per-view preview renders stay local.
+design/kits/out/export/*.blend
+design/kits/out/export/_*.png
+design/kits/refs/work/

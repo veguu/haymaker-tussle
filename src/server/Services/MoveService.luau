@@ -647,8 +647,14 @@ function MoveService:KnitStart()
 				trace(`{player.Name} {a} refused: the keys were not down in that order`)
 				return
 			end
+			local guardHeld = record.down.F
 			for _, key in used do
 				record.down[key] = nil
+			end
+			if a == "counter" then
+				-- F is still physically held: the counter spends the M1, never the guard key (or a missed
+				-- counter would leave the guard down for good while F stays held).
+				record.down.F = guardHeld
 			end
 			handler(player, record, character, holds, aim, now)
 		end
@@ -657,6 +663,22 @@ function MoveService:KnitStart()
 	-- Dash attacks are followed along their path every step, so nothing a fast dash passes is missed.
 	RunService.Heartbeat:Connect(function()
 		local now = os.clock()
+		-- A HELD F opens the guard the moment it legally can (rework-13). Until then the guard only opened
+		-- at the instant F went down: pressed during a stun, or still held after a missed counter's lock,
+		-- it never came up, and the fighter stood open with the key down (measured 2026-11-29).
+		for player, record in records do
+			local character = player.Character
+			if
+				record.down.F
+				and not record.blocking
+				and now >= record.blockLockedUntil
+				and character
+				and canAct(character)
+				and not Knit.GetService("SpecialService"):IsCasting(character)
+			then
+				setBlocking(record, character, true)
+			end
+		end
 		for character, dash in dashes do
 			local root = Combatants.rootOf(character)
 			if not root or not Combatants.isAlive(character) or not canAct(character) then

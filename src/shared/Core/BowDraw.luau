@@ -1,0 +1,56 @@
+--!strict
+-- BowDraw - the timing rules of the Archer's bow on screen (Client/Controllers/WeaponController): when the held
+-- arrow shows, how far back it is pulled, the moment it leaves, and the path the flight arrow takes. Pure: no
+-- engine types, so the rules are tested headless (tests/BowDraw.spec.luau).
+--
+-- A bow clip (animations/hand/bow_shots.py) has two moments that matter, in the clip's own seconds:
+--   nock   the drawing hand has come to the string
+--   drawn  the last frame the hand is on the string at full draw; it lets go on the next one
+-- Before `nock` there is no arrow. From `nock` to `drawn` the arrow rides the string as it is pulled. At `drawn`
+-- the held arrow goes and the flight arrow takes over from exactly where it was.
+
+local BowDraw = {}
+
+export type Phase = "rest" | "pull" | "loosed"
+
+--- Where a bow clip is: its phase, and how much of the pull is done (0 at the nock, 1 at full draw, eased so the
+--- arrow starts and settles gently). `time` is nil when no bow clip is playing.
+function BowDraw.phase(time: number?, nock: number, drawn: number): (Phase, number)
+	if time == nil or time ~= time or time < nock then
+		return "rest", 0
+	end
+	if time >= drawn or drawn <= nock then
+		return "loosed", 1
+	end
+	local share = (time - nock) / (drawn - nock)
+	return "pull", share * share * (3 - 2 * share)
+end
+
+--- True on the one frame the clip passes `drawn`: the arrow leaves. `before` is the clip's time on the last frame
+--- (nil when it was not playing). A clip first seen already past `drawn` counts only within `grace` seconds of it,
+--- so a fast swing that crossed between two frames still looses, and a clip met halfway through does not.
+function BowDraw.crossed(before: number?, now: number, drawn: number, grace: number): boolean
+	if now ~= now or now < drawn then
+		return false
+	end
+	if before == nil then
+		return now - drawn <= grace
+	end
+	-- A clip that started again (its time went back) is a new shot.
+	return before < drawn or now < before
+end
+
+--- How far behind the grip the arrow's nock is, for a pull share from BowDraw.phase.
+function BowDraw.pull(share: number, restString: number, draw: number): number
+	return restString + (draw - restString) * math.clamp(share, 0, 1)
+end
+
+--- A flight arrow `seconds` after release: how far it has gone along its aim, and how far it has dropped. The
+--- same motion as the server's arrow (SpecialService PowerArrow: a constant speed along the aim and a steady
+--- downward acceleration).
+function BowDraw.flight(seconds: number, speed: number, drop: number): (number, number)
+	local t = math.max(seconds, 0)
+	return speed * t, 0.5 * drop * t * t
+end
+
+return BowDraw

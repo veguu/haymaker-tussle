@@ -121,11 +121,12 @@ function CombatController:KnitStart()
 	-- a hold is the charged one (Core/HitRules). The server times the hold itself; this copy is only for
 	-- what the puncher sees and feels at once.
 	local holdAt: number? = nil
+	local holdShown = false -- the charged punch's drawn-back hold is showing
 	-- Where this client thinks the chain is: the step the next tap will be (the server decides the real one
 	-- and says so on every swing). It only picks which timing the swing is SHOWN with: the fourth punch's
 	-- longer startup, or a setup punch's.
 	local nextStep = 1
-	local lastStep = 1
+	local undoStep = 1
 	local lastLanded = -math.huge
 
 	-- The class profile worn (Config/CombatConfig.Classes, the HT_Class attribute): it paces the M1.
@@ -180,13 +181,30 @@ function CombatController:KnitStart()
 		local timing = HitRules.timing(CombatConfig.Timing, kind, step, punchCfg.ComboHits, held01)
 		local windup = (if air then punchCfg.AirWindup else timing.startup) * class.Windup
 		endlag:Start(timing.name, windup + HitRules.lead(timing, 0, class.Cooldown))
+		-- The chain moves on AS THE PUNCH IS THROWN, expecting it to land (rework-13). It used to wait for the
+		-- server's "hit", which a quick chain outruns: the fourth press was still "hit 3" here, so the
+		-- finisher played the jab's clip and the jab's timing (measured 2026-11-29). A miss still starts
+		-- the chain over, and a refused punch puts it back.
+		undoStep = nextStep
+		if kind == "chain" and not air then
+			nextStep = if step >= punchCfg.ComboHits then 1 else step + 1
+			lastLanded = now
+		end
 		undoPress, undoSide = lastPress, nextSide
 		nextSide = Combat.comboSwing(punchCfg, nextSide, now, lastPress)
 		lastPress = now
 		recovery = 0
 		buffered = nil
 		local swing = nextSide
-		anim:PlaySwing(character, swing, windup)
+		-- A charged punch is its own move for kits that have one (the Boxer's overhand haymaker); it
+		-- carries on from the coil the hold was showing.
+		holdShown = false
+		anim:PlaySwing(
+			character,
+			if kind == "charged" and not air then "Charged" else swing,
+			windup,
+			if air then nil else step
+		)
 		fx:Swing(character)
 		nextSide = Combat.nextSwing(nextSide)
 		-- A momentum or charged punch keeps the puncher's running speed: only the chain slows them to
@@ -450,6 +468,23 @@ function CombatController:KnitStart()
 	RunService.Heartbeat:Connect(function()
 		local now = os.clock()
 		local character = player.Character
+		-- M1 held past a tap is a charge: the kit's charged punch draws back and waits (kits with one).
+		if
+			holdAt
+			and not holdShown
+			and character
+			and now - holdAt > CombatConfig.Punch.TapSeconds
+		then
+			local humanoid = character:FindFirstChildOfClass("Humanoid")
+			if humanoid and humanoid.FloorMaterial ~= Enum.Material.Air then
+				holdShown = true
+				anim:HoldSwing(character, "Charged")
+			end
+		elseif holdShown and not holdAt then
+			-- The hold ended without a punch (dropped, blocked or queued): the arm comes home.
+			holdShown = false
+			anim:CancelSwing(character)
+		end
 		if charge then
 			if not character or not canPunch(character) then
 				-- Stunned, caught or in a clash while charging: the charge is gone.
@@ -481,14 +516,14 @@ function CombatController:KnitStart()
 					nextStep = 1
 				elseif kind == "hit" then
 					endlag:Landed()
-					-- A landed punch moves the chain on; its last one starts it over.
+					-- A landed punch keeps the chain alive. (Its place already moved on when it was thrown.)
 					lastLanded = os.clock()
-					nextStep = if lastStep >= punchCfg.ComboHits then 1 else lastStep + 1
 				elseif kind == "refused" or kind == "cancelled" then
 					endlag:Undo()
 					-- It never happened, so the timing and the combo go back to before it.
 					lastPress = undoPress or lastPress
 					nextSide = undoSide
+					nextStep = undoStep
 					movement:PunchRefused()
 				elseif kind == "clash" then
 					buffered = nil
@@ -524,7 +559,7 @@ function CombatController:KnitStart()
 				nextSide = Combat.nextSwing(side)
 			end
 			if type(step) == "number" and step >= 1 then
-				lastStep = step
+				nextStep = if step >= punchCfg.ComboHits then 1 else step + 1
 			end
 		elseif attacker and attacker.Parent then
 			fx:Swing(attacker)

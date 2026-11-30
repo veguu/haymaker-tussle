@@ -63,6 +63,15 @@ local CombatConfig = {
 		MomentumSpeed = 45, -- real speed (studs/s) at or above which a tap is ONE momentum punch, not the chain
 		SpeedTrustCap = 115, -- the most attacker speed the server will credit, whatever a client does
 		TapSeconds = 0.18, -- M1 held no longer than this is a tap
+		-- The step-in: a chain punch thrown with someone in front (within StepRange, in the punch's lane) steps
+		-- toward them at StepSpeed and coasts off, so a chain thrown standing still keeps up with its own knock.
+		StepSpeed = 18, -- studs/s (about 4 studs of travel)
+		StepRange = 13, -- studs
+		-- How near a puncher throwing a chain comes to whoever is in front: fist's reach, so a jab or straight
+		-- (3.3 to 3.9 studs) lands ON the body, not inside it. Keep it equal to Overrides.Punch.LockMinDistance,
+		-- and keep LockMaxDistance + Push inside the punch's reach (Range 7 + TargetRadius 2), or the next punch
+		-- of a standing chain misses for range (measured 2026-11-29 with the old 6.5 knock).
+		StepStop = 4.2,
 		ChargeSeconds = 1, -- held this much longer than a tap is a full charge
 		-- The chain's setup punches (hits 1 to 3): no launch.
 		ChainHitstun = 0.2, -- seconds of action lock
@@ -74,6 +83,9 @@ local CombatConfig = {
 		-- The momentum punch: launch = base + per speed x the attacker's real speed.
 		MomentumLaunchBase = 35,
 		MomentumLaunchPerSpeed = 0.75,
+		-- What a LANDED momentum or charged punch leaves of the puncher's own running speed: the rest went
+		-- into the hit, so they follow the fighter they launched instead of running through them. 1 = keep all.
+		LandedSpeedKeep = 0.55,
 		MomentumHitstun = 0.3,
 		MomentumStaggerBase = 15,
 		MomentumStaggerPerSpeed = 0.2,
@@ -210,8 +222,11 @@ local CombatConfig = {
 		-- toward the landing point with limited sideways acceleration.
 		DiveGravity = 380, -- extra downward acceleration at full blend, studs/s^2 (on top of gravity)
 		DiveBlend = 0.2, -- seconds for that extra pull to come in fully
-		SteerAccel = 240, -- the most the flat velocity may change, studs/s^2
-		MaxSteerSpeed = 120, -- the most flat speed the steering asks for
+		-- (rework-13: 240 swung the hips at the cursor and added 30 studs/s out of nowhere; now the arc you
+		-- jumped with carries on and the aim only corrects it.)
+		SteerAccel = 140, -- the most the flat velocity may change, studs/s^2
+		MaxSteerSpeed = 120, -- the most flat speed the steering asks for ...
+		MinSteerSpeed = 35, -- ... and never more than the flat speed at the click, or this from a standing hop
 		-- THE IMPACT. strength = the lesser of the takeoff's strength and (closing speed / HardLandingSpeed).
 		HardLandingSpeed = 160, -- closing speed into the floor (studs/s) that counts as a full-strength landing
 		MediumAt = 0.35, -- strength at or above this is a medium slam ...
@@ -467,6 +482,12 @@ local CombatConfig = {
 			-- is only a floor under them, and the queue's length.
 			Cooldown = 0.2,
 			BufferSeconds = 0.12, -- = Timing.QueueSeconds
+			-- The chain's knock and hold (owner, 2026-11-29: retuned so fists land on the target). Each setup
+			-- hit knocks its target Push studs on, and the puncher follows to LockMinDistance (= Punch.StepStop).
+			Push = 3.5, -- was 6.5: a chain's three setup hits carry about 10 studs, not 20
+			LockMinDistance = 4.2, -- was 2.4
+			LockDistance = 4, -- was 2.8
+			LockMaxDistance = 5.2, -- was 4; + Push = 8.7, inside the 9 studs a punch reaches
 		},
 		Jump = {
 			Cooldown = 0.35, -- the jump is a core move now: no long wait between jumps
