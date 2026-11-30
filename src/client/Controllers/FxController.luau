@@ -58,6 +58,9 @@ local propelEnds: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: an
 -- instead of overwriting each other.
 local kickFov = 0
 local dashFov = 0
+-- The rework's own share of the view (MoveController: wider with real speed, narrower while a dash is charged
+-- or flying), blended into one number there and added here with the rest.
+local speedFov = 0
 local DASH_ZOOM_IN_SECONDS = 0.1
 -- The charge: its sound (sped up as it builds), how far along it is, and whether the view is trembling.
 local chargeSound: Sound? = nil
@@ -166,7 +169,7 @@ function FxController:DashZoom(seconds: number, power: number?)
 	end
 	local name = "HT_DashZoom"
 	RunService:UnbindFromRenderStep(name)
-	local baseFov = self._baseFov or (camera.FieldOfView - kickFov - dashFov)
+	local baseFov = self._baseFov or (camera.FieldOfView - kickFov - dashFov - speedFov)
 	self._baseFov = baseFov
 	local started = os.clock()
 	local peak = cfg.DashFovPunch * (1 + cfg.DashFovChargeBonus * math.clamp(power or 0, 0, 1))
@@ -178,13 +181,34 @@ function FxController:DashZoom(seconds: number, power: number?)
 		local t = os.clock() - started
 		if t >= seconds then
 			dashFov = 0
-			camera.FieldOfView = baseFov + kickFov
+			camera.FieldOfView = baseFov + kickFov + speedFov
 			RunService:UnbindFromRenderStep(name)
 			return
 		end
 		dashFov = peak * ease(t / DASH_ZOOM_IN_SECONDS) * ease((seconds - t) / (seconds * 0.6))
-		camera.FieldOfView = baseFov + kickFov + dashFov
+		camera.FieldOfView = baseFov + kickFov + dashFov + speedFov
 	end)
+end
+
+--- The rework's share of the field of view, in degrees (positive is wider), set every frame by
+--- MoveController. It is added to the kick's punch and the dash's zoom, never written over them, and a
+--- cutscene's own camera is left alone.
+function FxController:SetViewOffset(degrees: number)
+	local camera = workspace.CurrentCamera
+	if not camera or degrees ~= degrees then
+		return
+	end
+	local character = Players.LocalPlayer.Character
+	if
+		camera.CameraType == Enum.CameraType.Scriptable
+		or (character and character:GetAttribute("HT_Ultimate") ~= nil)
+	then
+		return
+	end
+	local baseFov = self._baseFov or (camera.FieldOfView - kickFov - dashFov - speedFov)
+	self._baseFov = baseFov
+	speedFov = degrees
+	camera.FieldOfView = baseFov + kickFov + dashFov + speedFov
 end
 
 --- A puff of the propel's wind behind a punch thrown in the air, level with the body. It has no sound of
@@ -320,7 +344,7 @@ function FxController:CameraKick(size: number)
 	end
 	local name = "HT_CameraKick"
 	RunService:UnbindFromRenderStep(name)
-	local baseFov = self._baseFov or (camera.FieldOfView - kickFov - dashFov)
+	local baseFov = self._baseFov or (camera.FieldOfView - kickFov - dashFov - speedFov)
 	self._baseFov = baseFov
 	local started = os.clock()
 	-- After the lock-on camera, which replaces the stock camera's view at Camera + 1.
@@ -328,7 +352,7 @@ function FxController:CameraKick(size: number)
 		local share = (os.clock() - started) / cfg.KickShakeSeconds
 		if share >= 1 then
 			kickFov = 0
-			camera.FieldOfView = baseFov + dashFov
+			camera.FieldOfView = baseFov + dashFov + speedFov
 			RunService:UnbindFromRenderStep(name)
 			return
 		end
@@ -340,7 +364,7 @@ function FxController:CameraKick(size: number)
 			0
 		)
 		kickFov = cfg.KickFovPunch * size * left
-		camera.FieldOfView = baseFov + kickFov + dashFov
+		camera.FieldOfView = baseFov + kickFov + dashFov + speedFov
 	end)
 end
 

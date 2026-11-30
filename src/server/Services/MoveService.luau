@@ -1,0 +1,807 @@
+--!strict
+-- MoveService - the server's side of the rework's jump, dash, block, counter and combined moves
+-- (design/combat-rework-prompt.md, sections 3 to 6 and 8; rules in Core/ComboInput and Core/Moves, numbers
+-- in Config/CombatConfig).
+--
+-- A client sends three things through ONE remote (MoveInput), so they always arrive in order:
+--   "down", key     a key went down (M1, Space, Q, F)
+--   "up", key       it came up
+--   "move", name, aim   "this move goes off now", with where it is aimed (a Vector3 or nothing)
+-- The client owns its own body, so it does the moving itself. Everything that touches anyone ELSE is
+-- decided here: how long each key was really held (this clock, never the client's word), whether the keys
+-- went down in the order the move needs, how fast the body is really going (SpeedAuditService), who is hit,
+-- and how hard. A requested move uses up its keys, so it can go off only once.
+--
+--   jump, propulsion   record a takeoff of the player's OWN (and how strong), which the slam needs
+--   dash               nothing but the cooldown, and showing it to others
+--   uppercut           a swing (CombatService:ThrowMove), stronger the longer both keys were held
+--   dashPunch          followed along its dash: a punch goes the moment someone is in reach, or on arrival
+--   delayedStrike      followed along its dash: everyone it passes is stunned, then takes one impact each
+--   slam, slamLand     armed in the air by a jump of your own; the landing hits everyone around it
+--   F / counter        blocking (HT_Blocking on the body) and the counter's moment; Defend is asked by
+--                      CombatService for every hit before it lands
+--
+-- A hit on someone (CombatService:MarkHit -> Interrupted) throws away their held keys, their own takeoff
+-- and any dash attack of theirs: an enemy launch never grants the slam, and nothing held fires afterwards.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local CollectionService = game:GetService("CollectionService")
+
+local Knit = require(ReplicatedStorage.Packages.Knit)
+local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
+local Abilities = require(ReplicatedStorage.Shared.Config.Abilities)
+local AbilityKit = require(ReplicatedStorage.Shared.Core.AbilityKit)
+local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
+local Combat = require(ReplicatedStorage.Shared.Core.Combat)
+local ComboInput = require(ReplicatedStorage.Shared.Core.ComboInput)
+local HitRules = require(ReplicatedStorage.Shared.Core.HitRules)
+local Moves = require(ReplicatedStorage.Shared.Core.Moves)
+local Net = require(ReplicatedStorage.Shared.Net)
+local Combatants = require(script.Parent.Parent.Combatants)
+
+local cfg: any = CombatConfig
+local punchRules: HitRules.Settings = CombatConfig.Punch
+local KEYS = { M1 = true, Space = true, Q = true, F = true }
+local BLOCK_ATTRIBUTE = "HT_Blocking"
+local CLASS_ATTRIBUTE = "HT_Class"
+local INPUTS_PER_SECOND = 40
+local DASH_SLACK = 0.12 -- a dash is followed this much past its length, for what the server sees late
+local JUMP_FLOOR_REACH = 14 -- a jump's request arrives a moment after takeoff: this near the floor still counts
+local LAND_FLOOR_REACH = 7
+local SHOVE_RANGE = 16 -- a countered attacker further away than this is not shoved: only their move is cancelled
+local SLAM_LAND_WAIT = 0.6 -- how long a slam's landing waits for the server to see the body reach the floor
+
+local MoveService = Knit.CreateService({
+	Name = "MoveService",
+})
+
+-- A flight of the player's own: how strong its takeoff was, when, and WHERE (this server's view), because a
+-- slam's reach is measured from the takeoff. A slam diving also carries the allowance it was given.
+type Takeoff = { strength: number, at: number, origin: Vector3, allowance: number? }
+type Record = {
+	down: { [string]: number }, -- when the server saw each key go down
+	bucket: Combat.Bucket,
+	blocking: boolean,
+	counterAt: number?, -- when the counter's M1 came, until it meets a hit or runs out
+	lastCounter: number,
+	blockLockedUntil: number, -- a missed counter leaves the block down until then
+	selfAir: Takeoff?, -- a jump or propulsion of their own, not yet landed or used
+	slam: Takeoff?, -- a slam diving: its landing is still to come
+	lastDash: number,
+}
+-- A dash attack being followed along its path.
+type Dash = {
+	kind: string, -- "dashPunch" or "delayedStrike"
+	player: Player,
+	untilAt: number,
+	lastPos: Vector3,
+	dir: Vector3, -- flat unit
+	outcome: HitRules.Outcome?,
+	stagger: number,
+	caught: { [Model]: boolean },
+}
+
+local records: { [Player]: Record } = {}
+local dashes: { [Model]: Dash } = {}
+
+local function trace(message: string)
+	if workspace:GetAttribute("HaymakerCombatDebug") then
+		print(`[Combat] {message}`)
+	end
+end
+
+local function recordFor(player: Player): Record
+	local record = records[player]
+	if not record then
+		record = {
+			down = {},
+			bucket = { tokens = INPUTS_PER_SECOND, at = os.clock() },
+			blocking = false,
+			lastCounter = -math.huge,
+			blockLockedUntil = 0,
+			lastDash = -math.huge,
+		}
+		records[player] = record
+	end
+	return record
+end
+
+local function setBlocking(record: Record, character: Model?, on: boolean)
+	record.blocking = on
+	if not on then
+		record.counterAt = nil
+	end
+	if character and character.Parent then
+		character:SetAttribute(BLOCK_ATTRIBUTE, if on then true else nil)
+	end
+end
+
+-- Not stunned, held on a spawn, frozen or in a finisher.
+local function canAct(character: Model): boolean
+	return Combatants.isAlive(character)
+		and character:GetAttribute("HT_Stunned") == nil
+		and character:GetAttribute("HT_RoundHold") == nil
+		and character:GetAttribute("HT_Frozen") == nil
+		and character:GetAttribute("HT_Spectating") == nil
+		and not Knit.GetService("UltimateService"):IsBusy(character)
+end
+
+-- Is there floor within `reach` studs below this body's root? Fighters are looked past.
+local function nearFloor(character: Model, reach: number): boolean
+	local root = Combatants.rootOf(character)
+	if not root then
+		return false
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = CollectionService:GetTagged(Combatants.TAG)
+	params.IgnoreWater = true
+	return workspace:Raycast(root.Position, Vector3.new(0, -reach, 0), params) ~= nil
+end
+
+-- How fast this body is really going, flat, as the server measured it.
+local function speedOf(character: Model): number
+	local vx, vz = Knit.GetService("SpeedAuditService"):GetVelocity(character)
+	local speed = math.sqrt(vx * vx + vz * vz)
+	return if speed == speed then speed else 0
+end
+
+-- The flat way a move is aimed: the client's aim if it is a direction at all, else the way the body faces.
+local function flatAim(character: Model, aim: Vector3?): Vector3
+	if aim then
+		local x, _, z = Moves.aim(aim.X, 0, aim.Z)
+		if x and z then
+			return Vector3.new(x, 0, z)
+		end
+	end
+	local root = Combatants.rootOf(character)
+	local look = if root then root.CFrame.LookVector else Vector3.new(0, 0, -1)
+	local flat = Vector3.new(look.X, 0, look.Z)
+	return if flat.Magnitude > 0.001 then flat.Unit else Vector3.new(0, 0, -1)
+end
+
+local function profileOf(player: Player): any
+	return Moves.class(cfg.Classes, player:GetAttribute(CLASS_ATTRIBUTE))
+end
+
+-- A dash's speed and length in seconds, for a body going `speed` with Q held `held` seconds: the running
+-- burst at speed, the charged dash from rest.
+local function dashOf(speed: number, held: number): (number, number)
+	if speed >= cfg.Input.MoveSpeed then
+		return Moves.burstSpeed(cfg.Dash, speed), cfg.Dash.BurstSeconds
+	end
+	local distance, seconds =
+		Moves.chargedDash(cfg.Dash, Moves.charge(cfg.Dash.TapSeconds, cfg.Dash.ChargeSeconds, held))
+	return distance / seconds, seconds
+end
+
+local function dashReady(player: Player, record: Record, now: number): boolean
+	return player:GetAttribute("HT_TrainingFree") == true
+		or now - record.lastDash >= cfg.Dash.Cooldown - GameConfig.Punch.CooldownTolerance
+end
+
+--- Someone was hit: their held keys, their own takeoff and any dash attack of theirs are gone.
+function MoveService:Interrupted(target: Model)
+	dashes[target] = nil
+	Knit.GetService("SpecialService"):Interrupted(target)
+	local player = Combatants.playerOf(target)
+	local record = player and records[player]
+	if record then
+		local blockAt = record.down.F
+		table.clear(record.down)
+		record.down.F = blockAt -- F is still physically held: the block itself is untouched
+		record.selfAir = nil
+		record.slam = nil
+	end
+end
+
+--- A hit is about to land on `target` (CombatService asks before every hit). ONE outcome per contact
+--- (Moves.defend): a counter timed just before it wins, even over a guard-breaking hit; else a held guard
+--- absorbs a blockable hit; a guard-BREAKING hit (`breaksGuard`) beats the guard and opens the defender.
+--- A counter cancels the attacker's move and gives them one short shove of its own modest strength, which
+--- can never itself be blocked or countered. `away` is the flat way the hit throws.
+function MoveService:Defend(
+	attacker: Model,
+	target: Model,
+	launch: number,
+	stagger: number,
+	hitstun: number,
+	away: Vector3,
+	breaksGuard: boolean?
+): Moves.Defence
+	local player = Combatants.playerOf(target)
+	local record = player and records[player]
+	local blocking = record ~= nil
+		and record.blocking
+		and target:GetAttribute(BLOCK_ATTRIBUTE) ~= nil
+		and target:GetAttribute("HT_Stunned") == nil
+	local defence = Moves.defend(
+		cfg.Block,
+		blocking,
+		record and record.counterAt,
+		os.clock(),
+		launch,
+		stagger,
+		hitstun,
+		breaksGuard
+	)
+	if defence.result == "none" then
+		return defence
+	end
+	self._defence:FireAllClients(target, attacker, defence.result)
+	trace(`{target.Name} {defence.result}: {attacker.Name}'s hit of {math.floor(launch)}`)
+	if defence.result == "break" and record then
+		-- The guard is forced open: the hit lands (CombatService carries on with it), and the block is down.
+		setBlocking(record, target, false)
+		record.blockLockedUntil = os.clock() + cfg.Block.MissLock
+	elseif defence.result == "counter" and record then
+		record.counterAt = nil
+		local combat = Knit.GetService("CombatService")
+		-- The attacker's move is over: this swing's remaining contacts, any dash attack, anything held.
+		combat:CancelSwing(attacker)
+		Knit.GetService("SpecialService"):Cancel(attacker, "cancelled")
+		combat:MarkHit(attacker)
+		Knit.GetService("StatusService"):Stun(attacker, cfg.Block.CounterHitstun)
+		-- The shove itself only when they are close enough to be a melee threat: a distant shooter's shot
+		-- is simply cancelled.
+		local mine, theirs = Combatants.rootOf(target), Combatants.rootOf(attacker)
+		if mine and theirs and (theirs.Position - mine.Position).Magnitude <= SHOVE_RANGE then
+			local gap = Vector3.new(
+				theirs.Position.X - mine.Position.X,
+				0,
+				theirs.Position.Z - mine.Position.Z
+			)
+			local back = if gap.Magnitude > 0.05
+				then gap.Unit
+				elseif away.Magnitude > 0.001 then -away.Unit
+				else Vector3.new(0, 0, 1)
+			Knit.GetService("RoundService"):NoteHit(attacker, target)
+			Knit.GetService("KnockbackService")
+				:Launch(attacker, back.X * defence.shove, back.Z * defence.shove, 0, 0)
+			combat:ConfirmHit(target, attacker, defence.shove)
+		end
+	end
+	return defence
+end
+
+--- Is this fighter holding a block right now?
+function MoveService:IsBlocking(model: Model): boolean
+	return model:GetAttribute(BLOCK_ATTRIBUTE) ~= nil
+end
+
+function MoveService:KnitInit()
+	self._input = Net.server("MoveInput")
+	self._started = Net.server("MoveStarted")
+	self._defence = Net.server("DefenceResult")
+	self._class = Net.server("ClassSelect")
+end
+
+function MoveService:KnitStart()
+	local combat = Knit.GetService("CombatService")
+	local endlag = Knit.GetService("EndlagService")
+
+	-- Each move, once its keys have been checked and used up. `holds` is how long each key was held, on
+	-- this clock. Returns nothing: a move that can't go off simply doesn't.
+	local moves: { [string]: (Player, Record, Model, { [string]: number }, Vector3?, number) -> () } =
+		{}
+
+	moves.jump = function(player, record, character, holds, _aim, now)
+		if not nearFloor(character, JUMP_FLOOR_REACH) then
+			return
+		end
+		local speed = speedOf(character)
+		local running = speed >= cfg.Input.MoveSpeed
+		local charge = if running
+			then 0
+			else Moves.charge(cfg.Jump.TapSeconds, cfg.Jump.ChargeSeconds, holds.Space)
+		local strength = Moves.takeoffStrength(running, speed, cfg.Movement.MaxSpeed, charge)
+		local root = Combatants.rootOf(character)
+		if not root then
+			return
+		end
+		record.selfAir = { strength = strength, at = now, origin = root.Position }
+		trace(
+			`{player.Name} jump: {if running then "running" else "standing"}, strength {string.format(
+				"%.2f",
+				strength
+			)}`
+		)
+	end
+
+	moves.dash = function(player, record, character, holds, aim, now)
+		if not dashReady(player, record, now) or endlag:IsBusy(character, now) then
+			return
+		end
+		record.lastDash = now
+		endlag:Start(character, "Dash", now)
+		local speed = speedOf(character)
+		local charge = if speed >= cfg.Input.MoveSpeed
+			then 0
+			else Moves.charge(cfg.Dash.TapSeconds, cfg.Dash.ChargeSeconds, holds.Q)
+		self._started:FireAllClients(character, "dash", charge, flatAim(character, aim))
+		trace(`{player.Name} dash: charge {math.floor(charge * 100)}%`)
+	end
+
+	moves.propulsion = function(player, record, character, holds, aim, now)
+		if not dashReady(player, record, now) or endlag:IsBusy(character, now) then
+			return
+		end
+		record.lastDash = now
+		endlag:Start(character, "Dash", now)
+		local charge = Moves.charge(
+			cfg.Propulsion.TapSeconds,
+			cfg.Propulsion.ChargeSeconds,
+			math.min(holds.Q or 0, holds.Space or 0)
+		)
+		local _, strength = Moves.propulsion(cfg.Propulsion, charge)
+		local root = Combatants.rootOf(character)
+		if not root then
+			return
+		end
+		-- Voluntary airtime: it counts as a takeoff of their own, so M1 can slam out of it. Taken in the air
+		-- during a jump of their own it is the SAME flight: the takeoff point stands (no second range
+		-- allowance), and only its strength can rise.
+		local flight = record.selfAir
+		if
+			flight
+			and now - flight.at <= cfg.Jump.SelfAirSeconds
+			and not nearFloor(character, 4.5)
+		then
+			flight.strength = math.max(flight.strength, strength)
+		else
+			record.selfAir = { strength = strength, at = now, origin = root.Position }
+		end
+		self._started:FireAllClients(
+			character,
+			"propulsion",
+			charge,
+			aim or flatAim(character, nil)
+		)
+		trace(`{player.Name} propulsion: charge {math.floor(charge * 100)}%, strength {strength}`)
+	end
+
+	moves.slam = function(player, record, character, _holds, aim, now)
+		local takeoff = record.selfAir
+		if not takeoff or now - takeoff.at > cfg.Jump.SelfAirSeconds then
+			trace(`{player.Name} slam refused: not in a jump of their own`)
+			return
+		end
+		-- One slam per voluntary flight: the takeoff is used up here.
+		record.selfAir = nil
+		local allowance = Moves.slamAllowance(cfg.Slam, takeoff.strength)
+		record.slam = {
+			strength = takeoff.strength,
+			at = now,
+			origin = takeoff.origin,
+			allowance = allowance,
+		}
+		self._started:FireAllClients(character, "slam", takeoff.strength, aim)
+		trace(
+			`{player.Name} slam dives: takeoff strength {string.format("%.2f", takeoff.strength)}, allowance {math.floor(
+				allowance
+			)} studs`
+		)
+	end
+
+	moves.uppercut = function(player, _record, character, holds, _aim, now)
+		if not nearFloor(character, 4.5) or not combat:CanSwing(player, character, now) then
+			combat:RefuseSwing(player, character)
+			return
+		end
+		local profile = profileOf(player)
+		local charge =
+			Moves.charge(cfg.Uppercut.TapSeconds, cfg.Uppercut.ChargeSeconds, holds.Space)
+		combat:ThrowMove(
+			player,
+			character,
+			"Uppercut",
+			cfg.Uppercut.Windup * profile.Windup,
+			nil,
+			nil,
+			Moves.uppercutPower(cfg.Uppercut, charge) * profile.Launch
+		)
+	end
+
+	local function startDash(
+		kind: string,
+		player: Player,
+		record: Record,
+		character: Model,
+		holds: { [string]: number },
+		aim: Vector3?,
+		now: number
+	)
+		local root = Combatants.rootOf(character)
+		if
+			not root
+			or not dashReady(player, record, now)
+			or not combat:CanSwing(player, character, now)
+		then
+			combat:RefuseSwing(player, character)
+			return
+		end
+		record.lastDash = now
+		local dashSpeed, seconds = dashOf(speedOf(character), holds.Q or 0)
+		local punchCharge = HitRules.charge(punchRules, holds.M1)
+		local dir = flatAim(character, aim)
+		dashes[character] = {
+			kind = kind,
+			player = player,
+			untilAt = now + seconds + DASH_SLACK + math.min(player:GetNetworkPing(), 0.2),
+			lastPos = root.Position,
+			dir = dir,
+			outcome = if kind == "dashPunch"
+				then Moves.classOutcome(
+					profileOf(player),
+					Moves.dashPunch(cfg.DashPunch, dashSpeed, punchCharge)
+				)
+				else nil,
+			stagger = Moves.delayedStagger(cfg.DelayedStrike, punchCharge)
+				* profileOf(player).Stagger,
+			caught = {},
+		}
+		self._started:FireAllClients(character, kind, punchCharge, dir)
+		trace(
+			`{player.Name} {kind}: dash {math.floor(dashSpeed)} studs/s for {string.format(
+				"%.2f",
+				seconds
+			)} s, punch charge {math.floor(punchCharge * 100)}%`
+		)
+	end
+	moves.dashPunch = function(player, record, character, holds, aim, now)
+		startDash("dashPunch", player, record, character, holds, aim, now)
+	end
+	moves.delayedStrike = function(player, record, character, holds, aim, now)
+		startDash("delayedStrike", player, record, character, holds, aim, now)
+	end
+
+	moves.counter = function(player, record, character, _holds, _aim, now)
+		if not record.blocking or now - record.lastCounter < cfg.Block.CounterCooldown then
+			return
+		end
+		record.lastCounter = now
+		record.counterAt = now
+		trace(`{player.Name} counter attempt`)
+		task.delay(cfg.Block.CounterWindow + 0.03, function() -- past the end of its catch
+			if record.counterAt == now then
+				-- It met nothing: the block is down for a moment, and everyone sees the whiff.
+				setBlocking(record, character, false)
+				record.blockLockedUntil = os.clock() + cfg.Block.MissLock
+				if character.Parent then
+					self._defence:FireAllClients(character, nil, "counterMiss")
+				end
+				trace(`{player.Name} counter missed`)
+			end
+		end)
+	end
+
+	-- The slam's landing: everyone around it is stunned and staggered, with no sideways launch.
+	local function slamLand(player: Player, record: Record, character: Model, now: number)
+		local dive = record.slam
+		record.slam = nil
+		local root = Combatants.rootOf(character)
+		if not dive or not root or now - dive.at > cfg.Slam.ArmSeconds then
+			return
+		end
+		-- The client says "landed" the frame its own body touches down, and this server still sees that body a
+		-- moment behind, in the air (measured 2026-11-29: a dive at 150 studs/s was refused every time). So the
+		-- landing waits, briefly, until the body is near the floor HERE, and hits from where it then is.
+		local deadline = os.clock() + SLAM_LAND_WAIT
+		while not nearFloor(character, LAND_FLOOR_REACH) do
+			if os.clock() > deadline or not character.Parent then
+				return
+			end
+			RunService.Heartbeat:Wait()
+		end
+		if not canAct(character) then
+			return
+		end
+		now = os.clock()
+		-- How fast it was closing on the floor just before contact, from where this server saw the body over
+		-- the last moments (never the client's word).
+		local audit = Knit.GetService("SpeedAuditService")
+		local closing = 0
+		local later = root.Position.Y
+		for step = 1, 8 do
+			local past = audit:PositionAt(character, step * 0.05)
+			if past then
+				closing = math.max(closing, (past.Y - later) / 0.05)
+				later = past.Y
+			end
+		end
+		-- Its reach is measured from the TAKEOFF. A landing further out than the flight's allowance (plus
+		-- what the server sees late) earns nothing for its takeoff: it resolves as a light contact.
+		local range = Vector3.new(
+			root.Position.X - dive.origin.X,
+			0,
+			root.Position.Z - dive.origin.Z
+		).Magnitude
+		local commit = if range <= (dive.allowance or 0) + cfg.Slam.RangeSlack
+			then dive.strength
+			else 0
+		local impact = Moves.slamImpact(cfg.Slam, commit, closing)
+		local profile = profileOf(player)
+		local gain = if impact.tier == "heavy"
+			then cfg.Bloodlust.HeavyGain
+			elseif impact.tier == "medium" then cfg.Bloodlust.LaunchGain
+			else cfg.Bloodlust.SetupGain
+		local hits = 0
+		-- One result per victim: the centre hit or the outer one, never both.
+		for _, target in Combatants.all() do
+			local theirs = target ~= character and Combatants.rootOf(target)
+			if not theirs then
+				continue
+			end
+			local offset = theirs.Position - root.Position
+			local flat = Vector3.new(offset.X, 0, offset.Z)
+			if math.abs(offset.Y) > cfg.Slam.Tall then
+				continue
+			end
+			local stun, stagger, centre = Moves.slamHit(impact, flat.Magnitude)
+			if stun and stagger then
+				local result = combat:MoveHit(
+					character,
+					target,
+					stun * profile.Hitstun,
+					stagger * profile.Stagger,
+					if flat.Magnitude > 0.01 then flat.Unit else Vector3.new(0, 0, -1),
+					gain,
+					impact.slamDown and centre == true,
+					-- A heavy slam breaks guard at its centre only; its outer splash is blockable.
+					impact.tier == "heavy" and centre == true
+				)
+				if result == "hit" then
+					hits += 1
+				end
+			end
+		end
+		endlag:Start(character, if impact.tier == "heavy" then "SlamHeavy" else "Slam", now)
+		self._started:FireAllClients(character, "slamLand", impact.strength, root.Position)
+		trace(
+			`{player.Name} slam lands: {impact.tier}, strength {string.format(
+				"%.2f",
+				impact.strength
+			)}, closing {math.floor(closing)}, range {math.floor(range)} of {math.floor(
+				dive.allowance or 0
+			)}, radius {impact.radius}, {hits} hit(s)`
+		)
+	end
+
+	self._input.OnServerEvent:Connect(function(player: Player, kind: any, a: any, b: any, ...)
+		if select("#", ...) ~= 0 or type(kind) ~= "string" then
+			return
+		end
+		local record = recordFor(player)
+		local now = os.clock()
+		if not Combat.takeToken(record.bucket, now, INPUTS_PER_SECOND) then
+			return
+		end
+		local character = player.Character
+		if not character or not Combatants.isAlive(character) then
+			return
+		end
+		if kind == "down" then
+			if type(a) ~= "string" or not KEYS[a] or b ~= nil then
+				return
+			end
+			if a == "F" then
+				-- A block throws away everything that was being held.
+				table.clear(record.down)
+				record.down.F = now
+				-- A guard opens unless a committed special is running (a barrage is stopped for it).
+				if
+					canAct(character)
+					and now >= record.blockLockedUntil
+					and Knit.GetService("SpecialService"):GuardAsked(character)
+				then
+					setBlocking(record, character, true)
+				end
+			elseif not record.blocking and canAct(character) then
+				record.down[a] = now
+			end
+		elseif kind == "up" then
+			if type(a) ~= "string" or not KEYS[a] or b ~= nil then
+				return
+			end
+			record.down[a] = nil
+			if a == "F" then
+				setBlocking(record, character, false)
+			end
+		elseif kind == "move" then
+			if type(a) ~= "string" or (b ~= nil and typeof(b) ~= "Vector3") then
+				return
+			end
+			local aim: Vector3? = b
+			if aim and (aim ~= aim or aim.Magnitude > 1e5) then
+				return
+			end
+			if a == "slamLand" then
+				slamLand(player, record, character, now)
+				return
+			elseif a == "dashEnd" then
+				-- A dash punch arrived (short of its full length, at its aim point): its punch goes now.
+				local dash = dashes[character]
+				if dash and dash.kind == "dashPunch" then
+					dash.untilAt = now
+				end
+				return
+			end
+			local handler = moves[a]
+			if not handler then
+				return
+			end
+			if not canAct(character) then
+				-- Locked: whatever was held is thrown away with it.
+				local blockAt = record.down.F
+				table.clear(record.down)
+				record.down.F = blockAt
+				return
+			end
+			if record.blocking ~= (a == "counter") then
+				return -- only the counter goes off in a block, and only in one
+			end
+			local holds, used = ComboInput.holds(a, record.down, now)
+			if not holds then
+				trace(`{player.Name} {a} refused: the keys were not down in that order`)
+				return
+			end
+			for _, key in used do
+				record.down[key] = nil
+			end
+			handler(player, record, character, holds, aim, now)
+		end
+	end)
+
+	-- Dash attacks are followed along their path every step, so nothing a fast dash passes is missed.
+	RunService.Heartbeat:Connect(function()
+		local now = os.clock()
+		for character, dash in dashes do
+			local root = Combatants.rootOf(character)
+			if not root or not Combatants.isAlive(character) or not canAct(character) then
+				dashes[character] = nil
+				continue
+			end
+			local pos = root.Position
+			if dash.kind == "dashPunch" then
+				local contact = false
+				for _, target in Combatants.all() do
+					local theirs = target ~= character and Combatants.rootOf(target)
+					if theirs and combat:CanFight(character, target) then
+						local offset = theirs.Position - pos
+						local flat = Vector3.new(offset.X, 0, offset.Z)
+						if
+							flat.Magnitude <= cfg.DashPunch.ContactRange
+							and math.abs(offset.Y) <= cfg.Dash.BodyTall
+							and flat:Dot(dash.dir) > 0
+						then
+							contact = true
+							break
+						end
+					end
+				end
+				if contact or now >= dash.untilAt then
+					dashes[character] = nil
+					-- The punch goes on contact, or on arrival: one swing, carrying the dash.
+					combat:ThrowMove(
+						dash.player,
+						character,
+						"Right",
+						cfg.DashPunch.Windup,
+						"momentum",
+						dash.outcome
+					)
+				end
+			else
+				for _, target in Combatants.all() do
+					local theirs = target ~= character and Combatants.rootOf(target)
+					if not theirs or dash.caught[target] then
+						continue
+					end
+					local at = theirs.Position
+					local gap =
+						Moves.pathGap(dash.lastPos.X, dash.lastPos.Z, pos.X, pos.Z, at.X, at.Z)
+					if
+						gap <= cfg.Dash.BodyRadius
+						and math.abs(at.Y - pos.Y) <= cfg.Dash.BodyTall
+					then
+						dash.caught[target] = true
+						-- Caught on the way past: held for a moment, then ONE impact, a beat later.
+						local caught = combat:MoveHit(
+							character,
+							target,
+							cfg.DelayedStrike.Stun,
+							0,
+							dash.dir,
+							cfg.Bloodlust.SetupGain,
+							false
+						)
+						if caught == "hit" then
+							self._started:FireAllClients(character, "delayedCatch", 0, at)
+							local stagger = dash.stagger
+							local dir = dash.dir
+							task.delay(cfg.DelayedStrike.Delay, function()
+								if character.Parent and target.Parent then
+									combat:MoveHit(
+										character,
+										target,
+										cfg.DelayedStrike.ImpactHitstun,
+										stagger,
+										dir,
+										cfg.Bloodlust.LaunchGain,
+										false
+									)
+								end
+							end)
+						end
+					end
+				end
+				dash.lastPos = pos
+				if now >= dash.untilAt then
+					dashes[character] = nil
+				end
+			end
+		end
+	end)
+
+	-- A DEVELOPER'S TEST SETTING (Studio, or the place's admins): wear one of the active kits right now,
+	-- even in the middle of a round. Ordinary players choose their kit on the existing Classes page, between
+	-- rounds, through AbilityService as before; both go through the same saved profile.
+	self._class.OnServerEvent:Connect(function(player: Player, name: any, ...)
+		if select("#", ...) ~= 0 or type(name) ~= "string" then
+			return
+		end
+		if not (RunService:IsStudio() or player:GetAttribute("HT_Admin") == true) then
+			return
+		end
+		local book: any = Abilities
+		if not book.Kits[name] then
+			return
+		end
+		Knit.GetService("PlayerDataService"):Update(player, function(profile)
+			local worn = AbilityKit.equip(book, profile, name)
+			return worn or profile
+		end)
+	end)
+
+	-- A fighter's CLASS is their kit's (Config/Abilities: Boxer is the Brawler, and so on). It follows the
+	-- kit they wear, whenever that changes.
+	local function wearClass(player: Player)
+		local kit = (Abilities.Kits :: any)[player:GetAttribute("HT_Kit")]
+		local class = kit and kit.class
+		player:SetAttribute(
+			CLASS_ATTRIBUTE,
+			if type(class) == "string" and type(cfg.Classes[class]) == "table"
+				then class
+				else cfg.Classes.Default
+		)
+	end
+
+	local function onPlayer(player: Player)
+		wearClass(player)
+		player:GetAttributeChangedSignal("HT_Kit"):Connect(function()
+			wearClass(player)
+		end)
+		-- A new body: nothing held, no block, no takeoff carries over.
+		player.CharacterRemoving:Connect(function(character)
+			dashes[character] = nil
+			local record = records[player]
+			if record then
+				table.clear(record.down)
+				record.blocking = false
+				record.counterAt, record.selfAir, record.slam = nil, nil, nil
+				record.blockLockedUntil = 0
+			end
+		end)
+	end
+	Players.PlayerAdded:Connect(onPlayer)
+	for _, player in Players:GetPlayers() do
+		onPlayer(player)
+	end
+	Players.PlayerRemoving:Connect(function(player)
+		records[player] = nil
+	end)
+end
+
+return MoveService

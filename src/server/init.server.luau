@@ -6,6 +6,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Knit = require(ReplicatedStorage.Packages.Knit)
 
+-- The combat rework's numbers go over the generated GameConfig before any service reads it.
+local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
+CombatConfig.applyOverrides(require(ReplicatedStorage.Shared.Config.GameConfig) :: any)
+
 Knit.AddServices(script.Services)
 
 Knit.Start()
@@ -15,7 +19,7 @@ Knit.Start()
 		-- and syncing before debugging anything else - an established connection
 		-- is not the same as an accepted one.
 		print(
-			"[Haymaker Tussle] Server started - BUILD cam-1+ice-17+jab-3+keys-1+kits-8t+melt-1+puff-1+village-4+ui-20e"
+			"[Haymaker Tussle] Server started - BUILD cam-1+ice-17+jab-3+keys-1+kits-8t+melt-1+puff-1+village-4+ui-20e+rework-12"
 		)
 	end)
 	:catch(warn)

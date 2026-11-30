@@ -31,6 +31,7 @@ local RunService = game:GetService("RunService")
 local Typography = require(ReplicatedStorage.Shared.Typography)
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
+local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local AirRecovery = require(ReplicatedStorage.Shared.Core.AirRecovery)
 local ActiveArena = require(ReplicatedStorage.Shared.ActiveArena)
 local BotBrain = require(ReplicatedStorage.Shared.Core.BotBrain)
@@ -46,7 +47,8 @@ local TrainingLayout = require(ReplicatedStorage.Shared.Core.TrainingLayout)
 local Ultimates = require(ReplicatedStorage.Shared.Core.Ultimates)
 local Combatants = require(script.Parent.Parent.Combatants)
 
-local moveCfg = GameConfig.Movement
+-- Bots move by the same rework numbers as players (Config/CombatConfig).
+local moveCfg = CombatConfig.movementSettings(GameConfig.Movement :: any)
 local kickCfg = GameConfig.Kick
 local trainingCfg: any = GameConfig.Training
 local botCfg = GameConfig.TestBot
@@ -124,6 +126,7 @@ type Dummy = {
 	-- A clash dummy's next swing on its beat, and the flash that warns of it (a trainer whose bot has a Beat).
 	beatDue: number?,
 	tell: Highlight?,
+	thoughtAt: number?, -- the last time trainerThink ran (a stun, a launch or a lock skips it)
 }
 
 local DummyService = Knit.CreateService({
@@ -482,6 +485,16 @@ function DummyService:KnitInit()
 	self.DummyReset = Instance.new("BindableEvent")
 end
 
+-- THE ADMIN PANEL (AdminService, the owner only, 2026-11-27): with the workspace's HT_BotsPassive on, bots pick
+-- nobody (no chasing, no punching); and they always leave alone a player marked HT_AdminIgnored.
+local function shunned(character: Model?): boolean
+	if workspace:GetAttribute("HT_BotsPassive") == true then
+		return true
+	end
+	local player = character and Players:GetPlayerFromCharacter(character)
+	return player ~= nil and player:GetAttribute("HT_AdminIgnored") == true
+end
+
 -- The nearest player standing on the floor with the bot, who's finished the tutorial.
 local function nearestPlayer(root: BasePart): BasePart?
 	local tutorial = Knit.GetService("TutorialService")
@@ -493,6 +506,7 @@ local function nearestPlayer(root: BasePart): BasePart?
 		local other = character and Combatants.isAlive(character) and Combatants.rootOf(character)
 		if
 			other
+			and not shunned(character)
 			and tutorial:IsReady(player)
 			and not training:IsIn(player)
 			and math.abs(other.Position.Y - root.Position.Y) <= punchCfg.VerticalLimit
@@ -511,7 +525,12 @@ local function nearestFighter(root: BasePart, self: Model): BasePart?
 	local best: BasePart? = nil
 	local bestDistance = math.huge
 	for _, model in CollectionService:GetTagged(FIGHTER_TAG) do
-		if model ~= self and model:IsA("Model") and model:GetAttribute("HT_Eliminated") == nil then
+		if
+			model ~= self
+			and model:IsA("Model")
+			and model:GetAttribute("HT_Eliminated") == nil
+			and not shunned(model)
+		then
 			local other = Combatants.isAlive(model) and Combatants.rootOf(model)
 			if other and math.abs(other.Position.Y - root.Position.Y) <= punchCfg.VerticalLimit then
 				local distance = (other.Position - root.Position).Magnitude
@@ -621,6 +640,7 @@ local function trainerTarget(dummy: Dummy, root: BasePart): BasePart?
 		local character = player.Character
 		local other = character
 			and player:GetAttribute("HT_TrainingFree") == true
+			and not shunned(character)
 			and Combatants.isAlive(character)
 			and Combatants.rootOf(character)
 		if
@@ -654,6 +674,9 @@ local function trainerThink(
 	local trainer = dummy.spec.trainer :: any
 	local bot = trainer.bot
 	local position = root.Position
+	-- thought skipped for a while (stunned, launched, held in a string): the beat starts again with a fresh warning
+	local skipped = dummy.thoughtAt ~= nil and now - (dummy.thoughtAt :: number) > 0.15
+	dummy.thoughtAt = now
 	local seen: Vector3? = nil
 	if target then
 		local model = target.Parent
@@ -719,6 +742,9 @@ local function trainerThink(
 			return inputX, inputZ
 		end
 		local due = dummy.beatDue or (now + bot.Beat)
+		if skipped then
+			due = math.max(due, now + bot.Tell + 0.1)
+		end
 		dummy.beatDue = due
 		setTell(dummy, now >= due - bot.Tell)
 		if now >= due then
@@ -768,6 +794,10 @@ local function stepDummy(
 )
 	local grounded = humanoid.FloorMaterial ~= Enum.Material.Air
 	local air = dummy.model:GetAttribute("HT_Air")
+	-- A clash dummy that stopped thinking (stunned, launched, held) puts its warning out at once
+	if dummy.tell and dummy.tell.Enabled and now - (dummy.thoughtAt or 0) > 0.15 then
+		setTell(dummy, false)
+	end
 	-- Held on a round's spawn through the countdown, or out of the round: it stands still and leaves
 	-- everyone alone.
 	local held = dummy.model:GetAttribute("HT_RoundHold") ~= nil
@@ -1280,7 +1310,10 @@ function DummyService:KnitStart()
 						end
 					end
 				end
-				if frozen or dummy.parked then
+				-- A finisher's target is always carried through it, frozen or not: its ring-out is guaranteed (the
+				-- rework, 2026-11-29: a frozen bot stood through the whole cutscene and was never thrown).
+				local carried = Knit.GetService("UltimateService"):CarriedPose(model) ~= nil
+				if (frozen or dummy.parked) and not carried then
 					humanoid.WalkSpeed = 0
 					humanoid:Move(Vector3.zero, false)
 				else

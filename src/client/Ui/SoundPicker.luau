@@ -1,10 +1,10 @@
 --!strict
 -- SoundPicker - Studio only: audition the sound candidates (Config/SoundCandidates) and pick one per role,
--- live (2026-11-15). P (or the SOUNDS button, top left) in a Studio play test shows or hides it. Clicking a letter plays that option and
+-- live (2026-11-15). In a Studio play test the admin panel's Sound picker button (Perf tab) shows or hides it; its
+-- own SOUNDS (P) button and the P key went to the admin panel (owner 2026-11-27). Clicking a letter plays that option and
 -- makes it the one the game uses for this test session (Sfx.setRole), so an ultimate played next sounds
 -- with it. The picks are printed to Output: tell them to Claude, who bakes them into Config/SoundBank.
 
-local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -21,6 +21,7 @@ local PICKED = Color3.fromRGB(255, 200, 70)
 local IDLE = Color3.fromRGB(52, 52, 60)
 
 local picks: { [string]: string } = {}
+local flip: (() -> ())? = nil -- shows or hides the picker, once it's built
 
 local function report()
 	local parts = {}
@@ -44,7 +45,7 @@ local function label(parent: Instance, text: string, size: number, x: number, w:
 	return made
 end
 
---- Builds the picker (Studio only), its SOUNDS button, and binds P.
+--- Builds the picker (Studio only), hidden; SoundPicker.toggle shows or hides it.
 function SoundPicker.start()
 	-- Studio only, and only while something is still to be chosen (SoundCandidates.ORDER).
 	if not RunService:IsStudio() or #SoundCandidates.ORDER == 0 then
@@ -146,38 +147,20 @@ function SoundPicker.start()
 
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 
-	-- Opened with P or the small SOUNDS button (2026-11-16: F7 never reached the game, Studio keeps that key).
-	local toggleGui = Instance.new("ScreenGui")
-	toggleGui.Name = "HT_SoundPickerToggle"
-	toggleGui.ResetOnSpawn = false
-	toggleGui.DisplayOrder = 50
-	local toggle = Instance.new("TextButton")
-	-- bottom left: at the top left it lay over the first three tiles of the fighters' row (seen 2026-11-19)
-	toggle.AnchorPoint = Vector2.new(0, 1)
-	toggle.Position = UDim2.new(0, 12, 1, -12)
-	toggle.Size = UDim2.fromOffset(130, 30)
-	toggle.BackgroundColor3 = Color3.fromRGB(22, 22, 28)
-	toggle.BackgroundTransparency = 0.08
-	toggle.TextColor3 = PICKED
-	toggle.Text = "SOUNDS (P)"
-	Typography.apply(toggle, "Stat")
-	toggle.TextSize = 15
-	toggle.Parent = toggleGui
-	local toggleCorner = Instance.new("UICorner")
-	toggleCorner.CornerRadius = UDim.new(0, 6)
-	toggleCorner.Parent = toggle
-	toggleGui.Parent = gui.Parent
-
-	local function flip()
+	-- opened from the admin panel (AdminController's Sound picker button); its own SOUNDS (P) button and P key
+	-- went to the panel's ADMIN button (owner 2026-11-27)
+	flip = function()
 		gui.Enabled = not gui.Enabled
 	end
-	toggle.Activated:Connect(flip)
-	ContextActionService:BindAction("HaymakerSoundPicker", function(_, state)
-		if state == Enum.UserInputState.Begin then
-			flip()
-		end
-		return Enum.ContextActionResult.Pass
-	end, false, Enum.KeyCode.P)
+end
+
+--- Shows or hides the picker. False when there is none (not Studio, or nothing left to pick).
+function SoundPicker.toggle(): boolean
+	if flip then
+		flip()
+		return true
+	end
+	return false
 end
 
 return SoundPicker

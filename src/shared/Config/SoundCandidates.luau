@@ -1,6 +1,6 @@
 --!strict
 -- SoundCandidates - sounds to choose between, by role, until the user picks (2026-11-15). The Studio sound
--- picker (Ui/SoundPicker, P or the SOUNDS button in a Studio play test) plays each and swaps it in live;
+-- picker (Ui/SoundPicker, the admin panel's Sound picker button in a Studio play test) plays each and swaps it in live;
 -- SoundBank starts with option A of every role here. Once the user picks, the chosen take moves into SoundBank
 -- and the role leaves this file.
 --

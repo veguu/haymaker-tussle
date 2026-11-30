@@ -1,0 +1,575 @@
+--!strict
+-- CombatConfig - EVERY tuning number of the combat rework lives here, and nowhere else.
+-- (design/combat-rework-prompt.md is the brief. GameConfig is generated and still holds the old game's
+-- numbers; anything set here wins over GameConfig.Movement for every fighter, bots included.)
+--
+-- Playtest values unless marked DESIGN: change them freely and press Play.
+
+local CombatConfig = {
+	-- The velocity meter. HOLD Shift (L3 on a gamepad) and it fills; let go and it drains, but only the part
+	-- that sets more than DrainAboveSpeed: at or below that it stays where you left it.
+	-- The meter only sets the speed you can BUILD TOWARD. Real speed still has to be accelerated.
+	Meter = {
+		Max = 100, -- DESIGN: the meter reads 0 to 100
+		MinSpeed = 20, -- top running speed with the meter at 0, studs/s
+		MaxSpeed = 100, -- and with it full
+		Start = 20, -- what a fresh body starts with (20 sets 36 studs/s)
+		FillPerSecond = 55, -- meter gained per second while Shift is held (empty to full in about 1.8 s)
+		DrainPerSecond = 22, -- meter lost per second with Shift let go (full down to the floor in about 2.8 s)
+		DrainAboveSpeed = 50, -- the drain only works above this set speed, studs/s
+	},
+
+	-- Temporary stand-in GUI (client/Controllers/ReworkPlaceholderController). New GUI only: it never
+	-- touches the real HUD.
+	Placeholders = {
+		MeterBar = true, -- the velocity meter bar, bottom centre
+		MoveState = true, -- one line above it (charging, blocking, your own airtime, the last block or counter) and your Bloodlust toward each fighter, right edge
+		ClassButtons = true, -- the four class profiles, left edge (Studio and admins only)
+	},
+
+	-- Play-test aids. None of these show outside Studio.
+	Debug = {
+		MoveReadout = true, -- a line of text: real speed / the speed the gear allows, and the meter
+	},
+
+	-- Momentum: how real speed and direction change. These override the same names in GameConfig.Movement.
+	Movement = {
+		MaxSpeed = 100, -- keep equal to Meter.MaxSpeed (turning and body lean are measured against it)
+		Acceleration = 45, -- studs/s gained per second while holding a direction
+		CoastDeceleration = 40, -- studs/s lost per second with every movement key released
+		OverspeedDeceleration = 25, -- lost per second after shifting to a slower gear: the natural coast
+		BrakeDeceleration = 110, -- lost per second while holding against your travel
+		ReverseAngle = 120, -- input this many degrees or more off your travel brakes first, then turns
+		-- Turning. At or below TurnBlendLowSpeed the travel bends at TurnRateLowSpeed: it feels immediate.
+		-- Above it the rate falls in a straight line to TurnRateHighSpeed at MaxSpeed. So 50 studs/s still
+		-- turns freely, 75 is noticeably heavier, and only top gear is a wide arc (about 45 studs radius).
+		TurnRateLowSpeed = 720, -- degrees/s
+		TurnRateHighSpeed = 125, -- degrees/s at MaxSpeed
+		TurnBlendLowSpeed = 50, -- studs/s: hard turning only starts above this
+		AirControl = 0.25, -- share of all of the above while airborne
+		-- Landing faster than your gear allows (out of a propulsion): traction takes the speed down to this
+		-- many times the gear's speed at once, and the rest coasts off as usual.
+		LandingCarry = 1.15,
+		-- Being knocked back. The launch fades by KnockbackDecay studs/s every second on its own. Holding
+		-- movement AGAINST the launch adds KnockbackResist x Acceleration to that: the way to save yourself
+		-- near an edge. It only works once the hitstun has let go of you.
+		KnockbackDecay = 60,
+		KnockbackResist = 1.6,
+	},
+
+	-- Punches. M1 goes on RELEASE: a short tap is the light punch, a hold is the charged one. The server
+	-- times the hold and measures the attacker's real speed itself (Core/HitRules).
+	Punch = {
+		MomentumSpeed = 45, -- real speed (studs/s) at or above which a tap is ONE momentum punch, not the chain
+		SpeedTrustCap = 115, -- the most attacker speed the server will credit, whatever a client does
+		TapSeconds = 0.18, -- M1 held no longer than this is a tap
+		ChargeSeconds = 1, -- held this much longer than a tap is a full charge
+		-- The chain's setup punches (hits 1 to 3): no launch.
+		ChainHitstun = 0.2, -- seconds of action lock
+		ChainStagger = 8, -- stagger each adds
+		-- The chain's last punch (hit 4).
+		FinisherLaunch = 70, -- knockback speed, studs/s
+		FinisherHitstun = 0.3,
+		FinisherStagger = 25,
+		-- The momentum punch: launch = base + per speed x the attacker's real speed.
+		MomentumLaunchBase = 35,
+		MomentumLaunchPerSpeed = 0.75,
+		MomentumHitstun = 0.3,
+		MomentumStaggerBase = 15,
+		MomentumStaggerPerSpeed = 0.2,
+		-- The charged punch, from just past a tap (Min) to a full charge (Max).
+		ChargedLaunchMin = 45,
+		ChargedLaunchMax = 130,
+		ChargedLaunchPerSpeed = 0.4, -- plus this share of the attacker's real speed
+		ChargedHitstunMin = 0.25,
+		ChargedHitstunMax = 0.5,
+		ChargedStaggerMin = 15,
+		ChargedStaggerMax = 45,
+		ChargedReachMax = 1.6, -- hit area just short of a full charge, as a multiple of a normal punch's
+		WaveReach = 2.5, -- at a FULL charge the hit is a shockwave: this many times the normal reach ...
+		WaveWidth = 1.6, -- ... and this many times its width
+	},
+
+	-- STARTUP, ACTIVE, RECOVERY for the basic attacks, in seconds. Startup: from the commitment to the first
+	-- moment it can hit. Active: how long it can hit. Recovery (endlag): how long after that before normal
+	-- actions resume. A class's Windup scales the startup and its Cooldown the recovery.
+	-- The specials have theirs in Specials; the slam's recovery is Overrides.Endlag.Slam / SlamHeavy; the
+	-- counter's are in Block.
+	Timing = {
+		-- THE INPUT QUEUE: an M1 let go inside the last QueueSeconds of a recovery is remembered and goes on
+		-- the first frame it legally can. Earlier than that it is dropped. It never shortens a recovery.
+		QueueSeconds = 0.12,
+		Light = { Startup = 0.1, Active = 0.07, Recovery = 0.14 }, -- chain hits 1 to 3
+		Finisher = { Startup = 0.18, Active = 0.09, Recovery = 0.26 }, -- chain hit 4
+		-- Recovery grows with the charge, from Recovery (just past a tap) to RecoveryFull.
+		Charged = { Startup = 0.12, Active = 0.1, Recovery = 0.19, RecoveryFull = 0.34 },
+		-- The running hit: a miss recovers longer than a hit.
+		Momentum = { Startup = 0.1, Active = 0.09, Recovery = 0.2, RecoveryMiss = 0.27 },
+		Uppercut = { Startup = 0.14, Active = 0.09, Recovery = 0.22 },
+	},
+
+	-- Stagger is the aftereffect of a hit once control returns: it slows you, and blurs and shakes your
+	-- view, by how much of it you carry. It never makes you fly further.
+	StaggerFeel = {
+		BlurMax = 14, -- blur size at full stagger
+		ShakeMax = 0.9, -- camera shake at full stagger, degrees
+		ShakeHz = 11, -- how fast the shake wobbles
+	},
+
+	-- Which keys make a move, and in what order (Core/ComboInput). A key held no longer than its TapSeconds
+	-- is a tap; ChargeSeconds past that is a full charge. The server times every hold itself.
+	Input = {
+		MoveSpeed = 8, -- real speed (studs/s) at or above which you count as "moving": Space jumps at once, Q bursts
+		TwoKeyWindow = 0.14, -- Q this soon after a running jump's Space is the aimed propulsion (Q + Space)
+		MaxHoldSeconds = 4, -- a held move goes off by itself after this long
+	},
+
+	-- Space. Moving: a jump at once, carrying your speed in an arc. At rest: hold to charge, release to launch.
+	Jump = {
+		TapSeconds = 0.15,
+		ChargeSeconds = 0.9,
+		ChargedUpMin = 55, -- standing jump's upward speed at a tap ...
+		ChargedUpMax = 125, -- ... and at a full charge
+		-- A running jump's lift is GameConfig.Jump (Overrides.Jump below): UpBase + UpPerStud x speed, to UpMax.
+		SelfAirSeconds = 6, -- a jump you started stays "yours" (for the slam) at most this long
+	},
+
+	-- Q. Moving: a burst the way you are travelling, bigger the faster you go. At rest: hold to charge,
+	-- release to dash the way you face; a full charge is almost instant, with a sonic boom.
+	Dash = {
+		TapSeconds = 0.15,
+		ChargeSeconds = 1,
+		BurstBase = 60, -- running burst speed = BurstBase + BurstPerSpeed x your real speed, up to BurstMax
+		BurstPerSpeed = 0.9,
+		BurstMax = 190,
+		BurstSeconds = 0.22,
+		ChargedDistanceMin = 22, -- standing dash length at a tap ...
+		ChargedDistanceMax = 85, -- ... and at a full charge
+		ChargedSecondsSlow = 0.3, -- how long the standing dash takes at a tap ...
+		ChargedSecondsFast = 0.09, -- ... and at a full charge (almost instant)
+		BoomCharge = 0.95, -- at or above this charge it is the sonic-boom dash
+		ExitSpeedShare = 0.3, -- share of the dash's speed kept as running speed afterwards (never above your gear)
+		Taper = 1.5, -- how front-loaded a dash is: 0 is one even speed; higher puts more of the push at the start
+		Cooldown = 1.2, -- seconds between dashes of any kind
+		WallMargin = 2.5, -- a dash stops this far short of a wall
+		BodyRadius = 3, -- how near its path a fighter must be for a dash attack to catch them
+		BodyTall = 6, -- and how far above or below
+	},
+
+	-- F. Hold to block: slow, no ordinary knockback, no attacks. M1 while blocking tries a COUNTER: it must
+	-- be pressed within CounterWindow BEFORE the hit lands. A counter sends the hit back at whoever threw it.
+	Block = {
+		MoveShare = 0.35, -- share of running speed while blocking
+		-- The counter's own timing: it can catch a hit from CounterStartup after its M1 until CounterWindow
+		-- after it (a 0.14 s catch). Pressed later than CounterStartup before the impact, it is too late.
+		CounterStartup = 0.05,
+		CounterWindow = 0.19,
+		CounterCooldown = 0.9, -- seconds after a counter attempt before the next
+		-- A counter gives the attacker ONE short shove of its own strength, the same whatever was coming in:
+		-- about a body width or two of room on level ground (24 studs/s slides about 5 studs).
+		CounterShove = 24, -- studs/s
+		CounterHitstun = 0.3, -- and interrupts them this long: their move is cancelled
+		MissLock = 0.25, -- a counter that met nothing leaves you open this long: the block is down
+		-- A guard-BREAKING hit (the Greataxe's committed chop, a heavy slam's centre) beats a held block.
+		BreakStagger = 20, -- stagger added on top of the hit's own
+		BreakHitstun = 0.45, -- the defender is opened up at least this long
+	},
+
+	-- M1 first, then Space, at rest: the uppercut. A tap of Space is the quick one; holding both charges it.
+	Uppercut = {
+		TapSeconds = 0.15,
+		ChargeSeconds = 0.9,
+		Windup = 0.18,
+		PowerMin = 0.55, -- the quick uppercut, as a share of the kit Uppercut's arc (GameConfig.Uppercut) ...
+		PowerMax = 1.2, -- ... and the fully charged one
+	},
+
+	-- M1 first, then Q: the dash punch. Dashes at the aim point and punches on arrival or contact.
+	DashPunch = {
+		ContactRange = 6.5, -- within this of someone ahead, the punch goes at once
+		Windup = 0.04,
+		LaunchBase = 55, -- launch = LaunchBase + LaunchPerSpeed x the dash's speed (credited to SpeedCredit) ...
+		LaunchPerSpeed = 0.35,
+		SpeedCredit = 190, -- the most dash speed the punch is credited with
+		ChargeLaunch = 50, -- ... plus this at a full M1 charge
+		Hitstun = 0.4,
+		Stagger = 30,
+		ChargeStagger = 20,
+	},
+
+	-- M1 pressed during a jump YOU started (or the aimed propulsion): the slam. Dives at the aimed spot and
+	-- hits everyone around the landing. Stun and stagger only: no sideways launch.
+	Slam = {
+		-- REACH, measured from the TAKEOFF. J is one ordinary running jump on level ground; A is this arena's cap.
+		-- An ordinary jump-slam may land up to min(J, A) from where the jump began; the strongest takeoff (a
+		-- fully charged dash-jump) up to min(2 x J, A); others in between by takeoff strength.
+		JumpDistance = 37, -- J, studs: a running jump at 50 studs/s (gear 3). MEASURE in play and correct this.
+		MaxRange = 90, -- A, studs: about a quarter of the fighting floor's width (360)
+		LocalDive = 4, -- with the allowance already spent, a slam still moves this far along its aim
+		-- THE DIVE. The velocity at the click is kept; extra downward pull blends in, and the path is steered
+		-- toward the landing point with limited sideways acceleration.
+		DiveGravity = 380, -- extra downward acceleration at full blend, studs/s^2 (on top of gravity)
+		DiveBlend = 0.2, -- seconds for that extra pull to come in fully
+		SteerAccel = 240, -- the most the flat velocity may change, studs/s^2
+		MaxSteerSpeed = 120, -- the most flat speed the steering asks for
+		-- THE IMPACT. strength = the lesser of the takeoff's strength and (closing speed / HardLandingSpeed).
+		HardLandingSpeed = 160, -- closing speed into the floor (studs/s) that counts as a full-strength landing
+		MediumAt = 0.35, -- strength at or above this is a medium slam ...
+		HeavyAt = 0.75, -- ... and at or above this a heavy one
+		-- Light: a direct, weapon-sized contact only. No area, no floor damage.
+		Light = { Radius = 4.5, Stun = 0.3, Stagger = 12 },
+		-- Medium: a modest nearby stagger area.
+		Medium = { Radius = 9, Centre = 4, Stun = 0.5, Stagger = 28, EdgeShare = 0.6 },
+		-- Heavy: a bounded area, strongest near the centre. A clean centre hit opens a finisher.
+		Heavy = { Radius = 16, Centre = 6, Stun = 0.9, Stagger = 55, EdgeShare = 0.45 },
+		Tall = 7, -- how far above or below the landing someone can be
+		RangeSlack = 12, -- studs the server allows past the allowance for what it sees late
+		ArmSeconds = 3, -- the landing must come within this long of starting the dive
+	},
+
+	-- Q + Space: the aimed propulsion. A burst along the aim, upward too. It is voluntary airtime: M1 slams.
+	Propulsion = {
+		TapSeconds = 0.15,
+		ChargeSeconds = 1,
+		-- ONE push along the aim, then gravity has you: aim up for distance. Its reach follows from the arc.
+		LaunchSpeedMin = 85, -- studs/s at a tap ...
+		LaunchSpeedMax = 150, -- ... and fully charged
+		-- From the floor the aim is lifted to at least this (0.3 is about 17 degrees), so it is always a real
+		-- hop. (Measured 2026-11-29: at 0.12 a level aim never left the floor and slid 110 studs.)
+		MinUp = 0.3,
+		StrengthMin = 0.45, -- the slam strength this airtime counts as, at a tap ...
+		StrengthMax = 1, -- ... and fully charged
+	},
+
+	-- Q first, then M1 before letting go: the delayed strike. The dash stuns everyone it passes, then each
+	-- takes ONE impact a moment later: stagger, no knockback.
+	DelayedStrike = {
+		Stun = 0.5, -- each fighter caught is held this long
+		Delay = 0.35, -- then the impact lands
+		StaggerMin = 25, -- at an M1 tap ...
+		StaggerMax = 65, -- ... and a full M1 charge
+		ImpactHitstun = 0.25,
+	},
+
+	-- THE EIGHT SPECIALS: each kit's R (special attack) and T (mobility attack), by skill id
+	-- (Config/Abilities.Kits; rules in Server/Services/SpecialService). All are single presses.
+	-- Every one has: Cooldown, Startup (seconds from the press until it can first hit, or releases its
+	-- projectile), its active time (named per move) and Recovery (seconds before normal actions resume).
+	-- Launch is knockback speed (studs/s), Hitstun seconds of action lock, Stagger the stagger added, Gain the
+	-- Bloodlust one landed hit is worth (kept small per beat on the multi-hit ones, so one cast can't fill it).
+	Specials = {
+		-- BOXER R: a planted lane of rapid punches. Blockable throughout; R again (or F) stops it between
+		-- beats; a counter on one beat ends all later ones. Only the last beat launches.
+		Barrage = {
+			Cooldown = 6,
+			Startup = 0.2,
+			Beats = 6, -- strike beats, however many fists are drawn
+			BeatSeconds = 0.125, -- 6 beats = 0.75 s active
+			Recovery = 0.22,
+			ExitRecovery = 0.2, -- after stopping it yourself
+			Length = 16, -- the lane's reach, studs (past M1's)
+			HalfWidth = 3.5,
+			Tall = 6,
+			Hitstun = 0.18,
+			Stagger = 5,
+			Gain = 2,
+			LastLaunch = 55,
+			LastHitstun = 0.3,
+			LastStagger = 12,
+		},
+		-- BOXER T: a short steering-limited run; the first fighter reached takes one launching gut punch.
+		GutPunch = {
+			Cooldown = 7,
+			Startup = 0.15,
+			Speed = 75, -- studs/s
+			MaxSeconds = 0.5, -- the run's cap (37 studs)
+			Recovery = 0.26,
+			Contact = 6.5, -- within this of someone ahead, the punch goes
+			Launch = 95,
+			Hitstun = 0.35,
+			Stagger = 25,
+			Gain = 16,
+		},
+		-- SAMURAI R: one slash that travels down the aimed lane, cutting each fighter once. Solid cover stops it.
+		Slash = {
+			Cooldown = 7,
+			Startup = 0.24,
+			Speed = 110,
+			Range = 60,
+			HalfWidth = 3, -- thin: a sidestep clears it
+			Tall = 6,
+			Recovery = 0.27,
+			Launch = 70,
+			Hitstun = 0.3,
+			Stagger = 20,
+			Gain = 16,
+		},
+		-- SAMURAI T: a short blink (shortened at a wall), then a rising slash in a fan at the arrival.
+		BlinkCut = {
+			Cooldown = 7,
+			Startup = 0.18, -- the tell
+			Distance = 28,
+			Seconds = 0.08,
+			SlashSeconds = 0.1,
+			Recovery = 0.27,
+			Range = 9,
+			Degrees = 75, -- either side of straight ahead
+			Tall = 7,
+			Launch = 50,
+			Up = 85, -- the lift: a real arc under gravity from there
+			Hitstun = 0.35,
+			Stagger = 20,
+			Gain = 16,
+		},
+		-- ARCHER R: one strong finite-range arrow with a little drop. It stops at the first wall or fighter.
+		PowerArrow = {
+			Cooldown = 8,
+			Startup = 0.33, -- the draw
+			Speed = 260,
+			Range = 140,
+			Drop = 25, -- downward acceleration on the arrow, studs/s^2
+			Radius = 2.4, -- how near its path a fighter must be
+			Recovery = 0.3,
+			Launch = 115,
+			Hitstun = 0.35,
+			Stagger = 25,
+			Gain = 24,
+		},
+		-- ARCHER T: a bounded vault, with a few arrows loosed straight down under the archer. It grants no slam.
+		ArrowRain = {
+			Cooldown = 9,
+			Startup = 0.16,
+			Up = 80, -- the vault's upward speed
+			Drift = 14, -- and its flat speed, the way the archer faces
+			Beats = 4, -- arrows
+			FirstBeat = 0.2, -- seconds after the vault before the first
+			BeatSeconds = 0.12,
+			Radius = 8, -- the footprint under the archer
+			Below = 45, -- how far below the archer it reaches
+			Recovery = 0.2,
+			Hitstun = 0.2,
+			Stagger = 9,
+			Gain = 3,
+			HitsPerTarget = 3,
+		},
+		-- GREATAXE R: a committed overhead chop. Its owner can't stop it; ordinary hits interrupt only the
+		-- windup. A direct hit BREAKS an ordinary block. It chiefly staggers.
+		Chop = {
+			Cooldown = 8,
+			Startup = 0.43,
+			Active = 0.12,
+			Recovery = 0.4,
+			Range = 9.5,
+			Degrees = 35,
+			Tall = 7,
+			Launch = 30,
+			Hitstun = 0.6,
+			Stagger = 55,
+			Gain = 24,
+		},
+		-- GREATAXE T: a spin that travels forward. Each fighter it meets is thrown outward, once per use.
+		Spin = {
+			Cooldown = 9,
+			Startup = 0.28,
+			Seconds = 0.6,
+			Speed = 45, -- forward travel, studs/s (27 studs)
+			Radius = 8.5,
+			Tall = 6,
+			Recovery = 0.35,
+			Launch = 80,
+			Hitstun = 0.3,
+			Stagger = 22,
+			Gain = 16,
+		},
+	},
+
+	-- Bloodlust: one meter per attacker AND target. Only your own hits on that fighter fill your meter toward them.
+	Bloodlust = {
+		Max = 100,
+		DecayDelay = 10, -- DESIGN: seconds without a hit on that fighter before your meter toward them fades
+		DecayPerSecond = 14,
+		SetupGain = 6, -- a hit that does not launch
+		LaunchGain = 16, -- a hit that launches
+		HeavyGain = 24, -- a full charge, a dash punch, a charged uppercut, a strong slam
+		OpeningLaunch = 60, -- a launch at least this strong (or a slam-down) opens the finisher on that fighter
+		OpeningSeconds = 1.8, -- how long G stays open
+	},
+
+	-- The four class profiles: every number is a multiple of the Brawler's. Pick one with the placeholder
+	-- class buttons (Studio and the place's admins only) until kits carry a class.
+	Classes = {
+		Default = "Brawler",
+		Order = { "Brawler", "Sniper", "Slayer", "Berserker" },
+		Brawler = {
+			Windup = 1,
+			Cooldown = 1,
+			Launch = 1,
+			Stagger = 1,
+			Hitstun = 1,
+			Reach = 1,
+			Width = 1,
+			ChargeReach = 1,
+		},
+		-- Short-range projectile basics: reaches just past fist range, hits softer; a charge or a run gives the reach and force.
+		Sniper = {
+			Windup = 1.1,
+			Cooldown = 1.1,
+			Launch = 0.7,
+			Stagger = 0.8,
+			Hitstun = 0.9,
+			Reach = 1.45,
+			Width = 0.7,
+			ChargeReach = 1.5,
+		},
+		-- Knives and swords: faster swings, less per hit.
+		Slayer = {
+			Windup = 0.7,
+			Cooldown = 0.7,
+			Launch = 0.75,
+			Stagger = 0.65,
+			Hitstun = 0.85,
+			Reach = 1.1,
+			Width = 1,
+			ChargeReach = 1,
+		},
+		-- Hammers, axes, greatswords: slow and committed, heavy.
+		Berserker = {
+			Windup = 1.5,
+			Cooldown = 1.45,
+			Launch = 1.4,
+			Stagger = 1.5,
+			Hitstun = 1.25,
+			Reach = 1.2,
+			Width = 1.25,
+			ChargeReach = 1.1,
+		},
+	},
+
+	-- The camera. The field of view widens with real speed and narrows while a dash is charged or flying; the
+	-- two are blended into one number, so they never fight.
+	Camera = {
+		SpeedFovStart = 35, -- real speed at which the view starts to widen
+		SpeedFovFull = 100, -- ... and where it is widest
+		SpeedFovMax = 16, -- degrees added at SpeedFovFull
+		ChargeFovMax = 9, -- degrees taken off at a full dash charge
+		DashFov = 6, -- degrees taken off during a dash
+		Ease = 6, -- how fast the view follows, per second
+		HitShakeLaunch = 130, -- a hit this strong gives the full shake
+	},
+
+	-- Numbers of the OLD game that the rework changes. They are written over GameConfig when the game
+	-- boots (applyOverrides), so every old script reads them without being edited.
+	Overrides = {
+		Punch = {
+			ComboHits = 4, -- DESIGN: the grounded chain is four hits
+			ComboResetSeconds = 1, -- a chain starts over this long after its last landed punch
+			-- Each attack's own startup + active + recovery (Timing above) is what paces punches now. This
+			-- is only a floor under them, and the queue's length.
+			Cooldown = 0.2,
+			BufferSeconds = 0.12, -- = Timing.QueueSeconds
+		},
+		Jump = {
+			Cooldown = 0.35, -- the jump is a core move now: no long wait between jumps
+			UpBase = 50, -- a running jump's upward speed at no speed ...
+			UpPerStud = 0.45, -- ... plus this per stud/s of takeoff speed ...
+			UpMax = 95, -- ... up to this
+			ForwardShare = 1, -- the flat speed is carried into the air as it is, with no boost
+			ForwardMax = 200,
+		},
+		Stagger = {
+			Max = 100, -- the cap: stagger never builds past this, however many hits land
+			MaxKnockbackMultiplier = 1, -- stagger no longer throws you further (owner: the slowdown alone)
+			PerHit = 12, -- what a kit skill's hit adds (punches add their own: Punch above)
+			HitRelief = 0, -- landing a hit no longer shakes off your own stagger
+			RecoveryDelay = 0.8, -- seconds after the last hit before it starts to fade
+			RecoveryPerSecond = 40, -- then it fades this fast: full stagger is gone in 2.5 s
+			SpeedPenaltyMax = 0.45, -- share of running speed lost at full stagger
+			SpeedPenaltyCurve = 1, -- 1: the slowdown grows evenly with stagger
+		},
+		Clash = {
+			Enabled = false, -- the tap-battle is retired: two punches that meet both land
+		},
+		Endlag = {
+			Slam = 0.12, -- the slammer's own recovery after a light landing (MoveController adds to it by tier)
+			SlamHeavy = 0.33, -- and after a heavy one
+		},
+		-- Real gravity, the same going up as coming down, and no speed cap on a fall inside the arena: a jump
+		-- is a true arc (the old game fell at 1.3 x gravity and stopped speeding up at 90 studs/s, which made
+		-- the end of every high jump a straight line).
+		AirRecovery = {
+			FallGravityScale = 1,
+			MaxFallSpeed = 600,
+		},
+	},
+}
+
+--- Writes Overrides over the generated GameConfig, once, before anything else reads it (the two boot
+--- scripts call this first; specs that need the rework's numbers call it themselves).
+function CombatConfig.applyOverrides(gameConfig: { [string]: any })
+	for section, values in CombatConfig.Overrides :: any do
+		local target = gameConfig[section]
+		if type(target) == "table" then
+			for key, value in values do
+				target[key] = value
+			end
+		end
+	end
+	-- Each basic attack's Recovery is its endlag, under its own name (Core/Endlag reads a move's recovery
+	-- by name: `<name>Hit` and `<name>Miss`).
+	if type(gameConfig.Endlag) == "table" then
+		local names = {
+			Light = "PunchLight",
+			Finisher = "PunchFinisher",
+			Charged = "PunchCharged",
+			Momentum = "PunchMomentum",
+			Uppercut = "Uppercut",
+		}
+		for key, name in names do
+			local timing = (CombatConfig.Timing :: any)[key]
+			gameConfig.Endlag[name .. "Hit"] = timing.Recovery
+			gameConfig.Endlag[name .. "Miss"] = timing.RecoveryMiss or timing.Recovery
+		end
+	end
+	if type(gameConfig.Uppercut) == "table" then
+		gameConfig.Uppercut.Windup = (CombatConfig.Timing :: any).Uppercut.Startup
+	end
+	(CombatConfig.Uppercut :: any).Windup = (CombatConfig.Timing :: any).Uppercut.Startup
+	-- Each special's Recovery is its endlag (Core/Endlag reads a move's recovery by its name).
+	if type(gameConfig.Endlag) == "table" then
+		for skillId, special in CombatConfig.Specials :: any do
+			gameConfig.Endlag[skillId] = special.Recovery
+		end
+	end
+end
+
+--- How long a special runs from its press until its recovery starts: its startup plus its active time.
+function CombatConfig.specialLead(skillId: string): number
+	local special = (CombatConfig.Specials :: any)[skillId]
+	if not special then
+		return 0
+	end
+	local active = special.Active
+		or special.Seconds
+		or special.MaxSeconds
+		or (special.Beats and special.Beats * special.BeatSeconds + (special.FirstBeat or 0))
+		or (special.Range and special.Speed and special.Range / special.Speed)
+		or 0
+	if skillId == "BlinkCut" then
+		active = special.Seconds + special.SlashSeconds
+	elseif skillId == "Slash" or skillId == "PowerArrow" then
+		active = 0 -- the projectile flies on its own: the thrower is free after the release
+	end
+	return special.Startup + active
+end
+
+--- GameConfig.Movement with the rework's numbers laid over it: the settings every mover (players and bots)
+--- steps with.
+function CombatConfig.movementSettings(base: { [string]: any }): any
+	local settings = table.clone(base)
+	for key, value in CombatConfig.Movement :: any do
+		settings[key] = value
+	end
+	return settings
+end
+
+return CombatConfig

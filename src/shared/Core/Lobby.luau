@@ -272,6 +272,25 @@ function Lobby.standingOn(mark: Checkpoint, x: number, y: number, z: number, sla
 		and y <= mark.y + slack
 end
 
+export type Seat = { x: number, y: number, z: number, faceX: number, faceZ: number }
+
+--- THE PICNIC LAWN's seats on Bell Rock (Sky.Seats, written by the Blender build: every bench, cushion and stool):
+--- where each seat's top is in the world, and the way someone sitting there faces.
+function Lobby.seats(cfg: any): { Seat }
+	local list: { Seat } = {}
+	local sky = cfg.Sky
+	for _, seat in (sky and sky.Enabled and sky.Seats) or {} do
+		table.insert(list, {
+			x = cfg.CenterX + seat.X,
+			y = cfg.FloorY + seat.Up,
+			z = cfg.ViewEdgeZ + seat.Back,
+			faceX = seat.FaceX,
+			faceZ = seat.FaceBack,
+		})
+	end
+	return list
+end
+
 --- THE HAYMAKER's flight: where a body is at share `t` (0 to 1) of a flight from a to b that rises `apex` above the
 --- straight line at its middle and takes `seconds`, and its velocity there.
 function Lobby.flightPoint(

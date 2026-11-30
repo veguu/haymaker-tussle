@@ -18,6 +18,9 @@ local Knit = require(ReplicatedStorage.Packages.Knit)
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Abilities = require(ReplicatedStorage.Shared.Config.Abilities)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
+local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
+local HitRules = require(ReplicatedStorage.Shared.Core.HitRules)
+local Moves = require(ReplicatedStorage.Shared.Core.Moves)
 local Combat = require(ReplicatedStorage.Shared.Core.Combat)
 local Net = require(ReplicatedStorage.Shared.Net)
 
@@ -103,6 +106,8 @@ function CombatController:KnitStart()
 	local clashTap = Net.client("ClashTap")
 	local result = Net.client("PunchResult")
 	local chargeStart = Net.client("SkillChargeStart")
+	local holdRemote = Net.client("PunchHold")
+	local rules: HitRules.Settings = CombatConfig.Punch
 
 	local nextSide = "Right"
 	local lastPress = -math.huge
@@ -112,6 +117,21 @@ function CombatController:KnitStart()
 	local undoSide = "Right"
 	-- An attack skill being charged (R held): which, and since when on this clock.
 	local charge: { side: string, at: number }? = nil
+	-- M1 is down since this moment (this clock). The punch goes on RELEASE: a short tap is the light punch,
+	-- a hold is the charged one (Core/HitRules). The server times the hold itself; this copy is only for
+	-- what the puncher sees and feels at once.
+	local holdAt: number? = nil
+	-- Where this client thinks the chain is: the step the next tap will be (the server decides the real one
+	-- and says so on every swing). It only picks which timing the swing is SHOWN with: the fourth punch's
+	-- longer startup, or a setup punch's.
+	local nextStep = 1
+	local lastStep = 1
+	local lastLanded = -math.huge
+
+	-- The class profile worn (Config/CombatConfig.Classes, the HT_Class attribute): it paces the M1.
+	local function profile(): any
+		return Moves.class(CombatConfig.Classes, player:GetAttribute("HT_Class"))
+	end
 
 	-- The same things the server refuses a punch for, so no swing plays that was never going to count.
 	local function canPunch(character: Model?): boolean
@@ -124,12 +144,16 @@ function CombatController:KnitStart()
 			and character:GetAttribute("HT_RoundHold") == nil
 			and character:GetAttribute("HT_Spectating") == nil
 			and character:GetAttribute("HT_Clash") == nil
+			and character:GetAttribute("HT_Blocking") == nil
 	end
 
-	-- When the next swing can start: the punch's cooldown, or the endlag of whatever move came last
-	-- (Core/Endlag), whichever ends later.
+	-- When the next swing can start: the punch's cooldown (at the class's pace), or the endlag of whatever
+	-- move came last (Core/Endlag), whichever ends later.
 	local function readyAt(): number
-		return math.max(lastPress + punchCfg.Cooldown + recovery, endlag:BusyUntil())
+		return math.max(
+			lastPress + punchCfg.Cooldown * profile().Cooldown + recovery,
+			endlag:BusyUntil()
+		)
 	end
 
 	-- The HUD's view of the punch: when it can swing again, the whole wait that started, and whether
@@ -138,13 +162,24 @@ function CombatController:KnitStart()
 		return readyAt(), punchCfg.Cooldown + recovery, canPunch(player.Character)
 	end
 
-	-- A punch goes on the press: there is no holding one back (2026-11-15). In the air it is the air
-	-- punch, which glides toward the aim (MovementController) and strikes after the longer AirWindup.
-	local function throw(now: number, character: Model)
+	-- A punch goes on the RELEASE of M1 (the rework, 2026-11-29). `held` is how long it was down; left out
+	-- (a buffered punch) it is a tap. In the air it is the air punch, which glides toward the aim
+	-- (MovementController) and strikes after the longer AirWindup.
+	local function throw(now: number, character: Model, held: number?)
 		local humanoid = character:FindFirstChildOfClass("Humanoid")
 		local air = humanoid ~= nil and humanoid.FloorMaterial == Enum.Material.Air
-		local windup = if air then punchCfg.AirWindup else punchCfg.Windup
-		endlag:Start("Punch", windup + punchCfg.ActiveSeconds)
+		-- Its kind (a tap's chain or momentum punch, a hold's charged one) and so its timing: the same rule
+		-- the server uses (Core/HitRules, Config/CombatConfig.Timing).
+		local class = profile()
+		local held01 = HitRules.charge(rules, held)
+		local kind = HitRules.kind(rules, movement.Hud.speed, held01)
+		if now - lastLanded > punchCfg.ComboResetSeconds then
+			nextStep = 1
+		end
+		local step = if kind ~= "chain" then punchCfg.ComboHits elseif air then 1 else nextStep
+		local timing = HitRules.timing(CombatConfig.Timing, kind, step, punchCfg.ComboHits, held01)
+		local windup = (if air then punchCfg.AirWindup else timing.startup) * class.Windup
+		endlag:Start(timing.name, windup + HitRules.lead(timing, 0, class.Cooldown))
 		undoPress, undoSide = lastPress, nextSide
 		nextSide = Combat.comboSwing(punchCfg, nextSide, now, lastPress)
 		lastPress = now
@@ -154,35 +189,103 @@ function CombatController:KnitStart()
 		anim:PlaySwing(character, swing, windup)
 		fx:Swing(character)
 		nextSide = Combat.nextSwing(nextSide)
-		movement:PunchThrown(swing)
+		-- A momentum or charged punch keeps the puncher's running speed: only the chain slows them to
+		-- Punch.MoveSpeed. So a missed running punch carries them on past whoever they swung at.
+		movement:PunchThrown(swing, kind ~= "chain")
 		request:FireServer()
 		self.PunchEvent:Fire("thrown")
 	end
 
-	-- Pressing punches at once. Pressed a moment too early, the press is remembered and the punch goes the
-	-- moment it can. A press that can't punch tells the HUD it was blocked. A clash takes one tap per press.
-	ContextActionService:BindAction(ACTION, function(_name: string, inputState: Enum.UserInputState)
-		if inputState ~= Enum.UserInputState.Begin then
-			return Enum.ContextActionResult.Pass
-		end
+	-- Pressing M1 down starts the hold; letting go throws the punch. Released a moment too early, the
+	-- release is remembered and the punch goes the moment it can. A press that can't punch tells the HUD it
+	-- was blocked, and its release then does nothing. A clash (retired) takes one tap per press.
+	-- The plain punch's release: the hold becomes a punch (or is remembered a moment, or is turned down).
+	local function releaseHold()
 		local now = os.clock()
 		local character = player.Character
-		if character and character:GetAttribute("HT_Clash") then
-			if clashTap then
-				clashTap:FireServer()
-			end
-		elseif not character or not canPunch(character) or charge then
+		local heldSince = holdAt
+		holdAt = nil
+		if heldSince == nil then
+			return
+		end
+		-- Stunned, launched or held by something since the press: the hold is lost, nothing fires.
+		if not character or not canPunch(character) or charge then
 			buffered = nil
 			self.PunchEvent:Fire("blocked")
 		elseif now >= readyAt() then
-			throw(now, character)
+			throw(now, character, now - heldSince)
 		elseif Combat.pressBuffers(punchCfg, now, readyAt()) then
 			buffered = now
 		else
 			self.PunchEvent:Fire("blocked")
 		end
+	end
+	self._releaseHold = releaseHold
+	self._dropHold = function()
+		holdAt = nil
+		buffered = nil
+	end
+
+	-- M1 is one of the rework's four keys: MoveController (Core/ComboInput) sees every press and release
+	-- first, and says whether it made something else (a counter, a slam, part of a combined move). Only a
+	-- press it leaves alone is the plain punch's hold, and only a release it calls "punch" throws one.
+	ContextActionService:BindAction(ACTION, function(_name: string, inputState: Enum.UserInputState)
+		local now = os.clock()
+		local character = player.Character
+		local moves = Knit.GetController("MoveController")
+		if inputState == Enum.UserInputState.Begin then
+			if character and character:GetAttribute("HT_Clash") then
+				if clashTap then
+					clashTap:FireServer()
+				end
+			elseif moves:Key("M1", true) then
+				holdAt = nil
+			elseif not character or not canPunch(character) or charge then
+				buffered = nil
+				holdAt = nil
+				self.PunchEvent:Fire("blocked")
+			else
+				holdAt = now
+				if holdRemote then
+					holdRemote:FireServer()
+				end
+			end
+		elseif
+			inputState == Enum.UserInputState.End or inputState == Enum.UserInputState.Cancel
+		then
+			if moves:Key("M1", false) then
+				releaseHold()
+			else
+				holdAt = nil
+			end
+		end
 		return Enum.ContextActionResult.Pass
 	end, true, Enum.UserInputType.MouseButton1, Enum.KeyCode.ButtonR2)
+
+	-- A rework move that is a swing (MoveController: the uppercut, a dash punch's strike), shown at once
+	-- like a punch. `force` skips the wait for the last move's recovery (a dash punch strikes out of its
+	-- own dash). False when the body can't swing.
+	self._moveSwing = function(side: string, windup: number, force: boolean?): boolean
+		local now = os.clock()
+		local character = player.Character
+		if not character or not canPunch(character) or (not force and now < readyAt()) then
+			return false
+		end
+		endlag:Start(if side == "Uppercut" then side else "Punch", windup + punchCfg.ActiveSeconds)
+		undoPress, undoSide = lastPress, nextSide
+		lastPress = now
+		recovery = 0
+		buffered = nil
+		holdAt = nil
+		anim:PlaySwing(character, side, windup)
+		fx:Swing(character)
+		self.PunchEvent:Fire("thrown")
+		return true
+	end
+	self._canSwing = function(): boolean
+		local character = player.Character
+		return character ~= nil and canPunch(character) and os.clock() >= readyAt()
+	end
 	ContextActionService:SetTitle(ACTION, "Punch")
 
 	-- THE ATTACK SKILLS (R). Each has its own cooldown and counts as a swing for the punch's.
@@ -375,8 +478,12 @@ function CombatController:KnitStart()
 				end
 				if kind == "miss" then
 					recovery = punchCfg.MissRecovery
+					nextStep = 1
 				elseif kind == "hit" then
 					endlag:Landed()
+					-- A landed punch moves the chain on; its last one starts it over.
+					lastLanded = os.clock()
+					nextStep = if lastStep >= punchCfg.ComboHits then 1 else lastStep + 1
 				elseif kind == "refused" or kind == "cancelled" then
 					endlag:Undo()
 					-- It never happened, so the timing and the combo go back to before it.
@@ -409,11 +516,15 @@ function CombatController:KnitStart()
 	end
 
 	-- Attackers are characters, not players, because the test bot punches too.
-	started.OnClientEvent:Connect(function(attacker: Model, side: string)
+	started.OnClientEvent:Connect(function(attacker: Model, side: string, step: any)
 		if attacker == player.Character then
-			-- Our swing already played. Follow the server's side in case they differ.
+			-- Our swing already played. Follow the server's side in case they differ, and its place in
+			-- the chain.
 			if not heavies[side] then
 				nextSide = Combat.nextSwing(side)
+			end
+			if type(step) == "number" and step >= 1 then
+				lastStep = step
 			end
 		elseif attacker and attacker.Parent then
 			fx:Swing(attacker)
@@ -485,6 +596,30 @@ function CombatController:KnitStart()
 	CollectionService:GetInstanceAddedSignal(COMBATANT_TAG):Connect(addStaggerLabel)
 	for _, model in CollectionService:GetTagged(COMBATANT_TAG) do
 		task.spawn(addStaggerLabel, model)
+	end
+end
+
+--- A rework move's swing, shown at once (MoveController). False when the body can't swing now.
+function CombatController:MoveSwing(side: string, windup: number, force: boolean?): boolean
+	return self._moveSwing ~= nil and self._moveSwing(side, windup, force)
+end
+
+--- Could a swing start right now?
+function CombatController:CanSwing(): boolean
+	return self._canSwing ~= nil and self._canSwing()
+end
+
+--- The plain punch's hold is let go now, as if M1 came up (a hold that ran to its longest).
+function CombatController:ReleaseHold()
+	if self._releaseHold then
+		self._releaseHold()
+	end
+end
+
+--- The plain punch's hold is forgotten: another move took the key.
+function CombatController:DropHold()
+	if self._dropHold then
+		self._dropHold()
 	end
 end
 

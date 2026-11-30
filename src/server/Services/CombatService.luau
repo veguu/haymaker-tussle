@@ -42,12 +42,16 @@ local RunService = game:GetService("RunService")
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local Abilities = require(ReplicatedStorage.Shared.Config.Abilities)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
+local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
+local HitRules = require(ReplicatedStorage.Shared.Core.HitRules)
+local Moves = require(ReplicatedStorage.Shared.Core.Moves)
 local Clash = require(ReplicatedStorage.Shared.Core.Clash)
 local Combat = require(ReplicatedStorage.Shared.Core.Combat)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Combatants = require(script.Parent.Parent.Combatants)
 
 local punchCfg = GameConfig.Punch
+local rules: HitRules.Settings = CombatConfig.Punch -- the rework's M1 rules (Core/HitRules)
 local knockCfg = GameConfig.Knockback
 local staggerCfg = GameConfig.Stagger
 local clashCfg = GameConfig.Clash
@@ -90,6 +94,7 @@ type PunchRecord = {
 	nextStep: number, -- which punch of the string comes next
 	lastComboHit: number?, -- when a punch of the string last landed
 	refused: number,
+	holdAt: number?, -- when the server saw this player press M1 down (the punch goes on release)
 	chargeAt: number?, -- when the server saw this player start charging their attack skill
 	chargeCancelled: boolean?, -- a hit landed on them while they charged
 	lastHeavy: { [string]: number }?, -- when each attack skill was last thrown
@@ -132,6 +137,12 @@ type Punch = {
 	step: number, -- a punch's place in the string (1 to ComboHits); 0 for an attack skill
 	power: number, -- a multiplier on an attack skill's throw (1 unless something sets it)
 	dragging: boolean?, -- this punch already drags someone (only one is dragged)
+	-- An M1's kind and what it does on landing (Core/HitRules). Empty for a kit's attack skill.
+	kind: HitRules.Kind?,
+	outcome: HitRules.Outcome?,
+	breaksGuard: boolean?, -- a committed heavy hit: it beats a held block (a timed counter still beats it)
+	endlag: string?, -- the endlag name this throw's recovery is kept under (an M1's, by its kind)
+	countered: boolean?, -- a counter met this swing: nothing more of it lands on anyone
 }
 
 local CombatService = Knit.CreateService({
@@ -154,6 +165,28 @@ local function notePairHit(a: Model, b: Model, now: number)
 	pairHits[b] = pairHits[b] or setmetatable({}, { __mode = "k" }) :: any
 	pairHits[a][b] = now
 	pairHits[b][a] = now
+end
+
+-- THE CLASS PROFILES (Config/CombatConfig.Classes): a player's class is their HT_Class attribute. It scales
+-- the M1's timing here, and its outcome where the punch is thrown.
+local function profileOf(player: Player?): any
+	return Moves.class(CombatConfig.Classes, player and player:GetAttribute("HT_Class"))
+end
+
+local classPunch: { [any]: any } = {}
+-- The punch settings with this player's class cooldown.
+local function punchCfgFor(player: Player?): any
+	local profile = profileOf(player)
+	if profile.Cooldown == 1 then
+		return punchCfg
+	end
+	local made = classPunch[profile]
+	if not made then
+		made = table.clone(punchCfg) :: any
+		made.Cooldown = punchCfg.Cooldown * profile.Cooldown
+		classPunch[profile] = made
+	end
+	return made
 end
 
 local function trace(message: string)
@@ -202,6 +235,13 @@ function CombatService:SkillHit(
 	local before = stagger:Get(target)
 	local out = strength * Combat.staggerMultiplier(staggerCfg, before)
 	local lift = up
+	-- Blocked or countered (MoveService): nothing of it lands.
+	local defence = Knit.GetService("MoveService")
+		:Defend(attacker, target, out, staggerCfg.PerHit, 0, away)
+	if defence.result == "block" or defence.result == "counter" then
+		trace(`{attacker.Name} skill on {target.Name}: {defence.result}`)
+		return false
+	end
 	stagger:AddHit(target)
 	self:MarkHit(target)
 	notePairHit(attacker, target, os.clock())
@@ -218,8 +258,8 @@ function CombatService:SkillHit(
 	end
 	Knit.GetService("KnockbackService"):Launch(target, away.X * out, away.Z * out, lift, lift)
 	local ultimate = Knit.GetService("UltimateService")
-	ultimate:Gain(attacker, GameConfig.Ultimate.SkillHitGain)
-	ultimate:OpenWindow(attacker, target)
+	ultimate:Gain(attacker, target, CombatConfig.Bloodlust.HeavyGain)
+	ultimate:OpenWindow(attacker, target, out)
 	self._hitConfirmed:FireAllClients(attacker, target, math.floor(out))
 	trace(
 		`{attacker.Name} skill hit {target.Name}: strength {math.floor(out)}, lift {math.floor(lift)}`
@@ -362,28 +402,75 @@ end
 
 -- A swing lands on someone. Only ever runs once per target per swing.
 local function landHit(self: any, punch: Punch, target: Model, at: Vector3, from: Vector3)
+	if punch.countered then
+		return
+	end
 	local stagger = Knit.GetService("StaggerService")
 	local knockback = Knit.GetService("KnockbackService")
 	local flat = punch.flat :: Vector3
 	local before = stagger:Get(target)
 	local strength = Combat.punchStrength(knockCfg, staggerCfg, before)
-	stagger:AddHit(target)
-	self:MarkHit(target)
-	notePairHit(punch.attacker, target, os.clock())
-	Knit.GetService("RoundService"):NoteHit(target, punch.attacker)
+	-- An M1 brings its own launch, hitstun and stagger (Core/HitRules); they are three separate results.
+	-- Anything else is a kit's attack skill, on the old numbers.
+	local outcome = punch.outcome
+	local heavy = HEAVY[punch.side]
 	-- Away from where the attacker was at the contact; inside each other, the way the punch was thrown.
 	local awayX, awayZ = Combat.punchAway(punchCfg, at.X - from.X, at.Z - from.Z, flat.X, flat.Z)
 	local away = Vector3.new(awayX, 0, awayZ)
+	-- BLOCK AND COUNTER (MoveService), decided before anything lands. A block stops the knockback (a heavy
+	-- hit still staggers a little); a timed counter sends the hit back at the attacker, and nothing of it
+	-- reaches the defender. Either way the swing met a body, so the puncher's string carries on.
+	local incoming = if outcome
+		then outcome.launch
+		elseif heavy then (Combat.uppercutArc(heavy.cfg, 1, punch.power))
+		else strength
+	local defence = Knit.GetService("MoveService"):Defend(
+		punch.attacker,
+		target,
+		incoming,
+		if outcome then outcome.stagger else staggerCfg.PerHit,
+		if outcome then outcome.hitstun else 0,
+		away,
+		punch.breaksGuard
+	)
+	if defence.result == "block" or defence.result == "counter" then
+		notePairHit(punch.attacker, target, os.clock())
+		punch.hits += 1
+		punch.reasons[target] = "hit"
+		-- A counter ends the whole cast: no later contact of this swing lands on anyone.
+		punch.countered = defence.result == "counter"
+		trace(`{punch.attacker.Name} {punch.side} on {target.Name}: {defence.result}`)
+		return
+	end
+	-- A guard break: the hit lands in full, and the opened defender takes the break's stagger and stun on top.
+	if defence.result == "break" then
+		stagger:AddAmount(target, CombatConfig.Block.BreakStagger)
+		task.defer(function()
+			if target.Parent then
+				Knit.GetService("StatusService"):Stun(target, defence.hitstun)
+			end
+		end)
+	end
+	if outcome then
+		strength = outcome.launch
+		stagger:AddAmount(target, outcome.stagger)
+	else
+		stagger:AddHit(target)
+	end
+	self:MarkHit(target)
+	notePairHit(punch.attacker, target, os.clock())
+	Knit.GetService("RoundService"):NoteHit(target, punch.attacker)
 	punch.awayX += away.X
 	punch.awayZ += away.Z
 	local up, airUp = Combat.swingLift(knockCfg, punch.side, strength)
-	local heavy = HEAVY[punch.side]
 	if heavy then
 		-- An attack skill: an arc on its own numbers, times the charge and the target's stagger.
 		strength, up =
 			Combat.uppercutArc(heavy.cfg, Combat.staggerMultiplier(staggerCfg, before), punch.power)
 		airUp = up
-	elseif not Combat.isFinisher(punchCfg :: any, punch.step) then
+	elseif
+		if outcome then outcome.launch <= 0 else not Combat.isFinisher(punchCfg :: any, punch.step)
+	then
 		-- A punch before the last of the string: no knockback. They're stunned and DRAGGED: whoever moves
 		-- their body (their own client, or DummyService) keeps them in front of the puncher for as long
 		-- as the stun lasts (Combat.lockSpot, LOCKED in front), so a string thrown on the run carries them.
@@ -393,11 +480,12 @@ local function landHit(self: any, punch: Punch, target: Model, at: Vector3, from
 		punch.dragging = true
 		Knit.GetService("StatusService"):Stun(
 			target,
-			punchCfg.StunSeconds,
+			if outcome then outcome.hitstun else punchCfg.StunSeconds,
 			if drags then punch.attacker else nil,
 			if drags then lockSpotFor(punch.attacker, target) else nil
 		)
-		Knit.GetService("UltimateService"):Gain(punch.attacker, GameConfig.Ultimate.StunHitGain)
+		Knit.GetService("UltimateService")
+			:Gain(punch.attacker, target, CombatConfig.Bloodlust.SetupGain)
 		self._hitConfirmed:FireAllClients(punch.attacker, target, 0, punch.step)
 		punch.hits += 1
 		punch.reasons[target] = "hit"
@@ -421,13 +509,23 @@ local function landHit(self: any, punch: Punch, target: Model, at: Vector3, from
 	-- Whatever stun the string left on them ends: they fly.
 	Knit.GetService("StatusService"):Unstun(target)
 	knockback:Launch(target, away.X * strength, away.Z * strength, up, airUp)
-	-- The ultimate meter: a string's last punch or an attack skill. Either opens the follow-up window.
+	-- Hitstun on a launch: their actions stay locked while they fly, so holding against it (the resist in
+	-- Momentum's knockback fade) only starts working once this lets go.
+	if outcome and outcome.hitstun > 0 then
+		Knit.GetService("StatusService"):Stun(target, outcome.hitstun)
+	end
+	-- BLOODLUST toward this target (UltimateService): a launch fills it, a heavy one more. A launch strong
+	-- enough opens the finisher on them, if the meter toward them is full.
 	local ultimate = Knit.GetService("UltimateService")
+	local heavyHit = heavy ~= nil
+		or punch.kind == "momentum"
+		or (outcome ~= nil and outcome.launch >= rules.ChargedLaunchMax)
 	ultimate:Gain(
 		punch.attacker,
-		if heavy then GameConfig.Ultimate.SkillHitGain else GameConfig.Ultimate.FinisherGain
+		target,
+		if heavyHit then CombatConfig.Bloodlust.HeavyGain else CombatConfig.Bloodlust.LaunchGain
 	)
-	ultimate:OpenWindow(punch.attacker, target)
+	ultimate:OpenWindow(punch.attacker, target, strength)
 	self._hitConfirmed:FireAllClients(punch.attacker, target, math.floor(strength), punch.step)
 	punch.hits += 1
 	punch.reasons[target] = "hit"
@@ -453,7 +551,12 @@ local function finishPunch(self: any, punch: Punch)
 		record.recovery = if punch.hits > 0 then 0 else punchCfg.MissRecovery
 	end
 	-- The string moves on after a hit and starts over after a miss. Attack skills leave it alone.
-	if punch.step > 0 then
+	-- A momentum or charged punch never advances the chain: it starts over.
+	if punch.kind == "momentum" or punch.kind == "charged" then
+		if record then
+			record.nextStep = 1
+		end
+	elseif punch.step > 0 then
 		local after = Combat.comboAfter(punchCfg :: any, punch.step, punch.hits)
 		if record then
 			record.nextStep = after
@@ -473,7 +576,7 @@ local function finishPunch(self: any, punch: Punch)
 		-- It landed: the endlag is cut from the whiff's to the hit's.
 		Knit.GetService("EndlagService"):Landed(
 			punch.attacker,
-			if HEAVY[punch.side] then punch.side else "Punch",
+			if HEAVY[punch.side] then punch.side else (punch.endlag or "Punch"),
 			punch.acceptedAt,
 			os.clock()
 		)
@@ -786,7 +889,10 @@ local function startPunch(
 	wild: boolean,
 	cfg: any?,
 	step: number?,
-	power: number?
+	power: number?,
+	kind: HitRules.Kind?,
+	outcome: HitRules.Outcome?,
+	timing: HitRules.Timing?
 )
 	local old = punches[attacker]
 	if old then
@@ -801,7 +907,8 @@ local function startPunch(
 		impactAt = now - oneWay + windup,
 		acceptedAt = now,
 		activeFrom = now + windup,
-		activeUntil = now + windup + punchCfg.ActiveSeconds,
+		activeUntil = now + windup + (if timing then timing.active else punchCfg.ActiveSeconds),
+		endlag = if timing then timing.name else nil,
 		ping = ping,
 		rewind = if player
 			then math.clamp(ping + punchCfg.InterpolationSeconds, 0, punchCfg.MaxRewindSeconds)
@@ -819,6 +926,8 @@ local function startPunch(
 		cfg = cfg or punchCfg,
 		step = step or 0,
 		power = power or 1,
+		kind = kind,
+		outcome = outcome,
 	}
 end
 
@@ -838,9 +947,15 @@ end
 
 function CombatService:MarkHit(target: Model)
 	lastHitAt[target] = os.clock()
+	-- Held keys, a jump of their own, a dash attack under way: a hit ends them (MoveService).
+	Knit.GetService("MoveService"):Interrupted(target)
 	-- Getting hit cancels an attack skill being charged.
 	local hitPlayer = Combatants.playerOf(target)
 	local hitRecord = hitPlayer and records[hitPlayer]
+	-- ... and a punch being held: its release is then a plain tap.
+	if hitRecord then
+		hitRecord.holdAt = nil
+	end
 	if hitRecord and hitRecord.chargeAt then
 		hitRecord.chargeAt = nil
 		hitRecord.chargeCancelled = true
@@ -864,6 +979,181 @@ end
 --- Tells everyone a hit landed, for the things only clients draw.
 function CombatService:ConfirmHit(attacker: Model, target: Model, strength: number)
 	self._hitConfirmed:FireAllClients(attacker, target, math.floor(strength))
+end
+
+--- A counter met this fighter's attack: the swing they have out is over, here and on every screen, and
+--- nothing more of it lands.
+function CombatService:CancelSwing(attacker: Model)
+	local punch = punches[attacker]
+	if punch then
+		punch.countered = true
+		punches[attacker] = nil
+		sendResult(self, punch, "cancelled")
+	end
+end
+
+--- May this player start a swing right now (the punch cooldown at their class's pace, endlag, nothing
+--- holding them)? MoveService asks before a move that is a swing.
+function CombatService:CanSwing(player: Player, attacker: Model, now: number): boolean
+	local record = recordFor(player)
+	return Combat.cooldownReady(punchCfgFor(player), now, record.lastPunch, record.recovery)
+		and not Knit.GetService("EndlagService"):IsBusy(attacker, now)
+		and not Knit.GetService("KickService"):IsBusy(attacker)
+end
+
+--- Tells a player their swing was refused, so the one their client already showed stops.
+function CombatService:RefuseSwing(player: Player, attacker: Model)
+	self._punchResult:FireClient(player, attacker, "refused")
+end
+
+--- A rework move's swing, thrown for MoveService once it has checked the keys: the uppercut (`side`
+--- "Uppercut", with a `power`), or a dash punch's strike (a punch side with a `kind` and an `outcome`).
+--- It is a swing like any other from here: the same hit checks, block, counter and Bloodlust.
+function CombatService:ThrowMove(
+	player: Player,
+	attacker: Model,
+	side: string,
+	windup: number,
+	kind: HitRules.Kind?,
+	outcome: HitRules.Outcome?,
+	power: number?
+)
+	local now = os.clock()
+	local record = recordFor(player)
+	local heavy = HEAVY[side]
+	local step = if kind then punchCfg.ComboHits else 0
+	record.lastPunch = now
+	record.recovery = 0
+	record.nextStep = 1
+	record.holdAt = nil
+	self._punchStarted:FireAllClients(attacker, side, step, windup, kind, 0)
+	Knit.GetService("EndlagService")
+		:Start(attacker, if heavy then side else "Punch", now, windup + punchCfg.ActiveSeconds)
+	trace(
+		`{player.Name} {side} thrown (move): power {power or 1}, launch {if outcome
+			then math.floor(outcome.launch)
+			else "arc"}`
+	)
+	startPunch(
+		self,
+		attacker,
+		player,
+		side,
+		now,
+		windup,
+		player:GetNetworkPing(),
+		false,
+		if heavy
+			then heavy.hitbox
+			elseif outcome then HitRules.hitArea(punchCfg :: any, outcome)
+			else nil,
+		step,
+		power,
+		kind,
+		outcome
+	)
+end
+
+--- A rework move that is not a swing lands on `target` (a slam's area, the delayed strike's impact): stun
+--- and stagger, never a launch. The same block and counter rule as every hit. `gain` is the Bloodlust it is
+--- worth; `opening` makes it a finisher opening. Returns "hit", "block" or "counter", or nil if it can't land.
+function CombatService:MoveHit(
+	attacker: Model,
+	target: Model,
+	hitstun: number,
+	staggerAmount: number,
+	away: Vector3,
+	gain: number,
+	opening: boolean?,
+	breaksGuard: boolean?
+): string?
+	if
+		target == attacker
+		or not Combatants.isAlive(target)
+		or not Combatants.isAlive(attacker)
+		or not self:CanFight(attacker, target)
+	then
+		return nil
+	end
+	local stagger = Knit.GetService("StaggerService")
+	local defence = Knit.GetService("MoveService")
+		:Defend(attacker, target, 0, staggerAmount, hitstun, away, breaksGuard)
+	if defence.result == "block" or defence.result == "counter" then
+		return defence.result
+	end
+	-- A guard break lands in full, with the break's own stagger and stun on top.
+	staggerAmount, hitstun = defence.stagger, defence.hitstun
+	stagger:AddAmount(target, staggerAmount)
+	self:MarkHit(target)
+	notePairHit(attacker, target, os.clock())
+	Knit.GetService("RoundService"):NoteHit(target, attacker)
+	local status = Knit.GetService("StatusService")
+	status:Shatter(target)
+	if hitstun > 0 then
+		status:Stun(target, hitstun)
+	end
+	local ultimate = Knit.GetService("UltimateService")
+	ultimate:Gain(attacker, target, gain)
+	if opening then
+		ultimate:OpenWindow(attacker, target, math.huge)
+	end
+	self._hitConfirmed:FireAllClients(attacker, target, 0)
+	trace(`{attacker.Name} move hit {target.Name}: stun {hitstun}, stagger {staggerAmount}`)
+	return "hit"
+end
+
+--- ONE hit of a kit special (SpecialService decides who it reaches and when) lands on `target`. `spec`:
+--- away (the flat unit way it throws), launch (studs/s; 0 for a hit that only stuns and staggers), up (lift),
+--- hitstun, stagger, gain (Bloodlust) and breaksGuard. It is a hit like any other: refused between fighters
+--- who may not fight, and it goes through the one block / guard-break / counter rule first.
+--- Returns "hit", "break", "block" or "counter", or nil if it can't land.
+function CombatService:Strike(attacker: Model, target: Model, spec: { [string]: any }): string?
+	if
+		target == attacker
+		or not Combatants.isAlive(target)
+		or not Combatants.isAlive(attacker)
+		or not self:CanFight(attacker, target)
+	then
+		return nil
+	end
+	local away: Vector3 = spec.away
+	local launch: number = spec.launch or 0
+	local defence = Knit.GetService("MoveService"):Defend(
+		attacker,
+		target,
+		launch,
+		spec.stagger or 0,
+		spec.hitstun or 0,
+		away,
+		spec.breaksGuard
+	)
+	if defence.result == "block" or defence.result == "counter" then
+		return defence.result
+	end
+	Knit.GetService("StaggerService"):AddAmount(target, defence.stagger)
+	self:MarkHit(target)
+	notePairHit(attacker, target, os.clock())
+	Knit.GetService("RoundService"):NoteHit(target, attacker)
+	local status = Knit.GetService("StatusService")
+	status:Shatter(target)
+	if launch > 0 then
+		status:Unstun(target)
+		local up = spec.up or 0
+		Knit.GetService("KnockbackService"):Launch(target, away.X * launch, away.Z * launch, up, up)
+	end
+	if defence.hitstun > 0 then
+		status:Stun(target, defence.hitstun)
+	end
+	local ultimate = Knit.GetService("UltimateService")
+	ultimate:Gain(attacker, target, spec.gain or 0)
+	ultimate:OpenWindow(attacker, target, launch)
+	self._hitConfirmed:FireAllClients(attacker, target, math.floor(launch))
+	trace(
+		`{attacker.Name} special hit {target.Name}: {defence.result}, launch {math.floor(launch)}, stagger {math.floor(
+			defence.stagger
+		)}`
+	)
+	return if defence.result == "break" then "break" else "hit"
 end
 
 --- A punch by the test bot, which its own brain decides to throw. The same hit rules as a player's,
@@ -890,12 +1180,17 @@ function CombatService:PunchAs(model: Model, wild: boolean?)
 		0,
 		wild == true,
 		nil,
-		step
+		step,
+		nil,
+		-- Bots throw the chain only, on the same rules as a player's tap.
+		"chain",
+		HitRules.outcome(rules, "chain", step, punchCfg.ComboHits, 0, 0)
 	)
 end
 
 function CombatService:KnitInit()
 	self._punchRequest = Net.server("PunchRequest")
+	self._punchHold = Net.server("PunchHold")
 	self._skillChargeStart = Net.server("SkillChargeStart")
 	self._uppercutRequest = Net.server("UppercutRequest")
 	self._cycloneRequest = Net.server("CycloneRequest")
@@ -944,12 +1239,20 @@ function CombatService:KnitStart()
 			self._punchResult:FireClient(player, attacker, "refused")
 			return nil
 		end
+		-- Blocking (F held, MoveService): no regular attacks.
+		if attacker:GetAttribute("HT_Blocking") ~= nil then
+			trace(`{player.Name} refused: blocking`)
+			self._punchResult:FireClient(player, attacker, "refused")
+			return nil
+		end
 		if Knit.GetService("KickService"):IsBusy(attacker) then
 			trace(`{player.Name} refused: stunned or in a clash`)
 			self._punchResult:FireClient(player, attacker, "refused")
 			return nil
 		end
-		if not Combat.cooldownReady(punchCfg, now, record.lastPunch, record.recovery) then
+		if
+			not Combat.cooldownReady(punchCfgFor(player), now, record.lastPunch, record.recovery)
+		then
 			record.refused += 1
 			trace(`{player.Name} refused: cooldown`)
 			self._punchResult:FireClient(player, attacker, "refused")
@@ -988,19 +1291,42 @@ function CombatService:KnitStart()
 		-- Everything is marked before the wait, so a second request can't pass the same check.
 		local side = Combat.comboSwing(punchCfg, record.nextSide, now, record.lastPunch)
 		local air = airborne(attacker)
-		-- In the air it is the air punch, always the string's first.
-		local step = if air
-			then 1
+		-- What comes out (Core/HitRules) is decided here, from two things only the server measures: how
+		-- long M1 was held (PunchHold to this release, both on the server's clock) and how fast the
+		-- attacker is really travelling (SpeedAuditService, never the client's word).
+		local held = if record.holdAt then now - record.holdAt else nil
+		record.holdAt = nil
+		local vx, vz = Knit.GetService("SpeedAuditService"):GetVelocity(attacker)
+		local speed = HitRules.creditedSpeed(rules, math.sqrt(vx * vx + vz * vz))
+		local charge = HitRules.charge(rules, held)
+		local kind = HitRules.kind(rules, speed, charge)
+		-- A momentum or charged punch is one launching punch. In the air a chain punch is the air punch,
+		-- always the string's first.
+		local step = if kind ~= "chain"
+			then punchCfg.ComboHits
+			elseif air then 1
 			else Combat.comboStep(punchCfg :: any, record.nextStep, now, record.lastComboHit)
-		local windup = if air then punchCfg.AirWindup else punchCfg.Windup
+		local profile = profileOf(player)
+		local outcome = Moves.classOutcome(
+			profile,
+			HitRules.outcome(rules, kind, step, punchCfg.ComboHits, charge, speed),
+			kind == "charged"
+		)
+		-- Its startup, active time and recovery, by what kind of punch it is (Config/CombatConfig.Timing).
+		local timing = HitRules.timing(CombatConfig.Timing, kind, step, punchCfg.ComboHits, charge)
+		local windup = (if air then punchCfg.AirWindup else timing.startup) * profile.Windup
 		record.lastPunch = now
 		record.recovery = 0
 		record.nextSide = Combat.nextSwing(side)
-		self._punchStarted:FireAllClients(attacker, side, step)
+		self._punchStarted:FireAllClients(attacker, side, step, nil, kind, charge)
 		self.PunchThrown:Fire(attacker, player)
-		trace(`{player.Name} {side} thrown, step {step}{if air then " (air)" else ""}`)
+		trace(
+			`{player.Name} {side} thrown: {kind}, step {step}, speed {math.floor(speed)}, charge {math.floor(
+				charge * 100
+			)}%, launch {math.floor(outcome.launch)}{if air then " (air)" else ""}`
+		)
 		Knit.GetService("EndlagService")
-			:Start(attacker, "Punch", now, windup + punchCfg.ActiveSeconds)
+			:Start(attacker, timing.name, now, windup + HitRules.lead(timing, 0, profile.Cooldown))
 		startPunch(
 			self,
 			attacker,
@@ -1010,9 +1336,34 @@ function CombatService:KnitStart()
 			windup,
 			player:GetNetworkPing(),
 			false,
+			HitRules.hitArea(punchCfg :: any, outcome),
+			step,
 			nil,
-			step
+			kind,
+			outcome,
+			timing
 		)
+	end)
+
+	-- "I pressed M1 down": the start of the hold, on the server's clock. The punch itself is the release
+	-- (PunchRequest), and how long passed in between is the charge.
+	self._punchHold.OnServerEvent:Connect(function(player: Player, ...)
+		local record = recordFor(player)
+		local now = os.clock()
+		if not Combat.takeToken(record.bucket, now, punchCfg.RequestsPerSecondLimit) then
+			record.refused += 1
+			return
+		end
+		local attacker = player.Character
+		if
+			select("#", ...) ~= 0
+			or not attacker
+			or not Combatants.isAlive(attacker)
+			or attacker:GetAttribute("HT_Stunned") ~= nil
+		then
+			return
+		end
+		record.holdAt = now
 	end)
 
 	-- "I've started charging my attack skill": the start of the hold, on the server's clock.
@@ -1037,7 +1388,7 @@ function CombatService:KnitStart()
 		-- Everyone else sees the wind-up: the swing of the skill this kit gives, drawn back and held.
 		local abilities = Knit.GetService("AbilityService")
 		local book: any = Abilities
-		local kitAttack = (book.Kits[abilities:KitOf(player)] or book.Kits.Base).attack.id
+		local kitAttack = (book.Kits[abilities:KitOf(player)] or book.Kits[book.DefaultKit]).attack.id
 		if HEAVY[kitAttack] then
 			attacker:SetAttribute(CHARGE_ATTRIBUTE, kitAttack)
 			-- Never left showing: a charge can't outlast its longest hold.

@@ -269,7 +269,8 @@ export type Edge = {
 	faceX: number,
 }
 
---- A section's open edge, or nil: the air beyond it (x0..x1, z0..z1, out to Edge.Out past the lobby's side), the
+--- A section's open edge, or nil: the air beyond it (x0..x1 out to Edge.Out past the lobby's side, z0..z1 the open
+--- stretch plus Out / 2 either way), the
 --- height below which a body out there is caught, and where it is put back (on the floor, facing the edge).
 function TrainingGrounds.edge(cfg: any, section: any): Edge?
 	local edge = section.Edge
@@ -285,8 +286,9 @@ function TrainingGrounds.edge(cfg: any, section: any): Edge?
 		section = section.Key,
 		x0 = if right then side else side - edge.Out,
 		x1 = if right then side + edge.Out else side,
-		z0 = math.min(a, b) - 2,
-		z1 = math.max(a, b) + 2,
+		-- half of Out either way along the side: a launched body can steer along the edge as it falls
+		z0 = math.min(a, b) - edge.Out / 2,
+		z1 = math.max(a, b) + edge.Out / 2,
 		catchY = floor - edge.CatchBelow,
 		returnX = cfg.CenterX + edge.Return.X,
 		returnY = floor,

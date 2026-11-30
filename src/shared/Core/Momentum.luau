@@ -49,6 +49,9 @@ export type Settings = {
 	AirControl: number,
 	InputDeadzone: number,
 	RestSnapSpeed: number,
+	-- The rework (Config/CombatConfig.Movement). Left out: CoastDeceleration and 120 degrees.
+	OverspeedDeceleration: number?,
+	ReverseAngle: number?,
 }
 
 export type State = {
@@ -88,8 +91,8 @@ export type State = {
 -- A or D alone is "side".
 export type Drive = "forward" | "back" | "side"
 
-local BRAKE_MAX_ALIGNMENT = 0.5 -- S brakes unless travel is already within about 60 degrees of the S direction
-local REVERSE_ANGLE = math.pi / 2 -- steering further than this from travel brakes instead of accelerating
+local DEFAULT_REVERSE_ANGLE = 120 -- degrees off the travel at which input brakes instead of turning
+local REVERSE_ANGLE = math.pi / 2 -- a dash ignores input further than this from its travel
 
 local function smooth(t: number): number
 	local x = math.clamp(t, 0, 1)
@@ -144,33 +147,20 @@ local function steer(
 	return hx * c - hz * s, hx * s + hz * c, remaining - applied, turn
 end
 
--- After W is released, speed holds for a moment, then falls gently at first and
--- faster the longer W stays off, reaching zero at the end of the fall:
--- speed = held speed * (1 - (time / fall time) ^ curve).
--- Stepping by the ratio between two times gives the same curve at any frame rate.
-local function coastSpeed(
-	cfg: Settings,
-	speed: number,
-	elapsed: number,
-	control: number,
-	dt: number
-): (number, number)
-	local coasted = elapsed + dt
-	local fallSeconds = cfg.CoastFallSeconds / math.max(control, 0.001)
-	local function left(at: number): number
-		local t = math.clamp((at - cfg.CoastHoldSeconds) / fallSeconds, 0, 1)
-		return 1 - t ^ cfg.CoastFallCurve
-	end
-	local before = left(elapsed)
-	return if before > 0 then speed * left(coasted) / before else 0, coasted
-end
-
 --- Normal movement for one step. Input is a world-space direction on the ground, length 0 to 1
---- (a partly pushed thumbstick is shorter). `drive` says what that input is
---- relative to the camera; left out, it counts as forward. `side` is how much of
---- the input points to the camera's right (-1 left to +1 right), used to steer while braking.
---- `turnScale` is the share of the normal turn rate, for steering coming back after a dash.
---- Returns a new state; never mutates.
+--- (a partly pushed thumbstick is shorter). `topSpeed` is the running speed the velocity meter allows
+--- right now (left out: MaxSpeed). `turnScale` is the share of the normal turn rate, for steering coming
+--- back after a dash.
+---
+--- The rules (design/combat-rework-prompt.md, section 1):
+---   no input            the travel coasts down to rest along the same heading;
+---   input against travel (ReverseAngle or more off it) brakes first, without turning; the turn comes once
+---                       the speed is gone, so a reversal is brake, then build the other way;
+---   any other input     bends the heading at the limited rate (immediate when slow, a wide arc when
+---                       fast) and builds speed toward topSpeed; above topSpeed (the meter dropped) the
+---                       extra speed eases off as a coast, it is never deleted.
+--- Input is a direction only: a diagonal is no faster, and turning the camera changes the input, never
+--- the travel. Returns a new state; never mutates.
 local function moveStep(
 	state: State,
 	cfg: Settings,
@@ -178,8 +168,7 @@ local function moveStep(
 	inputZ: number,
 	grounded: boolean,
 	dt: number,
-	drive: Drive?,
-	side: number?,
+	topSpeed: number?,
 	turnScale: number?
 ): State
 	if not (isFinite(inputX) and isFinite(inputZ)) then
@@ -195,80 +184,40 @@ local function moveStep(
 	local turnControl = control * math.clamp(turnScale or 1, 0, 1)
 	local length = math.sqrt(inputX * inputX + inputZ * inputZ)
 	local amount = math.min(length, 1)
-	local hasInput = amount >= cfg.InputDeadzone
-	local kind: Drive = drive or "forward"
 
-	if not hasInput and not state.forwardCoast then
-		-- Letting go of A/D or S: no coast, just a quick stop along the same heading.
+	if amount < cfg.InputDeadzone then
 		return {
-			speed = math.max(speed - cfg.SideStopDeceleration * control * dt, 0),
+			speed = math.max(speed - cfg.CoastDeceleration * control * dt, 0),
+			headingX = hx,
+			headingZ = hz,
+			turn = 0,
+			coastElapsed = state.coastElapsed + dt,
+			forwardCoast = false,
+		}
+	end
+
+	local wantX, wantZ = inputX / length, inputZ / length
+	local off = math.abs(math.atan2(hx * wantZ - hz * wantX, hx * wantX + hz * wantZ))
+	if speed > cfg.RestSnapSpeed and off >= math.rad(cfg.ReverseAngle or DEFAULT_REVERSE_ANGLE) then
+		return {
+			speed = math.max(speed - cfg.BrakeDeceleration * control * dt, 0),
 			headingX = hx,
 			headingZ = hz,
 			turn = 0,
 			coastElapsed = 0,
 			forwardCoast = false,
+			braking = true,
 		}
 	end
 
-	if state.forwardCoast and not hasInput then
-		-- W is off with nothing else held: the coast.
-		local nextSpeed, coasted = coastSpeed(cfg, speed, state.coastElapsed, control, dt)
-		return {
-			speed = nextSpeed,
-			headingX = hx,
-			headingZ = hz,
-			turn = 0,
-			coastElapsed = coasted,
-			forwardCoast = nextSpeed > 0,
-		}
-	end
-
-	if hasInput and kind == "back" and speed > cfg.RestSnapSpeed then
-		local alignment = (hx * inputX + hz * inputZ) / length
-		if state.braking or alignment < BRAKE_MAX_ALIGNMENT then
-			-- S while moving is a brake: slow down without turning around. A or D still
-			-- steer at the normal rate. A coast already running keeps its place, so
-			-- letting go of S carries on with it.
-			local turn = 0
-			local sideAmount = side or 0
-			if math.abs(sideAmount) >= cfg.InputDeadzone then
-				turn = if sideAmount > 0 then 1 else -1
-				local angle = turn * Momentum.turnRate(cfg, speed) * turnControl * dt
-				local c, s = math.cos(angle), math.sin(angle)
-				hx, hz = hx * c - hz * s, hx * s + hz * c
-			end
-			local nextSpeed, coasted = speed, 0
-			if state.forwardCoast then
-				nextSpeed, coasted = coastSpeed(cfg, speed, state.coastElapsed, control, dt)
-			end
-			nextSpeed = math.max(nextSpeed - cfg.BrakeDeceleration * control * dt, 0)
-			return {
-				speed = nextSpeed,
-				headingX = hx,
-				headingZ = hz,
-				turn = turn,
-				coastElapsed = coasted,
-				forwardCoast = state.forwardCoast and nextSpeed > 0,
-				braking = true,
-			}
-		end
-	end
-
-	local newX, newZ, remaining, turn =
-		steer(cfg, speed, hx, hz, inputX / length, inputZ / length, grounded, turnControl, dt)
-
-	if math.abs(remaining) > REVERSE_ANGLE and kind ~= "side" then
-		-- Steering against travel with W: brake through the turn, so reversing at speed
-		-- is a readable arc rather than an instant flip. A and D never brake: going from
-		-- one straight to the other keeps all your speed.
-		speed = math.max(speed - cfg.ReverseDeceleration * control * dt, 0)
+	local newX, newZ, _remaining, turn =
+		steer(cfg, speed, hx, hz, wantX, wantZ, grounded, turnControl, dt)
+	local target = math.max(topSpeed or cfg.MaxSpeed, 0) * amount
+	if speed < target then
+		speed = math.min(speed + cfg.Acceleration * control * dt, target)
 	else
-		local target = cfg.MaxSpeed * amount
-		if speed < target then
-			speed = math.min(speed + cfg.Acceleration * control * dt, target)
-		else
-			speed = math.max(speed - cfg.CoastDeceleration * control * dt, target)
-		end
+		local ease = cfg.OverspeedDeceleration or cfg.CoastDeceleration
+		speed = math.max(speed - ease * control * dt, target)
 	end
 
 	return {
@@ -277,8 +226,7 @@ local function moveStep(
 		headingZ = newZ,
 		turn = turn,
 		coastElapsed = 0,
-		-- Steering with A or D alone keeps running, and keeps a coast W already earned.
-		forwardCoast = kind == "forward" or (kind == "side" and state.forwardCoast),
+		forwardCoast = false,
 	}
 end
 
@@ -311,9 +259,18 @@ local function fadeKnock(
 	return x / size * nextSize, z / size * nextSize
 end
 
---- Adds a knockback hit. Running speed drops, but steering is left alone. `speedKeep` is
---- the share of running speed to keep, HitSpeedKeep if left out. Bumps set their own: the loser
---- of a collision keeps none, the winner a little.
+--- Adds a knockback hit.
+---
+--- A HIT (`speedKeep` left out) is resolved against the way the body is already travelling
+--- (design/combat-rework-prompt.md, section 2):
+---   the part of the travel that runs INTO the hit is cancelled by it first, and only what is left of the
+---   hit becomes knockback. So a light hit head-on only slows a runner, and a strong one stops or reverses
+---   them;
+---   travel across the hit is never touched, so a hit from the side bends the path instead of resetting it;
+---   a hit from behind is added on top of the travel it was already going with.
+---
+--- With `speedKeep` given (bumps, and what a move costs its own thrower) it is the old rule: running
+--- speed drops to that share and steering is left alone.
 function Momentum.applyKnock(
 	state: State,
 	cfg: Settings,
@@ -325,13 +282,34 @@ function Momentum.applyKnock(
 		return state
 	end
 	local nextState = table.clone(state)
+	if speedKeep == nil then
+		local hit = math.sqrt(x * x + z * z)
+		if hit > 0 then
+			local dirX, dirZ = x / hit, z / hit
+			local travelX, travelZ = state.headingX * state.speed, state.headingZ * state.speed
+			local along = travelX * dirX + travelZ * dirZ
+			if along < 0 then
+				local cancelled = math.min(-along, hit)
+				travelX += dirX * cancelled
+				travelZ += dirZ * cancelled
+				local left = hit - cancelled
+				x, z = dirX * left, dirZ * left
+				local speed = math.sqrt(travelX * travelX + travelZ * travelZ)
+				nextState.speed = speed
+				if speed > 0.001 then
+					nextState.headingX, nextState.headingZ = travelX / speed, travelZ / speed
+				end
+			end
+		end
+	else
+		nextState.speed = state.speed * speedKeep
+	end
 	local newX, newZ = (state.knockX or 0) + x, (state.knockZ or 0) + z
 	local size = math.sqrt(newX * newX + newZ * newZ)
 	if size > cfg.KnockbackMaxSpeed then
 		newX, newZ = newX / size * cfg.KnockbackMaxSpeed, newZ / size * cfg.KnockbackMaxSpeed
 	end
 	nextState.knockX, nextState.knockZ = newX, newZ
-	nextState.speed = state.speed * (speedKeep or cfg.HitSpeedKeep)
 	-- Getting hit ends a propel, so a bump's speed loss really stands.
 	nextState.propelLeft = nil
 	nextState.controlReturnLeft = nil
@@ -556,7 +534,9 @@ local function dashStep(
 	}
 end
 
---- One step of movement, including any burst in progress. Returns a new state; never mutates.
+--- One step of movement, including any burst in progress. `topSpeed` is the running speed the velocity
+--- meter allows (left out: MaxSpeed). The two arguments before it are the old W/A/S/D rules, no longer
+--- used. Returns a new state; never mutates.
 function Momentum.step(
 	state: State,
 	cfg: Settings,
@@ -564,8 +544,9 @@ function Momentum.step(
 	inputZ: number,
 	grounded: boolean,
 	dt: number,
-	drive: Drive?,
-	side: number?
+	_drive: Drive?,
+	_side: number?,
+	topSpeed: number?
 ): State
 	if not isFinite(dt) or dt <= 0 then
 		return state
@@ -584,7 +565,7 @@ function Momentum.step(
 			local low = math.clamp(cfg.PropelTurnScale, 0, 1)
 			turnScale = low + (1 - low) * share
 		end
-		nextState = moveStep(state, cfg, inputX, inputZ, grounded, dt, drive, side, turnScale)
+		nextState = moveStep(state, cfg, inputX, inputZ, grounded, dt, topSpeed, turnScale)
 		nextState.controlReturnLeft = if returning > 0 then returning else nil
 	end
 	nextState.propelCooldownLeft = cooldown

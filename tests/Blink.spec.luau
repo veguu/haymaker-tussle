@@ -12,7 +12,7 @@ end
 
 return {
 	["Tempest's skills are built, and Blink and Cyclone have their numbers"] = function()
-		local kit = Abilities.Kits.Tempest
+		local kit = Abilities.Archive.Kits.Tempest
 		assert(kit.mobility.id == "Blink" and kit.mobility.built)
 		assert(kit.attack.id == "Cyclone" and kit.attack.built)
 		assert(CFG.Distance > 0 and CFG.Cooldown > 0 and CFG.WallGap >= 0)

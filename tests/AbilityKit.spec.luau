@@ -5,7 +5,10 @@
 local Abilities = require("../src/shared/Config/Abilities")
 local AbilityKit = require("../src/shared/Core/AbilityKit")
 
-local BOOK: any = Abilities
+-- The buying and resetting rules are checked on the ARCHIVED book (the old starter and priced kits): the
+-- four active kits are all free, so they have nothing to buy. The active book has its own tests below.
+local BOOK: any = Abilities.Archive
+local ACTIVE: any = Abilities
 
 local function cheapestPaid(): any
 	local best = nil
@@ -20,6 +23,103 @@ local function cheapestPaid(): any
 end
 
 return {
+	["exactly four kits are active, one per class, all free and all built"] = function()
+		local classes = require("../src/shared/Config/CombatConfig").Classes :: any
+		assert(#ACTIVE.Order == 4, "four active kits")
+		assert(#AbilityKit.problems(ACTIVE) == 0, table.concat(AbilityKit.problems(ACTIVE), "; "))
+		local wanted =
+			{ Boxer = "Brawler", Samurai = "Slayer", Archer = "Sniper", Greataxe = "Berserker" }
+		local seen = 0
+		for kitId, class in wanted do
+			local kit = ACTIVE.Kits[kitId]
+			assert(kit and kit.class == class, `{kitId} is the {class}'s kit`)
+			assert(type(classes[class]) == "table", `{class} has a class profile`)
+			assert(kit.price == 0 and kit.mobility.built and kit.attack.built)
+			assert(
+				#kit.mobility.name <= 9 and #kit.attack.name <= 9,
+				`{kitId}'s skill names fit the HUD`
+			)
+			seen += 1
+		end
+		assert(seen == 4 and ACTIVE.Kits[ACTIVE.DefaultKit] ~= nil)
+		local fresh = AbilityKit.newProfile(ACTIVE)
+		for kitId in wanted do
+			assert(fresh.owned[kitId], `everyone has {kitId}`)
+		end
+	end,
+
+	["no archived kit is active, and none of its skills can be reached"] = function()
+		local activeSkills = {}
+		for _, kit in ACTIVE.Kits do
+			activeSkills[kit.mobility.id], activeSkills[kit.attack.id] = true, true
+		end
+		assert(#BOOK.Order == 8, "all eight old kits are kept")
+		for _, kitId in BOOK.Order do
+			local kit = BOOK.Kits[kitId]
+			assert(kit ~= nil, `{kitId} is still in the archive, whole`)
+			assert(ACTIVE.Kits[kitId] == nil, `{kitId} is not active`)
+			assert(not activeSkills[kit.mobility.id] and not activeSkills[kit.attack.id])
+		end
+		assert(
+			#AbilityKit.problems(BOOK) == 0,
+			"the archive is still a sound book, ready to restore from"
+		)
+	end,
+
+	["a save with an archived kit loads a playable default and loses nothing"] = function()
+		local saved = {
+			coins = 420,
+			owned = { Base = true, Frost = true, Dragon = true },
+			equipped = "Frost",
+			reset = 1,
+		}
+		local loaded = AbilityKit.sanitize(ACTIVE, saved)
+		assert(loaded.equipped == ACTIVE.DefaultKit, "they play the default kit")
+		assert(loaded.coins == 420 and loaded.reset == 1)
+		assert(loaded.owned.Frost == nil, "an archived kit is not playable")
+		local kept = loaded.archived
+		assert(
+			kept and kept.owned.Frost and kept.owned.Dragon and kept.owned.Base,
+			"what they owned is kept"
+		)
+		assert(kept.equipped == "Frost", "and so is what they wore")
+		-- Saved and loaded again (and changed in between): still there.
+		local worn = AbilityKit.equip(ACTIVE, loaded, "Samurai")
+		assert(worn and worn.archived == kept, "equipping an active kit leaves the record alone")
+		local again = AbilityKit.sanitize(ACTIVE, worn)
+		assert(again.equipped == "Samurai" and again.archived and again.archived.owned.Dragon)
+		assert(again.archived.equipped == "Frost", "the old selection record survives a new choice")
+		-- The kit is restored: it comes back owned.
+		local restoredBook = table.clone(ACTIVE)
+		restoredBook.Kits = table.clone(ACTIVE.Kits)
+		restoredBook.Kits.Frost = BOOK.Kits.Frost
+		local back = AbilityKit.sanitize(restoredBook, again)
+		assert(back.owned.Frost == true, "a restored kit is owned again")
+		assert(back.archived and back.archived.owned.Frost == nil and back.archived.owned.Dragon)
+		assert(
+			back.archived.equipped == nil,
+			"and the worn record is settled once that kit is back"
+		)
+	end,
+
+	["junk in a save's archive is not kept"] = function()
+		local loaded = AbilityKit.sanitize(ACTIVE, {
+			owned = { [string.rep("x", 200)] = true, [5] = true, Frost = "yes", Beast = true },
+			equipped = 12,
+			archived = { owned = "no", equipped = {} },
+		})
+		assert(loaded.archived and loaded.archived.owned.Beast and loaded.archived.equipped == nil)
+		local count = 0
+		for _ in loaded.archived.owned do
+			count += 1
+		end
+		assert(count == 1, "only real-looking ids that were truly owned")
+		assert(
+			AbilityKit.sanitize(ACTIVE, { owned = {} }).archived == nil,
+			"nothing to keep is nothing kept"
+		)
+	end,
+
 	["the one-time class reset keeps the starter and the kept kits, refunds the rest, and runs once"] = function()
 		local reset = { Version = 1, Keep = { "Bruiser", "Inferno" } }
 		local profile = AbilityKit.newProfile(BOOK)
@@ -81,7 +181,7 @@ return {
 	end,
 
 	["only listed accounts are on the test balance, and it buys every kit"] = function()
-		local grant = BOOK.TestCoins
+		local grant = ACTIVE.TestCoins
 		assert(typeof(grant.Amount) == "number" and #grant.UserIds >= 1)
 		for _, userId in grant.UserIds do
 			assert(AbilityKit.onTestList(grant, userId))

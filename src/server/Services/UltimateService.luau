@@ -1,21 +1,27 @@
 --!strict
--- UltimateService - the ultimate meter and the ultimates (2026-11-15; the rules are Core/UltimateMeter,
--- the choreography Core/Ultimates).
+-- UltimateService - BLOODLUST and the finisher (the rework, 2026-11-29; design/combat-rework-prompt.md
+-- section 7). The rules are Core/Bloodlust, the numbers Config/CombatConfig.Bloodlust, the cutscene's
+-- choreography Core/Ultimates (kept from the old ultimate).
 --
--- THE METER, per player: landing hits fills it (CombatService calls Gain), it drains when you stop, and
--- full it holds for a while. Published on the Player as HT_Ult (0 to Max, whole numbers) and HT_UltReady.
+-- BLOODLUST, per attacker AND target: my hits on fighter A fill MY meter toward A and nothing else
+-- (CombatService calls Gain with both). After DecayDelay seconds (10, a design rule) without a hit on A,
+-- only that meter fades; a fresh hit starts the wait over. The owner's client is sent the whole list
+-- (BloodlustState) for the placeholder display; the highest is also published as HT_Ult / HT_UltReady on
+-- the Player, which the existing badge already reads.
 --
--- THE WINDOW. When a string's last punch or an attack skill throws someone while the thrower's meter is
--- full, a follow-up window opens for Ultimate.WindowSeconds (UltimateWindow to the thrower: who, how long).
--- G inside it (UltimateRequest, no arguments, ever) starts the ultimate on that fighter.
+-- THE OPENING. A strong launch, knockback or slam-down of MINE on a fighter I have full Bloodlust toward
+-- opens the finisher on them for OpeningSeconds (UltimateWindow to me: who, how long). Standing next to
+-- them with a full meter opens nothing. G inside it (UltimateRequest: the fighter aimed at, or nothing)
+-- is checked again in full when it arrives, then starts the finisher on that fighter.
 --
--- THE ULTIMATE. Both are marked HT_Ultimate ("attacker" / "target"): nobody else can hit or bump either of
--- them (CombatService:CanFight), and neither can punch or use a skill. Everyone is told
+-- THE FINISHER. Both are marked HT_Ultimate ("attacker" / "target"): nobody else can hit or bump either of
+-- them (CombatService:CanFight), so two people can never finish the same target. Everyone is told
 -- UltimateStarted(attacker, target, kit, anchor CFrame, attacker's start in the anchor's space, start time on
 -- the shared server clock, flight end). From there every body is SET to the kit's timeline by whoever owns
 -- it (a player's own client; DummyService for a bot), and the cinematic camera runs on both players'
--- screens. At the timeline's end the target flies, on a scripted path, past the edge and under the
--- elimination line: the ring-out is certain, and credited to the attacker. Then both are let go.
+-- screens; bystanders keep playing. At the timeline's end the target flies, on a scripted path, past the
+-- edge and under the elimination line: the ring-out is certain, resolved once by the round's own flow, and
+-- credited to the attacker. Then both are let go.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -24,25 +30,30 @@ local RunService = game:GetService("RunService")
 
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
+local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local ActiveArena = require(ReplicatedStorage.Shared.ActiveArena)
 local Net = require(ReplicatedStorage.Shared.Net)
+local Bloodlust = require(ReplicatedStorage.Shared.Core.Bloodlust)
 local Ultimates = require(ReplicatedStorage.Shared.Core.Ultimates)
-local UltimateMeter = require(ReplicatedStorage.Shared.Core.UltimateMeter)
 local Combatants = require(script.Parent.Parent.Combatants)
 
 local cfg = GameConfig.Ultimate
+local lust: Bloodlust.Settings = CombatConfig.Bloodlust
+local lustCfg: any = CombatConfig.Bloodlust
 local ROLE_ATTRIBUTE = "HT_Ultimate"
 local FIGHTER_TAG = "HT_Fighter"
-local PUBLISH_SECONDS = 0.1
+local PUBLISH_SECONDS = 0.25
 
 local UltimateService = Knit.CreateService({
 	Name = "UltimateService",
 })
 
-type Window = { target: Model, untilAt: number }
-
-local meters: { [Player]: UltimateMeter.State } = {}
-local windows: { [Player]: Window } = {}
+-- My Bloodlust toward each fighter, and the finisher openings I hold (until when), both by the target's body:
+-- a new body is a new fighter, so nothing stale survives a respawn.
+local meters: { [Player]: { [Model]: Bloodlust.Meter } } = {}
+local windows: { [Player]: { [Model]: number } } = {}
+local sent: { [Player]: string } = {}
+local stateRemote: RemoteEvent? = nil
 -- A bot or dummy being carried through an ultimate: DummyService asks for its pose here.
 export type Carried = {
 	line: Ultimates.Timeline,
@@ -53,48 +64,103 @@ export type Carried = {
 }
 local carried: { [Model]: Carried } = setmetatable({}, { __mode = "k" }) :: any
 
-local function publish(player: Player)
-	local state = meters[player]
-	if not state then
-		return
+local function weak(): any
+	return setmetatable({}, { __mode = "k" })
+end
+
+-- Free practice on the training grounds: every meter counts as full.
+local function valueToward(player: Player, target: Model, now: number): number
+	if player:GetAttribute("HT_TrainingFree") == true then
+		return lust.Max
 	end
-	player:SetAttribute("HT_Ult", math.floor(state.value + 0.5))
-	player:SetAttribute("HT_UltReady", UltimateMeter.ready(cfg :: any, state) or nil)
+	local mine = meters[player]
+	return Bloodlust.value(lust, mine and mine[target], now)
+end
+
+-- Tells the owner where every meter stands, and keeps the badge's two attributes on the highest.
+local function publish(player: Player)
+	local now = os.clock()
+	local list = {}
+	local best = 0
+	local signature = {}
+	local mine = meters[player]
+	local open = windows[player]
+	for target, meter in mine or {} do
+		local value = Bloodlust.value(lust, meter, now)
+		if value <= 0 or not target.Parent then
+			(mine :: any)[target] = nil
+			continue
+		end
+		local untilAt = open and open[target]
+		local left = if untilAt and untilAt > now then untilAt - now else 0
+		best = math.max(best, value)
+		table.insert(list, { target = target, value = math.floor(value + 0.5), open = left })
+		table.insert(signature, `{target.Name}:{math.floor(value + 0.5)}:{left > 0}`)
+	end
+	if player:GetAttribute("HT_TrainingFree") == true then
+		best = lust.Max
+	end
+	player:SetAttribute("HT_Ult", math.floor(best / lust.Max * (cfg :: any).Max + 0.5))
+	player:SetAttribute("HT_UltReady", if best >= lust.Max then true else nil)
+	table.sort(signature)
+	local key = table.concat(signature, "|")
+	if sent[player] ~= key and stateRemote then
+		sent[player] = key
+		stateRemote:FireClient(player, list)
+	end
 end
 
 local function busy(model: Model): boolean
 	return model:GetAttribute(ROLE_ATTRIBUTE) ~= nil
 end
 
---- A hit by `attacker` worth `amount` (Ultimate.StunHitGain, FinisherGain or SkillHitGain). Only players
---- have a meter.
-function UltimateService:Gain(attacker: Model, amount: number)
+--- A hit by `attacker` on `target` worth `amount` Bloodlust (CombatConfig.Bloodlust.SetupGain, LaunchGain or
+--- HeavyGain). It fills the attacker's meter toward that target, and no other. Only players have meters.
+function UltimateService:Gain(attacker: Model, target: Model, amount: number)
 	local player = Combatants.playerOf(attacker)
-	if not player or busy(attacker) then
+	if not player or busy(attacker) or target == attacker then
 		return
 	end
-	meters[player] =
-		UltimateMeter.gain(cfg :: any, meters[player] or UltimateMeter.new(), amount, os.clock())
+	local mine = meters[player]
+	if not mine then
+		mine = weak()
+		meters[player] = mine
+	end
+	mine[target] = Bloodlust.gain(lust, mine[target], amount, os.clock())
 	publish(player)
 end
 
---- `attacker` just threw `target` (a string's last punch, or an attack skill). With a full meter, the
---- follow-up window opens.
-function UltimateService:OpenWindow(attacker: Model, target: Model)
+--- This attacker's Bloodlust toward this target right now, 0 to Max.
+function UltimateService:Toward(attacker: Model, target: Model): number
 	local player = Combatants.playerOf(attacker)
-	local state = player and meters[player]
-	if not player or not state or not UltimateMeter.ready(cfg :: any, state) then
+	return if player then valueToward(player, target, os.clock()) else 0
+end
+
+--- `attacker` just launched `target` this hard (studs/s; math.huge for a slam-down). A launch of at least
+--- OpeningLaunch, with full Bloodlust toward that target, opens the finisher on them.
+function UltimateService:OpenWindow(attacker: Model, target: Model, launch: number)
+	local player = Combatants.playerOf(attacker)
+	if not player or launch ~= launch or launch < lustCfg.OpeningLaunch then
+		return
+	end
+	local now = os.clock()
+	if valueToward(player, target, now) < lust.Max then
 		return
 	end
 	if busy(attacker) or busy(target) or not Combatants.isAlive(target) then
 		return
 	end
-	-- no window for a kit that has no ultimate yet
 	if not Ultimates.timeline(Knit.GetService("AbilityService"):KitOf(player)) then
 		return
 	end
-	windows[player] = { target = target, untilAt = os.clock() + cfg.WindowSeconds }
-	self._window:FireClient(player, target, cfg.WindowSeconds)
+	local open = windows[player]
+	if not open then
+		open = weak()
+		windows[player] = open
+	end
+	open[target] = now + lustCfg.OpeningSeconds
+	self._window:FireClient(player, target, lustCfg.OpeningSeconds)
+	publish(player)
 end
 
 --- Is this fighter in an ultimate (either side of it)?
@@ -138,9 +204,12 @@ local function start(self: any, player: Player, attacker: Model, target: Model)
 	local flightEnd = Ultimates.flightEnd(cfg, arena, flightFrom, anchor.LookVector)
 	local startedAt = workspace:GetServerTimeNow()
 
-	meters[player] = UltimateMeter.spend(meters[player] or UltimateMeter.new())
-	publish(player)
+	-- The finisher spends the Bloodlust toward THIS fighter only, and every opening the attacker had.
+	if meters[player] then
+		meters[player][target] = nil
+	end
 	windows[player] = nil
+	publish(player)
 	attacker:SetAttribute(ROLE_ATTRIBUTE, "attacker")
 	target:SetAttribute(ROLE_ATTRIBUTE, "target")
 	-- Whatever the string left on them ends; the timeline holds them now.
@@ -186,69 +255,107 @@ function UltimateService:KnitInit()
 	self._request = Net.server("UltimateRequest")
 	self._started = Net.server("UltimateStarted")
 	self._ended = Net.server("UltimateEnded")
+	stateRemote = Net.server("BloodlustState")
 end
 
 function UltimateService:KnitStart()
-	self._request.OnServerEvent:Connect(function(player: Player, ...)
+	-- G. The request may name the fighter aimed at; it is only ever a hint. Everything is checked again here.
+	self._request.OnServerEvent:Connect(function(player: Player, wanted: any, ...)
 		if select("#", ...) ~= 0 then
 			return
 		end
-		local window = windows[player]
-		windows[player] = nil
 		local attacker = player.Character
-		local state = meters[player]
+		local attackerRoot = attacker and Combatants.rootOf(attacker)
+		local open = windows[player]
 		if
-			not window
-			or os.clock() > window.untilAt
+			not open
 			or not attacker
+			or not attackerRoot
 			or not Combatants.isAlive(attacker)
-			or not state
-			or not UltimateMeter.ready(cfg :: any, state)
 			or busy(attacker)
-			or busy(window.target)
-			or not Combatants.isAlive(window.target)
 			or attacker:GetAttribute("HT_Stunned") ~= nil
 		then
 			return
 		end
-		start(self, player, attacker, window.target)
+		local now = os.clock()
+		local combat = Knit.GetService("CombatService")
+		local eligible: { Model } = {}
+		local offsets: { { x: number, z: number } } = {}
+		for target, untilAt in open do
+			local root = Combatants.rootOf(target)
+			if
+				now <= untilAt
+				and root
+				and Combatants.isAlive(target)
+				and not busy(target)
+				and valueToward(player, target, now) >= lust.Max
+				and combat:CanFight(attacker, target)
+			then
+				local offset = root.Position - attackerRoot.Position
+				table.insert(eligible, target)
+				table.insert(offsets, { x = offset.X, z = offset.Z })
+			end
+		end
+		if #eligible == 0 then
+			return
+		end
+		-- The one the client says it is aiming at, if that one is really eligible; else the one the body faces.
+		local chosen: Model? = nil
+		if typeof(wanted) == "Instance" and table.find(eligible, wanted) then
+			chosen = wanted :: Model
+		else
+			local look = attackerRoot.CFrame.LookVector
+			local index = Bloodlust.aimed(look.X, look.Z, offsets)
+			chosen = if index then eligible[index] else nil
+		end
+		if chosen then
+			start(self, player, attacker, chosen)
+		end
 	end)
 
+	-- Fading meters and closing openings are told to their owner a few times a second.
 	local acc = 0
 	RunService.Heartbeat:Connect(function(dt: number)
 		acc += dt
 		if acc < PUBLISH_SECONDS then
 			return
 		end
-		local step = acc
 		acc = 0
-		local now = os.clock()
-		-- Free practice (LobbyService marks HT_TrainingFree in the training zone): the meter is kept full, so the
-		-- ultimate is there to practise as often as you like, and it never drains while you stand there.
 		for _, player in Players:GetPlayers() do
-			if player:GetAttribute("HT_TrainingFree") == true then
-				local state = meters[player] or UltimateMeter.new()
-				if not UltimateMeter.ready(cfg :: any, state) then
-					meters[player] = UltimateMeter.gain(cfg :: any, state, (cfg :: any).Max, now)
-					publish(player)
-				end
-			end
-		end
-		for player, state in meters do
-			if player:GetAttribute("HT_TrainingFree") == true then
-				continue
-			end
-			local nextState = UltimateMeter.step(cfg :: any, state, now, step)
-			if nextState ~= state then
-				meters[player] = nextState
+			if meters[player] or sent[player] or player:GetAttribute("HT_TrainingFree") == true then
 				publish(player)
 			end
 		end
 	end)
 
-	Players.PlayerRemoving:Connect(function(player)
+	-- Nothing stale: a body that is gone takes every meter and opening about it, both ways.
+	local function forget(player: Player, character: Model?)
 		meters[player] = nil
 		windows[player] = nil
+		if character then
+			for _, mine in meters do
+				mine[character] = nil
+			end
+			for _, open in windows do
+				open[character] = nil
+			end
+		end
+		if player.Parent then
+			publish(player)
+		end
+	end
+	local function onPlayer(player: Player)
+		player.CharacterRemoving:Connect(function(character)
+			forget(player, character)
+		end)
+	end
+	Players.PlayerAdded:Connect(onPlayer)
+	for _, player in Players:GetPlayers() do
+		onPlayer(player)
+	end
+	Players.PlayerRemoving:Connect(function(player)
+		forget(player, player.Character)
+		sent[player] = nil
 	end)
 end
 

@@ -64,6 +64,10 @@ local pending: string? = nil
 local roundsSinceChange = 0
 local lastArena: string? = nil -- the last real arena that was up: the rotation carries on from it
 local rng = Random.new()
+-- THE ADMIN PANEL (owner 2026-11-27): a map locked for every next round, and a map kept for the next round only
+-- (a restart). Either one, when set, is what ChangeForNextRound loads instead of the rotation's pick.
+local locked: string? = nil
+local keepNext: string? = nil
 
 -- The arena after `current`: with Maps.Order "random" any map in the rotation but `current` (owner, 2026-11-21:
 -- never the same map twice in a row; with one map it repeats), otherwise the next one in the list. The rule holds
@@ -280,6 +284,17 @@ function MapService:ChangeForNextRound(): boolean
 	if not cfg.Enabled or pending ~= nil then
 		return false
 	end
+	local want = keepNext or locked
+	keepNext = nil
+	if want and known(want) and not isLobby(want) then
+		-- the admin panel's pick: already up, the round carries on on it; otherwise it comes in now
+		roundsSinceChange = 0
+		if active == want then
+			return false
+		end
+		self:ChangeTo(want)
+		return true
+	end
 	local onLobby = isLobby(active)
 	local due = roundsSinceChange >= math.max(cfg.ChangeEveryRounds, 1)
 	if not onLobby and not due then
@@ -316,6 +331,78 @@ end
 --- Is there an arena up right now (false between rounds, on the lobby's state)?
 function MapService:HasArena(): boolean
 	return active ~= nil and not isLobby(active)
+end
+
+-- THE ADMIN PANEL (AdminService has checked who asks). Each change returns a line for the panel.
+
+--- The arenas the panel can switch to: every MapEnvironments map that isn't the lobby's state and whose model is in
+--- ServerStorage.HT_Maps right now (so a rebuilt map dropped in there shows up by itself), the rotation's first.
+function MapService:AdminMaps(): { { id: string, name: string } }
+	local folder = ServerStorage:FindFirstChild("HT_Maps")
+	local list = {}
+	for id, entry in Envs.Maps do
+		local model = folder and entry.model and folder:FindFirstChild(entry.model)
+		if not isLobby(id) and model and model:IsA("Model") then
+			table.insert(list, { id = id, name = entry.name or id })
+		end
+	end
+	table.sort(list, function(a, b)
+		local ia, ib = table.find(cfg.Rotation, a.id), table.find(cfg.Rotation, b.id)
+		if (ia ~= nil) ~= (ib ~= nil) then
+			return ia ~= nil
+		end
+		return (ia or 0) < (ib or 0) or ((ia or 0) == (ib or 0) and a.id < b.id)
+	end)
+	return list
+end
+
+--- Switch to arena `id` now, with everything (geometry, lighting, sky, clouds, map life), behind the fade; works mid
+--- round and between rounds. A locked map moves to it too.
+function MapService:AdminSwitch(id: string): string
+	local ok = false
+	for _, m in self:AdminMaps() do
+		ok = ok or m.id == id
+	end
+	if not ok then
+		return `no map "{id}" in HT_Maps`
+	end
+	if locked then
+		locked = id
+	end
+	self:ChangeTo(id)
+	return `switching to {Envs.Maps[id].name or id}`
+end
+
+--- Load the map that's up again, fresh (the lobby's state too).
+function MapService:AdminReload(): string
+	if active == nil then
+		return "no map to reload"
+	end
+	self:ChangeTo(active)
+	return `reloading {active}`
+end
+
+--- Lock the arena that's up (or the last one) for every next round, or unlock (the rotation goes on).
+function MapService:AdminLock(on: boolean): string
+	if not on then
+		locked = nil
+		return "map unlocked: the rotation goes on"
+	end
+	local id = if self:HasArena() then active else lastArena
+	if id == nil then
+		return "no arena to lock yet"
+	end
+	locked = id
+	return `map locked: {id}`
+end
+
+--- A restart: the arena that's up (or the last one) comes back for the next round only.
+function MapService:AdminKeepNext()
+	keepNext = if self:HasArena() then active else lastArena
+end
+
+function MapService:AdminLocked(): string?
+	return locked
 end
 
 function MapService:KnitInit()
