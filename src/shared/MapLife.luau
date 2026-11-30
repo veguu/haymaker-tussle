@@ -27,6 +27,7 @@ local MapMotion = require(script.Parent.Core.MapMotion)
 local Pond = require(script.Parent.Core.Pond)
 local MapLifeKinds = require(script.Parent.MapLifeKinds)
 local MapLifeTracks = require(script.Parent.MapLifeTracks)
+local MapParticles = require(script.Parent.MapParticles)
 
 local MapLife = {}
 
@@ -357,6 +358,8 @@ function MapLife.new(model: Model, entry: any, touch: boolean): Life?
 	local kinds = MapLifeKinds.new(model, entry, touch, root)
 	-- Map 3's life, played from the approved preview's own keys (Shared/MapLifeTracks), in this loop too
 	local tracks = MapLifeTracks.new(model, entry, touch, root)
+	-- Map 3's particles (snow, spindrift, cornice puffs, the fall's sparkles, breath; Shared/MapParticles), here too
+	local particles = MapParticles.new(model, entry, touch, root)
 
 	-- ---- the loop ---------------------------------------------------------------------------------------------------
 	local near, far = cfg.near or 260, cfg.far or 1600
@@ -736,6 +739,18 @@ function MapLife.new(model: Model, entry: any, touch: boolean): Life?
 			})
 		end
 
+		if particles then
+			particles:step({
+				clock = clock,
+				frame = frame,
+				cam = cam,
+				seen = seen,
+				fighters = fighters,
+				parts = parts,
+				frames = frames,
+			})
+		end
+
 		if #parts > 0 then
 			workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
 		end
@@ -759,6 +774,9 @@ function MapLife.new(model: Model, entry: any, touch: boolean): Life?
 		end
 		if tracks then
 			tracks:destroy()
+		end
+		if particles then
+			particles:destroy()
 		end
 		for i, p in moved do
 			if p.Parent then
