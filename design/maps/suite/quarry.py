@@ -42,6 +42,13 @@ exec(compile(_src, _p, "exec"))
 assert A == RADIUS and B == RADIUS, "the circle did not take"
 _p = os.path.join(_d, "sketch_kit.py")
 exec(compile(open(_p, encoding="utf-8").read(), _p, "exec"))
+# the art pass (artpass-5, 2026-11-30): TINTS and painted DETAILS for the meshes that ask for them (the Great Derrick's
+# iron, its paler boom, the rope's polished strip). art_paint.py is the suite's own copy of the shared baker with those
+# hooks (meadow.py runs it the same way); every mesh nothing names keeps the baker it had.
+_p = os.path.join(_d, "art_paint.py")
+exec(compile(open(_p, encoding="utf-8").read(), _p, "exec"))
+_plain_bake = K["bake_paint"]
+K["bake_paint"] = lambda obj, px: (bake_paint_art if art_wants(obj) else _plain_bake)(obj, px)  # noqa: E731, F821
 
 NAME = "Quarry"
 PX.update({"Scaffold": 512})  # small pieces under the benches, seen only from the rim (fresh review 2026-11-21)
@@ -346,39 +353,77 @@ def small_crane(x, z, yaw, region):
 
 
 def derrick(x, z, boom_x, boom_z, old=False):
-    """THE landmark: a timber derrick about 410 studs tall (1.3 x the first try, sheer-legs for bulk), its boom swung out toward (boom_x, boom_z), a
-    house-sized block hanging from it, a treadwheel at its foot, back-stays to stone anchors, lanterns on the boom.
-    The boom, its ropes and the load are 'DerrickBoom' meshes so the game can swing them round the mast."""
+    """THE landmark: a timber derrick about 410 studs tall (1.3 x the first try, sheer-legs for bulk), its boom swung
+    out toward (boom_x, boom_z), a house-sized block hanging from it, a treadwheel at its foot, back-stays to stone
+    anchors, lanterns on the boom. The boom, its ropes and the load are 'DerrickBoom' meshes so the game can swing
+    them round the mast.
+    THE ART PASS (artpass-1 and -5, 2026-11-30; he approved it in Blender, "Yes, all four"): a stepped stone footing
+    and a timber shoe the mast stands in; two knee braces at the foot; dark iron cheek plates and a pale pin where the
+    boom's heel pivots; a sheave in iron cheeks at the mast head and at the boom's tip, the ropes leaving them at a
+    tangent (the head sheave is the BOOM's: it swivels with it, so the topping rope stays in its groove through the
+    swing); the hoist rope led down the BACK of the mast, through a foot block to a drum on the treadwheel's axle,
+    with its windings; a paler boom (the moving part) banded in iron against the darker mast; a pale strip where rope
+    has polished wood. The boom's pivot, length, droop, load, the ropes' ends, the treadwheel, sheer-legs, anchors and
+    every mesh name are as they were. Iron and polish are TINTS inside existing meshes (art_paint.py): no new mesh."""
     y = H(x, z)
     yaw = facing(x, z, boom_x, boom_z)
-    m = at(x, z, y, yaw) @ Matrix.Scale(1.3, 4)  # review 2026-11-21: bigger and bulkier than the first try
+    m = at(x, z, y, yaw) @ Matrix.Scale(1.3, 4)
     r = "Derrick"
     place("Derrick", "stone_chalk", bbox((60.0, 60.0, 8.0), 0.6), m @ T(0, 0, -2.0), r)
+    place("Derrick", "stone_chalk", bbox((40.0, 40.0, 4.0), 0.6), m @ T(0, 0, 6.0), r)  # NEW: a second course, stepped in
+    place("Derrick", "bark_plank", bbox((34.0, 34.0, 9.0), 0.7), m @ T(0, 0, 10.0), r)  # NEW: the shoe the mast stands in
     place("Derrick", "bark_crane", bbox((28.0, 28.0, 290.0), 0.8, (0.5, 0.5)), m @ T(0, 0, 2.0), r)
-    for sx in (-1, 1):  # sheer-legs bracing the mast: bulk and a wide A-frame silhouette
+    for sx in (-1, 1):
         place("Derrick", "bark_crane", rod(m @ Vector((sx * 62.0, 26.0, 0.0)), m @ Vector((sx * 6.0, 4.0, 210.0)), 7.0, 6), region=r)
         place("Derrick", "stone_rose", bbox((22.0, 22.0, 12.0), 0.6), m @ T(sx * 62.0, 26.0, -4.0), r)
         for hb in (60.0, 130.0):
             f = hb / 210.0
             place("Derrick", "bark_plank", rod(m @ Vector((sx * (62.0 - 56.0 * f), 26.0 - 22.0 * f, hb)), m @ Vector((0.0, 0.0, hb)), 3.0, 5), region=r)
+        # NEW: a knee brace each side, from the footing up into the mast (clear of the boom's 25-degree swing)
+        kb, mt = beam((sx * 17.0, 1.0, 9.5), (sx * 9.5, 1.0, 50.0), 7.0, 7.0, 0.5)
+        place("Derrick", "bark_plank", kb, m @ mt, r)
     for hc, sc in ((60.0, 1.0), (150.0, 0.8), (240.0, 0.62)):
         place("Derrick", "bark_plank", bbox((24.0 * sc, 24.0 * sc, 5.0), 0.4), m @ T(0, 0, hc), r)
     head = Vector((0.0, 0.0, 292.0))
     place("Derrick", "bark_crane", bbox((15.0, 15.0, 9.0), 0.6), m @ T(0, 0, 288.0), r)
     place("Derrick", "cloth_canvas", bbox((3.0, 30.0, 18.0), 0.3), m @ T(0, 0, 296.0), r)  # a pennant on the mast head
-    el = math.radians(20.0 if old else 34.0)  # map2-3: the old derrick's boom droops
+    # NEW: the head sheave in two iron cheeks on the FRONT of the mast head. It is the boom's (it swivels with the
+    # boom), so the topping rope stays in its groove through the whole swing.
+    SH = Vector((0.0, -12.0, 286.0))
+    place("DerrickBoom", "bark_crane", turned([(6.4, -1.3), (5.2, -0.5), (5.2, 0.5), (6.4, 1.3)], 10), m @ T(*SH) @ Ry(math.pi / 2), r)
+    for sx in (-1, 1):
+        place("DerrickBoom", "bark_crane", bbox((1.6, 12.5, 15.0), 0.3), m @ T(sx * 3.2, -13.0, 278.5), r)
+    tint("DerrickBoom_Crane", m, (-4.2, -19.6, 278.0), (4.2, -5.0, 294.0), "ap_iron")
+    el = math.radians(20.0 if old else 34.0)
     L = 270.0
     foot = Vector((0.0, -13.0, 18.0))
     tip = foot + Vector((0.0, -L * math.cos(el), L * math.sin(el)))
-    place("DerrickBoom", "bark_crane", bbox((20.0, 20.0, L), 0.6, (0.6, 0.6)), m @ T(*foot) @ Rx(math.pi / 2 - el), r)
-    place("Derrick", "bark_plank", bbox((26.0, 12.0, 12.0), 0.6), m @ T(0, -13.0, 8.0), r)
-    place("DerrickBoom", "cloth_rope", rod(m @ head, m @ tip, 1.4, 6), region=r)
+    bf = m @ T(*foot) @ Rx(math.pi / 2 - el)  # the boom's own frame: z along it
+    place("DerrickBoom", "bark_crane", bbox((20.0, 20.0, L), 0.6, (0.5, 0.5)), bf, r)  # a touch more taper toward the load
+    tint("DerrickBoom_Crane", bf, (-10.4, -10.4, 8.0), (10.4, 10.4, L + 1.0), "bark_plank")  # the boom reads paler than the mast
+    for zb in (34.0, 120.0, 206.0):  # iron bands (paint only)
+        tint("DerrickBoom_Crane", bf, (-10.4, -10.4, zb), (10.4, 10.4, zb + 4.0), "ap_iron")
+    # NEW: the heel's iron cheek plates and the pin through them
+    for sx in (-1, 1):
+        place("DerrickBoom", "bark_crane", bbox((2.2, 21.0, 32.0), 0.4), bf @ T(sx * 11.3, 0.0, 0.0), r)
+    place("DerrickBoom", "bark_crane", turned([(3.0, -14.6), (3.0, 14.6)], 8), bf @ T(0, 0, 16.0) @ Ry(math.pi / 2), r)
+    tint("DerrickBoom_Crane", bf, (-12.6, -12.8, -0.5), (12.6, 12.8, 32.5), "ap_iron")
+    tint("DerrickBoom_Crane", bf, (-15.0, -3.4, 12.6), (15.0, 3.4, 19.4), "ap_polish")  # the pin's worn ends
+    place("Derrick", "bark_plank", bbox((26.0, 12.0, 10.0), 0.6), m @ T(0, -13.0, 10.0), r)  # the bolster, now seated on the stone
+    # the topping rope: from the head sheave's forward groove to the boom's tip
+    place("DerrickBoom", "cloth_rope", rod(m @ (SH + Vector((0.0, -3.5, 5.0))), m @ tip, 1.4, 6), region=r)
     for sx in (-1, 1):
         anchor = Vector((sx * 70.0, 100.0, 4.0))
-        if not (old and sx > 0):  # map2-3: one back-stay snapped long ago
+        if not (old and sx > 0):
             place("Derrick", "cloth_rope", rod(m @ head, m @ anchor, 1.4, 6), region=r)
         place("Derrick", "stone_rose", bbox((18.0, 18.0, 14.0), 0.6), m @ T(*(anchor - Vector((0, 0, 8.0)))), r)
     hook = tip + Vector((0.0, 0.0, -70.0))
+    # NEW: the tip sheave in iron cheeks, set back by its radius so the hoist rope drops from its groove at a tangent
+    TS = tip + Vector((0.0, 5.4, -1.0))
+    place("DerrickBoom", "bark_crane", turned([(5.4, -1.2), (4.3, -0.4), (4.3, 0.4), (5.4, 1.2)], 10), m @ T(*TS) @ Ry(math.pi / 2), r)
+    for sx in (-1, 1):
+        place("DerrickBoom", "bark_crane", bbox((1.5, 13.0, 14.0), 0.3), m @ T(TS.x + sx * 2.9, TS.y, TS.z - 7.0), r)
+    tint("DerrickBoom_Crane", m @ T(*TS), (-4.0, -6.8, -7.2), (4.0, 6.8, 7.2), "ap_iron")
     place("DerrickBoom", "cloth_rope", rod(m @ tip, m @ hook, 1.6, 6), region=r)
     load_top = hook.z - 10.0
     for sx in (-1, 1):
@@ -390,23 +435,38 @@ def derrick(x, z, boom_x, boom_z, old=False):
         p = foot + (tip - foot) * (0.25 + q * 0.2)
         place("DerrickBoom", "glow_lantern", bbox((3.4, 3.4, 4.6), 0.4), m @ T(p.x, p.y, p.z - 12.0), r)
         place("DerrickBoom", "cloth_rope", rod(m @ p, m @ Vector((p.x, p.y, p.z - 7.4)), 0.3, 4), region=r)
-    place("Derrick", "bark_plank", hoop(38.0, 3.6, sides=6, n=28), m @ T(48.0, -30.0, 40.0) @ Rz(math.pi / 2), r)
+    # the treadwheel (derrick()'s), now on an AXLE that carries a rope DRUM; the hoist rope comes down the back of the
+    # mast from the head sheave, through a block at the mast's foot, onto the drum
+    WX, WY, WZ = 48.0, -30.0, 40.0
+    place("Derrick", "bark_plank", hoop(38.0, 3.6, sides=6, n=28), m @ T(WX, WY, WZ) @ Rz(math.pi / 2), r)
     for k in range(6):
         a = k / 6 * math.pi
-        place("Derrick", "bark_crane", rod(m @ Vector((48.0, -30.0 + math.cos(a) * 38, 40.0 + math.sin(a) * 38)), m @ Vector((48.0, -30.0 - math.cos(a) * 38, 40.0 - math.sin(a) * 38)), 1.2, 4), region=r)
+        place("Derrick", "bark_crane", rod(m @ Vector((WX, WY + math.cos(a) * 38, WZ + math.sin(a) * 38)), m @ Vector((WX, WY - math.cos(a) * 38, WZ - math.sin(a) * 38)), 1.2, 4), region=r)
     for sy in (-1, 1):
-        place("Derrick", "bark_crane", bbox((6.0, 6.0, 42.0), 0.3), m @ T(48.0, -30.0 + sy * 8.0, 0.0), r)
+        place("Derrick", "bark_crane", bbox((6.0, 6.0, 42.0), 0.3), m @ T(WX, WY + sy * 8.0, 0.0), r)
+    place("Derrick", "bark_crane", turned([(2.6, -16.0), (2.6, 8.0)], 8), m @ T(WX, WY, WZ) @ Ry(math.pi / 2), r)  # the axle
+    place("Derrick", "bark_plank", turned([(8.6, -14.0), (7.0, -12.8), (7.0, -4.2), (8.6, -3.0)], 10), m @ T(WX, WY, WZ) @ Ry(math.pi / 2), r)  # the drum
+    for dx in (-11.6, -9.4, -7.2, -5.0):  # the windings
+        place("Derrick", "cloth_rope", hoop(7.7, 1.3, sides=4, n=10), m @ T(WX + dx, WY, WZ) @ Rz(math.pi / 2), r)
+    FB = Vector((17.5, 16.0, 24.0))  # the foot block at the mast's back corner, on the shoe
+    place("Derrick", "bark_crane", bbox((8.0, 6.0, 10.0), 0.5), m @ T(FB.x - 1.0, FB.y, FB.z - 5.0), r)
+    tint("Derrick_Crane", m, (12.2, 12.6, 18.6), (20.8, 19.4, 29.4), "ap_iron")
+    place("Derrick", "cloth_rope", rod(m @ Vector((0.0, 9.5, 296.5)), m @ (FB + Vector((0.0, 0.0, 4.0))), 1.3, 5), region=r)
+    place("Derrick", "cloth_rope", rod(m @ (FB + Vector((0.0, 0.0, 1.0))), m @ Vector((WX - 8.0, WY + 7.4, WZ + 1.0)), 1.3, 5), region=r)
+    tint("Derrick_Crane", m, (-2.6, 6.9, 286.0), (2.6, 8.2, 297.6), "ap_polish")  # where the rope has polished the mast head
     place("Derrick", "bark_plank", bbox((24.0, 20.0, 16.0), 0.4), m @ T(-44.0, 34.0, 0.0), r)
     place("Derrick", "cloth_canvas", bbox((30.0, 26.0, 2.4), 0.6), m @ T(-44.0, 34.0, 16.0) @ Rx(0.15), r)
-    if old:  # map2-3: ivy up the mast and the sheer-legs, a jackdaws' nest on the head
+    if old:
         for k in range(7):
             hk = 6.0 + k * 15.0
-            wk = 28.0 * (1.0 - 0.5 * hk / 290.0) + 1.6  # just proud of the tapering mast
+            if hk < 10.0:
+                continue  # the lowest ivy box would sit inside the new footing
+            wk = 28.0 * (1.0 - 0.5 * hk / 290.0) + 1.6
             place("Derrick", "leaf_ivy", bbox((wk, wk, 6.0 + 4.0 * (k % 3)), 0.4), m @ T(0, 0, hk), r)
         for sx in (-1, 1):
             place("Derrick", "leaf_ivy", rod(m @ Vector((sx * 62.0, 26.0, 0.0)), m @ Vector((sx * 40.0, 18.0, 80.0)), 8.0, 6), region=r)
         place("Derrick", "bark_plank", lump(9.0, random.Random(5), squash=0.45, jitter=0.25, subdiv=1), m @ T(0, 0, 300.0), r)
-    mast = m @ Vector((0.0, 0.0, 0.0))  # the boom swings round the mast (MapEnvironments quarry spinners: its hub)
+    mast = m @ Vector((0.0, 0.0, 0.0))
     DATA["derrick"] = {"meshes": "Map_Quarry_DerrickBoom_*", "pivot": [round((m @ foot).x, 2), round((m @ foot).z, 2), round(-(m @ foot).y, 2)],
                        "mast": [round(mast.x, 2), round(mast.z, 2), round(-mast.y, 2)]}
 
@@ -1705,8 +1765,21 @@ if MEADOW_CATCH:
     )
 
 
+def derrick_only():
+    """`--art=derrick`: the Great Derrick on its island, by the same calls island_set() makes (the island is built so
+    the derrick reads its height and takes its shade in the bake; only the derrick is painted)."""
+    old_isle("Derrick", 560.0, -760.0, 165.0, 150.0, 50.0, -0.12, 160.0, random.Random(201), courses=3)
+    derrick(560.0, -760.0, 160.0, -640.0, old=True)
+
+
+ART = next((a for a in sys.argv if a.startswith("--art")), None)
 paint_floor = lambda *a, **k: None  # the floor is flat-colour meshes now (the design scene's painter would read tile names)
 if MEADOW_CATCH:
     sketch_run(NAME, [meadow_catch], flag_floor, landmark=())
+elif ART:  # ONLY what the art pass changed, for a patch upload (art_patch_export.py): --art=derrick (artpass-5)
+    BUILDERS, ART_ONLY = {"--art=derrick": ([derrick_only], ("_Derrick_", "_DerrickBoom_"))}[ART]
+    _art_bake = K["bake_paint"]
+    K["bake_paint"] = lambda obj, px: _art_bake(obj, px) if any(k in obj.name for k in ART_ONLY) else print("NOT PAINTED (not this piece's)", obj.name, flush=True)  # noqa: E731
+    sketch_run(NAME, BUILDERS, flag_floor, landmark=("Derrick", "DerrickBoom"))
 else:
     sketch_run(NAME, [arena_floor, arena_edge, island_set], flag_floor, landmark=("Derrick", "DerrickBoom"))
