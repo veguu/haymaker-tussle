@@ -26,7 +26,7 @@ MAP, BUILD = sys.argv[1], sys.argv[2]
 PATCHES = [a for a in sys.argv[3:] if not a.startswith("--")]
 BACKUP = next((a.split("=", 1)[1] for a in sys.argv[3:] if a.startswith("--backup=")), "")
 # meshes whose centres prove the map is where its build says: each script uses the first two its own patch leaves alone
-PROBES = {"Meadow": {"Map_Meadow_Crag_Deep": (4.01, -136.967, 0.279), "Map_Meadow_Crag_Rock_1": (0.191, -66.852, -0.016),
+PROBES = {"Meadow": {"Map_Meadow_Crag_Deep": (4.01, -136.967, 0.279), "Map_Meadow_Crag_Rock_1": (0.087, -31.809, 0.51),  # artpass-3's slabs (meadow_art_rim.json)
                      "Map_Meadow_Core_Stone": (0.0, -75.15, 0.0), "Map_Meadow_Pond_Reeds": (-2.14, 2.551, -1.95)}}[MAP]
 out = os.path.join(SUITE, BUILD)
 land = json.load(open(os.path.join(out, "landmarks.json"), encoding="utf-8"))

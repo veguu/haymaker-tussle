@@ -15,6 +15,9 @@ hooks, so a mesh with no tint and no detail would paint the same either way.
     DETAILS  a function of position paints what stays inside a face (a seam, a fold, an eave's shadow, wind-scour).
              `DETAILS.append((part of the mesh name, fn(ctx) -> colour array))`, ctx = col, x, y, z, N, key, light,
              dark, base (world positions, the mesh's own normals)
+    PAINT_AS a mesh is baked from ANOTHER palette entry, its key, name and feel kept (artpass-4: the houses' frame
+             in walnut while the shared bark_timber stays the mill's and the lobby's oak).
+             `PAINT_AS.append((part of the mesh name, palette key))`
     beam(p0, p1, w, h)        a squared timber between two points -> (bmesh, matrix)
     turned(rings, n, axis_y)  a lathe-turned shape
 """
@@ -32,6 +35,7 @@ PAL.update(
 TINTS = []  # (part of the mesh name, inverse frame, lo, hi, palette key)
 DETAILS = []  # (part of the mesh name, fn(ctx) -> colour array)
 KEEP_UV = []  # parts of mesh names that bring their own texture layout (artpass-3: the rim's long bands): no unwrap
+PAINT_AS = []  # (part of the mesh name, palette key): baked from that palette (artpass-4: the houses' walnut frame)
 
 
 def tint(name_part, frame, lo, hi, key):
@@ -72,7 +76,7 @@ def bake_paint_art(obj, px):
     for img in imgs.values():
         bpy.data.images.remove(img)
     x, y, z = Pw[..., 0], Pw[..., 1], Pw[..., 2]
-    base, light, dark = (P.fill(x.shape, c) for c in PAL[key])
+    base, light, dark = (P.fill(x.shape, c) for c in PAL[next((k2 for part, k2 in PAINT_AS if part in obj.name), key)])
     for part, inv, lo, hi, k2 in TINTS:
         if part in obj.name:
             lx, ly, lz = art_local(inv, x, y, z)
@@ -125,5 +129,5 @@ def turned(rings, n, axis_y=False):
 
 
 def art_wants(obj):
-    """True when a tint or a detail names this mesh (so only those leave the map's usual baker)."""
-    return any(part in obj.name for part, *_rest in TINTS) or any(part in obj.name for part, _fn in DETAILS)
+    """True when a tint, a detail or a palette swap names this mesh (so only those leave the map's usual baker)."""
+    return any(part in obj.name for part, *_rest in TINTS) or any(part in obj.name for part, _fn in DETAILS) or any(part in obj.name for part, _k in PAINT_AS)

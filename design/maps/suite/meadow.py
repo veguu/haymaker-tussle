@@ -1,6 +1,6 @@
 """Map 1 of the suite, "Grassy Plains" (Gnomon's revamp; owner brief 2026-11-20). The BENCHMARK the other five follow.
 
-    blender -b --factory-startup -P meadow.py -- <out folder> [--dry] [--fast] [--no-render] [--near | --art | --art=mill | --art=rim]
+    blender -b --factory-startup -P meadow.py -- <out folder> [--dry] [--fast] [--no-render] [--near | --art | --art=mill | --art=rim | --art=houses]
 
 Owner, 2026-11-20: "it should look like grass plains", "props in the background, like houses, so it looks like a
 small village". My reading: grass everywhere, not a stone stadium.
@@ -1331,31 +1331,121 @@ def T(*co):
     return Matrix.Translation(co)
 
 
-def house(x, z, yaw, w, d, wall_h, rng, roof="bark_thatch", walls="plaster", accent="cloth_teal", storeys=1,
-          chimney=True, element="Village", door_side=0.0):
-    """A storybook house facing local -y. Squat tapered walls on a deep stone plinth, timber corner posts and bands
-    at every join, a heavy overhanging roof (thatch thick and rounded, slate thinner) set a little crooked, a
-    leaning chimney with a cap, a door and shuttered windows in the accent colour."""
-    y = H(x, z)
-    m = Matrix.Translation(W(x, z, y)) @ Matrix.Rotation(yaw, 4, "Z")
-    vput(element, "stone_wall", bbox((w + 1.8, d + 1.8, 9.5), 0.5), m @ T(0, 0, -8.0), region=VREGION[0])
+# --- THE HOUSES (artpass-4, 2026-11-30; the owner's pick A from `Arena art pass - piece 4 sheets/`): the same house in
+# the same place and envelope (footprint, wall height, ridge, overhangs, chimney; the generator's dice rolled in the
+# same order, so every placement stays), built so its roof's load can be read: each slope ONE profiled slab with its
+# eave cut plumb, walnut timbers where the load goes, the back wall unbroken, ONE accent a house. What a house's own
+# dice decide (its accent, its window's side, a newer patch on its roof) comes from its place, never from the shared
+# dice. The paint follows HOUSES and PATCHES (_house_detail below).
+PAL.update(
+    {
+        "ap_walnut": (srgb(98, 70, 54), srgb(150, 112, 82), srgb(52, 38, 38)),
+        "ap_newthatch": (srgb(238, 208, 132), srgb(252, 232, 166), srgb(178, 140, 82)),
+        "ap_newslate": (srgb(152, 168, 190), srgb(192, 204, 220), srgb(100, 110, 134)),
+        "ap_newmoss": (srgb(190, 194, 104), srgb(216, 220, 138), srgb(126, 132, 70)),
+    }
+)
+PATCH_KEY = {"bark_thatch": "ap_newthatch", "stone_slate": "ap_newslate", "bark_moss": "ap_newmoss"}
+HOUSE_ELEMENTS = ("Village", "Farm", "FarHouse")
+HOUSES = []  # every house built: its inverse frame and sizes
+PATCHES = []  # (a roof slope's inverse frame, lo, hi, the roof's key): a newer patch of thatch or slate
+
+
+def _roof_numbers(w, d, wall_h, roof, storeys):
     top = 1.5 + wall_h
-    vput(element, walls, bbox((w, d, wall_h), 0.5, (0.97, 0.97)), m @ T(0, 0, 1.5), region=VREGION[0])
-    if storeys == 2:  # a jettied upper floor, overhanging on every side
-        up = wall_h * 0.8
-        vput(element, "bark_timber", bbox((w + 2.2, d + 2.2, 1.2), 0.3), m @ T(0, 0, top - 0.4), region=VREGION[0])
-        vput(element, walls, bbox((w + 1.8, d + 1.8, up), 0.5, (0.98, 0.98)), m @ T(0, 0, top + 0.8), region=VREGION[0])
-        top = top + 0.8 + up
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            vput(element, "bark_timber", bbox((1.7, 1.7, top - 1.6), 0.3), m @ T(sx * (w / 2 - 0.1), sy * (d / 2 - 0.1), 1.5), region=VREGION[0])
-    vput(element, "bark_timber", bbox((w + 0.9, d + 0.9, 1.3), 0.3), m @ T(0, 0, top - 1.0), region=VREGION[0])
-    # roof: a gable volume under two heavy slabs and a ridge roll, the whole roof turned a touch off square
+    if storeys == 2:
+        top = top + 0.8 + wall_h * 0.8
     thatch = roof.startswith("bark")
     th = 3.0 if thatch else 1.8
     over_d, over_l = (3.2, 2.4) if thatch else (2.4, 1.8)
     rise = d * (0.78 if thatch else 0.62)
+    run_ = math.hypot(d / 2 + over_d, rise + over_d * rise / (d / 2))
+    pitch = math.atan2(rise, d / 2)
+    return top, thatch, th, over_d, over_l, rise, run_, pitch
+
+
+def _slab_frame(top, rise, run_, pitch, side):
+    """A roof slope's frame: x along the ridge, y = side * (distance down the slope - run / 2), z out of the roof,
+    0 on the slab's middle plane."""
+    return Matrix.Translation((0, side * (run_ / 2) * math.cos(pitch), top + rise - (run_ / 2) * math.sin(pitch) + 0.2)) @ Matrix.Rotation(-side * pitch, 4, "X")
+
+
+def _house_plan(x, z, w, d, wall_h, roof, storeys, door_side):
+    """What a house's own dice decide (seeded by its place)."""
+    own = random.Random(int(round(x * 7.0)) * 100003 + int(round(z * 7.0)))
+    run_ = _roof_numbers(w, d, wall_h, roof, storeys)[6]
+    p = dict(shutters_accent=own.random() < 0.5, win=(-door_side * 0.3) if door_side else own.choice((-0.3, 0.3)), patch=None)
+    if own.random() < 0.45:
+        pw, ps = own.uniform(7.0, 11.0), own.uniform(6.0, 9.0)
+        p["patch"] = (own.choice((-1, 1)), own.uniform(-w * 0.32, w * 0.32 - pw), pw, own.uniform(0.18, 0.42) * run_, ps)
+    return p
+
+
+def roof_slab(length, run_, th, thatch, pitch, side):
+    """One slope: a profile (distance down the slope, height off the slab's middle plane) drawn along the ridge. The
+    eave is cut plumb from the old slab's lower corner up, so the roof is no deeper and reaches no further than it did."""
+    sp, cp = math.sin(pitch), math.cos(pitch)
+    hv = 3.4 if thatch else 2.2  # the plumb face's height
+    s1, t1 = run_ - hv * sp, -th / 2 + hv * cp
+    if thatch:
+        t1 = min(t1, th / 2 - 0.9)
+        prof = [(0.0, -th / 2), (run_, -th / 2), (s1, t1), (s1 - 0.55, t1 + 0.6), (s1 - 1.7, th / 2 + 0.12), (run_ * 0.5, th / 2 + 0.3), (0.0, th * 0.42)]
+    else:
+        t1 = min(t1, th / 2 - 0.3)
+        prof = [(0.0, -th / 2), (run_, -th / 2), (s1, t1), (s1 - 0.4, th / 2), (0.0, th / 2)]
+    b = bmesh.new()
+    loops = [[b.verts.new((xx, side * (s - run_ / 2), t)) for s, t in prof] for xx in (-length / 2, length / 2)]
+    n = len(prof)
+    for i in range(n):
+        j = (i + 1) % n
+        b.faces.new((loops[0][i], loops[0][j], loops[1][j], loops[1][i]))
+    b.faces.new(loops[0])
+    b.faces.new(list(reversed(loops[1])))
+    bmesh.ops.recalc_face_normals(b, faces=b.faces[:])
+    bmesh.ops.triangulate(b, faces=b.faces[:])
+    return b
+
+
+def house(x, z, yaw, w, d, wall_h, rng, roof="bark_thatch", walls="plaster", accent="cloth_teal", storeys=1,
+          chimney=True, element="Village", door_side=0.0):
+    """A storybook house facing local -y. Squat tapered walls on a deep stone plinth, stout walnut corner posts and
+    a wall plate, a heavy overhanging roof (thatch thick with a rounded shoulder, slate thinner) set a little crooked
+    with its eave cut plumb, a truss on each gable, a leaning chimney with a cap, a door in a timber frame over a
+    stone doorstep and ONE shuttered window; the wall away from the door is left unbroken."""
+    R = VREGION[0]
+    y = H(x, z)
+    m = Matrix.Translation(W(x, z, y)) @ Matrix.Rotation(yaw, 4, "Z")
     skew = Matrix.Rotation(rng.uniform(-0.03, 0.03), 4, "Z")
+    top, thatch, th, over_d, over_l, rise, run_, pitch = _roof_numbers(w, d, wall_h, roof, storeys)
+    plan = _house_plan(x, z, w, d, wall_h, roof, storeys, door_side)
+    HOUSES.append(dict(inv=m.inverted(), w=w, d=d, top=top, rise=rise, th=th, pitch=pitch, wall_h=wall_h, storeys=storeys, walls=walls,
+                       lip=top + rise + 0.2 - run_ * math.sin(pitch) - (th / 2) * math.cos(pitch), door_x=door_side * w * 0.25,
+                       oak_door=accent != "bark_door" and plan["shutters_accent"]))
+    if plan["patch"]:
+        side, px0, pw, s0, ps = plan["patch"]
+        ya, yb = side * (s0 - run_ / 2), side * (s0 + ps - run_ / 2)
+        PATCHES.append(((m @ skew @ _slab_frame(top, rise, run_, pitch, side)).inverted(), (px0, min(ya, yb), th / 2 - 1.0), (px0 + pw, max(ya, yb), th / 2 + 1.2), roof))
+
+    def put_(key, b, mat=Matrix()):
+        vput(element, key, b, m @ mat, region=R)
+
+    def timber(p0, p1, sw, sh, mat=Matrix(), key="bark_timber"):
+        b, bm_ = beam(p0, p1, sw, sh)
+        put_(key, b, mat @ bm_)
+
+    # the plinth, the walls, the jetty
+    put_("stone_wall", bbox((w + 1.8, d + 1.8, 9.5), 0.5), T(0, 0, -8.0))
+    put_(walls, bbox((w, d, wall_h), 0.5, (0.97, 0.97)), T(0, 0, 1.5))
+    if storeys == 2:  # a jettied upper floor, overhanging on every side
+        up = wall_h * 0.8
+        put_("bark_timber", bbox((w + 2.2, d + 2.2, 1.2), 0.3), T(0, 0, 1.5 + wall_h - 0.4))
+        put_(walls, bbox((w + 1.8, d + 1.8, up), 0.5, (0.98, 0.98)), T(0, 0, 1.5 + wall_h + 0.8))
+    # the frame: stout corner posts on the plinth, the wall plate on them
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            put_("bark_timber", bbox((2.0, 2.0, top - 1.6), 0.3), T(sx * (w / 2 - 0.1), sy * (d / 2 - 0.1), 1.5))
+    put_("bark_timber", bbox((w + 0.9, d + 0.9, 1.3), 0.3), T(0, 0, top - 1.0))
+    # the gable volume under the roof
     g = bmesh.new()
     L, D = w / 2 - 0.2, d / 2 - 0.2
     a = [g.verts.new((-L, -D, top)), g.verts.new((-L, D, top)), g.verts.new((-L, 0, top + rise))]
@@ -1364,38 +1454,61 @@ def house(x, z, yaw, w, d, wall_h, rng, roof="bark_thatch", walls="plaster", acc
     g.faces.new((c[2], c[1], c[0]))
     g.faces.new((a[0], c[0], c[1], a[1]))
     bmesh.ops.recalc_face_normals(g, faces=g.faces[:])
-    vput(element, walls, g, m, region=VREGION[0])
-    run_ = math.hypot(d / 2 + over_d, rise + over_d * rise / (d / 2))
-    pitch = math.atan2(rise, d / 2)
+    put_(walls, g)
+    # the roof: two profiled slopes and the ridge roll, the whole roof turned a touch off square
     for side in (-1, 1):
-        slab = bbox((w + 2 * over_l, run_, th), 0.9 if thatch else 0.4)
-        # the slab's inner edge on the ridge, sloping down to the eave
-        r = Matrix.Translation((0, side * (run_ / 2) * math.cos(pitch), top + rise - (run_ / 2) * math.sin(pitch) + 0.2)) @ Matrix.Rotation(-side * pitch, 4, "X") @ Matrix.Translation((0, 0, -th / 2))
-        vput(element, roof, slab, m @ skew @ r, region=VREGION[0])
+        put_(roof, roof_slab(w + 2 * over_l, run_, th, thatch, pitch, side), skew @ _slab_frame(top, rise, run_, pitch, side))
     ridge = bmesh.new()
     tube(ridge, [(-(w / 2 + over_l), 0, top + rise + th * 0.55), ((w / 2 + over_l), 0, top + rise + th * 0.55)], [th * 0.75, th * 0.75], sides=6)
-    vput(element, roof, ridge, m @ skew, region=VREGION[0])
+    put_(roof, ridge, skew)
+    # each gable: a king post and two struts off the tie beam, knee braces off the posts, the purlin ends and the
+    # barge boards under the verge
+    tanp = math.tan(pitch)
+
+    def under(yy, drop):  # the roof's underside over y, `drop` further down
+        return top + rise + 0.2 - abs(yy) * tanp - (th / 2 + drop) / math.cos(pitch)
+
+    for sx in (-1, 1):
+        xg = sx * (w / 2 + 0.2)
+        timber((xg, 0, top + 0.2), (xg, 0, top + rise - 1.4), 1.4, 1.0)
+        for sy in (-1, 1):
+            timber((xg, sy * D * 0.62, top + 0.2), (xg, sy * 0.4, top + rise * 0.6), 1.1, 0.9)
+            timber((xg, sy * (d / 2 - 0.6), top - 4.4), (xg, sy * (d / 2 - 4.6), top - 0.6), 1.1, 0.9)
+        xv = sx * (w / 2 + over_l - 0.7)
+        ye = d / 2 + over_d - 1.0
+        for sy in (-1, 1):
+            timber((xv, 0, under(0, 0.5)), (xv, sy * ye, under(ye, 0.5)), 1.2, 1.2, skew)
+        x0, x1 = sx * (w / 2 - 0.4), sx * (w / 2 + over_l - 0.25)
+        timber((x0, 0, under(0, 0.6) - 0.2), (x1, 0, under(0, 0.6) - 0.2), 1.5, 1.5, skew)
+        for sy in (-1, 1):
+            timber((x0, sy * (d / 2 + 0.1), top - 0.35), (x1 - 0.3, sy * (d / 2 + 0.1), top - 0.35), 1.2, 1.2)
     if chimney:
         cx = w / 2 - 4.0
         lean = Matrix.Rotation(rng.uniform(-0.07, 0.07), 4, "Y")
         ch_h = rise + 6.0
-        vput(element, "stone_wall", bbox((3.8, 3.8, ch_h), 0.4, (0.82, 0.82)), m @ T(cx, d * 0.18, top - 1.0) @ lean, region=VREGION[0])
-        vput(element, "stone_wall", bbox((4.4, 4.4, 1.0), 0.3), m @ T(cx, d * 0.18, top - 1.0) @ lean @ T(0, 0, ch_h), region=VREGION[0])
-    # door, windows, shutters
-    vput(element, accent, bbox((4.4, 1.0, 7.4), 0.3), m @ T(door_side * w * 0.25, -d / 2 - 0.25, 1.5), region=VREGION[0])
-    vput(element, "stone_wall", bbox((6.0, 1.3, 1.2), 0.3), m @ T(door_side * w * 0.25, -d / 2 - 0.3, 9.0), region=VREGION[0])
-    rows = [(5.0, -d / 2 - 0.2, [fx for fx in (-0.3, 0.0, 0.3) if abs(fx - door_side * 0.25) > 0.18])]
+        put_("stone_wall", bbox((3.8, 3.8, ch_h), 0.4, (0.82, 0.82)), T(cx, d * 0.18, top - 1.0) @ lean)
+        put_("stone_wall", bbox((4.4, 4.4, 1.0), 0.3), T(cx, d * 0.18, top - 1.0) @ lean @ T(0, 0, ch_h))
+    # the door in a timber frame over a stone doorstep; one window; the back wall unbroken. ONE accent a house: its
+    # door or its shutters (so every accent mesh that was in a region is still there), the other walnut
+    dx = door_side * w * 0.25
+    plain = accent == "bark_door"
+    door_key = accent if (plain or not plan["shutters_accent"]) else "bark_door"
+    shut_key = accent if (plain or plan["shutters_accent"]) else "bark_door"
+    put_(door_key, bbox((4.4, 1.0, 7.4), 0.3), T(dx, -d / 2 - 0.25, 1.5))
+    for s in (-1, 1):
+        timber((dx + s * 2.75, -d / 2 - 0.45, 1.5), (dx + s * 2.75, -d / 2 - 0.45, 9.2), 1.0, 1.3)
+    timber((dx - 3.6, -d / 2 - 0.5, 9.7), (dx + 3.6, -d / 2 - 0.5, 9.7), 1.3, 1.5)
+    put_("stone_wall", bbox((7.0, 2.6, 2.4), 0.3), T(dx, -d / 2 - 2.1, -0.9))
+    rows = [(5.0, -d / 2 - 0.2, [plan["win"]])]
     if storeys == 2:
-        rows.append((top - wall_h * 0.8 + 2.0, -d / 2 - 1.1, [-0.32, 0.0, 0.32]))
+        rows.append((top - wall_h * 0.8 + 2.0, -d / 2 - 1.1, [-0.28, 0.28]))
     for z0, front, xs in rows:
         for fx in xs:
             wx = fx * w
-            vput(element, "bark_door", bbox((3.4, 0.8, 3.6), 0.25), m @ T(wx, front, z0), region=VREGION[0])
-            vput(element, "stone_wall", bbox((4.2, 1.2, 0.7), 0.2), m @ T(wx, front - 0.2, z0 - 0.6), region=VREGION[0])
+            put_("bark_door", bbox((3.4, 0.8, 3.6), 0.0), T(wx, front, z0))
+            put_("stone_wall", bbox((4.4, 1.3, 0.7), 0.0), T(wx, front - 0.2, z0 - 0.6))
             for s in (-1, 1):
-                vput(element, accent, bbox((1.5, 0.7, 3.8), 0.2), m @ T(wx + s * 2.6, front - 0.1, z0 - 0.1), region=VREGION[0])
-    for fx in (-0.25, 0.25):
-        vput(element, "bark_door", bbox((3.4, 0.8, 3.6), 0.25), m @ T(fx * w, d / 2 + 0.2, 5.0), region=VREGION[0])
+                put_(shut_key, bbox((1.6, 0.7, 3.9), 0.0), T(wx + s * 2.7, front - 0.1, z0 - 0.15))
 
 
 def chapel(x, z, yaw, rng):
@@ -1732,10 +1845,48 @@ def mill_only():
     village_flush()
 
 
+# --- THE FARM'S FIELDS (artpass-4; his pick A): the wheat stands in raised rows, cut back from the west in a stepped
+# front (a pale cut face on each row, stubble behind it); the six bales are rounded, three lying in a row as the baler
+# left them and three stacked. The flat rows are laid on the island's OWN top (island_top_bvh: the mesh, not the
+# height formula), because the formula's ground came through the wheat field's west corner in the game.
+WHEAT_CUT = {0: -58.0, 2: -46.0, 4: -34.0, 6: -22.0, 8: -10.0}  # where each wheat row is cut back to (along the row, from the west)
+WHEAT_H = 3.2
+BALE_SPOTS = [(-66.0, 24.6, 0), (-50.0, 24.6, 0), (-36.0, 24.6, 0), (-60.0, 31.4, 1), (-60.0, 38.2, 1), (-60.0, 34.8, 2)]  # along, across, 0 lying / 1 stacked / 2 on top
+WHEAT_FIELD = {}  # the wheat field's frame, for its paint
+BALES = []  # each bale's inverse frame (its axis along local z)
+
+
+def island_top_bvh(isl):
+    """An island's top exactly as islands() lays it (the same fan of rings), to set flat things on the mesh itself."""
+    from mathutils.bvhtree import BVHTree
+
+    _name, cx, cz, rx, rz = isl[:5]
+    n = 40
+    fr = (0.22, 0.45, 0.66, 0.84, 1.0)
+    vs = [W(cx, cz, island_h(isl, cx, cz))]
+    for f in fr:
+        for i in range(n):
+            a = i / n * math.tau
+            k = f * outline(isl, a)
+            x, z = cx + math.cos(a) * rx * k, cz + math.sin(a) * rz * k
+            vs.append(W(x, z, island_h(isl, x, z)))
+    fs = [(0, 1 + i, 1 + (i + 1) % n) for i in range(n)]
+    for r in range(len(fr) - 1):
+        r0, r1 = 1 + r * n, 1 + (r + 1) * n
+        for i in range(n):
+            j = (i + 1) % n
+            fs.append((r0 + i, r1 + i, r1 + j))
+            fs.append((r0 + i, r1 + j, r0 + j))
+    return BVHTree.FromPolygons(vs, fs)
+
+
 def farm():
-    """The farm island: two fields of striped crops in hedgerows, bales in the wheat, a farmhouse and a barn."""
+    """The farm island: two fields of striped crops in hedgerows (the wheat half harvested, its bales in a row and a
+    stack), a farmhouse and a barn. The dice are rolled exactly as before the art pass (the old bales' three draws
+    too), so the hedges, the corner trees and the houses come out where they were."""
     rng = random.Random(211)
     _n, cx, cz, rx, rz = ISLE["Farm"][:5]
+    ground = island_top_bvh(ISLE["Farm"])
     for (fx, fz, fw, fd, yaw, ka, kb) in (
         (cx - 85, cz + 15, 150, 100, 0.12, "crop_wheat", "crop_furrow"),
         (cx + 95, cz - 45, 140, 90, -0.2, "crop_green", "crop_sage"),
@@ -1743,36 +1894,60 @@ def farm():
         ux, uz = math.cos(yaw), math.sin(yaw)
         vx, vz = -uz, ux
         sw = 10.0
+        wheat = ka == "crop_wheat"
+
+        def at(u, v, h=0.6):
+            px, pz = fx + u * ux + v * vx, fz + u * uz + v * vz
+            y = H(px, pz)
+            hit = ground.ray_cast(W(px, pz, 900.0), Vector((0.0, 0.0, -1.0)))[0]
+            if hit is not None:
+                y = max(y, hit.z)
+            return W(px, pz, y + h)
+
+        if wheat:
+            WHEAT_FIELD.update(fx=fx, fz=fz, ux=ux, uz=uz, vx=vx, vz=vz, fw=fw, fd=fd, sw=sw)
         for k in range(int(fd / sw)):
             v0, v1 = -fd / 2 + k * sw, -fd / 2 + (k + 1) * sw - 0.8
             key = ka if k % 2 == 0 else kb
             bm = bmesh.new()
-            segs = max(2, int(fw / 15))
-            row0, row1 = [], []
-            for q in range(segs + 1):
-                u = -fw / 2 + q * fw / segs
-                for row, v in ((row0, v0), (row1, v1)):
-                    px, pz = fx + u * ux + v * vx, fz + u * uz + v * vz
-                    row.append(bm.verts.new(W(px, pz, H(px, pz) + 0.6)))
-            for q in range(segs):
+            ucut = WHEAT_CUT[k] if key == "crop_wheat" else fw / 2
+            n_flat = max(2, int((ucut + fw / 2) / 7.5))
+            us = [-fw / 2 + q * (ucut + fw / 2) / n_flat for q in range(n_flat + 1)]
+            row0, row1 = [bm.verts.new(at(u, v0)) for u in us], [bm.verts.new(at(u, v1)) for u in us]
+            for q in range(n_flat):
                 bm.faces.new((row0[q], row0[q + 1], row1[q + 1], row1[q]))
             for f in bm.faces:
                 f.normal_update()
                 if f.normal.z < 0:
                     f.normal_flip()
+            if ucut < fw / 2:  # the standing wheat: a raised row with a rounded shoulder, its west end the cut face
+                n_up = max(2, int((fw / 2 - ucut) / 15))
+                us = [ucut + q * (fw / 2 - ucut) / n_up for q in range(n_up + 1)]
+                sec = [(0.0, -0.3), (0.3, WHEAT_H * 0.72), (1.3, WHEAT_H), (v1 - v0 - 1.3, WHEAT_H), (v1 - v0 - 0.3, WHEAT_H * 0.72), (v1 - v0, -0.3)]
+                up = bmesh.new()
+                rings = [[up.verts.new(at(u, v0 + dv, 0.6 + dh)) for dv, dh in sec] for u in us]
+                for q in range(n_up):
+                    for i in range(len(sec) - 1):
+                        up.faces.new((rings[q][i], rings[q][i + 1], rings[q + 1][i + 1], rings[q + 1][i]))
+                up.faces.new(rings[0])
+                up.faces.new(list(reversed(rings[-1])))
+                bmesh.ops.recalc_face_normals(up, faces=up.faces[:])
+                append(bm, up)
             add("Crops", key.split("_")[1].capitalize(), key, bm, region=grp("Farm"))
         corners = [(fx + su * (fw / 2 + 4) * ux + sv * (fd / 2 + 4) * vx, fz + su * (fw / 2 + 4) * uz + sv * (fd / 2 + 4) * vz) for su, sv in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
         hedge(corners, rng, closed=True, region=grp("Farm"))
         for x, z in corners:
             if rng.random() < 0.75:
                 put(rng.choice(["Tree_A", "Tree_C", "Tree_E"]), x, z, H(x, z), rng.uniform(0, 6.28), rng.uniform(2.4, 3.0))
-        if "crop_wheat" in (ka, kb):
+        if wheat:
             for _b in range(6):
-                u, v = rng.uniform(-fw * 0.4, fw * 0.4), rng.uniform(-fd * 0.4, fd * 0.4)
-                px, pz = fx + u * ux + v * vx, fz + u * uz + v * vz
-                b = bmesh.new()
-                bmesh.ops.create_cone(b, cap_ends=True, cap_tris=False, segments=8, radius1=3.4, radius2=3.4, depth=5.0)
-                add("Crops", "Bales", "crop_hay", b, Matrix.Translation(W(px, pz, H(px, pz) + 3.0)) @ Matrix.Rotation(rng.uniform(0, 6.28), 4, "Z") @ Matrix.Rotation(math.pi / 2, 4, "X"), region=grp("Farm"))
+                rng.uniform(-fw * 0.4, fw * 0.4), rng.uniform(-fd * 0.4, fd * 0.4), rng.uniform(0, 6.28)  # the old bales' dice
+                u, v, kind = BALE_SPOTS[_b]
+                b = turned([(2.75, -2.5), (3.4, -1.85), (3.4, 1.85), (2.75, 2.5)], 12)
+                p = at(u, v, 0.6 + 3.1 + (5.3 if kind == 2 else 0.0))
+                mb = Matrix.Translation(p) @ Matrix.Rotation(-yaw + (0.0 if kind else math.pi / 2) + (0.12 if _b % 2 else -0.08), 4, "Z") @ Matrix.Diagonal((1.0, 1.0, 0.92, 1.0)) @ Matrix.Rotation(math.pi / 2, 4, "Y")
+                BALES.append(mb.inverted())
+                add("Crops", "Bales", "crop_hay", b, mb, region=grp("Farm"))
     hx, hz = cx + 20, cz + 110
     VREGION[0] = "Farm"
     house(hx, hz, facing(hx, hz, 0.0, 0.0), 36, 24, 14, rng, roof="bark_thatch", walls="plaster", accent="cloth_teal", element="Farm")
@@ -1782,6 +1957,167 @@ def farm():
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
         add(element, key.split("_")[-1].capitalize(), key, bm, region=region)
     VILLAGE.clear()
+
+
+# --- the houses' and the field's paint (artpass-4; art_paint.py's DETAILS, and PAINT_AS for the walnut frame) ---------
+EAVE_SHADE = np.array(srgb(150, 126, 130))  # the eave's shadow on cream: a cool plum-grey
+WALL_SPLASH = np.array(srgb(170, 142, 106))  # rain splash off the plinth
+ACCENT_FADE = {"cloth_teal": (np.array(srgb(108, 156, 160)), 0.8), "cloth_coral": (np.array(srgb(216, 132, 112)), 0.32),
+               "cloth_gold": (np.array(srgb(222, 184, 104)), 0.26), "paint_sage": (np.array(srgb(138, 160, 140)), 0.2)}
+
+
+def _eaves(c, col, only_barn=False):
+    """The eave's shadow on the long walls, the verge's on the gables, the jetty's under an upper floor."""
+    x, y, z = c["x"], c["y"], c["z"]
+    for h in HOUSES:
+        if only_barn and h["walls"] != "bark_timber":
+            continue
+        lx, ly, lz = art_local(h["inv"], x, y, z)
+        hw, hd = h["w"] / 2, h["d"] / 2
+        on = (np.abs(lx) < hw + 1.6) & (np.abs(ly) < hd + 1.6) & (lz > 1.2) & (lz < h["top"] + h["rise"] + 1.0)
+        long_wall = np.abs(ly) > hd * 0.9
+        t = P.smoothstep(h["lip"] - 3.4, h["lip"] + 0.4, lz) * 0.5 * long_wall
+        zu = h["top"] + h["rise"] + 0.2 - np.abs(ly) * math.tan(h["pitch"]) - (h["th"] / 2) / math.cos(h["pitch"])
+        t = np.maximum(t, P.smoothstep(zu - 3.0, zu - 0.2, lz) * 0.42 * (np.abs(lx) > hw * 0.9))
+        if h["storeys"] == 2:
+            zj = 1.5 + h["wall_h"] - 0.4
+            t = np.maximum(t, P.smoothstep(zj - 2.4, zj, lz) * (lz < zj + 0.1) * 0.36)
+        sp = (1.0 - P.smoothstep(1.5, 3.6, lz)) * 0.24 * (0.4 + 1.2 * P.fbm3(x * 0.3, y * 0.3, z * 0.3, 17, 2))
+        col = np.where(on[..., None], P.mix(P.mix(col, EAVE_SHADE, t), WALL_SPLASH, np.clip(sp, 0.0, 0.4)), col)
+    return col
+
+
+def _wall_paint(c):
+    return _eaves(c, c["col"] * np.array([0.985, 0.955, 0.9]))  # the cream a little softer and warmer
+
+
+def _roof_paint(c):
+    x, y, z = c["x"], c["y"], c["z"]
+    col, nz = c["col"], c["N"][..., 2]
+    thatch = c["key"] != "stone_slate"
+    wob = 1.6 * (P.fbm3(x * 0.3, y * 0.3, z * 0.3, 77, 2) - 0.5)
+    for inv, lo, hi, k1 in PATCHES:  # the newer patch first, so the courses run on across it
+        if k1 != c["key"]:
+            continue
+        lx, ly, lz = art_local(inv, x, y, z)
+        m_ = P.smoothstep(lo[0] - 0.6, lo[0] + 0.6, lx + wob) * (1.0 - P.smoothstep(hi[0] - 0.6, hi[0] + 0.6, lx + wob))
+        m_ = m_ * P.smoothstep(lo[1] - 0.6, lo[1] + 0.6, ly - wob) * (1.0 - P.smoothstep(hi[1] - 0.6, hi[1] + 0.6, ly - wob)) * ((lz > lo[2]) & (lz < hi[2]))
+        col = P.mix(col, col * (np.array(PAL[PATCH_KEY[k1]][0]) / np.array(PAL[k1][0])), 0.8 * m_)
+    ph = z / (5.2 if thatch else 2.8) + 0.3 * (P.fbm3(x * 0.05, y * 0.05, 0.0, 3, 2) - 0.5)
+    fr = ph - np.floor(ph)
+    slope = nz > 0.3
+    col = P.mix(col, c["dark"], (0.4 if thatch else 0.28) * slope * (1.0 - P.smoothstep(0.0, 0.2, fr)))  # under each course's butt
+    col = P.mix(col, c["light"], 0.16 * slope * P.smoothstep(0.2, 0.5, fr) * (1.0 - P.smoothstep(0.5, 1.0, fr)))
+    plumb = 1.0 - P.smoothstep(0.1, 0.3, np.abs(nz))  # the eave's and the verge's cut faces
+    col = P.mix(col, np.array(srgb(128, 94, 62)) if thatch else np.array(srgb(70, 76, 98)), 0.74 * plumb)
+    return P.mix(col, np.array(srgb(72, 54, 52)), 0.8 * P.smoothstep(0.15, 0.5, -nz))  # the soffit
+
+
+def _timber_paint(c):
+    """The frame is walnut (PAINT_AS); a barn's walls are oak boards."""
+    x, y, z = c["x"], c["y"], c["z"]
+    col = c["col"]
+    oak = np.array(srgb(190, 142, 94)) / np.array(PAL["ap_walnut"][0])
+    for h in HOUSES:
+        if h["walls"] != "bark_timber":
+            continue
+        lx, ly, lz = art_local(h["inv"], x, y, z)
+        hw, hd = h["w"] / 2, h["d"] / 2
+        on = (np.abs(lx) < hw + 0.12) & (np.abs(ly) < hd + 0.12) & (lz > 1.4) & (lz < h["top"] + h["rise"] + 0.5)
+        q = np.where(np.abs(ly) > hd * 0.9, lx, ly) / 2.4
+        gap = 1.0 - P.smoothstep(0.0, 0.1, np.abs(q - np.round(q)))
+        tone = ((np.round(q) * 0.618) % 1.0) * 0.18 - 0.09
+        boards = P.mix(col * oak * (1.0 + tone)[..., None], np.array(PAL["ap_walnut"][2]), 0.6 * gap)
+        col = np.where(on[..., None], boards, col)
+    return _eaves(c, col, only_barn=True)
+
+
+def _accent_paint(c):
+    to, k = ACCENT_FADE[c["key"]]
+    n = P.fbm3(c["x"] * 0.5, c["y"] * 0.5, c["z"] * 0.5, 13, 2)
+    return P.mix(c["col"], to, np.clip(k * (0.5 + n), 0.0, 0.8))
+
+
+def _door_paint(c):
+    """A door that is not its house's accent: oak boards and two cross boards, in its walnut frame."""
+    x, y, z = c["x"], c["y"], c["z"]
+    col = c["col"]
+    oak = np.array(srgb(198, 152, 102)) / np.array(PAL["bark_door"][0])
+    for h in HOUSES:
+        if not h["oak_door"]:
+            continue
+        lx, ly, lz = art_local(h["inv"], x, y, z)
+        on = (np.abs(lx - h["door_x"]) < 2.3) & (ly < -h["d"] / 2 + 0.4) & (ly > -h["d"] / 2 - 1.0) & (lz > 1.4) & (lz < 9.0)
+        q = (lx - h["door_x"]) / 1.1
+        boards = P.mix(col * oak, np.array(PAL["ap_walnut"][2]), 0.55 * (1.0 - P.smoothstep(0.0, 0.12, np.abs(q - np.round(q)))))
+        ledge = (np.abs(lz - 3.3) < 0.36) | (np.abs(lz - 7.3) < 0.36)
+        col = np.where(on[..., None], P.mix(boards, np.array(PAL["ap_walnut"][0]), 0.7 * ledge), col)
+    return col
+
+
+def _house_detail(c):
+    k = c["key"]
+    if k == "bark_door":
+        return _door_paint(c)
+    if k.startswith("plaster"):
+        return _wall_paint(c)
+    if k in PATCH_KEY:
+        return _roof_paint(c)
+    if k == "bark_timber":
+        return _timber_paint(c)
+    if k in ACCENT_FADE:
+        return _accent_paint(c)
+    return c["col"]
+
+
+def _wheat_paint(c):
+    x, y, z = c["x"], c["y"], c["z"]
+    f = WHEAT_FIELD
+    ax, az = x - f["fx"], -y - f["fz"]
+    u, v = ax * f["ux"] + az * f["uz"], ax * f["vx"] + az * f["vz"]
+    N = c["N"]
+    top = np.clip(N[..., 2], 0.0, 1.0)
+    k = np.clip(np.floor((v + f["fd"] / 2) / f["sw"]), 0, 9).astype(int)
+    cuts = np.array([WHEAT_CUT.get(i, -1e9) for i in range(10)])
+    stubble = u < cuts[k] - 0.05
+    col = c["col"]
+    heads = P.smoothstep(0.42, 0.66, P.fbm3(u * 0.22, v * 0.9, 0.0, 5, 2))
+    stand = P.mix(col, c["light"], 0.4 * top * heads)
+    stalks = P.smoothstep(0.42, 0.62, P.fbm3(u * 1.7, v * 1.7, z * 0.1, 21, 2))
+    stand = P.mix(stand, c["dark"], 0.42 * (1.0 - top) * (0.55 + 0.8 * stalks))
+    face = P.smoothstep(0.6, 0.85, -(N[..., 0] * f["ux"] - N[..., 1] * f["uz"]))  # the cut face looks west, down the row
+    stand = P.mix(stand, np.array(srgb(252, 238, 190)), 0.86 * face)
+    stand = P.mix(stand, c["dark"], 0.3 * face * P.smoothstep(0.55, 0.7, P.fbm3(v * 2.4, z * 2.4, 0.0, 9, 1)))
+    rows = 0.5 + 0.5 * np.sin(v * math.tau / 3.1)
+    stub = P.mix(P.fill(z.shape, srgb(232, 204, 140)), c["dark"], 0.2 * rows + 0.14 * P.smoothstep(0.6, 0.75, P.fbm3(u * 0.8, v * 0.8, 0.0, 33, 2)))
+    return np.where(stubble[..., None], stub, stand)
+
+
+def _bale_paint(c):
+    x, y, z = c["x"], c["y"], c["z"]
+    col = c["col"]
+    twine = np.array(srgb(112, 78, 52))
+    for inv in BALES:
+        lx, ly, lz = art_local(inv, x, y, z)
+        r, ang = np.hypot(lx, ly), np.arctan2(ly, lx)
+        on = (r < 4.3) & (np.abs(lz) < 3.3)
+        side = np.abs(lz) < 1.95
+        wrap = P.fbm3(ang * 1.3, lz * 3.0, 0.0, 31, 2)  # straw running round the roll
+        c2 = P.mix(col, c["dark"], 0.26 * side * P.smoothstep(0.5, 0.66, wrap))
+        c2 = P.mix(c2, c["light"], 0.22 * side * P.smoothstep(0.5, 0.66, 1.0 - wrap))
+        coil = 0.5 + 0.5 * np.sin(r * math.tau / 1.05 + ang)  # the end grain: the bundle's own spiral
+        c2 = P.mix(c2, c["dark"], 0.34 * (~side) * P.smoothstep(0.55, 0.9, coil))
+        c2 = P.mix(c2, c["light"], 0.3 * (~side) * (1.0 - P.smoothstep(0.0, 1.3, r)))
+        band = side * (1.0 - P.smoothstep(0.2, 0.32, np.abs(np.abs(lz) - 0.95)))
+        col = np.where(on[..., None], P.mix(c2, twine, 0.85 * band), col)
+    return col
+
+
+for _el in HOUSE_ELEMENTS:
+    DETAILS.append((f"Map_{NAME}_{_el}_", _house_detail))  # noqa: F821
+    PAINT_AS.append((f"Map_{NAME}_{_el}_Timber", "ap_walnut"))  # noqa: F821
+DETAILS.append(("_Crops_Wheat", _wheat_paint))  # noqa: F821
+DETAILS.append(("_Crops_Bales", _bale_paint))  # noqa: F821
 
 
 def groves():
@@ -2207,6 +2543,13 @@ def add_lobby():
 BUILDERS = [surface, edge, crag, pond, floor_flowers] if NEAR_ONLY else [surface, edge, crag, pond, islands, village, farm, groves, pack, floor_flowers]
 ART = next((a for a in sys.argv if a == "--art" or a.startswith("--art=")), None)
 if ART:  # ONLY what the art pass changed, for a patch upload (art_patch_export.py); --art=mill (artpass-2: the pond, the
-    # mill) and --art=rim (artpass-3: the lip, the soil, the rock) build one piece of it
-    BUILDERS = {"--art": [surface, edge, crag, pond, mill_only], "--art=mill": [surface, pond, mill_only], "--art=rim": [surface, edge, crag]}[ART]
+    # mill), --art=rim (artpass-3: the lip, the soil, the rock) and --art=houses (artpass-4: the houses, the farm's
+    # crops) build one piece of it
+    BUILDERS = {"--art": [surface, edge, crag, pond, islands, village, farm, groves, pack], "--art=mill": [surface, pond, mill_only],
+                "--art=rim": [surface, edge, crag], "--art=houses": [islands, village, farm, groves, pack]}[ART]
+    if ART == "--art=houses":  # the islands, trees and hedges are built (the houses stand on them and take their
+        # shade in the bake) but only this piece's meshes are PAINTED; the rest of that build is not for upload
+        ART_ONLY = ("_Village_", "_Farm_", "_FarHouse_", "_Crops_Wheat", "_Crops_Furrow", "_Crops_Green", "_Crops_Sage", "_Crops_Bales")
+        _art_bake = K["bake_paint"]
+        K["bake_paint"] = lambda obj, px: _art_bake(obj, px) if any(k in obj.name for k in ART_ONLY) else print("NOT PAINTED (not this piece's)", obj.name, flush=True)  # noqa: E731
 run(NAME, BUILDERS, cameras=meadow_cameras)
