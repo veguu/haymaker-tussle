@@ -1,6 +1,6 @@
 """Map 1 of the suite, "Grassy Plains" (Gnomon's revamp; owner brief 2026-11-20). The BENCHMARK the other five follow.
 
-    blender -b --factory-startup -P meadow.py -- <out folder> [--dry] [--fast] [--no-render] [--near | --art | --art=mill | --art=rim | --art=houses]
+    blender -b --factory-startup -P meadow.py -- <out folder> [--dry] [--fast] [--no-render] [--near | --art | --art=mill | --art=rim | --art=houses | --art=floor] [--floor=cells]
 
 Owner, 2026-11-20: "it should look like grass plains", "props in the background, like houses, so it looks like a
 small village". My reading: grass everywhere, not a stone stadium.
@@ -227,7 +227,73 @@ def _area_up(bm):
     return sum(f.calc_area() for f in bm.faces if f.normal.z > 0.5), sum(f.calc_area() for f in bm.faces if f.normal.z <= 0.5)
 
 
+# THE CUT FLOOR (artpass-7, 2026-12-01; his "Yes, build it"): the floor's pieces come from meadow_floor.py (its
+# docstring has the why): turf, trampled grass, earth, the earth's dark lip, and the pond's bank and bed as radial
+# sheets, all on one plane with shared outlines. `--floor=cells` builds the floor as it was until then (the dirt on its
+# 2-stud cells, the pond's cell sheets); the flowers still read the old dirt cells either way, so their layout stands.
+FLOOR_CUT = "--floor=cells" not in sys.argv
+_FLOOR = {}
+
+
+def floor_piece(layer):
+    """One piece of the cut floor as a bmesh (Blender x = x, y = -z), every face up."""
+    if not _FLOOR:
+        if os.path.dirname(_p) not in sys.path:  # this folder (Blender runs the file, it does not import from here)
+            sys.path.insert(0, os.path.dirname(_p))
+        import meadow_floor
+
+        _FLOOR["mod"] = meadow_floor
+        _FLOOR["shapes"] = meadow_floor.shapes()
+    d = _FLOOR["shapes"][layer]
+    ys = d.get("y")
+    bm = bmesh.new()
+    vs = [bm.verts.new((d["v"][2 * k], -d["v"][2 * k + 1], ys[k] if ys else 0.0)) for k in range(len(d["v"]) // 2)]
+    flat = 0
+    for k in range(0, len(d["t"]), 3):
+        a, b, c = (vs[i].co for i in d["t"][k : k + 3])
+        # the cut leaves a few triangles of no area (three points in a line after rounding to 0.001): they draw
+        # nothing and are left out; a real triangle that looked down would stop the build
+        if (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x) < 1e-6:
+            flat += 1
+            continue
+        bm.faces.new((vs[d["t"][k]], vs[d["t"][k + 1]], vs[d["t"][k + 2]]))
+    bm.normal_update()
+    assert all(f.normal.z > 0.5 for f in bm.faces), ("a face of the cut floor does not look up", layer)
+    assert flat <= len(d["t"]) // 3 // 50, ("too many flat triangles in the cut floor", layer, flat)
+    if flat:
+        print(f"FLOOR piece {layer}: {flat} triangles of no area left out", flush=True)
+    return bm
+
+
+def surface_cut():
+    """The fighting surface as meadow_floor.py cuts it: four flat meshes on one plane that never overlap. No texture
+    and no UVs: each takes its flat colour and its Textures in Studio (the ground image, its fine tile, the studs)."""
+    floor_piece("turf")
+    MF = _FLOOR["mod"]
+    area = {}
+    for layer in ("turf", "tramp", "earth", "lip"):
+        part, key = MF.PIECES[layer][0].split("_", 1)[1], MF.PIECES[layer][1]
+        bm = floor_piece(layer)
+        up, down = _area_up(bm)
+        assert down < 1e-6, (layer, down)
+        area[layer] = up
+        obj = make(f"Map_{NAME}_Floor", part, "turf", bm, "Map")
+        obj.data.materials.append(flat_material(f"Map_{NAME}_Floor_{part}_Flat", MF.C[key]))
+        PAINTED.append(obj)  # no baked paint: a flat colour
+        print(f"FLOOR {obj.name}: {len(obj.data.polygons)} triangles", flush=True)
+    n = 256
+    disc = 0.5 * n * (RADIUS + FLOOR_OUT) ** 2 * math.sin(math.tau / n)
+    rim = MF.pond_ring(1.0)
+    pond_area = 0.5 * abs(float(np.sum(rim[:, 0] * np.roll(rim[:, 1], -1) - np.roll(rim[:, 0], -1) * rim[:, 1])))
+    assert abs(sum(area.values()) + pond_area - disc) < 1.0, ("the cut floor does not add up", area, pond_area, disc)
+    print(f"FLOOR radius {RADIUS}, cut: trampled {area['tramp'] / disc:.1%}, earth {(area['earth'] + area['lip']) / disc:.1%} of the floor", flush=True)
+    DATA["floor"] = {"colour": list(GRASS_GAME), "material": "Grass"}  # the collider's (what footsteps and dust read)
+    DATA["floor_studs"] = dict(FLOOR_STUDS, colours={f"Map_{NAME}_{MF.PIECES[k][0]}": list(MF.C[MF.PIECES[k][1]]) for k in ("turf", "tramp", "earth", "lip")})
+
+
 def surface():
+    if FLOOR_CUT:
+        return surface_cut()
     """The floor as TWO flat meshes that share one plane and never overlap (so nothing can flicker): the dirt patches,
     and the green everywhere else out to the lip. No texture and no UVs: each is one flat colour set in Studio (so the
     owner can retune a colour without an upload), with the stud Texture over it."""
@@ -842,7 +908,9 @@ def pond():
 
     made = {}
     for part, cells, rgb in (("PondShore", shore, POND_SAND), ("PondBed", wet, POND_WET)):
-        obj = make(f"Map_{NAME}_Floor", part, "turf", sheet(cells), "Map")
+        # the cut floor (artpass-7): the bank and the bed are RADIAL sheets from the bank's own smooth rim (rings of
+        # constant height: the waterline is a smooth oval; it crossed the cell sheet in a pale sawtooth)
+        obj = make(f"Map_{NAME}_Floor", part, "turf", floor_piece("shore" if part == "PondShore" else "bed") if FLOOR_CUT else sheet(cells), "Map")
         obj.data.materials.append(flat_material(f"Map_{NAME}_Floor_{part}_Flat", rgb))
         PAINTED.append(obj)
         made[part] = len(obj.data.polygons)
@@ -2546,7 +2614,8 @@ if ART:  # ONLY what the art pass changed, for a patch upload (art_patch_export.
     # mill), --art=rim (artpass-3: the lip, the soil, the rock) and --art=houses (artpass-4: the houses, the farm's
     # crops) build one piece of it
     BUILDERS = {"--art": [surface, edge, crag, pond, islands, village, farm, groves, pack], "--art=mill": [surface, pond, mill_only],
-                "--art=rim": [surface, edge, crag], "--art=houses": [islands, village, farm, groves, pack]}[ART]
+                "--art=rim": [surface, edge, crag], "--art=houses": [islands, village, farm, groves, pack],
+                "--art=floor": [surface, pond]}[ART]  # artpass-7: the cut floor and the pond's bank (meadow_floor.py)
     if ART == "--art=houses":  # the islands, trees and hedges are built (the houses stand on them and take their
         # shade in the bake) but only this piece's meshes are PAINTED; the rest of that build is not for upload
         ART_ONLY = ("_Village_", "_Farm_", "_FarHouse_", "_Crops_Wheat", "_Crops_Furrow", "_Crops_Green", "_Crops_Sage", "_Crops_Bales")

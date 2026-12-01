@@ -38,6 +38,12 @@ LIKE = {name: (land["pond"]["water"]["mesh"], rgb) for name, rgb in bands.items(
 # artpass-5: the low-graphics mast is a NEW mesh beside the backdrop: the backdrop boom's settings, no colour of its own
 LIKE["Map_Quarry_Backdrop_Mast"] = ("Map_Quarry_Backdrop_Boom", None)
 FLAT = set(bands) | ({land["pond"]["water"]["mesh"]} if "pond" in land else set())  # flat colour, no texture
+# artpass-7: Map 1's CUT FLOOR (meadow_floor.py): two NEW flat meshes beside the four it replaces; every one is a flat
+# colour (its colours, Materials and Textures are set afterwards by meadow_floor.py's floor_setup.luau)
+if MAP == "Meadow":
+    LIKE["Map_Meadow_Floor_Tramp"] = ("Map_Meadow_Floor_Grass", None)
+    LIKE["Map_Meadow_Floor_Lip"] = ("Map_Meadow_Floor_Dirt", None)
+    FLAT |= {"Map_Meadow_Floor_" + n for n in ("Grass", "Tramp", "Dirt", "Lip", "PondShore", "PondBed")}
 
 for patch in PATCHES:
     info = json.load(open(os.path.join(out, "export_patch", patch + ".json"), encoding="utf-8"))["meshes"]
