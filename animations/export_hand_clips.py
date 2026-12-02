@@ -116,7 +116,10 @@ assert clips, "no hand-keyed clips found"
 # The Samurai's M1 string and stance carry the katana's own motion on every frame, so they get a module to themselves
 # (the first matching prefix wins: the longer ones come first).
 # The Samurai's other moves (v3, 2026-12-01) carry the katana too and would put AnimClipsHandSamurai over the limit.
-KIT_FILES = {"SamCut": "AnimClipsHandSamuraiChain", "SamGuard": "AnimClipsHandSamuraiChain",
+# The guard breaks (2026-12-02) go to each kit's smaller module: AnimClipsHandGreataxe would pass the limit.
+KIT_FILES = {"SamGuardBreak": "AnimClipsHandSamuraiMoves", "AxeGuardBreak": "AnimClipsHandGreataxeMoves",
+             "BowGuardBreak": "AnimClipsHandArcherGuard",
+             "SamCut": "AnimClipsHandSamuraiChain", "SamGuard": "AnimClipsHandSamuraiChain",
              "SamBlink": "AnimClipsHandSamuraiMoves", "SamDash": "AnimClipsHandSamuraiMoves",
              "SamRise": "AnimClipsHandSamuraiMoves", "SamSlam": "AnimClipsHandSamuraiMoves",
              "Sam": "AnimClipsHandSamurai", "AxeRise": "AnimClipsHandGreataxeMoves",

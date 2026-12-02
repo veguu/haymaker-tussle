@@ -185,6 +185,11 @@ local CombatConfig = {
 		-- A guard-BREAKING hit (the Greataxe's committed chop, a heavy slam's centre) beats a held block.
 		BreakStagger = 20, -- stagger added on top of the hit's own
 		BreakHitstun = 0.45, -- the defender is opened up at least this long
+		-- The guard-break clip (design/kits/guard_break_blueprint_v1.md) is keyed at this length and played at
+		-- (its length / the real stun), held within these speeds, so its scramble back ends as control returns.
+		BreakClipSeconds = 0.6,
+		BreakClipSpeedMin = 0.6,
+		BreakClipSpeedMax = 1.4,
 	},
 
 	-- M1 first, then Space, at rest: the uppercut. A tap of Space is the quick one; holding both charges it.

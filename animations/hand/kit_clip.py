@@ -353,7 +353,9 @@ def make(clip, channels, first, last, beats, sheet=None, loop=False, priority="A
     cameras = shots.setup(scene)
     scene.render.resolution_x, scene.render.resolution_y = cell
     held, length = None, 0.0
-    if not bow:
+    # weapon=None (2026-12-02, the guard break): an empty-handed fighter (the Boxer, whose gloves are welded, never
+    # animated). `hilt` is then simply the right hand's point; nothing is imported, placed or exported as a weapon.
+    if not bow and weapon is not None:
         held = import_weapon(weapon)
         held["ht_weapon_part"] = part  # the exporter writes its motion under this name (export_hand_clips.py)
         length = max(held.dimensions) - grip
@@ -363,9 +365,11 @@ def make(clip, channels, first, last, beats, sheet=None, loop=False, priority="A
     memory, tips, turned, reaches = {}, {}, None, {}
     along, ways = {}, {}  # the weapon from the hand to the tip in stage space, and its direction, every frame
     bowed = {}  # the bow mode's facts, every frame
+    heads = {}  # the fighter's own head centre (stage space), every frame: for the CLEAR check
     for frame in range(first, last + 1):
         pose, facts = solve(spec_at(channels, frame), placers, bow=bow)
         reaches[frame] = facts["reach"]
+        heads[frame] = stage(bc.part_transforms(pose)["Head"][1])
         for bone in r6_rig.BONES:
             key_values(rig, bag, frame, bone, pose[bone], "LINEAR", memory)
         if bow:
@@ -375,7 +379,8 @@ def make(clip, channels, first, last, beats, sheet=None, loop=False, priority="A
             along[frame] = [stage(bc.add(facts["hilt"], facts["blade"], BOW["half"] * k / 6)) for k in range(-6, 7)]
             ways[frame] = facts["blade"]
             continue
-        turned = place_weapon(held, facts, grip, frame, turned)
+        if held is not None:
+            turned = place_weapon(held, facts, grip, frame, turned)
         tips[frame] = bc.add(facts["hilt"], facts["blade"], length)
         steps = max(2, int(length / 0.2))
         along[frame] = [(q[0], q[1] - bc.GROUND, -q[2])
@@ -397,6 +402,14 @@ def make(clip, channels, first, last, beats, sheet=None, loop=False, priority="A
 
     speeds = {f: math.dist(tips[f], tips[f - 1]) for f in range(first + 1, last + 1)}
     print("TIP speed, studs a frame:", " ".join(f"{f}:{speeds[f]:.2f}" for f in sorted(speeds)))
+    if along:
+        # How close the held weapon (or bow stave) comes to the fighter's OWN head: the R6 head is a 1.2 x 1 x 1 box
+        # round its centre, so under about 0.75 studs from the centre the weapon is touching or inside it.
+        clear = {f: min(math.dist(p, heads[f]) for p in along[f]) for f in along}
+        worst = min(clear, key=clear.get)
+        close = [f for f in sorted(clear) if clear[f] < 0.75]
+        print(f"CLEAR of its own head: nearest {clear[worst]:.2f} studs on f{worst}; under 0.75 on:",
+              close if close else "no frame")
     if bow:
         # Which way the bow faces (its arrow line) and how far its stave leans from upright, every frame. The owner,
         # 2026-12-02: "archer is still holding the bow wrong ... make sure to always check".

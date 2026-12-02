@@ -27,6 +27,8 @@ local AnimAssetIds = require(ReplicatedStorage.Shared.Config.AnimAssetIds)
 local AnimSequence = require(ReplicatedStorage.Shared.AnimSequence)
 local AnimVariants = require(ReplicatedStorage.Shared.AnimVariants)
 local Net = require(ReplicatedStorage.Shared.Net)
+local Moves = require(ReplicatedStorage.Shared.Core.Moves)
+local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 
 local cfg = GameConfig.Animation
 -- Every clip that is played: the baked ones, and each kit's own punches made from them
@@ -95,6 +97,10 @@ do
 			"SamBlockRock",
 			"AxeBlockRock",
 			"BowBlockRock",
+			"GuardBreak",
+			"SamGuardBreak",
+			"AxeGuardBreak",
+			"BowGuardBreak",
 			"SamCut1",
 			"SamCut2",
 			"SamCut3",
@@ -264,6 +270,16 @@ local KIT_ROCKS: { [string]: string } = {
 }
 local BLOCK_ROCK = "BlockRockRun"
 local ROCK_FADE = 0.03
+-- A guard-BREAKING hit beats the block (design/kits/guard_break_blueprint_v1.md): the kit's guard blown apart, a
+-- stagger step back, an open hold for the whole stun, a scramble back to the stance. The Boxer's is the default.
+-- Played whole on the ground; its legless Run twin in the air or a fast slide (the chop launches).
+local KIT_BREAKS: { [string]: string } = {
+	Samurai = "SamGuardBreak",
+	Greataxe = "AxeGuardBreak",
+	Archer = "BowGuardBreak",
+}
+local GUARD_BREAK = "GuardBreak"
+local BREAK_FADE = 0.03
 
 -- THE BOXER'S OWN CHAIN, by its place in the chain (not by the server's left or right): lead jab, rear
 -- jab, lead hook, then the planted driving straight that launches (animations/hand/straight_right.py).
@@ -472,6 +488,9 @@ type Fighter = {
 	offsetting: boolean,
 	swingName: string?,
 	rocking: AnimationTrack?, -- a block rock playing (BlockRock), cut by the next swing
+	breaking: AnimationTrack?, -- the guard-break clip playing (GuardBreak)
+	breakName: string?, -- its clip name without "Run", so it can move to its legless twin
+	breakUntil: number, -- the hit flinches stay off until then: the break is the reaction
 	heldSwing: string?, -- the swing track waiting drawn back while a punch is held
 	readySeen: string?, -- someone else's held punch, from the server's attribute
 	lastSide: string?,
@@ -533,6 +552,7 @@ local function setUpFighter(model: Model): Fighter?
 		offsetting = false,
 		stopUntil = 0,
 		stopped = {},
+		breakUntil = 0,
 		shakeStart = 0,
 		shakeUntil = 0,
 		shakeStuds = 0,
@@ -893,6 +913,21 @@ local function updateFighter(model: Model, dt: number)
 	end
 	fighter.skidding = skidding
 
+	-- A guard break that started on the ground goes legless once the hit launches the body or slides it, so the
+	-- stagger step never shows in the air and the heels-dug skid keeps the legs (same time, same speed).
+	local breaking = fighter.breaking
+	if breaking and not breaking.IsPlaying then
+		fighter.breaking = nil
+	elseif breaking and fighter.breakName and (airborne or skidding) then
+		local twin = fighter.tracks[`{fighter.breakName}Run`]
+		if twin and twin ~= breaking then
+			twin:Play(BREAK_FADE, 1, breaking.Speed)
+			twin.TimePosition = breaking.TimePosition
+			breaking:Stop(BREAK_FADE)
+			fighter.breaking = twin
+		end
+	end
+
 	-- Coming down hard, unless the floor's arrival already had its own moment.
 	local land = moverOf(fighter, "Land", armless)
 	if
@@ -1210,6 +1245,55 @@ function AnimController:BlockRock(model: Model?)
 	fighter.rocking = track
 end
 
+--- A guard-breaking hit forced `model`'s block open (MoveController, DefenceResult "break", on every client): the
+--- kit's guard break (KIT_BREAKS, the Boxer's otherwise), stretched to the defender's real stun (`stun` seconds,
+--- Moves.breakClipSpeed) so its scramble back ends as control returns. Its legless twin when airborne or sliding.
+function AnimController:GuardBreak(model: Model?, stun: number?)
+	local fighter = model and fighters[model]
+	if not fighter or fighter.cutscene then
+		return
+	end
+	local kit = kitOf(model :: Model)
+	local name = (kit and KIT_BREAKS[kit]) or GUARD_BREAK
+	if not fighter.tracks[name] then
+		name = GUARD_BREAK
+	end
+	local root = (model :: Model):FindFirstChild("HumanoidRootPart") :: BasePart?
+	local humanoid = (model :: Model):FindFirstChildOfClass("Humanoid")
+	local moving = false
+	if root then
+		local v = root.AssemblyLinearVelocity
+		moving = Vector3.new(v.X, 0, v.Z).Magnitude >= cfg.RunVariantSpeed
+	end
+	local airborne = humanoid ~= nil and humanoid.FloorMaterial == Enum.Material.Air
+	local chosen = if (moving or airborne) and fighter.tracks[`{name}Run`]
+		then `{name}Run`
+		else name
+	local track = fighter.tracks[chosen]
+	if not track then
+		return
+	end
+	if fighter.rocking then
+		fighter.rocking:Stop(BREAK_FADE)
+		fighter.rocking = nil
+	end
+	if fighter.breaking and fighter.breaking ~= track then
+		fighter.breaking:Stop(BREAK_FADE)
+	end
+	-- The hit's own flinch would land a frame later and stomp the break: it stays off while the break plays.
+	for _, other in { "HitFlinch", "HitFlinchHeavy", "HitFlinchBack" } do
+		local playing = fighter.tracks[other]
+		if playing and playing.IsPlaying then
+			playing:Stop(BREAK_FADE)
+		end
+	end
+	local speed = Moves.breakClipSpeed(CombatConfig.Block, stun)
+	track:Play(BREAK_FADE, 1, speed)
+	fighter.breaking = track
+	fighter.breakName = name
+	fighter.breakUntil = os.clock() + track.Length / speed
+end
+
 --- A swing the server refused or that got beaten stops here, so it doesn't play through someone.
 --- Anything waiting on its strike still gets shown, because that came from the server.
 function AnimController:CancelSwing(model: Model?)
@@ -1499,8 +1583,11 @@ function AnimController:HitLanded(
 		end
 	end
 	-- no flinch while a cutscene's pose clip holds the body (kits-7m: the target limp and dangling in the juggle; the
-	-- flinches stiffened it), only the shake
-	local flinch = if fighter.cutscene and fighter.clipName then nil else fighter.tracks[name]
+	-- flinches stiffened it), only the shake; nor while a guard break plays (it IS this hit's reaction)
+	local breaking = os.clock() < fighter.breakUntil
+	local flinch = if (fighter.cutscene and fighter.clipName) or breaking
+		then nil
+		else fighter.tracks[name]
 	if flinch then
 		flinch:Play(cfg.FlinchFade, 1, cfg.HitStopCreep)
 		fighter.stopUntil = math.max(fighter.stopUntil, os.clock() + stop)

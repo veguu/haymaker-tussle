@@ -230,7 +230,7 @@ function MoveService:Defend(
 	if defence.result == "none" then
 		return defence
 	end
-	self._defence:FireAllClients(target, attacker, defence.result)
+	self._defence:FireAllClients(target, attacker, defence.result, defence.hitstun)
 	trace(`{target.Name} {defence.result}: {attacker.Name}'s hit of {math.floor(launch)}`)
 	if defence.result == "break" and record then
 		-- The guard is forced open: the hit lands (CombatService carries on with it), and the block is down.

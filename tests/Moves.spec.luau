@@ -383,4 +383,39 @@ return {
 		)
 		assert(Moves.class(classes, "Order") == classes.Brawler, "a settings key is not a class")
 	end,
+
+	["the guard-break clip lasts the real stun: the chop's and a heavy slam's centre"] = function()
+		local B = C.Block
+		local function lasts(stun: number): number
+			return B.BreakClipSeconds / Moves.breakClipSpeed(B, stun)
+		end
+		-- The chop's stun (its own hitstun beats BreakHitstun) and a heavy slam's centre, unscaled.
+		local chop = math.max(C.Specials.Chop.Hitstun, B.BreakHitstun)
+		assert(
+			near(lasts(chop), chop, 1e-6),
+			`the chop's break lasts {lasts(chop)}, its stun {chop}`
+		)
+		local slam = math.max(C.Slam.Heavy.Stun, B.BreakHitstun)
+		assert(
+			near(lasts(slam), slam, 1e-6),
+			`a heavy slam's break lasts {lasts(slam)}, its stun {slam}`
+		)
+		assert(lasts(slam) > lasts(chop), "the longer stun hangs open longer")
+		-- The least a break stuns: still inside the clip's speed range.
+		assert(
+			near(lasts(B.BreakHitstun), B.BreakHitstun, 1e-6),
+			"the shortest break is fitted too"
+		)
+		-- Out of range: held to the speed limits; nonsense plays the clip as keyed.
+		assert(
+			Moves.breakClipSpeed(B, 10) == B.BreakClipSpeedMin,
+			"a very long stun is not crawled through"
+		)
+		assert(
+			Moves.breakClipSpeed(B, 0.05) == B.BreakClipSpeedMax,
+			"a very short one is not blinked through"
+		)
+		assert(Moves.breakClipSpeed(B, nil) == 1 and Moves.breakClipSpeed(B, 0 / 0) == 1)
+		assert(Moves.breakClipSpeed(B, -1) == 1 and Moves.breakClipSpeed(B, "x") == 1)
+	end,
 }

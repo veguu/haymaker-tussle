@@ -379,6 +379,16 @@ function Moves.defend(
 	return { result = "block", launch = 0, stagger = 0, hitstun = 0, shove = 0 }
 end
 
+--- The speed to play the guard-break clip at so it lasts the defender's real stun (`stun` seconds): the clip's
+--- keyed length over the stun, held within the block config's BreakClipSpeedMin..Max. Anything not a positive
+--- finite stun plays it at its own pace.
+function Moves.breakClipSpeed(cfg: any, stun: any): number
+	if type(stun) ~= "number" or not isFinite(stun) or stun <= 0 then
+		return 1
+	end
+	return math.clamp(cfg.BreakClipSeconds / stun, cfg.BreakClipSpeedMin, cfg.BreakClipSpeedMax)
+end
+
 -- CLASSES ----------------------------------------------------------------------------------------------
 
 --- The class profile of this name, or the default one for anything else.

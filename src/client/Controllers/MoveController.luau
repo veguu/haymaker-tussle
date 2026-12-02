@@ -809,59 +809,63 @@ function MoveController:KnitStart()
 	-- PROVISIONAL feedback, borrowed from the retired clash: a block is the "bounced off" burst, a counter the
 	-- clash pulse and a camera kick; a miss has only its line on the placeholder display.
 	if defenceRemote then
-		defenceRemote.OnClientEvent:Connect(function(defender: any, attacker: any, result: any)
-			if
-				typeof(defender) ~= "Instance"
-				or not defender:IsA("Model")
-				or not defender.Parent
-			then
-				return
-			end
-			local mine = defender == player.Character
-			local theirs = typeof(attacker) == "Instance"
-				and attacker:IsA("Model")
-				and attacker.Parent ~= nil
-			if result == "block" then
-				-- The guard rocks under the blow (design/kits/block_rock_blueprint_v1.md), seen by everyone.
-				anim:BlockRock(defender)
-				if theirs then
-					fx:ClashRepel(defender, attacker)
+		defenceRemote.OnClientEvent:Connect(
+			function(defender: any, attacker: any, result: any, stun: any)
+				if
+					typeof(defender) ~= "Instance"
+					or not defender:IsA("Model")
+					or not defender.Parent
+				then
+					return
 				end
-				if mine then
-					note("BLOCKED")
-				elseif attacker == player.Character then
-					note("THEY BLOCKED")
-				end
-			elseif result == "counter" then
-				if theirs then
-					fx:ClashPulse(defender, attacker)
-				end
-				if mine then
-					note("COUNTER!")
-					fx:CameraKick(0.6)
-				elseif attacker == player.Character then
-					note("COUNTERED!")
-					fx:CameraKick(0.9)
-				end
-			elseif result == "counterMiss" and mine then
-				-- The server dropped the block: the counter met nothing.
-				note("COUNTER MISSED")
-				movement:SetBlocking(false)
-				state.blocking = false
-				-- A held F may not come back up before the server's lock is over (Block.MissLock).
-				guardRetryAt = os.clock() + cfg.Block.MissLock + 0.05
-			elseif result == "break" then
-				-- A guard-breaking hit forced the block open: the same lock, and the stance is down.
-				if mine then
-					note("GUARD BROKEN")
+				local mine = defender == player.Character
+				local theirs = typeof(attacker) == "Instance"
+					and attacker:IsA("Model")
+					and attacker.Parent ~= nil
+				if result == "block" then
+					-- The guard rocks under the blow (design/kits/block_rock_blueprint_v1.md), seen by everyone.
+					anim:BlockRock(defender)
+					if theirs then
+						fx:ClashRepel(defender, attacker)
+					end
+					if mine then
+						note("BLOCKED")
+					elseif attacker == player.Character then
+						note("THEY BLOCKED")
+					end
+				elseif result == "counter" then
+					if theirs then
+						fx:ClashPulse(defender, attacker)
+					end
+					if mine then
+						note("COUNTER!")
+						fx:CameraKick(0.6)
+					elseif attacker == player.Character then
+						note("COUNTERED!")
+						fx:CameraKick(0.9)
+					end
+				elseif result == "counterMiss" and mine then
+					-- The server dropped the block: the counter met nothing.
+					note("COUNTER MISSED")
 					movement:SetBlocking(false)
 					state.blocking = false
+					-- A held F may not come back up before the server's lock is over (Block.MissLock).
 					guardRetryAt = os.clock() + cfg.Block.MissLock + 0.05
-				elseif attacker == player.Character then
-					note("GUARD BREAK!")
+				elseif result == "break" then
+					-- A guard-breaking hit forced the block open: the same lock, and the stance is down. Everyone sees the
+					-- guard blown apart for the stun's length (design/kits/guard_break_blueprint_v1.md).
+					anim:GuardBreak(defender, if type(stun) == "number" then stun else nil)
+					if mine then
+						note("GUARD BROKEN")
+						movement:SetBlocking(false)
+						state.blocking = false
+						guardRetryAt = os.clock() + cfg.Block.MissLock + 0.05
+					elseif attacker == player.Character then
+						note("GUARD BREAK!")
+					end
 				end
 			end
-		end)
+		)
 	end
 
 	-- Bloodlust toward each fighter, for the placeholder display. An open finisher is also shown IN THE
