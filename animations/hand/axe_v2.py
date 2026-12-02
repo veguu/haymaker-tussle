@@ -32,12 +32,18 @@ READY = dict(FEET, turn=-20, lean=5, hips=(0, -0.3, 0), hilt=(0.8, 2.85, 0.9), b
              l_free=1.0, l_hand=(-0.9, 2.35, 0.7), head=(2, 0))
 BREATH = dict(READY, lean=6.5, hips=(0, -0.35, 0), hilt=(0.8, 2.8, 0.92), l_hand=(-0.92, 2.3, 0.72))
 
-# HIT 1, the haft check: both hands take the haft across the chest and shove it forward, the head up on the right.
-H1_LIFT = dict(READY, **TWO, turn=-25, hilt=(0.7, 3.1, 0.7), blade=(0.8, 0.55, -0.2), edge=(0, 0, 1))
-H1_PASS = dict(H1_LIFT, turn=-20, hilt=(0.62, 3.1, 1.05))
-H1_HIT = dict(H1_LIFT, turn=-10, lean=9, hips=(0, -0.32, 0.2), hilt=(0.55, 3.15, 1.75), blade=(0.85, 0.5, 0.1))
-H1_OVER = dict(H1_HIT, lean=10, hilt=(0.52, 3.12, 1.85))
-H1_SETTLE = dict(H1_HIT, hilt=(0.55, 3.1, 1.6))
+# HIT 1, the chop off the shoulder (REMADE 2026-12-02: the haft check shoved the axe about a stud and never reached
+# the target, the owner: "some of them barely move like the axe"). Both hands tip the axe upright off the shoulder
+# rest (the small wind-up), bring it over and down through the target's chest (frame 10, the head biting in at 4
+# studs), follow through low, then rise to the raised-right chamber hit 2 starts from.
+H1_LIFT = dict(READY, **TWO, turn=-25, lean=4, hilt=(0.75, 3.3, 0.8), blade=(0.2, 0.95, -0.2), edge=(0, 0, 1))
+H1_PASS = dict(H1_LIFT, turn=-18, lean=6, hilt=(0.65, 3.45, 1.3), blade=(0.15, 0.75, 0.65))
+H1_HIT = dict(H1_LIFT, turn=-10, lean=9, hips=(0, -0.32, 0.2), hilt=(0.55, 3.3, 1.7), blade=(0.1, -0.1, 0.99),
+              edge=(0, -1, 0))
+# The follow-through carries down and OUT TO THE RIGHT: straight ahead it hides behind the body from the game camera.
+H1_OVER = dict(H1_HIT, turn=-16, lean=11, hips=(0, -0.36, 0.22), hilt=(0.75, 2.95, 1.6), blade=(0.5, -0.5, 0.71))
+H1_SETTLE = dict(H1_HIT, turn=-18, lean=10, hilt=(0.8, 3.0, 1.45), blade=(0.5, -0.35, 0.79))
+H1_RISE = dict(H1_HIT, turn=-22, lean=8, hilt=(0.75, 3.3, 1.45), blade=(0.3, 0.55, 0.78), edge=(0, 0, 1))  # out in front on the way up: the left arm never folds into its shoulder
 # Hit 2 starts here: the axe raised on the right for the "/".
 CH1 = dict(H1_HIT, turn=-35, lean=7, hips=(0, -0.3, 0.1), hilt=(0.9, 3.6, 0.6), blade=(0.45, 0.75, -0.5),
            edge=(-0.6, -0.6, 0.3))
@@ -57,7 +63,7 @@ CH2 = dict(H2_SETTLE, turn=44, hilt=(-1.15, 2.5, 0.95), blade=(-0.8, -0.3, -0.5)
 H3_HELD = dict(CH2, turn=47, hilt=(-1.2, 2.5, 0.88), blade=(-0.76, -0.35, -0.55))
 H3_PASS = dict(CH2, turn=28, hilt=(-0.85, 2.75, 1.3), blade=(-0.65, -0.15, 0.55))
 H3_HIT = dict(CH2, turn=0, lean=10, hips=(0, -0.33, 0.25), hilt=(0.15, 3.1, 1.95), r_from=(0, 0, 0),
-              blade=(0.45, 0.2, 0.87), l_grip=0.85)
+              blade=(0.3, 0.2, 0.93), l_grip=0.85)  # through the target's chest, not past its right side
 H3_END = dict(H3_HIT, turn=-40, lean=11, hips=(0.05, -0.34, 0.25), hilt=(1.3, 3.35, 0.95), blade=(0.85, 0.35, -0.38))
 H3_CARRY = dict(H3_END, turn=-46, hilt=(1.4, 3.4, 0.8), blade=(0.82, 0.42, -0.4))
 H3_SETTLE = dict(H3_END, turn=-43, hilt=(1.35, 3.35, 0.88), blade=(0.85, 0.36, -0.4))
@@ -85,7 +91,9 @@ C_RAISE = dict(READY, **TWO, turn=-5, lean=-4, hips=(0, -0.25, 0), hilt=(0.3, 4.
                edge=(0, 0, 1), head=(4, 0))
 C_HOLD = dict(C_RAISE, lean=-5, hilt=(0.3, 4.65, 0.15), blade=(0.05, 0.55, -0.83))
 C_PASS = dict(C_RAISE, lean=4, hips=(0, -0.32, 0.08), hilt=(0.3, 4.5, 0.75), blade=(0.05, 0.85, 0.3))
-C_HIT = dict(C_RAISE, lean=30, hips=(0, -0.6, 0.3), hilt=(0.85, 2.6, 1.95), blade=(0.55, -0.5, 0.67), edge=(0, -1, 0),
+# The strike frame is the head going THROUGH the target's chest (2026-12-02: it used to be the ground impact, in
+# front of the target); the floor comes two frames later.
+C_HIT = dict(C_RAISE, lean=18, hips=(0, -0.42, 0.25), hilt=(0.5, 3.3, 1.6), blade=(0.12, -0.15, 0.98), edge=(0, -1, 0),
              l_foot=(-0.75, 0, 1.55, -10))
 C_STUCK = dict(C_HIT, lean=34, hips=(0, -0.72, 0.35), hilt=(0.85, 2.35, 1.85), blade=(0.55, -0.55, 0.63))  # right of centre: seen past the body
 C_STUCK2 = dict(C_STUCK, lean=33, hips=(0, -0.7, 0.33))
@@ -99,7 +107,7 @@ U_DIP = dict(READY, **TWO, turn=-45, lean=14, hips=(0.05, -0.55, -0.05), hilt=(1
              edge=(0, 0, 1), head=(4, 0))
 U_HELD = dict(U_DIP, turn=-48, hips=(0.05, -0.57, -0.07), hilt=(1.17, 1.97, 0.15))
 U_PASS = dict(U_DIP, turn=-35, lean=12, hips=(0.04, -0.52, 0.02), hilt=(1.1, 2.05, 0.6), blade=(0.45, -0.4, 0.35))
-U_HIT = dict(U_DIP, turn=-5, lean=2, hips=(0, -0.28, 0.25), hilt=(0.4, 3.0, 1.75), blade=(0.12, 0.6, 0.79), edge=(0, 1, 0))
+U_HIT = dict(U_DIP, turn=-5, lean=2, hips=(0, -0.28, 0.25), hilt=(0.4, 3.0, 1.75), blade=(0.1, 0.35, 0.93), edge=(0, 1, 0))  # rising through the chest
 U_END = dict(U_HIT, turn=-5, lean=-6, hips=(0, -0.2, 0.2), hilt=(0.8, 4.1, 0.95), blade=(0.15, 0.95, 0.25))  # right of the head
 U_HOLD = dict(U_END, lean=-5, hilt=(0.8, 4.03, 0.98), blade=(0.16, 0.93, 0.3))
 U_LOWER = dict(H4_LOWER, l_foot=FEET["l_foot"], r_foot=FEET["r_foot"])
@@ -124,6 +132,7 @@ D_UP = dict(D_CARRY, turn=40, lean=10, hips=(-0.05, -0.32, 0.25), hilt=(-1.4, 2.
 AIR = dict(l_foot=(-0.75, 0.45, 0.9, -10), r_foot=(0.85, 0.35, -0.7, 35))
 S_AIR = dict(C_RAISE, **AIR)
 S_TIP = dict(C_RAISE, **AIR, lean=18, hilt=(0.35, 4.5, 0.75), blade=(0.08, 0.85, 0.3))
+S_TIP_HELD = dict(S_TIP, lean=16, hilt=(0.35, 4.55, 0.7), blade=(0.08, 0.88, 0.22))  # held up, then ONE frame down (like the chop)
 S_HIT = dict(C_HIT, l_foot=(-0.75, 0.1, 1.4, -10), r_foot=(0.85, 0.1, -0.9, 35), hips=(0, -0.45, 0.3))
 S_LAND = dict(C_STUCK, l_foot=(-0.8, 0, 1.55, -10), r_foot=(0.95, 0, -1.25, 38), hips=(0, -0.95, 0.3), lean=30,
               hilt=(0.85, 2.0, 1.65), blade=(0.55, -0.45, 0.7))
@@ -145,7 +154,7 @@ CLIPS = {
     "AxeBlock": (None, [(1, B_HOLD, "io", "BLOCK"), (25, B_BREATH, "io", "BREATH"), (49, B_HOLD, "io", "BLOCK")]),
     "AxeCut1": (10, [(1, READY, "io", "READY"), (6, H1_LIFT, "out2", "LIFT"), (9, H1_PASS, "in2", "PASS"),
                      (10, H1_HIT, "lin", "CROSS"), (12, H1_OVER, "out2", "OVER"), (18, H1_SETTLE, "io", "SETTLE"),
-                     (26, CH1, "io", "CHAMBER"), (36, CH1, "lin", "WAIT"), (52, READY, "io", "HOME")]),
+                     (22, H1_RISE, "io", "RISE"), (26, CH1, "io", "CHAMBER"), (36, CH1, "lin", "WAIT"), (52, READY, "io", "HOME")]),
     "AxeCut2": (10, [(1, CH1, "io", "START"), (8, H2_HELD, "io", "HELD"), (9, H2_PASS, "in2", "PASS"),
                      (10, H2_HIT, "lin", "CROSS"), (12, H2_END, "out2", "END"), (17, H2_CARRY, "out2", "CARRY"),
                      (22, H2_SETTLE, "io", "SETTLE"), (26, CH2, "io", "CHAMBER"), (36, CH2, "lin", "WAIT"),
@@ -166,7 +175,7 @@ CLIPS = {
     "AxeDash": (3, [(1, D_START, "io", "START"), (2, D_PASS, "lin", "PASS"), (3, D_HIT, "lin", "CROSS"),
                     (6, D_END, "out2", "END"), (11, D_CARRY, "out2", "CARRY"), (24, D_UP, "io", "UP"),
                     (36, H4_LOWER, "io", "LOWER"), (48, READY, "io", "HOME")]),
-    "AxeSlam": (19, [(1, S_AIR, "io", "AIR"), (12, S_TIP, "out2", "TIP"), (19, S_HIT, "in2", "CROSS"),
+    "AxeSlam": (19, [(1, S_AIR, "io", "AIR"), (12, S_TIP, "out2", "TIP"), (18, S_TIP_HELD, "io", "HELD"), (19, S_HIT, "lin", "CROSS"),
                      (22, S_LAND, "out2", "LAND"), (32, S_HOLD, "io", "HOLD"), (46, S_RISE, "io", "RISE"),
                      (60, READY, "io", "HOME")]),
 }

@@ -49,6 +49,21 @@ DEFAULTS = dict(lean=0.0, bank=0.0, turn=0.0, hips=(0, 0, 0), r_from=(0, 0, 0), 
                 r_knee=(0, 0, 0), l_knee=(0, 0, 0), head=(0, 0), head_off=(0, 0, 0), l_hand=(0, 0, 0), l_free=0.0, l_beside=1.0,
                 edge=(0, -1, 0))
 VECTORS = ("blade", "edge")
+# THE TARGET (the owner, 2026-12-02: "make sure all the wep animations actually hit in front of them into the torso
+# of the target, notice that some of them barely move"). The chain holds the target this far ahead, root to root
+# (CombatConfig Overrides.Punch: LockMinDistance 4.2, LockDistance 4, LockMaxDistance 5.2); its torso is the R6 box,
+# 2 studs wide, 1 deep, from 2 to 4 studs up. A strike's weapon should be INSIDE that box on its strike frame.
+TARGET_FWD = 4.2
+TORSO_X, TORSO_UP, TORSO_DEPTH = (-1.0, 1.0), (2.0, 4.0), 0.5
+
+
+def torso_gap(point, fwd):
+    """How far a stage point (right, up, forward) is outside the target's torso box; 0 inside it."""
+    x, up, f = point
+    dx = max(TORSO_X[0] - x, 0.0, x - TORSO_X[1])
+    dy = max(TORSO_UP[0] - up, 0.0, up - TORSO_UP[1])
+    dz = max(fwd - TORSO_DEPTH - f, 0.0, f - (fwd + TORSO_DEPTH))
+    return math.sqrt(dx * dx + dy * dy + dz * dz)
 
 
 def root(p):
@@ -217,7 +232,7 @@ def place_weapon(weapon, facts, grip, frame, last):
 
 def make(clip, channels, first, last, beats, sheet=None, loop=False, priority="Action2", strike=None,
          weapon="samurai_katana", grip=0.76, views=("near", "side", "front"), cell=(400, 500), preview=False,
-         part="HT_Weapon_SamuraiKatana"):
+         part="HT_Weapon_SamuraiKatana", target_at=TARGET_FWD):
     """beats: [(frame, name)], the poses shown at the block stage. Saves animations/hand/<sheet>.blend."""
     sheet = sheet or clip.lower()
     bpy.ops.wm.open_mainfile(filepath=os.path.join(r6_rig.HERE, "r6_rig.blend"))
@@ -241,6 +256,7 @@ def make(clip, channels, first, last, beats, sheet=None, loop=False, priority="A
     placers = {name: bc.ArmPlacer(name) for name in ("Right Arm", "Left Arm", "Right Leg", "Left Leg")}
     action, bag = new_clip(rig, clip)
     memory, tips, turned, reaches = {}, {}, None, {}
+    along, ways = {}, {}  # the weapon from the hand to the tip in stage space, and its direction, every frame
     for frame in range(first, last + 1):
         pose, facts = solve(spec_at(channels, frame), placers)
         reaches[frame] = facts["reach"]
@@ -248,6 +264,10 @@ def make(clip, channels, first, last, beats, sheet=None, loop=False, priority="A
             key_values(rig, bag, frame, bone, pose[bone], "LINEAR", memory)
         turned = place_weapon(held, facts, grip, frame, turned)
         tips[frame] = bc.add(facts["hilt"], facts["blade"], length)
+        steps = max(2, int(length / 0.2))
+        along[frame] = [(q[0], q[1] - bc.GROUND, -q[2])
+                        for q in (bc.add(facts["hilt"], facts["blade"], length * k / steps) for k in range(steps + 1))]
+        ways[frame] = facts["blade"]
     for fc in held.animation_data.action.fcurves if hasattr(held.animation_data.action, "fcurves") else ():
         for point in fc.keyframe_points:
             point.interpolation = "LINEAR"
@@ -264,6 +284,16 @@ def make(clip, channels, first, last, beats, sheet=None, loop=False, priority="A
     if strike is not None:
         peak = max(speeds, key=speeds.get)
         print(f"TIP peak {speeds[peak]:.2f} on frame {peak} (strike {strike})")
+        # Does the weapon reach the target's torso, in front, on the strike frame? And does it really travel?
+        gaps = {f: min(torso_gap(p, target_at) for p in along[f]) for f in along}
+        inside = [f for f in sorted(gaps) if gaps[f] == 0.0]
+        near = min(along[strike], key=lambda p: torso_gap(p, target_at))
+        print(f"CONTACT target {target_at} ahead: strike f{strike} gap {gaps[strike]:.2f} (nearest at right {near[0]:.2f}"
+              f" up {near[1]:.2f} forward {near[2]:.2f}); inside on {inside if inside else 'NO FRAME'}")
+        lo, hi = max(first, strike - 6), min(last, strike + 6)
+        travel = sum(speeds[f] for f in range(lo + 1, hi + 1))
+        swing = math.degrees(math.acos(max(-1.0, min(1.0, bc.dot(ways[lo], ways[hi])))))
+        print(f"SWEEP f{lo}-f{hi}: the tip travels {travel:.1f} studs, the weapon turns {swing:.0f} degrees")
     # Every frame where an arm is far from its natural reach (about 1.2): under 0.85 its top pokes out past the
     # shoulder, over 1.9 it floats off it. In-betweens can do this even when every key pose is fine.
     odd = [f"{f}:R{r['Right Arm']:.2f}/L{r['Left Arm']:.2f}" for f, r in sorted(reaches.items())

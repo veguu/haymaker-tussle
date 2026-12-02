@@ -44,7 +44,7 @@ HELD = dict(DRAW, turn=50, hilt=(-1.5, 2.4, 0.28), blade=(-0.63, -0.32, -0.72))
 PASS = dict(DRAW, turn=22, lean=9, hips=(-0.03, -0.28, 0.2), hilt=(-0.95, 2.6, 1.0), r_from=(-0.35, -0.12, 0.15),
             blade=(-0.7, -0.28, 0.25), l_hand=(-0.75, 3.0, 0.95), l_foot=STEP_UP)
 CROSS = dict(PASS, turn=-10, lean=10, hips=(0, -0.26, 0.35), hilt=(0.3, 3.05, 1.8), r_from=(0, 0, 0),
-             blade=(0.35, 0.06, 0.93), l_hand=(-0.9, 2.6, 1.5), l_foot=STEP)
+             blade=(0.22, 0.06, 0.97), l_hand=(-0.9, 2.6, 1.5), l_foot=STEP)  # through the chest (2026-12-02)
 END = dict(CROSS, turn=-40, lean=11, hips=(0.05, -0.25, 0.4), hilt=(1.75, 3.3, 0.75), blade=(0.88, 0.14, -0.45),
            l_hand=(-1.6, 2.5, 0.75))
 CARRY = dict(END, turn=-45, lean=12, hilt=(1.82, 3.36, 0.62), blade=(0.86, 0.2, -0.47), l_hand=(-1.65, 2.45, 0.65))

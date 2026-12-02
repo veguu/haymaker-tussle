@@ -67,3 +67,14 @@ the arms never cross, the haft passes beside the head, the reach is natural (rig
 test with the Greataxe held on F: the axe's direction in torso space is (0.64, 0.75, -0.17), matching the Blender
 pose (0.65, 0.72, 0.12 forward), in front of the chest. Not done: a block-impact "rock" (the brief's second line);
 the game has no block-hit clip for any kit yet.
+
+## Contact pass, 2026-12-02
+
+The owner: "make sure all the wep animations actually hit in front of them into the torso of the target, notice that
+some of them barely move like the axe". kit_clip.py now prints CONTACT (is the weapon inside the target's torso, held
+4.2 studs ahead by the chain, on the strike frame) and SWEEP (how far the tip travels and the weapon turns in the 0.2 s
+around it) for every clip. Hit 1 (the haft check) moved the tip 3.2 studs and never reached the target: it is now a
+chop off the shoulder, 127 degrees, through the chest, its follow-through carried out to the right where the game
+camera sees it. The chop and the slam now go through the chest on the strike frame and reach the floor after; the
+slams hold the raise and come down in one frame; hit 3 and the uppercut were brought into the torso. Samurai: the
+finisher, uppercut, slam, counter and T were fixed the same way. Every attacking clip of both kits now passes.

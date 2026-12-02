@@ -42,8 +42,8 @@ D_UP = dict(D_END, turn=34, lean=10, hips=(-0.04, -0.24, 0.2), hilt=(-1.3, 2.65,
 R_DIP = dict(READY, turn=-30, lean=10, hips=(0, -0.42, 0), hilt=(1.2, 1.95, 0.6), blade=(0.45, -0.36, -0.82),
              l_hand=(-0.2, 2.8, 1.5))
 R_PASS = dict(R_DIP, turn=-20, lean=8, hips=(0, -0.36, 0.06), hilt=(1.15, 2.2, 0.9), blade=(0.55, -0.32, 0.4))
-R_CROSS = dict(R_DIP, turn=0, lean=1, hips=(0, -0.16, 0.15), hilt=(0.55, 3.2, 1.6), blade=(0.08, 0.5, 0.86),
-               l_hand=(-0.7, 2.75, 1.2))
+R_CROSS = dict(R_DIP, turn=0, lean=1, hips=(0, -0.16, 0.15), hilt=(0.55, 3.2, 1.6), blade=(0.08, 0.25, 0.96),
+               l_hand=(-0.7, 2.75, 1.2))  # rising THROUGH the target's chest (2026-12-02), not past its chin
 R_END = dict(R_DIP, turn=-10, lean=-4, hips=(0, -0.14, 0.12), hilt=(0.75, 4.1, 0.85), r_from=(0, 0, 0),
              blade=(0.25, 0.95, -0.15), l_hand=(-1.2, 2.55, 0.7))
 R_HOLD = dict(R_END, turn=-8, lean=-2, hilt=(0.75, 4.0, 0.85), blade=(0.28, 0.92, -0.2))
@@ -55,19 +55,25 @@ AIR_FEET = dict(l_foot=(-0.6, 0.45, 0.85, -5), r_foot=(0.7, 0.35, -0.65, 30))
 S_AIR = dict(READY, **AIR_FEET, turn=-20, lean=8, hips=(0, -0.2, 0), hilt=(1.1, 4.4, 0.5), blade=(0.3, 0.8, -0.5),
              l_hand=(-1.9, 3.2, 0.5))
 S_TIP = dict(S_AIR, turn=-5, lean=26, hilt=(0.6, 4.4, 0.9), blade=(0.15, 0.95, 0.15), l_hand=(-1.8, 3.0, 0.8))
-S_CROSS = dict(S_AIR, turn=0, lean=32, hips=(0, -0.3, 0.15), hilt=(0.8, 2.85, 1.45), blade=(0.68, -0.42, 0.6),
-               l_hand=(-1.0, 2.4, 1.5), l_foot=(-0.6, 0.1, 1.3, -5), r_foot=(0.8, 0.1, -0.9, 32))
+S_TIP_HELD = dict(S_TIP, lean=24, hilt=(0.6, 4.45, 0.85), blade=(0.14, 0.97, 0.1))  # held up, then ONE frame down
+# The strike frame is the blade going down THROUGH the target's chest (2026-12-02: it was already down and out to
+# the right, in front of the target); the landing carries it on down to the right.
+S_CROSS = dict(S_AIR, turn=0, lean=22, hips=(0, -0.25, 0.15), hilt=(0.5, 3.4, 1.6), blade=(0.15, -0.2, 0.97),
+               l_hand=(-1.0, 2.6, 1.5), l_foot=(-0.6, 0.1, 1.3, -5), r_foot=(0.8, 0.1, -0.9, 32))
 LAND_FEET = dict(l_foot=(-0.65, 0, 1.55, -5), r_foot=(0.85, 0, -1.25, 35))
 S_LAND = dict(S_CROSS, **LAND_FEET, lean=24, hips=(0, -0.85, 0.2), hilt=(0.95, 2.1, 1.3),
               blade=(0.78, -0.33, 0.53), l_hand=(-0.85, 1.75, 1.0))
 S_HOLD = dict(S_LAND, lean=22, hips=(0, -0.8, 0.18), hilt=(0.95, 2.15, 1.27), blade=(0.78, -0.3, 0.55))
 S_RISE = dict(DOWN, **LAND_FEET, hips=(0, -0.4, 0.1))
 
-# --- COUNTER (rung 1-2): from the block, the blade flicks out and up to the right; the body barely moves.
-P_FLICK = dict(BLOCK, turn=-14, lean=4, hilt=(1.5, 3.25, 1.35), blade=(0.62, 0.75, 0.22), edge=(0.7, 0, 0.7),
-               l_free=1.0, l_hand=(-0.5, 2.85, 1.35))
-P_CATCH = dict(P_FLICK, turn=-15, hilt=(1.52, 3.28, 1.3), blade=(0.6, 0.77, 0.2))
-P_SAG = dict(P_FLICK, turn=-10, lean=6, hilt=(1.4, 2.95, 1.35), blade=(0.5, 0.45, 0.6))
+# --- COUNTER (rung 1-2): from the block, the blade snaps out FORWARD through the attacker's chest (the counter
+# sends the hit back at them; 2026-12-02, it used to flick up beside the body and never reach them), then on up to
+# the right where it catches; the body barely moves.
+P_OUT = dict(BLOCK, turn=-14, lean=4, hilt=(1.5, 3.25, 1.35), blade=(0.62, 0.75, 0.22), edge=(0.7, 0, 0.7),
+             l_free=1.0, l_hand=(-0.5, 2.85, 1.35))
+P_FLICK = dict(P_OUT, turn=-8, lean=5, hilt=(0.6, 3.2, 1.7), blade=(0.12, 0.1, 0.99), edge=(1, 0, 0))
+P_CATCH = dict(P_OUT, turn=-15, hilt=(1.52, 3.28, 1.3), blade=(0.6, 0.77, 0.2))
+P_SAG = dict(P_OUT, turn=-10, lean=6, hilt=(1.4, 2.95, 1.35), blade=(0.5, 0.45, 0.6))
 
 # --- R, SLASH (rung 4): the draw cut. Sunk low and wound left, the sword drawn in at the left hip with the left
 # hand closed over the guard (there is no sheath model), then one level release out to the right at chest height,
@@ -94,7 +100,7 @@ B_COIL = dict(READY, **TWO, **WIDE, turn=22, lean=14, hips=(0, -0.55, 0), hilt=(
               r_from=(-0.35, -0.2, 0.15), l_beside=0.3, blade=(-0.45, -0.3, -0.85), head=(5, 0))
 B_COILED = dict(B_COIL, turn=24, hips=(0, -0.57, -0.02))
 B_CROSS = dict(B_COIL, turn=-10, lean=6, hips=(0, -0.3, 0.2), hilt=(0.2, 3.1, 1.6), r_from=(0, 0, 0),
-               blade=(0.3, 0.45, 0.85))
+               blade=(0.22, 0.25, 0.94))  # through the chest (2026-12-02)
 B_END = dict(B_COIL, turn=-50, lean=-3, hips=(0.02, -0.12, 0.2), hilt=(1.25, 3.6, 1.0), r_from=(0, 0, 0), l_beside=0.3,
              blade=(0.42, 0.9, -0.1), r_foot=(0.85, 0.3, -1.0, 35))
 B_HOLD = dict(B_END, turn=-48, lean=-1, hilt=(1.23, 3.55, 1.0), blade=(0.45, 0.87, -0.15), r_foot=(0.85, 0, -1.1, 35))
@@ -108,10 +114,10 @@ CLIPS = {
     "SamRise": (8, [(1, READY, "io", "READY"), (5, R_DIP, "out2", "DIP"), (7, R_PASS, "in2", "PASS"),
                     (8, R_CROSS, "lin", "CROSS"), (11, R_END, "out2", "END"), (19, R_HOLD, "io", "HOLD"),
                     (31, R_LOWER, "io", "LOWER"), (37, SIDE, "lin", "SIDE"), (45, READY, "out2", "HOME")]),
-    "SamSlam": (19, [(1, S_AIR, "io", "AIR"), (12, S_TIP, "io", "TIP"), (19, S_CROSS, "in2", "CROSS"),
+    "SamSlam": (19, [(1, S_AIR, "io", "AIR"), (12, S_TIP, "io", "TIP"), (18, S_TIP_HELD, "io", "HELD"), (19, S_CROSS, "lin", "CROSS"),
                      (22, S_LAND, "out2", "LAND"), (31, S_HOLD, "io", "HOLD"), (44, S_RISE, "io", "RISE"),
                      (50, SIDE, "lin", "SIDE"), (57, READY, "out2", "HOME")]),
-    "SamParry": (4, [(1, BLOCK, "io", "BLOCK"), (4, P_FLICK, "in2", "CROSS"), (6, P_CATCH, "out2", "CATCH"),
+    "SamParry": (4, [(1, BLOCK, "io", "BLOCK"), (4, P_FLICK, "in2", "CROSS"), (8, P_CATCH, "out2", "CATCH"),
                      (12, P_CATCH, "lin", "HOLD"), (20, P_SAG, "io", "SAG"), (30, BLOCK, "io", "BLOCK")]),
     "SamSlash": (15, [(1, READY, "io", "READY"), (10, L_DRAW, "out2", "DRAW"), (13, L_HELD, "io", "HELD"),
                       (14, L_PASS, "in2", "PASS"), (15, L_CROSS, "lin", "CROSS"), (17, L_END, "out2", "END"),
