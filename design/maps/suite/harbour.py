@@ -1478,7 +1478,66 @@ def flat_mat(name, rgb):
     return m
 
 
+# THE CUT FLOOR (artpass-8, 2026-12-01; his yes to the play-test preview): the floor's pieces come from
+# harbour_floor_cut.py (its docstring has the why): fresh snow, trodden snow, its shadow lip, packed snow, frost and ice,
+# all on one plane with shared outlines; the snow runs to the rim, so the cell floor's Edge ring is not built.
+# `--floor=cells` builds the floor as it was until then (five meshes on the 2-stud grid).
+FLOOR_CUT = "--floor=cells" not in sys.argv
+FLOOR_OUT = 0.1  # the cut floor reaches this far past the circle, as Map 1's
+
+
+def arena_floor_cut():
+    """The fighting surface as harbour_floor_cut.py cuts it: six flat meshes that never overlap. No texture and no UVs:
+    each takes its flat colour, Material and Textures in Studio (floor_setup.luau)."""
+    if _d not in sys.path:
+        sys.path.insert(0, _d)
+    import hashlib
+
+    import harbour_floor as HF
+
+    # the pieces are cut by `python harbour_floor_cut.py shapes` (numpy + scipy: not in Blender's Python) and read here
+    src = os.path.join(_d, "..", "out", "suite", "harbour_floor_cut")
+    assert os.path.exists(os.path.join(src, "pieces.json")), "run `python harbour_floor_cut.py shapes` first"
+    S = json.load(open(os.path.join(src, "shapes.json"), encoding="utf-8"))
+    meta = json.load(open(os.path.join(src, "pieces.json"), encoding="utf-8"))
+    sha = hashlib.sha1(open(os.path.join(_d, "harbour_floor_cut.py"), "rb").read().replace(b"\r\n", b"\n")).hexdigest()
+    assert meta["source_sha1"] == sha, "harbour_floor_cut.py changed since its shapes were cut: run `python harbour_floor_cut.py shapes`"
+    names, area = [], {}
+    for layer in meta["order"]:
+        d = S[layer]
+        part = meta["pieces"][layer]["mesh"].split("_", 1)[1]
+        bm = bmesh.new()
+        vs = [bm.verts.new((d["v"][2 * k], -d["v"][2 * k + 1], 0.0)) for k in range(len(d["v"]) // 2)]
+        flat = 0
+        for k in range(0, len(d["t"]), 3):
+            a, b, c = (vs[i].co for i in d["t"][k : k + 3])
+            # the cut leaves a few triangles of no area (three points in a line after rounding to 0.001): they draw
+            # nothing and are left out; a real triangle that looked down would stop the build
+            if (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x) < 1e-6:
+                flat += 1
+                continue
+            bm.faces.new((vs[d["t"][k]], vs[d["t"][k + 1]], vs[d["t"][k + 2]]))
+        bm.normal_update()
+        assert all(f.normal.z > 0.5 for f in bm.faces), ("a face of the cut floor does not look up", layer)
+        assert flat <= len(d["t"]) // 3 // 50, ("too many flat triangles in the cut floor", layer, flat)
+        area[layer] = sum(f.calc_area() for f in bm.faces)
+        rgb = tuple(meta["pieces"][layer]["colour"])
+        obj = make(f"Map_{NAME}_Floor", part, "snow_top", bm, "Map")
+        obj.data.materials.append(flat_mat(f"Map_{NAME}_Floor_{part}_Flat", rgb))
+        PAINTED.append(obj)
+        names.append((obj.name, rgb))
+        print(f"FLOOR {obj.name}: {len(obj.data.polygons)} triangles" + (f" ({flat} of no area left out)" if flat else ""), flush=True)
+    n = 256
+    disc = 0.5 * n * (HF.R + FLOOR_OUT) ** 2 * math.sin(math.tau / n)
+    assert abs(sum(area.values()) - disc) < 1.0, ("the cut floor does not add up", area, disc)
+    print("FLOOR cut: " + ", ".join(f"{k} {v / disc:.1%}" for k, v in area.items()), flush=True)
+    map_data(("Floor", "Rim"), HF.SNOW_RGB, "Snow")
+    DATA["floor_studs"] = dict(FLOOR_STUDS, colours={nm: list(rgb) for nm, rgb in names})
+
+
 def arena_floor():
+    if FLOOR_CUT:
+        return arena_floor_cut()
     sys.path.insert(0, _d)
     import harbour_floor as HF
     L_ = HF.layout()

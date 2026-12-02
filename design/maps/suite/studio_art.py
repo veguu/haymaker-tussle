@@ -29,7 +29,9 @@ BACKUP = next((a.split("=", 1)[1] for a in sys.argv[3:] if a.startswith("--backu
 PROBES = {"Meadow": {"Map_Meadow_Crag_Deep": (4.01, -136.967, 0.279), "Map_Meadow_Crag_Rock_1": (0.087, -31.809, 0.51),  # artpass-3's slabs (meadow_art_rim.json)
                      "Map_Meadow_Core_Stone": (0.0, -75.15, 0.0), "Map_Meadow_Pond_Reeds": (-2.14, 2.551, -1.95)},
           # artpass-5: the arena's own rim (quarry_game/manifest.json; read the same in the live template 2026-11-30)
-          "Quarry": {"Map_Quarry_Rim_Rock": (-0.637, -89.397, 3.722), "Map_Quarry_Rim_Deep": (0.0, -140.227, 0.0)}}[MAP]
+          "Quarry": {"Map_Quarry_Rim_Rock": (-0.637, -89.397, 3.722), "Map_Quarry_Rim_Deep": (0.0, -140.227, 0.0)},
+          # artpass-8: the arena's own rim (harbour_game/manifest.json)
+          "Harbour": {"Map_Harbour_Rim_Deep_Arena": (0.0, -128.716, 0.0), "Map_Harbour_Rim_Granite_Arena": (3.61, -84.766, -1.736)}}[MAP]
 out = os.path.join(SUITE, BUILD)
 land = json.load(open(os.path.join(out, "landmarks.json"), encoding="utf-8"))
 bands = land.get("pond", {}).get("water", {}).get("bands", {})
@@ -44,6 +46,15 @@ if MAP == "Meadow":
     LIKE["Map_Meadow_Floor_Tramp"] = ("Map_Meadow_Floor_Grass", None)
     LIKE["Map_Meadow_Floor_Lip"] = ("Map_Meadow_Floor_Dirt", None)
     FLAT |= {"Map_Meadow_Floor_" + n for n in ("Grass", "Tramp", "Dirt", "Lip", "PondShore", "PondBed")}
+# artpass-8: Map 3's CUT FLOOR (harbour_floor_cut.py): Floor_Snow and Floor_Trod are replaced, four are NEW; every one
+# is a flat colour (colours, Materials and Textures come afterwards from harbour_floor_cut.py's floor_setup.luau, which
+# also takes out the old Floor_Stream, Floor_Patch and Floor_Edge)
+if MAP == "Harbour":
+    LIKE["Map_Harbour_Floor_Packed"] = ("Map_Harbour_Floor_Trod", None)
+    LIKE["Map_Harbour_Floor_Lip"] = ("Map_Harbour_Floor_Trod", None)
+    LIKE["Map_Harbour_Floor_Frost"] = ("Map_Harbour_Floor_Snow", None)
+    LIKE["Map_Harbour_Floor_Ice"] = ("Map_Harbour_Floor_Stream", None)
+    FLAT |= {"Map_Harbour_Floor_" + n for n in ("Snow", "Trod", "Packed", "Lip", "Frost", "Ice")}
 
 for patch in PATCHES:
     info = json.load(open(os.path.join(out, "export_patch", patch + ".json"), encoding="utf-8"))["meshes"]
