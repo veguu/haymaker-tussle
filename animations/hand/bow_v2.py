@@ -147,7 +147,7 @@ AIR = dict(l_foot=(-0.6, 0.5, 0.75, -10), l_knee=(0, 0.3, 0.6), r_foot=(0.75, 0.
 RAIN = dict(AIR, turn=-40, lean=24, bank=-2, hips=(0, -0.1, 0.05), l_hand=(-0.55, 1.75, 1.6), bow_roll=0, r_on=1.0,
             head=(28, 0))
 RAIN_LOOSED = dict(RAIN, lean=20, l_hand=(-0.55, 1.95, 1.65), r_on=0.0, r_hand=(1.6, 4.25, -1.2))
-RAIN_FOLLOW = dict(RAIN_LOOSED, lean=19, r_hand=(1.85, 3.8, -0.9))
+RAIN_FOLLOW = dict(RAIN_LOOSED, lean=19, r_hand=(1.9, 3.9, -0.3))
 RAIN_UP = dict(GUARD, **AIR, lean=8, hips=(0, -0.1, 0))
 SHOTRAIN = [(1, RAIN, "io", "DRAWN"), (2, RAIN, "lin", "HELD"), (3, RAIN_LOOSED, "lin", "LOOSE"),
             (5, RAIN_FOLLOW, "out2", "FOLLOW"), (7, dict(RAIN_FOLLOW, r_on=0.0, r_hand=(0.85, 3.85, 1.0)), "io", "BACK"),
