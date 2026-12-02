@@ -390,7 +390,8 @@
    "AfkEnabled": true,
    "AfkToggleSeconds": 0.5,
    "BotFill": 25,
-   "BotFillStudioOnly": false
+   "BotFillStudioOnly": false,
+   "EndWhenOnlyBots": true
   },
   "Lobby": {
    "Enabled": true,
