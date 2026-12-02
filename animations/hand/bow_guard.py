@@ -1,4 +1,4 @@
-"""BowGuard: the Archer's looping guard stance (animations/hand/bow_stance.py says what it is). The game plays it in
+"""SUPERSEDED 2026-12-02 by bow_v2.py (the Archer remade in kit_clip.py's bow mode; design/kits/archer_blueprint_v2.md). BowGuard: the Archer's looping guard stance (animations/hand/bow_stance.py says what it is). The game plays it in
 place of the boxing Guard for a fighter wearing the Archer kit, breathing a little so the hold is alive.
 
   blender.exe -b --factory-startup --python-exit-code 1 --python animations/hand/bow_guard.py -- block|spline

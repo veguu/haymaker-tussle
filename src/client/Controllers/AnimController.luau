@@ -44,6 +44,8 @@ end
 local function handClipWanted(name: string): boolean
 	return RunService:IsStudio() or AnimAssetIds[name] ~= nil
 end
+-- The moving clips that pose the arms and get an armless twin for a kit's wearer (built below, chosen by moverOf).
+local ARMLESS_TWINS = { "Sprint", "Brake", "BrakeSettle", "Land" }
 do
 	for name, clip in require(ReplicatedStorage.Shared.Config.AnimClipsHand) :: any do
 		if handClipWanted(name) then
@@ -188,6 +190,23 @@ do
 			body.frames[index] = { t = frame.t, pose = pose }
 		end
 		Clips.StanceBody = body
+	end
+	-- The same holds for moving. Sprint (Movement priority), Brake, BrakeSettle and Land (Action) all pose both
+	-- arms, so they took a kit's arms off its stance: on a run the weapon swung with the arm, and the Archer's bow
+	-- faced backwards on every back-swing (the owner, 2026-12-02: "archer is still holding the bow wrong"). Each
+	-- has an armless twin, `<name>Body`, played in its place while the fighter wears a kit stance.
+	for _, name in ARMLESS_TWINS do
+		local clip = Clips[name]
+		if clip then
+			local body = table.clone(clip)
+			body.frames = {}
+			for index, frame in clip.frames do
+				local pose = table.clone(frame.pose)
+				pose["Right Arm"], pose["Left Arm"] = nil, nil
+				body.frames[index] = { t = frame.t, pose = pose }
+			end
+			Clips[`{name}Body`] = body
+		end
 	end
 end
 -- Which stance stands in for Guard, by kit. Only where the clip exists (Studio, until it is uploaded).
@@ -529,6 +548,8 @@ local function setUpFighter(model: Model): Fighter?
 			"AxeGuardStance",
 			"BowGuardStance",
 			"StanceBody",
+			"SprintBody",
+			"BrakeBody",
 			"SamBlockRun",
 			"AxeBlockRun",
 			"BowBlockRun",
@@ -541,6 +562,20 @@ local function setUpFighter(model: Model): Fighter?
 	end
 	fighters[model] = fighter
 	return fighter
+end
+
+-- A moving clip (ARMLESS_TWINS) as this fighter plays it: its armless twin under a kit's stance, so the kit's arms
+-- and weapon keep the stance while the legs run, brake and land. The other of the two, to fade out.
+local function moverOf(
+	fighter: Fighter,
+	name: string,
+	armless: boolean
+): (AnimationTrack?, AnimationTrack?)
+	local full, body = fighter.tracks[name], fighter.tracks[`{name}Body`]
+	if armless and body then
+		return body, full
+	end
+	return full, body
 end
 
 local function setWeight(track: AnimationTrack?, weight: number, fade: number?)
@@ -777,6 +812,13 @@ local function updateFighter(model: Model, dt: number)
 
 	applyBodyOffset(fighter, now, airborne, dt)
 
+	-- The kit's own stance (KIT_STANCES) where it has one. Under it the standing, running, braking and landing
+	-- clips play armless (StanceBody, ARMLESS_TWINS), so the kit's arms and weapon hold the stance throughout.
+	local kit = kitOf(model)
+	local stanceName = kit and KIT_STANCES[kit]
+	local kitStance = stanceName and fighter.tracks[stanceName]
+	local armless = kitStance ~= nil and fighter.tracks.StanceBody ~= nil
+
 	-- Being knocked about in the air: stretched while launched, trailing when driven down.
 	local air = model:GetAttribute("HT_Air")
 	local knocked = air ~= nil
@@ -799,21 +841,23 @@ local function updateFighter(model: Model, dt: number)
 		and now - fighter.hitAt < cfg.SkidHoldSeconds
 		and sliding < -cfg.SkidMinSpeed
 	setWeight(fighter.tracks.HitSkid, if skidding and not fighter.cutscene then 1 else 0, FAST_FADE)
-	if fighter.skidding and not skidding and not airborne and fighter.tracks.BrakeSettle then
-		fighter.tracks.BrakeSettle:Play(FAST_FADE, 0.8, 1)
+	local settleAfterSkid = moverOf(fighter, "BrakeSettle", armless)
+	if fighter.skidding and not skidding and not airborne and settleAfterSkid then
+		settleAfterSkid:Play(FAST_FADE, 0.8, 1)
 	end
 	fighter.skidding = skidding
 
 	-- Coming down hard, unless the floor's arrival already had its own moment.
+	local land = moverOf(fighter, "Land", armless)
 	if
 		fighter.wasAirborne
 		and not airborne
 		and fighter.lastRise <= -cfg.LandMinFallSpeed
 		and not onFloorHit
-		and fighter.tracks.Land
+		and land
 	then
 		local still = 1 - clamp01(speed / cfg.LandFullStillSpeed)
-		fighter.tracks.Land:Play(KICK_FADE, math.max(still, cfg.LandWeightMin), 1)
+		land:Play(KICK_FADE, math.max(still, cfg.LandWeightMin), 1)
 	end
 	fighter.wasAirborne = airborne
 	fighter.lastRise = velocity.Y
@@ -845,30 +889,34 @@ local function updateFighter(model: Model, dt: number)
 	end
 	local braking = fighter.brakingFor >= cfg.BrakeHoldSeconds
 
-	local sprint = fighter.tracks.Sprint
+	-- The run, armless under a kit's stance; its twin keeps the same stride (same speed) at no weight, so a kit
+	-- put on or off mid-run swaps between them without restarting the stride.
+	local sprint, spareSprint = moverOf(fighter, "Sprint", armless)
+	setWeight(spareSprint, 0, FAST_FADE)
 	if sprint then
+		local stride
 		if fighter.dashing then
 			-- a scripted dash (the ultimate's rush): full sprint at the top stride, whatever the body's velocity says
 			setWeight(sprint, 1, FAST_FADE)
-			sprint:AdjustSpeed(cfg.RunRampEnd * cfg.RunPaceMax)
+			stride = cfg.RunRampEnd * cfg.RunPaceMax
 		else
 			local blend =
 				clamp01((speed - cfg.SprintBlendLow) / (cfg.SprintBlendHigh - cfg.SprintBlendLow))
 			setWeight(sprint, if grounded and not braking then blend else 0)
-			sprint:AdjustSpeed(ramp * pace)
+			stride = ramp * pace
+		end
+		sprint:AdjustSpeed(stride)
+		if spareSprint then
+			spareSprint:AdjustSpeed(stride)
 		end
 	end
 	-- The guard: the kit's own stance where it has one (KIT_STANCES), the boxing Guard otherwise.
-	local kit = kitOf(model)
-	local stanceName = kit and KIT_STANCES[kit]
-	local kitStance = stanceName and fighter.tracks[stanceName]
 	-- The standing body. Under a kit's stance it is the body without the boxing arms (StanceBody).
 	local standing = if grounded
 			and speed < cfg.StanceMaxSpeed
 			and not fighter.dashing
 		then 1
 		else 0
-	local armless = kitStance ~= nil and fighter.tracks.StanceBody ~= nil
 	setWeight(fighter.tracks.Stance, if armless then 0 else standing)
 	setWeight(fighter.tracks.StanceBody, if armless then standing else 0)
 	setWeight(fighter.tracks.Guard, if kitStance then 0 else 1, 0.15)
@@ -897,12 +945,17 @@ local function updateFighter(model: Model, dt: number)
 		fighter.brakeSpeed = speed
 	end
 	local brakeShare = clamp01(fighter.brakeSpeed / maxSpeed)
+	local brake, spareBrake = moverOf(fighter, "Brake", armless)
+	setWeight(spareBrake, 0, cfg.BrakeFadeOut)
 	if braking then
-		setWeight(fighter.tracks.Brake, math.max(cfg.BrakeWeightMin, brakeShare), cfg.BrakeFadeIn)
+		setWeight(brake, math.max(cfg.BrakeWeightMin, brakeShare), cfg.BrakeFadeIn)
 	else
-		setWeight(fighter.tracks.Brake, 0, cfg.BrakeFadeOut)
+		setWeight(brake, 0, cfg.BrakeFadeOut)
 	end
-	local settle = fighter.tracks.BrakeSettle
+	local settle, spareSettle = moverOf(fighter, "BrakeSettle", armless)
+	if spareSettle and spareSettle.IsPlaying then
+		spareSettle:Stop(FAST_FADE)
+	end
 	if settle then
 		if
 			fighter.wasBraking

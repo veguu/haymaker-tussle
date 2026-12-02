@@ -190,6 +190,20 @@ if all.Stance then
 	end
 	all.StanceBody = body
 end
+-- The armless twins of the moving clips, played under a kit's stance (AnimController ARMLESS_TWINS; keep in step).
+for _, name in { "Sprint", "Brake", "BrakeSettle", "Land" } do
+	local clip = all[name]
+	if clip then
+		local body = table.clone(clip)
+		body.frames = {}
+		for index, frame in clip.frames do
+			local pose = table.clone(frame.pose)
+			pose["Right Arm"], pose["Left Arm"] = nil, nil
+			body.frames[index] = { t = frame.t, pose = pose }
+		end
+		all[`{name}Body`] = body
+	end
+end
 
 local wanted = process.args
 fs.writeDir(OUT)

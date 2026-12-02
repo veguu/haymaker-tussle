@@ -66,18 +66,20 @@ return {
 		ArrowPass = -0.135, -- the shaft passes the grip this far to the side (model x): the bow's outer side
 		SwapAt = 0.5, -- the drawn model shows once this share of the pull is done
 
-		-- Each bow clip's two moments, in the clip's own seconds (animations/hand/bow_shots.py, (frame - 1) / 60).
+		-- Each bow clip's two moments, in the clip's own seconds (animations/hand/bow_v2.py prints them, as
+		-- (frame - 1) / 60; v2, 2026-12-02: every release at or before the game's windup).
 		-- Nock: the arrow shows on the string. Drawn: the last frame at full draw (it leaves on the next).
 		-- Renock to Away: a quick shot ends with the next arrow back on the string, held until it goes home.
 		-- The chain's later shots start from that re-nock, so their arrow is on the string from their first frame.
 		Clips = {
-			BowShot = { Nock = 0.0667, Drawn = 0.1167, Renock = 0.3, Away = 0.65 },
-			BowShot2 = { Nock = 0, Drawn = 0.1167, Renock = 0.3, Away = 0.65 },
-			BowShot3 = { Nock = 0, Drawn = 0.1167, Renock = 0.3, Away = 0.65 },
-			BowShotFull = { Nock = 0, Drawn = 0.2167 },
-			BowRain = { Nock = 0.0667, Drawn = 0.1167 }, -- T: the snap shot tipped down
-			BowSlam = { Nock = 0.05, Drawn = 0.1 }, -- the slam: one arrow steeply down
-			BowRise = { Nock = 0.0667, Drawn = 0.1167 }, -- M1 then Space: canted up
+			BowShot = { Nock = 0.0333, Drawn = 0.0833, Renock = 0.2333, Away = 0.6167 },
+			BowShot2 = { Nock = 0, Drawn = 0.0833, Renock = 0.2333, Away = 0.6167 },
+			BowShot3 = { Nock = 0, Drawn = 0.0833, Renock = 0.2333, Away = 0.6167 },
+			BowShotFull = { Nock = 0, Drawn = 0.1833 },
+			-- T: one beat a play (4 beats 0.12 s apart); drawn before the clip starts, so its Nock is negative
+			BowRain = { Nock = -0.1, Drawn = 0.0167 },
+			BowSlam = { Nock = 0.0333, Drawn = 0.1167 }, -- the slam: one arrow steeply down
+			BowRise = { Nock = 0.0333, Drawn = 0.1333 }, -- M1 then Space: canted up on the legs' drive
 		},
 		CrossGrace = 0.06, -- a clip first seen this far past its draw still looses (a swing faster than a frame)
 		NockGrace = 0.15, -- the re-nocked arrow stays this long after its clip stops: the next shot takes it over

@@ -1,4 +1,4 @@
-"""The Archer's chain: four bow shots that FLOW, and the downward shot of its T. The LEFT hand holds the bow out,
+"""SUPERSEDED 2026-12-02 by bow_v2.py (the Archer remade in kit_clip.py's bow mode; design/kits/archer_blueprint_v2.md). The Archer's chain: four bow shots that FLOW, and the downward shot of its T. The LEFT hand holds the bow out,
 the right hand comes to the string, draws back past the cheek and lets go: the release is the clip's "contact"
 (the right hand's fastest frame is the snap back off the string), so the arrow leaves on the strike.
 

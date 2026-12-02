@@ -1,4 +1,4 @@
-"""The Archer's other moves. The chain and the T's downward shot are in bow_shots.py; these come out of the guard
+"""SUPERSEDED 2026-12-02 by bow_v2.py (the Archer remade in kit_clip.py's bow mode; design/kits/archer_blueprint_v2.md). The Archer's other moves. The chain and the T's downward shot are in bow_shots.py; these come out of the guard
 (bow_stance.py) and go home to it.
 
 The owner's animation brief (2026-11-30, ARCHER):
