@@ -50,3 +50,17 @@ updated to the new frames. Changes 1 to 3 do not move the full-draw pose and can
 From the game camera each shot shows the draw (arms coming level), a snapping release (hand flung, body recoiling),
 and a breathing re-nock; the fourth is visibly the strongest; in Blender, the drawing hand is within about 0.4 studs
 of the nock on every full-draw frame, and the arrow leaves on the strike frame.
+
+## Built 2026-12-01, and the limit found
+
+- Built: changes 1 and 2 (a snapping release: the drawing hand flung further back, the body recoiling 3 to 6
+  degrees, the bow arm kicking up 5; a breathing re-nock instead of a 21-frame freeze), in bow_shots.py.
+- **New check, `animations/hand/bow_check.py`:** holds the real bow models in the left hand the way the game does and
+  prints the drawing hand's distance from the nock on every frame (optionally renders game-camera stills with the bow).
+  It agrees with Studio: 0.32 to 0.45 studs at full draw on the quick shots, 0.12 to 0.28 on the strong shot.
+- **Why the shots stay at about 52 to 64 degrees side-on:** the drawn bow puts the nock 2.06 studs behind the bow hand,
+  and an R6 arm only reaches about 2.2 studs from its shoulder. Turning further side-on moves the right shoulder back
+  until no arm angle reaches the nock. Going further needs the right arm slid off its shoulder (an R6 cheat) and the
+  check re-run; worth trying only if the play test says the shots read too front-on.
+- From the game camera the bow mostly hides behind the body (its top tip shows above the head); what reads is the
+  draw arm's fling on the release and the arrow's flight.
