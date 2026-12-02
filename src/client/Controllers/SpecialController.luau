@@ -440,7 +440,34 @@ function SpecialController:KnitStart()
 		fx:KitSpecial(character, skillId, facing(root))
 		local move = moveOf(skillId, cfg)
 		afterStartup(token, cfg.Startup, function()
-			if move then
+			if not move then
+				return
+			end
+			if move.Kind == "burst" then
+				-- A run along the floor: the rework's own dash path (Fly). (The skill-move runner's burst writes the
+				-- old game's dash state, which the rework's movement no longer runs: measured 2026-12-02, a 110
+				-- studs/s skate went 7 studs.) "travel" keeps the way the body is already going.
+				local dir = facing(root)
+				if move.Aim == "travel" then
+					local v = root.AssemblyLinearVelocity
+					local level = Vector3.new(v.X, 0, v.Z)
+					if level.Magnitude > 8 then
+						dir = level.Unit
+					end
+				end
+				local distance = clip(root.Position, dir, move.Speed * move.Seconds)
+				if distance >= 1 then
+					movement:Fly({
+						dir = dir,
+						speed = move.Speed,
+						distance = distance,
+						seconds = distance / move.Speed + 0.05 + RUN_RAMP * 0.4,
+						ramp = RUN_RAMP,
+						ground = true,
+						exitSpeed = 12,
+					})
+				end
+			else
 				movement:SkillMove(nil, move)
 			end
 		end)
@@ -457,8 +484,36 @@ function SpecialController:KnitStart()
 		moving(character, root, "FlipTrap", cfg, token, "KitT")
 		return nil
 	end
+	-- BEAST T: one push up and across, aimed to come down on the nearest fighter, then gravity (the rework's Launch).
+	-- (Through the skill-move runner its 46 studs/s lift never left the floor: measured 2026-12-02, it rose 0.6 studs.)
 	play.BeastLeap = function(character, root, cfg, token)
-		moving(character, root, "BeastLeap", cfg, token, "KitT")
+		anim:PlaySwing(character, "KitT", cfg.Startup)
+		fx:KitSpecial(character, "BeastLeap", facing(root))
+		afterStartup(token, cfg.Startup, function()
+			local up = cfg.Up * 1.3
+			local air = 2 * up / workspace.Gravity
+			local dir, distance = facing(root), nil
+			for _, other in CollectionService:GetTagged(COMBATANT_TAG) do
+				local theirs = other ~= character and other:FindFirstChild("HumanoidRootPart")
+				if
+					theirs
+					and theirs:IsA("BasePart")
+					and other:GetAttribute("HT_Spectating") == nil
+				then
+					local offset = theirs.Position - root.Position
+					local flat = Vector3.new(offset.X, 0, offset.Z)
+					if
+						flat.Magnitude > 0.5
+						and flat.Magnitude <= cfg.Range
+						and (not distance or flat.Magnitude < distance)
+					then
+						dir, distance = flat.Unit, flat.Magnitude
+					end
+				end
+			end
+			local flatSpeed = if distance then math.min(distance / air, cfg.MaxSpeed) else cfg.Speed
+			movement:Launch(Vector3.new(dir.X * flatSpeed, up, dir.Z * flatSpeed))
+		end)
 		return nil
 	end
 	play.Wingbeat = function(character, root, cfg, token)

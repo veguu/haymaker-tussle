@@ -218,7 +218,7 @@ end
 local function fireBlast(at: Vector3, radius: number)
 	local cf = CFrame.new(at)
 	burst("Fireball", cf, {
-		flash(radius * 1.2),
+		flash(radius * 0.7),
 		L({
 			name = "fire ball",
 			tex = Lib.VsFlamePuffs,
@@ -226,7 +226,7 @@ local function fireBlast(at: Vector3, radius: number)
 			life = { 0.45, 0.6 },
 			count = 6,
 			colour = "light",
-			bright = 3,
+			bright = 2.2,
 			emit = 0.6,
 			speed = { 4, 10 },
 			drag = 6,
@@ -694,9 +694,9 @@ local function twister(_character: Model, root: BasePart, look: Vector3)
 								orient = "flat",
 								size = { { 0, 2.4 + level * 1.4 }, { 1, 3.2 + level * 1.6 } },
 								life = { 0.2 },
-								colour = if level == 1 then "hot" else "light",
+								colour = if level == 1 then "light" else "mid",
 								bright = 2.5,
-								emit = 0.5,
+								emit = 0.25,
 								spin = { 600, 800 },
 								transp = { { 0, 0.3 }, { 1, 1 } },
 								z = 0.5,
@@ -713,12 +713,12 @@ local function twister(_character: Model, root: BasePart, look: Vector3)
 						tex = Lib.VsCloud,
 						size = { { 0, 4.5 }, { 1, 6 } },
 						life = { 0.25 },
-						colour = "light",
-						bright = 0.8,
-						emit = 0.2,
+						colour = "deep",
+						bright = 1,
+						emit = 0,
 						spin = { 400, 600 },
 						rot = { 0, 360 },
-						transp = { { 0, 0.5 }, { 1, 1 } },
+						transp = { { 0, 0.25 }, { 1, 1 } },
 						z = -0.2,
 					}),
 					L({
