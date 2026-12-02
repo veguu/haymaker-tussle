@@ -37,15 +37,24 @@ local Clips: any = AnimVariants.all(AnimClips :: any)
 for name, clip in require(ReplicatedStorage.Shared.Config.AnimClipsUltimate) :: any do
 	Clips[name] = clip
 end
--- Hand-keyed clips (the .blend files in animations/hand, written by animations/export_hand_clips.py). STUDIO ONLY
--- for now (jab-1, a test piece): none is uploaded, so in a live game they could not play.
-if RunService:IsStudio() then
+-- Hand-keyed clips (the .blend files in animations/hand, written by animations/export_hand_clips.py). In Studio
+-- every one is used (registered at run time); in a live game only those UPLOADED (an id in Config/AnimAssetIds),
+-- so a kit whose clips are not uploaded yet still falls back to the boxer's swings there instead of playing
+-- nothing (2026-12-01, ahead of the kit clips' upload).
+local function handClipWanted(name: string): boolean
+	return RunService:IsStudio() or AnimAssetIds[name] ~= nil
+end
+do
 	for name, clip in require(ReplicatedStorage.Shared.Config.AnimClipsHand) :: any do
-		Clips[name] = clip
+		if handClipWanted(name) then
+			Clips[name] = clip
+		end
 	end
 	-- The left jab: the hand-keyed right jab mirrored on the same Guard (animations/hand/mirror_jab.py).
 	for name, clip in require(ReplicatedStorage.Shared.Config.AnimClipsHandMirror) :: any do
-		Clips[name] = clip
+		if handClipWanted(name) then
+			Clips[name] = clip
+		end
 	end
 	-- The weapon kits' own clips, one module per kit (Studio's script size limit).
 	for _, module in
@@ -58,7 +67,9 @@ if RunService:IsStudio() then
 		}
 	do
 		for name, clip in require((ReplicatedStorage.Shared.Config :: any)[module]) :: any do
-			Clips[name] = clip
+			if handClipWanted(name) then
+				Clips[name] = clip
+			end
 		end
 	end
 	-- A jab thrown ON THE MOVE: the same clip without its leg tracks, so the legs keep walking under

@@ -692,6 +692,15 @@ local SWING_RIBBON_LIFE = 0.1 -- seconds each bit of a swing's ribbon lasts (the
 --- the air (Fx/SwingTrailFx). The spark is kept for punches that land (HitBurst).
 function FxController:Swing(character: Model)
 	local arm = Knit.GetController("AnimController"):SwingArm(character)
+	-- A kit weapon the clips move (the katana, the greataxe) is in the right hand: its own tip draws the ribbon.
+	if arm and arm.Name == "Right Arm" then
+		for _, child in character:GetChildren() do
+			if child:IsA("BasePart") and child:FindFirstChild("HT_WeaponJoint") then
+				arm = child
+				break
+			end
+		end
+	end
 	if arm then
 		local punch = GameConfig.Punch
 		SwingTrailFx.play(

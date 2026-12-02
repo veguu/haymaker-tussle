@@ -64,16 +64,26 @@ local function thinLine(limb: BasePart, name: string, height: number, half: numb
 	return made
 end
 
+-- A HELD WEAPON the clips move (a part named HT_Weapon_*: the katana, the greataxe; KitWeapons Animated) draws
+-- the ribbon with its own tip, not the arm's fist: its length runs up its own Y from the grip end, so the tip
+-- is its upper end, and the faint body covers the outer part of the blade (2026-12-01: on the arm, a sword's
+-- trail traced the hand, a stud from the hilt, and missed the sweep the blade makes).
+local WEAPON_PREFIX = "HT_Weapon_"
+local WEAPON_BODY = 0.55 -- share of the weapon's length the faint body covers, from the tip in
+
 local function build(limb: BasePart): Rig
-	-- A limb's fist or foot is its lower end.
-	local fist = -limb.Size.Y / 2
-	local tip = fist - REACH
+	local weapon = string.sub(limb.Name, 1, #WEAPON_PREFIX) == WEAPON_PREFIX
+	-- `inward` points from the tip back toward the hand along the part's Y. A limb's fist or foot is its lower
+	-- end, and the line runs REACH past it; a weapon's tip is its upper end.
+	local inward = if weapon then -1 else 1
+	local tip = if weapon then limb.Size.Y / 2 else -limb.Size.Y / 2 - REACH
+	local bodyLength = if weapon then limb.Size.Y * WEAPON_BODY else BODY
 
 	-- The faint wide body: flat in the plane of the swing, brightest along the tip's path.
 	local body = Instance.new("Trail")
 	body.Name = "HT_SwingBody"
 	body.Attachment0 = attachment(limb, "HT_SwingBodyTip", tip)
-	body.Attachment1 = attachment(limb, "HT_SwingBodyIn", tip + BODY)
+	body.Attachment1 = attachment(limb, "HT_SwingBodyIn", tip + inward * bodyLength)
 	body.Texture = FxKit.Tex.Ribbon
 	body.TextureMode = Enum.TextureMode.Stretch
 	body.TextureLength = 1
@@ -97,7 +107,7 @@ local function build(limb: BasePart): Rig
 
 	-- The coloured line just inside it: thinner, dimmer, lasting a little longer, so the hit colour
 	-- is what is left as the white goes.
-	local tint = thinLine(limb, "HT_SwingTint", tip + TINT_IN, LINE * 0.7)
+	local tint = thinLine(limb, "HT_SwingTint", tip + inward * TINT_IN, LINE * 0.7)
 	tint.LightEmission = 0.6
 	tint.Brightness = 1.6
 	tint.Transparency = fade(0, 0.15, 0.6, 0.4, 1, 1)
