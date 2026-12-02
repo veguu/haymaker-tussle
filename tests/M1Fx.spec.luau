@@ -264,7 +264,7 @@ return {
 				-- a burst may go a little bigger)
 				if not layer.finisher and layer.orient ~= "screen" then
 					assert(
-						peak(layer.size) * 2 <= 1.7,
+						peak(layer.size) * 2 <= (if kitName == "Boxer" then 2.2 else 3.4),
 						`{kitName} hit {layer.name} is {peak(layer.size) * 2} torsos`
 					)
 				end

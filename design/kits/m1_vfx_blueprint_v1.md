@@ -498,3 +498,19 @@ Samurai cut line through the target at full speed, the Archer at full speed, all
 
 Still open for the owner's verdict: the crescent textures' arcs are wider than the blade's 180-degree sweep, so from
 directly behind a cut still curls round the body more than a pure "in front" slash would.
+
+## 12. Second review pass and the class decision (2026-12-02, rework-58)
+
+- From the game camera the attacker's own body hides a torso-sized hit at the contact point. Hits grew: weapon kits x1.6,
+  the Boxer x1.25 (size test: at most 3.4 torso heights across for the weapon kits, 2.2 for the Boxer).
+- The Archer's pierce lines run along the arrow, so from behind they shrink to nothing: its camera-facing parts (pierce
+  star, petals and their dark twin, ring) grew a further x1.4; the arrow streak is wider (0.6) and emerald at
+  LightEmission 0.4 so it reads on pale floors; the release rings sit 1.6 and 2.4 studs along the shot, clear of the body.
+- Seen in play: the Archer's arrow streak and pierce from the side; the Boxer's jabs (a gold spark and glint, a dark puff)
+  from the side, its finisher (white flash, gold ring burst) from the game camera. A Boxer jab's hit is mostly hidden by
+  the attacker from directly behind.
+- **The owner, 2026-12-02: the weapon classes (sword, bow, axe) are dropped** ("classes r kinda stupid, especially with
+  our game be primarily focused on punching"); the elemental kits (Frost, Dragon ...) come back, newly designed by the
+  owner. The weapon kits' M1 sets stay in the code until those designs replace them; the runtime, the library module,
+  the placement rules and the review tools carry over. Not reviewed further: the Greataxe's floor dust, the Samurai cut
+  line at full speed, a dark arena floor.

@@ -263,8 +263,8 @@ function M1Play.release(character: Model, from: Vector3?, way: Vector3, clip: st
 		nock = { cframe = M1Fx.frame(nock, way, Vector3.yAxis) },
 		nockring = { cframe = M1Fx.frame(nock, way, Vector3.yAxis) },
 		shot = { cframe = M1Fx.frame(nock, way, Vector3.yAxis) },
-		ahead = { cframe = M1Fx.frame(nock + way, way, Vector3.yAxis) },
-		ahead2 = { cframe = M1Fx.frame(nock + way * 1.6, way, Vector3.yAxis) },
+		ahead = { cframe = M1Fx.frame(nock + way * 1.6, way, Vector3.yAxis) },
+		ahead2 = { cframe = M1Fx.frame(nock + way * 2.4, way, Vector3.yAxis) },
 	}
 	local charge = if record then record.charge else 0
 	local finisher = info.finisher == true
@@ -301,7 +301,7 @@ function M1Play.arrowTrail(part: BasePart, clip: string?)
 		trail.Attachment1 = a1
 		trail.Texture = style.tex.id
 		trail.Lifetime = style.life
-		trail.LightEmission = 1
+		trail.LightEmission = if style == flight.body then 0.4 else 1
 		trail.LightInfluence = 0
 		trail.Brightness = style.bright
 		trail.FaceCamera = true
