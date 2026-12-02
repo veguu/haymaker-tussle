@@ -73,11 +73,12 @@ Abilities.RoundPay = {
 	MinFighters = 2,
 }
 
--- THE FOUR ACTIVE KITS (the combat rework, 2026-11-29), one per class. Each is free and everyone has all
--- four. T is the kit's MOBILITY attack and R its SPECIAL attack: both single presses, and the main thing
--- that sets the kits apart (their numbers are Config/CombatConfig.Specials, their rules
--- Server/Services/SpecialService). The shop and the Classes page list kits in this order.
-Abilities.Order = { "Boxer", "Samurai", "Archer", "Greataxe" }
+-- THE ACTIVE KITS. The combat rework (2026-11-29) had four, one per class; on 2026-12-02 the owner dropped the
+-- weapon classes (Samurai, Archer, Greataxe: archived below) and the Boxer is the one kit until the new kits are
+-- designed. T is the kit's MOBILITY attack and R its SPECIAL attack: both single presses (their numbers are
+-- Config/CombatConfig.Specials, their rules Server/Services/SpecialService). The shop and the Classes page list
+-- kits in this order.
+Abilities.Order = { "Boxer" }
 
 Abilities.Kits = {
 	Boxer = {
@@ -99,6 +100,33 @@ Abilities.Kits = {
 			built = true,
 		},
 	},
+} :: { [string]: Kit }
+
+-- THE ARCHIVE. Every kit from before the rework, kept whole: its entry here, its skills' numbers further
+-- down this file (Blink, Cyclone, KitMoves, KitSwings), its handlers in AbilityController, AbilityService,
+-- CombatService and SkillCastService, and its effects and models under Client/Fx. None of it is ACTIVE:
+-- no kit in Abilities.Kits gives these skills, so no key reaches them and the server refuses them.
+-- A player who owned or wore one keeps that on their saved profile (`archived`, Core/AbilityKit.sanitize)
+-- and plays the default kit meanwhile.
+-- TO RESTORE ONE: move its entry from ARCHIVED_KITS into Abilities.Kits and add its id to Abilities.Order.
+-- Its ownership comes back for everyone who had it.
+local ARCHIVED_ORDER = {
+	"Base",
+	"Tempest",
+	"Inferno",
+	"Frost",
+	"Beast",
+	"Dragon",
+	"Bruiser",
+	"Trickster",
+	-- the weapon classes of the combat rework, archived 2026-12-02 (the owner: "we should probably drop the
+	-- seperate class ideas like sword arrow axe"): their clips, weapons, specials and M1 effects stay in the code
+	"Samurai",
+	"Archer",
+	"Greataxe",
+}
+
+local ARCHIVED_KITS = {
 	Samurai = {
 		id = "Samurai",
 		name = "Samurai",
@@ -156,20 +184,6 @@ Abilities.Kits = {
 			built = true,
 		},
 	},
-} :: { [string]: Kit }
-
--- THE ARCHIVE. Every kit from before the rework, kept whole: its entry here, its skills' numbers further
--- down this file (Blink, Cyclone, KitMoves, KitSwings), its handlers in AbilityController, AbilityService,
--- CombatService and SkillCastService, and its effects and models under Client/Fx. None of it is ACTIVE:
--- no kit in Abilities.Kits gives these skills, so no key reaches them and the server refuses them.
--- A player who owned or wore one keeps that on their saved profile (`archived`, Core/AbilityKit.sanitize)
--- and plays the default kit meanwhile.
--- TO RESTORE ONE: move its entry from ARCHIVED_KITS into Abilities.Kits and add its id to Abilities.Order.
--- Its ownership comes back for everyone who had it.
-local ARCHIVED_ORDER =
-	{ "Base", "Tempest", "Inferno", "Frost", "Beast", "Dragon", "Bruiser", "Trickster" }
-
-local ARCHIVED_KITS = {
 	Base = {
 		id = "Base",
 		name = "Base",

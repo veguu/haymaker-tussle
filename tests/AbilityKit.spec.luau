@@ -6,7 +6,7 @@ local Abilities = require("../src/shared/Config/Abilities")
 local AbilityKit = require("../src/shared/Core/AbilityKit")
 
 -- The buying and resetting rules are checked on the ARCHIVED book (the old starter and priced kits): the
--- four active kits are all free, so they have nothing to buy. The active book has its own tests below.
+-- active kit is free, so it has nothing to buy. The active book has its own tests below.
 local BOOK: any = Abilities.Archive
 local ACTIVE: any = Abilities
 
@@ -23,12 +23,11 @@ local function cheapestPaid(): any
 end
 
 return {
-	["exactly four kits are active, one per class, all free and all built"] = function()
+	["the Boxer is the one active kit (the weapon classes archived 2026-12-02), free and built"] = function()
 		local classes = require("../src/shared/Config/CombatConfig").Classes :: any
-		assert(#ACTIVE.Order == 4, "four active kits")
+		assert(#ACTIVE.Order == 1, "one active kit")
 		assert(#AbilityKit.problems(ACTIVE) == 0, table.concat(AbilityKit.problems(ACTIVE), "; "))
-		local wanted =
-			{ Boxer = "Brawler", Samurai = "Slayer", Archer = "Sniper", Greataxe = "Berserker" }
+		local wanted = { Boxer = "Brawler" }
 		local seen = 0
 		for kitId, class in wanted do
 			local kit = ACTIVE.Kits[kitId]
@@ -41,7 +40,7 @@ return {
 			)
 			seen += 1
 		end
-		assert(seen == 4 and ACTIVE.Kits[ACTIVE.DefaultKit] ~= nil)
+		assert(seen == 1 and ACTIVE.Kits[ACTIVE.DefaultKit] ~= nil)
 		local fresh = AbilityKit.newProfile(ACTIVE)
 		for kitId in wanted do
 			assert(fresh.owned[kitId], `everyone has {kitId}`)
@@ -53,7 +52,7 @@ return {
 		for _, kit in ACTIVE.Kits do
 			activeSkills[kit.mobility.id], activeSkills[kit.attack.id] = true, true
 		end
-		assert(#BOOK.Order == 8, "all eight old kits are kept")
+		assert(#BOOK.Order == 11, "all eight old kits and the three weapon classes are kept")
 		for _, kitId in BOOK.Order do
 			local kit = BOOK.Kits[kitId]
 			assert(kit ~= nil, `{kitId} is still in the archive, whole`)
@@ -84,10 +83,11 @@ return {
 		)
 		assert(kept.equipped == "Frost", "and so is what they wore")
 		-- Saved and loaded again (and changed in between): still there.
-		local worn = AbilityKit.equip(ACTIVE, loaded, "Samurai")
-		assert(worn and worn.archived == kept, "equipping an active kit leaves the record alone")
-		local again = AbilityKit.sanitize(ACTIVE, worn)
-		assert(again.equipped == "Samurai" and again.archived and again.archived.owned.Dragon)
+		-- With the Boxer the one active kit there is nothing else to wear: equipping it again changes nothing.
+		local same, why = AbilityKit.equip(ACTIVE, loaded, "Boxer")
+		assert(same == nil and why == "equipped", "the only kit is already worn")
+		local again = AbilityKit.sanitize(ACTIVE, loaded)
+		assert(again.equipped == "Boxer" and again.archived and again.archived.owned.Dragon)
 		assert(again.archived.equipped == "Frost", "the old selection record survives a new choice")
 		-- The kit is restored: it comes back owned.
 		local restoredBook = table.clone(ACTIVE)
