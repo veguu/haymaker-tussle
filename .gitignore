@@ -79,3 +79,6 @@ study/**/*.webp
 design/kits/out/export/*.blend
 design/kits/out/export/_*.png
 design/kits/refs/work/
+
+# Clip blends replaced by newer scripts (2026-12-01), kept on disk for reference only
+animations/hand/superseded_v2/

@@ -101,6 +101,30 @@ return {
 		assert(base.Range == 7, "the normal settings are never changed")
 	end,
 
+	["a class with its own arc swings evenly either side of its facing"] = function()
+		local Combat = require("../src/shared/Core/Combat")
+		local CombatConfig = require("../src/shared/Config/CombatConfig")
+		local Moves = require("../src/shared/Core/Moves")
+		local base = { Range = 7, TargetRadius = 2, HookOuterDegrees = 55, HookInnerDegrees = 20 }
+		local normal = HitRules.outcome(RULES, "chain", 1, HITS, 0, 0)
+		-- The Brawler has no arc of its own: the punch leans to the punching hand, as it always has.
+		local brawler = Moves.classOutcome(CombatConfig.Classes.Brawler, normal, false)
+		assert(brawler.arc == nil and HitRules.hitArea(base, brawler) == base)
+		for _, name in { "Slayer", "Berserker", "Sniper" } do
+			local profile = (CombatConfig.Classes :: any)[name]
+			local area = HitRules.hitArea(base, Moves.classOutcome(profile, normal, false))
+			local leftLow, leftHigh = Combat.swingArc(area :: any, "Left")
+			local rightLow, rightHigh = Combat.swingArc(area :: any, "Right")
+			assert(leftLow == -profile.Arc / 2 and leftHigh == profile.Arc / 2, name)
+			assert(
+				rightLow == leftLow and rightHigh == leftHigh,
+				`{name}: the same arc from either hand`
+			)
+			assert(profile.Arc > 55 + 20 or name == "Sniper", `{name}: wider than the punch's arc`)
+		end
+		assert(base.HookOuterDegrees == 55, "the normal settings are never changed")
+	end,
+
 	["every basic attack has a startup, an active time and a recovery, inside the brief's bands"] = function()
 		local T = CombatConfig.Timing :: any
 		local function band(value: number, low: number, high: number, what: string)
@@ -243,6 +267,37 @@ return {
 		assert(half < 1 and full < half, "more stagger, slower")
 		assert(near(full, 1 - stagger.SpeedPenaltyMax, 0.001), `full stagger leaves {full}`)
 		assert(Combat.staggerSpeedShare(stagger, 100000) == full, "past the cap changes nothing")
+	end,
+
+	["a class may pace its chain apart from its other attacks"] = function()
+		local CombatConfig = require("../src/shared/Config/CombatConfig")
+		local slayer, brawler = CombatConfig.Classes.Slayer, CombatConfig.Classes.Brawler
+		local windup, recovery = HitRules.pace(slayer, "chain", false)
+		assert(
+			windup == slayer.ChainWindup and recovery == slayer.ChainCooldown,
+			"the chain's own pace"
+		)
+		local light = HitRules.timing(CombatConfig.Timing, "chain", 1, 4, 0)
+		assert(math.abs(light.startup * windup - 0.2) < 1e-6, "a plain cut starts up in 0.2 s")
+		assert(
+			math.abs(light.recovery + HitRules.lead(light, 0, recovery) - light.active - 0.28)
+				< 1e-6,
+			"and recovers in 0.28 s"
+		)
+		for _, kind in { "charged", "momentum" } do
+			local w, r = HitRules.pace(slayer, kind :: any, false)
+			assert(w == slayer.Windup and r == slayer.Cooldown, `{kind} keeps the class's pace`)
+		end
+		local airWindup, airRecovery = HitRules.pace(slayer, "chain", true)
+		assert(
+			airWindup == slayer.Windup and airRecovery == slayer.Cooldown,
+			"an air punch is not a chain hit"
+		)
+		local w, r = HitRules.pace(brawler, "chain", false)
+		assert(
+			w == brawler.Windup and r == brawler.Cooldown,
+			"a class without its own chain pace is unchanged"
+		)
 	end,
 
 	["the old game's numbers are overridden in place, and the clash is retired"] = function()

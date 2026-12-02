@@ -91,15 +91,15 @@ local CombatConfig = {
 		MomentumStaggerPerSpeed = 0.2,
 		-- The charged punch, from just past a tap (Min) to a full charge (Max).
 		ChargedLaunchMin = 45,
-		ChargedLaunchMax = 130,
-		ChargedLaunchPerSpeed = 0.4, -- plus this share of the attacker's real speed
+		ChargedLaunchMax = 80, -- was 130 (2026-11-30: the owner wants the specials, not a charged M1, to be the big hits)
+		ChargedLaunchPerSpeed = 0.2, -- plus this share of the attacker's real speed (was 0.4)
 		ChargedHitstunMin = 0.25,
-		ChargedHitstunMax = 0.5,
+		ChargedHitstunMax = 0.35, -- was 0.5
 		ChargedStaggerMin = 15,
-		ChargedStaggerMax = 45,
-		ChargedReachMax = 1.6, -- hit area just short of a full charge, as a multiple of a normal punch's
-		WaveReach = 2.5, -- at a FULL charge the hit is a shockwave: this many times the normal reach ...
-		WaveWidth = 1.6, -- ... and this many times its width
+		ChargedStaggerMax = 28, -- was 45
+		ChargedReachMax = 1.15, -- hit area just short of a full charge, as a multiple of a normal punch's (was 1.6)
+		WaveReach = 1.3, -- at a FULL charge: this many times the normal reach (was 2.5, a shockwave) ...
+		WaveWidth = 1.15, -- ... and this many times its width (was 1.6)
 	},
 
 	-- STARTUP, ACTIVE, RECOVERY for the basic attacks, in seconds. Startup: from the commitment to the first
@@ -232,11 +232,11 @@ local CombatConfig = {
 		MediumAt = 0.35, -- strength at or above this is a medium slam ...
 		HeavyAt = 0.75, -- ... and at or above this a heavy one
 		-- Light: a direct, weapon-sized contact only. No area, no floor damage.
-		Light = { Radius = 4.5, Stun = 0.3, Stagger = 12 },
+		Light = { Radius = 4, Stun = 0.3, Stagger = 12 }, -- was 4.5
 		-- Medium: a modest nearby stagger area.
-		Medium = { Radius = 9, Centre = 4, Stun = 0.5, Stagger = 28, EdgeShare = 0.6 },
+		Medium = { Radius = 6.5, Centre = 3, Stun = 0.5, Stagger = 28, EdgeShare = 0.6 }, -- was 9 and 4
 		-- Heavy: a bounded area, strongest near the centre. A clean centre hit opens a finisher.
-		Heavy = { Radius = 16, Centre = 6, Stun = 0.9, Stagger = 55, EdgeShare = 0.45 },
+		Heavy = { Radius = 10, Centre = 4, Stun = 0.9, Stagger = 55, EdgeShare = 0.45 }, -- was 16 and 6
 		Tall = 7, -- how far above or below the landing someone can be
 		RangeSlack = 12, -- studs the server allows past the allowance for what it sees late
 		ArmSeconds = 3, -- the landing must come within this long of starting the dive
@@ -282,8 +282,8 @@ local CombatConfig = {
 			BeatSeconds = 0.125, -- 6 beats = 0.75 s active
 			Recovery = 0.22,
 			ExitRecovery = 0.2, -- after stopping it yourself
-			Length = 16, -- the lane's reach, studs (past M1's)
-			HalfWidth = 3.5,
+			Length = 12, -- the lane's reach, studs (past M1's); was 16 (hitbox pass, 2026-11-30)
+			HalfWidth = 2.5, -- was 3.5
 			Tall = 6,
 			Hitstun = 0.18,
 			Stagger = 5,
@@ -310,7 +310,7 @@ local CombatConfig = {
 			Cooldown = 7,
 			Startup = 0.24,
 			Speed = 110,
-			Range = 60,
+			Range = 30, -- was 60
 			HalfWidth = 3, -- thin: a sidestep clears it
 			Tall = 6,
 			Recovery = 0.27,
@@ -323,11 +323,11 @@ local CombatConfig = {
 		BlinkCut = {
 			Cooldown = 7,
 			Startup = 0.18, -- the tell
-			Distance = 28,
+			Distance = 20, -- was 28
 			Seconds = 0.08,
 			SlashSeconds = 0.1,
 			Recovery = 0.27,
-			Range = 9,
+			Range = 8, -- was 9
 			Degrees = 75, -- either side of straight ahead
 			Tall = 7,
 			Launch = 50,
@@ -341,14 +341,31 @@ local CombatConfig = {
 			Cooldown = 8,
 			Startup = 0.33, -- the draw
 			Speed = 260,
-			Range = 140,
-			Drop = 25, -- downward acceleration on the arrow, studs/s^2
-			Radius = 2.4, -- how near its path a fighter must be
+			Range = 25, -- about three sword lengths (the owner, 2026-11-30; was 140)
+			Drop = 0, -- it flies straight (was 25 studs/s^2 of fall)
+			Radius = 3.2, -- how near its path a fighter must be (was 2.4: arrows missed what they touched)
 			Recovery = 0.3,
 			Launch = 115,
 			Hitstun = 0.35,
 			Stagger = 25,
 			Gain = 24,
+		},
+		-- SNIPER CLASS, M1 HELD IN THE AIR: the body stops dead in the air while the shot charges, and it goes by
+		-- itself at a full charge, so nobody can camp up there. It flies where the cursor points (the one aimed
+		-- arrow), to the Power Arrow's reach. One per time in the air. A hit while floating drops it.
+		AirShot = {
+			Cooldown = 0.8,
+			ChargeSeconds = 0.8, -- held this long past a tap, it looses by itself
+			Startup = 0.05,
+			Speed = 260,
+			Range = 25,
+			Drop = 0,
+			Radius = 3.2, -- how near its path a fighter must be
+			Recovery = 0.2,
+			Launch = 55,
+			Hitstun = 0.3,
+			Stagger = 18,
+			Gain = 10,
 		},
 		-- ARCHER T: a bounded vault, with a few arrows loosed straight down under the archer. It grants no slam.
 		ArrowRain = {
@@ -359,7 +376,7 @@ local CombatConfig = {
 			Beats = 4, -- arrows
 			FirstBeat = 0.2, -- seconds after the vault before the first
 			BeatSeconds = 0.12,
-			Radius = 8, -- the footprint under the archer
+			Radius = 5, -- the footprint under the archer (was 8)
 			Below = 45, -- how far below the archer it reaches
 			Recovery = 0.2,
 			Hitstun = 0.2,
@@ -388,7 +405,7 @@ local CombatConfig = {
 			Startup = 0.28,
 			Seconds = 0.6,
 			Speed = 45, -- forward travel, studs/s (27 studs)
-			Radius = 8.5,
+			Radius = 6.5, -- was 8.5: about what the axe reaches
 			Tall = 6,
 			Recovery = 0.35,
 			Launch = 80,
@@ -432,19 +449,29 @@ local CombatConfig = {
 			Launch = 0.7,
 			Stagger = 0.8,
 			Hitstun = 0.9,
-			Reach = 1.45,
-			Width = 0.7,
-			ChargeReach = 1.5,
+			Reach = 1.29, -- about 9 studs: slightly longer than a sword (the owner, 2026-11-30; was 1.45)
+			-- This class never slams. M1 in the air is a shot: a tap is a quick one thrown while falling, a hold
+			-- floats and charges Specials.AirShot (Core/ComboInput noSlam, CombatController, SpecialService).
+			AirShot = true,
+			Width = 1, -- was 0.7, which shrank what an arrow could touch
+			Arc = 70, -- degrees, centred on the facing
+			ChargeReach = 1.1, -- was 1.5
 		},
 		-- Knives and swords: faster swings, less per hit.
+		-- Its M1 CHAIN is paced on its own (the owner, 2026-11-30, on a string at the 0.7 pace: "it flows wayy too
+		-- fast ... the lack of startup/endlag"): a plain cut is 0.2 s of startup and 0.28 s of endlag, the
+		-- finisher 0.36 s and 0.52 s. The charged, running and rising cuts keep Windup and Cooldown.
 		Slayer = {
 			Windup = 0.7,
 			Cooldown = 0.7,
+			ChainWindup = 2, -- x Timing.Light.Startup 0.1 and Timing.Finisher.Startup 0.18
+			ChainCooldown = 2, -- x Timing.Light.Recovery 0.14 and Timing.Finisher.Recovery 0.26
 			Launch = 0.75,
 			Stagger = 0.65,
 			Hitstun = 0.85,
 			Reach = 1.1,
 			Width = 1,
+			Arc = 110, -- degrees, centred: a cut crosses the whole body (the boxer's arc leans to the punching hand)
 			ChargeReach = 1,
 		},
 		-- Hammers, axes, greatswords: slow and committed, heavy.
@@ -456,7 +483,8 @@ local CombatConfig = {
 			Hitstun = 1.25,
 			Reach = 1.2,
 			Width = 1.25,
-			ChargeReach = 1.1,
+			Arc = 130, -- degrees, centred
+			ChargeReach = 1, -- was 1.1
 		},
 	},
 
@@ -487,6 +515,7 @@ local CombatConfig = {
 			Push = 3.5, -- was 6.5: a chain's three setup hits carry about 10 studs, not 20
 			LockMinDistance = 4.2, -- was 2.4
 			LockDistance = 4, -- was 2.8
+			VerticalLimit = 6.5, -- was 4.5: a hop or a low ledge dodged a swing that visibly touched
 			LockMaxDistance = 5.2, -- was 4; + Push = 8.7, inside the 9 studs a punch reaches
 		},
 		Jump = {

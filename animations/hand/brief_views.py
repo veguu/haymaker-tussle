@@ -382,5 +382,5 @@ def katana():
     finish([row], "katana_turn")
 
 
-{"axe": axe, "bow": bow, "katana": katana}[WHICH]()
+{"axe": axe, "bow": bow, "katana": katana}.get(WHICH, lambda: None)()  # "none": used as a library
 print("BRIEF VIEWS done", WHICH)

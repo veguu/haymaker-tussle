@@ -36,6 +36,7 @@ export type Context = {
 	grounded: boolean, -- on the floor
 	moving: boolean, -- real speed at or above Settings.MoveSpeed
 	selfAir: boolean, -- in the air by a jump or propulsion of its own
+	noSlam: boolean?, -- this class never slams (the Sniper): M1 in the air stays the plain punch's
 	canAct: boolean, -- not stunned, held, in a cutscene or otherwise locked
 }
 
@@ -123,7 +124,7 @@ function ComboInput.press(state: State, cfg: Settings, key: Key, now: number, ct
 	end
 
 	if key == "M1" then
-		if ctx.selfAir and not ctx.grounded then
+		if ctx.selfAir and not ctx.grounded and not ctx.noSlam then
 			state.used.M1 = true
 			return action("slam")
 		elseif state.combo then
@@ -201,7 +202,7 @@ function ComboInput.release(
 	end
 	local time = math.max(now - at, 0)
 	if key == "M1" then
-		if ctx.selfAir and not ctx.grounded then
+		if ctx.selfAir and not ctx.grounded and not ctx.noSlam then
 			return action("slam")
 		end
 		return action("punch", { M1 = time })

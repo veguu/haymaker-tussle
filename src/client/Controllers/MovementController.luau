@@ -103,6 +103,7 @@ export type Flight = {
 	ground: boolean, -- a ground dash: it runs along the floor, and the body's own rise and fall are left alone
 	landEnds: boolean?, -- an air dive: over the moment it touches the floor
 	ramp: number?, -- seconds to build up to `speed` (none: at full speed from the first step)
+	hover: boolean?, -- it holds the body where it is for `seconds` (a float): standing still is not "blocked"
 	exitSpeed: number, -- the running speed kept along it afterwards
 	-- With a taper the speed is a curve (Moves.dashSpeedAt): most of the push at the start, easing down to
 	-- exitSpeed, covering the same distance in the same time. Without one it is `speed` throughout.
@@ -510,14 +511,14 @@ function MovementController:_bind(
 		return aimSpot()
 	end
 
-	self._punchThrown = function(swing: string?, keepSpeed: boolean?)
+	self._punchThrown = function(swing: string?, keepSpeed: boolean?, noGlide: boolean?)
 		-- In the air, the punch is the air punch: a glide toward the aim, and nothing else.
 		if humanoid.FloorMaterial == Enum.Material.Air then
 			local offset = airPunchGoal() - root.Position
 			local distance = offset.Magnitude
 			-- Stop a little short of whatever it is, so the fist meets them instead of the body.
 			local travel = math.clamp(distance - 2.5, 0, punchCfg.AirReach)
-			if travel > 0.5 then
+			if travel > 0.5 and not noGlide then
 				glide = {
 					dir = offset.Unit,
 					speed = travel / punchCfg.AirGlideSeconds,
@@ -1286,6 +1287,7 @@ function MovementController:_bind(
 			elseif
 				f.steps > 3
 				and f.t > 0.1
+				and not f.hover
 				and hud.speed < ((f :: any).lastPace or f.speed) * 0.2
 				and travelled < f.distance * 0.9
 			then
@@ -1338,7 +1340,12 @@ function MovementController:_bind(
 				else
 					humanoid.WalkSpeed = 0
 					humanoid:Move(Vector3.zero, false)
-					root.AssemblyLinearVelocity = f.dir * pace
+					-- A float holds its height: gravity pulls for the whole step after this is written, so
+					-- zero would sink (measured 2026-11-30: 2.9 studs lost over a 0.35 s float at 12 frames a
+					-- second). Half a step of gravity upward cancels the fall over the step that follows.
+					root.AssemblyLinearVelocity = if f.hover
+						then Vector3.new(0, workspace.Gravity * dt / 2, 0)
+						else f.dir * pace
 				end
 				if along then
 					align.CFrame = CFrame.lookAt(Vector3.zero, along)
@@ -1785,9 +1792,9 @@ function MovementController:SkillMove(id: string?, move: any): boolean
 	return false
 end
 
-function MovementController:PunchThrown(swing: string?, keepSpeed: boolean?)
+function MovementController:PunchThrown(swing: string?, keepSpeed: boolean?, noGlide: boolean?)
 	if self._punchThrown then
-		self._punchThrown(swing, keepSpeed)
+		self._punchThrown(swing, keepSpeed, noGlide)
 	end
 end
 

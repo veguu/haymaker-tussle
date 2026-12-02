@@ -118,6 +118,7 @@ function MoveController:KnitStart()
 			grounded = humanoid ~= nil and humanoid.FloorMaterial ~= Enum.Material.Air,
 			moving = movement.Hud.speed >= inputCfg.MoveSpeed,
 			selfAir = selfAir,
+			noSlam = Moves.class(cfg.Classes, player:GetAttribute("HT_Class")).AirShot == true,
 			canAct = canAct,
 		}
 	end
@@ -568,6 +569,23 @@ function MoveController:KnitStart()
 	movement.Knocked:Connect(function()
 		takeoff = nil
 		selfAir = false
+	end)
+	-- A HIT CANCELS EVERY HELD CHARGE (the owner, 2026-11-30: "making any hold (regardless of weapon or key)
+	-- risky"). Whatever charge key is down when a stun lands is spent: letting it go afterwards makes nothing,
+	-- even if the stun has ended by then. The block (F) is not a charge and is left alone. The server already
+	-- drops its own copy of each hold on a hit (MoveService, CombatService).
+	local wasStunned = false
+	RunService.Heartbeat:Connect(function()
+		local character = player.Character
+		local stunned = character ~= nil and character:GetAttribute("HT_Stunned") ~= nil
+		if stunned and not wasStunned then
+			for name in machine.down do
+				if name ~= "F" then
+					machine.used[name] = true
+				end
+			end
+		end
+		wasStunned = stunned
 	end)
 
 	local function reset()

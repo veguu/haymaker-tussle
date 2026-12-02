@@ -6,3 +6,5 @@ src/shared/Config/AnimClipsHandMirror.luau
 src/shared/Config/AnimClipsHandSamurai.luau
 src/shared/Config/AnimClipsHandGreataxe.luau
 src/shared/Config/AnimClipsHandArcher.luau
+src/shared/Config/AnimClipsHandSamuraiChain.luau
+src/shared/Config/AnimClipsHandSamuraiMoves.luau

@@ -12,6 +12,7 @@ export type Outcome = {
 	reach: number,
 	width: number,
 	wave: boolean,
+	arc: number?,
 }
 
 local Moves = {}
@@ -399,6 +400,7 @@ function Moves.classOutcome(profile: any, outcome: Outcome, charged: boolean?): 
 		reach = outcome.reach * profile.Reach * (if charged then profile.ChargeReach else 1),
 		width = outcome.width * profile.Width,
 		wave = outcome.wave,
+		arc = profile.Arc,
 	}
 end
 

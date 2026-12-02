@@ -1,11 +1,22 @@
-"""The Samurai's chain: four katana cuts, keyed right-handed on the Guard stance with the katana stand-in in the
-hand (punch_clip.add_weapon). An R6 arm is one rigid block and the sword stands square to it, so a cut is the ARM
-swinging through a wide angle while the body turns under it; `blade` says where the sword points at each key.
+"""The Samurai's chain: four katana cuts that FLOW, keyed right-handed with the katana stand-in in the hand.
 
-  1 SamCut1  the diagonal cut, from over the right shoulder down to the left hip
-  2 SamCut2  the flat return cut, backhand from the left across to the right
-  3 SamCut3  the rising cut, from low on the left up through the middle
-  4 SamCut4  the finisher: a full overhead cut, the body folding over it (the launch)
+The owner's animation brief (2026-11-30): "Do not send every action through a symmetric upright idle. Let the finish
+of a left-to-right cut be the starting position for its right-to-left return." and, for these four:
+  1 SamCut1  "From low right, turn the torso and draw a diagonal toward upper left"
+  2 SamCut2  "Return down from left to right ... without resetting the sword to neutral"
+  3 SamCut3  "Use the resulting low-right position to make a short level cut across the waist ... Keep the guard
+             close and the tip describing the wider arc"
+  4 SamCut4  "Step, lift enough to show the tell, then sweep across ..., finishing outside the opposite shoulder.
+             Give the point time to settle."
+"All four tracks should agree on which side the sword currently occupies."
+
+So each cut's FIRST key is where the cut before it finished (cut 1's is the guard), and each one's finish is held
+before it comes home to the guard: thrown in rhythm, the next cut takes over from that held finish and the sword
+never passes through the guard; thrown alone, it settles home.
+
+The weapon stands square to the R6 arm (vault: Playtesting Through Studio MCP, section 19), so a cut is the arm
+sweeping while `blade` (where the sword points, in the world) rolls it; the blade can only point forward when the arm
+is about straight down, up, or out to the side, and the keys are chosen for that.
 
   blender.exe -b --factory-startup --python-exit-code 1 --python animations/hand/sam_cuts.py -- block|spline
 """
@@ -14,64 +25,58 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import punch_clip  # noqa: E402
-
 from sam_stance import GRIP, SAM_GUARD  # noqa: E402
 
-# Every cut starts and ends in the Samurai's own guard (sam_stance.py), the stance the game holds between cuts:
-# the boxing Guard put the blade through the head.
 GUARD = SAM_GUARD
-FAIL = ("fist drift", "lowest corner", "half visible")
+FAIL = ("fist drift", "lowest corner", "half visible", "arms on Guard")
 
 
-def light(name, pulled, contact, press, anticipation):
-    poses = [(1, "GUARD", GUARD), (7, "ANTICIPATION", anticipation), (8, "PULLED", pulled), (10, "CONTACT", contact),
-             (13, "PRESS", press), (17, "HOLD END", contact), (32, "GUARD", GUARD)]
-    drives = [dict(frame=9, a=8, b=10, share=0.42, name="SWING")]
-    punch_clip.make(name, poses, windup_end=8, strike=10, hold_end=17, drives=drives, sheet=name.lower(),
+def cut(name, start, load, contact, finish, frames=(7, 8, 10, 13, 18, 34), bulge=(0, 0, 0)):
+    """start: the pose the cut is entered from (the guard, or the finish of the cut before); load: the last coil
+    before the edge moves; contact: the edge crossing the target; finish: where the blade's travel ends."""
+    ant, loaded, hit, done, hold, end = frames
+    eased = {key: start[key] + (load[key] - start[key]) * 0.82 for key in punch_clip.BODY_KEYS}
+    poses = [(1, "FROM", start), (ant, "ANTICIPATION", dict(load, **eased)), (loaded, "LOADED", load),
+             (hit, "CONTACT", contact), (done, "FINISH", finish),
+             (hold, "SETTLE", dict(finish, lean=finish["lean"] - 1.5)), (end, "GUARD", GUARD)]
+    drives = [dict(frame=hit - 1, a=loaded, b=hit, share=0.42, bulge=bulge, name="SWING")]
+    punch_clip.make(name, poses, windup_end=loaded, strike=hit, hold_end=hold, drives=drives, sheet=name.lower(),
                     expect_fail=FAIL, weapon="samurai_katana", grip=GRIP)
 
 
-def near(pose, share, toward):
-    """A pose `share` of the way from `pose` back toward `toward` (for the anticipation and the press)."""
-    out = dict(pose)
-    for key in punch_clip.BODY_KEYS:
-        out[key] = pose[key] + (toward[key] - pose[key]) * share
-    return out
+# 1: the rising diagonal, low right to upper left. The point trails out to the right, then leads the hand up.
+L1 = dict(lean=11, bank=7, turn=-44, fwd=-0.20, side=0.14, fist=(8, -84, 1.0), blade=(108, -12),
+          left=(0.16, -0.40, 0.00), head=(-2, 34))
+C1 = dict(lean=9, bank=-3, turn=18, fwd=0.26, side=-0.06, fist=(-14, -56, 1.0), blade=(-6, 30),
+          left=(0.08, -0.30, 0.30), head=(-4, -12))
+F1 = dict(lean=4, bank=-8, turn=50, fwd=0.32, side=-0.14, fist=(-40, -10, 1.0), blade=(-72, 60),
+          left=(0.05, -0.25, 0.40), head=(-6, -34))
+cut("SamCut1", GUARD, L1, C1, F1, bulge=(0, -0.1, -0.4))
 
+# 2: back down, upper left to low right, from where cut 1 finished.
+L2 = dict(lean=3, bank=-9, turn=56, fwd=0.20, side=-0.16, fist=(-44, 2, 1.0), blade=(-84, 68),
+          left=(0.05, -0.25, 0.40), head=(-6, -38))
+C2 = dict(lean=13, bank=2, turn=-8, fwd=0.30, side=0.04, fist=(-4, -60, 1.02), blade=(6, 20),
+          left=(0.10, -0.35, 0.15), head=(-2, 6))
+F2 = dict(lean=17, bank=8, turn=-44, fwd=0.30, side=0.14, fist=(18, -98, 1.0), blade=(64, -26),
+          left=(0.16, -0.45, -0.05), head=(2, 32))
+cut("SamCut2", F1, L2, C2, F2, bulge=(0, 0.1, -0.4))
 
-# 1: diagonal, right shoulder to left hip
-P1 = dict(lean=1, bank=6, turn=-46, fwd=-0.24, side=0.12, fist=(38, 68, 1.0), blade=(38, 158),
-          left=(0.10, -0.05, -0.40), head=(-2, 36))
-C1 = dict(lean=15, bank=9, turn=48, fwd=0.30, side=-0.14, fist=(-22, -52, 1.0), blade=(-22, 32),
-          left=(0.05, -0.35, 0.45), head=(-5, -34))
-light("SamCut1", P1, C1, dict(C1, lean=18, turn=54, fist=(-26.5, -60, 1.0), blade=(-26.5, 24)),
-      dict(P1, turn=-40, fist=(36, 62, 1.0), blade=(36, 152)))
+# 3: the short level cut across the waist, right to left: the hand stays close, the point draws the wide arc.
+L3 = dict(lean=14, bank=6, turn=-50, fwd=0.16, side=0.16, fist=(22, -94, 1.0), blade=(112, -4),
+          left=(0.16, -0.45, -0.05), head=(0, 38))
+C3 = dict(lean=10, bank=-2, turn=6, fwd=0.30, side=-0.04, fist=(2, -89, 1.0), blade=(-4, 0),
+          left=(0.10, -0.40, 0.20), head=(-3, -6))
+F3 = dict(lean=8, bank=-6, turn=42, fwd=0.30, side=-0.12, fist=(-18, -86, 1.0), blade=(-96, 2),
+          left=(0.05, -0.35, 0.35), head=(-4, -30))
+cut("SamCut3", F2, L3, C3, F3, bulge=(0, 0, -0.3))
 
-# 2: flat backhand, left to right
-P2 = dict(lean=8, bank=-4, turn=44, fwd=-0.10, side=-0.14, fist=(-72, 6, 0.92), blade=(-158, 6),
-          left=(0.05, -0.20, 0.20), head=(-3, -30))
-C2 = dict(lean=10, bank=4, turn=-34, fwd=0.26, side=0.12, fist=(62, 2, 1.0), blade=(-24, 2),
-          left=(0.10, -0.10, -0.30), head=(-4, 26))
-light("SamCut2", P2, C2, dict(C2, lean=11.5, turn=-40, fist=(69.5, 2, 1.0), blade=(-16.5, 2)),
-      dict(P2, turn=38, fist=(-66, 6, 0.92), blade=(-152, 6)))
-
-# 3: rising, low left up through the middle
-P3 = dict(lean=20, bank=-8, turn=36, fwd=-0.22, side=-0.20, fist=(-34, -72, 1.0), blade=(-34, -160),
-          left=(0.05, -0.10, 0.10), head=(4, -24))
-C3 = dict(lean=-2, bank=3, turn=-24, fwd=0.22, side=0.08, fist=(14, -24, 1.05), blade=(14, 62),
-          left=(0.10, -0.20, -0.25), head=(-8, 18))
-light("SamCut3", P3, C3, dict(C3, lean=-6, turn=-32, fist=(17, -10, 1.05), blade=(17, 76)),
-      dict(P3, turn=30, fist=(-32, -66, 1.0), blade=(-32, -154)))
-
-# 4: the finisher, straight overhead
-P4 = dict(lean=-10, bank=3, turn=-22, fwd=-0.40, side=0.06, fist=(8, 96, 1.0), blade=(8, 178),
-          left=(0.10, 0.10, -0.40), head=(-10, 18))
-C4 = dict(lean=27, bank=6, turn=34, fwd=0.46, side=-0.10, fist=(4, -50, 1.1), blade=(4, 36),
-          left=(0.05, -0.55, 0.70), head=(4, -24))
-poses = [(1, "GUARD", GUARD), (9, "ANTICIPATION", dict(P4, lean=-8, fwd=-0.35, fist=(8, 88, 1.0), blade=(8, 170))),
-         (10, "RAISED", P4), (12, "CONTACT", C4),
-         (15, "PRESS", dict(C4, lean=31, fwd=0.52, fist=(4, -60, 1.1), blade=(4, 26))), (19, "HOLD END", C4),
-         (40, "GUARD", GUARD)]
-punch_clip.make("SamCut4", poses, windup_end=10, strike=12, hold_end=19,
-                drives=[dict(frame=11, a=10, b=12, share=0.40, bulge=(0, 0.2, -0.5), name="SWING")],
-                sheet="samcut4", expect_fail=FAIL, weapon="samurai_katana", grip=GRIP)
+# 4: the finisher. A step and a visible lift on the left, then one wide sweep across, the forearm leading and the
+# blade a quarter turn behind it, finishing outside the right shoulder. The point settles last.
+L4 = dict(lean=-4, bank=-8, turn=54, fwd=-0.30, side=-0.18, fist=(-36, 30, 1.0), blade=(-126, 30),
+          left=(0.05, -0.20, 0.30), head=(-6, -40))
+C4 = dict(lean=14, bank=6, turn=-30, fwd=0.44, side=0.10, fist=(78, 2, 1.05), blade=(-10, 2),
+          left=(0.12, -0.40, -0.20), head=(-3, 24))
+F4 = dict(lean=17, bank=10, turn=-58, fwd=0.50, side=0.18, fist=(122, 6, 1.0), blade=(34, 4),
+          left=(0.16, -0.50, -0.30), head=(0, 44))
+cut("SamCut4", F3, L4, C4, F4, frames=(9, 10, 13, 16, 22, 42), bulge=(0.3, 0, -0.5))

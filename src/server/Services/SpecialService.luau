@@ -391,7 +391,7 @@ function SpecialService:KnitStart()
 
 	-- ARCHER R. One arrow: fast, finite range, a little drop. The swept segment is tested every step; it
 	-- stops at the first solid thing or the first fighter.
-	run.PowerArrow = function(cast, character, _flat, aim, cfg)
+	run.PowerArrow = function(cast, character, _flat, given, cfg)
 		if not hold(cast, character, cfg.Startup) then
 			return
 		end
@@ -400,6 +400,12 @@ function SpecialService:KnitStart()
 			return
 		end
 		local at = root.Position + Vector3.new(0, 1.5, 0)
+		-- Sniper arrows are not aimable (the owner, 2026-11-30): it goes straight the way the body faces at the
+		-- release, whatever aim the client sent.
+		-- (The Sniper's AIR shot is the one aimed arrow: it uses the aim its client sent.)
+		local aim = if cast.id == "AirShot" and given.Magnitude > 0.5
+			then given.Unit
+			else flatLook(character)
 		local velocity = aim * cfg.Speed
 		local travelled = 0
 		while travelled < cfg.Range and not cast.cancelled do
@@ -444,6 +450,8 @@ function SpecialService:KnitStart()
 			travelled += step.Magnitude
 		end
 	end
+
+	run.AirShot = run.PowerArrow
 
 	-- ARCHER T. The vault is the client's own (one push up, then gravity). A fixed number of arrows go
 	-- straight down under the archer as the body rises and falls, with a cap on hits per fighter.
@@ -577,7 +585,7 @@ function SpecialService:KnitStart()
 	end
 
 	self._request.OnServerEvent:Connect(function(player: Player, slot: any, aim: any, ...)
-		if select("#", ...) ~= 0 or (slot ~= "attack" and slot ~= "mobility") then
+		if select("#", ...) ~= 0 or (slot ~= "attack" and slot ~= "mobility" and slot ~= "air") then
 			return
 		end
 		if aim ~= nil and typeof(aim) ~= "Vector3" then
@@ -595,6 +603,15 @@ function SpecialService:KnitStart()
 		-- The skill is whatever the kit this player wears gives that key: the client never names it.
 		local kit = book.Kits[Knit.GetService("AbilityService"):KitOf(player)]
 		local skill = kit and kit[slot]
+		if slot == "air" then
+			-- M1 held in the air by a class that shoots: no kit names it, the class does.
+			local class = Moves.class(CombatConfig.Classes, player:GetAttribute("HT_Class"))
+			local root = Combatants.rootOf(character)
+			local airborne = root ~= nil
+				and workspace:Raycast(root.Position, Vector3.new(0, -4.5, 0), solidParams())
+					== nil
+			skill = if class.AirShot and airborne then { id = "AirShot" } else nil
+		end
 		local cfg = skill and specials[skill.id]
 		if not skill or not cfg or not run[skill.id] then
 			return

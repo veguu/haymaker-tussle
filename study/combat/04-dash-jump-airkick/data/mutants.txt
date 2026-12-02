@@ -1,0 +1,89 @@
+### dash ignores speed
+FAIL  dash scales with the running speed (top speed > rest)  (rest +80.0, top speed +80.0)
+FAIL  dash burst capped at Max  (80)
+FAIL  extra distance from the burst grows with speed  (rest 11.1 studs, top speed 11.1 studs)
+FAIL  dash is stronger and briefer than the first try  (+80 / +80 over 0.20 s)
+217 passed, 4 failed
+### dash has no cooldown
+FAIL  dash refuses during the cooldown, works when it's over  (started, started, started)
+220 passed, 1 failed
+### server trusts any dash
+FAIL  server: accepts, rejects an early dash, accepts inside the slack  (true, true, true)
+FAIL  server: 100 dashes in 10 s -> at most 10 s / cooldown accepted  (100 accepted)
+219 passed, 2 failed
+### dash burst snaps off after the hold
+FAIL  burst fades smoothly to 0 (no snap): largest change per 1/1000 of it is small  (worst step 140.500 (limit 0.843))
+FAIL  dash turning: much slower than a free turn, but never locked  (turned 50.0 deg in the dash vs 65.0 free)
+219 passed, 2 failed
+### dash burst never fades
+FAIL  burst fades smoothly to 0 (no snap): largest change per 1/1000 of it is small  (worst step 140.500 (limit 0.843))
+FAIL  the turn limit ends with the burst
+219 passed, 2 failed
+### jump ignores speed
+FAIL  jump scales with speed: higher and further at top speed  (up 45.0 -> 45.0, forward 5.0 -> 5.0)
+FAIL  a bounce: apex between the first try and the second, forward slower than the second  (apex 5.2 / 5.2 studs)
+219 passed, 2 failed
+### no extra fall
+FAIL  extra fall only while falling
+FAIL  the fall gains extra downward velocity  (down 39.2 vs plain 39.2 studs/s after 0.2 s)
+219 passed, 2 failed
+### jump in the air (no airborne check)
+FAIL  jump: starts, no jump in the air, cooldown after landing, then again  (started, cooldown, cooldown, started)
+FAIL  no jump off the ground (past coyote time)
+219 passed, 2 failed
+### server trusts any jump
+FAIL  server rejects an early jump  (true, true)
+220 passed, 1 failed
+### landing hands back at a dead stop
+FAIL  first frame after the hand-back runs on from the slide's speed (no drop to 0)  (2.00)
+FAIL  landing at top speed + the jump's forward push: running carries on, eases to top (no dead stop)  (lowest 2.0, after 1.5 s 55.0)
+219 passed, 2 failed
+### air kick on the ground
+FAIL  air kick only works airborne  (true, true, true)
+220 passed, 1 failed
+### landing bonus ignores the window
+FAIL  landing bonus only inside the window before touchdown  (inside 25.0, early 25.0, on the ground 0.0)
+220 passed, 1 failed
+### landing bonus uncapped
+FAIL  landing bonus grows with the downward speed and is capped  (5000 (cap 25))
+220 passed, 1 failed
+### kick turns toward the target it tests (auto aim)
+FAIL  no auto aim: the target ahead-and-down is hit, a NEARER one to the side is not  (ahead 5.7 studs, side 4.7 studs; hit side,ahead)
+FAIL  no auto aim: the side target alone is never hit
+219 passed, 2 failed
+### kick checked once per frame (no sweep)
+FAIL  kick sweep: once per frame misses a 140 studs/s crossing, the sweep finds it
+220 passed, 1 failed
+### kick box level (no pitch)
+FAIL  kick aims along the FACING, pitched down by Pitch  (look -1.00 -0.00 0.00)
+FAIL  the lunge goes down and forward along the kick's line  (-0.0 -0.0 -45.0)
+219 passed, 2 failed
+### led height ignores the floor
+FAIL  led height falls with the body and stops at the floor  (5.06725, -51.275)
+220 passed, 1 failed
+### prediction ignores the lunge
+FAIL  predicted kick: the lunge drops the kicker faster  (0.05 s after the lunge: 3.73 vs 3.73 studs up, vy -12.7)
+220 passed, 1 failed
+### prediction ignores the extra fall
+FAIL  predicted jump: apex up^2/2g, touchdown when gravity + the extra fall say  (apex 4.04, lands 0.407 s (expected 0.376))
+220 passed, 1 failed
+### dash turning not limited
+FAIL  dash turning: much slower than a free turn, but never locked  (turned 65.0 deg in the dash vs 65.0 free)
+220 passed, 1 failed
+### dash locks turning
+FAIL  dash turning: much slower than a free turn, but never locked  (turned 10.0 deg in the dash vs 10.0 free)
+FAIL  dash turning costs burst (friction); going straight costs nothing  (140.5 of 140.5 left after the turn)
+219 passed, 2 failed
+### dash turning costs nothing
+FAIL  dash turning costs burst (friction); going straight costs nothing  (140.5 of 140.5 left after the turn)
+220 passed, 1 failed
+### momentum ignores the turn scale
+FAIL  dash turning: much slower than a free turn, but never locked  (turned 65.0 deg in the dash vs 65.0 free)
+220 passed, 1 failed
+### no air control (steer ignores the keys)
+FAIL  air control: the heading turns toward the keys, at most AirTurnRate  (0.00 deg in one 1/60 s frame (limit 4.00))
+FAIL  air control: reaches the keys' direction, and no keys keeps the heading  (0.000 -1.000)
+219 passed, 2 failed
+### air steering unlimited (snaps to the keys)
+FAIL  air control: the heading turns toward the keys, at most AirTurnRate  (90.00 deg in one 1/60 s frame (limit 4.00))
+220 passed, 1 failed

@@ -122,6 +122,11 @@ function CombatController:KnitStart()
 	-- what the puncher sees and feels at once.
 	local holdAt: number? = nil
 	local holdShown = false -- the charged punch's drawn-back hold is showing
+	-- The Sniper's air shot: floating while it charges, and whether this time in the air has had its one.
+	local airShotCfg: any = CombatConfig.Specials.AirShot
+	local specialRequest = Net.client("SpecialRequest")
+	local floating = false
+	local airShotUsed = false
 	-- Where this client thinks the chain is: the step the next tap will be (the server decides the real one
 	-- and says so on every swing). It only picks which timing the swing is SHOWN with: the fourth punch's
 	-- longer startup, or a setup punch's.
@@ -179,8 +184,9 @@ function CombatController:KnitStart()
 		end
 		local step = if kind ~= "chain" then punchCfg.ComboHits elseif air then 1 else nextStep
 		local timing = HitRules.timing(CombatConfig.Timing, kind, step, punchCfg.ComboHits, held01)
-		local windup = (if air then punchCfg.AirWindup else timing.startup) * class.Windup
-		endlag:Start(timing.name, windup + HitRules.lead(timing, 0, class.Cooldown))
+		local windupPace, recoveryPace = HitRules.pace(class, kind, air)
+		local windup = (if air then punchCfg.AirWindup else timing.startup) * windupPace
+		endlag:Start(timing.name, windup + HitRules.lead(timing, 0, recoveryPace))
 		-- The chain moves on AS THE PUNCH IS THROWN, expecting it to land (rework-13). It used to wait for the
 		-- server's "hit", which a quick chain outruns: the fourth press was still "hit 3" here, so the
 		-- finisher played the jab's clip and the jab's timing (measured 2026-11-29). A miss still starts
@@ -199,6 +205,9 @@ function CombatController:KnitStart()
 		-- A charged punch is its own move for kits that have one (the Boxer's overhand haymaker); it
 		-- carries on from the coil the hold was showing.
 		holdShown = false
+		if kind == "charged" then
+			anim:SetCharge(character, held01) -- a kit whose charged move is a blend throws it at this charge
+		end
 		anim:PlaySwing(
 			character,
 			if kind == "charged" and not air then "Charged" else swing,
@@ -209,7 +218,8 @@ function CombatController:KnitStart()
 		nextSide = Combat.nextSwing(nextSide)
 		-- A momentum or charged punch keeps the puncher's running speed: only the chain slows them to
 		-- Punch.MoveSpeed. So a missed running punch carries them on past whoever they swung at.
-		movement:PunchThrown(swing, kind ~= "chain")
+		-- A class that shoots (the Sniper) does not glide at its target in the air: it shoots while it falls.
+		movement:PunchThrown(swing, kind ~= "chain", class.AirShot == true)
 		request:FireServer()
 		self.PunchEvent:Fire("thrown")
 	end
@@ -218,12 +228,58 @@ function CombatController:KnitStart()
 	-- release is remembered and the punch goes the moment it can. A press that can't punch tells the HUD it
 	-- was blocked, and its release then does nothing. A clash (retired) takes one tap per press.
 	-- The plain punch's release: the hold becomes a punch (or is remembered a moment, or is turned down).
+	-- THE SNIPER'S AIR SHOT (Config/CombatConfig.Specials.AirShot; the owner, 2026-11-30). M1 held in the air
+	-- past a tap: the body stops dead and the shot charges; let go, or held to a full charge, it looses one
+	-- arrow where the cursor points. One per time in the air. A hit while floating drops it, like any hold.
+	local function looseAirShot(character: Model?)
+		floating = false
+		holdShown = false
+		buffered = nil
+		local root = character and character:FindFirstChild("HumanoidRootPart")
+		if not character or not root or not root:IsA("BasePart") or not canPunch(character) then
+			anim:CancelSwing(character)
+			self.PunchEvent:Fire("blocked")
+			return
+		end
+		local from = root.Position + Vector3.new(0, 1.5, 0)
+		local aim = root.CFrame.LookVector
+		local camera = workspace.CurrentCamera
+		if camera then
+			local cursor = UserInputService:GetMouseLocation()
+			local ray = camera:ViewportPointToRay(cursor.X, cursor.Y)
+			local params = RaycastParams.new()
+			params.FilterType = Enum.RaycastFilterType.Exclude
+			params.FilterDescendantsInstances = { character }
+			params.IgnoreWater = true
+			local hit = workspace:Raycast(ray.Origin, ray.Direction * 600, params)
+			local spot = if hit then hit.Position else ray.Origin + ray.Direction * 600
+			if (spot - from).Magnitude > 1 then
+				aim = (spot - from).Unit
+			end
+		end
+		lastPress = os.clock()
+		recovery = 0
+		endlag:Start("AirShot", CombatConfig.specialLead("AirShot"))
+		-- This client's own arrow leaves at once along that aim; the server's word comes a moment later.
+		Knit.GetController("WeaponController"):Aim(character, "AirShot", aim)
+		anim:PlaySwing(character, "Charged", 0.05)
+		fx:Swing(character)
+		if specialRequest then
+			specialRequest:FireServer("air", aim)
+		end
+		self.PunchEvent:Fire("thrown")
+	end
+
 	local function releaseHold()
 		local now = os.clock()
 		local character = player.Character
 		local heldSince = holdAt
 		holdAt = nil
 		if heldSince == nil then
+			return
+		end
+		if floating then
+			looseAirShot(character)
 			return
 		end
 		-- Stunned, launched or held by something since the press: the hold is lost, nothing fires.
@@ -468,6 +524,20 @@ function CombatController:KnitStart()
 	RunService.Heartbeat:Connect(function()
 		local now = os.clock()
 		local character = player.Character
+		-- A hit cancels a held M1 at once (the owner, 2026-11-30): the hold is gone when the stun lands, so
+		-- letting go after the stun has ended throws nothing. (Floating has its own drop, below.)
+		if
+			holdAt
+			and not floating
+			and character
+			and character:GetAttribute("HT_Stunned") ~= nil
+		then
+			holdAt = nil
+		end
+		-- While the charge builds, the held pose follows it (a kit whose charged move is a blend by the charge).
+		if holdAt and holdShown and character then
+			anim:SetCharge(character, HitRules.charge(rules, now - holdAt))
+		end
 		-- M1 held past a tap is a charge: the kit's charged punch draws back and waits (kits with one).
 		if
 			holdAt
@@ -479,11 +549,47 @@ function CombatController:KnitStart()
 			if humanoid and humanoid.FloorMaterial ~= Enum.Material.Air then
 				holdShown = true
 				anim:HoldSwing(character, "Charged")
+			elseif humanoid and profile().AirShot and not airShotUsed and canPunch(character) then
+				-- In the air, a class that shoots floats while this charges: stopped dead, until it looses.
+				holdShown = true
+				floating = true
+				airShotUsed = true
+				anim:HoldSwing(character, "Charged")
+				movement:Fly({
+					dir = Vector3.new(0, 1, 0),
+					speed = 0.01,
+					distance = 5,
+					seconds = airShotCfg.ChargeSeconds + 0.4,
+					ground = false,
+					hover = true,
+					exitSpeed = 0,
+					stopWhen = function(): boolean
+						return not floating
+					end,
+				})
 			end
 		elseif holdShown and not holdAt then
 			-- The hold ended without a punch (dropped, blocked or queued): the arm comes home.
 			holdShown = false
 			anim:CancelSwing(character)
+		end
+		if floating then
+			if not character or not canPunch(character) then
+				-- Hit while floating: the hold is gone and the body falls. Nothing looses.
+				floating = false
+				holdAt = nil
+			elseif
+				holdAt
+				and now - holdAt >= CombatConfig.Punch.TapSeconds + airShotCfg.ChargeSeconds
+			then
+				releaseHold() -- a full charge goes by itself: no camping in the air
+			end
+		elseif airShotUsed and character then
+			-- Back on the floor: the next time in the air has its shot again.
+			local humanoid = character:FindFirstChildOfClass("Humanoid")
+			if humanoid and humanoid.FloorMaterial ~= Enum.Material.Air then
+				airShotUsed = false
+			end
 		end
 		if charge then
 			if not character or not canPunch(character) then

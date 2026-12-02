@@ -14,7 +14,6 @@
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local UserInputService = game:GetService("UserInputService")
 
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
@@ -196,12 +195,13 @@ function SpecialController:KnitStart()
 
 	play.Slash = function(character, root, cfg)
 		movement:HeavyKickStarted(cfg.Startup)
-		anim:PlaySwing(character, "Right", cfg.Startup)
+		anim:PlaySwing(character, "Slash", cfg.Startup) -- the kit's broad cut, where it has one
 		return flatAim(root)
 	end
 
 	play.BlinkCut = function(character, root, cfg, token)
 		movement:HeavyKickStarted(cfg.Startup)
+		anim:PlaySwing(character, "BlinkTell", cfg.Startup) -- the coiled tell, where the kit has one
 		afterStartup(token, cfg.Startup, function()
 			local dir = facing(root)
 			local distance = clip(root.Position, dir, cfg.Distance)
@@ -217,12 +217,12 @@ function SpecialController:KnitStart()
 					exitSpeed = 0,
 					onEnd = function(reason: string)
 						if reason ~= "stunned" and reason ~= "knocked" and character.Parent then
-							anim:PlaySwing(character, "Uppercut", 0.04)
+							anim:PlaySwing(character, "BlinkCut", 0.04)
 						end
 					end,
 				})
 			else
-				anim:PlaySwing(character, "Uppercut", 0.04)
+				anim:PlaySwing(character, "BlinkCut", 0.04)
 			end
 		end)
 		return nil
@@ -230,34 +230,10 @@ function SpecialController:KnitStart()
 
 	play.PowerArrow = function(character, root, cfg)
 		movement:HeavyKickStarted(cfg.Startup)
-		anim:PlaySwing(character, "Right", cfg.Startup)
-		-- Aimed at what the cursor is on: a fighter in the air is shot at where they are; the floor only
-		-- gives the direction, and the arrow flies level that way. It never aims DOWN from a standing
-		-- archer. (Until rework-13 it flew along the camera's own look, and an ordinary third-person
-		-- camera looks down a little: measured 2026-11-29, the arrow went into the floor 12 studs out and
-		-- never reached a fighter standing 60 studs straight ahead.)
-		local camera = workspace.CurrentCamera
-		if not camera then
-			return nil
-		end
-		local from = root.Position + Vector3.new(0, 1.5, 0)
-		local cursor = UserInputService:GetMouseLocation()
-		local ray = camera:ViewportPointToRay(cursor.X, cursor.Y)
-		local params = RaycastParams.new()
-		params.FilterType = Enum.RaycastFilterType.Exclude
-		params.FilterDescendantsInstances = { character }
-		params.IgnoreWater = true
-		local hit = workspace:Raycast(ray.Origin, ray.Direction * 600, params)
-		local spot = if hit then hit.Position else ray.Origin + ray.Direction * 600
-		local to = spot - from
-		local level = Vector3.new(to.X, 0, to.Z)
-		if level.Magnitude < 1 then
-			return facing(root)
-		end
-		if to.Y <= 0 then
-			return level.Unit
-		end
-		return to.Unit
+		anim:PlaySwing(character, "Power", cfg.Startup) -- the kit's planted full draw, where it has one
+		-- Sniper arrows are not aimable (the owner, 2026-11-30): it flies straight the way the body faces. The
+		-- server takes the body's facing at the release itself; this is only what the others are told.
+		return facing(root)
 	end
 
 	play.ArrowRain = function(character, root, cfg, token)
@@ -265,6 +241,21 @@ function SpecialController:KnitStart()
 			-- One push up, then gravity. It records no takeoff: this vault grants no slam.
 			local dir = facing(root)
 			movement:Launch(Vector3.new(dir.X * cfg.Drift, cfg.Up, dir.Z * cfg.Drift))
+			-- From the first arrow the archer stays up, stopped dead, for the whole volley, then falls
+			-- (the owner, 2026-11-30: "you should stay in the air while the move lasts").
+			task.delay(cfg.FirstBeat, function()
+				if castToken == token and character.Parent and canAct(character) then
+					movement:Fly({
+						dir = Vector3.new(0, 1, 0),
+						speed = 0.01,
+						distance = 5,
+						seconds = cfg.Beats * cfg.BeatSeconds + 0.1,
+						ground = false,
+						hover = true,
+						exitSpeed = 0,
+					})
+				end
+			end)
 			for beat = 1, cfg.Beats do
 				task.delay(cfg.FirstBeat + (beat - 1) * cfg.BeatSeconds - 0.04, function()
 					if castToken == token and casting == "ArrowRain" and character.Parent then
@@ -278,7 +269,7 @@ function SpecialController:KnitStart()
 
 	play.Chop = function(character, _root, cfg)
 		movement:HeavyKickStarted(cfg.Startup + cfg.Active + 0.1)
-		anim:PlaySwing(character, "Right", cfg.Startup)
+		anim:PlaySwing(character, "Chop", cfg.Startup) -- the kit's overhead chop, where it has one
 		return nil
 	end
 
@@ -400,7 +391,13 @@ function SpecialController:KnitStart()
 			local cfg = specials[skillId]
 			anim:PlaySwing(
 				character,
-				if skillId == "ArrowRain" then "Rain" else "Right",
+				if skillId == "ArrowRain"
+					then "Rain"
+					elseif skillId == "Chop" then "Chop"
+					elseif skillId == "Slash" then "Slash"
+					elseif skillId == "BlinkCut" then "BlinkTell"
+					elseif skillId == "PowerArrow" or skillId == "AirShot" then "Power"
+					else "Right",
 				cfg.Startup
 			)
 			if skillId == "GutPunch" or skillId == "BlinkCut" or skillId == "Spin" then

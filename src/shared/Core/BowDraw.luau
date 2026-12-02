@@ -40,6 +40,24 @@ function BowDraw.crossed(before: number?, now: number, drawn: number, grace: num
 	return before < drawn or now < before
 end
 
+--- After a shot: true while the NEXT arrow sits on the string at rest. A quick shot ends with the drawing hand back
+--- at the string (the clip's `renock` time) and holds it there until it goes home to the guard (`away`), so the
+--- fingers never fire an empty string when the next shot follows on. A clip with no `renock` never re-nocks.
+function BowDraw.renocked(time: number?, renock: number?, away: number?): boolean
+	if time == nil or time ~= time or renock == nil then
+		return false
+	end
+	return time >= renock and (away == nil or time < away)
+end
+
+--- True once a clip has played out and is only fading away. A finished track reads time 0 while it fades
+--- (measured 2026-11-30: an arrow blinked onto the string for 0.14 s after the fourth shot, whose clip nocks at
+--- time 0). `before` is the clip's time on the last frame, `length` the clip's whole length. A clip thrown again
+--- from its end also starts at 0, but then it moves on, and this stops being true.
+function BowDraw.ended(before: number?, now: number, length: number): boolean
+	return before ~= nil and before >= length - 0.08 and now < 0.02
+end
+
 --- How far behind the grip the arrow's nock is, for a pull share from BowDraw.phase.
 function BowDraw.pull(share: number, restString: number, draw: number): number
 	return restString + (draw - restString) * math.clamp(share, 0, 1)

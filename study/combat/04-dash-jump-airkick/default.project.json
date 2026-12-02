@@ -1,0 +1,33 @@
+{
+  "name": "CombatStudy",
+  "servePort": 34880,
+  "tree": {
+    "$className": "DataModel",
+    "Workspace": {
+      "$properties": {
+        "FallenPartsDestroyHeight": -60
+      }
+    },
+    "ReplicatedStorage": {
+      "Study": {
+        "$path": "src/shared"
+      }
+    },
+    "ServerScriptService": {
+      "StudyServer": {
+        "$path": "src/server"
+      }
+    },
+    "StarterPlayer": {
+      "$properties": {
+        "GameSettingsAvatar": "R6",
+        "EnableMouseLockOption": false
+      },
+      "StarterPlayerScripts": {
+        "StudyClient": {
+          "$path": "src/client"
+        }
+      }
+    }
+  }
+}

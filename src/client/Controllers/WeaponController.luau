@@ -26,7 +26,9 @@ local RunService = game:GetService("RunService")
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local BowDraw = require(ReplicatedStorage.Shared.Core.BowDraw)
 local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
+local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local KitWeapons = require(ReplicatedStorage.Shared.Config.KitWeapons)
+local Moves = require(ReplicatedStorage.Shared.Core.Moves)
 local Net = require(ReplicatedStorage.Shared.Net)
 
 local COMBATANT_TAG = "HT_Combatant"
@@ -102,6 +104,7 @@ type BowState = {
 	arrow: BasePart,
 	arrowWeld: Weld,
 	before: { [string]: number },
+	nockedUntil: number, -- the re-nocked arrow stays this long after its clip was last seen holding it
 }
 type Worn = {
 	kit: string?,
@@ -130,7 +133,7 @@ function WeaponController:KnitStart()
 	local worn: { [Model]: Worn } = {}
 	local flights: { Flight } = {}
 	-- A special the server announced for a body, so its next loosed arrow is that special's arrow.
-	local power: { [Model]: { aim: Vector3, untilAt: number } } = {}
+	local power: { [Model]: { id: string, aim: Vector3, untilAt: number } } = {}
 	local raining: { [Model]: number } = {}
 
 	local folder = ReplicatedStorage:FindFirstChild(config.Folder)
@@ -211,7 +214,20 @@ function WeaponController:KnitStart()
 				local c0 = if piece.ArmEnd
 					then gloveC0(part.Size.Y, piece.ArmEnd)
 					else heldC0(vec(piece.Grip), part.Size.Y, 0)
-				attach(part, arm, c0, character)
+				if piece.Animated then
+					-- A weapon the clips move in the hand: a Motor6D, which the Animator drives by the part's
+					-- name (Shared/AnimSequence). With no clip posing it, it sits exactly where the weld would.
+					local joint = Instance.new("Motor6D")
+					joint.Name = "HT_WeaponJoint"
+					joint.Part0 = arm
+					joint.Part1 = part
+					joint.C0 = c0
+					joint.Parent = part
+					part.CFrame = arm.CFrame * c0
+					part.Parent = character
+				else
+					attach(part, arm, c0, character)
+				end
 				table.insert(now.pieces, part)
 			end
 		end
@@ -243,6 +259,7 @@ function WeaponController:KnitStart()
 					arrow = arrow,
 					arrowWeld = weld,
 					before = {},
+					nockedUntil = 0,
 				}
 				now.pieces = { rest, drawn, arrow }
 			else
@@ -348,10 +365,14 @@ function WeaponController:KnitStart()
 	local function stepBow(character: Model, bow: BowState, now: number)
 		local phase: BowDraw.Phase, share = "rest", 0
 		local released = false
+		local nocked = false
 		for clip, times in bowConfig.Clips do
 			-- A shot thrown on the run plays the clip's running twin (AnimController: `<clip>Run`), same timing.
 			for _, name in { clip, clip .. "Run" } do
-				local time: number? = anim:ClipTime(character, name)
+				local time: number?, length: number? = anim:ClipTime(character, name)
+				if time and length and BowDraw.ended(bow.before[name], time, length) then
+					continue -- played out and fading: it shows nothing, and `before` is kept so this stays true
+				end
 				if time then
 					local thisPhase, thisShare = BowDraw.phase(time, times.Nock, times.Drawn)
 					if thisPhase ~= "rest" then
@@ -362,6 +383,9 @@ function WeaponController:KnitStart()
 					then
 						released = true
 					end
+					if BowDraw.renocked(time, times.Renock, times.Away) then
+						nocked = true
+					end
 					bow.before[name] = time
 				else
 					bow.before[name] = nil
@@ -371,10 +395,21 @@ function WeaponController:KnitStart()
 		local pulling = phase == "pull"
 		show(bow.drawn, pulling and share >= bowConfig.SwapAt)
 		show(bow.rest, not (pulling and share >= bowConfig.SwapAt))
-		show(bow.arrow, pulling)
+		-- The arrow is on the string while it is drawn, and again once the hand has brought the next one back.
+		-- One shot's clip hands over to the next a few frames after it stops, so the re-nocked arrow is kept
+		-- for a moment past its clip (NockGrace): it does not blink off between two shots of a chain.
+		if released then
+			bow.nockedUntil = 0
+		elseif nocked then
+			bow.nockedUntil = now + bowConfig.NockGrace
+		end
+		local onString = pulling or now < bow.nockedUntil
+		show(bow.arrow, onString)
 		if pulling then
 			bow.arrowWeld.C0 =
 				arrowC0(BowDraw.pull(share, bowConfig.RestString, bowConfig.Draw), bow.arrow.Size.Y)
+		elseif onString then
+			bow.arrowWeld.C0 = arrowC0(bowConfig.RestString, bow.arrow.Size.Y)
 		end
 		if not released then
 			return
@@ -383,13 +418,25 @@ function WeaponController:KnitStart()
 			return -- the rain's arrows fall on their own beats; its swings loose nothing forward
 		end
 		local from = bow.arm.CFrame * arrowC0(bowConfig.Draw, bow.arrow.Size.Y)
+		-- Sniper arrows are not aimable (the owner, 2026-11-30): level, the way the body faces.
+		local root = character:FindFirstChild("HumanoidRootPart")
+		local look = if root and root:IsA("BasePart") then root.CFrame.LookVector else from.UpVector
+		local ahead = Vector3.new(look.X, 0, look.Z)
+		ahead = if ahead.Magnitude > 0.01 then ahead.Unit else from.UpVector
 		local shot = power[character]
 		if shot and shot.untilAt > now then
 			power[character] = nil
-			local cfg = specials.PowerArrow
-			loose(character, from, shot.aim, cfg.Speed, cfg.Drop, cfg.Range)
+			-- The Power Arrow goes the way the body faces; the air shot is the one aimed arrow.
+			local cfg = specials[shot.id]
+			local way = if shot.id == "AirShot" then shot.aim else ahead
+			loose(character, from, way, cfg.Speed, cfg.Drop, cfg.Range)
 		else
-			loose(character, from, from.UpVector, specials.PowerArrow.Speed, 0, bowConfig.TapRange)
+			-- An ordinary shot's arrow stops where its hit does: the punch's range as this class throws it.
+			local player = Players:GetPlayerFromCharacter(character)
+			local profile =
+				Moves.class(CombatConfig.Classes, player and player:GetAttribute("HT_Class"))
+			local reach = GameConfig.Punch.Range * profile.Reach
+			loose(character, from, ahead, specials.PowerArrow.Speed, 0, reach)
 		end
 	end
 
@@ -435,9 +482,18 @@ function WeaponController:KnitStart()
 			then
 				return
 			end
-			if skillId == "PowerArrow" and typeof(aim) == "Vector3" and aim.Magnitude > 0.5 then
-				power[character] =
-					{ aim = aim.Unit, untilAt = os.clock() + specials.PowerArrow.Startup + 0.6 }
+			if skillId == "AirShot" and typeof(aim) == "Vector3" and aim.Magnitude > 0.5 then
+				-- This client's own air shot was aimed here already (Aim): the server's word is for the others.
+				if character ~= Players.LocalPlayer.Character then
+					power[character] =
+						{ id = "AirShot", aim = aim.Unit, untilAt = os.clock() + 0.6 }
+				end
+			elseif skillId == "PowerArrow" and typeof(aim) == "Vector3" and aim.Magnitude > 0.5 then
+				power[character] = {
+					id = "PowerArrow",
+					aim = aim.Unit,
+					untilAt = os.clock() + specials.PowerArrow.Startup + 0.6,
+				}
 			elseif skillId == "ArrowRain" and worn[character].bow then
 				rain(character)
 			end
@@ -493,6 +549,20 @@ function WeaponController:KnitStart()
 		end
 		stepFlights(now)
 	end)
+
+	self._aim = function(character: Model, id: string, aim: Vector3)
+		if worn[character] and specials[id] and aim.Magnitude > 0.5 then
+			power[character] = { id = id, aim = aim.Unit, untilAt = os.clock() + 0.6 }
+		end
+	end
+end
+
+--- This client's own aimed shot: the next arrow this body looses flies along `aim` with that special's speed,
+--- drop and range (CombatController, the Sniper's air shot).
+function WeaponController:Aim(character: Model, id: string, aim: Vector3)
+	if self._aim then
+		self._aim(character, id, aim)
+	end
 end
 
 return WeaponController

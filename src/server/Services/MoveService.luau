@@ -363,6 +363,10 @@ function MoveService:KnitStart()
 	end
 
 	moves.slam = function(player, record, character, _holds, aim, now)
+		if profileOf(player).AirShot then
+			trace(`{player.Name} slam refused: this class never slams`)
+			return
+		end
 		local takeoff = record.selfAir
 		if not takeoff or now - takeoff.at > cfg.Jump.SelfAirSeconds then
 			trace(`{player.Name} slam refused: not in a jump of their own`)

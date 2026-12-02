@@ -28,12 +28,21 @@ return {
 		},
 		Samurai = {
 			Pieces = {
-				{ Model = "SamuraiKatana", Arm = "Right Arm", Grip = { 0, -0.022, 0.76 } },
+				-- Animated: the clips move the katana in the hand (a Motor6D, not a weld), so the blade can run on
+				-- from the arms' line. Its poses are exported with the clips (animations/export_hand_clips.py).
+				{
+					Model = "SamuraiKatana",
+					Arm = "Right Arm",
+					Grip = { 0, -0.022, 0.76 },
+					Animated = true,
+				},
 			},
 		},
 		Greataxe = {
 			Pieces = {
-				{ Model = "GreataxeAxe", Arm = "Right Arm", Grip = { 0, 0, 1.7 } },
+				-- Animated too since the v2 clips (animations/hand/axe_v2.py, 2026-12-01): two-handed swings turn the axe
+				-- in the hand. A clip that does not pose it (the block) leaves it where the weld would hold it.
+				{ Model = "GreataxeAxe", Arm = "Right Arm", Grip = { 0, 0, 1.7 }, Animated = true },
 			},
 		},
 		Archer = {
@@ -58,17 +67,24 @@ return {
 		SwapAt = 0.5, -- the drawn model shows once this share of the pull is done
 
 		-- Each bow clip's two moments, in the clip's own seconds (animations/hand/bow_shots.py, (frame - 1) / 60).
+		-- Nock: the arrow shows on the string. Drawn: the last frame at full draw (it leaves on the next).
+		-- Renock to Away: a quick shot ends with the next arrow back on the string, held until it goes home.
+		-- The chain's later shots start from that re-nock, so their arrow is on the string from their first frame.
 		Clips = {
-			BowShot = { Nock = 0.0667, Drawn = 0.1167 },
-			BowShotFull = { Nock = 0.1, Drawn = 0.2167 },
+			BowShot = { Nock = 0.0667, Drawn = 0.1167, Renock = 0.3, Away = 0.65 },
+			BowShot2 = { Nock = 0, Drawn = 0.1167, Renock = 0.3, Away = 0.65 },
+			BowShot3 = { Nock = 0, Drawn = 0.1167, Renock = 0.3, Away = 0.65 },
+			BowShotFull = { Nock = 0, Drawn = 0.2167 },
 			BowRain = { Nock = 0.0667, Drawn = 0.1167 }, -- T: the snap shot tipped down
+			BowSlam = { Nock = 0.05, Drawn = 0.1 }, -- the slam: one arrow steeply down
+			BowRise = { Nock = 0.0667, Drawn = 0.1167 }, -- M1 then Space: canted up
 		},
 		CrossGrace = 0.06, -- a clip first seen this far past its draw still looses (a swing faster than a frame)
+		NockGrace = 0.15, -- the re-nocked arrow stays this long after its clip stops: the next shot takes it over
 
 		-- The flight arrow. R (PowerArrow) and T (ArrowRain) take their speed, drop and range from
-		-- CombatConfig.Specials, so the arrow on screen is the server's arrow. An ordinary shot has no arrow in
-		-- the rules (it is a punch at bow's length), so its arrow is a short straight one.
-		TapRange = 30,
+		-- CombatConfig.Specials, so the arrow on screen is the server's arrow. An ordinary shot's arrow flies
+		-- level the way the body faces and stops where its hit does (GameConfig.Punch.Range x the class's Reach).
 		StuckSeconds = 0.12, -- an arrow that hit something stays this long
 		RainSpread = 2.6, -- how far from under the archer the rain's arrows start, studs
 	},

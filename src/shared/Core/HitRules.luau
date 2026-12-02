@@ -52,6 +52,7 @@ export type Outcome = {
 	reach: number, -- the hit area's length, as a multiple of a normal punch's
 	width: number, -- and its width
 	wave: boolean, -- a full charge: the hit is a shockwave
+	arc: number?, -- the class's own swing arc, degrees, centred on the facing (none: the punch's leaning arc)
 }
 
 local function isFinite(n: number): boolean
@@ -198,6 +199,17 @@ function HitRules.timing(
 	}
 end
 
+--- A class's pace for one throw: what its startup and its recovery are multiplied by. A class may pace its
+--- M1 CHAIN on its own (ChainWindup, ChainCooldown) apart from its other attacks (Windup, Cooldown): the
+--- Samurai's string has a startup and an endlag long enough to see, while its charged and running cuts keep
+--- the class's quick pace. An air punch is not a chain hit for this.
+function HitRules.pace(class: any, kind: Kind, air: boolean?): (number, number)
+	if kind == "chain" and not air then
+		return class.ChainWindup or class.Windup, class.ChainCooldown or class.Cooldown
+	end
+	return class.Windup, class.Cooldown
+end
+
 --- How long a throw locks its thrower before its recovery starts counting: startup (at the class's pace),
 --- active time, any extra, and the class's share of the recovery (a slower class recovers longer).
 function HitRules.lead(timing: Timing, windupScale: number, recoveryScale: number): number
@@ -213,10 +225,16 @@ end
 --- A punch's hit area settings for this outcome: the normal ones, with every length the reach and every
 --- width the width. The normal settings are returned untouched for a normal-sized hit.
 function HitRules.hitArea(base: { [string]: any }, outcome: Outcome): { [string]: any }
-	if outcome.reach == 1 and outcome.width == 1 then
+	if outcome.reach == 1 and outcome.width == 1 and outcome.arc == nil then
 		return base
 	end
 	local area = table.clone(base)
+	-- A class with its own arc swings evenly either side of its facing, whichever hand the swing is named for:
+	-- Combat.swingArc reads these two, so equal halves make the arc centred.
+	if outcome.arc then
+		area.HookOuterDegrees = outcome.arc / 2
+		area.HookInnerDegrees = outcome.arc / 2
+	end
 	for _, name in { "Range", "CloseRange", "AirReach" } do
 		if type(area[name]) == "number" then
 			area[name] *= outcome.reach

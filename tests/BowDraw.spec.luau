@@ -49,6 +49,27 @@ return {
 		assert(BowDraw.crossed(0.3, DRAWN + 0.01, DRAWN, 0.05))
 	end,
 
+	["a quick shot ends with the next arrow on the string, until it goes home"] = function()
+		assert(not BowDraw.renocked(0.2, 0.3, 0.42), "the hand is still away")
+		assert(BowDraw.renocked(0.3, 0.3, 0.42) and BowDraw.renocked(0.41, 0.3, 0.42))
+		assert(not BowDraw.renocked(0.42, 0.3, 0.42), "gone home to the guard")
+		assert(not BowDraw.renocked(0.5, nil, nil), "a clip with no re-nock")
+		assert(not BowDraw.renocked(nil, 0.3, 0.42) and not BowDraw.renocked(0 / 0, 0.3, 0.42))
+		for name, times in KitWeapons.Bow.Clips :: any do
+			if times.Renock then
+				assert(times.Drawn < times.Renock and times.Renock < times.Away, name)
+			end
+		end
+	end,
+
+	["a clip that has played out shows nothing while it fades, but one thrown again does"] = function()
+		assert(BowDraw.ended(0.8, 0, 0.817), "finished and reading 0")
+		assert(BowDraw.ended(0.8, 0.01, 0.817))
+		assert(not BowDraw.ended(0.8, 0.05, 0.817), "thrown again: it has moved on")
+		assert(not BowDraw.ended(nil, 0, 0.817), "a fresh start")
+		assert(not BowDraw.ended(0.3, 0, 0.817), "restarted from the middle")
+	end,
+
 	["every bow clip nocks before it is drawn, and is drawn before its strike"] = function()
 		local clips = require("../src/shared/Config/AnimClipsHandArcher") :: any
 		for name, times in KitWeapons.Bow.Clips :: any do
