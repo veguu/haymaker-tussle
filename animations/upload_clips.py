@@ -51,7 +51,7 @@ def load_record():
 
 
 def save(record):
-    with open(RECORD, "w", encoding="utf-8") as file:
+    with open(RECORD, "w", encoding="utf-8", newline="\n") as file:
         json.dump(record, file, indent=1, sort_keys=True)
     lines = [
         "--!strict",

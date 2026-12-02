@@ -1,6 +1,6 @@
 --!strict
--- Exports the hand-keyed clips (Config/AnimClipsHand*, written by animations/export_hand_clips.py) as one .rbxm
--- KeyframeSequence each, into animations/export/, for animations/upload_clips.py (or an Open Cloud upload) to send.
+-- Exports EVERY clip the game plays (the baked ones, the hand-keyed ones and the copies the game derives) as one
+-- .rbxm KeyframeSequence each, into animations/export/, for animations/upload_clips.py (or an Open Cloud upload) to send.
 --
 --   lune run export_hand_rbxm [ClipName ...]      (no names: every hand clip, Run variants included)
 --
@@ -23,16 +23,6 @@ local MODULES = {
 	"AnimClipsHandGreataxe",
 	"AnimClipsHandGreataxeMoves",
 	"AnimClipsHandArcher",
-}
--- AnimController makes a legless "<name>Run" copy of these (and of every kit swing with a strike).
-local RUN_BASES = {
-	JabRight = true,
-	JabLeft = true,
-	StraightRight = true,
-	BowSlam = true,
-	BowRise = true,
-	BowBlock = true,
-	BowCheck = true,
 }
 local LIMBS = { "Head", "Right Arm", "Left Arm", "Right Leg", "Left Leg" }
 local STRIKE_EVENT = "Hit"
@@ -106,7 +96,14 @@ local function legless(clip: any)
 	return copy
 end
 
-local all = {}
+-- THE GAME'S OWN CLIP TABLE, built the way Client/Controllers/AnimController builds it, so every name it asks
+-- AnimAssetIds for gets a file: the baked clips and their variants, the ultimate's, every hand-keyed clip, the legless
+-- Run copies of its list, the kit stances (the kit's guard on Guard's own joints, plus the weapon) and StanceBody.
+local AnimVariants = require("../src/shared/AnimVariants") :: any
+local all = AnimVariants.all(require("../src/shared/Config/AnimClips") :: any)
+for name, clip in require("../src/shared/Config/AnimClipsUltimate") :: any do
+	all[name] = clip
+end
 for _, module in MODULES do
 	local path = `src/shared/Config/{module}.luau`
 	if fs.isFile(path) then
@@ -115,12 +112,83 @@ for _, module in MODULES do
 		end
 	end
 end
--- Every kit clip may have a Run copy in the game (extra ones are harmless: unused ids).
-for name, clip in table.clone(all) do
-	local kit = string.sub(name, 1, 3)
-	if RUN_BASES[name] or kit == "Sam" or kit == "Axe" or kit == "Bow" or kit == "Box" then
-		all[name .. "Run"] = legless(clip)
+-- AnimController's list of clips that get a legless Run copy (keep in step with it).
+local RUN_LIST = {
+	"JabRight",
+	"JabLeft",
+	"StraightRight",
+	"BoxHookLeft",
+	"BoxHook",
+	"BoxUppercut",
+	"BoxCharged",
+	"BoxGut",
+	"BoxSlam",
+	"BlockHold",
+	"SamCut1",
+	"SamCut2",
+	"SamCut3",
+	"SamCut4",
+	"SamDash",
+	"AxeDash",
+	"SamRise",
+	"SamCharged",
+	"SamChargedFull",
+	"SamSlam",
+	"SamSlash",
+	"SamParry",
+	"SamBlock",
+	"AxeCut1",
+	"AxeCut2",
+	"AxeCut3",
+	"AxeCut4",
+	"AxeChop",
+	"AxeBlock",
+	"BowShot",
+	"BowShot2",
+	"BowShot3",
+	"BowShotFull",
+	"BowRain",
+	"BowSlam",
+	"BowRise",
+	"BowBlock",
+	"BowCheck",
+}
+for _, name in RUN_LIST do
+	if all[name] then
+		all[name .. "Run"] = legless(all[name])
 	end
+end
+for _, name in { "SamGuard", "AxeGuard", "BowGuard" } do
+	local keyed, guard = all[name], all.Guard
+	if keyed and guard then
+		local stance = table.clone(keyed)
+		stance.priority = guard.priority
+		stance.loop = true
+		stance.frames = {}
+		for index, frame in keyed.frames do
+			local pose = {}
+			for joint in guard.frames[1].pose do
+				pose[joint] = frame.pose[joint]
+			end
+			for joint, values in frame.pose do
+				if string.sub(joint, 1, 10) == "HT_Weapon_" then
+					pose[joint] = values
+				end
+			end
+			stance.frames[index] = { t = frame.t, pose = pose }
+		end
+		all[name .. "Stance"] = stance
+	end
+end
+if all.Stance then
+	local body = table.clone(all.Stance)
+	body.frames = {}
+	for index, frame in all.Stance.frames do
+		local pose = table.clone(frame.pose)
+		pose["Right Arm"], pose["Left Arm"] = nil, nil
+		body.frames[index] = { t = frame.t, pose = pose }
+	end
+	all.StanceBody = body
 end
 
 local wanted = process.args
@@ -132,4 +200,4 @@ for name, clip in all do
 		count += 1
 	end
 end
-print(`{count} hand clips exported to {OUT}`)
+print(`{count} clips exported to {OUT}`)
