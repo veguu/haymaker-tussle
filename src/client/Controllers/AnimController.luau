@@ -26,6 +26,7 @@ local AnimClips = require(ReplicatedStorage.Shared.Config.AnimClips)
 local AnimAssetIds = require(ReplicatedStorage.Shared.Config.AnimAssetIds)
 local AnimSequence = require(ReplicatedStorage.Shared.AnimSequence)
 local AnimVariants = require(ReplicatedStorage.Shared.AnimVariants)
+local KitClipBake = require(ReplicatedStorage.Shared.KitClipBake)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Moves = require(ReplicatedStorage.Shared.Core.Moves)
 local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
@@ -150,8 +151,9 @@ do
 			`AnimClipsKit{kitId}`
 		)
 		if module then
-			for name, clip in require(module) :: any do
+			for name, keyed in require(module) :: any do
 				if handClipWanted(name) then
+					local clip = if keyed.keys then KitClipBake.bake(keyed) else keyed
 					Clips[name] = clip
 					if not clip.loop then
 						local moving = table.clone(clip)
@@ -434,7 +436,7 @@ for kitId, prefix in ELEMENTAL_PREFIX do
 	KIT_BLOCKS[kitId] = prefix .. "BlockRun"
 	CHAIN_SWINGS[kitId] = { prefix .. "Hit1", prefix .. "Hit2", prefix .. "Hit3", prefix .. "Hit4" }
 	KIT_SWINGS[kitId] = {
-		Charged = prefix .. "Charged",
+		Charged = prefix .. "Hit4", -- a charged M1 is the finisher, stronger (memory: "Charged M1 is a spectrum")
 		KitR = prefix .. "R",
 		KitRTell = prefix .. "RTell",
 		KitT = prefix .. "T",
