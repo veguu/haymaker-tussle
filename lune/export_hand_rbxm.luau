@@ -183,6 +183,25 @@ for _, name in { "SamGuard", "AxeGuard", "BowGuard" } do
 			stance.frames[index] = { t = frame.t, pose = pose }
 		end
 		all[name .. "Stance"] = stance
+		-- the kit guard's own standing body (AnimController: `<name>StanceBody`; keep in step)
+		local body = table.clone(keyed)
+		body.priority = guard.priority
+		body.loop = true
+		body.frames = {}
+		for index, frame in keyed.frames do
+			local pose = {}
+			for joint, values in frame.pose do
+				if
+					joint ~= "Right Arm"
+					and joint ~= "Left Arm"
+					and string.sub(joint, 1, 10) ~= "HT_Weapon_"
+				then
+					pose[joint] = values
+				end
+			end
+			body.frames[index] = { t = frame.t, pose = pose }
+		end
+		all[name .. "StanceBody"] = body
 	end
 end
 if all.Stance then

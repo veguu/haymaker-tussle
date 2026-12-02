@@ -180,6 +180,27 @@ do
 				stance.frames[index] = { t = frame.t, pose = pose }
 			end
 			Clips[`{name}Stance`] = stance
+			-- ... and the kit guard's OWN standing body (torso, head, legs), in place of the boxing StanceBody: under
+			-- that, every kit stood with the boxer's torso, its weapon about 15 degrees off the pose it was keyed in
+			-- (measured 2026-12-01). Weighted by standing exactly as StanceBody is, so runs, jumps and falls take over.
+			local body = table.clone(keyed)
+			body.priority = guard.priority
+			body.loop = true
+			body.frames = {}
+			for index, frame in keyed.frames do
+				local pose = {}
+				for joint, values in frame.pose do
+					if
+						joint ~= "Right Arm"
+						and joint ~= "Left Arm"
+						and string.sub(joint, 1, 10) ~= "HT_Weapon_"
+					then
+						pose[joint] = values
+					end
+				end
+				body.frames[index] = { t = frame.t, pose = pose }
+			end
+			Clips[`{name}StanceBody`] = body
 		end
 	end
 	-- Stance (the standing body) poses the arms as well, at Guard's priority: the two are averaged, which is
@@ -219,6 +240,12 @@ local KIT_STANCES: { [string]: string } = {
 	Samurai = "SamGuardStance",
 	Greataxe = "AxeGuardStance",
 	Archer = "BowGuardStance",
+}
+-- Each kit stance's own standing body (torso, head, legs), played in place of the boxing StanceBody.
+local KIT_STANCE_BODIES: { [string]: string } = {
+	Samurai = "SamGuardStanceBody",
+	Greataxe = "AxeGuardStanceBody",
+	Archer = "BowGuardStanceBody",
 }
 -- Which block stands in for the boxing block (F held), by kit: the blade raised across the torso, the haft
 -- braced across it, the bow turned crosswise. Without their leg tracks, like BlockHoldRun, so a blocker can step.
@@ -564,6 +591,9 @@ local function setUpFighter(model: Model): Fighter?
 			"AxeGuardStance",
 			"BowGuardStance",
 			"StanceBody",
+			"SamGuardStanceBody",
+			"AxeGuardStanceBody",
+			"BowGuardStanceBody",
 			"SprintBody",
 			"BrakeBody",
 			"SamBlockRun",
@@ -933,8 +963,17 @@ local function updateFighter(model: Model, dt: number)
 			and not fighter.dashing
 		then 1
 		else 0
+	-- Under a kit's stance the standing body is the kit's own (KIT_STANCE_BODIES) where it has one.
+	local kitBodyName = armless and kit and KIT_STANCE_BODIES[kit]
+	local kitBody = if kitBodyName then fighter.tracks[kitBodyName] else nil
 	setWeight(fighter.tracks.Stance, if armless then 0 else standing)
-	setWeight(fighter.tracks.StanceBody, if armless then standing else 0)
+	setWeight(fighter.tracks.StanceBody, if armless and not kitBody then standing else 0)
+	for _, bodyName in KIT_STANCE_BODIES do
+		local body = fighter.tracks[bodyName]
+		if body then
+			setWeight(body, if body == kitBody then standing else 0)
+		end
+	end
 	setWeight(fighter.tracks.Guard, if kitStance then 0 else 1, 0.15)
 	for _, name in KIT_STANCES do
 		local track = fighter.tracks[name]
