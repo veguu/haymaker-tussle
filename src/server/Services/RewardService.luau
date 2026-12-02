@@ -27,6 +27,9 @@ local RewardService = Knit.CreateService({
 local tallies: { [Model]: Payout.Tally } = {}
 local fighters = 0
 
+-- Fired with the fighter's body each time a counted hit lands. Nothing has to listen; FirstSessionService does.
+RewardService.Landed = Instance.new("BindableEvent")
+
 local function trace(message: string)
 	if workspace:GetAttribute("HaymakerRoundDebug") then
 		print(`[Reward] {message}`)
@@ -48,6 +51,7 @@ function RewardService:Hit(by: Model)
 	local tally = tallies[by]
 	if tally then
 		tally.hits += 1
+		RewardService.Landed:Fire(by)
 	end
 end
 
