@@ -471,3 +471,23 @@ sounds (section 13); the uppercut, slam, counter, dash-punch and guard-break cli
    explosion (Inferno), a dry ice crackle (Frost freeze), a wind howl and a vacuum pop (Tempest), firecracker pops and
    a magic whoosh (Trickster), a claw rake (Beast), a flame-stream roar and a wing flap (Dragon), a ground quake and a
    shoulder impact (Bruiser).
+
+## 14. Built (2026-12-02), and what is not yet checked
+
+- **Code** (commit 7d35289): the seven kits active with their classes and the fourteen specials (SpecialService runs,
+  SpecialController plays, the Feint's evade hook in MoveService:Defend, the Tackle's armour and the shatter bonus in
+  CombatService:Strike). Frost's R is id `IceWall` (the archived `Glacier` id is still answered by the old code).
+  Released projectiles, walls, whirlwinds and traps let go of their thrower (`detach`): a counter still ends them, an
+  ordinary hit on the thrower does not.
+- **Effects** (Fx/Kits): an M1 set per kit (played on whoever wears the kit) and every special's moments, from the
+  library and VFX Studio textures picked on a picture board, and the approved ice spike models for the Glacier wall.
+- **Animations** (commits 38c47ff, 7b1fa34): every kit's chain (the finisher is also the charged punch), R and T, keyed
+  in Eclipse Animator, saved there as projects, shipped as keys (`Config/AnimClipsKit<Kit>`) baked by
+  `Shared/KitClipBake` exactly as Eclipse plays them. Seen frozen on key frames for every Inferno clip and the most
+  distinctive pose of the others; feet measured on every grounded key of every clip.
+- **Sounds**: the bank's existing roles. The owner's new rule (2026-12-02): sounds are generated in Adobe Firefly; that
+  pass replaces section 13.3's list.
+- **Not checked**: nothing of this has run in a play test yet (Studio's Rojo plugin was not connected this session).
+  Every special's hits, timing and effects, and the clips at speed, still need the play-test review. Stances, blocks,
+  uppercut, slam, counter, dash punch and guard break still use the Boxer's clips. The Quake's smash could drive into
+  the floor harder; the Fireball throw's pulled-back arm is a little diagonal.
