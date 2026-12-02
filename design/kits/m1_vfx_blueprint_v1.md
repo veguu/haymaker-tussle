@@ -469,3 +469,32 @@ the build order of section 6 of the vault method (main shape first, then flash, 
 every time and its own hit only on contact; hit 4 is visibly a notch bigger; a fully charged M1 is clearly more than a
 tap; the Archer's arrow leaves a green streak and pierces; the Boxer's effects are clearly the plainest of the four.
 Every item of 9.3 holds. The owner then judges the set.
+
+## 11. Built, and what the review changed (2026-12-02, rework-57)
+
+Built as planned (Fx/M1, Config/VfxLibrary, Config/M1Arcs, tests/M1Fx.spec.luau). The Studio review changed four
+things the plan got wrong, each found on a real frame:
+
+- **The hit was hidden** inside the victim's torso and behind a guard held in front of the chest. It now sits on the
+  torso's front, 0.35 torso heights toward the attacker.
+- **The Boxer's colours vanished** on the lobby's cream floor (cream and pale gold, additive). Its shape layers are
+  amber and brown now, the glow layers cream and white, and a camera-facing strike glint gives the swing its hot point.
+- **A cut in its true plane is edge-on** from the game camera (a chest-high, nearly flat sweep seen from just above
+  is a thin line). Each viewer now tilts the crescent plane 0.6 of the way toward its own camera, on the side of the
+  real normal (so the sweep keeps its direction), and the crescent's centre moves 0.35 of the blade's reach forward,
+  so it lies round the target line instead of round the attacker (from behind it first read as a halo).
+- **Every crescent texture faces its own way.** Each one's bulge was measured flat from above, frozen at 0.1 s, and
+  turned (`turn`) so it points at the strike direction. The arc layers were enlarged to about three quarters of the
+  blade's reach.
+
+Seen in play from the game camera, at real speed (contact sheets in study/vfx_m1): the Samurai's four cuts (a
+white-to-cyan arc sweeping about 0.2 s, the finisher a visibly bigger stack with an indigo under-crescent), the
+Greataxe's cuts (orange flame arcs over dark red ink), the Boxer's hit (an amber and white star burst in front of the
+guard). Checked in code and by counting carriers, not judged by eye: the Archer's release and arrow streak run on
+every shot (the release was too small to read from behind in a sunlit frame and was enlarged x1.6 afterwards, not
+re-seen); the hit-stop freeze; the charged spectrum and the air shot; other players' swings (deferred after the clip
+starts). Not yet judged: the four hits from the front and side one by one, the Greataxe chop's floor dust, the
+Samurai cut line through the target at full speed, the Archer at full speed, all on a dark arena floor.
+
+Still open for the owner's verdict: the crescent textures' arcs are wider than the blade's 180-degree sweep, so from
+directly behind a cut still curls round the body more than a pure "in front" slash would.

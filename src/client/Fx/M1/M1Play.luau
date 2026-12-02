@@ -31,7 +31,10 @@ M1Play.Kits = KITS
 local ARC_POINTS = { -70, -45, -20, 5, 25 }
 local FLOOR_NEAR = 1.2
 -- How far a cut's plane is tilted toward the viewer's camera (0 = its true plane; 1 = halfway, at 45 degrees).
-local OPEN_TO_VIEW = 1.0
+local OPEN_TO_VIEW = 0.6
+-- The crescent's centre is moved this many radii along the strike direction, so the arc lies round the target
+-- line in front instead of round the attacker's body (seen from behind it read as a halo, 2026-12-02).
+local ARC_FORWARD = 0.35
 -- The hit is centred this many torso heights in front of the torso's front face, toward the attacker.
 local HIT_STANDOFF = 0.35
 -- A fist's point: this far past the arm's end, outside the glove.
@@ -185,6 +188,7 @@ function M1Play.strike(character: Model, record: Record)
 		local normal = frame:VectorToWorldSpace(arc.normal)
 		local strike = frame:VectorToWorldSpace(arc.strike)
 		local radius = arc.radius
+		centre += strike * radius * ARC_FORWARD
 		-- OPENED TO THE VIEWER (seen in Studio 2026-12-02: in its true plane a chest-high cut is almost edge-on from
 		-- the game camera, a thin line). Each viewer tilts the plane part of the way toward its own camera, kept on
 		-- the side the real normal is on, so the sweep keeps its direction and the cut still sits where the blade went.
@@ -205,12 +209,12 @@ function M1Play.strike(character: Model, record: Record)
 		record.tangent = frame:VectorToWorldSpace(arc.tangent)
 		anchors.arc = { cframe = M1Fx.frame(centre, normal, strike) }
 		anchors.hilt = { cframe = M1Fx.frame(centre, normal, strike) }
-		local tip = centre + strike * radius
+		local tip = centre + strike * radius * (1 - ARC_FORWARD)
 		anchors.tip = { cframe = CFrame.new(tip) }
 		local ways = {}
 		for _, degrees in ARC_POINTS do
 			local out = M1Fx.turnAbout(strike, normal, degrees)
-			table.insert(ways, M1Fx.frame(centre + out * radius * 0.95, out, normal))
+			table.insert(ways, M1Fx.frame(centre + out * radius * 0.75, out, normal))
 		end
 		anchors.arcpoints = { cframe = ways[1], ways = ways }
 		if arc.low < FLOOR_NEAR then
