@@ -119,7 +119,8 @@ assert clips, "no hand-keyed clips found"
 KIT_FILES = {"SamCut": "AnimClipsHandSamuraiChain", "SamGuard": "AnimClipsHandSamuraiChain",
              "SamBlink": "AnimClipsHandSamuraiMoves", "SamDash": "AnimClipsHandSamuraiMoves",
              "SamRise": "AnimClipsHandSamuraiMoves", "SamSlam": "AnimClipsHandSamuraiMoves",
-             "Sam": "AnimClipsHandSamurai", "Axe": "AnimClipsHandGreataxe", "Bow": "AnimClipsHandArcher"}
+             "Sam": "AnimClipsHandSamurai", "AxeRise": "AnimClipsHandGreataxeMoves",
+             "AxeDash": "AnimClipsHandGreataxeMoves", "AxeSlam": "AnimClipsHandGreataxeMoves", "Axe": "AnimClipsHandGreataxe", "Bow": "AnimClipsHandArcher"}
 groups = {"AnimClipsHand": {}}
 for name, clip in clips.items():
     module = next((KIT_FILES[prefix] for prefix in KIT_FILES if name.startswith(prefix)), "AnimClipsHand")

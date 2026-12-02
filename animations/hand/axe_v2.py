@@ -85,11 +85,50 @@ C_RAISE = dict(READY, **TWO, turn=-5, lean=-4, hips=(0, -0.25, 0), hilt=(0.3, 4.
                edge=(0, 0, 1), head=(4, 0))
 C_HOLD = dict(C_RAISE, lean=-5, hilt=(0.3, 4.65, 0.15), blade=(0.05, 0.55, -0.83))
 C_PASS = dict(C_RAISE, lean=4, hips=(0, -0.32, 0.08), hilt=(0.3, 4.5, 0.75), blade=(0.05, 0.85, 0.3))
-C_HIT = dict(C_RAISE, lean=30, hips=(0, -0.6, 0.3), hilt=(0.55, 2.6, 2.05), blade=(0.3, -0.55, 0.78), edge=(0, -1, 0),
+C_HIT = dict(C_RAISE, lean=30, hips=(0, -0.6, 0.3), hilt=(0.85, 2.6, 1.95), blade=(0.55, -0.5, 0.67), edge=(0, -1, 0),
              l_foot=(-0.75, 0, 1.55, -10))
-C_STUCK = dict(C_HIT, lean=34, hips=(0, -0.72, 0.35), hilt=(0.55, 2.35, 1.95), blade=(0.3, -0.6, 0.74))  # right of centre: seen past the body
+C_STUCK = dict(C_HIT, lean=34, hips=(0, -0.72, 0.35), hilt=(0.85, 2.35, 1.85), blade=(0.55, -0.55, 0.63))  # right of centre: seen past the body
 C_STUCK2 = dict(C_STUCK, lean=33, hips=(0, -0.7, 0.33))
 C_HEAVE = dict(C_STUCK, lean=12, hips=(0, -0.5, 0.05), hilt=(0.3, 2.95, 1.45), blade=(0.05, 0.1, 0.99))
+
+
+# UPPERCUT, the axe-head scoop (rung 2; the owner's prompt: "Uppercut is a rising axe-head scoop"). The Berserker's
+# uppercut windup is 0.18 x 1.5 = 0.27 s: strike frame 17. The head drops low behind on the right, the body dips,
+# then the axe scoops up through the front and finishes high above the head, the body rising onto it.
+U_DIP = dict(READY, **TWO, turn=-45, lean=14, hips=(0.05, -0.55, -0.05), hilt=(1.15, 2.0, 0.2), blade=(0.35, -0.42, -0.84),
+             edge=(0, 0, 1), head=(4, 0))
+U_HELD = dict(U_DIP, turn=-48, hips=(0.05, -0.57, -0.07), hilt=(1.17, 1.97, 0.15))
+U_PASS = dict(U_DIP, turn=-35, lean=12, hips=(0.04, -0.52, 0.02), hilt=(1.1, 2.05, 0.6), blade=(0.45, -0.4, 0.35))
+U_HIT = dict(U_DIP, turn=-5, lean=2, hips=(0, -0.28, 0.25), hilt=(0.4, 3.0, 1.75), blade=(0.12, 0.6, 0.79), edge=(0, 1, 0))
+U_END = dict(U_HIT, turn=-5, lean=-6, hips=(0, -0.2, 0.2), hilt=(0.8, 4.1, 0.95), blade=(0.15, 0.95, 0.25))  # right of the head
+U_HOLD = dict(U_END, lean=-5, hilt=(0.8, 4.03, 0.98), blade=(0.16, 0.93, 0.3))
+U_LOWER = dict(H4_LOWER, l_foot=FEET["l_foot"], r_foot=FEET["r_foot"])
+
+# DASH CUT, the shoulder-led advancing cleave (rung 2; "Dash punch is a shoulder-led advancing cleave"): the game
+# swings it on arrival with a 0.04 s windup, so the strike is frame 3. Leaning into the dash, the right shoulder
+# first, the axe held back low on the right, one level cleave across the waist to the left.
+D_START = dict(READY, **TWO, turn=-40, lean=22, hips=(0.05, -0.4, 0.3), hilt=(1.45, 2.6, 0.2), blade=(0.85, 0.05, -0.5),
+               edge=(-0.5, 0, 0.85), head=(3, 0))
+D_PASS = dict(D_START, turn=-25, hilt=(1.45, 2.6, 0.7), blade=(0.95, 0.02, -0.1))
+D_HIT = dict(D_START, turn=5, lean=24, hips=(0, -0.42, 0.5), hilt=(0.1, 2.6, 1.9), blade=(-0.25, -0.02, 0.97),
+             edge=(-1, 0, 0))
+D_END = dict(D_HIT, turn=55, lean=24, hips=(-0.08, -0.44, 0.6), hilt=(-1.65, 2.5, 0.85), r_from=(-0.6, -0.2, 0.2),
+             blade=(-0.95, -0.05, -0.3))
+D_CARRY = dict(D_END, turn=62, hilt=(-1.75, 2.42, 0.6), r_from=(-0.65, -0.22, 0.15), blade=(-0.85, -0.1, -0.5))
+D_UP = dict(D_CARRY, turn=40, lean=10, hips=(-0.05, -0.32, 0.25), hilt=(-1.4, 2.6, 0.85), r_from=(-0.5, -0.15, 0.2),
+            blade=(-0.9, -0.05, -0.42))
+
+# SLAM, blade-down with both arms absorbing the landing (rung 3): the game swings it at the start of the dive with a
+# 0.3 s windup, so the strike is frame 19. Overhead in the air, the head comes over and down in front (a little
+# right of centre, so the game camera sees it), and the landing folds the body and bends both arms.
+AIR = dict(l_foot=(-0.75, 0.45, 0.9, -10), r_foot=(0.85, 0.35, -0.7, 35))
+S_AIR = dict(C_RAISE, **AIR)
+S_TIP = dict(C_RAISE, **AIR, lean=18, hilt=(0.35, 4.5, 0.75), blade=(0.08, 0.85, 0.3))
+S_HIT = dict(C_HIT, l_foot=(-0.75, 0.1, 1.4, -10), r_foot=(0.85, 0.1, -0.9, 35), hips=(0, -0.45, 0.3))
+S_LAND = dict(C_STUCK, l_foot=(-0.8, 0, 1.55, -10), r_foot=(0.95, 0, -1.25, 38), hips=(0, -0.95, 0.3), lean=30,
+              hilt=(0.85, 2.0, 1.65), blade=(0.55, -0.45, 0.7))
+S_HOLD = dict(S_LAND, hips=(0, -0.9, 0.28), lean=28)
+S_RISE = dict(C_HEAVE, l_foot=(-0.8, 0, 1.55, -10), r_foot=(0.95, 0, -1.25, 38))
 
 CLIPS = {
     "AxeGuard": (None, [(1, READY, "io", "READY"), (49, BREATH, "io", "BREATH"), (97, READY, "io", "READY")]),
@@ -110,6 +149,15 @@ CLIPS = {
     "AxeChop": (26, [(1, READY, "io", "READY"), (16, C_RAISE, "out2", "RAISE"), (24, C_HOLD, "io", "HOLD"),
                      (25, C_PASS, "in2", "PASS"), (26, C_HIT, "lin", "CROSS"), (28, C_STUCK, "out2", "IMPACT"),
                      (42, C_STUCK2, "io", "STUCK"), (50, C_HEAVE, "io", "HEAVE"), (64, READY, "io", "HOME")]),
+    "AxeRise": (17, [(1, READY, "io", "READY"), (12, U_DIP, "out2", "DIP"), (15, U_HELD, "io", "HELD"),
+                     (16, U_PASS, "in2", "PASS"), (17, U_HIT, "lin", "CROSS"), (20, U_END, "out2", "END"),
+                     (30, U_HOLD, "io", "HOLD"), (44, U_LOWER, "io", "LOWER"), (56, READY, "io", "HOME")]),
+    "AxeDash": (3, [(1, D_START, "io", "START"), (2, D_PASS, "lin", "PASS"), (3, D_HIT, "lin", "CROSS"),
+                    (6, D_END, "out2", "END"), (11, D_CARRY, "out2", "CARRY"), (24, D_UP, "io", "UP"),
+                    (36, H4_LOWER, "io", "LOWER"), (48, READY, "io", "HOME")]),
+    "AxeSlam": (19, [(1, S_AIR, "io", "AIR"), (12, S_TIP, "out2", "TIP"), (19, S_HIT, "in2", "CROSS"),
+                     (22, S_LAND, "out2", "LAND"), (32, S_HOLD, "io", "HOLD"), (46, S_RISE, "io", "RISE"),
+                     (60, READY, "io", "HOME")]),
 }
 
 if __name__ == "__main__":

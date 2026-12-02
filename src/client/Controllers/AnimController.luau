@@ -63,6 +63,7 @@ do
 			"AnimClipsHandSamuraiChain",
 			"AnimClipsHandSamuraiMoves",
 			"AnimClipsHandGreataxe",
+			"AnimClipsHandGreataxeMoves",
 			"AnimClipsHandArcher",
 		}
 	do
@@ -92,6 +93,7 @@ do
 			"SamCut3",
 			"SamCut4",
 			"SamDash",
+			"AxeDash",
 			"SamRise",
 			"SamCharged",
 			"SamChargedFull",
@@ -247,6 +249,9 @@ local CLIP_ARMS: { [string]: string } = {
 	AxeCut3 = "Right Arm",
 	AxeCut4 = "Right Arm",
 	AxeChop = "Right Arm",
+	AxeRise = "Right Arm",
+	AxeDash = "Right Arm",
+	AxeSlam = "Right Arm",
 	BowShot = "Left Arm",
 	BowShot2 = "Left Arm",
 	BowShot3 = "Left Arm",
@@ -289,10 +294,10 @@ local KIT_SWINGS: { [string]: { [string]: string } } = {
 	Greataxe = {
 		Charged = "AxeCut4", -- the driving arc
 		Chop = "AxeChop", -- R: the overhead chop, kept out of the chain
-		Slam = "AxeChop",
-		Uppercut = "AxeCut4", -- the rising arc
+		Slam = "AxeSlam", -- overhead in the air, chopped down on landing, both arms absorbing it
+		Uppercut = "AxeRise", -- the axe-head scoop: dipped low behind, swept up past the head
 		Counter = "AxeCut1", -- the haft check
-		DashPunch = "AxeCut3", -- the low step-through
+		DashPunch = "AxeDash", -- the shoulder-led advancing cleave, level across the waist
 		Left = "AxeCut3",
 		Right = "AxeCut2",
 	},

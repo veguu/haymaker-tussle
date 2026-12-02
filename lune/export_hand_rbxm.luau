@@ -21,6 +21,7 @@ local MODULES = {
 	"AnimClipsHandSamuraiChain",
 	"AnimClipsHandSamuraiMoves",
 	"AnimClipsHandGreataxe",
+	"AnimClipsHandGreataxeMoves",
 	"AnimClipsHandArcher",
 }
 -- AnimController makes a legless "<name>Run" copy of these (and of every kit swing with a strike).
