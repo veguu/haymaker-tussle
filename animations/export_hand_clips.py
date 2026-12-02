@@ -120,7 +120,9 @@ KIT_FILES = {"SamCut": "AnimClipsHandSamuraiChain", "SamGuard": "AnimClipsHandSa
              "SamBlink": "AnimClipsHandSamuraiMoves", "SamDash": "AnimClipsHandSamuraiMoves",
              "SamRise": "AnimClipsHandSamuraiMoves", "SamSlam": "AnimClipsHandSamuraiMoves",
              "Sam": "AnimClipsHandSamurai", "AxeRise": "AnimClipsHandGreataxeMoves",
-             "AxeDash": "AnimClipsHandGreataxeMoves", "AxeSlam": "AnimClipsHandGreataxeMoves", "Axe": "AnimClipsHandGreataxe", "Bow": "AnimClipsHandArcher"}
+             "AxeDash": "AnimClipsHandGreataxeMoves", "AxeSlam": "AnimClipsHandGreataxeMoves", "Axe": "AnimClipsHandGreataxe",
+             # the Archer's module neared the limit with its block rock (180k): its guard and block clips go apart
+             "BowGuard": "AnimClipsHandArcherGuard", "BowBlock": "AnimClipsHandArcherGuard", "Bow": "AnimClipsHandArcher"}
 groups = {"AnimClipsHand": {}}
 for name, clip in clips.items():
     module = next((KIT_FILES[prefix] for prefix in KIT_FILES if name.startswith(prefix)), "AnimClipsHand")

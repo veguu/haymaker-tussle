@@ -23,6 +23,7 @@ local MODULES = {
 	"AnimClipsHandGreataxe",
 	"AnimClipsHandGreataxeMoves",
 	"AnimClipsHandArcher",
+	"AnimClipsHandArcherGuard",
 }
 local LIMBS = { "Head", "Right Arm", "Left Arm", "Right Leg", "Left Leg" }
 local STRIKE_EVENT = "Hit"
@@ -124,6 +125,10 @@ local RUN_LIST = {
 	"BoxGut",
 	"BoxSlam",
 	"BlockHold",
+	"BlockRock",
+	"SamBlockRock",
+	"AxeBlockRock",
+	"BowBlockRock",
 	"SamCut1",
 	"SamCut2",
 	"SamCut3",

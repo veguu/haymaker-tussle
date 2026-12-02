@@ -69,6 +69,16 @@ GUARD_BREATH = dict(GUARD, lean=5.2, hips=(0, -0.3, 0), l_hand=(-1.55, 2.96, 1.6
 BLOCK = dict(FEET, turn=-10, lean=6, hips=(0, -0.32, -0.05), l_hand=(-0.45, 3.75, 1.7), bow_roll=88, r_on=0.0,
              r_hand=(0.4, 3.6, 0.7), r_from=(0, -0.15, 0.1), head=(7, 0), head_off=(0, -0.04, 0.08))
 BLOCK_BREATH = dict(BLOCK, lean=7.2, hips=(0, -0.37, -0.07), l_hand=(-0.45, 3.71, 1.68), r_hand=(0.4, 3.55, 0.68))
+# THE BLOCK ROCK (a blocked hit; design/kits/block_rock_blueprint_v1.md): the crosswise bow knocked back toward the
+# chest and up, tipping a few degrees, the tucked fist going back with it; the shoulders rock back, the head ducks; a
+# give, a small rebound past the block, settled by frame 20. The bow arm's start slides back with the push (the shoulder
+# is driven back), so the arm does not fold into it.
+ROCK_IMPACT = dict(BLOCK, turn=-13, lean=0, hips=(0, -0.38, -0.12), l_from=(0, 0.05, -0.3), l_hand=(-0.45, 3.88, 1.32),
+                   bow_roll=80, r_hand=(0.4, 3.72, 0.4), head=(12, 0))
+ROCK_GIVE = dict(ROCK_IMPACT, lean=-1, hips=(0, -0.39, -0.14), l_from=(0, 0.05, -0.38), l_hand=(-0.45, 3.9, 1.22),
+                 bow_roll=78, r_hand=(0.4, 3.74, 0.32))
+ROCK_REBOUND = dict(BLOCK, turn=-9, lean=8, hips=(0, -0.33, -0.03), l_hand=(-0.45, 3.72, 1.82), bow_roll=90,
+                    r_hand=(0.4, 3.57, 0.78))
 
 # THE CHAIN. Every quick shot ends RE-NOCKED: the bow drawn in close in front of the chest, the next arrow on the
 # string at rest under the drawing hand (the brief: "Wrap quick re-nocks into the preceding recovery so fingers never
@@ -195,6 +205,9 @@ CLIPS = {
                      beats=[(1, GUARD, "io", "STANCE"), (49, GUARD_BREATH, "io", "BREATH"), (97, GUARD, "io", "STANCE")]),
     "BowBlock": dict(strike=None, loop=True, priority="Action", check=None,
                      beats=[(1, BLOCK, "io", "BLOCK"), (25, BLOCK_BREATH, "io", "BREATH"), (49, BLOCK, "io", "BLOCK")]),
+    "BowBlockRock": dict(strike=None, loop=False, priority="Action3", check=None,
+                         beats=[(1, BLOCK, "io", "BLOCK"), (3, ROCK_IMPACT, "out2", "IMPACT"), (7, ROCK_GIVE, "io", "GIVE"),
+                                (12, ROCK_REBOUND, "io", "REBOUND"), (20, BLOCK, "io", "SETTLED")]),
     # times: the nock, drawn, re-nock and away FRAMES (Config/KitWeapons Bow.Clips, as seconds: (frame - 1) / 60)
     "BowShot": dict(strike=7, loop=False, priority="Action2", check="arrow", times=(3, 6, 15, 38), beats=SHOT1),
     "BowShot2": dict(strike=7, loop=False, priority="Action2", check="arrow", times=(1, 6, 15, 38), beats=SHOT2),

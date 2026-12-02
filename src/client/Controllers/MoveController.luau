@@ -822,6 +822,8 @@ function MoveController:KnitStart()
 				and attacker:IsA("Model")
 				and attacker.Parent ~= nil
 			if result == "block" then
+				-- The guard rocks under the blow (design/kits/block_rock_blueprint_v1.md), seen by everyone.
+				anim:BlockRock(defender)
 				if theirs then
 					fx:ClashRepel(defender, attacker)
 				end

@@ -9,3 +9,4 @@ src/shared/Config/AnimClipsHandArcher.luau
 src/shared/Config/AnimClipsHandSamuraiChain.luau
 src/shared/Config/AnimClipsHandSamuraiMoves.luau
 src/shared/Config/AnimClipsHandGreataxeMoves.luau
+src/shared/Config/AnimClipsHandArcherGuard.luau

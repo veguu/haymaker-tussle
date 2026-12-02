@@ -67,6 +67,7 @@ do
 			"AnimClipsHandGreataxe",
 			"AnimClipsHandGreataxeMoves",
 			"AnimClipsHandArcher",
+			"AnimClipsHandArcherGuard",
 		}
 	do
 		for name, clip in require((ReplicatedStorage.Shared.Config :: any)[module]) :: any do
@@ -90,6 +91,10 @@ do
 			"BoxGut",
 			"BoxSlam",
 			"BlockHold",
+			"BlockRock",
+			"SamBlockRock",
+			"AxeBlockRock",
+			"BowBlockRock",
 			"SamCut1",
 			"SamCut2",
 			"SamCut3",
@@ -222,6 +227,16 @@ local KIT_BLOCKS: { [string]: string } = {
 	Greataxe = "AxeBlockRun",
 	Archer = "BowBlockRun",
 }
+-- A blocked hit rocks the guard (design/kits/block_rock_blueprint_v1.md): the kit's guard knocked back and up as one
+-- piece, the shoulders rocking, a give, a rebound, settled in 20 frames. Legless, like the blocks. The Boxer's is the
+-- default. A block here has no stun, so any swing the defender throws cuts it (PlaySwing).
+local KIT_ROCKS: { [string]: string } = {
+	Samurai = "SamBlockRockRun",
+	Greataxe = "AxeBlockRockRun",
+	Archer = "BowBlockRockRun",
+}
+local BLOCK_ROCK = "BlockRockRun"
+local ROCK_FADE = 0.03
 
 -- THE BOXER'S OWN CHAIN, by its place in the chain (not by the server's left or right): lead jab, rear
 -- jab, lead hook, then the planted driving straight that launches (animations/hand/straight_right.py).
@@ -429,6 +444,7 @@ type Fighter = {
 	baseC1: CFrame,
 	offsetting: boolean,
 	swingName: string?,
+	rocking: AnimationTrack?, -- a block rock playing (BlockRock), cut by the next swing
 	heldSwing: string?, -- the swing track waiting drawn back while a punch is held
 	readySeen: string?, -- someone else's held punch, from the server's attribute
 	lastSide: string?,
@@ -1037,6 +1053,13 @@ function AnimController:PlaySwing(
 			other:Stop(SWING_FADE)
 		end
 	end
+	-- A block rock never holds the guard up over a swing (a block has no stun).
+	if fighter.rocking then
+		if fighter.rocking.IsPlaying then
+			fighter.rocking:Stop(SWING_FADE)
+		end
+		fighter.rocking = nil
+	end
 	local track = fighter.tracks[chosen]
 	if track then
 		-- Hits waiting on the swing this replaces shouldn't be lost.
@@ -1128,6 +1151,24 @@ function AnimController:SetCharge(model: Model?, share: number)
 	if fighter then
 		fighter.chargeShare = math.clamp(share, 0, 1)
 	end
+end
+
+--- A hit landed on `model`'s guard and was blocked (MoveController, DefenceResult "block", on every client): the
+--- guard rocks (KIT_ROCKS, the Boxer's BlockRock otherwise). A block has no stun, so the rock is short and the next
+--- swing cuts it: the pose never shows a lock the fighter is not in.
+function AnimController:BlockRock(model: Model?)
+	local fighter = model and fighters[model]
+	if not fighter or fighter.cutscene then
+		return
+	end
+	local kit = kitOf(model :: Model)
+	local track = fighter.tracks[(kit and KIT_ROCKS[kit]) or BLOCK_ROCK]
+		or fighter.tracks[BLOCK_ROCK]
+	if not track then
+		return
+	end
+	track:Play(ROCK_FADE, 1, 1)
+	fighter.rocking = track
 end
 
 --- A swing the server refused or that got beaten stops here, so it doesn't play through someone.

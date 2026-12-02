@@ -28,7 +28,23 @@ BLOCK = dict(turn=-6, lean=5, hips=(0.0, -0.32, -0.05), hilt=(1.3, 3.0, 1.5), bl
              head_off=(0, -0.04, 0.08))
 BREATH = dict(BLOCK, lean=6.3, hips=(0.0, -0.37, -0.07), hilt=(1.3, 2.95, 1.47), l_hand=(-1.0, 3.25, 1.39))
 
+# THE BLOCK ROCK (a blocked hit; design/kits/block_rock_blueprint_v1.md): the sword bar and its bracing hand knocked
+# back toward the chest and up as one piece, the shoulders rocking back, the head ducking; a give, a small rebound past
+# the block, settled by frame 20. Played over the held block, without its legs.
+IMPACT = dict(BLOCK, turn=-9, lean=-3, hips=(0.0, -0.38, -0.12), hilt=(1.3, 3.15, 1.05), blade=(-0.97, 0.2, 0.04),
+              l_hand=(-1.0, 3.45, 0.97), head=(13, 0))
+GIVE = dict(IMPACT, lean=-4, hips=(0.0, -0.39, -0.14), hilt=(1.3, 3.17, 0.95), l_hand=(-1.0, 3.47, 0.87))
+REBOUND = dict(BLOCK, turn=-5, lean=7, hips=(0.0, -0.33, -0.03), hilt=(1.3, 2.98, 1.62), l_hand=(-1.0, 3.28, 1.54))
+
 if __name__ == "__main__":
-    chans, first, last = channels([(1, BLOCK, "io"), (25, BREATH, "io"), (49, BLOCK, "io")])
-    kit_clip.make("SamBlock", chans, first, last, [(1, "BLOCK"), (25, "BREATH")], sheet="samblock", loop=True,
-                  priority="Action", grip=GRIP, views=("zoom", "side", "front"))
+    only = sys.argv[sys.argv.index("--") + 2] if "--" in sys.argv and len(sys.argv) > sys.argv.index("--") + 2 else None
+    if only in (None, "SamBlock"):
+        chans, first, last = channels([(1, BLOCK, "io"), (25, BREATH, "io"), (49, BLOCK, "io")])
+        kit_clip.make("SamBlock", chans, first, last, [(1, "BLOCK"), (25, "BREATH")], sheet="samblock", loop=True,
+                      priority="Action", grip=GRIP, views=("zoom", "side", "front"))
+    if only in (None, "SamBlockRock"):
+        chans, first, last = channels([(1, BLOCK, "io"), (3, IMPACT, "out2"), (7, GIVE, "io"), (12, REBOUND, "io"),
+                                       (20, BLOCK, "io")])
+        kit_clip.make("SamBlockRock", chans, first, last,
+                      [(1, "BLOCK"), (3, "IMPACT"), (7, "GIVE"), (12, "REBOUND"), (20, "SETTLED")],
+                      sheet="samblockrock", priority="Action3", grip=GRIP, views=("zoom", "side", "front"))

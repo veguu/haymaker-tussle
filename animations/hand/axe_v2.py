@@ -148,10 +148,19 @@ S_RISE = dict(C_HEAVE, l_foot=(-0.8, 0, 1.55, -10), r_foot=(0.95, 0, -1.25, 38))
 B_HOLD = dict(READY, **TWO, turn=-12, lean=6, hips=(0, -0.32, -0.05), hilt=(0.6, 3.05, 1.25), blade=(0.65, 0.72, 0.12),
               edge=(0, 0, 1), head=(7, 0), head_off=(0, -0.04, 0.08))
 B_BREATH = dict(B_HOLD, lean=7.3, hips=(0, -0.37, -0.07), hilt=(0.6, 3.0, 1.22), blade=(0.64, 0.73, 0.13))
+# THE BLOCK ROCK (a blocked hit; design/kits/block_rock_blueprint_v1.md): "A block rocks the weapon and shoulders
+# together." The haft is knocked back toward the chest and up as one piece with both hands, the axe head knocked back a
+# few degrees, the shoulders rocking back, the head ducking; a give, a small rebound past the block, settled by frame 20.
+R_IMPACT = dict(B_HOLD, turn=-16, lean=0, hips=(0, -0.37, -0.1), hilt=(0.6, 3.15, 0.9), blade=(0.6, 0.78, 0.02),
+                head=(11, 0))
+R_GIVE = dict(R_IMPACT, lean=-1, hips=(0, -0.38, -0.12), hilt=(0.6, 3.17, 0.8), blade=(0.58, 0.8, -0.03))
+R_REBOUND = dict(B_HOLD, turn=-11, lean=8, hips=(0, -0.33, -0.03), hilt=(0.6, 3.03, 1.37), blade=(0.66, 0.71, 0.16))
 
 CLIPS = {
     "AxeGuard": (None, [(1, READY, "io", "READY"), (49, BREATH, "io", "BREATH"), (97, READY, "io", "READY")]),
     "AxeBlock": (None, [(1, B_HOLD, "io", "BLOCK"), (25, B_BREATH, "io", "BREATH"), (49, B_HOLD, "io", "BLOCK")]),
+    "AxeBlockRock": (None, [(1, B_HOLD, "io", "BLOCK"), (3, R_IMPACT, "out2", "IMPACT"), (7, R_GIVE, "io", "GIVE"),
+                            (12, R_REBOUND, "io", "REBOUND"), (20, B_HOLD, "io", "SETTLED")]),
     "AxeCut1": (10, [(1, READY, "io", "READY"), (6, H1_LIFT, "out2", "LIFT"), (9, H1_PASS, "in2", "PASS"),
                      (10, H1_HIT, "lin", "CROSS"), (12, H1_OVER, "out2", "OVER"), (18, H1_SETTLE, "io", "SETTLE"),
                      (22, H1_RISE, "io", "RISE"), (26, CH1, "io", "CHAMBER"), (36, CH1, "lin", "WAIT"), (52, READY, "io", "HOME")]),
@@ -186,7 +195,7 @@ if __name__ == "__main__":
         if only and name != only:
             continue
         loop = name in ("AxeGuard", "AxeBlock")
-        priority = {"AxeGuard": "Idle", "AxeBlock": "Action"}.get(name, "Action2")
+        priority = {"AxeGuard": "Idle", "AxeBlock": "Action", "AxeBlockRock": "Action3"}.get(name, "Action2")
         kit_clip.make(name, channels(beats), 1, beats[-1][0], [(f, n) for f, _, _, n in beats],
                       sheet="axe_v2_" + name[3:].lower(), strike=strike, loop=loop,
                       priority=priority, views=("zoom", "side", "front"), **WEAPON)
