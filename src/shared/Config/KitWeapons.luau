@@ -78,8 +78,9 @@ return {
 			BowShotFull = { Nock = 0, Drawn = 0.1833 },
 			-- T: one beat a play (4 beats 0.12 s apart); drawn before the clip starts, so its Nock is negative
 			BowRain = { Nock = -0.1, Drawn = 0.0167 },
-			BowSlam = { Nock = 0.0333, Drawn = 0.1167 }, -- the slam: one arrow steeply down
-			BowRise = { Nock = 0.0333, Drawn = 0.1333 }, -- M1 then Space: canted up on the legs' drive
+			-- Follow: the arrow flies the way it leaves the string (its pitch), not level (WeaponController).
+			BowSlam = { Nock = 0.0333, Drawn = 0.1167, Follow = true }, -- the slam: one arrow steeply down ahead
+			BowRise = { Nock = 0.0333, Drawn = 0.1333, Follow = true }, -- M1 then Space: canted up on the legs' drive
 		},
 		CrossGrace = 0.06, -- a clip first seen this far past its draw still looses (a swing faster than a frame)
 		NockGrace = 0.15, -- the re-nocked arrow stays this long after its clip stops: the next shot takes it over

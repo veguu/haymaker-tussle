@@ -167,6 +167,7 @@ RISE_FOLLOW = dict(RISE_LOOSED, lean=-8, hips=(0, -0.08, 0.08), l_hand=(-0.55, 3
 RISE_HOLD = dict(RISE_FOLLOW, lean=-5, hips=(0, -0.15, 0.05), l_hand=(-0.7, 3.5, 2.1), r_hand=(1.55, 2.95, -0.35))
 SHOTRISE = [(1, GUARD, "io", "GUARD"), (3, RISE_NOCK, "out2", "NOCK"), (6, RISE_DIP, "io", "DIP"),
             (9, RISE_DRAWN, "in2", "DRAWN"), (10, RISE_LOOSED, "lin", "LOOSE"), (13, RISE_FOLLOW, "out2", "FOLLOW"),
+            (18, dict(RISE_FOLLOW, lean=-6, r_hand=(1.65, 3.8, -0.75)), "io", "OPEN"),
             (24, RISE_HOLD, "io", "HOLD"), (46, GUARD, "io", "GUARD")]
 
 # THE COUNTER (M1 while blocking): "redirects with a short outward bow-hand check, then immediately frees the draw

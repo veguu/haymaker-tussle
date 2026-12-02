@@ -63,6 +63,19 @@ function BowDraw.pull(share: number, restString: number, draw: number): number
 	return restString + (draw - restString) * math.clamp(share, 0, 1)
 end
 
+--- The way a `Follow` shot flies (Config/KitWeapons Bow.Clips): the level way the body faces (`aheadX`, `aheadZ`, a
+--- flat unit direction), tipped up or down to the held arrow's own pitch (`rise`, the up part of the arrow's unit
+--- direction). Never quite straight up or down, so it always keeps going the way the body faces. A unit (x, y, z).
+function BowDraw.followPitch(aheadX: number, aheadZ: number, rise: number): (number, number, number)
+	local up = math.clamp(if rise == rise then rise else 0, -0.95, 0.95)
+	local flat = math.sqrt(1 - up * up)
+	local length = math.sqrt(aheadX * aheadX + aheadZ * aheadZ)
+	if length < 1e-6 then
+		return 0, up, -flat
+	end
+	return aheadX / length * flat, up, aheadZ / length * flat
+end
+
 --- A flight arrow `seconds` after release: how far it has gone along its aim, and how far it has dropped. The
 --- same motion as the server's arrow (SpecialService PowerArrow: a constant speed along the aim and a steady
 --- downward acceleration).

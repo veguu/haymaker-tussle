@@ -78,6 +78,25 @@ return {
 		end
 	end,
 
+	["a Follow shot keeps the body's facing and takes the arrow's pitch; the rest stay level"] = function()
+		local x, y, z = BowDraw.followPitch(0, -1, math.sin(math.rad(20)))
+		assert(math.abs(x) < 1e-9 and z < 0, "still the way the body faces")
+		assert(math.abs(y - math.sin(math.rad(20))) < 1e-9, "the arrow's own pitch")
+		assert(math.abs(x * x + y * y + z * z - 1) < 1e-9, "a unit direction")
+		local _, steep, flat = BowDraw.followPitch(3, 4, -1)
+		assert(steep == -0.95 and flat ~= 0, "never straight down: it still goes forward")
+		local _, level = BowDraw.followPitch(1, 0, 0 / 0)
+		assert(level == 0, "no pitch: level")
+		for name, times in KitWeapons.Bow.Clips :: any do
+			if times.Follow then
+				assert(
+					name == "BowRise" or name == "BowSlam",
+					`{name} flies level by the Sniper rule`
+				)
+			end
+		end
+	end,
+
 	["the flight arrow moves as the server's arrow does"] = function()
 		local cfg: any = CombatConfig.Specials.PowerArrow
 		local along, fall = BowDraw.flight(0.1, cfg.Speed, cfg.Drop)

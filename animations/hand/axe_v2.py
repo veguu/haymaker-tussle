@@ -65,7 +65,7 @@ H3_PASS = dict(CH2, turn=28, hilt=(-0.85, 2.75, 1.3), blade=(-0.65, -0.15, 0.55)
 H3_HIT = dict(CH2, turn=0, lean=10, hips=(0, -0.33, 0.25), hilt=(0.15, 3.1, 1.95), r_from=(0, 0, 0),
               blade=(0.3, 0.2, 0.93), l_grip=0.85)  # through the target's chest, not past its right side
 H3_END = dict(H3_HIT, turn=-40, lean=11, hips=(0.05, -0.34, 0.25), hilt=(1.3, 3.35, 0.95), blade=(0.85, 0.35, -0.38),
-              l_grip=0.7, l_beside=0.3)  # the left hand nearer the right: it never folds into its own shoulder
+              l_grip=0.6, l_beside=0.3)  # the left hand nearer the right: it never folds into its own shoulder
 H3_CARRY = dict(H3_END, turn=-46, hilt=(1.4, 3.4, 0.8), blade=(0.82, 0.42, -0.4))
 H3_SETTLE = dict(H3_END, turn=-43, hilt=(1.35, 3.35, 0.88), blade=(0.85, 0.36, -0.4))
 
@@ -74,7 +74,7 @@ H3_SETTLE = dict(H3_END, turn=-43, hilt=(1.35, 3.35, 0.88), blade=(0.85, 0.36, -
 H4_WIND = dict(READY, **dict(TWO, l_grip=1.55, l_beside=0.0), turn=-75, lean=8, hips=(0.1, -0.42, -0.15), hilt=(1.6, 2.85, -0.6), blade=(0.5, 0.15, -0.85),
                edge=(-0.85, 0, 0.5), head=(3, 0))
 H4_HELD = dict(H4_WIND, turn=-78, l_grip=1.55, hips=(0.1, -0.44, -0.17), hilt=(1.62, 2.83, -0.65))
-H4_PASS = dict(H4_WIND, l_grip=1.1, l_beside=0.3, turn=-40, lean=10, hips=(0.05, -0.42, 0.15), hilt=(1.4, 2.8, 0.8), blade=(0.95, 0.0, 0.25),
+H4_PASS = dict(H4_WIND, l_grip=1.0, l_beside=0.3, turn=-40, lean=10, hips=(0.05, -0.42, 0.15), hilt=(1.4, 2.8, 0.8), blade=(0.95, 0.0, 0.25),
                l_foot=(-0.75, 0.15, 1.5, -10))
 H4_HIT = dict(H4_WIND, l_grip=1.2, l_beside=0.3, turn=0, lean=12, hips=(0, -0.4, 0.45), hilt=(0.1, 2.7, 1.9), blade=(-0.2, -0.02, 0.98),
               edge=(-1, 0, 0), l_foot=(-0.75, 0, 1.75, -10))
@@ -171,8 +171,10 @@ CLIPS = {
                      (46, H4_LOWER, "io", "LOWER"), (56, READY, "io", "HOME")]),
     "AxeCut3": (10, [(1, CH2, "io", "START"), (8, H3_HELD, "io", "HELD"), (9, H3_PASS, "in2", "PASS"),
                      (10, H3_HIT, "lin", "CROSS"), (12, H3_END, "out2", "END"), (17, H3_CARRY, "out2", "CARRY"),
-                     (22, H3_SETTLE, "io", "SETTLE"), (36, H3_SETTLE, "lin", "WAIT"), (52, READY, "io", "HOME")]),
-    "AxeCut4": (17, [(1, READY, "io", "READY"), (11, H4_WIND, "out2", "HOLD"), (15, H4_HELD, "io", "HELD"),
+                     (22, H3_SETTLE, "io", "SETTLE"), (36, H3_SETTLE, "lin", "WAIT"),
+                     (44, dict(H3_SETTLE, turn=-36, l_free=1.0, l_hand=(-0.45, 2.05, 1.7), l_from=(-0.15, 0, -0.2)), "io", "LET GO"), (52, READY, "io", "HOME")]),
+    "AxeCut4": (17, [(1, READY, "io", "READY"), (5, dict(READY, turn=-45, l_hand=(-0.2, 2.1, 1.45)), "io", "REACH"),
+                     (11, H4_WIND, "out2", "HOLD"), (15, H4_HELD, "io", "HELD"),
                      (16, H4_PASS, "in2", "PASS"), (17, H4_HIT, "lin", "CROSS"), (19, H4_END, "out2", "END"),
                      (24, H4_CARRY, "out2", "CARRY"), (40, H4_HOLD, "io", "HELD END"), (50, H4_LOWER, "io", "LOWER"),
                      (60, READY, "io", "HOME")]),

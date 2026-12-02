@@ -365,6 +365,7 @@ function WeaponController:KnitStart()
 	local function stepBow(character: Model, bow: BowState, now: number)
 		local phase: BowDraw.Phase, share = "rest", 0
 		local released = false
+		local releasedBy: string? = nil -- the bow clip whose arrow left this frame
 		local nocked = false
 		for clip, times in bowConfig.Clips do
 			-- A shot thrown on the run plays the clip's running twin (AnimController: `<clip>Run`), same timing.
@@ -382,6 +383,7 @@ function WeaponController:KnitStart()
 						BowDraw.crossed(bow.before[name], time, times.Drawn, bowConfig.CrossGrace)
 					then
 						released = true
+						releasedBy = clip
 					end
 					if BowDraw.renocked(time, times.Renock, times.Away) then
 						nocked = true
@@ -436,7 +438,15 @@ function WeaponController:KnitStart()
 			local profile =
 				Moves.class(CombatConfig.Classes, player and player:GetAttribute("HT_Class"))
 			local reach = GameConfig.Punch.Range * profile.Reach
-			loose(character, from, ahead, specials.PowerArrow.Speed, 0, reach)
+			-- A shot keyed tipped up or down (Bow.Clips `Follow`: the rising shot, the slam's) flies the way its arrow
+			-- leaves the string, pitch and all, still the way the body faces; every other shot flies level.
+			local times = releasedBy and bowConfig.Clips[releasedBy]
+			local way = ahead
+			if times and times.Follow then
+				local x, y, z = BowDraw.followPitch(ahead.X, ahead.Z, from.UpVector.Y)
+				way = Vector3.new(x, y, z)
+			end
+			loose(character, from, way, specials.PowerArrow.Speed, 0, reach)
 		end
 	end
 
