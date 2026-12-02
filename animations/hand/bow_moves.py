@@ -78,7 +78,9 @@ LANDED = dict(lean=22, bank=0, turn=-30, fwd=0.10, side=0, fist=(-8, -50, 0.9), 
 shot("BowSlam", 62, (4, 7, 8, 9, 12, 18, 36), landing=LANDED)
 
 # The rising shot: the bow canted up from close range, loosed as the legs extend.
-RISE_DRAW = tuple(float(v) for v in os.environ["HT_RISE_DRAW"].split(",")) if os.environ.get("HT_RISE_DRAW") else DRAW
+# The rising shot tips both arms 38 degrees up, and the plain DRAW then left the hand 0.76 studs off the string.
+# Searched with bow_check.py (2026-12-01): this aim puts it 0.44 away, the quick shots' own range (Studio: 0.36).
+RISE_DRAW = tuple(float(v) for v in os.environ["HT_RISE_DRAW"].split(",")) if os.environ.get("HT_RISE_DRAW") else (-25, -14, 0.7)
 shot("BowRise", -38, (5, 8, 9, 10, 13, 18, 34), draw=RISE_DRAW)
 
 # The block: the bow turned crosswise in front of the chest, the drawing elbow tucked.
