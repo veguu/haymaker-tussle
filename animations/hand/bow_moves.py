@@ -26,7 +26,7 @@ FAIL = ("fist drift", "lowest corner", "half visible", "hold 8 to 12", "arms on 
 BOW_ARM = ("aim", 6, 2, 1.38)
 DRAW = (-17, 6, 0.95)
 REACH = (-14, 4, 1.05)
-FLUNG = (120, 22, 0.80)
+FLUNG = (135, 28, 0.85)  # flung back behind the ear (was 120, 22: no snap; 2026-12-01, as bow_shots.py)
 
 
 def pitched(side, angles, pitch):
@@ -49,12 +49,19 @@ def tipped(spec, pitch):
     return out
 
 
-def shot(name, pitch, frames, landing=None):
+ONLY = os.environ.get("HT_ONLY")  # build just this clip (the string-gap search)
+
+
+def shot(name, pitch, frames, landing=None, draw=DRAW):
+    if ONLY and ONLY != name:
+        return
     at_nock, drawn, mid, loose, follow, hold, end = frames
     nock = dict(lean=3, bank=-2, turn=-31, fwd=0.05, side=-0.04, fist=REACH, left=BOW_ARM, head=(-2, 29))
-    full = dict(lean=0, bank=-3, turn=-52, fwd=-0.06, side=-0.06, fist=DRAW, left=BOW_ARM, head=(-2, 47))
-    loosed = dict(full, fist=FLUNG, lean=-1.5)
-    followed = dict(loosed, fist=(FLUNG[0] + 13, FLUNG[1] - 4, FLUNG[2]), lean=-3.5)
+    full = dict(lean=0, bank=-3, turn=-52, fwd=-0.06, side=-0.06, fist=draw, left=BOW_ARM, head=(-2, 47))
+    # The release SNAPS (as bow_shots.py, 2026-12-01): the body recoils and the bow arm kicks up, then settles.
+    loosed = dict(full, fist=FLUNG, lean=-3.0, left=("aim", BOW_ARM[1], BOW_ARM[2] + 5, BOW_ARM[3]))
+    followed = dict(loosed, fist=(FLUNG[0] + 13, FLUNG[1] - 4, FLUNG[2]), lean=-6.0,
+                    left=("aim", BOW_ARM[1], BOW_ARM[2] + 3, BOW_ARM[3]))
     last = landing or tipped(loosed, pitch)
     poses = [(1, "GUARD", GUARD), (at_nock, "NOCK", tipped(nock, pitch)), (drawn, "DRAWN", tipped(full, pitch)),
              (loose, "RELEASE", tipped(loosed, pitch)), (follow, "FOLLOW", tipped(followed, pitch)),
@@ -71,12 +78,14 @@ LANDED = dict(lean=22, bank=0, turn=-30, fwd=0.10, side=0, fist=(-8, -50, 0.9), 
 shot("BowSlam", 62, (4, 7, 8, 9, 12, 18, 36), landing=LANDED)
 
 # The rising shot: the bow canted up from close range, loosed as the legs extend.
-shot("BowRise", -38, (5, 8, 9, 10, 13, 18, 34))
+RISE_DRAW = tuple(float(v) for v in os.environ["HT_RISE_DRAW"].split(",")) if os.environ.get("HT_RISE_DRAW") else DRAW
+shot("BowRise", -38, (5, 8, 9, 10, 13, 18, 34), draw=RISE_DRAW)
 
 # The block: the bow turned crosswise in front of the chest, the drawing elbow tucked.
 BLOCK = dict(lean=12, bank=0, turn=-6, fwd=-0.06, side=0, fist=("guard", (-0.10, -0.25, -0.10)),
              left=("aim", -34, 8, 1.0), head=(8, 4))
-punch_clip.make("BowBlock",
+if not ONLY:
+  punch_clip.make("BowBlock",
                 [(1, "BLOCK", BLOCK),
                  (25, "BREATH", dict(BLOCK, lean=13.5, fwd=-0.08, left=("aim", -34, 6, 1.0))),
                  (49, "BLOCK", BLOCK)],
@@ -87,7 +96,8 @@ SET = dict(lean=10, bank=0, turn=-4, fwd=-0.06, side=0, fist=("guard", (-0.05, -
            left=("aim", -30, 6, 1.0), head=(4, 2))
 OUT = dict(lean=8, bank=-5, turn=-34, fwd=0.14, side=-0.18, fist=("guard", (0.10, -0.30, 0.10)),
            left=("aim", 34, 4, 1.34), head=(-2, 30))
-punch_clip.make("BowCheck",
+if not ONLY:
+  punch_clip.make("BowCheck",
                 [(1, "GUARD", GUARD), (4, "ANTICIPATION", dict(SET, lean=9)), (5, "SET", SET), (7, "CONTACT", OUT),
                  (10, "PRESS", dict(OUT, left=("aim", 38, 4, 1.36), turn=-38)), (15, "HOLD END", OUT),
                  (30, "GUARD", GUARD)],
