@@ -668,8 +668,14 @@ function CombatController:KnitStart()
 				nextStep = if step >= punchCfg.ComboHits then 1 else step + 1
 			end
 		elseif attacker and attacker.Parent then
-			fx:Swing(attacker)
-			fx:KitSwing(attacker, side)
+			-- Deferred: AnimController starts this swing's clip from the same remote, and the kits' M1 effects
+			-- read which clip it is (Fx/M1/M1Play), so they must run after it whichever listener fires first.
+			task.defer(function()
+				if attacker.Parent then
+					fx:Swing(attacker)
+					fx:KitSwing(attacker, side)
+				end
+			end)
 		end
 	end)
 

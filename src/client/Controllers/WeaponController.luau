@@ -30,6 +30,8 @@ local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local KitWeapons = require(ReplicatedStorage.Shared.Config.KitWeapons)
 local Moves = require(ReplicatedStorage.Shared.Core.Moves)
 local Net = require(ReplicatedStorage.Shared.Net)
+-- The Archer's M1 release and arrow streak (design/kits/m1_vfx_blueprint_v1.md section 8).
+local M1Play = require(script.Parent.Parent.Fx.M1.M1Play)
 
 local COMBATANT_TAG = "HT_Combatant"
 local PIECE_PREFIX = "HT_Weapon_"
@@ -298,10 +300,10 @@ function WeaponController:KnitStart()
 		speed: number,
 		drop: number,
 		range: number
-	)
+	): BasePart?
 		local part = make(bowConfig.Arrow)
 		if not part then
-			return
+			return nil
 		end
 		part.Anchored = true
 		-- The held arrow's own pose, turned only as far as the aim asks: same place, same size, same roll.
@@ -319,6 +321,7 @@ function WeaponController:KnitStart()
 			startAt = os.clock(),
 			last = start.Position,
 		})
+		return part
 	end
 
 	local function stepFlights(now: number)
@@ -431,7 +434,14 @@ function WeaponController:KnitStart()
 			-- The Power Arrow goes the way the body faces; the air shot is the one aimed arrow.
 			local cfg = specials[shot.id]
 			local way = if shot.id == "AirShot" then shot.aim else ahead
-			loose(character, from, way, cfg.Speed, cfg.Drop, cfg.Range)
+			local arrow = loose(character, from, way, cfg.Speed, cfg.Drop, cfg.Range)
+			-- The air shot is the Sniper's M1 held in the air: the charged shot's release and streak.
+			if shot.id == "AirShot" then
+				M1Play.release(character, from.Position, way, "BowShotFull")
+				if arrow then
+					M1Play.arrowTrail(arrow, "BowShotFull")
+				end
+			end
 		else
 			-- An ordinary shot's arrow stops where its hit does: the punch's range as this class throws it.
 			local player = Players:GetPlayerFromCharacter(character)
@@ -446,7 +456,12 @@ function WeaponController:KnitStart()
 				local x, y, z = BowDraw.followPitch(ahead.X, ahead.Z, from.UpVector.Y)
 				way = Vector3.new(x, y, z)
 			end
-			loose(character, from, way, specials.PowerArrow.Speed, 0, reach)
+			local arrow = loose(character, from, way, specials.PowerArrow.Speed, 0, reach)
+			-- An M1 shot: the kit's release at the string and its green streak on the arrow (Fx/M1/M1Play).
+			M1Play.release(character, from.Position, way, releasedBy)
+			if arrow then
+				M1Play.arrowTrail(arrow, releasedBy)
+			end
 		end
 	end
 

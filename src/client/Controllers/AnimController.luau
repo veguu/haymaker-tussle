@@ -1508,6 +1508,19 @@ function AnimController:SwingArm(model: Model?): BasePart?
 	return if arm and arm:IsA("BasePart") then arm else nil
 end
 
+--- The clip this fighter's current (or last) swing plays, as AnimController chose it (its Run twin included), for
+--- effects that follow the clip (Fx/M1/M1Fx).
+function AnimController:SwingClip(model: Model?): string?
+	local fighter = model and fighters[model]
+	return fighter and fighter.swingName
+end
+
+--- How charged this fighter's thrown M1 was, 0 to 1 (only known for the local player's own; 0 otherwise).
+function AnimController:ChargeShare(model: Model?): number
+	local fighter = model and fighters[model]
+	return fighter and fighter.chargeShare or 0
+end
+
 function AnimController:StrikeTip(model: Model?): Vector3?
 	local fighter = model and fighters[model]
 	if fighter and fighter.strikeTip and os.clock() - fighter.strikeAt <= TIP_LIFE then

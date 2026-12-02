@@ -32,6 +32,8 @@ local TricksterFx = require(script.Parent.Parent.Fx.TricksterFx)
 local PunchHitFx = require(script.Parent.Parent.Fx.PunchHitFx)
 local StepBurstFx = require(script.Parent.Parent.Fx.StepBurstFx)
 local SwingTrailFx = require(script.Parent.Parent.Fx.SwingTrailFx)
+-- The four kits' M1 effects, library textures only (design/kits/m1_vfx_blueprint_v1.md).
+local M1Play = require(script.Parent.Parent.Fx.M1.M1Play)
 
 local cfg = GameConfig.Effects
 local ROCK = Color3.fromRGB(120, 112, 104)
@@ -247,18 +249,19 @@ function FxController:HitBurst(target: Model, attacker: Model?, strength: number
 	local strong = strength >= cfg.StrongHitSpeed
 	local scale = if strong then cfg.StrongHitScale else 1
 	local center = tip or root.Position - away * 0.8
-	-- The hit itself: the replica of the reference's punch hit (Fx/PunchHitFx), all particles.
-	-- A strong hit is the reference's heavy hit, which carries its own size.
-	-- A kit with its own punch shows that instead (cosmetic only: the hit is the same hit).
+	-- The hit itself. An M1 of one of the four kits lands in that kit's own look (Fx/M1/M1Play, on the victim's
+	-- torso); anything else keeps the old punch spark (Fx/PunchHitFx). Cosmetic only: the hit is the same hit.
 	local wears = kitOf(attacker)
-	if wears == "Frost" then
-		FrostFx.punch(center, strong)
-	elseif wears == "Inferno" then
-		InfernoFx.punch(center, strong)
-	elseif wears == "Beast" then
-		BeastFx.punch(center, away, strong)
-	else
-		PunchHitFx.play(center, away, if strong then 1 else scale, nil, strong)
+	if not M1Play.hit(target, attacker, strength) then
+		if wears == "Frost" then
+			FrostFx.punch(center, strong)
+		elseif wears == "Inferno" then
+			InfernoFx.punch(center, strong)
+		elseif wears == "Beast" then
+			BeastFx.punch(center, away, strong)
+		else
+			PunchHitFx.play(center, away, if strong then 1 else scale, nil, strong)
+		end
 	end
 
 	-- The punch (m1_hit); a strong hit (the launch) is the finisher (m1_finish, with its long tail) and the
@@ -691,7 +694,11 @@ local SWING_RIBBON_LIFE = 0.1 -- seconds each bit of a swing's ribbon lasts (the
 --- A swing: its sound, played as soon as the punch starts, and the ribbon its fist or foot leaves in
 --- the air (Fx/SwingTrailFx). The spark is kept for punches that land (HitBurst).
 function FxController:Swing(character: Model)
-	local arm = Knit.GetController("AnimController"):SwingArm(character)
+	local anim = Knit.GetController("AnimController")
+	-- An M1 of one of the four kits shows its own windup tell and, at the strike, its own swing (Fx/M1/M1Play);
+	-- any other swing (the kits' specials) keeps the old ribbon.
+	local kitM1 = M1Play.swingStart(character, anim)
+	local arm = if kitM1 then nil else anim:SwingArm(character)
 	-- A kit weapon the clips move (the katana, the greataxe) is in the right hand: its own tip draws the ribbon.
 	if arm and arm.Name == "Right Arm" then
 		for _, child in character:GetChildren() do
@@ -1069,6 +1076,58 @@ local function driftSmoke(character: Model)
 end
 
 function FxController:KnitStart()
+	-- STUDIO ONLY: the M1 effects' review (design/kits/m1_vfx_blueprint_v1.md section 9.2). Setting the local
+	-- player's attribute HT_M1Preview to "side|step|charge|target|nonce" plays that M1 on our own character exactly as a
+	-- real one goes (the clip, the swing at its strike, the hit on the named model at the strike) without the server.
+	-- Never runs outside Studio.
+	if game:GetService("RunService"):IsStudio() then
+		local me = Players.LocalPlayer
+		me:GetAttributeChangedSignal("HT_M1Preview"):Connect(function()
+			local value = me:GetAttribute("HT_M1Preview")
+			local character = me.Character
+			if type(value) ~= "string" or value == "" or not character then
+				return
+			end
+			local side, step, charge, targetName =
+				string.match(value, "^([^|]*)|([^|]*)|([^|]*)|?([^|]*)")
+			local anim = Knit.GetController("AnimController")
+			anim:SetCharge(character, tonumber(charge) or 0)
+			anim:PlaySwing(character, side or "Right", nil, tonumber(step))
+			self:Swing(character)
+			local target = targetName
+				and targetName ~= ""
+				and workspace:FindFirstChild(targetName, true)
+			anim:AtStrike(character, function()
+				if target and target:IsA("Model") then
+					self:HitBurst(target, character, 40, nil)
+				end
+				-- HT_FxFreezeAfter: the effects stop that long after the strike, to be photographed still
+				local after = me:GetAttribute("HT_FxFreezeAfter")
+				if type(after) == "number" then
+					task.delay(after, function()
+						local folder = workspace:FindFirstChild("HT_Fx")
+						for _, item in if folder then folder:GetDescendants() else {} do
+							if item:IsA("ParticleEmitter") then
+								item.TimeScale = 0.001
+							end
+						end
+					end)
+				end
+			end)
+		end)
+	end
+	-- The M1 effects' textures, loaded now so the first hit does not pop in.
+	task.spawn(function()
+		local holders = {}
+		for _, id in M1Play.textures() do
+			local holder = Instance.new("Decal")
+			holder.Texture = id
+			table.insert(holders, holder)
+		end
+		pcall(function()
+			game:GetService("ContentProvider"):PreloadAsync(holders)
+		end)
+	end)
 	-- Frozen and thawed (the Frost kit's Frostbite; StatusService decides both).
 	task.spawn(function()
 		local frozen = Net.client("Frozen")
