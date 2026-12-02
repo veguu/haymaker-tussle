@@ -1,4 +1,4 @@
-"""The Greataxe's block. Its other moves are in axe_cuts.py: the chain, the overhead chop (R and the slam), and the
+"""SUPERSEDED 2026-12-02 by axe_v2.py (AxeBlock, two-handed, the axe keyed). The Greataxe's v1 block. Its other moves are in axe_cuts.py: the chain, the overhead chop (R and the slam), and the
 charged swing and the rising scoop, which are the chain's fourth swing (it waits at its wound-up pose while M1 is
 held, and it is the one swing that rises from beside the thigh).
 

@@ -3,8 +3,8 @@
 -- The uploaded animation asset for each clip in AnimClips. They're owned by the group that owns the game.
 local AnimAssetIds: { [string]: number } = {
 	AirTumble = 76866282873060,
-	AxeBlock = 86930153631056,
-	AxeBlockRun = 87043398686366,
+	AxeBlock = 86594194821777,
+	AxeBlockRun = 79523048091865,
 	AxeChop = 122640726228402,
 	AxeChopRun = 87728724008514,
 	AxeCut1 = 112572055436540,

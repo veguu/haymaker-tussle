@@ -47,3 +47,23 @@ note; the build report says what was checked.
 From the game camera each hit reads as its own shape (a shove, a "/", a "\", a wide sweep, an overhead chop); the
 axe head ends clear of the body's outline; the hits land on the game's frames; no arm floats off its shoulder or
 pokes through; the stance shows the axe on the shoulder.
+
+## The block, remade 2026-12-02 (AxeBlock in axe_v2.py)
+
+**What was wrong.** Found in the upload check: the v1 block (axe_moves.py) keyed no axe joint, because the axe was a
+weld when it was made. Once the axe became an animated Motor6D, the looping stance underneath kept driving it, so in
+a live block the arms took the block pose while the axe stayed at the shoulder-rest angle: the head stuck up behind
+the right shoulder and nothing braced across the body (measured in Studio: the axe pointed up and BACK in torso space).
+
+**What it is now.** The owner's brief, "F braces the shaft diagonally across the torso", built on the approved
+Samurai block's rules: the weapon a bar in front of the chest, the two hands apart so each arm stays on its own side,
+sunk a little (hips down 0.32), the chin tucked (head nod 7), calm legs (the stance feet), and a slow 48-frame breath.
+It is hit 1's haft check held close to the body: both hands on the haft 1.2 studs apart, the butt low at the left
+hip, the head up past the right shoulder at about 6.1 studs high and 3.4 to the right (clear of the fighter's head,
+off the line to the opponent from the game camera), the edge toward the enemy.
+
+**Checked.** In Blender from the game camera, side and front: the diagonal reads across the torso from the front,
+the arms never cross, the haft passes beside the head, the reach is natural (right 1.52, left 1.34). In a Studio play
+test with the Greataxe held on F: the axe's direction in torso space is (0.64, 0.75, -0.17), matching the Blender
+pose (0.65, 0.72, 0.12 forward), in front of the chest. Not done: a block-impact "rock" (the brief's second line);
+the game has no block-hit clip for any kit yet.

@@ -130,8 +130,19 @@ S_LAND = dict(C_STUCK, l_foot=(-0.8, 0, 1.55, -10), r_foot=(0.95, 0, -1.25, 38),
 S_HOLD = dict(S_LAND, hips=(0, -0.9, 0.28), lean=28)
 S_RISE = dict(C_HEAVE, l_foot=(-0.8, 0, 1.55, -10), r_foot=(0.95, 0, -1.25, 38))
 
+# F, THE BLOCK (a hold, looping; 2026-12-02, replacing axe_moves.py's v1 block, which never keyed the axe and so,
+# once the axe was animated, showed it at the stance's shoulder rest). The owner's brief: "F braces the shaft
+# diagonally across the torso." The approved Samurai block's rules (sam_block.py): the weapon a bar in front of the
+# chest, the two hands apart so each arm stays on its own side, sunk a little, chin tucked, a slow breath. It is hit
+# 1's haft check held close: the butt low at the left hip, the head up past the right shoulder (clear of the
+# fighter's head and seen by the game camera), the edge toward the enemy. Calm legs, as on every hold.
+B_HOLD = dict(READY, **TWO, turn=-12, lean=6, hips=(0, -0.32, -0.05), hilt=(0.6, 3.05, 1.25), blade=(0.65, 0.72, 0.12),
+              edge=(0, 0, 1), head=(7, 0), head_off=(0, -0.04, 0.08))
+B_BREATH = dict(B_HOLD, lean=7.3, hips=(0, -0.37, -0.07), hilt=(0.6, 3.0, 1.22), blade=(0.64, 0.73, 0.13))
+
 CLIPS = {
     "AxeGuard": (None, [(1, READY, "io", "READY"), (49, BREATH, "io", "BREATH"), (97, READY, "io", "READY")]),
+    "AxeBlock": (None, [(1, B_HOLD, "io", "BLOCK"), (25, B_BREATH, "io", "BREATH"), (49, B_HOLD, "io", "BLOCK")]),
     "AxeCut1": (10, [(1, READY, "io", "READY"), (6, H1_LIFT, "out2", "LIFT"), (9, H1_PASS, "in2", "PASS"),
                      (10, H1_HIT, "lin", "CROSS"), (12, H1_OVER, "out2", "OVER"), (18, H1_SETTLE, "io", "SETTLE"),
                      (26, CH1, "io", "CHAMBER"), (36, CH1, "lin", "WAIT"), (52, READY, "io", "HOME")]),
@@ -165,7 +176,8 @@ if __name__ == "__main__":
     for name, (strike, beats) in CLIPS.items():
         if only and name != only:
             continue
-        loop = name == "AxeGuard"
+        loop = name in ("AxeGuard", "AxeBlock")
+        priority = {"AxeGuard": "Idle", "AxeBlock": "Action"}.get(name, "Action2")
         kit_clip.make(name, channels(beats), 1, beats[-1][0], [(f, n) for f, _, _, n in beats],
                       sheet="axe_v2_" + name[3:].lower(), strike=strike, loop=loop,
-                      priority="Idle" if loop else "Action2", views=("zoom", "side", "front"), **WEAPON)
+                      priority=priority, views=("zoom", "side", "front"), **WEAPON)
