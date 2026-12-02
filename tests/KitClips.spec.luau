@@ -13,6 +13,12 @@ local JOINTS = {
 }
 local MODULES = {
 	Inferno = { prefix = "Inf", clips = require("../src/shared/Config/AnimClipsKitInferno") },
+	Frost = { prefix = "Frs", clips = require("../src/shared/Config/AnimClipsKitFrost") },
+	Tempest = { prefix = "Tmp", clips = require("../src/shared/Config/AnimClipsKitTempest") },
+	Trickster = { prefix = "Trk", clips = require("../src/shared/Config/AnimClipsKitTrickster") },
+	Beast = { prefix = "Bst", clips = require("../src/shared/Config/AnimClipsKitBeast") },
+	Dragon = { prefix = "Drg", clips = require("../src/shared/Config/AnimClipsKitDragon") },
+	Bruiser = { prefix = "Brz", clips = require("../src/shared/Config/AnimClipsKitBruiser") },
 }
 local EASES = { Sine = true, Quad = true, Cubic = true, Quart = true, Quint = true, Linear = true }
 local DIRECTIONS = { In = true, Out = true, InOut = true }
