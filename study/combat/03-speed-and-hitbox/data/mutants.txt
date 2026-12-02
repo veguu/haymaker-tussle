@@ -1,0 +1,149 @@
+### slow ramp (accel 42)
+171 passed, 0 failed
+### wide carving at speed (turn 150)
+171 passed, 0 failed
+### long coast (fall 2 s)
+171 passed, 0 failed
+### turns bleed speed
+FAIL  turn radius at top speed = v / rate  (1.91 studs (expected 5.31))
+FAIL  a held turn square to the heading never brakes (rounding)  (lowest speed 6.79)
+FAIL  tight carving: radius at top speed about 13 studs (piece 2 heavy: 11 at 55)  (7.4 studs (turned 701 deg in 1 s))
+FAIL  carving keeps its speed (no loss in the turn)  (lowest 23.00)
+167 passed, 4 failed
+### boost ignored in Momentum
+FAIL  boost pushes past top speed to 140  (90)
+FAIL  boost reaches 140 from 90 quickly (under 0.2 s)  (5.017 s)
+FAIL  boost with no key held drives on along the heading  (0)
+FAIL  boost let go: eases back to 90 (not a snap), within 0.5 s  (0.00 s)
+FAIL  while boosting it turns at BoostTurnRate (300 deg/s)  (400.0 deg/s)
+166 passed, 5 failed
+### boost cut snaps to top
+FAIL  boost let go: eases back to 90 (not a snap), within 0.5 s  (0.02 s)
+170 passed, 1 failed
+### meter never drains
+FAIL  drains DrainPerSecond  (100.00)
+FAIL  runs out and stops by itself
+FAIL  an empty meter refuses a start
+FAIL  no refill inside the delay after running out  (100.00)
+FAIL  then refills RefillPerSecond  (100.00)
+FAIL  refilled to 10 (under MinStart 15): still refuses
+165 passed, 6 failed
+### empty meter starts anyway
+FAIL  an empty meter refuses a start
+FAIL  refilled to 10 (under MinStart 15): still refuses
+FAIL  a meter just under MinStart refuses
+FAIL  a meter at MinStart starts
+167 passed, 4 failed
+### refill ignores the delay
+FAIL  then refills RefillPerSecond  (11.00)
+170 passed, 1 failed
+### frame-dependent drain
+FAIL  drains DrainPerSecond  (99.42)
+FAIL  runs out and stops by itself
+FAIL  an empty meter refuses a start
+FAIL  no refill inside the delay after running out  (99.42)
+FAIL  then refills RefillPerSecond  (98.83)
+FAIL  refilled to 10 (under MinStart 15): still refuses
+FAIL  same meter at 10 and 144 updates a second  (100.00 / 44.11)
+164 passed, 7 failed
+### camera FOV ignores speed
+FAIL  standing: no extra FOV or pull back
+FAIL  FOV follows speed (half way from StartSpeed to top: half)  (18.00)
+169 passed, 2 failed
+### camera spring without dt clamp
+FAIL  a 5 s frame: no NaN, no overshoot past the target  (fov 28.00 back 8100.00)
+170 passed, 1 failed
+### camera without NaN guard
+171 passed, 0 failed
+### follow never pauses
+FAIL  follow waits FollowPause after you turn the camera yourself  (70.90 deg after 0.5 s)
+170 passed, 1 failed
+### no lead in fixed mode
+FAIL  fixed mode, player: lead, rewind and speed reach  (lead 0.00 rewind 0.225 extra 2.70)
+170 passed, 1 failed
+### lead speed not capped
+FAIL  lead speed capped at LeadMaxSpeed (moving faster gives no extra lead)  (72.00)
+170 passed, 1 failed
+### rewind not capped
+FAIL  rewind capped at RewindCap
+FAIL  no hit from outside the capped rewind (ping 0.45 -> 0.3 back)  (rewind 0.62)
+169 passed, 2 failed
+### one check per frame (no sweep)
+FAIL  a fast crossing: once per frame misses, sweep finds it
+FAIL  rebuilt miss: on the attacker's own screen the punch reaches
+FAIL  rebuilt miss: with the lead it lands
+FAIL  sweep finds a 140 studs/s crossing that both frame checks miss  (per-frame false, swept false)
+167 passed, 4 failed
+### speed reach grows the back too
+FAIL  speed reach grows the box's front only
+170 passed, 1 failed
+### knockback not re-scaled (0.8)
+171 passed, 0 failed
+### hand-back stops dead
+171 passed, 0 failed
+### slow ramp (Run page fast: accel 42)
+FAIL  reached quickly: 0 -> 90 in under 0.6 s  (2.150 s)
+FAIL  tight carving: radius at top speed about 13 studs (piece 2 heavy: 11 at 55)  (9.1 studs (turned 567 deg in 1 s))
+FAIL  carving keeps its speed (no loss in the turn)  (lowest 42.70)
+FAIL  boost reaches 140 from 90 quickly (under 0.2 s)  (0.283 s)
+FAIL  boost off (page option 4): boosting does nothing  (42.00000000000002)
+FAIL  slide hand-back at 12 with W held joins the run (never drops, reaches 90)  (54.7)
+167 passed, 6 failed
+### wide carving (Run page fast: turn 150 at speed)
+FAIL  tight carving: radius at top speed about 13 studs (piece 2 heavy: 11 at 55)  (34.4 studs (turned 150 deg in 1 s))
+FAIL  turn rate at top speed 400 deg/s
+171 passed, 2 failed
+### long coast (Coast page short stop: fall 2 s)
+FAIL  defaults: the owner's picks (startup 0.16, grace 0.10, fading steering 80, fast run, short stop, boost 140, arena 160, fixed hitbox, re-scaled knockback, gentle stagger)
+FAIL  short stop: from top speed, stopped within 0.45 s  (2.07 s)
+FAIL  short stop: under 30 studs (piece 2 coasted 80)  (111.7 studs)
+FAIL  hand-back with no key: short stop (no long coast after the slide)  (10.3 studs)
+169 passed, 4 failed
+### knockback not re-scaled (page moderate: 0.8)
+FAIL  defaults: the owner's picks (startup 0.16, grace 0.10, fading steering 80, fast run, short stop, boost 140, arena 160, fixed hitbox, re-scaled knockback, gentle stagger)
+FAIL  a top-speed punch still knocks 'moderately' (about piece 2's top-speed 60)  (70.0 (piece 2: 60.0))
+171 passed, 2 failed
+### hand-back stops dead
+FAIL  first frame after the hand-back runs on from the slide's speed (no drop to 0)  (2.67)
+172 passed, 1 failed
+### camera: no NaN guard on the speed share
+173 passed, 0 failed
+### R2 curve friction ignored
+FAIL  curved turn at speed: radius 12-16 studs once settled (first try: 12.9 at 90 but no slowing)  (16.9 studs)
+FAIL  curve friction: a full turn at top speed settles at top x (1 - TurnDrag)  (lowest 65.00 (expected 52.00))
+FAIL  curve friction scales with how hard you turn (half-rate turn loses half as much)  (65.00)
+178 passed, 3 failed
+### R2 curve friction from the input, not the turn
+FAIL  top speed 65 (the owner: 90 was 'way to high'; still above piece 2's 50)  (52)
+FAIL  reached quickly: 0 -> top in under 0.6 s  (10.000 s)
+FAIL  curve friction scales with how hard you turn (half-rate turn loses half as much)  (52.00)
+FAIL  out of the turn: back to top speed within 0.3 s  (52.00)
+FAIL  boost pushes past top speed to BoostSpeed  (112)
+FAIL  boost with no key held drives on along the heading  (112)
+FAIL  with the default (boost off) boosting does nothing  (52)
+FAIL  slide hand-back at 12 with W held joins the run (never drops, reaches top speed)  (52.0)
+### R2 turn rate blends to top speed again
+FAIL  curved turn at speed: radius 12-16 studs once settled (first try: 12.9 at 90 but no slowing)  (7.9 studs)
+FAIL  curve friction scales with how hard you turn (half-rate turn loses half as much)  (59.91)
+179 passed, 2 failed
+### R2 top speed back to 90 (Run page option 1)
+FAIL  defaults: the owner's picks (startup 0.16, grace 0.10, fading steering 80, top 65, curved turns, short stop, no boost, bigger box, slight camera, arena 160, fixed hitbox, re-scaled knockback, gentle stagger)
+FAIL  top speed 65 (the owner: 90 was 'way to high'; still above piece 2's 50)  (90)
+FAIL  reached quickly: 0 -> top in under 0.6 s  (0.700 s)
+FAIL  short stop: under 20 studs (piece 2 coasted 80)  (22.6 studs)
+FAIL  curved turn at speed: radius 12-16 studs once settled (first try: 12.9 at 90 but no slowing)  (18.8 studs)
+FAIL  a top-speed punch still knocks 'moderately' (about piece 2's top-speed 60)  (70.0 (piece 2: 60.0))
+175 passed, 6 failed
+### R2 live lead ignored
+FAIL  live lead: a player measured 0.4 s late is led 0.4 - travel  (0.140)
+FAIL  live lead capped at LeadCap  (0.190)
+179 passed, 2 failed
+### R2 live lead not capped
+FAIL  lead capped at LeadCap
+FAIL  live lead capped at LeadCap  (5.000)
+179 passed, 2 failed
+### R2 lag matcher ignores speed
+181 passed, 0 failed
+### R2 lag matcher sign flipped
+FAIL  live delay: a report at t 0.7 is matched 0.4 s later in the server's record  (-0.40000000000000013)
+180 passed, 1 failed

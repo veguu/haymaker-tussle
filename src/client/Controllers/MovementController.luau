@@ -20,7 +20,6 @@
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local ContextActionService = game:GetService("ContextActionService")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local StarterPlayer = game:GetService("StarterPlayer")
@@ -29,6 +28,8 @@ local Knit = require(ReplicatedStorage.Packages.Knit)
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
+local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
+local VelocityMeter = require(ReplicatedStorage.Shared.Core.VelocityMeter)
 local ActiveArena = require(ReplicatedStorage.Shared.ActiveArena)
 local Pond = require(ReplicatedStorage.Shared.Core.Pond)
 local AirRecovery = require(ReplicatedStorage.Shared.Core.AirRecovery)
@@ -39,11 +40,11 @@ local DiveKick = require(ReplicatedStorage.Shared.Core.DiveKick)
 local AimAssist = require(ReplicatedStorage.Shared.Core.AimAssist)
 local Jump = require(ReplicatedStorage.Shared.Core.Jump)
 local Momentum = require(ReplicatedStorage.Shared.Core.Momentum)
+local Moves = require(ReplicatedStorage.Shared.Core.Moves)
 local SkillMove = require(ReplicatedStorage.Shared.Core.SkillMove)
 local Net = require(ReplicatedStorage.Shared.Net)
 
 local STEP_NAME = "HaymakerMovement"
-local JUMP_ACTION = "HaymakerJump"
 local STEP_PRIORITY = Enum.RenderPriority.Input.Value + 1
 local INPUT_STALE_SECONDS = 0.25
 local MIN_LIFT = 1 -- below this a knock isn't a lift, just the floor's own tiny motion
@@ -52,12 +53,21 @@ local PUSH_GRACE_SECONDS = 0.05 -- a body gets this long to catch up with its ow
 local SKILL_MOVE_WAIT = 0.15 -- a kit move the step can't start within this long is dropped
 local UNDO_SECONDS = 1 -- a refused punch's push is taken back only if the answer comes this soon
 
-local cfg = GameConfig.Movement
+-- The rework's numbers (Config/CombatConfig) win over the generated GameConfig.Movement.
+local cfg = CombatConfig.movementSettings(GameConfig.Movement :: any)
+local meterCfg = CombatConfig.Meter
 local kickCfg = GameConfig.Kick
 local airCfg = GameConfig.AirRecovery
 local jumpCfg = GameConfig.Jump
 local punchCfg = GameConfig.Punch
+-- How near a puncher throwing a chain may come to whoever is in front: about a fist's reach, so the fist
+-- lands ON them. (At the stock LockMinDistance of 2.4 the jab and the straight, which reach 3.3 to 3.9
+-- studs, went through the target's body: seen in a side recording, 2026-11-29.)
+local stringRoomCfg: any = table.clone(GameConfig.Punch :: any)
+stringRoomCfg.LockMinDistance = CombatConfig.Punch.StepStop
 local GLIDE_LAND_SECONDS = 0.05 -- an air punch's glide can't count as landed this soon
+-- A dive that has met the floor counts as landed after this long even if FloorMaterial never says so.
+local DIVE_TOUCH_SECONDS = 0.2
 
 local MovementController = Knit.CreateController({
 	Name = "MovementController",
@@ -66,16 +76,42 @@ local MovementController = Knit.CreateController({
 	-- A propel press that the rules turned down (still cooling down, stunned, held). The HUD shows it
 	-- without touching the cooldown it's already drawing.
 	PropelBlocked = Signal.new(),
+	-- The body really left the floor in a jump of its own: its flat speed and its upward speed.
+	Jumped = Signal.new(),
+	-- A hit's knockback reached this body (never a punch's own recoil).
+	Knocked = Signal.new(),
 	-- What the HUD reads, written once per movement step from the real state. Never read back by
 	-- movement itself. Times are os.clock().
 	Hud = {
 		speed = 0, -- real flat speed, studs/s, from the root's velocity
 		propelLeft = 0, -- seconds of propel cooldown left
 		jumpReadyAt = 0, -- when Space can jump again
+		meter = 0, -- the velocity meter, 0 to 100: the gear read against top gear (Core/VelocityMeter)
+		gear = 0, -- the same meter (kept under its old name for the readers that still use it)
 	},
 })
 
 type Input = { move: Vector3, cameraRelative: boolean, at: number }
+
+-- A FLIGHT: the body is carried along one line at one speed (the rework's dashes, the aimed propulsion,
+-- the slam's dive; MoveController starts them). Nothing steers it while it lasts.
+export type Flight = {
+	dir: Vector3, -- unit; may point up or down
+	speed: number, -- studs/s
+	distance: number, -- it ends after this far ...
+	seconds: number, -- ... or this long
+	ground: boolean, -- a ground dash: it runs along the floor, and the body's own rise and fall are left alone
+	landEnds: boolean?, -- an air dive: over the moment it touches the floor
+	ramp: number?, -- seconds to build up to `speed` (none: at full speed from the first step)
+	hover: boolean?, -- it holds the body where it is for `seconds` (a float): standing still is not "blocked"
+	exitSpeed: number, -- the running speed kept along it afterwards
+	-- With a taper the speed is a curve (Moves.dashSpeedAt): most of the push at the start, easing down to
+	-- exitSpeed, covering the same distance in the same time. Without one it is `speed` throughout.
+	taper: number?,
+	stopWhen: (() -> boolean)?, -- checked every step: true ends it ("contact")
+	-- Why it ended: "arrived", "landed", "contact", "blocked" (something solid), "stunned" or "knocked".
+	onEnd: ((reason: string) -> ())?,
+}
 
 local function worldInput(input: Input): (number, number)
 	-- A stale input means the stock controls stopped reporting (disabled, or a
@@ -147,7 +183,9 @@ local function findPlayerModule(player: Player): any
 end
 
 local function makeReadout(): TextLabel?
-	if not GameConfig.Debug.MoveReadout then
+	-- The rework's readout (speed, what the meter allows, the meter) shows in Studio only: play-test aid.
+	local studioReadout = CombatConfig.Debug.MoveReadout and RunService:IsStudio()
+	if not (GameConfig.Debug.MoveReadout or studioReadout) then
 		return nil
 	end
 	local gui = Instance.new("ScreenGui")
@@ -230,6 +268,10 @@ function MovementController:_bind(
 	local flat = Vector3.new(look.X, 0, look.Z)
 	flat = if flat.Magnitude > 0.001 then flat.Unit else Vector3.new(0, 0, -1)
 	local state = Momentum.new(flat.X, flat.Z)
+	-- The velocity meter (Core/VelocityMeter): filled while Shift is held, drained when it is let go (only
+	-- above the speed it stops draining at). Stepped once a frame below. `gear` is its name from the gear
+	-- shift it replaced: it now holds the meter, 0 to Max.
+	local gear = VelocityMeter.start(meterCfg)
 	local lean = 0
 	-- The dash goes on the press, always a plain one: there is no charging it (user, 2026-11-12).
 	local propelRequested = false
@@ -246,9 +288,13 @@ function MovementController:_bind(
 	-- The last ground punch's press: for Punch.MoveSeconds after it you run no faster than Punch.MoveSpeed
 	-- (Combat.stringSpeed). M1s don't stop you or step you any more (2026-11-16, kits-5b).
 	local punchPressedAt: number? = nil
+	local stepUntil = 0 -- a chain punch's step-in walks the puncher toward whoever is in front until then
 	-- A dash pressed while a punch's stun held you: it goes off as the stun ends (Combat.dashBuffered).
 	local dashPressedInStun: number? = nil
-	local jumpRequested = false
+	-- A jump asked for (MoveController owns Space): `up` is its upward speed, or nil for the running jump's own.
+	local jumpRequest: { up: number? }? = nil
+	-- The flight carrying this body, and where and when it began.
+	local flight: (Flight & { t: number, from: Vector3, steps: number })? = nil
 	-- THE JUMP (Space): up, and forward in an arc that grows with speed (Core/Jump), flown as an air run.
 	-- THE AIR PUNCH (2026-11-15): a punch thrown in the air glides the body
 	-- straight toward what the cursor is on, up to Punch.AirReach studs, over Punch.AirGlideSeconds, and
@@ -293,10 +339,31 @@ function MovementController:_bind(
 		return targetRoot
 	end
 
+	-- A SLAM'S DIVE (MoveController starts it): see the step below. `any` because it is one small record
+	-- used in two places.
+	local dive: any = nil
+	local function endDive()
+		local ended = dive
+		dive = nil
+		if ended and ended.onCancel then
+			task.spawn(ended.onCancel)
+		end
+	end
+
+	local function endFlight(reason: string)
+		local ended = flight
+		flight = nil
+		if ended and ended.onEnd then
+			task.spawn(ended.onEnd, reason)
+		end
+	end
+
 	local function endJump()
 		airRun = nil
 		jumping = false
 		glide = nil
+		endFlight("knocked")
+		endDive()
 	end
 	trove:Add(endJump)
 
@@ -360,6 +427,7 @@ function MovementController:_bind(
 			return
 		end
 		endJump()
+		self.Knocked:Fire()
 		-- A hit's own lift and fall take over from any recovery lift still running.
 		liftUntil, liftSet = 0, false
 		state = Momentum.applyKnock(state, cfg, velocity.X, velocity.Z, speedKeep)
@@ -395,7 +463,8 @@ function MovementController:_bind(
 		endJump()
 		slammed = false
 		steerX, steerZ, pushX, pushZ, lift = 0, 0, 0, 0, 0
-		punchRequested, propelRequested, jumpRequested = false, false, false
+		punchRequested, propelRequested = false, false
+		jumpRequest = nil
 		skillMove = nil
 		punchPressedAt, dashPressedInStun = nil, nil
 		lastPush = nil
@@ -442,14 +511,14 @@ function MovementController:_bind(
 		return aimSpot()
 	end
 
-	self._punchThrown = function(swing: string?)
+	self._punchThrown = function(swing: string?, keepSpeed: boolean?, noGlide: boolean?)
 		-- In the air, the punch is the air punch: a glide toward the aim, and nothing else.
 		if humanoid.FloorMaterial == Enum.Material.Air then
 			local offset = airPunchGoal() - root.Position
 			local distance = offset.Magnitude
 			-- Stop a little short of whatever it is, so the fist meets them instead of the body.
 			local travel = math.clamp(distance - 2.5, 0, punchCfg.AirReach)
-			if travel > 0.5 then
+			if travel > 0.5 and not noGlide then
 				glide = {
 					dir = offset.Unit,
 					speed = travel / punchCfg.AirGlideSeconds,
@@ -484,7 +553,8 @@ function MovementController:_bind(
 		-- On the ground an M1 keeps you running (the user, 2026-11-16: "you are mobile while doing them ... run
 		-- while punching"), held to Punch.MoveSpeed for Punch.MoveSeconds (Combat.stringSpeed), so you keep up
 		-- with the target your punches knock on, but can't drag anyone across the map.
-		punchPressedAt = os.clock()
+		-- A momentum or charged punch (`keepSpeed`) is never held back: the puncher keeps their speed.
+		punchPressedAt = if keepSpeed then nil else os.clock()
 		-- The way the body really faces (after any turn to the locked-on target above), which is where the
 		-- swing goes; the heading follows it so nothing turns the body back mid-string.
 		local bodyLook = root.CFrame.LookVector
@@ -495,6 +565,42 @@ function MovementController:_bind(
 			local turned = table.clone(state)
 			turned.headingX, turned.headingZ = faceX, faceZ
 			state = turned
+		end
+		-- THE STEP-IN (rework-13). Each chain hit knocks its target about Push studs ahead of the puncher
+		-- (the dribble), which is just past a standing punch's reach: measured 2026-11-29, a player
+		-- standing still landed hit 1 and whiffed 2 to 4. So a chain punch thrown with someone in front
+		-- steps toward them at Punch.StepSpeed and walks on at them for Punch.MoveSeconds (see `stepUntil`),
+		-- so the next fist actually reaches. With nobody in front there is no step.
+		local step = CombatConfig.Punch.StepSpeed
+		if not keepSpeed then
+			local someoneAhead = false
+			for _, other in CollectionService:GetTagged("HT_Combatant") do
+				local otherRoot = other ~= character and other:FindFirstChild("HumanoidRootPart")
+				if otherRoot and otherRoot:IsA("BasePart") then
+					local offset = otherRoot.Position - root.Position
+					local along = offset.X * faceX + offset.Z * faceZ
+					local across = math.abs(offset.X * faceZ - offset.Z * faceX)
+					if
+						along > punchCfg.LockMinDistance
+						and along <= CombatConfig.Punch.StepRange
+						and across < 2 * punchCfg.LockBodyRadius
+						and math.abs(offset.Y) < 6
+					then
+						someoneAhead = true
+						break
+					end
+				end
+			end
+			if someoneAhead then
+				stepUntil = os.clock() + punchCfg.MoveSeconds
+			end
+			if someoneAhead and state.speed < step then
+				state = Momentum.moving(state, faceX, faceZ, step)
+				-- One push on the body itself: the wall check below reads a speed the body doesn't have
+				-- yet as "blocked" and takes it away again (measured: 18 asked, 6 for one frame, then 0).
+				local falling = root.AssemblyLinearVelocity.Y
+				root.AssemblyLinearVelocity = Vector3.new(faceX * step, falling, faceZ * step)
+			end
 		end
 	end
 	-- The server refused that punch, so it never happened: its push goes back too.
@@ -568,23 +674,72 @@ function MovementController:_bind(
 		return nil, nil, nil, nil
 	end
 
-	-- Space: an ordinary jump. A click in the air is the air punch.
-	ContextActionService:BindActionAtPriority(
-		JUMP_ACTION,
-		function(_name: string, inputState: Enum.UserInputState)
-			if inputState == Enum.UserInputState.Begin then
-				jumpRequested = true
-			end
-			return Enum.ContextActionResult.Sink
-		end,
-		true,
-		Enum.ContextActionPriority.High.Value,
-		Enum.KeyCode.Space,
-		Enum.KeyCode.ButtonY
-	)
-	ContextActionService:SetTitle(JUMP_ACTION, "Jump")
+	-- THE REWORK'S HOOKS (MoveController owns Space, Q and F and decides the move; this only moves the body).
+	self._jump = function(up: number?)
+		jumpRequest = { up = up }
+	end
+	self._fly = function(spec: Flight)
+		endFlight("knocked")
+		glide = nil
+		airRun = nil
+		local started = table.clone(spec) :: any
+		started.t = 0
+		started.steps = 0
+		started.from = root.Position
+		flight = started
+		if not spec.ground then
+			-- A grounded Humanoid holds itself to the floor: let go of it first.
+			humanoid:ChangeState(Enum.HumanoidStateType.Freefall)
+		end
+	end
+	self._flying = function(): boolean
+		return flight ~= nil
+	end
+	-- ONE push: the body takes this velocity now, and from here it is an ordinary flight under gravity,
+	-- steered like any jump (the aimed propulsion). Nothing writes its speed again.
+	self._launch = function(velocity: Vector3)
+		endFlight("knocked")
+		endDive()
+		glide = nil
+		local level = Vector3.new(velocity.X, 0, velocity.Z)
+		state = if level.Magnitude > 0.5
+			then Momentum.moving(state, level.X, level.Z, level.Magnitude)
+			else Momentum.stopped(state)
+		airRun = { t = 0, gravityScale = jumpCfg.GravityScale, keep = level.Magnitude }
+		jumping = true
+		slammed = false
+		liftUntil, liftSet = 0, false
+		humanoid:ChangeState(Enum.HumanoidStateType.Freefall)
+		root.AssemblyLinearVelocity = velocity
+	end
+	-- A slam's dive toward `target` (a point on the floor it may land on). The velocity the body has now
+	-- is kept: the dive only adds downward pull and bounded steering from here.
+	self._dive = function(spec: any)
+		endFlight("knocked")
+		endDive()
+		glide = nil
+		airRun = nil
+		local now3 = root.AssemblyLinearVelocity
+		local started = table.clone(spec)
+		started.t, started.steps = 0, 0
+		started.vx, started.vy, started.vz = now3.X, now3.Y, now3.Z
+		-- The steering corrects the arc; it is not a new push. It never asks for more flat speed than the
+		-- body had at the click (or `minSpeed`, so a standing hop can still lean a little toward its aim).
+		local entry = math.sqrt(now3.X * now3.X + now3.Z * now3.Z)
+		started.maxSpeed = math.min(spec.maxSpeed, math.max(entry, spec.minSpeed or 0))
+		dive = started
+	end
+	self._diving = function(): boolean
+		return dive ~= nil
+	end
+	self._aimSpot = aimSpot
+	self._facing = function(): Vector3
+		local x, z = Momentum.facing(state)
+		return Vector3.new(x, 0, z)
+	end
 	trove:Add(function()
-		ContextActionService:UnbindAction(JUMP_ACTION)
+		self._jump, self._fly, self._flying, self._aimSpot, self._facing = nil, nil, nil, nil, nil
+		self._launch, self._dive, self._diving = nil, nil, nil
 	end)
 
 	-- BUMPS, the instant they happen (BumpPredict): in a round, this client watches its own body against
@@ -672,13 +827,33 @@ function MovementController:_bind(
 		if Players.LocalPlayer:GetAttribute("HT_TrainingFree") == true then
 			state.propelCooldownLeft = 0 -- free practice on the training grounds: no dash cooldown
 		end
-		hud.propelLeft = state.propelCooldownLeft or 0
+		hud.propelLeft =
+			math.max(state.propelCooldownLeft or 0, (self._dashReadyAt or 0) - os.clock(), 0)
 		hud.jumpReadyAt = jumpReadyAt
+		-- The gear shift (Core/VelocityMeter): the gear sets the speed you can build toward; the 0 to 100
+		-- velocity meter is the gear read against top gear.
+		-- Shift held (never while typing): the meter fills; let go, it drains toward its floor.
+		local shiftHeld = UserInputService:GetFocusedTextBox() == nil
+			and (
+				UserInputService:IsKeyDown(Enum.KeyCode.LeftShift)
+				or UserInputService:IsKeyDown(Enum.KeyCode.RightShift)
+				or UserInputService:IsGamepadButtonDown(
+					Enum.UserInputType.Gamepad1,
+					Enum.KeyCode.ButtonL3
+				)
+			)
+		gear = VelocityMeter.step(meterCfg, gear, shiftHeld, dt)
+		hud.gear = gear
+		hud.meter = VelocityMeter.meter(meterCfg, gear)
 		local inputX, inputZ = worldInput(input)
 		-- Winding up a heavy kick: rooted to the spot, the keys do nothing.
 		local rooted = os.clock() < rootedUntil
 		if rooted then
 			inputX, inputZ = 0, 0
+		elseif inputX == 0 and inputZ == 0 and os.clock() < stepUntil then
+			-- The step-in: with no key held, a chain punch walks on at whoever it was thrown at, exactly
+			-- as if forward were held (so it is capped at Punch.MoveSpeed and stops short of them).
+			inputX, inputZ = Momentum.facing(state)
 		end
 		local drive, side = driveOf(inputX, inputZ)
 		-- Locked on: the keys lean a little toward them, when they already point roughly their way.
@@ -703,7 +878,8 @@ function MovementController:_bind(
 		-- A knock takes over at once, because the finishing punch is one.
 		local clashAt = character:GetAttribute("HT_ClashAt") :: Vector3?
 		if clashAt and now >= knockGraceUntil then
-			jumpRequested, propelRequested, punchRequested = false, false, false
+			propelRequested, punchRequested = false, false
+			jumpRequest = nil
 			pushX, pushZ, lift = 0, 0, 0
 			local face = character:GetAttribute("HT_ClashFace") :: Vector3?
 			if face then
@@ -758,13 +934,35 @@ function MovementController:_bind(
 			if propelRequested and character:GetAttribute("HT_Stunned") ~= nil then
 				dashPressedInStun = now
 			end
-			jumpRequested, propelRequested, punchRequested = false, false, false
+			propelRequested, punchRequested = false, false
+			jumpRequest = nil
 			inputX, inputZ = 0, 0
 			drive, side = "side", 0
 		elseif dashPressedInStun then
 			propelRequested = propelRequested
 				or Combat.dashBuffered(punchCfg, dashPressedInStun, now)
 			dashPressedInStun = nil
+		end
+		-- Anything that locks the body ends a flight at once.
+		if
+			flight
+			and (
+				stunned
+				or character:GetAttribute("HT_Frozen") ~= nil
+				or character:GetAttribute("HT_Ultimate") ~= nil
+			)
+		then
+			endFlight("stunned")
+		end
+		if
+			dive
+			and (
+				stunned
+				or character:GetAttribute("HT_Frozen") ~= nil
+				or character:GetAttribute("HT_Ultimate") ~= nil
+			)
+		then
+			endDive()
 		end
 		-- Frozen in ice (the Frost kit's Frostbite; StatusService): held where they are. Nothing they
 		-- were doing carries on: no travel, no push, no steering. They still fall.
@@ -877,10 +1075,11 @@ function MovementController:_bind(
 			pushX, pushZ = 0, 0
 		end
 
-		local pressed = jumpRequested
-		jumpRequested = false
+		local pressed = jumpRequest
+		jumpRequest = nil
 		if
 			pressed
+			and not flight
 			and grounded
 			and not floating
 			and not stunned
@@ -894,6 +1093,10 @@ function MovementController:_bind(
 			local moving = root.AssemblyLinearVelocity
 			local level = Vector3.new(moving.X, 0, moving.Z)
 			local up, forward = Jump.launch(jumpCfg, level.Magnitude)
+			-- A standing jump brings its own upward speed (its charge, Core/Moves).
+			if pressed.up then
+				up = pressed.up
+			end
 			-- NO JUMP COOLDOWN IN THE LOBBY (the owner, 2026-11-18): it is a fight's rule, and in
 			-- the lobby, its practice end too, you may jump again as soon as you land. In a
 			-- round (the server marks you HT_InRound) the cooldown stands as before.
@@ -907,6 +1110,7 @@ function MovementController:_bind(
 			humanoid:ChangeState(Enum.HumanoidStateType.Freefall)
 			local vx, vz = Momentum.velocity(state)
 			root.AssemblyLinearVelocity = Vector3.new(vx, up, vz)
+			self.Jumped:Fire(level.Magnitude, up)
 		end
 
 		if airRun then
@@ -914,6 +1118,14 @@ function MovementController:_bind(
 			if grounded and airRun.t >= LAND_CHECK_SECONDS then
 				if airRun.keep then
 					state = Momentum.landed(state, cfg)
+					-- Traction: a landing faster than the gear allows is taken down to near the gear's speed.
+					local most = VelocityMeter.topSpeed(meterCfg, gear)
+						* CombatConfig.Movement.LandingCarry
+					if state.speed > most then
+						local held = table.clone(state)
+						held.speed = most
+						state = held
+					end
 				end
 				airRun = nil
 				jumping = false
@@ -952,6 +1164,191 @@ function MovementController:_bind(
 				root.AssemblyLinearVelocity = glide.dir * glide.speed
 				if level.Magnitude > 0.05 then
 					align.CFrame = CFrame.lookAt(Vector3.zero, level)
+				end
+				if rootJoint then
+					rootJoint.C0 = baseC0
+				end
+				return
+			end
+		end
+
+		-- A SLAM'S DIVE. The velocity it began with is kept. Extra downward pull blends in over `blend`
+		-- seconds (gravity itself stays physics's own), so a rising body rolls over into the dive and a falling
+		-- one steepens. The flat velocity is steered toward the landing point by a limited acceleration
+		-- (Moves.diveSteer), easing off in time not to overshoot. The first floor it meets ends it, once,
+		-- with the speed it was closing at just before contact.
+		if dive then
+			local d = dive
+			d.t += dt
+			local moving = root.AssemblyLinearVelocity
+			-- The body met the floor a frame or more before FloorMaterial says so: the fall it was asked for
+			-- has stopped. From then the dive keeps the speeds it had just BEFORE contact (they pick the
+			-- impact's tier and what carries along the floor) and stops driving the body down.
+			local touchedFloor = d.touchedAt ~= nil or (d.vy < -20 and moving.Y > d.vy * 0.5)
+			if touchedFloor and not d.touchedAt then
+				d.touchedAt = d.t
+			end
+			if
+				(grounded and d.t >= GLIDE_LAND_SECONDS)
+				or (d.touchedAt and d.t - d.touchedAt >= DIVE_TOUCH_SECONDS)
+			then
+				dive = nil
+				local flatSpeed = math.sqrt(d.vx * d.vx + d.vz * d.vz)
+				-- What is left of the flat speed carries along the floor, and traction takes over. The floor
+				-- takes the share of the motion that was going INTO it: a steep dive plants, a shallow one
+				-- skids on (rework-13; before it the landing kept all of it or, most runs, none: see below).
+				local into = math.max(-d.vy, 0)
+				local carried = if flatSpeed > 0.01
+					then flatSpeed * flatSpeed / math.sqrt(flatSpeed * flatSpeed + into * into)
+					else 0
+				state = if carried > 1
+					then Momentum.moving(
+						state,
+						d.vx,
+						d.vz,
+						math.min(carried, VelocityMeter.topSpeed(meterCfg, gear))
+					)
+					else Momentum.stopped(state)
+				task.spawn(d.onLand, math.max(-d.vy, 0), root.Position)
+			else
+				-- Something solid took the flat travel (a wall): the dive carries on from what is left of it,
+				-- still falling. It never pushes on into the wall.
+				-- The FLOOR also takes the flat travel, a frame before FloorMaterial says "landed" (a Humanoid
+				-- at WalkSpeed 0 brakes on touch). That is told apart by the fall having stopped too, and it
+				-- must not count as a wall, or the landing has no speed left to carry (measured 2026-11-29:
+				-- 52 studs/s to 0.1 in one frame on most landings).
+				local asked = math.sqrt(d.vx * d.vx + d.vz * d.vz)
+				if touchedFloor then
+					propelRequested, punchRequested = false, false
+					pushX, pushZ, lift, steerX, steerZ = 0, 0, 0, 0, 0
+					humanoid.WalkSpeed = 0
+					humanoid:Move(Vector3.zero, false)
+					return
+				end
+				if
+					d.steps > 2
+					and Vector3.new(moving.X, 0, moving.Z).Magnitude < asked * 0.5 - 2
+				then
+					d.vx, d.vz = moving.X, moving.Z
+				end
+				d.steps += 1
+				local pull = d.gravity * math.min(d.t / math.max(d.blend, 0.001), 1)
+				local vy = moving.Y - pull * dt
+				local height = math.max(root.Position.Y - d.floorY, 0)
+				local timeLeft = Moves.fallTime(height, vy, workspace.Gravity + pull)
+				d.vx, d.vz = Moves.diveSteer(
+					d.vx,
+					d.vz,
+					d.target.X - root.Position.X,
+					d.target.Z - root.Position.Z,
+					timeLeft,
+					d.steer,
+					d.maxSpeed,
+					dt
+				)
+				d.vy = vy
+				propelRequested, punchRequested = false, false
+				pushX, pushZ, lift, steerX, steerZ = 0, 0, 0, 0, 0
+				humanoid.WalkSpeed = 0
+				humanoid:Move(Vector3.zero, false)
+				root.AssemblyLinearVelocity = Vector3.new(d.vx, vy, d.vz)
+				local heading = Vector3.new(d.vx, 0, d.vz)
+				if heading.Magnitude > 2 then
+					align.CFrame = CFrame.lookAt(Vector3.zero, heading)
+				end
+				if rootJoint then
+					rootJoint.C0 = baseC0
+				end
+				return
+			end
+		end
+
+		if flight then
+			local f = flight
+			-- Its clock starts with the first step that moves it. (Measured 2026-11-29 at 9 frames a second: counting
+			-- the frame BEFORE it moved, a 0.14 s dash was called "blocked" and ended without ever moving.)
+			if f.steps > 0 then
+				f.t += dt
+			end
+			f.steps += 1
+			propelRequested, punchRequested = false, false
+			pushX, pushZ, lift = 0, 0, 0
+			steerX, steerZ = 0, 0
+			local level = Vector3.new(f.dir.X, 0, f.dir.Z)
+			local along = if level.Magnitude > 0.05 then level.Unit else nil
+			local travelled = (root.Position - f.from).Magnitude
+			local reason: string? = nil
+			if f.landEnds and grounded and f.t >= GLIDE_LAND_SECONDS then
+				reason = "landed"
+			elseif travelled >= f.distance - 0.5 or f.t >= f.seconds then
+				reason = "arrived"
+			elseif f.stopWhen and f.stopWhen() then
+				reason = "contact"
+			elseif
+				f.steps > 3
+				and f.t > 0.1
+				and not f.hover
+				and hud.speed < ((f :: any).lastPace or f.speed) * 0.2
+				and travelled < f.distance * 0.9
+			then
+				-- Something solid: the body is no longer moving at anything like the flight's speed.
+				reason = "blocked"
+			end
+			if reason then
+				local keep = f.exitSpeed
+				state = if along
+					then Momentum.moving(state, along.X, along.Z, keep)
+					else Momentum.stopped(state)
+				local now3 = root.AssemblyLinearVelocity
+				root.AssemblyLinearVelocity = if along
+					then Vector3.new(
+						along.X * keep,
+						if f.ground then now3.Y else math.min(now3.Y, 0) * 0.2,
+						along.Z * keep
+					)
+					else Vector3.new(0, math.min(now3.Y, 0) * 0.2, 0)
+				endFlight(reason)
+			else
+				-- Never further in one step than what is left of it: a near-instant dash on a slow frame
+				-- would otherwise overshoot the stretch that was checked for walls.
+				local length = f.distance / math.max(f.speed, 0.001)
+				local asked = if f.taper
+					then Moves.dashSpeedAt(
+						f.speed,
+						f.exitSpeed,
+						f.taper,
+						f.t / math.max(length, 0.001)
+					)
+					else f.speed
+				-- A run that builds up (`ramp` seconds to its full speed) rather than starting at it: the gut
+				-- punch's first steps and the spin's wind-in. It starts at a quarter so the first frame moves.
+				if f.ramp and f.ramp > 0 then
+					asked *= math.clamp(0.25 + 0.75 * f.t / f.ramp, 0.25, 1)
+				end
+				-- ... but never slower than the speed it leaves with: the last step used to crawl in at whatever
+				-- was left, then jump back up to the exit speed (measured 2026-11-29: 838, 19, then 44 studs/s).
+				local pace = math.min(
+					asked,
+					math.max((f.distance - travelled) / math.max(dt, 1 / 240), f.exitSpeed or 0)
+				);
+				(f :: any).lastPace = pace
+				if f.ground and along then
+					humanoid.WalkSpeed = pace
+					humanoid:Move(along, false)
+					root.AssemblyLinearVelocity =
+						Vector3.new(along.X * pace, root.AssemblyLinearVelocity.Y, along.Z * pace)
+				else
+					humanoid.WalkSpeed = 0
+					humanoid:Move(Vector3.zero, false)
+					-- A float holds its height: gravity pulls for the whole step after this is written, so
+					-- zero would sink (measured 2026-11-30: 2.9 studs lost over a 0.35 s float at 12 frames a
+					-- second). Half a step of gravity upward cancels the fall over the step that follows.
+					root.AssemblyLinearVelocity = if f.hover
+						then Vector3.new(0, workspace.Gravity * dt / 2, 0)
+						else f.dir * pace
+				end
+				if along then
+					align.CFrame = CFrame.lookAt(Vector3.zero, along)
 				end
 				if rootJoint then
 					rootJoint.C0 = baseC0
@@ -1123,16 +1520,20 @@ function MovementController:_bind(
 				end
 			end
 			wasSideSteering = not nothingHeld and drive == "side"
-			-- In an air run the controls work just as they do on the floor.
+			-- In the air nothing pushes off the floor: a jump keeps the speed it left with (airKeep below)
+			-- and the keys only get Movement.AirControl of the floor's turning, braking and speeding up. So
+			-- a small correction answers, and neither a hard turn nor S can reverse a flight (rework-13;
+			-- before it an air run steered, braked and sped up exactly as on the floor).
 			state = Momentum.step(
 				state,
 				cfg,
 				inputX,
 				inputZ,
-				grounded or airRun ~= nil,
+				grounded,
 				dt,
 				drive,
-				side
+				side,
+				VelocityMeter.topSpeed(meterCfg, gear)
 			)
 			if rooted then
 				state = Momentum.rootSlow(state, cfg, dt)
@@ -1155,7 +1556,8 @@ function MovementController:_bind(
 							end
 						end
 					end
-					capped = math.min(capped, Combat.frontRoom(punchCfg, faceX, faceZ, others) / dt)
+					capped =
+						math.min(capped, Combat.frontRoom(stringRoomCfg, faceX, faceZ, others) / dt)
 				end
 				if capped < state.speed then
 					local slowed = table.clone(state)
@@ -1203,9 +1605,14 @@ function MovementController:_bind(
 		local chargeShare = if character:GetAttribute("HT_Charging") ~= nil
 			then GameConfig.SkillHold.MoveShare
 			else 1
+		-- Blocking (F held; MoveController says so at once, the server's mark follows): slow.
+		local blockShare = if self._blocking
+				or character:GetAttribute("HT_Blocking") ~= nil
+			then CombatConfig.Block.MoveShare
+			else 1
 		local travelShare = if airRun and airRun.keep
 			then 1
-			else speedShare * pondShare * chargeShare
+			else speedShare * pondShare * chargeShare * blockShare
 		local wantX, wantZ = Momentum.velocity(state, travelShare)
 		pushX, pushZ = AirRecovery.fade(airCfg, pushX, pushZ, dt)
 		pushX, pushZ = AirRecovery.limit(airCfg, pushX, pushZ, wantX + steerX, wantZ + steerZ)
@@ -1284,16 +1691,85 @@ function MovementController:_bind(
 			local propelText = if wait > 0
 				then string.format("Propel %.1f", wait)
 				else "Propel ready"
-			readout.Text =
-				`Speed {math.floor(realSpeed + 0.5)} / {cfg.MaxSpeed}   {propelText}   Stagger {character:GetAttribute(
-					"HT_Stagger"
-				) or 0}`
+			readout.Text = `Speed {math.floor(realSpeed + 0.5)} / {math.floor(
+				VelocityMeter.topSpeed(meterCfg, gear) + 0.5
+			)}   Meter {math.floor(gear + 0.5)}   {propelText}   Stagger {character:GetAttribute(
+				"HT_Stagger"
+			) or 0}`
 		end
 	end)
 end
 
 --- A punch has just been thrown. In the air it pushes the body, once. `swing` is Left, Right or
 --- Uppercut; only an uppercut can give the falling lift.
+--- A jump on the next movement step, if the body can (on the floor, not held, the jump's short wait
+--- over). `up` is its upward speed; left out it is the running jump, sized by speed. `Jumped` fires if it goes.
+function MovementController:Jump(up: number?)
+	if self._jump then
+		self._jump(up)
+	end
+end
+
+--- Carries the body along a line (a rework dash, the propulsion, the slam's dive). It replaces any flight
+--- or glide already running. False when there is no body.
+function MovementController:Fly(spec: Flight): boolean
+	if self._fly then
+		self._fly(spec)
+		return true
+	end
+	return false
+end
+
+function MovementController:IsFlying(): boolean
+	return self._flying ~= nil and self._flying()
+end
+
+--- ONE push (the aimed propulsion): the body takes this velocity now and flies on under gravity, steered
+--- like any jump. False when there is no body.
+function MovementController:Launch(velocity: Vector3): boolean
+	if self._launch then
+		self._launch(velocity)
+		return true
+	end
+	return false
+end
+
+--- A slam's dive. `spec`: target (the landing point), floorY (the floor's height there), gravity (extra
+--- downward pull at full blend), blend (seconds for it to come in), steer (most sideways acceleration),
+--- maxSpeed (most flat speed asked for), onLand(closingSpeed, position) and onCancel(). The body's
+--- velocity at this moment is kept. False when there is no body.
+function MovementController:Dive(spec: { [string]: any }): boolean
+	if self._dive then
+		self._dive(spec)
+		return true
+	end
+	return false
+end
+
+function MovementController:IsDiving(): boolean
+	return self._diving ~= nil and self._diving()
+end
+
+--- Where the cursor points in the world (the floor, or anything solid); nil with no body.
+function MovementController:AimSpot(): Vector3?
+	return if self._aimSpot then self._aimSpot() else nil
+end
+
+--- The flat way the body is heading; nil with no body.
+function MovementController:Facing(): Vector3?
+	return if self._facing then self._facing() else nil
+end
+
+--- Blocking slows the body from this frame on, without waiting for the server's mark.
+function MovementController:SetBlocking(on: boolean)
+	self._blocking = on
+end
+
+--- When the rework's dash is ready again (os.clock()), for the dash cooldown the HUD already draws.
+function MovementController:SetDashReadyAt(at: number)
+	self._dashReadyAt = at
+end
+
 --- The Dash skill: asks for a dash on the next movement step. False when there's no body to dash with.
 function MovementController:RequestDash(): boolean
 	local request = self._requestDash
@@ -1316,9 +1792,9 @@ function MovementController:SkillMove(id: string?, move: any): boolean
 	return false
 end
 
-function MovementController:PunchThrown(swing: string?)
+function MovementController:PunchThrown(swing: string?, keepSpeed: boolean?, noGlide: boolean?)
 	if self._punchThrown then
-		self._punchThrown(swing)
+		self._punchThrown(swing, keepSpeed, noGlide)
 	end
 end
 

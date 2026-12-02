@@ -18,7 +18,8 @@ local CLIENT_WAIT_TIMEOUT = 10
 
 -- Every remote in the game is declared here. A name not on this list is a bug.
 export type EventName =
-	"PunchRequest" -- client to server: I pressed punch. No arguments, ever.
+	"PunchRequest" -- client to server: I RELEASED punch (M1): throw it. No arguments, ever.
+	| "PunchHold" -- client to server: I pressed punch down. No arguments, ever: the server times the hold.
 	| "SkillChargeStart" -- client to server: I started holding my attack skill (R). No arguments, ever.
 	| "UltimateWindow" -- server to one client: your meter is full and you just threw this fighter: G within this many seconds
 	| "UltimateRequest" -- client to server: I pressed G (the ultimate). No arguments, ever.
@@ -62,6 +63,14 @@ export type EventName =
 	| "LobbyFlight" -- server to one client: the Haymaker glove threw you: from, to, apex, seconds (your client flies you); nil = stop
 	| "LobbyFx" -- server to all: a lobby set piece moved: "bell" (it rang) or "glove" (it punched); to one: "stand" (get up off your seat)
 	| "LobbyStand" -- client to server: get me up off this lobby seat. No arguments, ever.
+	| "MoveInput" -- client to server (the rework): "down" or "up" and a key (M1, Space, Q, F), or "move", a move name and an aim (a Vector3 or nil). The server times every hold itself.
+	| "MoveStarted" -- server to all: this character began this rework move (a name), with one number (its charge, strength or radius) and a point or direction
+	| "DefenceResult" -- server to all: this defender met this attacker's hit with "block", "counter" or "counterMiss"
+	| "BloodlustState" -- server to one client: your Bloodlust toward each fighter: a list of { target, value 0 to 100, open seconds left }
+	| "ClassSelect" -- client to server: wear this ACTIVE KIT now, even mid-round (a kit id); a developer's test setting, Studio and admins only
+	| "SpecialRequest" -- client to server: I pressed my kit's special ("attack" = R, "mobility" = T), with an aim (a Vector3 or nil). The server knows the kit.
+	| "SpecialStarted" -- server to all: this character began this special (a skill id), aimed this way (a Vector3)
+	| "SpecialEnded" -- server to all: this character's special (a skill id) is over: "done", "cancelled" (a counter or a hit) or "stopped" (by its owner)
 
 local Net = {}
 

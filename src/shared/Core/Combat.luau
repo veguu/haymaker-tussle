@@ -4,7 +4,7 @@
 
 local Combat = {}
 
-local MAX_STAGGER_SLOWDOWN = 0.2
+local MAX_STAGGER_SLOWDOWN = 0.8 -- the rework's stagger slows far more than the old fifth (CombatConfig)
 
 export type PunchSettings = {
 	Cooldown: number,
@@ -59,7 +59,7 @@ end
 
 --- The one thing stagger does to running: a share of normal speed. It isn't stacked per hit, only
 --- read from the stagger value, so it comes back smoothly as stagger recovers. A slight curve keeps
---- it light at first. However it's set, it never takes away more than a fifth.
+--- it light at first. However it's set, it never takes away more than MAX_STAGGER_SLOWDOWN.
 function Combat.staggerSpeedShare(cfg: StaggerSettings, stagger: number): number
 	local share = math.clamp(stagger / cfg.Max, 0, 1)
 	return 1 - math.min(cfg.SpeedPenaltyMax, MAX_STAGGER_SLOWDOWN) * share ^ cfg.SpeedPenaltyCurve

@@ -1,0 +1,14 @@
+Server cost and bytes, build wall-2, solo play (1 client), 2026-11-23.
+
+Idle (bot standing, 1 player): Heartbeat handler avg 25-30 us/frame, worst 84-287 us.
+Combo test, 40 s, moderate knockback (chaser + flee bot, both server-driven with Drive, bumps, knock watches, combo
+tracking): Heartbeat handler avg 50-67 us/frame, worst 0.77-1.64 ms (the dummy spawn frames).
+  (The bots' Drive steps run in Fixtures' PreSimulation and are NOT in this Heartbeat figure.)
+Remote payload (the script's own count, 1 listening client, no Roblox packet overhead):
+  77 events, 3070 bytes over the 40 s run, 11 landed hits (plus the chaser's misses) -> about 40 bytes per event,
+  about 280 bytes per landed hit including that punch's start/active/miss-or-land and the misses around it.
+  New in piece 2 per hit: "land" carries 3 more numbers (puncher speed, x, z) = +24 bytes; Recoil to the puncher's
+  owner = 48 bytes; "bump" broadcast = 1 string + 2 refs + 3 numbers ~ 37 bytes.
+Stats.DataSendKbps during the run: 3.1-8.4 KB/s (bots' character replication dominates, as in piece 1).
+Combo row from that run:
+[STUDY-COMBO-SUM] {"share":0.6363636363636364,"seconds":40,"meanChain":1.5714285714285715,"meanCatch":0.7646690096173968,"ringouts":2,"longest":2,"recoil":8,"knock":"moderate: 20 + 0.8 x speed, cap 70, friction 0.35","chains":[2,1,1,2,2,2,1],"caught":7,"meanRan":21.381228288542294,"hits":11}

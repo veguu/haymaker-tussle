@@ -3,3 +3,11 @@ src/shared/Config/GrassLayouts/*.luau
 src/shared/Config/AnimClipsHand.luau
 src/shared/Config/CameraTracks.luau
 src/shared/Config/HarbourLife/*.luau
+src/shared/Config/AnimClipsHandMirror.luau
+src/shared/Config/AnimClipsHandSamurai.luau
+src/shared/Config/AnimClipsHandGreataxe.luau
+src/shared/Config/AnimClipsHandArcher.luau
+src/shared/Config/AnimClipsHandSamuraiChain.luau
+src/shared/Config/AnimClipsHandSamuraiMoves.luau
+src/shared/Config/AnimClipsHandGreataxeMoves.luau
+src/shared/Config/AnimClipsHandArcherGuard.luau

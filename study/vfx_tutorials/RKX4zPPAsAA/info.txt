@@ -1,0 +1,47 @@
+﻿Title:    How to SYNC VFX with your Animations in Moon Animator (Roblox Studio Tutorial)
+Channel:  Hazaze
+Length:   06:50
+Uploaded: 20240723
+Views:    345615
+URL:      https://www.youtube.com/watch?v=RKX4zPPAsAA
+
+Chapters:
+  [00:00] Intro
+  [00:28] Animation Events
+  [02:42] Setting it Up
+  [04:55] Cool Tips
+  [06:30] Bye!
+
+Description:
+#robloxanimation #moonanimator #robloxstudio 
+Ever wanted to play vfx in Moon Animator (without adding a ton of items) but don't know how? You probably don't because you decided to watch this video (no offense). But don't worry! You'll know how to soon--using animation events and Moon Animator.
+
+my discord server: https://discord.gg/exf5Arj7Xb (I'm more active there + animation resources)
+discord server for the game: https://discord.gg/nemes
+
+Free Emit Plugin: https://create.roblox.com/store/asset/303835976/ParticleEmitterEmitn-V2
+
+VFX Suite (vfx plugin I use, paid): https://create.roblox.com/store/asset/14328968969/VFX-Suite
+
+Moon Animator: https://create.roblox.com/store/asset/4725618216/Moon-Animator-2
+
+Article about Animation Events: https://create.roblox.com/docs/animation/events
+
+sample script:
+local pathToEmit = workspace.whereeveryourparticlesare
+for _,Particles in pairs(pathToEmit:GetDescendants()) do
+                if Particles:IsA("ParticleEmitter") then
+                    Particles:Emit(Particles:GetAttribute("EmitCount"))
+                end
+            end
+
+Songs (in order):
+chillwave - lsplash https://www.youtube.com/watch?v=0Y1xiG8cYnY
+ivory - toastywav https://www.youtube.com/watch?v=nGWR0jPOvzE
+subzero (ost for my game)
+
+0:00 - Intro
+0:28 - Animation Events
+2:42 - Setting it Up
+4:55 - Cool Tips
+6:30 - Bye!

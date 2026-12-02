@@ -1,0 +1,106 @@
+HAYMAKER TUSSLE
+Three weapon designs for implementation in Roblox Studio
+
+Claude, implement the following designs on the playable Berserker, Archer, and Samurai kits. The deliverables are the Breakwater greataxe, the Kingfisher bow with its matching arrow, and the Evening Reed katana. I want believable weight, curvature, materials, and attachment to the hands, expressed in shapes clear enough for a moving Roblox character. Make the weapons vivid through color placement and light. Put intricate work where a player can actually see it.
+
+Use the current models to recover the correct hand attachments, rig scale, and action timings. Inspect the equipped assets in the game. Make the art revisions on working copies and verify the final versions through the existing equip flow. This pass covers models, materials, fitting, and the visual synchronization of the bow and arrow. Preserve combat reach, hitboxes, projectile behavior, move timing, the map, and GUI. The proportions below describe the artwork and can be fitted to the existing rig. Match the visual intent if an exact proportion causes the hand or forearm to intersect an asset.
+
+All three belong in the same game, but a player should recognize the class from its weapon alone. Berserker gets a wide, low-value mass interrupted by a cold silver crescent and a copper center. Archer gets two slender, warm amber curves and a flash of kingfisher blue at the back of the arrow. Samurai gets a long, clean silver line ending in a small concentration of indigo, ivory, and antique gold. Pick these colors under neutral light first, then check them under the arena lights. Hex values below are starting swatches. In the finished asset, different surface angles should still change how each material looks.
+
+
+01   BREAKWATER   /   BERSERKER GREATAXE
+
+What needs correcting
+
+In the current front view, the black blade faces develop thin dark slivers near the lower tips. Sections of the silver rim appear to step in front of one another. The right chip reads as a piece of the rim ending abruptly, and the two upper shoulders break into large triangular facets. The turn toward edge-on also makes the head look like a pair of thin sheets. These are visible symptoms. Before choosing a fix, isolate the head, rotate it under a single light, and check it with the bevel visible and hidden. A gap that shows background, a face that flickers as the camera moves, and a dark triangle that stays fixed under changing light each point to different geometry or shading problems.
+
+Silhouette
+
+Design the head as two sea-worn crescents joined at a narrow vertical socket. Viewed square-on with the handle vertical, aim for a head about one and a half times as wide as its maximum height. Place the highest point of each blade well outboard of the socket. From that point the cutting edge sweeps outward through the middle and curves back inward to a slightly longer lower horn. The lower horn gives the axe a subtle hanging weight. The inside contours sweep inward toward the socket in shallow concave curves. Leave some fullness at the blade roots, so the socket looks capable of carrying both halves. Use several closely spaced changes of angle around the outer arc. One long flat middle segment followed by an abrupt corner will reproduce the current silhouette.
+
+Volume and bevel
+
+Treat the broad side of each blade as a shallow convex cheek. The greatest thickness is close to the socket, and it diminishes gradually across the cheek toward the cutting bevel. From three quarters, there should be a visible change in depth between the rivet heads, socket, cheek, and perimeter. Keep the front-facing cheek broad enough to carry a long reflection. Give the outer cutting arc a satin silver bevel roughly one tenth of the distance from socket to edge at mid-blade. Let it narrow as it approaches each horn. Give the upper and lower inner shoulders a subdued gunmetal edge. This concentrates the brightest metal around the actual outer crescent and removes the current thick silver outline around nearly every edge.
+
+Repair the slivers at their source
+
+For a custom mesh, make the cheek and silver bevel neighboring faces of the same closed blade shell. The line between blue steel and silver should be a material boundary on that shell. Follow the same perimeter on its front and back and join them around the edge. Keep vertices along the bevel in the same order as the outer contour. Inspect the pointed ends in wireframe because an inset line can cross itself where a bevel narrows to zero. Terminate the bevel deliberately there. Check the exported mesh for overlapping faces, open seams, reversed faces after mirroring, and long triangles that cut across a concave corner. Set the broad cheek to shade smoothly and give the transition into the bevel a deliberate change of angle. If using an existing mesh, make the equivalent repairs there. A second silver shell, a floating wedge over a seam, or a darker texture over a bad triangle leaves the underlying defect in the rotating asset.
+
+Edge wear
+
+Build a clean blade first, then make exactly two silhouette nicks across the whole head. On the left outer arc, about one third of the way down from its upper horn, make a short oblique nick with one shallow entry and a shorter exit. Keep its depth under half the local bevel width. On the lower half of the right outer arc, make a smaller nick of a different shape. Keep both clear of the horn tips and the socket. Cut the notch into the blade outline so the bevel follows its actual lips and the recess has a small, closed inner face. Color that face a slightly darker silver. Seen across the arena the axe should have two continuous-looking crescents. Up close, the nicks should explain how the metal has worn. Keep the rest of the wear in the finish.
+
+Steel, socket, and signature detail
+
+Use storm-blue steel around #354D62 on the cheeks, cool silver around #B3C9D3 on the bevel, dark navy around #253342 in the socket recesses, and aged copper around #B76C43 at the center. Give the silver the clearest moving reflection and the cheek a broader, quieter one. Across the flat area nearest the socket on each side, add one shallow engraved line that rises once like a wave crest and tapers away before reaching the cutting edge. Keep the groove close enough to the center that it shares the space with the copper fittings. That one paired mark is the weapon’s signature. Leave most of the blue cheek open so the light can describe its shape.
+
+Make the socket a short, softened rectangular metal housing surrounding the haft. Keep two obvious rivets, slightly domed, with muted copper heads and a thin dark contact line at their bases. Let a small amount of end grain show at the top where the wood passes into the housing. Use the same copper on the lower lip of the housing. Save the brighter copper for its exposed corners. This puts a warm focal point at the head’s center while keeping the crescent edges dominant.
+
+Haft and grip
+
+Use dark honey wood around #805033, with subtle lengthwise grain and one warmer face. Thicken the upper haft slightly as it enters the head, then ease into a comfortable-looking oval grip fitted to the Berserker’s hands. Put a deep petrol-blue leather wrap around the lower gripping region. Give it one readable diagonal overlap near either end and a small copper-accented butt cap. Leave a stretch of uninterrupted wood between the socket and the gripping region. At rest this gives the eye a clean path from the lower hand to the large head. In the overhead pose, check that neither hand sinks into a raised trim ring.
+
+Acceptance view
+
+Show the clean and worn silhouettes at equal size. Then rotate the equipped finished head through a full turn under steady light, including an edge-on frame. Watch the four horn tips and the two nicks at full speed and in a paused close-up. The metal should taper continuously. The nicks should stay attached and stable from either side. If even one triangular sliver flashes or the silver lip separates, repair the mesh before moving on. Capture the overhead pose with the whole axe head inside the frame.
+
+
+02   KINGFISHER   /   ARCHER BOW AND ARROW
+
+Silhouette, grip, and fit
+
+Keep the latest bow’s lighter outline. The white end knobs from older versions are gone, and the current arrow is visible. Preserve those gains. Give the bow a small, calm center section, then let each limb sweep away from the hand in a long tapering curve. Near the last short section of each tip, let the curve turn back slightly to give the outline character. From the side at rest, the transition from grip to limb should feel like a single line drawn with a brush that gradually lifts from the page. Make the two tips slender enough to look responsive. Keep the grip short enough that the avatar’s hand covers most of it, with a little wrap visible above and below. Fit its depth from the side as well as its width from the front.
+
+Wood and color placement
+
+Build the color from amber yew around #AD6C32, warm honey around #D6A15D on the exposed faces, and a darker brown around #704729 along the sides. Show a few long, irregular grain lines that follow the limbs around their curves. Give the wood a soft oiled highlight. Use deep peacock teal around #19676B for the grip. Let two narrow ochre stitches or bindings catch light near the ends of the wrap. The slim grip should remain the darkest point of the bow when seen against the white test background. Check that it also separates from the Archer’s arm in the arena.
+
+The signature detail is a kingfisher feather worked into the upper outer limb just above the hand. Use a slim turquoise spine with two or three angled marks on one side, like the suggestion of feather barbs. Fit the mark along the grain and taper it toward the tip. Keep it small enough to feel inlaid or painted into the wood. Echo the same turquoise once, in a narrow binding on the lower limb. Leave the tips simple, with dark bindings close to the wood where the string meets each end. Omit projecting caps, jewels, and metal shoulders so the arc remains the clearest feature.
+
+String and loaded pose
+
+Use a subdued warm gray for the string with enough contrast to read against sky and wood. The rest pose should show a straight tip-to-tip string. Under draw, both halves should meet at the same point as the rear of the arrow in the drawing hand. The current full-draw image has a usable arrow silhouette, but the shaft disappears across the block arms. Check from above as well as from the side. Place the arrow beside the bow hand with just enough clearance that it stays visible and its tip projects beyond the front limb at full draw. Avoid exaggerated offsets added only to flatter a single camera. Let the limbs bend modestly during draw and settle promptly after release. Keep the grip anchored to the bow hand throughout.
+
+The matching arrow
+
+Give the arrow its own identity using four small color areas. Use a slender chestnut shaft that remains distinguishable from the bow’s lighter wood. At the front, use a compact leaf-shaped steel point with two broad facets that respond differently to light. At the rear, use a short dark nock and three tapered fletchings, two warm ivory and one bright kingfisher blue around #29A9BE. Give the blue feather one short dark marking near its base. The outline of each feather should rise gently off the shaft and taper back into it. Keep the fletching compact enough that it clears the drawing hand visibly. At camera distance, a flash of blue and ivory at the rear should immediately tell the player which way the arrow is facing.
+
+Arrow continuity during actual moves
+
+Show one arrow at nock, draw, release, and early flight. The hand-held arrow and the flight visual must meet on the release frame at the same position, direction, and apparent scale. The held arrow should disappear as the flight version takes over. Check rapid M1 use for duplicate arrows or one remaining stuck to the string. During the airborne T, verify that the bow and arrow follow the downward aim and stay attached to the correct hands. Reuse the gameplay’s actual projectile path and hit timing. If the existing power shot uses a trail, let it begin at release so the arrow remains readable while the bow is drawn.
+
+Acceptance view
+
+Capture one side-on full draw that includes both tips, the drawing hand, fletching, shaft, and point. Then capture a three-quarter shot from the gameplay camera one frame before and one frame after release. Those frames should make the hand-to-arrow relationship unambiguous. If the limb detail looks beautiful in isolation but the draw still hides the arrow in the forearm, fix the equipment alignment first.
+
+
+03   EVENING REED   /   SAMURAI KATANA
+
+Profile and steel
+
+Keep the katana slender and give the whole blade one gentle, continuous sweep. Keep the base broad enough to read next to the brass collar, then taper gradually toward a clearly formed point. Viewed side-on, the tip should continue the direction of the blade and finish in one deliberate turn of the cutting edge. Viewed from three quarters, a subtle longitudinal ridge should separate a darker back from a brighter cutting-side plane. Carry the brightest steel along the length of the blade, using cool slate around #647486 for its darker plane and pale silver around #CDD7DE for the light-facing plane. Give those faces a real difference in angle so their relative brightness changes during the cut animation.
+
+Use the existing wave idea sparingly. Draw a fine, low-contrast mist-gray temper line just inside the cutting edge. Let it rise and fall in a handful of long, shallow swells, gradually diminishing toward the tip. Keep the geometric cutting outline smooth. In the latest close-up the wavy stripe is easy to see, but the steel surrounding it reads as stationary gray bands. Turn the blade under a broad light. The wave should stay fixed on the blade while a reflection travels over it. Check it again under ordinary arena lighting so the finish survives outside the presentation render.
+
+Grip shape and wrap
+
+The current grip has a row of pale diamonds, which is closer to the reference. What still gives it away is that the diamonds look like ivory tiles placed on a black stick. Build the appearance from the layers a viewer should see. Start with a gently oval ivory underlayer around #D6C9AD. Lay broad, deep-indigo bands around it from opposing directions. Each crossing should cover a corner of the underlayer and naturally leave a diamond-shaped opening between crossings. Use a texture or shallow surface relief if that gives a cleaner result at Roblox scale. Show a narrow change in shading where one band passes over the other. Carry the bands around the sides. In a rotating close-up, the viewer should be able to follow a band as it passes out of sight.
+
+Keep one even row of roughly six to eight visible openings along the broad face, adjusted for the rig’s grip length. Let the wrap occupy more area than the ivory openings. Finish it neatly under a narrow upper collar and a rounded blue-black end cap. Near the end cap, add a single muted vermilion binding around #AB4839. This is the Samurai’s identifying warm accent. Its small size lets it appear briefly during a wrist turn without competing with the blade. Fit the handle through the existing hand poses and confirm that some of the wrap is visible above or below the hands in guard.
+
+Guard, collar, and signature detail
+
+The current guard appears as a flat disk with a bright outer border and a concentric inner ring. Replace that target-like graphic with a shallow oval, blackened-bronze guard carrying one asymmetric reed motif. Keep the dark broad face, give the perimeter a softly rounded antique-gold lip around #BB9452, and place two tapered reed leaves sweeping from the lower-left quadrant toward the upper edge. One leaf can be a shallow gold inlay and the other an incised dark line. Leave most of the guard quiet. The earlier katana reference concentrates fine gold work in the fittings, and this simplified motif creates that same focal point at game resolution.
+
+Fit the short brass blade collar closely to the blade’s base. From the front it should taper slightly as it meets the steel. From three quarters it should have two softly lit faces and a fine rim defining where it meets the guard. Keep this brass a little duller than the guard’s outer lip. Repeat one small reed cut on the end cap to connect the two ends of the hilt. Leave the sheath outside this pass unless the existing equipped kit already displays one. The complete design must read from the drawn weapon alone.
+
+Acceptance view
+
+Show the full sword in guard and midway through a diagonal cut from a view that keeps the blade clear of the torso. Then crop the grip at a three-quarter angle with the guard face visible. We should be able to see how the wrap crosses, where the ivory shows through, how the brass collar meets the blade, and which way the reed leaves sweep. Lastly rotate the sword under one steady light. At least one frame should catch a long, clean blade reflection while keeping the temper line distinguishable.
+
+
+FINAL REVIEW IN THE EQUIPPED GAME
+
+Review each weapon at three distances. Close up, inspect the axe mesh, bow attachments, and katana wrap. At arm’s length, check material changes and how the hands meet the grips. At normal gameplay distance, check silhouette and color during a real action. Concentrate effort in that order whenever there is a visible defect. Further ornament is unnecessary once the shapes, materials, and motion meet the brief.
+
+Use fixed lighting and a stable camera for before-and-after comparisons. For the axe, include the three-quarter angle at which the original slivers were visible. For the Archer, include the loaded and just-released arrow. For the Samurai, include the face of the guard and the blade during a cut. Check the actual imported assets in Studio, since an external render alone cannot show whether normals, materials, attachment offsets, or animation events survived import. Record any specific check you could not run. Review and correct the observable issues yourself before asking me for another opinion.

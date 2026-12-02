@@ -1,0 +1,1599 @@
+--!strict
+-- KitFx - the remade elemental kits' specials on screen (design/kits/elemental_kits_blueprint_v1.md, each kit's R and T).
+-- Every client plays a special for every fighter, from the same call: the thrower's own client at the press
+-- (SpecialController), everyone else's on SpecialStarted. What lands is the server's (SpecialService); this only
+-- shows it, timed by the same numbers (Config/CombatConfig.Specials), so a fireball bursts here where it bursts there.
+--
+-- Built from the M1 effects runtime (Fx/M1/M1Fx: layers of emitters on a carrier, emitted once, cleaned up together)
+-- on small invisible anchored parts placed in the world, and from the owner-approved solid pieces (Fx/KitModels: the
+-- ice spikes erupting and breaking). Textures: Config/VfxLibrary only. Sounds: Shared/Sfx, the bank's existing roles
+-- (new designed sounds are a later sourcing pass: blueprint section 13).
+
+local CollectionService = game:GetService("CollectionService")
+local Debris = game:GetService("Debris")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
+local Lib = require(ReplicatedStorage.Shared.Config.VfxLibrary)
+local Sfx = require(ReplicatedStorage.Shared.Sfx)
+local FxKit = require(script.Parent.Parent.FxKit)
+local KitModels = require(script.Parent.Parent.KitModels)
+local M1Fx = require(script.Parent.Parent.M1.M1Fx)
+local Sets = require(script.Parent.KitM1Sets)
+
+local specials: any = CombatConfig.Specials
+local COMBATANT_TAG = "HT_Combatant"
+local UP = Vector3.yAxis
+
+local KitFx = {}
+
+-- Which kit's palette each special uses.
+local KIT_OF: { [string]: string } = {
+	Fireball = "Inferno",
+	Combust = "Inferno",
+	IceWall = "Frost",
+	FrostDash = "Frost",
+	Twister = "Tempest",
+	GaleStep = "Tempest",
+	Feint = "Trickster",
+	FeintEvade = "Trickster",
+	FlipTrap = "Trickster",
+	Maul = "Beast",
+	BeastLeap = "Beast",
+	DragonBreath = "Dragon",
+	Wingbeat = "Dragon",
+	Quake = "Bruiser",
+	Tackle = "Bruiser",
+}
+
+local function paletteOf(skillId: string): { [string]: Color3 }
+	return (Sets :: any)[KIT_OF[skillId] or "Inferno"].palette
+end
+
+local function flat(v: Vector3): Vector3
+	local level = Vector3.new(v.X, 0, v.Z)
+	return if level.Magnitude > 0.01 then level.Unit else Vector3.new(0, 0, -1)
+end
+
+local function solidParams(): RaycastParams
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = CollectionService:GetTagged(COMBATANT_TAG)
+	params.RespectCanCollide = true
+	params.IgnoreWater = true
+	return params
+end
+
+-- A small invisible anchored part at `cf`, gone after `life` seconds: a carrier for effects that stay in the world.
+local function spot(cf: CFrame, life: number): BasePart
+	local part = Instance.new("Part")
+	part.Name = "HT_KitFxSpot"
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CanTouch = false
+	part.Transparency = 1
+	part.Size = Vector3.new(0.2, 0.2, 0.2)
+	part.CFrame = cf
+	part.Parent = workspace
+	Debris:AddItem(part, life * FxKit.slowness() + 0.5)
+	return part
+end
+
+-- Plays `layers` at `cf` (its +Y is the way speeds go) on `on` (welded to it) or on a new spot in the world.
+local function burst(
+	skillId: string,
+	cf: CFrame,
+	layers: { any },
+	scale: number?,
+	on: BasePart?,
+	ending: number?
+): { ParticleEmitter }
+	local finish = ending or 0.9
+	local body = on or spot(cf, finish)
+	return M1Fx.play(body, layers, paletteOf(skillId), { here = { cframe = cf } }, {
+		unit = 1,
+		scale = scale or 1,
+		countScale = 1,
+		hot = 1,
+		finisher = true,
+		spinSign = 1,
+		ending = finish,
+		name = "HT_KitFx",
+	})
+end
+
+-- A layer, with defaults (sizes in studs, at the "here" anchor).
+local function L(t: { [string]: any }): any
+	t.at = t.at or "here"
+	t.count = t.count or 1
+	t.bright = t.bright or 2
+	t.life = t.life or { 0.3 }
+	t.colour = t.colour or "light"
+	return t
+end
+
+local function floorAt(position: Vector3): Vector3
+	return FxKit.floorUnder(position + UP * 2, 12) or (position - UP * 3)
+end
+
+local function sound(role: string, at: Instance?, options: { [string]: any }?)
+	Sfx.play(role, at, 0.06, options)
+end
+
+-- Runs `step(t)` every frame for `seconds` (scaled by the review's slow motion), while `alive()` holds.
+local function every(seconds: number, step: (t: number, dt: number) -> boolean?)
+	task.spawn(function()
+		local started = os.clock()
+		local last = started
+		while true do
+			RunService.Heartbeat:Wait()
+			local now = os.clock()
+			local t = (now - started) / FxKit.slowness()
+			if t > seconds then
+				return
+			end
+			if step(t, (now - last) / FxKit.slowness()) == false then
+				return
+			end
+			last = now
+		end
+	end)
+end
+
+local function later(seconds: number, f: () -> ())
+	task.delay(seconds * FxKit.slowness(), f)
+end
+
+-- ---- shared pieces -------------------------------------------------------------------------------------------------
+
+local function flash(size: number): any
+	return L({
+		name = "flash",
+		tex = Lib.Flare134New,
+		size = size,
+		life = { 0.05 },
+		colour = "white",
+		bright = 5,
+		emit = 1,
+		z = 2,
+	})
+end
+
+local function groundRing(tex: any, from: number, to: number, colour: string, life: number): any
+	return L({
+		name = "ground ring",
+		tex = tex,
+		orient = "flat",
+		size = { { 0, from }, { 0.35, to * 0.85 }, { 1, to } },
+		life = { life },
+		colour = colour,
+		bright = 2,
+		emit = 0.5,
+		transp = { { 0, 0.1 }, { 0.6, 0.3 }, { 1, 1 } },
+		z = 0.5,
+	})
+end
+
+local function smoke(tex: any, size: number, colour: string, life: number, count: number?): any
+	return L({
+		name = "smoke",
+		tex = tex,
+		size = size,
+		life = { life * 0.8, life },
+		count = count or 2,
+		colour = colour,
+		bright = 0.25,
+		emit = 0,
+		speed = { 2, 5 },
+		drag = 3,
+		spread = { 70, 70 },
+		rot = { 0, 360 },
+		transp = { { 0, 0.15 }, { 0.6, 0.3 }, { 1, 1 } },
+		z = -0.5,
+	})
+end
+
+local function sparks(tex: any, count: number, speed: number, colour: string): any
+	return L({
+		name = "sparks",
+		tex = tex,
+		size = { { 0, 0.35 }, { 1, 0 } },
+		life = { 0.25, 0.45 },
+		count = count,
+		colour = colour,
+		bright = 8,
+		emit = 1,
+		speed = { speed * 0.6, speed },
+		drag = 5,
+		spread = { 80, 80 },
+		accel = Vector3.new(0, -20, 0),
+		z = 1,
+	})
+end
+
+-- ---- INFERNO -------------------------------------------------------------------------------------------------------
+
+local function fireBlast(at: Vector3, radius: number)
+	local cf = CFrame.new(at)
+	burst("Fireball", cf, {
+		flash(radius * 1.2),
+		L({
+			name = "fire ball",
+			tex = Lib.VsFlamePuffs,
+			size = { { 0, radius * 0.5 }, { 0.3, radius * 0.9 }, { 1, radius } },
+			life = { 0.45, 0.6 },
+			count = 6,
+			colour = "light",
+			bright = 3,
+			emit = 0.6,
+			speed = { 4, 10 },
+			drag = 6,
+			spread = { 180, 180 },
+			rot = { 0, 360 },
+			z = 1,
+		}),
+		L({
+			name = "fire core",
+			tex = Lib.VsPuffExplosion,
+			size = radius * 0.8,
+			life = { 0.4 },
+			count = 1,
+			colour = "hot",
+			bright = 5,
+			emit = 1,
+			z = 1.2,
+		}),
+		L({
+			name = "fire dark",
+			tex = Lib.VsFlamePuffs,
+			size = radius * 0.95,
+			life = { 0.5 },
+			count = 3,
+			colour = "dark",
+			bright = 0,
+			emit = 0,
+			speed = { 2, 6 },
+			spread = { 180, 180 },
+			rot = { 0, 360 },
+			z = 0.2,
+		}),
+		sparks(Lib.CapsuleStreak, 14, 45, "hot"),
+		L({
+			name = "embers",
+			tex = Lib.GlowingEmbers,
+			size = { { 0, 0.5 }, { 1, 0 } },
+			life = { 0.6, 0.9 },
+			count = 10,
+			colour = "hot",
+			bright = 6,
+			emit = 1,
+			speed = { 12, 24 },
+			drag = 3,
+			spread = { 90, 90 },
+			accel = Vector3.new(0, 6, 0),
+			z = 1,
+		}),
+		smoke(Lib.SmokeInkBurst, radius * 1.1, "deep", 0.9, 3),
+	}, 1, nil, 1)
+	local floor = floorAt(at)
+	burst("Fireball", CFrame.new(floor + UP * 0.15), {
+		groundRing(Lib.RingBurstTwotone, 1, radius * 2.4, "light", 0.45),
+		L({
+			name = "scorch",
+			tex = Lib.SmokeInkBurst,
+			orient = "flat",
+			size = radius * 1.4,
+			life = { 1.2 },
+			colour = "dark",
+			bright = 0,
+			emit = 0,
+			static = true,
+			transp = { { 0, 0.2 }, { 0.7, 0.4 }, { 1, 1 } },
+			z = -1,
+		}),
+	}, 1, nil, 1.3)
+end
+
+local function fireball(character: Model, root: BasePart, look: Vector3)
+	local cfg = specials.Fireball
+	local arm = character:FindFirstChild("Right Arm")
+	if arm and arm:IsA("BasePart") then
+		-- the tell: flames swelling round the drawn-back fist
+		burst("Fireball", arm.CFrame * CFrame.new(0, -1, 0), {
+			L({
+				name = "fist flames",
+				tex = Lib.FlameTongue,
+				size = { { 0, 0.6 }, { 1, 1.4 } },
+				life = { 0.18, 0.24 },
+				count = 4,
+				colour = "light",
+				bright = 4,
+				emit = 0.7,
+				speed = { 2, 4 },
+				spread = { 180, 180 },
+				rot = { 0, 360 },
+				z = 1,
+			}),
+			L({
+				name = "fist core",
+				tex = Lib.LensGlint,
+				size = { { 0, 0.6 }, { 1, 1.1 } },
+				life = { cfg.Startup },
+				colour = "hot",
+				bright = 6,
+				emit = 1,
+				z = 1.2,
+			}),
+		}, 1, arm, cfg.Startup + 0.1)
+	end
+	sound("swing_heavy", root, { pitch = 0.8, volume = 0.9 })
+	later(cfg.Startup, function()
+		if not root.Parent then
+			return
+		end
+		local at = root.Position + Vector3.new(0, 1, 0) + look * 2
+		local ball = spot(CFrame.new(at), cfg.Range / cfg.Speed + 1)
+		local travelled = 0
+		local done = false
+		local params = solidParams()
+		local nextPuff = 0
+		every(cfg.Range / cfg.Speed + 0.1, function(t, dt)
+			if done then
+				return false
+			end
+			local step = math.min(cfg.Speed * dt, cfg.Range - travelled)
+			local wall = workspace:Raycast(at, look * step, params)
+			local nextAt = if wall then wall.Position else at + look * step
+			local met = false
+			for _, other in CollectionService:GetTagged(COMBATANT_TAG) do
+				local theirs = other ~= character and other:FindFirstChild("HumanoidRootPart")
+				if theirs and theirs:IsA("BasePart") then
+					local p = theirs.Position
+					local line = nextAt - at
+					local len = line:Dot(line)
+					local u = if len > 1e-6 then math.clamp((p - at):Dot(line) / len, 0, 1) else 0
+					if (p - (at + line * u)).Magnitude <= cfg.Radius then
+						nextAt = p
+						met = true
+						break
+					end
+				end
+			end
+			at = nextAt
+			travelled += step
+			ball.CFrame = CFrame.new(at)
+			if t >= nextPuff then
+				nextPuff = t + 0.035
+				burst(
+					"Fireball",
+					CFrame.lookAt(at, at - look) * CFrame.Angles(-math.pi / 2, 0, 0),
+					{
+						L({
+							name = "ball",
+							tex = Lib.VsFlamePuffs,
+							size = { { 0, 2.6 }, { 1, 1.2 } },
+							life = { 0.22 },
+							count = 1,
+							colour = "light",
+							bright = 3.5,
+							emit = 0.6,
+							rot = { 0, 360 },
+							z = 1,
+						}),
+						L({
+							name = "ball core",
+							tex = Lib.LensGlint,
+							size = 1.6,
+							life = { 0.06 },
+							count = 1,
+							colour = "hot",
+							bright = 6,
+							emit = 1,
+							z = 1.3,
+						}),
+						L({
+							name = "ball smoke",
+							tex = Lib.VsCartoonSmoke,
+							size = { { 0, 1.4 }, { 1, 2.2 } },
+							life = { 0.35 },
+							count = 1,
+							colour = "dark",
+							bright = 0,
+							emit = 0,
+							speed = { 4, 6 },
+							transp = { { 0, 0.3 }, { 1, 1 } },
+							z = -0.5,
+						}),
+					},
+					1,
+					nil,
+					0.4
+				)
+			end
+			if met or wall or travelled >= cfg.Range then
+				done = true
+				fireBlast(at, cfg.Blast)
+				sound("boom_low", ball, { volume = 1 })
+				return false
+			end
+			return true
+		end)
+	end)
+end
+
+local function combust(_character: Model, root: BasePart, _look: Vector3)
+	local cfg = specials.Combust
+	local start = root.Position
+	later(cfg.Startup, function()
+		local floor = floorAt(start)
+		burst("Combust", CFrame.new(floor + UP * 0.2), {
+			flash(6),
+			L({
+				name = "blast",
+				tex = Lib.VsFlameBurst,
+				size = { { 0, 3 }, { 0.3, 7 }, { 1, 8 } },
+				life = { 0.4 },
+				count = 2,
+				colour = "light",
+				bright = 3,
+				emit = 0.6,
+				rot = { 0, 360 },
+				z = 1,
+			}),
+			L({
+				name = "blast up",
+				tex = Lib.VsFlamePuffs,
+				size = { { 0, 2 }, { 1, 4 } },
+				life = { 0.35, 0.5 },
+				count = 6,
+				colour = "mid",
+				bright = 3,
+				emit = 0.5,
+				speed = { 14, 26 },
+				drag = 5,
+				spread = { 35, 35 },
+				rot = { 0, 360 },
+				z = 0.8,
+			}),
+			groundRing(Lib.RingBurstTwotone, 1, cfg.Radius * 2.2, "light", 0.4),
+			smoke(Lib.SmokePuffRing, 6, "dark", 0.8, 3),
+			sparks(Lib.CapsuleStreak, 12, 40, "hot"),
+		}, 1, nil, 1)
+		sound("boom_mid", root, { pitch = 1.2, volume = 0.9 })
+		-- a fire trail off the feet while rising
+		every(0.45, function(t)
+			if not root.Parent then
+				return false
+			end
+			if math.floor(t / 0.05) ~= math.floor((t - 1 / 60) / 0.05) then
+				burst("Combust", CFrame.new(root.Position - UP * 2.5), {
+					L({
+						name = "trail",
+						tex = Lib.VsFlamePuffs,
+						size = { { 0, 1.6 }, { 1, 0.4 } },
+						life = { 0.3 },
+						colour = "light",
+						bright = 3,
+						emit = 0.6,
+						rot = { 0, 360 },
+					}),
+				}, 1, nil, 0.4)
+			end
+			return true
+		end)
+	end)
+end
+
+-- ---- FROST ---------------------------------------------------------------------------------------------------------
+
+local ICE =
+	{ Color3.fromRGB(170, 225, 255), Color3.fromRGB(140, 205, 250), Color3.fromRGB(195, 240, 255) }
+
+local function glacier(_character: Model, root: BasePart, look: Vector3)
+	local cfg = specials.IceWall
+	local right = Vector3.new(-look.Z, 0, look.X)
+	sound("ice_whoosh", root, { pitch = 0.8 })
+	later(cfg.Startup, function()
+		if not root.Parent then
+			return
+		end
+		local start = root.Position
+		local floor = floorAt(start)
+		burst("IceWall", CFrame.new(floor + UP * 0.2), {
+			flash(4),
+			groundRing(Lib.RingGlowWhite, 1, 9, "light", 0.35),
+			L({
+				name = "stomp shards",
+				tex = Lib.VsShardBurst,
+				size = 4.5,
+				life = { 0.35 },
+				count = 1,
+				colour = "hot",
+				bright = 3,
+				emit = 0.6,
+				z = 1,
+			}),
+			smoke(Lib.SmokeSwirlPale, 4, "light", 0.6, 2),
+		}, 1, nil, 0.8)
+		sound("ice_shatter", root, { pitch = 0.75, volume = 0.9 })
+		-- rows of spikes run forward along the floor, each rising as the wall reaches it
+		local params = solidParams()
+		local wall = workspace:Raycast(start, look * cfg.Range, params)
+		local reach = if wall then wall.Distance else cfg.Range
+		local rows = math.floor(reach / 2)
+		for row = 1, rows do
+			local along = row * 2
+			local at = start + look * along
+			local ground = FxKit.floorUnder(at + UP * 3, 12)
+			if ground then
+				local delay = along / cfg.Speed
+				for k = -1, 1 do
+					local side = k * (0.9 + (row % 2) * 0.4)
+					local height = (if k == 0 then 4.6 else 3.2) + (row % 3) * 0.5
+					local base = KitModels.rooted(
+						ground + right * side,
+						look,
+						if k == 0 then 8 else 22 * k,
+						row * 47 + k * 31
+					)
+					KitModels.erupt(
+						if (row + k) % 3 == 0 then "Ice_SpikeThick" else "Ice_SpikeTall",
+						height,
+						base,
+						delay,
+						cfg.SpikeSeconds,
+						ICE[1 + (row + k + 1) % #ICE],
+						Enum.Material.SmoothPlastic,
+						0.15,
+						nil,
+						nil,
+						nil
+					)
+				end
+				later(delay, function()
+					burst("IceWall", CFrame.new(ground + UP * 0.3), {
+						L({
+							name = "row chips",
+							tex = Lib.StarChunkShaded,
+							size = 1.6,
+							life = { 0.25 },
+							count = 1,
+							colour = "mid",
+							bright = 2,
+							emit = 0.4,
+							z = 1,
+						}),
+						L({
+							name = "row mist",
+							tex = Lib.SmokeSwirlPale,
+							size = 3.2,
+							life = { 0.5 },
+							count = 1,
+							colour = "light",
+							bright = 0.6,
+							emit = 0,
+							transp = { { 0, 0.3 }, { 1, 1 } },
+							z = -0.2,
+						}),
+						L({
+							name = "row shards",
+							tex = Lib.VsSharpShard,
+							size = { { 0, 0.6 }, { 1, 0 } },
+							life = { 0.3 },
+							count = 3,
+							colour = "hot",
+							bright = 5,
+							emit = 1,
+							speed = { 10, 16 },
+							drag = 6,
+							spread = { 50, 50 },
+							accel = Vector3.new(0, -30, 0),
+							z = 1,
+						}),
+					}, 1, nil, 0.6)
+					if row % 2 == 0 then
+						sound("ice_shatter", nil, { pitch = 1.1, volume = 0.35 })
+					end
+				end)
+			end
+		end
+	end)
+end
+
+local function frostDash(_character: Model, root: BasePart, _look: Vector3)
+	local cfg = specials.FrostDash
+	sound("ice_whoosh", root, { pitch = 1, volume = 1 })
+	later(cfg.Startup, function()
+		local nextAt = 0
+		every(cfg.Seconds + 0.05, function(t)
+			if not root.Parent then
+				return false
+			end
+			if t >= nextAt then
+				nextAt = t + 0.04
+				local floor = floorAt(root.Position)
+				burst("FrostDash", CFrame.new(floor + UP * 0.25), {
+					L({
+						name = "frost trail",
+						tex = Lib.SmokeSwirlPale,
+						size = { { 0, 2.4 }, { 1, 3.4 } },
+						life = { 0.6 },
+						colour = "light",
+						bright = 0.8,
+						emit = 0.2,
+						rot = { 0, 360 },
+						transp = { { 0, 0.25 }, { 1, 1 } },
+						z = -0.3,
+					}),
+					L({
+						name = "frost glints",
+						tex = Lib.VsSnowflake,
+						size = { { 0, 0.35 }, { 1, 0 } },
+						life = { 0.5 },
+						count = 2,
+						colour = "hot",
+						bright = 5,
+						emit = 1,
+						speed = { 2, 4 },
+						spread = { 90, 90 },
+						spin = { 60, 140 },
+						z = 1,
+					}),
+					L({
+						name = "frost sheet",
+						tex = Lib.RingGlowWhite,
+						orient = "flat",
+						size = 2.4,
+						life = { 0.8 },
+						colour = "mid",
+						bright = 1.5,
+						emit = 0.6,
+						transp = { { 0, 0.4 }, { 0.7, 0.6 }, { 1, 1 } },
+						z = -0.6,
+					}),
+				}, 1, nil, 0.9)
+			end
+			return true
+		end)
+	end)
+end
+
+-- ---- TEMPEST -------------------------------------------------------------------------------------------------------
+
+local function twister(_character: Model, root: BasePart, look: Vector3)
+	local cfg = specials.Twister
+	sound("dash", root, { pitch = 0.7, volume = 0.8 })
+	later(cfg.Startup, function()
+		if not root.Parent then
+			return
+		end
+		local centre = floorAt(root.Position + look * cfg.Ahead)
+		local carrier = spot(CFrame.new(centre), cfg.Seconds + 1)
+		local params = solidParams()
+		local nextAt = 0
+		local nextSound = 0
+		every(cfg.Seconds, function(t, dt)
+			local move = look * cfg.Speed * dt
+			if not workspace:Raycast(centre + UP * 2, move, params) then
+				centre += move
+			end
+			carrier.CFrame = CFrame.new(centre)
+			if t >= nextAt then
+				nextAt = t + 0.07
+				for level = 0, 2 do
+					burst(
+						"Twister",
+						CFrame.new(centre + UP * (0.8 + level * 2.2))
+							* CFrame.Angles(0, t * 20 + level, 0),
+						{
+							L({
+								name = "funnel ring",
+								tex = Lib.LibWindC,
+								orient = "flat",
+								size = { { 0, 2.4 + level * 1.4 }, { 1, 3.2 + level * 1.6 } },
+								life = { 0.2 },
+								colour = if level == 1 then "hot" else "light",
+								bright = 2.5,
+								emit = 0.5,
+								spin = { 600, 800 },
+								transp = { { 0, 0.3 }, { 1, 1 } },
+								z = 0.5,
+							}),
+						},
+						1,
+						nil,
+						0.3
+					)
+				end
+				burst("Twister", CFrame.new(centre + UP * 2.5), {
+					L({
+						name = "funnel body",
+						tex = Lib.VsCloud,
+						size = { { 0, 4.5 }, { 1, 6 } },
+						life = { 0.25 },
+						colour = "light",
+						bright = 0.8,
+						emit = 0.2,
+						spin = { 400, 600 },
+						rot = { 0, 360 },
+						transp = { { 0, 0.5 }, { 1, 1 } },
+						z = -0.2,
+					}),
+					L({
+						name = "funnel crescents",
+						tex = Lib.VsCrescents,
+						size = 3.5,
+						life = { 0.2 },
+						count = 2,
+						colour = "hot",
+						bright = 3,
+						emit = 0.6,
+						spin = { 700, 900 },
+						rot = { 0, 360 },
+						z = 0.8,
+					}),
+				}, 1, nil, 0.35)
+				burst("Twister", CFrame.new(centre + UP * 0.2), {
+					L({
+						name = "base dust",
+						tex = Lib.GroundDustWide,
+						orient = "flat",
+						size = 5.5,
+						life = { 0.3 },
+						colour = "deep",
+						bright = 0.3,
+						emit = 0,
+						spin = { 300, 400 },
+						transp = { { 0, 0.3 }, { 1, 1 } },
+						z = -0.5,
+					}),
+				}, 1, nil, 0.4)
+			end
+			if t >= nextSound then
+				nextSound = t + 0.3
+				sound("dash", carrier, { pitch = 0.9, volume = 0.5 })
+			end
+			return true
+		end)
+		later(cfg.Seconds, function()
+			burst("Twister", CFrame.new(centre + UP * 2), {
+				flash(4),
+				L({
+					name = "fling ring",
+					tex = Lib.LibShockFlip,
+					orient = "flat",
+					size = { { 0, 2 }, { 1, 12 } },
+					life = { 0.35 },
+					colour = "light",
+					bright = 2,
+					emit = 1,
+					z = 0.5,
+				}),
+				smoke(Lib.SmokePuffRing, 4, "light", 0.6, 3),
+				sparks(Lib.LibLight, 10, 40, "hot"),
+			}, 1, nil, 0.8)
+			sound("launch", carrier, { volume = 0.8 })
+		end)
+	end)
+end
+
+local function galeStep(_character: Model, root: BasePart, look: Vector3)
+	local cfg = specials.GaleStep
+	local from = root.Position
+	sound("dash", root, { pitch = 1.3, volume = 0.8 })
+	later(cfg.Startup, function()
+		burst("GaleStep", CFrame.new(from), {
+			L({
+				name = "vanish puff",
+				tex = Lib.SmokePuffRing,
+				size = 4,
+				life = { 0.4 },
+				colour = "light",
+				bright = 1,
+				emit = 0.2,
+				z = 0.5,
+			}),
+			L({
+				name = "vanish wisps",
+				tex = Lib.WispTornGrey,
+				size = 3,
+				life = { 0.35 },
+				count = 3,
+				colour = "hot",
+				bright = 1.5,
+				emit = 0.3,
+				speed = { 3, 6 },
+				spread = { 90, 90 },
+				rot = { 0, 360 },
+			}),
+		}, 1, nil, 0.6)
+		burst("GaleStep", CFrame.lookAt(from, from + look) * CFrame.Angles(-math.pi / 2, 0, 0), {
+			L({
+				name = "path streaks",
+				tex = Lib.LibLight,
+				orient = "along",
+				size = { { 0, 0.6 }, { 1, 0 } },
+				life = { 0.2 },
+				count = 6,
+				colour = "hot",
+				bright = 5,
+				emit = 1,
+				speed = { 60, 90 },
+				drag = 4,
+				spread = { 6, 6 },
+				squash = { { 0, -3 }, { 1, -2 } },
+			}),
+		}, 1, nil, 0.4)
+	end)
+	later(cfg.Startup + cfg.Seconds + 0.06, function()
+		if not root.Parent then
+			return
+		end
+		burst("GaleStep", CFrame.new(root.Position), {
+			L({
+				name = "vacuum",
+				tex = Lib.LibShockFlip,
+				orient = "flat",
+				size = { { 0, cfg.Radius * 2.2 }, { 1, 1 } },
+				life = { 0.3 },
+				colour = "light",
+				bright = 2.5,
+				emit = 1,
+				z = 0.5,
+			}),
+			L({
+				name = "vacuum halo",
+				tex = Lib.VsGroundWind,
+				orient = "flat",
+				size = { { 0, cfg.Radius * 2.6 }, { 1, 2 } },
+				life = { 0.35 },
+				colour = "mid",
+				bright = 1.5,
+				emit = 0.5,
+				spin = { -500, -400 },
+				z = 0.4,
+			}),
+			L({
+				name = "inflow",
+				tex = Lib.VsCrescents,
+				size = { { 0, 3 }, { 1, 1 } },
+				life = { 0.3 },
+				count = 4,
+				colour = "hot",
+				bright = 3,
+				emit = 0.6,
+				rot = { 0, 360 },
+				spin = { -400, -300 },
+				z = 0.8,
+			}),
+		}, 1, nil, 0.6)
+	end)
+end
+
+-- ---- TRICKSTER -----------------------------------------------------------------------------------------------------
+
+local function feint(_character: Model, root: BasePart, _look: Vector3)
+	local cfg = specials.Feint
+	local nextAt = 0
+	every(cfg.Startup + cfg.Window, function(t)
+		if not root.Parent or root.Parent:GetAttribute("HT_Casting") == nil and t > 0.2 then
+			return false
+		end
+		if t >= nextAt then
+			nextAt = t + 0.12
+			burst("Feint", root.CFrame, {
+				L({
+					name = "shimmer",
+					tex = Lib.VsSparkles,
+					size = { { 0, 0.5 }, { 1, 0 } },
+					life = { 0.4 },
+					count = 2,
+					colour = if math.random() > 0.5 then "light" else "mid",
+					bright = 4,
+					emit = 1,
+					speed = { 2, 4 },
+					spread = { 180, 180 },
+					accel = Vector3.new(0, 5, 0),
+				}),
+			}, 1, root, 0.5)
+		end
+		return true
+	end)
+end
+
+local function feintEvade(character: Model, foeAt: Vector3)
+	local root = character:FindFirstChild("HumanoidRootPart")
+	if root and root:IsA("BasePart") then
+		burst("FeintEvade", CFrame.new(root.Position), {
+			L({
+				name = "afterimage pop",
+				tex = Lib.SmokePuffRing,
+				size = 4.5,
+				life = { 0.45 },
+				colour = "mid",
+				bright = 1.2,
+				emit = 0.2,
+				z = 0.5,
+			}),
+			L({
+				name = "confetti",
+				tex = Lib.VsConfetti,
+				size = { { 0, 0.4 }, { 1, 0.2 } },
+				life = { 0.5, 0.7 },
+				count = 12,
+				colour = "hot",
+				bright = 4,
+				emit = 1,
+				speed = { 8, 16 },
+				drag = 4,
+				spread = { 180, 180 },
+				accel = Vector3.new(0, -12, 0),
+				spin = { 120, 300 },
+			}),
+			L({
+				name = "sparkle burst",
+				tex = Lib.VsSparkles,
+				size = 2.5,
+				life = { 0.35 },
+				colour = "light",
+				bright = 5,
+				emit = 1,
+				z = 1,
+			}),
+		}, 1, nil, 0.8)
+		sound("dash", root, { pitch = 1.6, volume = 0.7 })
+	end
+	later(specials.Feint.Punish, function()
+		burst("FeintEvade", CFrame.new(foeAt + UP * 1), {
+			flash(4),
+			L({
+				name = "gold star",
+				tex = Lib.VsLongStar,
+				size = { { 0, 5 }, { 1, 0 } },
+				life = { 0.2 },
+				colour = "hot",
+				bright = 7,
+				emit = 1,
+				spin = { 200, 260 },
+				z = 1.5,
+			}),
+			L({
+				name = "stars",
+				tex = Lib.Star149,
+				size = { { 0, 0.8 }, { 1, 0 } },
+				life = { 0.3 },
+				count = 6,
+				colour = "hot",
+				bright = 6,
+				emit = 1,
+				speed = { 10, 18 },
+				drag = 6,
+				spread = { 180, 180 },
+			}),
+		}, 1, nil, 0.5)
+	end)
+end
+
+local function flipTrap(_character: Model, root: BasePart, _look: Vector3)
+	local cfg = specials.FlipTrap
+	local at = floorAt(root.Position) + UP * 0.6
+	sound("dash", root, { pitch = 1.6, volume = 0.7 })
+	burst("FlipTrap", CFrame.new(at), {
+		L({
+			name = "laid sparks",
+			tex = Lib.VsSparkles,
+			size = { { 0, 0.6 }, { 1, 0 } },
+			life = { 0.45 },
+			count = 5,
+			colour = "hot",
+			bright = 5,
+			emit = 1,
+			speed = { 1, 3 },
+			spread = { 90, 90 },
+		}),
+		L({
+			name = "fuse",
+			tex = Lib.LibSpark,
+			size = { { 0, 0.3 }, { 1, 0 } },
+			life = { cfg.Fuse },
+			count = 3,
+			colour = "hot",
+			bright = 8,
+			emit = 1,
+			speed = { 4, 8 },
+			drag = 2,
+			spread = { 40, 40 },
+			accel = Vector3.new(0, -15, 0),
+		}),
+	}, 1, nil, cfg.Startup + cfg.Fuse + 0.1)
+	for pop = 1, cfg.Pops do
+		later(cfg.Startup + cfg.Fuse + (pop - 1) * cfg.PopSeconds, function()
+			local last = pop == cfg.Pops
+			local jitter = Vector3.new(math.random() - 0.5, 0, math.random() - 0.5)
+				* (if last then 0 else 4)
+			burst("FlipTrap", CFrame.new(at + jitter + UP * 0.6), {
+				flash(if last then 5 else 3),
+				L({
+					name = "pop",
+					tex = Lib.VsSparkles,
+					size = if last then 5 else 3,
+					life = { 0.25 },
+					colour = if pop % 2 == 0 then "light" else "hot",
+					bright = 5,
+					emit = 1,
+					z = 1,
+				}),
+				L({
+					name = "pop star",
+					tex = Lib.Star149,
+					size = { { 0, if last then 3 else 2 }, { 1, 0 } },
+					life = { 0.12 },
+					colour = "hot",
+					bright = 7,
+					emit = 1,
+					rot = { 0, 90 },
+					z = 1.2,
+				}),
+				L({
+					name = "pop smoke",
+					tex = Lib.SmokePuffRing,
+					size = if last then 4 else 2.5,
+					life = { 0.45 },
+					colour = "dark",
+					bright = 0.4,
+					emit = 0,
+					z = -0.3,
+				}),
+				sparks(Lib.VsConfetti, if last then 12 else 5, 22, "light"),
+			}, 1, nil, 0.6)
+			sound("punch_crack", nil, { pitch = 1.5 + pop * 0.1, volume = 0.6 })
+		end)
+	end
+end
+
+-- ---- BEAST ---------------------------------------------------------------------------------------------------------
+
+local function rake(root: BasePart, index: number, last: boolean)
+	local look = flat(root.CFrame.LookVector)
+	local at = root.Position + look * 3 + UP * 0.4
+	local tilt = if index % 2 == 0 then 25 else -25
+	burst("Maul", CFrame.lookAt(at, at + look), {
+		L({
+			name = "rake",
+			tex = Lib.VsScratch,
+			size = if last then 7 else 5,
+			life = { 0.18 },
+			colour = "light",
+			bright = 4,
+			emit = 0.6,
+			rot = { tilt, tilt },
+			z = 1.2,
+		}),
+		L({
+			name = "rake dark",
+			tex = Lib.VsScratch,
+			size = if last then 7.6 else 5.4,
+			life = { 0.2 },
+			colour = "dark",
+			bright = 0,
+			emit = 0,
+			rot = { tilt, tilt },
+			z = 0.2,
+		}),
+		L({
+			name = "rake streaks",
+			tex = Lib.ShadedSlash33,
+			size = if last then 6 else 4.5,
+			life = { 0.16 },
+			count = 1,
+			colour = "mid",
+			bright = 3,
+			emit = 0.4,
+			rot = { tilt + 90, tilt + 90 },
+			z = 1,
+		}),
+		L({
+			name = "chips",
+			tex = Lib.StarChunkShaded,
+			size = { { 0, 0.6 }, { 1, 0 } },
+			life = { 0.3 },
+			count = 4,
+			colour = "light",
+			bright = 2,
+			emit = 0.3,
+			speed = { 10, 16 },
+			drag = 6,
+			spread = { 70, 70 },
+			accel = Vector3.new(0, -30, 0),
+		}),
+	}, 1, root, 0.4)
+	if last then
+		burst("Maul", CFrame.new(floorAt(root.Position) + UP * 0.2), {
+			L({
+				name = "dust",
+				tex = Lib.GroundDustWide,
+				orient = "flat",
+				size = 9,
+				life = { 0.5 },
+				colour = "deep",
+				bright = 0.3,
+				emit = 0,
+				transp = { { 0, 0.2 }, { 1, 1 } },
+			}),
+		}, 1, nil, 0.7)
+	end
+	sound("swing_heavy", root, { pitch = 1.2 + index * 0.05, volume = 0.7 })
+end
+
+local function maul(_character: Model, root: BasePart, _look: Vector3)
+	local cfg = specials.Maul
+	for index = 1, cfg.Rakes do
+		later(cfg.Startup + (index - 1) * cfg.RakeSeconds, function()
+			if root.Parent then
+				rake(root, index, index == cfg.Rakes)
+			end
+		end)
+	end
+end
+
+local function beastLeap(_character: Model, root: BasePart, _look: Vector3)
+	local cfg = specials.BeastLeap
+	sound("swing_heavy", root, { pitch = 1.2, volume = 0.8 })
+	later(cfg.Startup, function()
+		burst("BeastLeap", CFrame.new(floorAt(root.Position) + UP * 0.2), {
+			L({
+				name = "takeoff dust",
+				tex = Lib.GroundDustWide,
+				orient = "flat",
+				size = 6,
+				life = { 0.5 },
+				colour = "deep",
+				bright = 0.3,
+				emit = 0,
+				transp = { { 0, 0.2 }, { 1, 1 } },
+			}),
+		}, 1, nil, 0.7)
+		local wasUp = false
+		local params = solidParams()
+		every(cfg.WatchSeconds, function()
+			if not root.Parent then
+				return false
+			end
+			local grounded = workspace:Raycast(root.Position, Vector3.new(0, -3.6, 0), params)
+				~= nil
+			if not grounded then
+				wasUp = true
+				return true
+			end
+			if not wasUp then
+				return true
+			end
+			local floor = floorAt(root.Position)
+			burst("BeastLeap", CFrame.new(floor + UP * 0.3), {
+				flash(5),
+				groundRing(Lib.RingBurstInk, 1, cfg.Radius * 2.3, "dark", 0.5),
+				groundRing(Lib.RingBurstTwotone, 1, cfg.Radius * 2, "light", 0.45),
+				L({
+					name = "crack",
+					tex = Lib.VsCrack,
+					orient = "flat",
+					size = cfg.Radius * 1.4,
+					life = { 0.9 },
+					colour = "dark",
+					bright = 0,
+					emit = 0,
+					static = true,
+					transp = { { 0, 0 }, { 0.7, 0.3 }, { 1, 1 } },
+					z = -0.6,
+				}),
+				L({
+					name = "rocks",
+					tex = Lib.VsRocks,
+					size = { { 0, 0.9 }, { 1, 0.5 } },
+					life = { 0.5, 0.7 },
+					count = 8,
+					colour = "mid",
+					bright = 1.5,
+					emit = 0,
+					speed = { 18, 28 },
+					drag = 2,
+					spread = { 50, 50 },
+					accel = Vector3.new(0, -60, 0),
+					static = true,
+					spin = { 200, 400 },
+					z = 1,
+				}),
+				smoke(Lib.VsDust, 6, "deep", 0.8, 4),
+			}, 1, nil, 1)
+			sound("boom_low", root, { pitch = 1.1, volume = 0.9 })
+			return false
+		end)
+	end)
+end
+
+-- ---- DRAGON --------------------------------------------------------------------------------------------------------
+
+local function dragonBreath(character: Model, root: BasePart, _look: Vector3)
+	local cfg = specials.DragonBreath
+	local head = character:FindFirstChild("Head")
+	burst("DragonBreath", root.CFrame, {
+		L({
+			name = "draw in",
+			tex = Lib.GlowingEmbers,
+			size = { { 0, 0.6 }, { 1, 0 } },
+			life = { cfg.Startup },
+			count = 8,
+			colour = "hot",
+			bright = 6,
+			emit = 1,
+			speed = { -8, -5 },
+			spread = { 180, 180 },
+		}),
+	}, 1, if head and head:IsA("BasePart") then head else root, cfg.Startup + 0.1)
+	later(cfg.Startup, function()
+		local nextAt = 0
+		local nextSound = 0
+		every(cfg.Seconds, function(t)
+			if not root.Parent or root.Parent:GetAttribute("HT_Casting") == nil and t > 0.15 then
+				return false
+			end
+			local look = flat(root.CFrame.LookVector)
+			local mouth = (
+				if head and head:IsA("BasePart") then head.Position else root.Position + UP * 1.5
+			) + look * 1.2
+			if t >= nextAt then
+				nextAt = t + 0.04
+				local frame = CFrame.lookAt(mouth, mouth + look) * CFrame.Angles(-math.pi / 2, 0, 0)
+				burst("DragonBreath", frame, {
+					L({
+						name = "flame",
+						tex = Lib.VsFlamePuffs,
+						size = { { 0, 1.2 }, { 0.6, 5 }, { 1, 7 } },
+						life = { 0.5, 0.6 },
+						count = 2,
+						colour = "light",
+						bright = 3.5,
+						emit = 0.7,
+						speed = { 38, 46 },
+						drag = 1.2,
+						spread = { 8, 8 },
+						rot = { 0, 360 },
+						spin = { -90, 90 },
+						z = 1,
+					}),
+					L({
+						name = "flame core",
+						tex = Lib.VsFlameWisps,
+						size = { { 0, 0.8 }, { 1, 3 } },
+						life = { 0.3 },
+						count = 1,
+						colour = "hot",
+						bright = 6,
+						emit = 1,
+						speed = { 45, 50 },
+						drag = 1.5,
+						spread = { 4, 4 },
+						z = 1.2,
+					}),
+					L({
+						name = "flame smoke",
+						tex = Lib.VsCartoonSmoke,
+						size = { { 0, 1.5 }, { 1, 6 } },
+						life = { 0.55, 0.65 },
+						count = 1,
+						colour = "dark",
+						bright = 0,
+						emit = 0,
+						speed = { 32, 38 },
+						drag = 1.5,
+						spread = { 10, 10 },
+						accel = Vector3.new(0, 6, 0),
+						transp = { { 0, 0.3 }, { 1, 1 } },
+						z = -0.5,
+					}),
+					L({
+						name = "flame embers",
+						tex = Lib.GlowingEmbers,
+						size = { { 0, 0.4 }, { 1, 0 } },
+						life = { 0.6 },
+						count = 1,
+						colour = "hot",
+						bright = 6,
+						emit = 1,
+						speed = { 30, 40 },
+						drag = 1.5,
+						spread = { 14, 14 },
+						accel = Vector3.new(0, -10, 0),
+					}),
+				}, 1, nil, 0.75)
+			end
+			if t >= nextSound then
+				nextSound = t + 0.25
+				sound("propel", root, { pitch = 0.7, volume = 0.6 })
+			end
+			return true
+		end)
+	end)
+end
+
+local function wingbeat(_character: Model, root: BasePart, look: Vector3)
+	local cfg = specials.Wingbeat
+	later(cfg.Startup, function()
+		if not root.Parent then
+			return
+		end
+		local right = Vector3.new(-look.Z, 0, look.X)
+		for side = -1, 1, 2 do
+			local at = root.Position + right * side * 2.2 + UP * 1
+			burst("Wingbeat", CFrame.lookAt(at, at - UP) * CFrame.Angles(-math.pi / 2, 0, 0), {
+				L({
+					name = "wing",
+					tex = Lib.VsCrescents,
+					size = 6,
+					life = { 0.25 },
+					colour = "mid",
+					bright = 3,
+					emit = 0.5,
+					rot = { side * 30, side * 30 },
+					speed = { 12, 16 },
+					drag = 4,
+					z = 1,
+				}),
+				L({
+					name = "feathers",
+					tex = Lib.VsFeathers,
+					size = { { 0, 0.8 }, { 1, 0.4 } },
+					life = { 0.7, 0.9 },
+					count = 5,
+					colour = "mid",
+					bright = 1.5,
+					emit = 0.3,
+					speed = { 8, 14 },
+					drag = 4,
+					spread = { 60, 60 },
+					accel = Vector3.new(0, -8, 0),
+					static = true,
+					spin = { 100, 260 },
+				}),
+			}, 1, nil, 1)
+		end
+		local floor = floorAt(root.Position)
+		if (root.Position - floor).Magnitude <= cfg.Depth + 3 then
+			later(0.08, function()
+				burst("Wingbeat", CFrame.new(floor + UP * 0.2), {
+					L({
+						name = "downdraft",
+						tex = Lib.LibShockFlip,
+						orient = "flat",
+						size = { { 0, 3 }, { 1, cfg.Radius * 2.4 } },
+						life = { 0.35 },
+						colour = "light",
+						bright = 2,
+						emit = 1,
+						z = 0.5,
+					}),
+					L({
+						name = "downdraft dust",
+						tex = Lib.GroundDustWide,
+						orient = "flat",
+						size = cfg.Radius * 1.8,
+						life = { 0.5 },
+						colour = "deep",
+						bright = 0.3,
+						emit = 0,
+						transp = { { 0, 0.2 }, { 1, 1 } },
+					}),
+				}, 1, nil, 0.7)
+			end)
+		end
+		sound("dash", root, { pitch = 0.6, volume = 0.9 })
+	end)
+end
+
+-- ---- BRUISER -------------------------------------------------------------------------------------------------------
+
+local function quake(_character: Model, root: BasePart, _look: Vector3)
+	local cfg = specials.Quake
+	sound("swing_heavy", root, { pitch = 0.7, volume = 0.9 })
+	later(cfg.Startup, function()
+		if not root.Parent then
+			return
+		end
+		local floor = floorAt(root.Position)
+		local cf = CFrame.new(floor + UP * 0.2)
+		burst("Quake", cf, {
+			flash(7),
+			L({
+				name = "crater crack",
+				tex = Lib.VsCrack,
+				orient = "flat",
+				size = 11,
+				life = { 1.1 },
+				colour = "dark",
+				bright = 0,
+				emit = 0,
+				static = true,
+				transp = { { 0, 0 }, { 0.7, 0.3 }, { 1, 1 } },
+				z = -0.6,
+			}),
+			L({
+				name = "shock ring",
+				tex = Lib.VsRingShock,
+				orient = "flat",
+				size = { { 0, 3 }, { 1, cfg.Radius * 2 } },
+				life = { cfg.Spread },
+				colour = "light",
+				bright = 2.5,
+				emit = 0.5,
+				z = 0.5,
+			}),
+			L({
+				name = "shock ring dark",
+				tex = Lib.RingBurstInk,
+				orient = "flat",
+				size = { { 0, 3 }, { 1, cfg.Radius * 2.05 } },
+				life = { cfg.Spread },
+				colour = "dark",
+				bright = 0,
+				emit = 0,
+				z = 0.2,
+			}),
+			L({
+				name = "dust wave",
+				tex = Lib.GroundDustWide,
+				orient = "flat",
+				size = { { 0, 4 }, { 1, cfg.Radius * 2.2 } },
+				life = { cfg.Spread + 0.25 },
+				colour = "deep",
+				bright = 0.3,
+				emit = 0,
+				transp = { { 0, 0.1 }, { 0.6, 0.3 }, { 1, 1 } },
+				z = -0.3,
+			}),
+			L({
+				name = "rocks",
+				tex = Lib.VsRocks,
+				size = { { 0, 1.1 }, { 1, 0.6 } },
+				life = { 0.6, 0.8 },
+				count = 12,
+				colour = "mid",
+				bright = 1.5,
+				emit = 0,
+				speed = { 20, 34 },
+				drag = 1.5,
+				spread = { 45, 45 },
+				accel = Vector3.new(0, -70, 0),
+				static = true,
+				spin = { 200, 420 },
+				z = 1,
+			}),
+			L({
+				name = "debris",
+				tex = Lib.VsDebris,
+				size = { { 0, 0.7 }, { 1, 0.3 } },
+				life = { 0.5 },
+				count = 8,
+				colour = "light",
+				bright = 1.5,
+				emit = 0.2,
+				speed = { 16, 26 },
+				drag = 2,
+				spread = { 60, 60 },
+				accel = Vector3.new(0, -60, 0),
+				z = 1,
+			}),
+			smoke(Lib.VsDust, 8, "deep", 0.9, 4),
+		}, 1, nil, 1.2)
+		sound("boom_low", root, { pitch = 0.8, volume = 1 })
+	end)
+end
+
+local function tackle(_character: Model, root: BasePart, _look: Vector3)
+	local cfg = specials.Tackle
+	sound("dash", root, { pitch = 0.7, volume = 0.9 })
+	later(cfg.Startup, function()
+		local nextAt = 0
+		every(cfg.Seconds, function(t)
+			if not root.Parent then
+				return false
+			end
+			if t >= nextAt then
+				nextAt = t + 0.07
+				local look = flat(root.CFrame.LookVector)
+				burst("Tackle", CFrame.new(floorAt(root.Position) + UP * 0.2), {
+					L({
+						name = "run dust",
+						tex = Lib.VsDust,
+						size = { { 0, 2 }, { 1, 3.5 } },
+						life = { 0.5 },
+						colour = "deep",
+						bright = 0.3,
+						emit = 0,
+						speed = { 2, 4 },
+						spread = { 60, 60 },
+						transp = { { 0, 0.2 }, { 1, 1 } },
+					}),
+				}, 1, nil, 0.6)
+				local front = root.Position + look * 1.6 + UP * 0.8
+				burst(
+					"Tackle",
+					CFrame.lookAt(front, front + look) * CFrame.Angles(-math.pi / 2, 0, 0),
+					{
+						L({
+							name = "air smear",
+							tex = Lib.LibWindTorn,
+							orient = "flat",
+							size = { { 0, 3 }, { 1, 4 } },
+							life = { 0.12 },
+							colour = "light",
+							bright = 1.5,
+							emit = 0.3,
+							transp = { { 0, 0.4 }, { 1, 1 } },
+						}),
+					},
+					1,
+					root,
+					0.2
+				)
+			end
+			return true
+		end)
+	end)
+end
+
+local PLAYERS: { [string]: (Model, BasePart, Vector3) -> () } = {
+	Fireball = fireball,
+	Combust = combust,
+	IceWall = glacier,
+	FrostDash = frostDash,
+	Twister = twister,
+	GaleStep = galeStep,
+	Feint = feint,
+	FlipTrap = flipTrap,
+	Maul = maul,
+	BeastLeap = beastLeap,
+	DragonBreath = dragonBreath,
+	Wingbeat = wingbeat,
+	Quake = quake,
+	Tackle = tackle,
+}
+
+--- Is this one of the remade kits' specials (or one of their moments, like "FeintEvade")?
+function KitFx.has(skillId: string): boolean
+	return PLAYERS[skillId] ~= nil or skillId == "FeintEvade"
+end
+
+--- Shows `character`'s special `skillId` starting now. `way` is the flat way it faces (a direction) or, for
+--- "FeintEvade", the evaded attacker's position.
+function KitFx.play(character: Model, skillId: string, way: Vector3)
+	local root = character:FindFirstChild("HumanoidRootPart")
+	if not root or not root:IsA("BasePart") then
+		return
+	end
+	if skillId == "FeintEvade" then
+		feintEvade(character, way)
+		return
+	end
+	local player = PLAYERS[skillId]
+	if player then
+		local ok, problem = pcall(player, character, root, flat(way))
+		if not ok then
+			warn(`[KitFx] {skillId}: {problem}`)
+		end
+	end
+end
+
+--- Every texture these effects use, to preload.
+function KitFx.textures(): { string }
+	local list = {}
+	for _, entry in Lib :: any do
+		if entry.source == "vfxstudio" then
+			table.insert(list, entry.id)
+		end
+	end
+	return list
+end
+
+return KitFx

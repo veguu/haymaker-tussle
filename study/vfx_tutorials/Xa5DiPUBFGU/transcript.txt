@@ -1,0 +1,214 @@
+﻿[00:02] Oh my god. From my last game development
+[00:04] video, I received a crazy amount of
+[00:06] support. I can't thank you all enough,
+[00:08] and I'm going to continue making videos
+[00:10] and working on my skills. So, I hope
+[00:11] you'll enjoy my progress from here on.
+[00:13] Now, since my first video, I've been
+[00:16] endlessly grinding game
+[00:19] development. Okay, I haven't done an
+[00:21] insane amount, but I've still been
+[00:22] practicing and improving my knowledge of
+[00:24] scripting. I'm glad to see you guys
+[00:25] enjoyed the last dumpster fire of a game
+[00:27] I made and hopefully I'll be able to
+[00:29] make better things soon. Now, originally
+[00:32] this video was supposed to be a devlog
+[00:33] working on a new game, but I ended up
+[00:35] forgetting about something really
+[00:45] important. I've always loved the idea of
+[00:48] VFX in games. You could argue that it's
+[00:50] pretty much the heart and soul of most
+[00:51] modern fighting games on Roblox. It's
+[00:53] been pretty crazy witnessing how
+[00:55] developers have completely evolved VFX
+[00:57] over the years when back then it looked
+[00:58] like this. Nowadays, the main form of
+[01:00] VFX comes from the use of particle
+[01:02] emitters, which is what I'm trying to
+[01:03] learn with this challenge. As VFX is an
+[01:06] art, going into this, I feel like it's
+[01:07] going to be pretty difficult for me
+[01:09] because I've never really been the art
+[01:10] type. For this challenge, I'm using two
+[01:12] plugins, VFX Suite and Zenito Visuals.
+[01:15] Both of them cost money, but you don't
+[01:16] really need either of them. There are
+[01:18] many alternatives to VFX suite and for
+[01:20] Zenito visuals you can find a lot of
+[01:21] textures in the toolbox. Currently the
+[01:23] main advantage of Zenito visuals is that
+[01:25] it has a lot of really highquality flip
+[01:27] book textures which can be hard to come
+[01:29] by sometimes. Zenito is a name you might
+[01:31] hear a few times in this video because
+[01:33] the main method of learning I'm going to
+[01:34] use is by observing their open sources
+[01:36] among others. Big thanks to them as this
+[01:38] video would have been much harder to
+[01:40] make without them. I'm going to cover
+[01:41] each day individually for the first
+[01:43] week, but summarize the following weeks
+[01:45] because otherwise the video would be
+[01:46] half an hour long. Now, without further
+[01:48] delay, let's
+[01:51] begin. On day one, I built a simple
+[01:53] system that showcases VFX on the client,
+[01:55] and you can customize whether the
+[01:57] particles are emitted or enabled. I
+[01:58] experimented with what I already knew
+[02:00] about VFX to make this. It's pretty
+[02:02] good, if I do say so myself. Originally,
+[02:04] I wanted to delay the swell in the
+[02:06] middle, but I don't know how to do that
+[02:07] yet. Also, for some reason, the flip
+[02:09] book was more pixelated than I expected.
+[02:11] On day two, I analyzed a great explosion
+[02:13] effect by Zenito, picking up information
+[02:15] on the way. I then decided on a water
+[02:18] explosion as the effect. I tried
+[02:19] replicating a few things I had seen,
+[02:21] like the instant flares before the
+[02:23] explosion, the background glow, rainbow
+[02:25] glares, and using two colors for the
+[02:26] same particle. It took about 30 minutes,
+[02:28] and this is how it turned out. I think I
+[02:30] might have misplaced the rainbow glares,
+[02:31] and I still didn't really know how to
+[02:33] use the Z offset very well. Judging the
+[02:35] effect overall, it's still very good. On
+[02:37] day three, I started by trying to
+[02:39] recreate the tailwind effect in Haz's
+[02:41] Frigid Rush. There are a lot of little
+[02:42] things that I got wrong that I just
+[02:43] didn't know how to fix at the time. But
+[02:45] overall, I think I did all right. I had
+[02:47] a lot of time that day, so I decided to
+[02:48] challenge myself with an animation
+[02:50] alongside VFX. I made a great sword
+[02:52] animation in Moon Animator before
+[02:54] working on the VFX. In the frigid rush,
+[02:56] I tried to replicate that one star
+[02:58] effect for the windup to the explosion.
+[03:00] Initially, the explosion looked really
+[03:02] bad when I made it, but by adding more
+[03:03] variety, envelope, and an extra black
+[03:05] color scheme, it looked great in the
+[03:07] end. Overall, I'm really satisfied with
+[03:09] the result, and I'm not sure how I'm
+[03:10] going to make something to compare to it
+[03:11] in a while. At the start of day four, I
+[03:13] analyzed an open source fireball and
+[03:15] then tried making my own. I couldn't
+[03:17] manage to make it look good when it
+[03:18] moved around, which is sort of the point
+[03:19] of a fireball, and there were a few
+[03:21] things that I didn't know how to get
+[03:22] right, but I think it turned out looking
+[03:23] good overall. Later that day, I made a
+[03:26] fire explosion, and for some reason, it
+[03:28] felt kind of off. I'm not entirely sure
+[03:30] why. Sorry for sounding dead in that
+[03:32] last clip. Anyway, on day five, I didn't
+[03:33] really know what to make. I tried
+[03:35] experimenting with and learning subtle
+[03:36] wind effects, but didn't really get
+[03:38] anywhere. On day six, I wanted to
+[03:39] experiment a bit with light. I think the
+[03:41] flare was okay, but I definitely need to
+[03:43] work on my debris. On the final day of
+[03:45] week 1, I was determined to actually
+[03:47] make real progress with wind particles,
+[03:49] and I think I did okay. Wait a minute.
+[03:52] By pretty fast, I mean like within 5
+[03:54] hours, I guess. For the first week
+[03:55] learning VFX, I think I did a pretty
+[03:57] good job. Moving forward, I noticed that
+[03:59] there's a lot more to VFX than just
+[04:00] particle emitters. In the new light
+[04:02] showcase of Elemental War Zone, I
+[04:04] noticed Jen used this. I'm not sure if
+[04:06] it's a bunch of beams mixed together or
+[04:07] an actual part, but I realize that those
+[04:09] things are just as important as
+[04:10] particles for most games with combat
+[04:12] elements, cuz I've been noticing more
+[04:13] and more non-particle based VFX in the
+[04:15] games I've been playing. Despite this, I
+[04:17] have no idea where to begin with
+[04:18] learning them.
+[04:21] All right, week two is done, and I'm
+[04:22] going to showcase everything I did. Now,
+[04:24] on the first day, I made two slashing
+[04:25] effects, and I think they look really
+[04:27] good. Then, I made two charged attacks
+[04:29] with a galaxy theme. I think at this
+[04:31] stage, I was really starting to grasp
+[04:32] particle emitters. Then, on day three, I
+[04:34] made five effects for rarity. Common,
+[04:37] rare, epic, legendary, and mythical. On
+[04:41] the fourth day, I experimented with
+[04:42] lightning. I made a storm cloud and an
+[04:44] explosion from particles, but I used a
+[04:46] script for the lightning strikes. The
+[04:48] first effect was the one I made, and the
+[04:50] second one was just me trying to
+[04:51] recreate another effect from a different
+[04:52] game. And um yeah, I did not cook with
+[04:55] this. The next day, I tried to recreate
+[04:57] the fireball from that one open source
+[04:59] from memory, and I think I did a pretty
+[05:00] good job of it. On day six, I made
+[05:02] another fire explosion. I think it looks
+[05:04] a lot cleaner than the one I made last
+[05:05] week. Later on, I decided to utilize the
+[05:07] explosion effect in a custom move
+[05:09] centered around slashes and fire.
+[05:11] Finally, on the last day, I
+[05:13] made it.
+[05:18] Same thing as last week. On day one of
+[05:19] week three, I made a dash effect in some
+[05:21] kind of light thing. I don't even know
+[05:23] what to call it. At this stage, I was
+[05:25] sort of running out of ideas. So, I
+[05:26] asked my friend for some advice. So,
+[05:28] there's this guy and he's got like a
+[05:30] sword and then he like slashes the air
+[05:31] and it leaves like a sort of like after
+[05:33] slash. Yeah. And then after like a few
+[05:36] seconds, it like opens up and then it
+[05:39] goes
+[05:40] like using this incredibly detailed
+[05:42] prompt and newfound inspiration, I
+[05:44] created probably my best work of week
+[05:46] three. The third day, I made a blue
+[05:48] flamethrower. And the next day, I
+[05:49] decided to tone things down a bit to get
+[05:51] some technical practice. I made a parry
+[05:53] or weapon clashing effect. The next day,
+[05:55] I played a game called Mount Fold
+[05:56] Descent, which had a very simplistic yet
+[05:58] effective particle art style. I tried
+[06:00] making a few things using the game as
+[06:02] inspiration. And surprisingly, this was
+[06:04] the first time I used squares. On the
+[06:06] second last day, I practiced layers with
+[06:08] the fire effect and then went back to
+[06:09] the anime art style with a bright red
+[06:11] star. On the final day, I used the star
+[06:13] to make a move, but I honestly feel a
+[06:15] bit unsatisfied with it. On another
+[06:18] developed my skills over the past few
+[06:19] weeks. Now, I should be able to make
+[06:21] some nice abilities and effects for you
+[06:22] guys in my upcoming projects. If I can
+[06:25] even remember how to script. Anyway, I'm
+[06:28] still looking to improve and practice as
+[06:29] much as I can. So, if you have
+[06:31] experience you're willing to share,
+[06:32] thoughts or advice, or by some miracle
+[06:34] your gen, I'd love to hear it. You can
+[06:35] DM me on Discord or join my Discord
+[06:37] server in the description. Thanks again
+[06:39] and see you in the next one.
+[06:42] [Music]

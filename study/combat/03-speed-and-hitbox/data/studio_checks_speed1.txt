@@ -1,0 +1,121 @@
+Build speed-1, Studio local play, 1 player (client 22-72 fps in these runs), server 60 Hz. Raw lines as returned.
+
+== Check 2: boost (bot on the RunTrack, server boostRequest path)
+[STUDY-P3] {"check":"boost","speed":88.86,"step":"running","meter":100}
+[STUDY-BOOST] SparringBot ON (request) meter 100.0
+[STUDY-BOOST] SparringBot off (empty) meter 0.0
+[STUDY-BOOST] SparringBot refused: meter 0.0
+[STUDY-P3] {"ranOutAfter":2.916,"expectedRunOut":2.857,"speed08After":90.31,"start":"started","askAgainOnEmpty":"empty","peak":162.5,
+ "samples":"0.1:119/97 0.2:157/92 0.3:134/89 0.5:141/85 0.6:140/81 0.7:138/78 0.8:161/73 0.9:139/70 1.0:138/66 1.1:141/63 1.2:137/59 1.3:162/55 1.4:123/51 1.5:138/47 1.6:140/44 1.7:122/41 1.8:142/36 1.9:137/33 2.0:160/29 2.2:122/25 2.3:141/21 2.4:125/17 2.5:133/14 2.6:137/10 2.7:117/6 2.8:131/2 2.9:136/0"}
+ (samples = seconds:speed/meter; speed is from 0.05 s of server samples, so single readings jump 117-162 round 140)
+
+== Check 3: bot at top speed past a standing dummy (server bodies, no lag)
+side 0, pressed 19.2 ahead at 91.2:  [STUDY-SWEEP] result hit, outside -3.25, extra 2.65, lead 0, rewind 0   (piece2Outside -1.83)
+side 0, pressed 18.9 ahead at 88.9:  [STUDY-SWEEP] result hit, outside -3.25, extra 2.70                     (piece2Outside -2.34)
+side 10, pressed 19.9 ahead:         [STUDY-SWEEP] result miss, outside 6.75                                (piece2Outside 6.75)
+side 10, pressed 21.1 ahead:         [STUDY-SWEEP] result miss, outside 6.75                                (piece2Outside 6.75)
+
+== Check 4: the two delays (my client running straight at 90, the bot running on a parallel line)
+run 1: {"ownBodyLate":0.206,"botShownLate":0.232,"ownSamples":158,"botSamples":66,"ping":0.0004}
+run 2: {"ownBodyLate":0.177,"botShownLate":0.201,"ownSamples":171,"botSamples":66,"ping":0.0003}
+
+== Check 5a: MY client punching at full speed, HitMode "fixed", lead 0.18 / rewind 0.175 (the vault's numbers)
+id case    client saw at press (mid-window)       server result    outside  piece2Outside
+1  cross   3.4 ahead, 0.1 side, target 83.6, 55fps  miss             1.67     13.45
+2  cross   (never in reach on my screen: no press)
+3  cross   4.6 ahead, 0.7 side, target 85.6, 22fps  hit             -0.15     16.01
+4  pass    4.5 ahead, 1.5 side                      hit             -1.75     -0.79
+5  pass    3.8 ahead, 1.5 side                      hit             -1.75     -1.43
+6  pass    3.0 ahead, 1.5 side                      hit             -1.19     -1.75
+7  beside  3.3 ahead, 9.0 side                      miss             5.75      5.75
+8  beside  (no press)
+9  beside  4.9 ahead, 9.0 side                      miss             5.75      5.75
+10 early   15.0 ahead, 1.5 side                     HIT             -0.13      2.88
+11 early   14.8 ahead, 1.5 side                     HIT             -0.12      2.07
+12 early   14.0 ahead, 1.5 side                     HIT             -0.67      1.73
+
+== Check 5b: the same with HitMode "piece2" (no lead, no rewind, no reach)
+1  cross   (no press)
+2  cross   2.6 ahead, 0.5 side, target 72.5, 63fps  MISS, no sweep line: the box was more than 12 studs from the target
+3  cross   2.7 ahead, 0.3 side, target 59.5, 62fps  MISS, no sweep line (more than 12 studs)
+4  cross   (no press)
+5  pass    2.4 ahead, 1.5 side                      hit             -1.75
+6  pass    (no press)
+7  pass    5.0 ahead, 1.5 side                      hit             -0.53
+8  pass    3.4 ahead, 1.5 side                      hit             -1.70
+
+== Check 5c: build speed-4 (lead - travel, rewind + travel; DisplayDelay 0.21), fixed
+cross  x5: 1 hit (outside -0.17, side -3.1: the box's edge), 2 misses (0.82, 0.52; target "behind", side -4), 1 no sweep line, 1 no press
+beside x5: 5 miss (outside 5.73-5.75)            early (pressed 20 ahead) x5: 5 miss (outside 7.1-7.5)
+
+== Check 5d: build speed-5, the client also logs what ITS OWN screen showed during the window (same box test)
+id  case   screenOutside (ahead, side)   server                         note
+1   cross  -1.51 (1.0, -1.4)             hit  -0.02 (1.8, -3.2)         server target ~1.8 studs further along its path
+2   cross  -1.33 (0.8, -1.8)             MISS  0.70 (-1.0, -4.0)
+4   cross  -1.39 (6.7, 0.2)              no sweep line (> 12 studs)
+6   cross  -1.72 (2.1, -1.5)             hit  -0.13 (-0.2, -3.1)
+7   pass   -1.75 (5.2, 1.5)              hit  -0.62 (8.7, 1.5)           server target 3.5 further away
+9   pass   -1.75 (5.1, 1.5)              hit  -0.57 (8.8, 1.5)
+10-12 pass -1.75                         hit  -1.75
+=> both errors = the rewind ~0.035 s too long. DisplayDelay back to the vault's 0.175 (+ travel 0.015 = 0.19).
+
+== Check 5e: build speed-6 (DisplayDelay 0.175), fixed
+cross: screen -1.87 / server hit -1.34;  -1.92 / hit -0.42;  -2.48 / NO LINE (> 12 studs);  -2.69 / hit -1.40
+pass x7: 7 hits (server ahead within +-2.2 of the screen's)
+arrival delay of every press 14-17 ms, ping 0-1 ms
+
+== Check 5f: build speed-7 (miss log out to 40 studs), fixed, cross x12 (8 pressed)
+id  screenOutside (ahead, side)   server                       yawLead  piece2Outside
+1   -1.17 (1.9, -2.1)             hit -0.05 (2.7, -3.2)        -1       15.89
+2   -1.44 (1.1, -1.8)             hit -0.13 (0.4, -3.1)        -1       12.98
+5   -1.53 (1.7, -1.7)             hit -1.16 (2.9, -2.1)         8       14.39
+6   -1.91 (1.7, -1.3)             hit -1.75 (2.2, -1.5)         5       14.41
+7   -2.26 (1.8, 0.3)              hit -0.04 (-0.3, 3.2)        -6       16.82
+8   -1.69 (1.2, -1.4)             hit -0.64 (2.3, -2.6)        -6       15.26
+9   -1.42 (1.5, -1.8)             hit -0.66 (1.8, -2.6)        -6       14.08
+11  -1.58 (1.3, -1.7)             hit -0.08 (3.7, -3.2)         4       15.67
+=> 8 of 8 land; the piece 2 check would have missed all 8 by 13-17 studs. The server still puts a crossing target
+   ~1.3 studs further along its path than the screen (open gap). The "no line" case did not come back in 8.
+
+== Check 6: speed camera (my client auto-running straight at 90, sampled every 0.4 s from the Client view)
+build speed-7 (pull back along the view):  height over root 4.74 -> 4.8 at top speed (NOT lower: the pull back lifted it)
+build speed-8 (pull back flat, Drop 2):
+0.4 s speed 0  fov 70.0 camDist 13.0 camY-rootY 4.74 yawOffRun -
+1.2 s speed 20 fov 70.0 camDist 13.0 camY-rootY 4.74 yawOffRun 90
+1.6 s speed 88 fov 76.1 camDist 15.6 camY-rootY 4.06 yawOffRun 50
+2.0 s speed 90 fov 85.5 camDist 19.0 camY-rootY 3.01 yawOffRun 14
+2.4 s speed 90 fov 87.6 camDist 19.6 camY-rootY 2.78 yawOffRun 4
+3.3 s speed 90 fov 88.0 camDist 19.8 camY-rootY 2.74 yawOffRun 0   (held to 4.5 s)
+4.9 s speed 22 fov 84.8 camDist 17.6 camY-rootY 3.10
+5.3 s speed 0  fov 73.3 camDist 13.9 camY-rootY 4.37
+6.1 s speed 0  fov 70.1 camDist 13.0 camY-rootY 4.73   (back to the default camera: no FOV drift)
+speed lines: 28 of 28 drawn at top speed, 0 at rest
+
+== Check 7: Shift from my client (user_keyboard_input LeftShift down 1.5 s while auto-running at 90)
+[STUDY-BOOST] spicycaik ON (request) meter 100.0
+[STUDY-BOOST] spicycaik off (released) meter 47.0          (1.5 s x 35/s = 52.5 drained)
+1.5 s later: meter 66, aura off
+Before it, 4 lines "[STUDY-OVERSPEED] spicycaik at 107-135 studs/s, not boosting" during the auto-run tests (cause
+not pinned: probably the test teleports replicating as fast travel). Open gap.
+
+== SECOND ROUND (after the owner's first try) ==
+== Check 1b: running, build speed-9 (top 65, accel 130, turn 900/220 from 40 st/s, TurnDrag 0.2), controller
+accel t95 0.516 s, t100 0.555 s, 40.1 studs | coast (short stop) 0.62 s, 15.9 studs | brake from 66.1: 0.37 s, 6.7 studs
+turn @15: radius 0.70, end 9.6 | @30: radius 2.51, end 22.7 | @65: radius 16.0, 195 deg/s, 64.9 -> 53.7 (curve friction)
+
+== Check 5g: build speed-9 (box 6 x 6 x 7, live lead), fixed, my client
+pass x4:   screen -2.50 / server hit -2.50 (all 4); server "ahead" within 1.9 of the screen's
+beside x2 (2 no press): screen 5.00 / server miss 5.00
+early x4:  screen 8.05/6.88/5.69/3.71  server miss 7.45/5.53/4.76/2.31
+live delay measured for my client: 186-199 ms in the sweep lines (StudyLag 170 at the end); lead used 0.171-0.196
+cross x4: no press (the test client only pressed above 90% of top speed; curve friction in the pursuit kept it under)
+
+== Check 5h: build speed-11 (crossing dummy timed from the run numbers, u 45; press above 75% of top), my client
+fixed  id5:  screen -3.96 (5.5, 0.0)  server hit -3.71 (3.4, -0.3)  lead 0.160  piece2Outside 11.07
+fixed  id6:  screen -3.35 (6.1, -0.4) server hit -3.46 (5.5, -0.5)  lead 0.170  piece2Outside 12.58
+fixed  id8:  screen -3.75 (4.7, -0.2) server hit -2.36 (5.1, -1.6)  lead 0.166  piece2Outside 11.79
+piece2 id13: screen -3.02 (5.3, -1.0) server MISS 11.42 (19.4 ahead, 6.9 side)
+piece2 id14: screen -3.12 (4.7, -0.9) server MISS 10.73 (18.7 ahead, 7.0 side)
+(other reps: the pursuit never brought the target into the press rule; no press)
+=> fixed 3 of 3 land, within ~1.5 studs of the screen; piece 2 misses 2 of 2 by 10-11 studs: the box sits ~14 studs
+   BEHIND the runner (ahead 19 = the target is 19 studs in front of where the server judged the box).

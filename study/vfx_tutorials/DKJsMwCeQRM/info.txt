@@ -1,0 +1,50 @@
+﻿Title:    Best AI method for VISUAL EFFECTS for roblox or any game
+Channel:  YorusDevs
+Length:   09:09
+Uploaded: 20261123
+Views:    13036
+URL:      https://www.youtube.com/watch?v=DKJsMwCeQRM
+
+Chapters:
+  [00:00] the results
+  [00:16] my untitled fps, and a sneak peek of the map
+  [00:39] why unreal's niagara
+  [00:53] the whole pipeline
+  [01:17] step 1: the setup
+  [02:00] step 2: a real video as reference
+  [02:40] step 3: the anime look
+  [03:27] step 4: the black and white trick
+  [03:58] step 5: into roblox
+  [04:20] the waves and the sword swing
+  [05:57] timing
+  [06:22] what ai got wrong
+  [07:32] every effect, in unreal and in my game
+  [08:13] the cost, and my verdict
+
+Description:
+i made the vfx for my upcoming fps game in unreal's niagara with ai, filmed them frame by frame and played them in roblox studio. here's the whole pipeline and what to tell your ai, step by step.
+
+the videos i used as reference:
+softtofuvfx: https://www.youtube.com/watch?v=ZbHnt7-yidE
+cghow: https://www.youtube.com/shorts/Ovjz5IdQN40
+xander22: https://www.youtube.com/watch?v=ImkNgUl3vE8
+
+yorusphoto, the free editor that painted the waves: https://youtu.be/u5ig8f1Nzyg
+join the yorusdevs discord, we share ai workflows and ai tools there: https://discord.gg/P9zKXJdWpj
+
+0:00 the results
+0:16 my untitled fps, and a sneak peek of the map
+0:39 why unreal's niagara
+0:53 the whole pipeline
+1:17 step 1: the setup
+2:00 step 2: a real video as reference
+2:40 step 3: the anime look
+3:27 step 4: the black and white trick
+3:58 step 5: into roblox
+4:20 the waves and the sword swing
+5:57 timing
+6:22 what ai got wrong
+7:32 every effect, in unreal and in my game
+8:13 the cost, and my verdict
+
+#ai #roblox #robloxdev #gamedev #vfx #unrealengine #aiworkflow

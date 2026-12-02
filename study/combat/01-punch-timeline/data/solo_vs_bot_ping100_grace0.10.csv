@@ -1,0 +1,22 @@
+# Solo (player A vs server bot B), 100 ms simulated ping (50 ms each way), startup 0.16, grace 0.10, build punch-13, 2026-11-23.
+# gap = B's press arrival - A's press arrival, as the server saw them (s). throwDue = B's throw start - hit time.
+i,kind,planned,pingA,pingB,arrA,arrB,gap,outcome,hitter,bPhase,bStatus,throwDue,launchA,launchB,starts,refused
+1,trade,-0.16,103,0,0.083,-0.150,-0.233,hit,SparringBot,idle,none,,24.0,,0,1
+2,trade,-0.12,103,0,0.082,-0.116,-0.198,hit,SparringBot,idle,none,,24.0,,0,1
+3,trade,-0.08,103,0,0.066,-0.066,-0.133,hit,SparringBot,startup,cancelled,0.129,24.0,,0,0
+4,trade,-0.04,103,0,0.082,-0.034,-0.117,hit,SparringBot,startup,cancelled,0.113,24.0,,0,0
+5,trade,+0.00,103,0,0.066,0.000,-0.066,trade,SparringBot,startup,,0.063,24.0,24.0,0,0
+6,trade,+0.04,103,0,0.083,0.050,-0.033,trade,SparringBot,startup,,0.029,24.0,24.0,0,0
+7,trade,+0.08,103,0,0.082,0.083,+0.001,trade,spicycaik,active,,-0.002,24.0,24.0,0,0
+8,trade,+0.12,103,0,0.083,0.132,+0.050,trade,spicycaik,startup,,0.046,24.0,24.0,0,0
+9,trade,+0.16,103,0,0.083,0.166,+0.082,trade,spicycaik,startup,,0.079,24.0,24.0,0,0
+10,trade,-0.16,103,0,0.082,-0.151,-0.233,hit,SparringBot,idle,none,,24.0,,0,1
+11,trade,-0.12,103,0,0.083,-0.117,-0.200,hit,SparringBot,idle,none,,24.0,,0,1
+12,trade,-0.08,104,0,0.082,-0.068,-0.150,hit,SparringBot,startup,cancelled,0.146,24.0,,0,0
+13,trade,-0.04,104,0,0.083,-0.034,-0.117,hit,SparringBot,startup,cancelled,0.114,24.0,,0,0
+14,trade,+0.00,103,0,0.082,0.016,-0.065,trade,SparringBot,startup,,0.062,24.0,24.0,0,0
+15,trade,+0.04,103,0,0.082,0.049,-0.033,trade,SparringBot,startup,,0.029,24.0,24.0,0,0
+16,trade,+0.08,103,0,0.082,0.084,+0.002,trade,spicycaik,active,,-0.001,24.0,24.0,0,0
+17,trade,+0.12,103,0,0.081,0.133,+0.052,trade,spicycaik,startup,,0.048,24.0,24.0,0,0
+18,trade,+0.16,103,0,0.083,0.165,+0.082,trade,spicycaik,startup,,0.078,24.0,24.0,0,0
+# [STUDY-SUM] startup 0.16 grace 0.10 | |gap|~0.00: 2/2 trade, |gap|~0.04: 4/4 trade, |gap|~0.08: 4/4 trade, |gap|~0.12: 0/3 trade, |gap|~0.16: 0/1 trade, |gap|~0.20: 0/2 trade, |gap|~0.24: 0/2 trade | own windup ahead of server start avg 66 min 64 max 68 (n=14) | own fist ahead of server throw avg 60 min 58 max 62 (n=6) | other's windup seen avg 79 min 75 max 94 (n=18) | local refusals 0 rollbacks 4

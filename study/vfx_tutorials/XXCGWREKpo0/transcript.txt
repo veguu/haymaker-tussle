@@ -1,0 +1,210 @@
+﻿[00:10] The best way I can explain how I make my effect
+[00:10] is to have an effect ready which you can find
+[00:14] in the description but you can definitely use
+[00:14] your own effects and sounds and gain some good
+[00:18] info from this tutorial. This is the effect ill
+[00:18] be using as an example for this video, a simple
+[00:24] emit and enabled VFX. Now Import your effect
+[00:24] from the toolbox into your workspace. Heading
+[00:27] onto the first step.
+[00:27] Starting with cloning your effect, the First
+[00:32] thing you need to do is to clone your effect at
+[00:32] a cframe or position. so make a new part, call it
+[00:37] "Main" and set its transparency to 0.7 and anchor
+[00:37] it with no collision. This is where your effect
+[00:43] will play. If your using the model ungroup it
+[00:43] and head to replicated storage, inside replicated
+[00:48] storage is where all your vfx, sfx, and modules
+[00:48] will be stored so they can be cloned and emitted
+[00:54] through code. Make a new folder called VFX in
+[00:54] Replicated storage and drag all of your vfx into
+[00:59] the folder. Now you need a folder in the workspace
+[00:59] to clone the models into so the effects don't
+[01:05] clutter it up, so in workspace add a new folder
+[01:05] called fx or trash or whatever and effects will
+[01:11] be parented here. Now the main script that will
+[01:11] do all the work is going to be in starterplayer,
+[01:17] then startcharcterscripts add a new local script
+[01:17] and name it effectscript. This will emit, enable,
+[01:26] play, and do everything in this tutorial. I have
+[01:26] all my code in the description ready to be copied,
+[01:32] its completely fine to copy code as long as
+[01:32] your learning and Ill be showing what it does
+[01:35] very quickly. In your effect script the first 3
+[01:35] local lines are the player related references,
+[01:42] these just reference the player to know that
+[01:42] the player is clicking a button. Next is the
+[01:45] User Input Service and the replicated storage,
+[01:45] Here im using userinput to know if the player
+[01:50] has clicked a key. Rs is replicated storage
+[01:50] where we will be referencing all of our effects
+[01:56] from. KEY is the button on your keyboard you can
+[01:56] press. Now down here is where everything happens,
+[02:02] you can see anything below input began happens
+[02:02] when you click KEY which is Q in my case this
+[02:07] is how I play my effects to showcase them. Now
+[02:07] the main point for particles or effects to be
+[02:13] emitted is to clone it from replicated storage so
+[02:13] here your referencing your sphere from replicated
+[02:19] storage, then cloning it. Now a cloned object
+[02:19] needs a cframe where it spawns which is Main
+[02:26] that we made at the start, then size which how
+[02:26] massive it is, and a parent to organize them so
+[02:31] the workspace isn't too cluttered. Now that you
+[02:31] know how it works you can click play and click Q
+[02:37] and youll see the sphere object I referenced
+[02:37] is getting cloned at main with a size of 5.
+[02:44] This is the main staple for how I make my effects
+[02:44] because particles inside cloned objects still are
+[02:48] free to be emitted or enabled Now moving on to
+[02:48] how to emit your effects once its been cloned.
+[02:55] Remember its completely fine to copy and paste
+[02:55] code as long as you know what it does. Here is a
+[02:59] function called emitParticles with the parameter
+[02:59] youreffect which is the cloned object or object
+[03:04] with youreffects. this function goes through a
+[03:04] loop going trough all the decendants/children
+[03:08] in youreffect and checking if they are a particle
+[03:08] emitter, if it is then it plays said particles all
+[03:14] at once. Since this is a function you can head
+[03:14] to where your effect is cloned and right under
+[03:19] simply type emitParticles and put the emit effect
+[03:19] example. You can then click play and hit Q and you
+[03:25] can see all the effects in the example object that
+[03:25] you referenced are being emitted. this line of
+[03:30] code youll see used everywhere if your looking
+[03:30] around other peoples open sourced projects,
+[03:34] this is one of the main staples in basically
+[03:34] every game on roblox that has some nice vfx.
+[03:40] Thats how to clone an effect and emit it through
+[03:40] code, now moving on to playing sound through code.
+[03:45] Head back to replicated storage and add a new
+[03:45] folder called SFX, In the description I also
+[03:51] have a sound you can use. Import whatever sound
+[03:51] your using and put it in the SFX folder. Now here
+[03:56] our sound effect is simple so we don't need
+[03:56] to clone it, all you have to do is reference
+[03:59] replicated storage, then sfx, and the audio in
+[03:59] sfx and Play it, now if you click play and hit
+[04:08] Q your effect will clone, emit, and play sound.
+[04:08] To enable or disable your effect head to the
+[04:19] object your cloning and change it to the tutorial
+[04:19] enabled effect instead, now up above where you
+[04:24] added the emitParticles function your going to
+[04:24] add a new function called enableParticles with
+[04:28] the parameters youreffect, and enabled, this is
+[04:28] basically the exact same thing as the emit code
+[04:33] but now instead has an enabled parameter that is
+[04:33] either true or false depending on how you want
+[04:37] your effect and instead of emitting particles it
+[04:37] will now either disable or enable them based on
+[04:43] the enabled parameters property. Now with that
+[04:43] setup you can head down and type enableParticles
+[04:49] with the parameters youreffect and true because we
+[04:49] want enabled to be true which is ON. Now you can
+[04:54] click play and click Q to enable your effect. Very
+[04:54] simple. Now you might want to add more things like
+[05:00] beams, trails, or pointlights to this function
+[05:00] and you can freely do so by copying the exact
+[05:05] check if its a particle and changing it to one of
+[05:05] them. You can do this with many other things but
+[05:11] these are the simplest and main ones. Thats the
+[05:11] basic function to enable or disable particles,
+[05:15] beams, trails, and lights. Now im going to fix up
+[05:15] the effect by adding tutorial effect emit back,
+[05:22] copying the code, renaming the cloned object
+[05:22] and now ontop of enabling the particle ill
+[05:27] be emitting a particle so it looks like an
+[05:27] explosion with a lingering effect. Then a
+[05:31] small delay and thats it, looking pretty
+[05:31] decent. Now moving on too really amazing
+[05:37] features is modules. The 2 main ones im using
+[05:37] is a rock module and a CameraShake module.
+[05:47] To use a rock module get a rock module
+[05:47] or the module I put in the description,
+[05:52] this is the one I use to make the rocks explode
+[05:52] and make craters there are many out there but I
+[05:56] think this is the easiest to understand. Import
+[05:56] your rock module from the toolbox then head to
+[06:01] replicated storage and make a new folder called
+[06:01] Modules and put the purple script in here which
+[06:05] is the module, now the rockmoduleserver is put
+[06:05] in serverscript service. Thats all you need too
+[06:12] setup this rockmodule. Now with that setup head
+[06:12] to your effect script and reference the rock
+[06:18] module with require. Now this module has 3 types
+[06:18] of rock explosions, it has craters, crater rows,
+[06:26] and explosions. Ill start off with the crater,
+[06:26] for this one type rockModule.Crater then reference
+[06:31] where you want your effect is to spawn which
+[06:31] is MAIN and you can already see what it needs
+[06:36] through the tooltip but all it needs is a radius
+[06:36] meaning size, then a minimum amount of rocks and a
+[06:42] maximum amount of rocks and a true or false askin
+[06:42] if you want the rocks collision to be on or off,
+[06:48] Now if you click play youll see a really simple
+[06:48] crater spawn with around 30 rocks and a radius
+[06:53] of 5, its hard to tell how big radius is so
+[06:53] you have to tweak those settings a bit. Now
+[06:58] youll see the rocks taking long to despawn to
+[06:58] fix this head into the rock module and into
+[07:04] the crater function and inside all you need to do
+[07:04] is change task.wait to 1 so it waits 1 second to
+[07:10] clear the rocks and youll see it clear up super
+[07:10] quickly. Now that it works you can try out the
+[07:14] other functions being craterrows and explosion,
+[07:14] these are very similar to crater. Crater rows
+[07:20] needs a number for the amount of rows and distance
+[07:20] between them and Explosion needs amount of rocks
+[07:25] and how big they are from min to max. You can
+[07:25] click test and youll see it make all the rocks,
+[07:34] youll see the explosion is pretty weak so to fix
+[07:34] that head back into the module script and in the
+[07:38] explosion function double velocity spread and
+[07:38] upward force. Now if you go back in youll see
+[07:44] a pretty cool explosion with rocks flailing
+[07:44] everywhere with a crater and crarterrows also
+[07:49] make sure to tweak rocks into something you like
+[07:49] and thats how I use rock modules. If your going
+[07:54] to use other rocks modules make sure you have a
+[07:54] good understanding of how they work and if your
+[07:59] that good at scripting you can even make your own.
+[07:59] Now were almost done, moving on to CameraShake.
+[08:05] Theres plenty of ways to make the camera shake,
+[08:05] the way I make mine is by using a Camera shaker
+[08:10] Module in the description. Import your module
+[08:10] from the toolbox. its only one module so put
+[08:15] that in the Modules folder. Now head to your
+[08:15] effect script and reference your camershake
+[08:19] module with this code, this code doesn't need
+[08:19] a direct refrence so this is all you need,
+[08:24] all it does is set the values of the camera shake.
+[08:24] Now head down to where you play your effects and
+[08:29] type camshake shakeonce and inside
+[08:29] it takes the parameters magnitude,
+[08:33] roughness, and min and max lifetime. so ill
+[08:33] set it to this so its a medium roughness but
+[08:39] abrupt shake. Now click play and click Q. You can
+[08:39] customize this to whatever you needs and this is
+[08:49] the simplest way I know how to do a cam shake.
+[08:49] Now the final touch will be an impact light. I
+[08:55] don't know how to make impact frames so this
+[08:55] is the next best thing. Ill be adding a new
+[08:59] function called ColorCorrection and this just
+[08:59] flashes the screen the color you want to match
+[09:03] the effect. To change the color add a new line
+[09:03] which changes the tint and you can choose any
+[09:09] through the color wheel. Note you also need
+[09:09] to tweak the saturation and contrast to fit
+[09:13] the color. Now you can head down and call
+[09:13] ColorCorrectionEffect() and click play.
+[09:18] youll see a nice flash effect when you click Q.
+[09:18] That is mostly everything that I do for all my
+[09:23] effects but sorry to say that I dont know how
+[09:23] to use tween service very well yet so I can't
+[09:27] really make a tutorial on that but I'm hoping
+[09:27] this tutorial helps anyone watching and if you
+[09:32] have any questions in the comments PLEASE
+[09:32] ask, and to finish off this video ill be
+[09:35] showing some effects I've made this way and if
+[09:35] you, can subscribe and Ill see you next time.

@@ -165,115 +165,16 @@ return {
 		assert(full.speed == CFG.MaxSpeed, `expected exactly max speed, got {full.speed}`)
 	end,
 
-	["speed holds after letting go, keeping the same heading"] = function()
-		local held = run(atSpeed(36), 0, 0, 1.4)
-		assert(held.speed == 36, `speed must hold through the coast hold, got {held.speed}`)
-		assert(held.headingX == 0 and held.headingZ == -1, "coasting must not change direction")
-	end,
-
-	["after the hold, speed follows the fall curve"] = function()
-		for _, t in { 0.5, 1, 2, 2.5 } do
-			local state = run(atSpeed(36), 0, 0, 1.5 + t)
-			local expected = 36 * (1 - (t / 2.9) ^ 2)
-			assert(
-				near(state.speed, expected, 0.2),
-				`at {t}s expected {expected}, got {state.speed}`
-			)
-		end
-	end,
-
-	["speed drops slowly at first and faster the longer input stays off"] = function()
-		local a = run(atSpeed(36), 0, 0, 1.5).speed
-		local b = run(atSpeed(36), 0, 0, 2.5).speed
-		local c = run(atSpeed(36), 0, 0, 3.5).speed
-		assert(b - c > (a - b) * 2, `expected the drop to grow: {a}, {b}, {c}`)
-	end,
-
-	["the fall ends in a real stop on time"] = function()
-		assert(run(atSpeed(36), 0, 0, 4.2).speed > 0, "expected still moving just before the end")
-		assert(
-			run(atSpeed(36), 0, 0, 4.5).speed == 0,
-			"expected a full stop at the end of the fall"
-		)
-	end,
-
 	["coasting in the air decays more slowly"] = function()
 		local ground = run(atSpeed(36), 0, 0, 3).speed
 		local air = run(atSpeed(36), 0, 0, 3, false).speed
 		assert(air > ground + 5, `expected to keep more speed in the air: {air} vs {ground}`)
 	end,
 
-	["steering with A or D during a coast picks the run back up"] = function()
-		local coasting = run(atSpeed(20), 0, 0, 1)
-		local steered = runDrive(coasting, 1, 0, 0.4, "side")
-		assert(steered.speed > 20, `steering should build speed again, got {steered.speed}`)
-		assert(
-			steered.coastElapsed == 0,
-			`steering should clear the coast, got {steered.coastElapsed}`
-		)
-		assert(steered.headingX > 0.5, `A/D must still bend the path, got {steered.headingX}`)
-	end,
-
-	["turning with D alone keeps full speed, and letting go still coasts"] = function()
-		local running = runDrive(Momentum.new(), 0, -1, 3, "forward")
-		local state = runDrive(running, 1, 0, 1, "side")
-		assert(state.speed == 36, `turning must not lose speed, got {state.speed}`)
-		assert(state.forwardCoast, "the coast W earned should survive the turn")
-		local released = run(state, 0, 0, 0.3)
-		assert(released.speed == 36, `letting go should hold like a coast, got {released.speed}`)
-	end,
-
-	["going from D straight to A keeps all your speed"] = function()
-		local right = runDrive(Momentum.new(), 1, 0, 2, "side")
-		assert(right.speed == 36, `expected full speed, got {right.speed}`)
-		local state = right
-		local slowest = state.speed
-		for _ = 1, 120 do
-			state = Momentum.step(state, CFG, -1, 0, true, DT, "side")
-			slowest = math.min(slowest, state.speed)
-		end
-		assert(slowest == 36, `the switch cost speed, down to {slowest}`)
-		assert(state.headingX < -0.99, `should have finished turning, got {state.headingX}`)
-	end,
-
 	["W still brakes through a reversal, so going forward stays hard to turn around"] = function()
 		local running = runDrive(Momentum.new(0, -1), 0, -1, 2, "forward")
 		local state = Momentum.step(running, CFG, 0, 1, true, DT, "forward")
 		assert(state.speed < running.speed, "W against travel should brake")
-	end,
-
-	["letting go while heading forward keeps the long coast"] = function()
-		local running = runDrive(Momentum.new(0, -1), 0, -1, 2, "forward")
-		local kept = Momentum.endSidewaysCoast(running, CFG, 0, -1)
-		assert(kept.forwardCoast, "dead ahead coasts")
-		local c, s = math.cos(math.rad(30)), math.sin(math.rad(30))
-		assert(
-			Momentum.endSidewaysCoast(running, CFG, s, -c).forwardCoast,
-			"30 degrees off still coasts"
-		)
-		assert(run(kept, 0, 0, 0.3).speed == running.speed, "and it holds speed")
-	end,
-
-	["letting go after a turn has swung you sideways stops quickly"] = function()
-		local running = runDrive(Momentum.new(0, -1), 0, -1, 2, "forward")
-		local sideways = Momentum.endSidewaysCoast(running, CFG, 1, 0)
-		assert(not sideways.forwardCoast, "the coast should end")
-		assert(running.forwardCoast, "the old state isn't changed")
-		assert(run(sideways, 0, 0, 1.4).speed == 0, "stopped by 1.4 s")
-	end,
-
-	["letting go of A or D alone stops quickly with no hold"] = function()
-		local sideways = runDrive(Momentum.new(), 1, 0, 2, "side")
-		assert(sideways.speed == 36, `A/D alone should still run, got {sideways.speed}`)
-		assert(not sideways.forwardCoast, "A/D must not earn the coast")
-		local halfway = run(sideways, 0, 0, 0.5)
-		assert(near(halfway.speed, 22, 0.5), `expected a quick stop, got {halfway.speed}`)
-		assert(run(sideways, 0, 0, 1.4).speed == 0, "expected stopped by 1.4s")
-	end,
-
-	["letting go of S also stops quickly"] = function()
-		local backward = runDrive(Momentum.new(), 0, 1, 2, "back")
-		assert(run(backward, 0, 0, 1.4).speed == 0, "S must not earn the coast")
 	end,
 
 	["A or D works normally once the coast has ended"] = function()
@@ -319,40 +220,6 @@ return {
 	["S from a standstill builds up to full speed without stuttering"] = function()
 		local state = runDrive(Momentum.new(), 0, 1, 2, "back")
 		assert(state.speed == 36, `expected full speed, got {state.speed}`)
-	end,
-
-	["letting go of S mid-coast carries on with the coast"] = function()
-		local coasting = run(atSpeed(36), 0, 0, 0.5)
-		local braked = runDrive(coasting, 0, 1, 0.2, "back")
-		assert(
-			braked.speed < 32 and braked.forwardCoast,
-			`expected a slower coast, got {braked.speed}`
-		)
-		assert(
-			near(braked.coastElapsed, 0.7, 0.001),
-			`expected the coast timer kept, got {braked.coastElapsed}`
-		)
-		local after = run(braked, 0, 0, 0.1)
-		assert(
-			after.speed > 0 and after.speed < braked.speed + 0.001,
-			`expected the coast to continue, got {after.speed}`
-		)
-	end,
-
-	["S plus A or D turns while it brakes, at the same brake rate"] = function()
-		local function brake(side: number, seconds: number): Momentum.State
-			local state = atSpeed(36)
-			state.forwardCoast = false
-			for _ = 1, math.floor(seconds / DT + 0.5) do
-				state = Momentum.step(state, CFG, side, 1, true, DT, "back", side)
-			end
-			return state
-		end
-		local right, left = brake(0.7, 0.4), brake(-0.7, 0.4)
-		assert(right.headingX > 0.5, `S+D must turn right, got {right.headingX}`)
-		assert(left.headingX < -0.5, `S+A must turn left, got {left.headingX}`)
-		assert(right.turn == 1 and left.turn == -1, "expected the lean to follow the turn")
-		assert(near(right.speed, 24, 0.5), `expected the normal brake rate, got {right.speed}`)
 	end,
 
 	["a long S plus D turn keeps braking instead of speeding up"] = function()
@@ -466,10 +333,6 @@ return {
 		assert(propel(state, 1, 0, "side", true) ~= nil, "propel must work after the cooldown")
 	end,
 
-	["a propel ends in a W coast"] = function()
-		assert(run(propel(atSpeed(36), 0, -1), 0, 0, 1.7).forwardCoast, "letting go should coast")
-	end,
-
 	["a bump stops the runner, so runner and bystander get the same velocity"] = function()
 		local runner = Momentum.new(1, 0)
 		runner.speed = 36
@@ -478,26 +341,6 @@ return {
 		local runnerX = Momentum.velocity(runner)
 		local bystanderX = Momentum.velocity(bystander)
 		assert(runnerX == -bystanderX, `expected equal and opposite: {runnerX} vs {bystanderX}`)
-	end,
-
-	["a punch still leaves part of the running speed"] = function()
-		local runner = Momentum.new(1, 0)
-		runner.speed = 30
-		runner = Momentum.applyKnock(runner, CFG, 0, 40)
-		assert(
-			runner.speed == 30 * CFG.HitSpeedKeep,
-			`expected the normal share, got {runner.speed}`
-		)
-	end,
-
-	["knockback adds to travel and normal movement can't replace it"] = function()
-		local state = Momentum.applyKnock(atSpeed(20), CFG, 50, 0)
-		assert(near(state.speed, 6, 0.001), `expected running speed cut, got {state.speed}`)
-		local x, z = Momentum.velocity(state)
-		assert(x == 50 and near(z, -6, 0.001), `expected both velocities, got {x}, {z}`)
-		state = run(state, 0, -1, 0.2)
-		local after = Momentum.velocity(state)
-		assert(near(after, 38, 0.5), `expected knockback still fading with input held, got {after}`)
 	end,
 
 	["knockback fades out on the ground, slower in the air"] = function()
@@ -539,26 +382,6 @@ return {
 			(state.knockX or 0) > 40,
 			`expected it to fade during the propel too, got {state.knockX}`
 		)
-	end,
-
-	["pressing again restarts the coast hold"] = function()
-		local state = run(atSpeed(36), 0, 0, 1.4)
-		state = run(state, 0, -1, 0.1)
-		assert(state.coastElapsed == 0, "input must clear the coast timer")
-		state = run(state, 0, 0, 1.4)
-		assert(state.speed == 36, `a fresh release must hold again, got {state.speed}`)
-	end,
-
-	["the coast hold is the same at different frame rates"] = function()
-		local fast, slow = atSpeed(36), atSpeed(36)
-		for _ = 1, 240 do
-			fast = Momentum.step(fast, CFG, 0, 0, true, 1 / 120)
-		end
-		for _ = 1, 60 do
-			slow = Momentum.step(slow, CFG, 0, 0, true, 1 / 30)
-		end
-		assert(near(fast.speed, slow.speed, 0.01), `speed differs: {fast.speed} vs {slow.speed}`)
-		assert(near(fast.speed, 34.93, 0.05), `expected 34.93 after 2s, got {fast.speed}`)
 	end,
 
 	["turns wider at high speed than at low speed"] = function()

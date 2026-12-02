@@ -1,0 +1,26 @@
+﻿Title:    Roblox VFX Beam Sphere Tutorial
+Channel:  Jam Pro
+Length:   06:28
+Uploaded: 20230709
+Views:    16845
+URL:      https://www.youtube.com/watch?v=-es4OJR-L98
+
+Chapters:
+  [00:00] Introduction and resources
+  [00:15] Setting up the structure
+  [00:45] Adding and configuring beams
+  [02:11] Designing the beam shape
+  [04:41] Duplicating for full sphere
+  [05:22] Finalizing and customizing
+
+Description:
+Leave your comments below, I'll get to them.
+Like and Subscribe if this was helpful, more to come! :)
+
+--------------------------------------------------------------------------------------------------
+Find a mega thread of Roblox texture packs (linked below):
+https://discord.gg/vxwcfFc2RA
+
+Socials:
+Twitter: https://twitter.com/JammProo
+Discord: https://discord.gg/bF69pzfxGw

@@ -1,0 +1,15 @@
+Trade knockback uses the OTHER fighter's speed at half scaling. Solo, build punch-16, 0 ms ping, 2026-11-23.
+Spec: {"kind":"trade","vsBot":true,"reps":3,"period":2.6,"grace":0.10,"botRun":30,"offsets":[0,0.02]}
+The player stands; the server bot runs in at WalkSpeed 30 and presses on the same beat (0 or +0.02 s).
+Speeds are the SERVER's, from its own position samples over the last 0.1 s (never the body's reported velocity).
+Placeholder formula: launch = Base 24 + other's speed x SpeedScale 2 x TradeSpeedShare 0.5.
+
+[STUDY] TRADE SparringBot<->spicycaik  B was startup (throw due +0.001)  speedA 30.1 speedB 0.0  |  A launched 24.0 (from B's speed x 0.50)  B launched 54.1 (from A's speed x 0.50)
+[STUDY] TRADE spicycaik<->SparringBot  B was startup (throw due +0.000)  speedA 0.0 speedB 30.2  |  A launched 54.2 (from B's speed x 0.50)  B launched 24.0 (from A's speed x 0.50)
+[STUDY] TRADE spicycaik<->SparringBot  B was active  (throw due -0.002)  speedA 0.0 speedB 30.9  |  A launched 54.9 (from B's speed x 0.50)  B launched 24.0 (from A's speed x 0.50)
+[STUDY] TRADE spicycaik<->SparringBot  B was startup (throw due +0.017)  speedA 0.0 speedB 29.5  |  A launched 53.5 (from B's speed x 0.50)  B launched 24.0 (from A's speed x 0.50)
+(A/B in each line is whichever punch the server resolved first; "A" = the hitter in that line.)
+
+Expected: standing player 24 + 30 x 2 x 0.5 = 54; running bot 24 + 0 = 24. Measured 53.5-54.9 and 24.0. 4 of 6 rows traded;
+the other 2 were not logged as trades (not investigated; the bot arrives at speed and the pair may not overlap at the
+same moment).

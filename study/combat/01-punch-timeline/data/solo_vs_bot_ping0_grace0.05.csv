@@ -1,0 +1,21 @@
+# Solo (player A vs server bot B), 0 ms simulated ping, startup 0.16, grace 0.05, build punch-13, 2026-11-23.
+i,kind,planned,pingA,pingB,arrA,arrB,gap,outcome,hitter,bPhase,bStatus,throwDue,launchA,launchB,starts,refused
+1,trade,-0.16,2,0,0.034,-0.151,-0.184,hit,SparringBot,idle,none,,24.0,,0,1
+2,trade,-0.12,2,0,0.032,-0.116,-0.148,hit,SparringBot,startup,cancelled,0.145,24.0,,0,0
+3,trade,-0.08,2,0,0.017,-0.067,-0.083,hit,SparringBot,startup,cancelled,0.080,24.0,,0,0
+4,trade,-0.04,2,0,0.032,-0.034,-0.066,hit,SparringBot,startup,cancelled,0.062,24.0,,0,0
+5,trade,+0.00,1,0,0.016,0.001,-0.015,trade,SparringBot,startup,,0.013,24.0,24.0,0,0
+6,trade,+0.04,2,0,0.032,0.049,+0.017,trade,spicycaik,startup,,0.014,24.0,24.0,0,0
+7,trade,+0.08,2,0,0.033,0.083,+0.050,trade,spicycaik,startup,,0.047,24.0,24.0,0,0
+8,trade,+0.12,2,0,0.032,0.133,+0.101,hit,spicycaik,startup,cancelled,0.098,24.0,,0,0
+9,trade,+0.16,2,0,0.015,0.165,+0.150,hit,spicycaik,startup,cancelled,0.147,24.0,,0,0
+10,trade,-0.16,2,0,0.031,-0.150,-0.181,hit,SparringBot,idle,none,,24.0,,0,1
+11,trade,-0.12,2,0,0.032,-0.118,-0.150,hit,SparringBot,startup,cancelled,0.146,24.0,,0,0
+12,trade,-0.08,2,0,0.033,-0.068,-0.101,hit,SparringBot,startup,cancelled,0.097,24.0,,0,0
+13,trade,-0.04,2,0,0.032,-0.034,-0.066,hit,SparringBot,startup,cancelled,0.063,24.0,,0,0
+14,trade,+0.00,2,0,0.032,0.015,-0.017,trade,SparringBot,startup,,0.013,24.0,24.0,0,0
+15,trade,+0.04,2,0,0.032,0.048,+0.016,trade,spicycaik,startup,,0.013,24.0,24.0,0,0
+16,trade,+0.08,2,0,0.032,0.083,+0.051,trade,spicycaik,startup,,0.047,24.0,24.0,0,0
+17,trade,+0.12,2,0,0.032,0.133,+0.101,hit,spicycaik,startup,cancelled,0.098,24.0,,0,0
+18,trade,+0.16,2,0,0.031,0.163,+0.132,hit,spicycaik,startup,cancelled,0.129,24.0,,0,0
+# [STUDY-SUM] startup 0.16 grace 0.05 | |gap|~0.00: 4/4, ~0.04: 2/2, ~0.08: 0/3, ~0.12: 0/4, ~0.16: 0/3, ~0.20: 0/2 trade | own windup ahead of server start avg 16 min 15 max 18 (n=16) | own fist ahead of server throw avg 10 min 8 max 11 (n=8) | other's windup seen avg 130 min 127 max 144 (n=18) | local refusals 0 rollbacks 2

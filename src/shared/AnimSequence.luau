@@ -7,6 +7,10 @@ local AnimSequence = {}
 
 --- The name of the marker on the frame a swing strikes.
 AnimSequence.STRIKE_EVENT = "Hit"
+--- The arm a clip's own weapon pose hangs under.
+AnimSequence.WEAPON_ARM = "Right Arm"
+
+local LIMBS = { "Head", "Right Arm", "Left Arm", "Right Leg", "Left Leg" }
 
 function AnimSequence.build(name: string, clip: any): KeyframeSequence
 	local sequence = Instance.new("KeyframeSequence")
@@ -43,9 +47,25 @@ function AnimSequence.build(name: string, clip: any): KeyframeSequence
 		root.Weight = 0
 		local torso = poseFor("Torso")
 		root:AddSubPose(torso)
-		for _, limb in { "Head", "Right Arm", "Left Arm", "Right Leg", "Left Leg" } do
+		local limbs: { [string]: Pose } = {}
+		for _, limb in LIMBS do
 			if frame.pose[limb] then
-				torso:AddSubPose(poseFor(limb))
+				limbs[limb] = poseFor(limb)
+				torso:AddSubPose(limbs[limb])
+			end
+		end
+		-- A HELD WEAPON that a clip moves on its own (a pose named for the weapon's part, e.g.
+		-- "HT_Weapon_SamuraiKatana"; Client/Controllers/WeaponController joins such a part to the right arm with a
+		-- Motor6D): its pose hangs under the right arm's.
+		for part in frame.pose do
+			if part ~= "Torso" and not table.find(LIMBS, part) then
+				local arm = limbs[AnimSequence.WEAPON_ARM]
+				if not arm then
+					arm = poseFor(AnimSequence.WEAPON_ARM)
+					limbs[AnimSequence.WEAPON_ARM] = arm
+					torso:AddSubPose(arm)
+				end
+				arm:AddSubPose(poseFor(part))
 			end
 		end
 		keyframe:AddPose(root)

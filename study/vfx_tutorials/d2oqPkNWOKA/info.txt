@@ -1,0 +1,44 @@
+﻿Title:    Roblox VFX | Elemental Guns (OPEN-SOURCE + TIMELAPSE)
+Channel:  Zonito
+Length:   26:51
+Uploaded: 20250223
+Views:    16432
+URL:      https://www.youtube.com/watch?v=d2oqPkNWOKA
+
+Chapters:
+  [00:00] Fire Rifle Weapon Aura
+  [02:25] Water Cannon Shoot Effect
+  [06:12] Fire Rifle Shoot Effect
+  [09:43] Water Cannon Projectile
+  [12:12] Water Cannon Projectile Impact
+  [15:01] Fire Rifle Projectile
+  [16:37] Fire Rifle Projectile Impact
+  [18:10] Setup & Scripting
+  [23:15] Weapon Spawning Effect
+  [25:15] Ground Effects
+  [26:25] Showcase & result
+
+Description:
+🔥💧
+🔗 Subscribe & Join my Discord server for the free place file:
+✦   https://discord.gg/e97DFHFFdN
+✦✦✦✦✦✦✦✦✦✦✦✦✦✦✦✦✦✦✦✦✦✦✦✦✦✦✦✦
+
+✅ Timestamps / Chapters
+0:00 Fire Rifle Weapon Aura
+2:25 Water Cannon Shoot Effect
+6:12 Fire Rifle Shoot Effect
+9:43 Water Cannon Projectile
+12:12 Water Cannon Projectile Impact
+15:01 Fire Rifle Projectile
+16:37 Fire Rifle Projectile Impact
+18:10 Setup & Scripting
+23:15 Weapon Spawning Effect
+25:15 Ground Effects
+26:25 Showcase & result
+
+✦✦✦✦✦✦✦✦✦✦✦✦✦✦✦✦✦✦✦✦✦✦✦✦✦✦✦✦
+
+🆓 All assets are free to use in your own games.
+✦ VFX by Zonito / ZonitoRBLX
+✦ Scripting by Zonito / ZonitoRBLX

@@ -17,6 +17,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Abilities = require(ReplicatedStorage.Shared.Config.Abilities)
+local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local AbilityKit = require(ReplicatedStorage.Shared.Core.AbilityKit)
 local Blink = require(ReplicatedStorage.Shared.Core.Blink)
 local Payout = require(ReplicatedStorage.Shared.Core.Payout)
@@ -199,6 +200,18 @@ for skillId in book.KitSwings :: { [string]: any } do
 	end
 	TIMINGS[skillId] = function()
 		return Knit.GetController("CombatController"):GetSkillTiming(skillId)
+	end
+end
+
+-- THE FOUR ACTIVE KITS' SPECIALS (Config/CombatConfig.Specials): SpecialController plays the press on this
+-- body and tells the server, which decides every hit. The handlers above this are the archived kits': no
+-- active kit gives those skills, so no key reaches them.
+for skillId in CombatConfig.Specials :: { [string]: any } do
+	HANDLERS[skillId] = function()
+		return Knit.GetController("SpecialController"):Use(skillId)
+	end
+	TIMINGS[skillId] = function()
+		return Knit.GetController("SpecialController"):Timing(skillId)
 	end
 end
 

@@ -1,0 +1,1536 @@
+﻿[00:00] Welcome back everybody. Today I'm going
+[00:01] to be showing you how to make this wind
+[00:03] breathing slash in Roblox Studio. Today
+[00:05] I thought I'd step it up a bit. We're
+[00:06] going to use some beams, we're going to
+[00:08] do some meshes. I have a bit of coding,
+[00:10] so I hope we are able to learn
+[00:11] something. And let's get into it. All
+[00:13] right, so I get my part in, put my
+[00:15] attachment in it, and then we'll just
+[00:18] throw particle in it. For slashes I do a
+[00:20] lifetime of like 0.2 0.3. It's probably
+[00:23] not a huge deal. We're going to do 0.3.
+[00:26] Uh set your speed to 0.001.
+[00:30] We need this to face perpendicular and
+[00:32] if your speed is zero,
+[00:34] it'll just disappear.
+[00:36] So, set that to 0.01. If you have a
+[00:38] plugin like me, just
+[00:41] change that to one, your uh emit count.
+[00:45] Cuz then when we actually code it, it'll
+[00:46] make this a lot easier. If you don't
+[00:48] have a plugin, just add an attribute
+[00:50] right here. You can go up. That's wrong.
+[00:54] Just set it to number name it whatever.
+[00:56] If you're trying to follow along with
+[00:57] me, just name it the same thing. This
+[00:59] will set So, we just when we run the
+[01:01] code, it'll tell it how many of this
+[01:02] particle to emit once. Light influence
+[01:04] to zero, I don't want that up.
+[01:07] Size we'll probably have to mess with.
+[01:09] I'll put it like five for now. And then
+[01:11] I'm just going to try and find a slash
+[01:12] texture. I'm kind of going to go for
+[01:14] something like sharp and broken up cuz
+[01:16] that kind of fits the theme of what I'm
+[01:18] doing. If you're doing something
+[01:19] different, you're going to want to
+[01:20] change it, but if you have a plugin like
+[01:22] me, like Sonido Visuals, which I'd get
+[01:24] by the way if you don't have it already,
+[01:26] there are a bunch of slashes here. So,
+[01:28] you shouldn't have a problem finding
+[01:29] what you need. Um this one might work to
+[01:31] start out. I'm going to Actually, I'm
+[01:34] just going to turn this off.
+[01:36] Uh I'm going to loop emit this. If you
+[01:38] have this plugin, it's pretty easy to
+[01:40] follow along. If you have VFX Suite, I
+[01:42] think it's the same thing. I'm going to
+[01:44] set my color to like a dark green.
+[01:48] I'm going to do my base color first. And
+[01:50] then we'll build on top of it. Rotation
+[01:52] speed, we'll just up this a bit.
+[01:55] This will make it rotate further over
+[01:57] the lifetime. I think that's backwards.
+[02:01] Um
+[02:02] -190 -180
+[02:05] Good enough.
+[02:07] There we go. Slash.
+[02:09] I'm actually just going to up this now
+[02:10] cuz I can already see it's too small.
+[02:12] And then I might find a second one.
+[02:15] This might be good. This one's got a
+[02:16] nice little line in the middle of it.
+[02:19] Yeah, it's just too small. And I might
+[02:21] make it black since it's pretty tiny.
+[02:24] And we're going to layer this under
+[02:26] Z offset doesn't have to be that high
+[02:28] cuz we're only layering textures below
+[02:30] and above each other.
+[02:32] So they just have to differ by 1/1000.
+[02:35] So I could even do something like this.
+[02:36] If you're not trying to layer an effect
+[02:38] over a character or the ground or
+[02:39] something, you really don't need this
+[02:40] turned that high at all. And this is
+[02:42] sticking out a bit at the end. Something
+[02:44] I like to do sometimes, if you have a
+[02:46] plugin like this, you can just retime
+[02:48] it.
+[02:49] So I'll cut it in half for now and then
+[02:50] later we can just double it again to
+[02:52] speed it back up. But this actually lets
+[02:53] me see
+[02:55] what's going on cuz my lifetime's so
+[02:57] small. So this is my black one.
+[03:00] Going to rotate it. I don't actually
+[03:02] know how far. That's the wrong
+[03:04] direction. I don't actually know if I
+[03:05] like the black.
+[03:08] We'll probably make it a darker green
+[03:09] but not like pitch black. And I'm
+[03:11] realizing this texture kind of just
+[03:12] disappears at the end. It doesn't fade
+[03:14] as well as I'd like it to. It might not
+[03:16] matter actually once we speed this up
+[03:18] again, but I might do transparency fade
+[03:20] just on this one. So even something
+[03:22] slight like this is
+[03:24] better. And make sure you actually add
+[03:26] another point.
+[03:28] Cuz if you were to just slide the end
+[03:29] up, it's going to start disappearing
+[03:30] immediately, which we don't want. So
+[03:32] we're going to try and leave it at zero
+[03:34] transparency and delay it a bit. Now I'm
+[03:36] going to try and find a smaller one that
+[03:38] I can make glow with a brighter green
+[03:40] and then we can duplicate it and rotate
+[03:42] it a bit to just give it some texture,
+[03:44] which this one's actually perfect, I
+[03:46] think. Uh we're going to have to up that
+[03:48] a lot. Shade of green It not actually be
+[03:50] that great.
+[03:52] I think I want more yellow. So, this is
+[03:55] backwards.
+[03:56] So, instead of a mid from the top, we're
+[03:58] going to go bottom.
+[04:01] And now you can see the texture is
+[04:02] facing that direction. So, rotation
+[04:05] speed, we want that to be way up cuz I
+[04:06] don't think this texture spins at all.
+[04:08] Nope, it doesn't.
+[04:11] So,
+[04:13] that's probably too small still.
+[04:15] And I think this is how many degrees it
+[04:17] turns per second. So, if you have a low
+[04:19] lifetime like me, you're going to want
+[04:21] to turn this way above 360. And I'm
+[04:24] going to flip that.
+[04:25] And we'll size it up a bit and we'll
+[04:28] layer it over. Maybe if I size it
+[04:31] Yeah, it doesn't look that bad on the
+[04:33] outside.
+[04:34] It is not going far enough though.
+[04:37] So, we're going to tone this down a bit,
+[04:39] maybe 130.
+[04:43] 120, my rotation speed's too high now.
+[04:45] Kind of just have to play with the
+[04:46] rotation values until it works.
+[04:48] Sometimes the
+[04:50] getting directions correct is a little
+[04:52] bit annoying.
+[04:53] My up that again.
+[04:55] And now I'm going to add a second one in
+[04:57] here and I'm just going to make it a bit
+[04:59] smaller and rotate slightly further back
+[05:02] towards the tail end of it.
+[05:05] So, let's see, like that maybe.
+[05:07] There we go.
+[05:11] Uh we'll probably make it
+[05:12] darker. We don't want this one to be as
+[05:14] noticeable.
+[05:15] But, I want to try and give this some
+[05:17] contrast. We could also do some
+[05:21] more yellow.
+[05:24] Like a lime green, that's probably too
+[05:26] much.
+[05:27] Something like this maybe.
+[05:29] Let's do a negative point one
+[05:33] on this one.
+[05:36] In Demon Slayer, you can see the green
+[05:38] kind of just has like super bright
+[05:40] yellowish spots in them. So, I think I'm
+[05:43] going to try and layer these together,
+[05:44] but I don't want it to be
+[05:46] super noticeable.
+[05:49] Like this and then I'll probably have to
+[05:50] turn the brightness down
+[05:52] just slightly. That looks dumb. We're
+[05:55] not going to do that. I think I'm going
+[05:57] to find another texture here. Don't be
+[05:59] afraid to just like spam {slash}
+[06:01] textures cuz you're only emitting one
+[06:03] and it does introduce some lag to have
+[06:05] to loop through a bunch of these, but
+[06:07] it's
+[06:08] to my knowledge not horrible.
+[06:11] I mean, don't go crazy, but it's fine if
+[06:13] you use multiple textures. Slashes are
+[06:15] very hard to get right when you only use
+[06:17] a couple. I mean, if you make your own
+[06:19] textures, you could probably do it
+[06:21] really easily cuz do you have a lot
+[06:22] more, you know, flexibility with that.
+[06:24] But we're going to use pre-made textures
+[06:28] for this. Um this one might work. I
+[06:30] don't know. This one's kind of weird.
+[06:32] Okay. Um
+[06:34] that's not actually horrible. It's kind
+[06:36] of nice. Gives it a little bit of a
+[06:38] noisy texture.
+[06:40] We'll leave it for now. See, this one's
+[06:42] kind of got a sharp edge to it. It might
+[06:44] look dumb, but we can try it.
+[06:47] Uh we're going to have to flip that cuz
+[06:48] it's going backwards.
+[06:50] Wherever bottom is. Uh I think it
+[06:52] rotates on its own, so we probably don't
+[06:54] need 180. That's too far actually, but
+[06:58] oh that's rotation speed, too. This
+[06:59] might not look too horrible if we just
+[07:01] put it out and then do
+[07:04] this. Just make it transparent.
+[07:07] Sometimes it's nice to have like
+[07:09] pretty transparent textures under there.
+[07:12] It kind of adds a little glowish look to
+[07:15] it. It's not really glow, but you get
+[07:17] what I mean. I might also add this
+[07:19] texture in here. See if we can get
+[07:21] another small little super bright area.
+[07:25] Um I don't know where it is.
+[07:29] It's way on the outside. We'll do like
+[07:32] 30. I want to crank this way up for a
+[07:34] second.
+[07:36] We'll lower that. That's actually a
+[07:38] really nice texture. I don't think I've
+[07:39] ever used that.
+[07:41] I might actually want multiple of these,
+[07:42] So, I'm going to go here. I'm going to
+[07:44] up my mid count.
+[07:46] And again, you can just come down here
+[07:48] and change the number if you don't have
+[07:49] a plug-in.
+[07:50] And then I'm going to randomize the
+[07:51] size.
+[07:53] Let's just try like 1.5.
+[07:57] It might be a bit much.
+[08:00] It's not horrible. Five might have been
+[08:02] too many for this though.
+[08:04] And I'm going to randomize my rotation.
+[08:06] Let's say like 30-ish.
+[08:11] Should be 210.
+[08:14] 30's too much. Maybe just 10.
+[08:18] Let's try that.
+[08:19] Not too bad. I might make it bigger
+[08:22] though. See, that's kind of nice. I
+[08:24] might add another one to make it go a
+[08:25] lot slower so it lags behind a bit. For
+[08:29] now, I'm just trying to get it to
+[08:30] rotate.
+[08:32] Just slightly but not too much.
+[08:35] Okay, that's fine actually. Then I'm
+[08:37] going to keep it on this tail end here.
+[08:39] I might do -40 to like
+[08:43] -120.
+[08:46] Maybe that might be
+[08:48] Eh, no, that's kind of nice. Let's see
+[08:50] what it looks like actually at speed
+[08:52] now.
+[08:58] Something about it looks off.
+[09:01] And I'm not sure what.
+[09:02] Could just transparency fade everything?
+[09:06] Like this. We'll just try it.
+[09:09] It's easy enough to undo it if it looks
+[09:11] dumb. Okay, well, it's kind of hard to
+[09:13] see when this super bright one's just
+[09:17] not transparent at all. Okay, we're
+[09:19] going to mess with all the other ones.
+[09:23] Go up, pulse at .6. I might move back to
+[09:26] .5.
+[09:28] Uh with the dot there. So, now they'll
+[09:31] start disappearing
+[09:33] slightly sooner.
+[09:36] We'll up this.
+[09:39] And that doesn't look that bad.
+[09:42] Okay, so I'll put this back now. We kind
+[09:44] of got a main slash.
+[09:46] We don't need to fine-tune it as much.
+[09:49] So I'm thinking now I might actually
+[09:50] just add some beams. So I'm going to I'm
+[09:53] going to stop looping that and then I'm
+[09:55] just going to emit this just so we can
+[09:56] see the actual shape of it.
+[09:59] And then I had a texture somewhere.
+[10:03] This was all I recorded this before we
+[10:05] ended up really bad and the slash just
+[10:07] looked like garbage. So I'm redoing it.
+[10:10] I will add another attachment just for
+[10:12] organization purposes. We're adding an
+[10:15] attachment.
+[10:17] >> [snorts]
+[10:17] >> And then what I'm going to do, I'm going
+[10:19] to move this out to one end. We'll just
+[10:22] call it nine. It might not be a bad idea
+[10:24] for it to stick a bit out actually.
+[10:27] Say 9.5.
+[10:29] And we'll go
+[10:31] I'm bad at math. What is it? -19 the
+[10:33] opposite direction? So it matches. And
+[10:36] now we're going to add a beam in.
+[10:38] I'll put the texture I had.
+[10:43] And this texture will be open sourced.
+[10:45] I'm going to give this whole file away
+[10:46] for free in my server. So if you want
+[10:48] it, just go get it.
+[10:50] It's a texture I made. It's not amazing,
+[10:52] but it works. So I'm going to use it.
+[10:55] And now attachment one or attachment
+[10:58] zero, just put it in one of them.
+[11:01] Do this to the other one.
+[11:02] We want our speed to be zero. We're
+[11:05] going to re-enable that so it re-centers
+[11:07] it. And then curve size. You want your
+[11:09] curve size
+[11:11] to make a perfect circle. It's going to
+[11:12] be your diameter divided by 1 and 1/2
+[11:15] or just times 2/3. Doesn't matter. It's
+[11:18] 12.6 repeating.
+[11:20] Okay, that's not what I said at all.
+[11:26] 12.6 repeating. And now we're going to
+[11:28] have to rotate this so it actually goes
+[11:30] out. We're going 90 degrees.
+[11:33] And now it'll be a perfect semicircle.
+[11:38] And we could just duplicate this and go
+[11:39] the other side if you're trying to make
+[11:41] something with a circle. We're going to
+[11:42] go I'm going to go zero on the tail end
+[11:44] and just make the end really big.
+[11:48] That's all right. Face camera, we want
+[11:50] that on.
+[11:52] Just so I can view it from any angle cuz
+[11:54] if you look at it from the top, it'll
+[11:55] just go flat and that's weird.
+[11:58] Segments, I'll probably turn that up a
+[12:00] bit. 50s might be a bit high but it will
+[12:03] work. Oh yeah, this is another issue our
+[12:05] blocks has. The rendering for beams is
+[12:08] really horrible.
+[12:09] Did you
+[12:11] You can see the tail end through one end
+[12:13] of it. It only works on one side.
+[12:16] I don't think there's a way around this
+[12:17] but with quick things like slashes, it's
+[12:19] not a huge deal. So now I'm going to
+[12:22] copy this whole thing
+[12:24] and I'm just going to add a bunch of
+[12:25] these
+[12:26] to make it broken up. I know we have
+[12:28] some textures
+[12:30] I don't know why I said we. I know they
+[12:32] have some textures in this plugin that
+[12:34] have like more jagged edges like this
+[12:36] one that probably work real well with a
+[12:38] beam. I'll probably go like five.
+[12:42] I think I'll turn the end up so you can
+[12:43] actually see that. Maybe zero on the
+[12:45] front end.
+[12:46] Then we'll just make the tail end
+[12:49] a bit bigger. I'm going to do light
+[12:50] emission cuz this has some black in it
+[12:52] and I don't like that.
+[12:54] I'll probably just make this
+[12:56] That That just looks dumb now.
+[13:00] What if you just put this whole thing
+[13:01] black and put it behind it?
+[13:06] It kind of works. I don't like this
+[13:07] black at the end.
+[13:09] So I'm going to
+[13:11] Well, I'm going to lower this first
+[13:13] cuz that's real high.
+[13:16] >> [snorts]
+[13:16] >> And then I'm kind of just going to drag
+[13:18] this transparency
+[13:21] up
+[13:22] and that kind of fixes it.
+[13:25] It's not a huge deal.
+[13:27] And I don't want this to stick out at
+[13:29] the end.
+[13:30] So, I'm going to we'll just move this
+[13:33] up. Move this down to random point.
+[13:36] Then I'm going to take this and add
+[13:38] another one.
+[13:40] So, that will completely cut off this
+[13:41] area from showing at all. And now it
+[13:43] looks fine. Keep in mind you can sit
+[13:45] here and fine-tune this forever, but
+[13:47] it's going to move so fast you're not
+[13:48] really going to see. So, it's not a huge
+[13:50] deal. Then I might duplicate this again.
+[13:53] I'll see if I can find a different
+[13:54] texture like this one. I actually use
+[13:57] for a lot of beam slashes. It works well
+[13:59] if you just cut the ends off with
+[14:00] transparency.
+[14:02] I might turn that up.
+[14:05] 10 was
+[14:06] real overkill actually. I think I'm
+[14:08] going to make this a darker green.
+[14:11] .1 maybe.
+[14:13] That's all right.
+[14:15] Again, we'll just cut off this front
+[14:17] part.
+[14:18] Cut off the end.
+[14:22] And I don't really want any of this.
+[14:25] So, I'm just going to
+[14:26] drag that till like here.
+[14:29] Now, it's kind of hard to see where the
+[14:31] dots are. And I'll put it over the
+[14:33] black, but behind our
+[14:35] main one. So, .05.
+[14:38] And I probably want this up cuz now it's
+[14:40] just getting cut off and that just looks
+[14:42] stupid. Can add some brightness to this.
+[14:44] Three doesn't really ruin it.
+[14:46] So, now I'm going to duplicate this.
+[14:49] We're going to cut these out. I don't
+[14:51] really want these. I'll put them on the
+[14:52] main slash.
+[14:55] Speaking of it, I should probably just
+[14:56] make this whole thing bigger.
+[14:58] Uh that didn't work.
+[15:01] >> [snorts]
+[15:01] >> We'll go
+[15:02] If you have VFX Forge, this is really
+[15:04] easy. You can just multiply the width
+[15:06] values of all of it. And now my life is
+[15:08] going to be a lot easier if I add an
+[15:10] attachment for every beam.
+[15:13] So, I don't have to duplicate and try
+[15:15] and find which two are what.
+[15:17] Just keep it under one.
+[15:19] Duplicate that. Move it up.
+[15:22] Get rid of these two.
+[15:24] >> [snorts]
+[15:25] >> And now
+[15:27] I'm going to lower this again.
+[15:30] I'm just going to add a bunch more just
+[15:31] trailing around it. If you've played the
+[15:34] Hinokami Chronicles games,
+[15:37] you've probably seen they do this with a
+[15:38] lot of their slashes. They'll layer a
+[15:41] bunch of beams.
+[15:42] I'm not sure if they call it beams and I
+[15:44] assume they use Unreal Engine.
+[15:46] That's what it's called in a Roblox and
+[15:48] and it looks the same, so that's what
+[15:49] I'm going to call it. I'm just going to
+[15:51] make a
+[15:52] random shape here.
+[15:56] And that's
+[16:00] not horrible, actually. So, that's fine.
+[16:02] I'll probably add a shorter one on the
+[16:04] front. This one I'm not going to make a
+[16:06] perfect circle, so I'm going to have to
+[16:08] mess with the width values a bit. I'm
+[16:10] going to move this up to like here.
+[16:14] And we're going to want to rotate it
+[16:15] towards just the curve.
+[16:20] Oh, do the same for this.
+[16:23] Probably not a huge deal. And then yeah,
+[16:25] you can see our width is way too high.
+[16:28] Or our curve size.
+[16:30] Well, let's try 55, maybe.
+[16:33] Uh
+[16:35] Yeah, that worked pretty well. I didn't
+[16:37] think it worked first try.
+[16:40] Sometimes you just got to play around
+[16:41] with those values until it doesn't look
+[16:43] stupid.
+[16:45] But, that's fine.
+[16:46] And then I'll just duplicate it and add
+[16:48] another one down here.
+[16:52] And I'll probably change this.
+[16:55] We don't want our sizes to all be
+[16:57] exactly the same.
+[17:00] I mean, like I said, that it's going to
+[17:01] go really quick, so it probably doesn't
+[17:03] actually matter.
+[17:04] I'm just picky about some stuff like
+[17:06] this.
+[17:07] Just do whatever you want, man.
+[17:09] Uh maybe we'll move this down.
+[17:13] I might move these two outward just
+[17:15] slightly.
+[17:20] There we go. That's fine. Now, I'll
+[17:22] probably duplicate them. Okay, where'd
+[17:24] they go?
+[17:25] And I'll move these inside, too.
+[17:28] Cuz that kind of works. And you'll see
+[17:30] they clip through each other a lot.
+[17:32] Uh it's not going to be that huge of a
+[17:33] deal once we actually play it, just cuz
+[17:36] you know, it's going to move so fast
+[17:38] you're not even going to see. I'm going
+[17:39] to turn this off now that I actually
+[17:41] have my size correct. That was if you
+[17:43] have VFX Forge, just shift R by the way
+[17:45] to enable.
+[17:46] And I think pressing R just emits once.
+[17:49] It's really not that horrible, actually.
+[17:51] I might add some tiny ones trailing
+[17:54] behind and like to the top. You kind of
+[17:56] want it to like break away and get
+[17:58] thinner as you get away from this main
+[18:00] slash. Again, we'll just take this,
+[18:03] duplicate it,
+[18:05] move it back.
+[18:08] We're going to move this way out.
+[18:10] Like here.
+[18:12] Then I'll make this one
+[18:14] tiny tiny.
+[18:17] Go like that.
+[18:21] Again, I kind of just
+[18:23] rotate it until it's tangent to the
+[18:25] curve.
+[18:29] It's probably not a huge deal.
+[18:33] And that kind of works. I might want to
+[18:34] move it more in.
+[18:37] There we go.
+[18:38] And I might make these glow a bit more,
+[18:40] just cuz they're off to the side. And
+[18:42] I'll make it a lot smaller.
+[18:44] Like that.
+[18:47] I'll probably make it slightly bigger.
+[18:48] And we're just going to throw these
+[18:50] around.
+[18:51] So, we'll put one like way out here, I
+[18:53] guess.
+[18:55] Well, I don't know if I want to rotate
+[18:56] it.
+[18:58] Move it down.
+[19:00] Maybe a tiny bit.
+[19:04] There we go. Back there.
+[19:06] Um
+[19:08] Actually, that's
+[19:10] This one is
+[19:13] not facing
+[19:14] correct way.
+[19:17] My texture's also just weird. It like
+[19:19] kind of
+[19:20] I mean, you can kind of see it on this
+[19:21] big one. It kind of bends.
+[19:25] I just messed up when I made it.
+[19:28] Uh curve size will probably go down a
+[19:31] lot.
+[19:33] Uh two's way too extreme.
+[19:39] Five here, maybe.
+[19:42] Good enough.
+[19:45] And then I'll put a couple up here at
+[19:46] the front.
+[19:49] Um
+[19:51] We'll move these way up.
+[20:04] I'm kind of just focusing on this front
+[20:06] one
+[20:07] cuz
+[20:08] if you try and duplicate two at the same
+[20:10] time, it's going to be real hard to get
+[20:11] them to line up.
+[20:14] >> [snorts]
+[20:14] >> And then I'll just move this slightly.
+[20:18] Whatever, good enough. It's not perfect,
+[20:21] but it works. I might actually move this
+[20:23] one in.
+[20:24] That's not even the right one.
+[20:26] Move it to the inside.
+[20:30] Here we go. That's probably more beams
+[20:32] than you're actually going to want to
+[20:33] use, but this is just for a tutorial, so
+[20:36] I'm just messing around with it.
+[20:39] I assume in actual game this would
+[20:40] introduce a decent amount of lag. I know
+[20:42] I said I'd throw them all under an
+[20:44] attachment just for organization, but if
+[20:46] we code this, we're actually going to
+[20:47] want them all under one because we're
+[20:49] going to want to rotate this attachment,
+[20:51] and then I'll just turn the whole thing.
+[20:53] It's a lot more complicated to try and
+[20:55] rotate all of these separately
+[20:58] around your
+[21:00] you know, pivot point. So, just put them
+[21:01] under one.
+[21:03] Then we can very easily just change
+[21:04] this. Don't actually like this one in
+[21:06] the front.
+[21:08] We're just going to
+[21:10] get that out of here. Some of them emit
+[21:13] this back again.
+[21:15] Cuz now I'm going to try and just add
+[21:16] some random like
+[21:18] miscellaneous particles to it.
+[21:20] And I think I'm going to size this up
+[21:22] actually cuz now our beams are way too
+[21:24] big.
+[21:26] Good enough. And I might end up making
+[21:28] some of these smaller ones a bit bigger
+[21:30] start slash is thinner. So now I'm going
+[21:33] to group this.
+[21:35] Let's call this Okay, why is caps on?
+[21:38] Call this slash group it.
+[21:43] Doesn't matter what you name it.
+[21:45] Now I'm going to add another part in
+[21:47] here. Just duplicate it cuz that's easy.
+[21:51] >> [snorts]
+[21:51] >> I'll just name this slight VFX or
+[21:53] something.
+[21:54] Just whatever.
+[21:56] And now we're going to just add
+[21:59] parts along the slash and then we're
+[22:01] going to emit particles out of it to add
+[22:02] little specs. Keep in mind our slash is
+[22:05] going to start more back here. For now
+[22:07] the beams are just sitting up front.
+[22:10] So probably do something like this. Move
+[22:12] this in
+[22:14] to match this a bit more.
+[22:17] We'll duplicate that again.
+[22:20] Um rotate it slightly. I do like three
+[22:23] to five of these. Uh we're going to make
+[22:25] these transparent cuz we don't want that
+[22:27] in our face.
+[22:29] And we're just going to add a particle
+[22:30] in here. Our lifetime we probably don't
+[22:32] want too high compared to the actual
+[22:34] slash. I do like 0.4 0.6.
+[22:38] And then I'll put my size. Actually I'm
+[22:41] not going to put that down.
+[22:44] I'm going to if you have a plugin for
+[22:45] this show paths. If not you'll just have
+[22:47] to mess with it.
+[22:49] We're going to change That's front so we
+[22:52] want back. We're going to make it go in
+[22:54] the direction of the slash.
+[22:55] And then I like to block it
+[22:58] to the part and then change our
+[23:00] acceleration.
+[23:02] Which I think that's the wrong axis.
+[23:06] 10's probably too much. I'm just trying
+[23:08] to play with the numbers so we see the
+[23:10] direction.
+[23:12] Like that. And that'll occur a little
+[23:13] bit. Doesn't really fit the theme, but
+[23:15] I'll probably add some little specs just
+[23:19] around. Actually, I think a star would
+[23:21] work better.
+[23:24] Where's a star?
+[23:27] Something like this maybe. That's all
+[23:30] right, I guess.
+[23:32] And I'm going to I did this in the
+[23:34] explosion video if you watched it.
+[23:36] I'm just going to make these sparkle a
+[23:38] little bit by just adding some random
+[23:40] bumps in here.
+[23:42] And the lifetime's actually super short,
+[23:44] so I think you only need two bumps.
+[23:46] Going to move this up a bit.
+[23:51] I always make this last one just a bit
+[23:52] longer.
+[23:53] That's kind of just personal preference,
+[23:55] I guess, but it gives it a nice little
+[23:57] fade out.
+[23:59] And this is too big.
+[24:02] So I'm just going to
+[24:04] There we go, like that.
+[24:05] Randomize rotation a bit.
+[24:08] And I'm not liking this texture at all.
+[24:13] Something like this is a bit better.
+[24:15] It has a bit of a shape to it, but you
+[24:17] can still
+[24:19] see it looks like a dot. Um emit count,
+[24:23] we can stick with like five for now.
+[24:26] And now I'm actually going to loop emit
+[24:28] the entire model.
+[24:34] And actually, since these are flashing,
+[24:35] I'm going to put the lifetime
+[24:38] in a much wider range. Could also just
+[24:42] add some specs cuz that's
+[24:45] always easy. Uh size for these, I just
+[24:48] keep them constant. Five's probably too
+[24:49] high.
+[24:51] Two, maybe three.
+[24:53] Good enough. We'll do transparency fade
+[24:55] out. And normally, I'm real religious
+[24:58] about like
+[25:00] fading in. If you're doing a slash, it
+[25:02] kind of just helps it to give impact if
+[25:04] it just appears out of nowhere. I lied.
+[25:07] I think I do want these to fade in.
+[25:10] Just a little bit.
+[25:14] Uh
+[25:15] three. We'll probably move this up just
+[25:17] slightly, so we have a wider window
+[25:19] where it's actually glowing.
+[25:21] And five is probably too many cuz
+[25:23] they're so big. I think I'm going to
+[25:25] move these out, actually, cuz now our
+[25:27] beams are getting covered up. And my
+[25:29] shape is real weird, actually.
+[25:32] I'm now realizing. So, I'm going to move
+[25:33] this out.
+[25:36] So, it fits the curve a bit better.
+[25:41] Probably move these two slightly over.
+[25:45] There we go. It's a bit better of a
+[25:49] curve now. And now that one's way off,
+[25:51] though. They are
+[25:53] pretty short, though.
+[25:55] So, I don't know if I'm going to raise
+[25:57] that.
+[25:59] Raise that up a bit.
+[26:01] Cuz our beams are real big now. So, now
+[26:03] I'm actually sync this up with the
+[26:05] animation.
+[26:07] Uh we're first of all going to find
+[26:09] where the actual slash is. There's the
+[26:11] first one.
+[26:12] This is a scythe animation, by the way.
+[26:14] So, the sword doesn't really line up
+[26:15] perfectly. But, it'll look fine
+[26:19] when we actually play it. So, I find
+[26:21] like the first frame or two they
+[26:23] actually start swinging. And that's when
+[26:26] I try to play it. I kind of just write
+[26:27] my stuff in a separate script. You can
+[26:30] write in Moon Animator, but it doesn't
+[26:31] have like
+[26:33] the auto fill or
+[26:35] it's I don't even know what to say. It's
+[26:38] just horrible. So, first, uh I'm going
+[26:40] to probably define my part
+[26:43] just
+[26:44] as whatever.
+[26:48] That's the wrong one.
+[26:51] 1 / 1
+[26:53] And then we're going to want to rotate
+[26:55] our beam slider, remember?
+[26:57] So, we're going to take
+[26:59] local beam slash equals
+[27:03] part dot What was it? slash beam slash
+[27:08] There we go. So, now we got a variable
+[27:09] for our model and
+[27:12] this beam slash attachment. So, we're
+[27:13] going to do four IVN Nope, that's the
+[27:17] wrong one.
+[27:19] And for get descendants do
+[27:23] I'm not really going to explain the code
+[27:25] too much cuz
+[27:26] I'm not a scripter and I do not know to
+[27:28] teach this stuff. Try and follow along,
+[27:30] I guess.
+[27:32] So, this is going to loop through
+[27:36] you know
+[27:37] for that's just like that's the index.
+[27:40] That'll just count by one.
+[27:42] So, for V is our variable
+[27:45] for everything in this part, it's going
+[27:47] to loop through. If it's a particle
+[27:50] it'll emit it.
+[27:52] And then the actual amount it's emitting
+[27:54] is our emit count attribute that we set
+[27:57] earlier. So, that'll play our slash
+[27:59] particles in the like the effects around
+[28:02] it.
+[28:03] Now, we're going to need
+[28:04] something to actually play the beam
+[28:06] slash. So, first of all, I messed up.
+[28:10] Yep, define our tween service. I'm
+[28:12] actually going to go through
+[28:14] and I'm going to add an attribute for
+[28:16] all these. We're going to want an
+[28:19] initial size attribute. That'll make it
+[28:21] a lot easier to play at the start and
+[28:23] it'll let us loop it. So, that's all of
+[28:24] them. We'll add another tag and
+[28:26] attribute
+[28:28] for a number.
+[28:30] We'll do width zero and width one.
+[28:37] Width one number, yep.
+[28:40] And then we're just going to go through
+[28:42] these and change our values. These are
+[28:44] all the same. We can set our zero to
+[28:46] three. Zero's five here.
+[28:49] Okay, I'm not going to explain all of
+[28:50] them cuz you get it, but to set these
+[28:51] two these values 0 4 again.
+[28:55] We're going to loop through.
+[28:58] If it's a beam, then we're going to set
+[29:01] We initially want the size to be our
+[29:04] attributes.
+[29:05] So, we're going to say
+[29:07] v.width 0 =
+[29:10] v.getattribute width 0.
+[29:14] And because we're going to tween it to
+[29:16] go down,
+[29:18] we're going to want our beam to start
+[29:21] bigger than this value
+[29:23] because it's immediately going to start
+[29:24] shrinking. So, it's going to look a lot
+[29:26] smaller when you actually play it.
+[29:29] So,
+[29:30] I don't even know what to call this.
+[29:36] I'm just adding variables in case
+[29:39] you guys don't know the script very
+[29:40] well. It'll make it very easy to just
+[29:42] change one number.
+[29:44] So, this will just multiply it by our
+[29:47] multiplier. We'll set this to like
+[29:49] 0.25-ish, I guess.
+[29:52] The AI knows, bro.
+[29:56] So, now we're going to set up
+[29:58] tween info
+[30:00] = tween info.new beam duration linear
+[30:03] good. And then we're going to tween it.
+[30:09] Set the width to zero. I don't know why
+[30:11] it's trying to make two separate ones.
+[30:14] Only comes to zero. I'm just going to
+[30:15] play it. So, this little function here
+[30:18] It's not really function, but
+[30:21] this loop
+[30:23] is going to go through.
+[30:24] It's going to put all the beam sizes at
+[30:27] the initial value it should be, and then
+[30:28] it'll tween it down to zero, so it'll
+[30:30] fade out.
+[30:31] So, now we're going to go
+[30:34] and actually rotate this thing.
+[30:37] So, our initial CFrame
+[30:40] is zero.
+[30:41] I think. Yeah, it doesn't change. So,
+[30:43] we're going to set beam slash.cframe.
+[30:46] We're going to start this back.
+[30:50] Cuz our slash doesn't start here, it
+[30:51] starts back here.
+[30:53] So, we're just going to rotate this.
+[30:55] I guess about 90.
+[30:57] Just copy that.
+[31:00] Equals
+[31:02] Oh, brother.
+[31:03] CFrame.new
+[31:05] that. So, that'll set it back.
+[31:07] And then once again, we're going to
+[31:09] tween it. I don't really want to use the
+[31:10] AI for this one cuz it's
+[31:13] going off on a tangent now. Actually,
+[31:16] that's not too far off. Uh let's see. It
+[31:18] was the Y value that changed. So, we're
+[31:20] going to do like 175.
+[31:22] I don't do 180 cuz sometimes it'll just
+[31:24] rotate backwards and then it looks
+[31:26] stupid. So, I try to leave it a bit
+[31:28] under. Missing something. I just don't
+[31:30] know what. Oh, cuz there's no V, idiot.
+[31:34] Beam slash is what we're tweening. Okay.
+[31:38] Yeah, it's so I'm stupid. I'm going to
+[31:40] do that. We don't need that in there. We
+[31:41] want to use this for everything. If it's
+[31:44] inside the loop, then things outside the
+[31:47] loop won't be able to access it.
+[31:49] So, put that up here. So, that should
+[31:51] tween it. So, now it's going to rotate.
+[31:53] Think that's everything. It's a very
+[31:55] simple script.
+[31:57] We're going to first of all
+[31:59] actually line this up.
+[32:02] We could code it if we were going to
+[32:03] actually use this for something.
+[32:06] To like go to the player's position,
+[32:09] rotate itself.
+[32:10] Uh
+[32:11] we're just showcasing it, so there's no
+[32:13] point. It's a bit flatter than that.
+[32:15] We'll set it like that, maybe. Okay,
+[32:18] yeah. So, this is a fun problem with
+[32:19] Roblox Studio. If you flip it like
+[32:23] uh particles that are facing
+[32:25] perpendicular, if you flip them, I don't
+[32:27] even know what axis, but if you flip
+[32:29] them 180° in some direction, it'll break
+[32:32] sometimes.
+[32:33] So, we'll just go rotation 180,
+[32:36] flip it back over and
+[32:39] We're not going to select the beams.
+[32:41] We're just going to select the particles
+[32:42] in here.
+[32:43] Flip it and
+[32:45] It doesn't work. Okay, it flipped some
+[32:47] of them but not all of them.
+[32:49] Which is interesting. So, we're going to
+[32:51] get to go through and manually flip all
+[32:53] the ones that flipped. There we go. Now
+[32:56] it works. So, we're going to
+[32:57] I think I already copied this. I don't
+[32:59] even know though.
+[33:00] We'll paste this in.
+[33:03] And now bang. We'll do our slash and my
+[33:06] beams are not
+[33:09] working.
+[33:10] There's no error, which means I've just
+[33:12] messed something up. Feed that with
+[33:13] zero. Oh, I never set the
+[33:16] Okay.
+[33:18] See all the people who know how to code
+[33:20] are laughing at me right now. I never
+[33:21] set my width one. It only changed one
+[33:23] side of it.
+[33:25] Cool. I really don't like these
+[33:27] actually.
+[33:28] Now that I think about it.
+[33:31] I might just set this to zero and see
+[33:33] how it looks without it.
+[33:35] It's a lot better.
+[33:37] I just wanted to show you how to do it
+[33:38] at least.
+[33:40] The texture or the particles don't
+[33:42] really work for this type of slash.
+[33:44] We're going to duplicate this. We'll
+[33:45] just call it two.
+[33:48] Again, this would be
+[33:49] a horrible way to do if this is for a
+[33:51] real game, but
+[33:54] it's just for us.
+[34:01] Now we'll move this down. Okay.
+[34:04] Try and match it here.
+[34:09] And our orientation's flipped, so we're
+[34:11] going to
+[34:13] just keep moving it until it flips over.
+[34:18] Keep it mostly flat. And that should
+[34:20] probably work actually. Okay, I will
+[34:21] stop emitting this.
+[34:23] We'll just paste the same thing in here,
+[34:25] but change the one to two.
+[34:27] Cuz the way we coded it, it'll
+[34:29] you know, move everything relative to
+[34:31] itself.
+[34:33] And that's
+[34:36] good enough, brothers.
+[34:38] Except it's not lined up.
+[34:40] >> [laughter and gasps]
+[34:42] >> Bah.
+[34:45] Our slash should be way back here.
+[34:48] And I think this one's also off.
+[34:54] Yeah, maybe I should change it so it's
+[34:58] more relative to this pose than the
+[34:59] other one.
+[35:01] Cuz he jumps there pretty quick.
+[35:05] I don't like this and I don't know why.
+[35:07] I think my beams just aren't rotating
+[35:08] far enough, so it feels weird.
+[35:11] So, I think I'm going to
+[35:14] do this a second time once it's done.
+[35:17] Test away.
+[35:19] Uh
+[35:24] I'll just put that in a function.
+[35:27] I'll just rotate it a second time.
+[35:29] Probably not the full rotation. We'll do
+[35:30] like a quarter of it.
+[35:34] Maybe.
+[35:36] Actually, it's not playing again because
+[35:38] I
+[35:39] put the size to zero.
+[35:41] Our duration for this matches the
+[35:44] duration for the size tween, which means
+[35:46] this has to go faster than our size. I
+[35:49] don't know if you can tell, but I'm not
+[35:50] a scripter, so I'm kind of just BSing my
+[35:53] way through this. There we go. I like
+[35:54] that a lot better than whatever was
+[35:56] going on before. Uh we got a main slash
+[35:59] done now. So, I think I will
+[36:01] add some little ground effects. All
+[36:04] right, so an easy thing we could do with
+[36:06] the ground, we could very easily add
+[36:08] under here.
+[36:09] Part, not particle.
+[36:12] Uh we're going to move this. Now, we're
+[36:14] just going to put our ground effect uh
+[36:16] on the ground. Probably want to size
+[36:19] that. Okay, this thing's just in the
+[36:21] way.
+[36:22] I don't know what I'm doing, man.
+[36:25] Size it just slightly
+[36:29] Doesn't matter that much.
+[36:31] Uh add an attachment and then we'll put
+[36:33] some wind particles under it. So, I'm
+[36:35] going to do transparency way up.
+[36:39] I always put my light emission on just
+[36:41] cuz some wind textures have like black
+[36:43] lines in them and I don't want them
+[36:44] there.
+[36:46] If you're going for like super stylized
+[36:48] look, you could do it. I just prefer not
+[36:51] to.
+[36:52] Lifetime, um
+[36:55] probably match it what our specs are
+[36:57] going to be. Set that down. We'll put
+[36:59] our spread angle up to like uh 25 is
+[37:02] going to be a lot.
+[37:05] But, we will
+[37:06] stick with that.
+[37:12] All right, size it up like 10 is going
+[37:14] to be real strong. We'll do 15 with a
+[37:17] size Yeah. I kind of like to slightly
+[37:21] rotate wind just in opposite directions
+[37:23] when it's like an
+[37:25] like an impact or something.
+[37:27] We'll put our Z offset up so it's not
+[37:29] sticking through the ground.
+[37:31] Set this to like seven maybe. I don't
+[37:32] even know.
+[37:34] And then I've said this a million times,
+[37:36] but I always like putting multiple
+[37:38] textures.
+[37:40] We'll put a shockwave that's flat
+[37:43] and we'll emit one
+[37:45] and we'll make this linear
+[37:47] because shockwaves
+[37:49] well,
+[37:51] not really doing here.
+[37:54] I kind of like shockwaves to be more
+[37:56] linear. They probably don't need to be
+[37:59] a perfect line,
+[38:01] but I always like this more.
+[38:03] So,
+[38:05] we're going to
+[38:06] do this so we can actually see how it's
+[38:07] going to look. Yeah.
+[38:10] It's not that bad. We're not going to
+[38:11] rotate it.
+[38:13] And now I'm going to add some just smoke
+[38:15] and stuff.
+[38:16] Uh we'll slightly
+[38:18] Yeah, we'll extend it a a longer.
+[38:22] Uh again, zero size for this one.
+[38:25] I said 0.01 {point} 01. Doesn't really
+[38:29] matter though cuz it's going to stay
+[38:30] facing the camera, so zero should work.
+[38:32] Then I'm going to try and find a more
+[38:33] stylized texture.
+[38:36] Which I know I had a good one that I
+[38:38] found
+[38:39] for another thing I made. This isn't the
+[38:41] one I'm thinking of, but I might have
+[38:42] used this.
+[38:45] Up that.
+[38:46] I don't know if we need a transparency
+[38:48] fade on this one.
+[38:59] And I'm going to emit this as a disc, I
+[39:02] think. Yep.
+[39:05] Just so it stays confined in this space.
+[39:08] Um that was supposed to be {point} 4.
+[39:11] I knew something felt off. It's still
+[39:13] too bright. I want this one to be like
+[39:15] barely noticeable. Like that. And then I
+[39:17] saw this one, we'll use this as well.
+[39:20] Probably size this up.
+[39:23] And not rotate it like that.
+[39:25] It's way too small. We're going to scale
+[39:28] this whole thing up. The nice thing
+[39:29] about models is you can just scale the
+[39:31] whole thing and everything will go up.
+[39:33] Sometimes I do
+[39:34] slightly realistic textures. You kind of
+[39:37] just have to play around it cuz it's
+[39:39] really easy to make it look stupid.
+[39:41] And this isn't a super realistic
+[39:42] texture, but it's it'll give us a good
+[39:45] bridge between the two, I suppose. And
+[39:47] then we'll find something like this,
+[39:49] which is actually realistic. We'll make
+[39:51] this last a bit longer. Size this down
+[39:54] probably. We don't need that many. All
+[39:56] right, so I don't feel like recoding the
+[39:58] entire thing.
+[39:59] I'm just going to add in this mesh
+[40:01] script that I already made a while ago.
+[40:04] Yeah, so this is for like ground wind
+[40:06] meshes.
+[40:08] I just made it very attribute based
+[40:11] so I could just copy and paste this
+[40:12] wherever I needed it. Uh if you're doing
+[40:14] wind meshes, I put on neon just cuz it
+[40:16] glows and it works with transparency
+[40:19] very well.
+[40:20] You can do it with other stuff. It's
+[40:21] probably not that huge of a deal, but I
+[40:24] like to do it. Uh I'm going to copy this
+[40:26] so I actually have the mesh script in
+[40:28] both of these. All right, so if you are
+[40:30] going to download this from my server
+[40:32] the way I have this set up, you can just
+[40:34] So we'll throw that up.
+[40:37] I set my size beforehand.
+[40:40] And then I will copy that.
+[40:43] I have an initial size
+[40:45] somewhere.
+[40:47] Size zero or no.
+[40:50] Size zero is my initial. I want that at
+[40:52] zero.
+[40:53] Size one is my end size.
+[40:56] My end transparency will be one cuz we
+[40:58] want to fade out. Probably point nine
+[41:00] seven
+[41:02] for neon parts you're going to have to
+[41:03] put it real high. Duration
+[41:05] um
+[41:06] Let's do like five.
+[41:10] The way I coded it, it's going to cut
+[41:11] these
+[41:12] down. It's going to be a tenth of this
+[41:13] so this is actually point five and point
+[41:15] five.
+[41:16] It's I just ran into some errors while I
+[41:18] was making it and I didn't feel like
+[41:19] working around them.
+[41:21] So now
+[41:22] we got our mission here.
+[41:24] Uh ground
+[41:27] and then we'll throw that in this one.
+[41:29] And we'll have to move it back down to
+[41:31] the ground. So now we got some ground
+[41:33] wind.
+[41:35] It's not that good, but I just wanted to
+[41:37] show you the process of making wind. I
+[41:39] could also throw a highlight on them
+[41:41] money.
+[41:42] Does a slash. Yeah, let's do that. So
+[41:45] we're going to add a highlight. Okay.
+[41:49] Fill color we're just going to do like a
+[41:52] green.
+[41:53] Outline is not even going to be enabled
+[41:55] so I don't care.
+[41:57] We'll darken that up a bit.
+[42:02] Fill transparency let's just see what we
+[42:04] want it at.
+[42:06] Point six probably. Let's set variable
+[42:08] for our highlight. Uh
+[42:11] TS create
+[42:14] highlight
+[42:15] info.
+[42:17] Um, tween info. That's our longer one.
+[42:22] Equals and what was it? .6? Yes.
+[42:25] Actually, we're going to need
+[42:27] I'll go go equals.
+[42:36] We're going to do a circular easing
+[42:38] style.
+[42:40] This will make it I mean, you can find
+[42:42] them on the dev forum. They have little
+[42:44] pictures. I'll throw them on screen,
+[42:46] actually. Linear is obviously just a
+[42:48] line. Circular is more like a sine
+[42:50] graph, I think. It'll just round it out
+[42:52] and look better.
+[42:54] Uh, easing direction.
+[42:56] Easing
+[42:58] direction.
+[42:59] Uh, probably doesn't actually matter.
+[43:03] Uh, this will repeat it zero times and
+[43:05] then it's going to flip it backwards.
+[43:08] So, now I can set this to one and when I
+[43:10] play this, it'll tween it to .6 and then
+[43:13] go back. I'm not actually too sure. Yep.
+[43:16] It didn't go backwards. Come on, man. Am
+[43:19] I stupid?
+[43:21] Oh.
+[43:22] I am. It's the wrong info.
+[43:29] Okay, it's way too quick, though.
+[43:31] Um, beam duration will do divide by two.
+[43:36] Two is a bit overkill. Okay, the
+[43:38] highlight looks a bit weird. So, I'm
+[43:39] going to add some like more flashes and
+[43:42] impact to pair with it. So, we're going
+[43:44] to go back to our slash. We're going to
+[43:47] mess with this a bit. Going to add an
+[43:49] attachment.
+[43:51] Uh,
+[43:52] name doesn't matter that much, actually.
+[43:54] We're going to move this way out here.
+[43:57] That's probably fine.
+[43:59] We're going to add a particle. And we're
+[44:01] just going to add a little impact
+[44:03] particle.
+[44:05] So, I set my lifetime super low, like
+[44:07] 0.05 is probably
+[44:09] Oh, that's
+[44:10] not lifetime. I'm stupid.
+[44:12] 0.05
+[44:14] Change this to one, so it actually emits
+[44:16] with our thing here.
+[44:18] Uh light emission, up. It's going to
+[44:21] grow and go transparent. Find us a
+[44:24] decent star texture.
+[44:26] That's not good. Actually, I think the
+[44:29] brightness is just screwing it over.
+[44:31] Yep.
+[44:32] Never mind, that does work pretty well.
+[44:35] Then sometimes I like to do impacts
+[44:38] like add another one, but backwards.
+[44:40] So, we'll size it down over the lifetime
+[44:42] instead. It's not too noticeable, but
+[44:45] I always like it.
+[44:47] And this is lasting too long. I feel
+[44:49] like if you can make out the shape super
+[44:51] well, it's generally lasting too long in
+[44:54] my opinion.
+[44:56] It should just be a flash of light,
+[44:58] which I think that'll work. It doesn't
+[44:59] have to be anything crazy. Impacts are
+[45:02] super simple. Uh add this back in, and
+[45:04] it was CFrame, so it should go to the
+[45:06] correct spot automatically. What if I
+[45:08] just throw it on the character instead?
+[45:10] This might look stupid, it might work
+[45:12] really well.
+[45:13] My texture is also not helping. I could
+[45:16] have picked a better one.
+[45:18] Realizing now. Impacts, we'll get rid of
+[45:20] that one just for now. And then we'll
+[45:23] probably add another one with some
+[45:24] squash.
+[45:26] And randomize these rotations.
+[45:29] I'm now realizing. Oh, brother.
+[45:32] Oh, and I copied the entire slash.
+[45:35] On my own, bro.
+[45:37] That is what I'm trying to copy.
+[45:41] There we go.
+[45:44] That impact makes the highlight slightly
+[45:46] better. It's still not amazing, but it's
+[45:49] better.
+[45:50] Uh we could probably add I could try and
+[45:53] just make a glow out of it. That might
+[45:55] look dumb, though. I don't really do
+[45:57] glows on slashes.
+[46:00] And I don't know anybody that does.
+[46:02] Um
+[46:03] this one maybe.
+[46:04] Your glow should start at the right size
+[46:07] and we'll kind of just
+[46:08] do this with it.
+[46:14] It's way too bright.
+[46:16] Could be bigger. So, I think I'm going
+[46:18] to add some like rocks or grass or
+[46:20] something for some little debris effect
+[46:22] here.
+[46:24] Uh
+[46:24] it is the next day. I added a tiny bit.
+[46:27] As you can see, I
+[46:28] just turned the effects back on for our
+[46:30] slash and I
+[46:32] duplicated one of the beams and moved it
+[46:34] out slightly, but it's pretty much the
+[46:36] same thing I had. Okay, so I'm going to
+[46:38] duplicate just one of these randomly. It
+[46:40] probably doesn't matter cuz none of them
+[46:42] are close to what we're actually going
+[46:43] to make.
+[46:45] And we'll try rocks first.
+[46:50] I personally kind of suck at debris, so
+[46:52] we're going to see how this goes.
+[46:55] I haven't done a lot of this.
+[46:56] I think people actually do it from an
+[46:57] attachment. Add one in there. Oh,
+[47:01] where'd my other one go?
+[47:03] Cool.
+[47:05] So, now we're going to make this our
+[47:06] rock.
+[47:08] Speeds
+[47:10] not good actually. We're going to set
+[47:12] that to 90.
+[47:13] Transparency back down. We're going to
+[47:15] make these somewhat dark, so I wouldn't
+[47:17] do light emission.
+[47:19] Might be too bright, but we'll mess with
+[47:21] it in a second. Our size, we're going to
+[47:23] want it to shrink over the lifetime. Oh.
+[47:27] That's not what I meant to do.
+[47:30] Like that. It emits
+[47:33] on our angle. Um I'm going to do like
+[47:35] -30 acceleration maybe.
+[47:39] We might have to change that. And our
+[47:40] lifetime's also not amazing. We'll like
+[47:43] 0.5 to 1. Rocks should last a bit
+[47:45] longer.
+[47:48] We're also going to make them
+[47:50] uh tiny.
+[47:58] I might up the speed and do drag instead
+[48:01] cuz I feel like it's going out really
+[48:02] slowly.
+[48:05] Do like five maybe? That might be a lot.
+[48:10] Do like three.
+[48:12] Yeah, this is kind of weird. I can't
+[48:15] lie. I think I'm going to emit it from
+[48:17] the side
+[48:18] and do like what? 4180 maybe?
+[48:23] So now it doesn't emit on the top. It's
+[48:24] just like a ring.
+[48:27] So should go more out than up. I'm going
+[48:30] to up the side or the speed again. Let's
+[48:32] try and add some grass now.
+[48:35] Or leaf maybe? I don't know.
+[48:39] We'll have to just find some. So we're
+[48:41] going to want this to be green again.
+[48:44] Uh it doesn't really matter. I'll just
+[48:45] pick a green color.
+[48:47] It's already kind of dark, so that's
+[48:49] fine. I'm size it up with my polygon
+[48:51] instead so I don't have to drag the
+[48:52] graph.
+[48:54] I might make this go a bit further
+[48:57] out like less envelope. Maybe one more
+[49:00] size up. That might be too much.
+[49:02] That's too much.
+[49:04] Oh, this one.
+[49:06] Oh, cuz the leaves plural so names.
+[49:09] Okay. Do like point two
+[49:12] maybe.
+[49:13] This is a case where I'm not too
+[49:15] confident in what I'm doing
+[49:17] cuz I don't do like slash debris much.
+[49:20] So I'm going to go and find a reference
+[49:22] video
+[49:23] which I haven't done yet for all these
+[49:25] tutorials. I know exactly who I'm going
+[49:28] to go look for, too. Here he is. I love
+[49:30] this man. All right, so we're going to
+[49:32] look at some of this guy's stuff for
+[49:33] reference. Uh this isn't I can't see his
+[49:36] actual name on stream road.
+[49:39] I'll find it. But he does a lot of
+[49:41] slashes and they are very good.
+[49:50] >> [snorts]
+[49:54] >> See the kid doesn't even spam it, but it
+[49:56] works. So maybe we'll do something more
+[49:58] like that. Don't be afraid to use
+[50:00] references, especially if you're just
+[50:02] like practicing like I am. So I did
+[50:04] notice his stuff went a lot quicker.
+[50:08] So we'll up it to 100, put the drag at
+[50:10] like seven maybe. There we go. That
+[50:13] actually looks better already. And I'm
+[50:15] probably going to emit less cuz I'm
+[50:17] realizing I have a lot flying out. We
+[50:19] might do a slightly brighter green. So
+[50:21] we're going to like point six maybe. Oh,
+[50:23] no, point four.
+[50:25] That's all right.
+[50:26] I don't even like this texture actually.
+[50:28] I might just swap it out for a single
+[50:29] leaf.
+[50:31] Yeah, that's a lot better.
+[50:33] So yeah, like I said, don't be afraid to
+[50:34] use references. That was a pretty good
+[50:36] way to use them if you're just trying to
+[50:38] like figure out how to do one specific
+[50:40] thing. And it definitely helps if you
+[50:41] know somebody who's already good at that
+[50:43] that you can just look up. Like I know
+[50:44] Roan is very good at slashes, so I
+[50:47] always go to his stuff if I'm stuck.
+[50:49] This is going pretty well.
+[50:51] I'm noticing our like circular wind
+[50:53] starting to get covered up.
+[50:56] So I'm going to go here,
+[50:58] grab it.
+[51:00] Yeah, we'll grab both of them actually.
+[51:04] We're just going to scale them up.
+[51:08] Cool.
+[51:11] And I'm going to make them both rotate a
+[51:13] bit more along the actual slash now.
+[51:18] Like yeah, there so it spins in the
+[51:20] direction slash a bit.
+[51:22] And I'll probably lower that a little
+[51:24] bit.
+[51:25] We'll do it a bit random. Yeah, like
+[51:27] that is a real nice.
+[51:29] Um that's not what I was trying to grab.
+[51:32] They are a bit bright though.
+[51:34] So I'm going to
+[51:36] lower the brightness.
+[51:38] Because we have light emission, we can
+[51:40] just use brightness to control our
+[51:41] transparency. Uh I don't know why my
+[51:43] highlight's not
+[51:46] Sometimes if your game lags, it'll just
+[51:48] freeze.
+[51:50] So, if I set that back to one, okay,
+[51:52] yeah, it works now. Yeah, like if you're
+[51:54] loop emitting in Moon Animator, you like
+[51:56] if you have a second monitor like I do,
+[51:58] if you click off or if your game lags,
+[52:00] sometimes, and you've probably seen it,
+[52:02] the mesh tools will get stuck, your
+[52:03] highlight will
+[52:05] cancel the tween.
+[52:07] Just reset it, it'll work just fine. I
+[52:10] really don't know if we need much else.
+[52:12] I might add like a little wind effect on
+[52:15] the sword while he's charging,
+[52:17] but it's pretty fast, so it might look
+[52:19] dumb.
+[52:20] But, we could try it. I have this from
+[52:22] something super old I did, but we should
+[52:25] be able to use it.
+[52:27] Um we're going to copy these.
+[52:30] I don't really need that part. I'm just
+[52:32] going to throw them in the sword
+[52:34] if I can find it. Uh flip that, so it's
+[52:37] the right way up.
+[52:39] Put it over the handle.
+[52:42] This is super sharp at the end.
+[52:45] Some of change that. I might just
+[52:48] stretch the end.
+[52:50] Like
+[52:52] move this back,
+[52:54] so the transparency starts earlier.
+[52:56] And then we'll
+[52:58] do a little like
+[53:00] exponential.
+[53:01] We'll do a little curve there. And then
+[53:03] we'll just drag this up a bit more.
+[53:06] There we go. I think that works better.
+[53:08] We'll have to emit these to see.
+[53:10] Yeah, I like that a lot better than what
+[53:12] I had.
+[53:14] I'm also going to speed these up, cuz I
+[53:15] think it's going to look weird.
+[53:18] Maybe not that, like 1.5. So, now we're
+[53:20] going to need another key frame for
+[53:21] this, and we are going to
+[53:24] just disable it right in this script. We
+[53:27] are going to add a variable for our
+[53:29] sword now.
+[53:30] Oh, nope.
+[53:32] local sword equals
+[53:38] dot Oh, what was it called?
+[53:41] cylinder
+[53:43] there. Okay, now we're going to go all
+[53:44] the way down.
+[53:46] Love you and sword
+[53:49] do
+[53:54] Then uh we're going to
+[53:57] The slash is going to cover it up
+[53:59] actually. I think.
+[54:01] So, we're just going to turn it off.
+[54:03] We're not even going to fade it out.
+[54:04] We're just going to get rid of it. Add
+[54:06] this back in both of them.
+[54:08] Actually, I didn't even need to change
+[54:10] this one cuz it'll be off by the time
+[54:11] that's there. We're just going to add a
+[54:13] new script in the slash.
+[54:16] Um what will we even call it? Sword
+[54:18] effect, I guess.
+[54:29] Same thing we did before.
+[54:40] equals true
+[54:41] We might
+[54:43] Hmm.
+[54:49] with one
+[54:52] Do that. Set them to zero.
+[54:55] See, this thing already knows what I'm
+[54:56] trying to do.
+[54:58] full
+[55:00] Again, we're going to define our tween
+[55:01] service.
+[55:06] tween new
+[55:08] We're probably going to want it to
+[55:09] appear pretty quick. So, I'm going to do
+[55:11] like 25.
+[55:14] And then we're going to tween our beams
+[55:17] up to 25.
+[55:19] And it I don't think I deleted this one.
+[55:22] I don't want that.
+[55:24] We info
+[55:27] Oh.
+[55:28] with one equals
+[55:30] with one
+[55:43] >> Okay, so this should work.
+[55:45] So it's going to start it. It's going to
+[55:46] set two variables to what the size is.
+[55:49] It's going to set it to zero and then
+[55:50] it's going to put it back up to the
+[55:51] size. Hopefully that works. We'll see.
+[55:56] I wouldn't trust myself. There we go.
+[56:00] Bah.
+[56:02] Now it didn't disable them.
+[56:04] Oh, it's because I added the script in.
+[56:07] Okay, hold up.
+[56:14] Okay.
+[56:15] It's I'm just stupid.
+[56:17] Okay, there we go.
+[56:19] >> [laughter]
+[56:19] >> I was like, what? Okay, so now it shows
+[56:22] up and I think I want it to be bigger
+[56:24] than this probably.
+[56:27] I don't know why my segments is 100. It
+[56:28] doesn't curve. You don't need to up your
+[56:31] segments unless it curves.
+[56:33] We will
+[56:35] up our size.
+[56:37] That's probably good. We'll move this
+[56:38] even more out now.
+[56:41] Like that.
+[56:44] Bah. Like that is
+[56:46] not too bad.
+[56:48] I don't The animation like twitches,
+[56:49] which is weird.
+[56:51] It's an actual effect this works fine,
+[56:53] but the animation's all See like why
+[56:56] does it bounce?
+[56:59] Bop.
+[57:00] Arm bounces back. I don't know if I
+[57:02] accidentally dragged a keyframe where it
+[57:03] shouldn't be.
+[57:05] Cuz I do that a lot. I think I also want
+[57:07] these slashes to be bigger.
+[57:10] So I'm going to
+[57:12] like I said it before,
+[57:14] since this is a model we can just change
+[57:16] our scale here. And we're going to have
+[57:18] to scale down the ground cuz I don't
+[57:20] want that to be
+[57:24] any bigger.
+[57:26] But
+[57:28] that might be fine.
+[57:31] >> [sighs]
+[57:33] >> Make sure everything is where it should
+[57:35] be.
+[57:36] Doesn't look too stupid.
+[57:38] Ground could probably be a little bit
+[57:40] bigger than that.
+[57:41] 1.3
+[57:44] Yeah, like that's fine.
+[57:47] I think I'm happy with this. I can't
+[57:48] lie.
+[57:49] It's better than the stuff I normally
+[57:51] make.
+[57:52] >> [laughter]
+[57:53] >> All right. Well, thank you for watching.
+[57:55] I hope I could teach you something good.
+[57:57] I'm pretty happy with how this turned
+[57:59] out. I definitely notice I work a lot
+[58:01] better when I'm being watched if I'm
+[58:03] like recording or something. So, that's
+[58:05] nice. But, anyways, thank you for
+[58:07] watching and I hope you have a good day.

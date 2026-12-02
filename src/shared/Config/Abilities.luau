@@ -23,15 +23,16 @@ export type Kit = {
 	id: string,
 	name: string,
 	blurb: string,
-	price: number, -- Coins; 0 for the starter kit
+	price: number, -- Coins; 0 for a kit everyone has
+	class: string?, -- its class profile (Config/CombatConfig.Classes); the old kits have none
 	mobility: Skill,
 	attack: Skill,
 }
 
 local Abilities = {}
 
--- The kit everyone owns and starts with, and falls back to when a saved kit no longer exists.
-Abilities.DefaultKit = "Base"
+-- The kit everyone starts with, and falls back to when a saved kit is not active (an archived one).
+Abilities.DefaultKit = "Boxer"
 
 -- Coins a brand new player starts with. A test balance until rounds pay out (user, 2026-11-12).
 Abilities.StarterCoins = 1000
@@ -72,11 +73,257 @@ Abilities.RoundPay = {
 	MinFighters = 2,
 }
 
--- The shop and the inventory list kits in this order.
+-- THE ACTIVE KITS. The combat rework (2026-11-29) had four, one per class; on 2026-12-02 the owner dropped the
+-- weapon classes (Samurai, Archer, Greataxe: archived below) and asked for the old elemental kits back, remade
+-- ("frost, fire, trickster, dragon, beast etc. i still want them all to have unqiue animation kits"). The seven
+-- remade kits keep their old kit ids (so whoever owned one owns it again) but every skill is NEW, with a new id
+-- (design/kits/elemental_kits_blueprint_v1.md): the old ids are still answered by the archived code paths.
+-- Each kit has its own class profile of the same name (Config/CombatConfig.Classes). T is the kit's MOBILITY
+-- attack and R its SPECIAL attack: both single presses (their numbers are Config/CombatConfig.Specials, their
+-- rules Server/Services/SpecialService). The shop and the Classes page list kits in this order.
 Abilities.Order =
-	{ "Base", "Tempest", "Inferno", "Frost", "Beast", "Dragon", "Bruiser", "Trickster" }
+	{ "Boxer", "Tempest", "Bruiser", "Inferno", "Frost", "Trickster", "Beast", "Dragon" }
 
 Abilities.Kits = {
+	Boxer = {
+		id = "Boxer",
+		name = "Boxer",
+		blurb = "Brawler. Fists up close: a barrage down a lane, and a running gut punch.",
+		price = 0,
+		class = "Brawler",
+		mobility = {
+			id = "GutPunch",
+			name = "Gut Punch",
+			blurb = "Run in and drive one punch into the first fighter you reach.",
+			built = true,
+		},
+		attack = {
+			id = "Barrage",
+			name = "Barrage",
+			blurb = "Plant your feet and throw a lane of rapid punches. R again stops it.",
+			built = true,
+		},
+	},
+	Tempest = {
+		id = "Tempest",
+		name = "Tempest",
+		blurb = "Wind. The fastest fists, a whirlwind that carries them off, and a step that pulls them in.",
+		price = 300,
+		class = "Tempest",
+		mobility = {
+			id = "GaleStep",
+			name = "Gale Step",
+			blurb = "Vanish and reappear ahead. Everyone near where you land is pulled in to you.",
+			built = true,
+		},
+		attack = {
+			id = "Twister",
+			name = "Cyclone",
+			blurb = "Loose a whirlwind that crawls forward, holds whoever it catches, then flings them.",
+			built = true,
+		},
+	},
+	Bruiser = {
+		id = "Bruiser",
+		name = "Bruiser",
+		blurb = "Heavy and hard to stop. A charge that carries them, and a pound that shakes the floor.",
+		price = 500,
+		class = "Bruiser",
+		mobility = {
+			id = "Tackle",
+			name = "Charge",
+			blurb = "A shoulder charge that shrugs off one hit and carries the first fighter it meets.",
+			built = true,
+		},
+		attack = {
+			id = "Quake",
+			name = "Quake",
+			blurb = "Pound the floor: a shockwave spreads out and throws everyone it passes.",
+			built = true,
+		},
+	},
+	Inferno = {
+		id = "Inferno",
+		name = "Inferno",
+		blurb = "Fire. Burning fists, a fireball that explodes, and a blast that throws you up.",
+		price = 600,
+		class = "Inferno",
+		mobility = {
+			id = "Combust",
+			name = "Blastoff",
+			blurb = "An explosion under your feet throws you up and away, and everyone beside you too.",
+			built = true,
+		},
+		attack = {
+			id = "Fireball",
+			name = "Fireball",
+			blurb = "Throw a ball of fire. It explodes on the first thing it meets.",
+			built = true,
+		},
+	},
+	Frost = {
+		id = "Frost",
+		name = "Frost",
+		blurb = "Ice. Freeze them where they stand, then break them out of it.",
+		price = 600,
+		class = "Frost",
+		mobility = {
+			id = "FrostDash",
+			name = "Frostbite",
+			blurb = "A fast skate. Everyone you pass is frozen solid; the next hit shatters them.",
+			built = true,
+		},
+		attack = {
+			id = "IceWall",
+			name = "Glacier",
+			blurb = "A stomp. A wall of ice spikes runs forward and throws everyone it reaches into the sky.",
+			built = true,
+		},
+	},
+	Trickster = {
+		id = "Trickster",
+		name = "Trickster",
+		blurb = "Slippery. Make them miss, then punish it.",
+		price = 750,
+		class = "Trickster",
+		mobility = {
+			id = "FlipTrap",
+			name = "Flip",
+			blurb = "Flip away from the nearest fighter. Firecrackers pop where you stood.",
+			built = true,
+		},
+		attack = {
+			id = "Feint",
+			name = "Feint",
+			blurb = "A taunting stance. Whoever hits you hits an afterimage, and you backfist them from behind.",
+			built = true,
+		},
+	},
+	Beast = {
+		id = "Beast",
+		name = "Beast",
+		blurb = "Claws. Leap on the nearest fighter, then tear into them.",
+		price = 800,
+		class = "Beast",
+		mobility = {
+			id = "BeastLeap",
+			name = "Pounce",
+			blurb = "Leap onto the nearest fighter. The landing crushes everyone under it.",
+			built = true,
+		},
+		attack = {
+			id = "Maul",
+			name = "Frenzy",
+			blurb = "A lunge of four claw rakes that drag them along. The last one throws them.",
+			built = true,
+		},
+	},
+	Dragon = {
+		id = "Dragon",
+		name = "Dragon",
+		blurb = "Wings and breath. Rise above the fight and pour fire on it.",
+		price = 1000,
+		class = "Dragon",
+		mobility = {
+			id = "Wingbeat",
+			name = "Wingbeat",
+			blurb = "One wingbeat straight up, even in the air. The downdraft slams everyone below.",
+			built = true,
+		},
+		attack = {
+			id = "DragonBreath",
+			name = "Breath",
+			blurb = "Rooted, pour a long cone of fire ahead. It pushes everyone in it back.",
+			built = true,
+		},
+	},
+} :: { [string]: Kit }
+
+-- THE ARCHIVE. Every kit from before the rework, kept whole: its entry here, its skills' numbers further
+-- down this file (Blink, Cyclone, KitMoves, KitSwings), its handlers in AbilityController, AbilityService,
+-- CombatService and SkillCastService, and its effects and models under Client/Fx. None of it is ACTIVE:
+-- no kit in Abilities.Kits gives these skills, so no key reaches them and the server refuses them.
+-- A player who owned or wore one keeps that on their saved profile (`archived`, Core/AbilityKit.sanitize)
+-- and plays the default kit meanwhile.
+-- TO RESTORE ONE: move its entry from ARCHIVED_KITS into Abilities.Kits and add its id to Abilities.Order.
+-- Its ownership comes back for everyone who had it.
+-- REMADE (2026-12-02): Tempest, Inferno, Frost, Beast, Dragon, Bruiser and Trickster are active again under the
+-- same kit ids, with NEW skills (Abilities.Kits above). Their old entries stay here as the record of the old
+-- designs (and of the old skill ids, which no active kit gives); Base and the weapon classes stay archived.
+local ARCHIVED_ORDER = {
+	"Base",
+	"Tempest",
+	"Inferno",
+	"Frost",
+	"Beast",
+	"Dragon",
+	"Bruiser",
+	"Trickster",
+	-- the weapon classes of the combat rework, archived 2026-12-02 (the owner: "we should probably drop the
+	-- seperate class ideas like sword arrow axe"): their clips, weapons, specials and M1 effects stay in the code
+	"Samurai",
+	"Archer",
+	"Greataxe",
+}
+
+local ARCHIVED_KITS = {
+	Samurai = {
+		id = "Samurai",
+		name = "Samurai",
+		blurb = "Slayer. Quick cuts: a slash that travels, and a blink into a rising cut.",
+		price = 0,
+		class = "Slayer",
+		mobility = {
+			id = "BlinkCut",
+			name = "Blink Cut",
+			blurb = "A short blink, then an upward slash that lifts whoever it catches.",
+			built = true,
+		},
+		attack = {
+			id = "Slash",
+			name = "Slash",
+			blurb = "One slash that travels down your aim and cuts everyone in its lane.",
+			built = true,
+		},
+	},
+	Archer = {
+		id = "Archer",
+		name = "Archer",
+		blurb = "Sniper. Short-range shots, one strong arrow, and a vault that rains arrows.",
+		price = 0,
+		class = "Sniper",
+		mobility = {
+			id = "ArrowRain",
+			name = "Rain",
+			blurb = "Vault up and loose a few arrows straight down under you.",
+			built = true,
+		},
+		attack = {
+			id = "PowerArrow",
+			name = "Pwr Arrow",
+			blurb = "Draw fully and fire one strong arrow. It stops at the first thing it meets.",
+			built = true,
+		},
+	},
+	Greataxe = {
+		id = "Greataxe",
+		name = "Greataxe",
+		blurb = "Berserker. Slow and heavy: a chop that breaks a guard, and a travelling spin.",
+		price = 0,
+		class = "Berserker",
+		mobility = {
+			id = "Spin",
+			name = "Spin",
+			blurb = "Spin forward with the axe out. Everyone it meets is thrown outward, once.",
+			built = true,
+		},
+		attack = {
+			id = "Chop",
+			name = "Chop",
+			blurb = "A committed overhead chop. A direct hit breaks a block and staggers hard.",
+			built = true,
+		},
+	},
 	Base = {
 		id = "Base",
 		name = "Base",
@@ -223,7 +470,16 @@ Abilities.Kits = {
 	},
 } :: { [string]: Kit }
 
--- THE SKILLS' NUMBERS. The Base kit's are in GameConfig (Movement.Propel*, Uppercut); every other
+-- The archive as a kit book of its own (the old starter, order and kits): what the kit rules' tests run
+-- on, and the reference for restoring a kit.
+Abilities.Archive = {
+	DefaultKit = "Base",
+	StarterCoins = Abilities.StarterCoins,
+	Order = ARCHIVED_ORDER,
+	Kits = ARCHIVED_KITS,
+}
+
+-- THE ARCHIVED SKILLS' NUMBERS. The Base kit's are in GameConfig (Movement.Propel*, Uppercut); every other
 -- built skill's are here, by skill id.
 
 -- Blink (Tempest, Q): you vanish and reappear `Distance` studs along the way you're moving (the way you

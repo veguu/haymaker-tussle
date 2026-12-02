@@ -31,6 +31,7 @@ local RunService = game:GetService("RunService")
 local Typography = require(ReplicatedStorage.Shared.Typography)
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
+local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local AirRecovery = require(ReplicatedStorage.Shared.Core.AirRecovery)
 local ActiveArena = require(ReplicatedStorage.Shared.ActiveArena)
 local BotBrain = require(ReplicatedStorage.Shared.Core.BotBrain)
@@ -46,7 +47,8 @@ local TrainingLayout = require(ReplicatedStorage.Shared.Core.TrainingLayout)
 local Ultimates = require(ReplicatedStorage.Shared.Core.Ultimates)
 local Combatants = require(script.Parent.Parent.Combatants)
 
-local moveCfg = GameConfig.Movement
+-- Bots move by the same rework numbers as players (Config/CombatConfig).
+local moveCfg = CombatConfig.movementSettings(GameConfig.Movement :: any)
 local kickCfg = GameConfig.Kick
 local trainingCfg: any = GameConfig.Training
 local botCfg = GameConfig.TestBot
@@ -805,6 +807,10 @@ local function stepDummy(
 	-- everyone alone.
 	local held = dummy.model:GetAttribute("HT_RoundHold") ~= nil
 	local stunned = dummy.model:GetAttribute("HT_Stunned") ~= nil or held
+	-- The owner's Bots button (HT_BotsFrozen): nobody fights or chases, but every bot still takes its
+	-- stuns, pushes and launches in full. (Until rework-13 a stopped bot skipped this whole step at
+	-- WalkSpeed 0, which braked every push: a 70 studs/s finisher moved one 7 studs instead of 41.)
+	local botsStopped = workspace:GetAttribute(FROZEN_ATTRIBUTE) == true
 	local inRound = CollectionService:HasTag(dummy.model, FIGHTER_TAG)
 	local fighting = dummy.spec.fights == true
 		and (if dummy.spec.fill
@@ -812,8 +818,13 @@ local function stepDummy(
 			else shouldFight())
 		and not held
 		and dummy.model:GetAttribute("HT_Eliminated") == nil
+		and not botsStopped
 	-- a training-section bot fights whoever is in its ring, and nobody else
-	local trainerSees = if dummy.spec.trainer and not held then trainerTarget(dummy, root) else nil
+	local trainerSees = if dummy.spec.trainer
+			and not held
+			and not botsStopped
+		then trainerTarget(dummy, root)
+		else nil
 	fighting = fighting or trainerSees ~= nil
 
 	-- In a clash: walks to the spot it was given and holds there, looking at the other fighter.
@@ -1289,7 +1300,6 @@ function DummyService:KnitStart()
 
 	RunService.Heartbeat:Connect(function(dt)
 		local now = os.clock()
-		local frozen = workspace:GetAttribute(FROZEN_ATTRIBUTE) == true
 		local noArena = not ActiveArena.hasArena()
 		for model, dummy in dummies do
 			local root = Combatants.rootOf(model)
@@ -1313,7 +1323,10 @@ function DummyService:KnitStart()
 						end
 					end
 				end
-				if frozen or dummy.parked then
+				-- A finisher's target is always carried through it, frozen or not: its ring-out is guaranteed (the
+				-- rework, 2026-11-29: a frozen bot stood through the whole cutscene and was never thrown).
+				local carried = Knit.GetService("UltimateService"):CarriedPose(model) ~= nil
+				if dummy.parked and not carried then
 					humanoid.WalkSpeed = 0
 					humanoid:Move(Vector3.zero, false)
 				else

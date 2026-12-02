@@ -17,6 +17,7 @@ local Knit = require(ReplicatedStorage.Packages.Knit)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Ultimates = require(ReplicatedStorage.Shared.Core.Ultimates)
+local Bloodlust = require(ReplicatedStorage.Shared.Core.Bloodlust)
 local UltimateNotice = require(script.Parent.Parent.Ui.UltimateNotice)
 local SoundPicker = require(script.Parent.Parent.Ui.SoundPicker)
 local CutsceneScreen = require(script.Parent.Parent.Fx.CutsceneScreen)
@@ -104,19 +105,44 @@ function UltimateController:KnitStart()
 	UltimateNotice.start()
 	SoundPicker.start()
 
-	local windowUntil = 0
+	-- The finisher openings held right now (the rework: Bloodlust is per target, so there may be several):
+	-- each fighter G can take, and until when.
+	local openings: { [Model]: number } = {}
 	if windowRemote then
-		windowRemote.OnClientEvent:Connect(function(_target: Model, seconds: number)
-			windowUntil = os.clock() + seconds
-			UltimateNotice.prompt(seconds)
+		windowRemote.OnClientEvent:Connect(function(target: Model, seconds: number)
+			if typeof(target) == "Instance" and type(seconds) == "number" then
+				openings[target] = os.clock() + seconds
+				UltimateNotice.prompt(seconds)
+			end
 		end)
 	end
 
 	ContextActionService:BindAction(ACTION, function(_name: string, inputState: Enum.UserInputState)
-		if inputState == Enum.UserInputState.Begin and os.clock() <= windowUntil and request then
-			windowUntil = 0
+		if inputState ~= Enum.UserInputState.Begin or not request then
+			return Enum.ContextActionResult.Pass
+		end
+		-- Of the fighters still open, the one being aimed at (the camera's way). The server checks it all again.
+		local now = os.clock()
+		local myRoot = rootOf(player.Character)
+		local camera = workspace.CurrentCamera
+		local open: { Model } = {}
+		local offsets: { { x: number, z: number } } = {}
+		for target, untilAt in openings do
+			local theirs = rootOf(target)
+			if now > untilAt or not theirs or not myRoot then
+				openings[target] = nil
+			else
+				local offset = theirs.Position - myRoot.Position
+				table.insert(open, target)
+				table.insert(offsets, { x = offset.X, z = offset.Z })
+			end
+		end
+		if #open > 0 then
+			local look = if camera then camera.CFrame.LookVector else Vector3.new(0, 0, -1)
+			local index = Bloodlust.aimed(look.X, look.Z, offsets)
+			table.clear(openings)
 			UltimateNotice.hidePrompt()
-			request:FireServer()
+			request:FireServer(if index then open[index] else nil)
 		end
 		return Enum.ContextActionResult.Pass
 	end, true, Enum.KeyCode.G, Enum.KeyCode.DPadUp)
@@ -467,7 +493,12 @@ function UltimateController:KnitStart()
 				dipped = true
 				CutsceneScreen.blackout(0, DIP_IN, DIP_HOLD, DIP_OUT)
 			end
-			if t >= ending + 0.1 or not attacker.Parent then
+			-- Over at its end, or the moment it is interrupted: either body gone, or this player's own body
+			-- replaced (a respawn). Camera, controls and HUD come back either way.
+			local interrupted = not attacker.Parent
+				or not target.Parent
+				or (role ~= nil and player.Character ~= me)
+			if t >= ending + 0.1 or interrupted then
 				if connection then
 					connection:Disconnect()
 				end

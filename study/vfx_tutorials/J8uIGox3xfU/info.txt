@@ -1,0 +1,20 @@
+﻿Title:    Stylized Explosion VFX Tutorial | Roblox Studio
+Channel:  Twist VFX
+Length:   16:34
+Uploaded: 20260313
+Views:    34568
+URL:      https://www.youtube.com/watch?v=J8uIGox3xfU
+
+Chapters:
+  [00:00] Introduction
+  [00:20] Basic particle setup
+  [01:20] Fire emitter properties
+  [02:40] Fireball and smoke layers
+  [04:08] Refining textures
+  [06:14] Adding movement and details
+  [09:39] Adding glow and shock waves
+  [12:13] Wind, embers, and final polish
+  [15:42] Conclusion
+
+Description:
+Discord: https://discord.gg/YTEUwyyFKH

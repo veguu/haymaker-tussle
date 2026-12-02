@@ -1,0 +1,33 @@
+Ring-out test. Bot (controller drive, no input: it coasts after each hand-back) hit straight toward the nearest edge
+(-X) by a virtual puncher at the given speed, repeatedly, until it falls off. Arena radius 70; "edge" start = 58 from
+the middle (12 from the edge). Knockback preset moderate (20 + 0.8 x speed, cap 70, friction 0.35).
+Launch per hit in the last column (stagger raises it).
+
+== pace: next hit 0.5 s after the bot comes to rest (one hit about every 3 s). Build knock-8.
+moderate | off    | speed 30 | middle | hits 3 ringout true | 44 44 44
+moderate | off    | speed 30 | edge   | hits 1 ringout true | 44
+moderate | off    | speed 55 | middle | hits 2 ringout true | 64 64
+moderate | off    | speed 55 | edge   | hits 1 ringout true | 64
+moderate | gentle | speed 30 | middle | hits 3 ringout true | 44 44 44
+moderate | gentle | speed 30 | edge   | hits 1 ringout true | 44
+moderate | gentle | speed 55 | middle | hits 2 ringout true | 64 64
+moderate | gentle | speed 55 | edge   | hits 1 ringout true | 64
+moderate | old    | speed 30 | middle | hits 3 ringout true | 44 57 66
+moderate | old    | speed 30 | edge   | hits 1 ringout true | 44
+moderate | old    | speed 55 | middle | hits 2 ringout true | 64 74
+moderate | old    | speed 55 | edge   | hits 1 ringout true | 64
+(gentle recovers after 2 s, so at this pace it had fully recovered before every hit.)
+
+== pace: next hit 0.3 s after the slide hands back (a chaser catching up; the coast is cut short). Build knock-9.
+moderate | off    | speed 30 | middle | hits 5 ringout true | 44 44 44 44 44
+moderate | off    | speed 30 | edge   | hits 1 ringout true | 44
+moderate | off    | speed 55 | middle | hits 3 ringout true | 64 64 64
+moderate | off    | speed 55 | edge   | hits 1 ringout true | 64
+moderate | gentle | speed 30 | middle | hits 4 ringout true | 44 51 57 64
+moderate | gentle | speed 30 | edge   | hits 1 ringout true | 44
+moderate | gentle | speed 55 | middle | hits 2 ringout true | 64 74
+moderate | gentle | speed 55 | edge   | hits 1 ringout true | 64
+moderate | old    | speed 30 | middle | hits 3 ringout true | 44 60 76
+moderate | old    | speed 30 | edge   | hits 1 ringout true | 44
+moderate | old    | speed 55 | middle | hits 2 ringout true | 64 87
+moderate | old    | speed 55 | edge   | hits 1 ringout true | 64

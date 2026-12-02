@@ -19,6 +19,9 @@ VIEWS = {
     # The game's camera: straight behind (ShiftLock.CameraOffsetX is 0), Roblox's default 12.5 studs from the head,
     # looking about 15 degrees down, 70 degrees. (The first jab used a camera off to the left, which was wrong.)
     "game": ((0, 12.07, 7.74), (0, 0, 4.5), None),
+    # In front of a torso turned ~55 degrees (right shoulder forward), a little above: the owner's in-game
+    # stills of the cross reference are taken from here.
+    "torso": ((9.0, -6.3, 5.6), (0, 0, 3.0), None),
 }
 CELL = (300, 380)
 

@@ -1,0 +1,421 @@
+--!strict
+-- The rework's jump, dash, block, combined moves, Bloodlust and classes (design/combat-rework-prompt.md,
+-- sections 3 to 8), checked against the real numbers in Config/CombatConfig.
+local Bloodlust = require("../src/shared/Core/Bloodlust")
+local Moves = require("../src/shared/Core/Moves")
+local HitRules = require("../src/shared/Core/HitRules")
+local CombatConfig = require("../src/shared/Config/CombatConfig")
+
+local C = CombatConfig :: any
+local BL: Bloodlust.Settings = C.Bloodlust
+
+local function near(a: number, b: number, tolerance: number?): boolean
+	return math.abs(a - b) <= (tolerance or 1e-6)
+end
+
+return {
+	["a hold is a tap up to its tap time and full after its charge time"] = function()
+		assert(Moves.charge(0.15, 1, nil) == 0 and Moves.charge(0.15, 1, 0.15) == 0)
+		assert(near(Moves.charge(0.15, 1, 0.65), 0.5))
+		assert(Moves.charge(0.15, 1, 99) == 1 and Moves.charge(0.15, 1, 0 / 0) == 0)
+	end,
+
+	["a standing jump grows with its charge, and a takeoff's strength is recorded"] = function()
+		assert(Moves.standingJump(C.Jump, 0) == C.Jump.ChargedUpMin)
+		assert(Moves.standingJump(C.Jump, 1) == C.Jump.ChargedUpMax)
+		assert(Moves.standingJump(C.Jump, 0.5) > Moves.standingJump(C.Jump, 0.2))
+		assert(
+			near(Moves.takeoffStrength(true, 50, 100, 0), 0.5),
+			"a running jump by its real speed"
+		)
+		assert(Moves.takeoffStrength(true, 500, 100, 0) == 1)
+		assert(Moves.takeoffStrength(false, 500, 100, 0.3) == 0.3, "a standing one by its charge")
+	end,
+
+	["the running burst grows with real speed; the standing dash with charge, to almost instant"] = function()
+		assert(Moves.burstSpeed(C.Dash, 0) == C.Dash.BurstBase)
+		assert(Moves.burstSpeed(C.Dash, 75) > Moves.burstSpeed(C.Dash, 35))
+		assert(Moves.burstSpeed(C.Dash, 9999) == C.Dash.BurstMax)
+		local shortD, shortT = Moves.chargedDash(C.Dash, 0)
+		local longD, longT = Moves.chargedDash(C.Dash, 1)
+		assert(longD > shortD and longT < shortT, "a full charge goes further in less time")
+		assert(longT <= 0.12, `a full dash is almost instant, got {longT} s`)
+	end,
+
+	["a wall stops a dash short of it, and never sends it backwards"] = function()
+		assert(Moves.clipDash(60, nil, 2.5) == 60)
+		assert(Moves.clipDash(60, 20, 2.5) == 17.5)
+		assert(Moves.clipDash(60, 1, 2.5) == 0)
+		assert(Moves.clipDash(60, 500, 2.5) == 60)
+	end,
+
+	["a dash's path catches who it passes, however fast"] = function()
+		-- One step of a full dash covers the whole stretch from x = 0 to x = 85.
+		assert(Moves.pathGap(0, 0, 85, 0, 40, 2) == 2, "someone beside the middle of the path")
+		assert(near(Moves.pathGap(0, 0, 85, 0, 90, 0), 5), "past the end counts from the end")
+		assert(near(Moves.pathGap(0, 0, 85, 0, -3, 4), 5), "behind the start counts from the start")
+		assert(Moves.pathGap(5, 5, 5, 5, 8, 9) == 5, "a path with no length is a point")
+	end,
+
+	["the dash punch carries the dash's speed, and the M1 charge adds to it"] = function()
+		local slow = Moves.dashPunch(C.DashPunch, 60, 0)
+		local fast = Moves.dashPunch(C.DashPunch, 180, 0)
+		local charged = Moves.dashPunch(C.DashPunch, 180, 1)
+		assert(fast.launch > slow.launch and charged.launch > fast.launch)
+		assert(
+			Moves.dashPunch(C.DashPunch, 99999, 0).launch
+				== Moves.dashPunch(C.DashPunch, C.DashPunch.SpeedCredit, 0).launch
+		)
+	end,
+
+	["an aim is a unit vector, lifted off the floor for a propulsion, and nonsense is refused"] = function()
+		local x, y, z = Moves.aim(0, 0, -5)
+		assert(x == 0 and y == 0 and z == -1)
+		local lx, ly, lz = Moves.aim(0, -1, -1, true, 0.12)
+		assert(
+			ly == 0.12 and lx == 0 and near((lz :: number) ^ 2 + 0.12 ^ 2, 1),
+			"aimed at the floor, it still leaves it"
+		)
+		local ux, uy = Moves.aim(0, 1, 0, true, 0.12)
+		assert(ux == 0 and uy == 1, "straight up is left alone")
+		assert(
+			Moves.aim(0, 0, 0) == nil
+				and Moves.aim(0 / 0, 1, 0) == nil
+				and Moves.aim(math.huge, 0, 0) == nil
+		)
+	end,
+
+	["free flight is an arc: the brief's worked example"] = function()
+		-- Gravity 200, upward takeoff 60, forward 30: top after 0.30 s, 9 studs up and 9 forward; down at
+		-- 0.60 s, 18 studs forward.
+		local seconds, peak, carry = Moves.jumpArc(60, 30, 200)
+		assert(
+			near(seconds, 0.6) and near(peak, 9) and near(carry, 18),
+			`got {seconds}, {peak}, {carry}`
+		)
+		assert(near(Moves.fallTime(0, 60, 200), 0.6), "from the floor, back to the floor")
+		assert(
+			near(Moves.fallTime(9, 0, 200), 0.3),
+			"from the top, the same time down as it took up"
+		)
+		-- The same height on the way up and on the way down, moving opposite ways.
+		local up = 60 * 0.15 - 0.5 * 200 * 0.15 ^ 2
+		local down = 60 * 0.45 - 0.5 * 200 * 0.45 ^ 2
+		assert(near(up, down), "the arc is the same shape both sides of its top")
+		assert((60 - 200 * 0.15) == -(60 - 200 * 0.45), "equal and opposite vertical speeds")
+	end,
+
+	["the falling rule is real gravity both ways, with no speed cap inside the arena"] = function()
+		local air = C.Overrides.AirRecovery
+		assert(air.FallGravityScale == 1, "a fall is not heavier than the rise")
+		assert(air.MaxFallSpeed >= 400, "and it does not stop speeding up part way down")
+	end,
+
+	["a dash is front-loaded, leaves at its exit speed, and still covers its length in its time"] = function()
+		local mean, exit, taper = 300, 40, C.Dash.Taper
+		assert(Moves.dashSpeedAt(mean, exit, taper, 0) > mean, "most of the push is at the start")
+		assert(near(Moves.dashSpeedAt(mean, exit, taper, 1), exit), "it eases into the exit speed")
+		assert(
+			Moves.dashSpeedAt(mean, exit, taper, 0.2) > Moves.dashSpeedAt(mean, exit, taper, 0.6)
+		)
+		local total, steps = 0, 2000
+		for step = 1, steps do
+			total += Moves.dashSpeedAt(mean, exit, taper, (step - 0.5) / steps) / steps
+		end
+		assert(near(total, mean, 0.5), `its mean speed is its length over its time, got {total}`)
+		assert(near(Moves.dashSpeedAt(mean, exit, 0, 0.5), mean), "no taper is one even speed")
+		assert(
+			Moves.dashSpeedAt(50, 400, taper, 0.5) == 50,
+			"an exit speed above the mean is just the mean"
+		)
+	end,
+
+	["the propulsion is one push, stronger with charge"] = function()
+		local slow, weak = Moves.propulsion(C.Propulsion, 0)
+		local fast, strong = Moves.propulsion(C.Propulsion, 1)
+		assert(slow == C.Propulsion.LaunchSpeedMin and fast == C.Propulsion.LaunchSpeedMax)
+		assert(strong > weak and strong == C.Propulsion.StrengthMax)
+	end,
+
+	["a slam's reach is one jump for a weak takeoff and two for the strongest, capped by the arena"] = function()
+		local slam = C.Slam
+		assert(Moves.slamAllowance(slam, 0) == math.min(slam.JumpDistance, slam.MaxRange))
+		assert(Moves.slamAllowance(slam, 1) == math.min(2 * slam.JumpDistance, slam.MaxRange))
+		assert(Moves.slamAllowance(slam, 0.5) > Moves.slamAllowance(slam, 0))
+		assert(
+			Moves.slamAllowance(slam, 99) == Moves.slamAllowance(slam, 1),
+			"the takeoff's strength is capped"
+		)
+		local tight = table.clone(slam)
+		tight.MaxRange = 20
+		assert(Moves.slamAllowance(tight, 1) == 20, "the arena's cap wins")
+	end,
+
+	["a slam lands inside its allowance from the TAKEOFF: spent travel buys nothing back"] = function()
+		-- Took off at the origin with 30 studs of allowance.
+		local x, z = Moves.slamTarget(0, 0, 0, 0, 100, 0, 30, 4)
+		assert(
+			near(x, 30) and near(z, 0),
+			`aimed far out, it lands at the edge of its reach, got {x}, {z}`
+		)
+		x, z = Moves.slamTarget(0, 0, 0, 0, 12, 0, 30, 4)
+		assert(near(x, 12), "aimed inside its reach, it lands on the aim")
+		-- 20 studs already travelled: only 10 are left that way.
+		x, z = Moves.slamTarget(0, 0, 20, 0, 100, 0, 30, 4)
+		assert(near(x, 30), `a late click gets what is left, got {x}`)
+		-- Already past the allowance: a local dive, a few studs at most.
+		x, z = Moves.slamTarget(0, 0, 40, 0, 100, 0, 30, 4)
+		assert(near(x, 44), `past its reach it only dives where it is, got {x}`)
+		-- Turning the aim round in the air can't buy more: straight back is allowed, never past the far edge.
+		x, z = Moves.slamTarget(0, 0, 20, 0, -100, 0, 30, 4)
+		assert(near(x, -30), `aimed back through the takeoff it stops at the far edge, got {x}`)
+		x, z = Moves.slamTarget(0, 0, 20, 0, 20, 0, 30, 4)
+		assert(x == 20 and z == 0, "no aim at all is where it is")
+	end,
+
+	["a dive's steering is bounded, eases off in time, and a flick can't swing it round"] = function()
+		local accel, top = C.Slam.SteerAccel, C.Slam.MaxSteerSpeed
+		-- Flying +X at 60, asked to land 40 studs BEHIND in half a second: one frame changes little.
+		local vx, vz = Moves.diveSteer(60, 0, -40, 0, 0.5, accel, top, 1 / 60)
+		assert(
+			vx > 60 - accel / 60 - 0.001 and vx < 60 and vz == 0,
+			`one frame of steering, got {vx}`
+		)
+		-- Close to the spot it wants little speed: the square-root braking curve.
+		local wantX = Moves.diveSteer(0, 0, 2, 0, 0.01, accel, top, 10)
+		assert(near(wantX, math.sqrt(2 * accel * 2), 0.001), `braking distance rule, got {wantX}`)
+		-- Far away with plenty of time it never asks for more than the top steering speed.
+		local farX = Moves.diveSteer(0, 0, 5000, 0, 1, accel, top, 10)
+		assert(near(farX, top), "capped")
+		-- On the spot it wants to stop.
+		local stopX, stopZ = Moves.diveSteer(3, 0, 0, 0, 0.2, accel, top, 1)
+		assert(stopX == 0 and stopZ == 0)
+	end,
+
+	["impact tiers: the heavy slam needs a strong takeoff AND a hard landing"] = function()
+		local slam = C.Slam
+		local hard = slam.HardLandingSpeed
+		local hop = Moves.slamImpact(slam, 0, hard)
+		assert(
+			hop.tier == "light",
+			"a standing hop is light however hard it lands (every kit, the greataxe too)"
+		)
+		assert(
+			Moves.slamImpact(slam, 1, hard * 0.2).tier == "light",
+			"a full charge landed softly is light"
+		)
+		assert(
+			Moves.slamImpact(slam, 0, 99999).tier == "light",
+			"a long fall alone never unlocks more"
+		)
+		local running = Moves.slamImpact(slam, 0.5, hard)
+		assert(running.tier == "medium", "a running takeoff with a solid landing is medium")
+		local earned = Moves.slamImpact(slam, 1, hard)
+		assert(
+			earned.tier == "heavy" and earned.slamDown,
+			"an earned launch and a hard contact is heavy"
+		)
+		assert(not running.slamDown and not hop.slamDown, "only the heavy tier can open a finisher")
+		assert(
+			earned.radius > running.radius and running.radius > hop.radius,
+			"the area grows by tier"
+		)
+		assert(hop.radius <= 5, "a light slam is a direct, weapon-sized contact, not an area")
+		assert(Moves.slamImpact(slam, 0 / 0, 0 / 0).tier == "light", "nonsense is the weakest")
+	end,
+
+	["a slam hits each victim once: full at the centre, fading to the edge, nothing outside"] = function()
+		local heavy = Moves.slamImpact(C.Slam, 1, C.Slam.HardLandingSpeed)
+		local stun, stagger, centre = Moves.slamHit(heavy, 0)
+		assert(stun == heavy.stun and stagger == heavy.stagger and centre == true)
+		local edgeStun, edgeStagger, edgeCentre = Moves.slamHit(heavy, heavy.radius)
+		assert(edgeCentre == false and near(edgeStagger :: number, heavy.stagger * heavy.edgeShare))
+		assert((edgeStun :: number) < (stun :: number), "weaker at the edge")
+		local midStun = Moves.slamHit(heavy, (heavy.centre + heavy.radius) / 2)
+		assert(
+			(midStun :: number) < (stun :: number) and (midStun :: number) > (edgeStun :: number)
+		)
+		assert(
+			Moves.slamHit(heavy, heavy.radius + 0.01) == nil,
+			"just outside the visible area: nothing"
+		)
+		assert((heavy :: any).launch == nil, "a slam has no sideways launch at all")
+	end,
+
+	["an ordinary block stops a blockable hit outright"] = function()
+		local light = Moves.defend(C.Block, true, nil, 10, 70, 25, 0.3)
+		assert(
+			light.result == "block"
+				and light.launch == 0
+				and light.stagger == 0
+				and light.hitstun == 0
+		)
+		local heavy = Moves.defend(C.Block, true, nil, 10, 180, 60, 0.5)
+		assert(
+			heavy.result == "block" and heavy.launch == 0 and heavy.stagger == 0,
+			"strength alone never breaks a guard"
+		)
+		local open = Moves.defend(C.Block, false, nil, 10, 70, 25, 0.3)
+		assert(open.result == "none" and open.launch == 70 and open.stagger == 25)
+	end,
+
+	["a guard-breaking hit beats a held block: it lands, with a break stagger on top"] = function()
+		local broken = Moves.defend(C.Block, true, nil, 10, 90, 40, 0.2, true)
+		assert(
+			broken.result == "break" and broken.launch == 90,
+			"the causing hit resolves in full, once"
+		)
+		assert(
+			broken.stagger == 40 + C.Block.BreakStagger and broken.hitstun >= C.Block.BreakHitstun
+		)
+		local unguarded = Moves.defend(C.Block, false, nil, 10, 90, 40, 0.2, true)
+		assert(unguarded.result == "none", "with no guard up there is nothing to break")
+	end,
+
+	["a timed counter wins over everything, and gives ONE small shove of its own strength"] = function()
+		local window = C.Block.CounterWindow
+		local timed = Moves.defend(C.Block, true, 10 - window / 2, 10, 100, 30, 0.4)
+		assert(
+			timed.result == "counter"
+				and timed.launch == 0
+				and timed.stagger == 0
+				and timed.hitstun == 0
+		)
+		assert(timed.shove == C.Block.CounterShove, "the shove is the counter's own")
+		local huge = Moves.defend(C.Block, true, 10 - window / 2, 10, 9999, 30, 0.4)
+		assert(
+			huge.shove == timed.shove,
+			"the incoming force does not change it (no full-force reflect)"
+		)
+		local setup = Moves.defend(C.Block, true, 10 - window / 2, 10, 0, 8, 0.2)
+		assert(setup.shove == timed.shove, "nor does a hit with no launch at all")
+		assert(
+			timed.shove ^ 2 / (2 * C.Movement.KnockbackDecay) <= 8,
+			"a body width or two of room, not a launch"
+		)
+		local chop = Moves.defend(C.Block, true, 10 - window / 2, 10, 90, 40, 0.2, true)
+		assert(chop.result == "counter", "a timed counter beats even a guard-breaking hit")
+		local early = Moves.defend(C.Block, true, 10 - window - 0.1, 10, 100, 30, 0.4)
+		assert(early.result == "block", "too early is only a block")
+		local tooLate =
+			Moves.defend(C.Block, true, 10 - C.Block.CounterStartup / 2, 10, 100, 30, 0.4)
+		assert(
+			tooLate.result == "block",
+			"pressed inside its own startup before the impact is too late"
+		)
+		local late = Moves.defend(C.Block, true, 10.05, 10, 100, 30, 0.4)
+		assert(late.result == "block", "pressed after the impact is not a counter")
+		local shove = Moves.defend(C.Block, true, 9.9, 10, timed.shove, 0, 0, false, true)
+		assert(shove.result == "none", "the shove can't itself be countered: no chain")
+	end,
+
+	["the uppercut and the delayed strike grow with their charge"] = function()
+		assert(Moves.uppercutPower(C.Uppercut, 1) > Moves.uppercutPower(C.Uppercut, 0))
+		assert(Moves.delayedStagger(C.DelayedStrike, 1) > Moves.delayedStagger(C.DelayedStrike, 0))
+	end,
+
+	["Bloodlust: only a hit on that fighter fills the meter toward them"] = function()
+		local towardA: Bloodlust.Meter? = nil
+		local towardB: Bloodlust.Meter? = nil
+		towardA = Bloodlust.gain(BL, towardA, 30, 0)
+		assert(Bloodlust.value(BL, towardA, 0) == 30 and Bloodlust.value(BL, towardB, 0) == 0)
+		towardA = Bloodlust.gain(BL, towardA, 9999, 1)
+		assert(Bloodlust.value(BL, towardA, 1) == BL.Max and Bloodlust.ready(BL, towardA, 1))
+		assert(not Bloodlust.ready(BL, towardB, 1))
+	end,
+
+	["Bloodlust holds for ten seconds without a hit, then fades; a fresh hit restarts the wait"] = function()
+		assert(BL.DecayDelay == 10, "DESIGN: the decay delay is ten seconds")
+		local meter = Bloodlust.gain(BL, nil, 60, 0)
+		assert(Bloodlust.value(BL, meter, 10) == 60, "ten seconds on, nothing has faded")
+		assert(Bloodlust.value(BL, meter, 11) == 60 - BL.DecayPerSecond)
+		assert(Bloodlust.value(BL, meter, 1000) == 0)
+		local again = Bloodlust.gain(BL, meter, 10, 11)
+		assert(near(again.value, 60 - BL.DecayPerSecond + 10), "the hit adds to what was left")
+		assert(Bloodlust.value(BL, again, 20.9) == again.value, "and the wait starts over")
+	end,
+
+	["of several finisher targets, the one aimed at is taken"] = function()
+		local targets = { { x = 10, z = 0 }, { x = 0, z = 10 }, { x = -10, z = 0 } }
+		assert(Bloodlust.aimed(0, 1, targets) == 2)
+		assert(Bloodlust.aimed(-1, 0.1, targets) == 3)
+		assert(Bloodlust.aimed(1, 0, {}) == nil)
+	end,
+
+	["the four classes: Slayer faster and lighter, Berserker slower and heavier, Sniper longer and softer"] = function()
+		local classes = C.Classes
+		local base = HitRules.outcome(C.Punch, "chain", 4, 4, 0, 0)
+		local brawler = Moves.classOutcome(Moves.class(classes, "Brawler"), base)
+		assert(
+			brawler.launch == base.launch and brawler.stagger == base.stagger,
+			"the Brawler is the reference"
+		)
+		local slayer, berserker, sniper = classes.Slayer, classes.Berserker, classes.Sniper
+		assert(slayer.Windup < 1 and slayer.Cooldown < 1, "Slayer swings come out faster")
+		assert(
+			Moves.classOutcome(slayer, base).launch < base.launch
+				and Moves.classOutcome(slayer, base).stagger < base.stagger
+		)
+		assert(berserker.Windup > 1 and berserker.Cooldown > 1, "Berserker attacks are slower")
+		assert(
+			Moves.classOutcome(berserker, base).launch > base.launch
+				and Moves.classOutcome(berserker, base).stagger > base.stagger
+		)
+		assert(
+			Moves.classOutcome(sniper, base).reach > 1,
+			"the Sniper's basic reaches past fist range"
+		)
+		assert(
+			Moves.classOutcome(sniper, base).launch < base.launch,
+			"and needs charge or speed for force"
+		)
+		local charged = HitRules.outcome(C.Punch, "charged", 4, 4, 0.5, 0)
+		assert(
+			Moves.classOutcome(sniper, charged, true).reach
+				> Moves.classOutcome(sniper, charged, false).reach
+		)
+		for _, name in classes.Order do
+			assert(type(classes[name]) == "table", `class {name} has a profile`)
+		end
+		assert(
+			Moves.class(classes, "Wizard") == classes.Brawler
+				and Moves.class(classes, nil) == classes.Brawler
+		)
+		assert(Moves.class(classes, "Order") == classes.Brawler, "a settings key is not a class")
+	end,
+
+	["the guard-break clip lasts the real stun: the chop's and a heavy slam's centre"] = function()
+		local B = C.Block
+		local function lasts(stun: number): number
+			return B.BreakClipSeconds / Moves.breakClipSpeed(B, stun)
+		end
+		-- The chop's stun (its own hitstun beats BreakHitstun) and a heavy slam's centre, unscaled.
+		local chop = math.max(C.Specials.Chop.Hitstun, B.BreakHitstun)
+		assert(
+			near(lasts(chop), chop, 1e-6),
+			`the chop's break lasts {lasts(chop)}, its stun {chop}`
+		)
+		local slam = math.max(C.Slam.Heavy.Stun, B.BreakHitstun)
+		assert(
+			near(lasts(slam), slam, 1e-6),
+			`a heavy slam's break lasts {lasts(slam)}, its stun {slam}`
+		)
+		assert(lasts(slam) > lasts(chop), "the longer stun hangs open longer")
+		-- The least a break stuns: still inside the clip's speed range.
+		assert(
+			near(lasts(B.BreakHitstun), B.BreakHitstun, 1e-6),
+			"the shortest break is fitted too"
+		)
+		-- Out of range: held to the speed limits; nonsense plays the clip as keyed.
+		assert(
+			Moves.breakClipSpeed(B, 10) == B.BreakClipSpeedMin,
+			"a very long stun is not crawled through"
+		)
+		assert(
+			Moves.breakClipSpeed(B, 0.05) == B.BreakClipSpeedMax,
+			"a very short one is not blinked through"
+		)
+		assert(Moves.breakClipSpeed(B, nil) == 1 and Moves.breakClipSpeed(B, 0 / 0) == 1)
+		assert(Moves.breakClipSpeed(B, -1) == 1 and Moves.breakClipSpeed(B, "x") == 1)
+	end,
+}

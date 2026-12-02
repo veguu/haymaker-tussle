@@ -1,0 +1,132 @@
+== phases
+PASS  idle press starts
+PASS  startup->active->miss->ready at scheduled times  (active@0.160 miss@0.210 ready@0.410)
+== frame-rate independence
+PASS  same event times at 10/30/60/144 fps
+== buffer
+PASS  press 0.08 before ready buffers
+PASS  buffered punch starts on time despite a late frame  (start at 0.41000000000000003)
+PASS  buffered punch's own schedule is from 0.41
+PASS  buffered press never doubles (watched to 2 s)  (1 starts)
+PASS  press 0.15 before ready is refused
+PASS  refused press throws nothing later
+PASS  press in startup refused
+PASS  press in active refused
+PASS  hit recovery ends at hit + 0.1
+PASS  press in hit recovery buffers
+PASS  buffered after hit starts at 0.27
+== cancel rules
+PASS  hazard in startup cancels
+PASS  hazard in active doesn't cancel
+PASS  hazard in recovery doesn't cancel
+PASS  hazard 0.01 before throw still cancels
+PASS  hit in recovery keeps the buffer
+PASS  punch hit in early startup cancels
+PASS  punch hit 0.04 before throw (grace 0.05) is a near-tie
+PASS  punch hit 0.06 before throw (grace 0.05) cancels
+PASS  same 0.06 with grace 0.10 is a near-tie
+== contact and trade
+PASS  both active + reach back = trade
+PASS  B active, no reach = hit, B still throwing
+PASS  B 0.03 behind, grace 0.05 = trade
+PASS  B 0.08 behind, grace 0.05 = B cancelled
+PASS  default grace (the owner's 0.10): B 0.08 behind = trade
+== hitbox
+PASS  target 3 ahead is inside
+PASS  target 6 ahead is inside (edge+radius)
+PASS  target 7 ahead is outside
+PASS  target behind is outside
+PASS  turned 90: target ahead on -X inside
+PASS  turned 90: target on -Z outside
+PASS  a fast crossing: once per frame misses, sweep finds it
+PASS  server-measured speed  (60 studs/s)
+== knockback (piece 2: moderate default)
+PASS  hit: Base + 30 x SpeedScale  (44)
+PASS  trade: Base + other's 30 x SpeedScale x 0.5  (32)
+PASS  the puncher's speed decides most of it (top speed vs standing)  (standing 20, top speed 60)
+PASS  capped at Cap  (70)
+PASS  stagger multiplies past Cap, never past MaxSpeed
+PASS  pushed along puncher -> target
+PASS  on top of each other: falls back to facing
+== steering while sliding
+PASS  sideways input pushes sideways only  (0, 1.3333333333333333)
+PASS  input along the slide can't speed it up
+PASS  input against the slide can't brake it
+PASS  no slide, no steering
+PASS  D pushes to the slide's right  (1.3333333333333333, 0)
+PASS  A pushes to the slide's left  (-1.3333333333333333)
+PASS  no key, no steering
+PASS  sliding back toward the camera: D goes screen-right, A screen-left  (sign -1, D 1.3333333333333333, A -1.3333333333333333)
+PASS  sliding away: D goes screen-right, A screen-left  (sign 1, D 1.3333333333333333, A -1.3333333333333333)
+PASS  sliding straight across the screen: falls back to the slide's own right
+PASS  full slide at 56 with D held: a wide arc, 45 to 150 degrees  (turned 106.8 deg over 0.67 s)
+== rate limit
+PASS  100 requests in a second: about burst + 8 pass  (10 passed)
+== clip vs phases
+  startup 0.12: windup plays at 1.25x so the strike frame (0.150 s) meets the throw
+  startup 0.16: windup plays at 0.94x so the strike frame (0.150 s) meets the throw
+  startup 0.22: windup plays at 0.68x so the strike frame (0.150 s) meets the throw
+PASS  clip strike is inside the 0.16 startup's first active frame  (strike 0.15, startup 0.16)
+== cancel lockout (piece 2)
+PASS  a cancelled windup is locked out until hit + 0.2  (phase recovery ready 0.25)
+PASS  press 0.05 after the cancel is refused
+PASS  press 0.08 before the lockout ends buffers
+PASS  the buffered punch starts exactly when the lockout ends  (starts 0.25)
+PASS  winner ready (hit recovery) no later than the loser's lockout  (winner ready 0.26, loser ready 0.36)
+PASS  lockout 0 gives the old behaviour (ready at the hit)
+== running (Momentum)
+PASS  time to top speed = MaxSpeed / Acceleration  (1.200 s (expected 1.190))
+PASS  never above top speed with the key held
+PASS  half input runs at half top speed  (25)
+PASS  same accel (0.5 s) and coast (1.5 s) speeds at 10/30/60/144 fps  (accel 21.000, coast 29.605)
+PASS  coast holds full speed during the hold  (50)
+PASS  coast stops at hold + fall  (0)
+PASS  coast distance from top speed  (80.0 studs (expected 80.0))
+PASS  brake time from top speed  (0.818 s (expected 0.833))
+PASS  after the stop it runs the other way  (heading -1.00, speed 8.7)
+PASS  brake distance from top speed  (20.8 studs (expected 20.8))
+PASS  turn rate: TurnRateLowSpeed slow, TurnRateHighSpeed at top
+PASS  turn radius at top speed = v / rate  (5.31 studs (expected 5.31))
+PASS  a U-turn at speed turns at most one frame's rate (no instant flip)  (0.00 deg in one frame, braking true)
+PASS  a held turn square to the heading never brakes (rounding)  (lowest speed 50.00)
+PASS  standing: faces the input at once
+PASS  handed back at 30 with no key: still moving after 0.1 s  (29.66)
+PASS  recoil cuts the run speed by the amount  (20)
+PASS  recoil adds the push
+PASS  push fades at PushDecay  (-6.00)
+PASS  top speed is held down while damped  (0.514)
+PASS  top speed fully back after the recovery time
+PASS  at 30% of the recovery: easeOut > smooth > easeIn  (0.510 / 0.216 / 0.090)
+PASS  curves start at 0 and end at 1
+== stagger (piece 2)
+PASS  first hit uses the meter before it (x1)  (1, meter 7.2)
+PASS  second hit: x(1 + 5 x 7.2/100) = 1.36  (1.36)
+PASS  meter stops at Max  (100)
+PASS  full meter: x6
+PASS  no recovery inside the delay  (100 at +2.9 s)
+PASS  then 10/s: about 19 lost by +4.9 s  (81.00)
+PASS  stagger off never multiplies (10 hits)
+== bumps (piece 2)
+PASS  billiard head-on: other gets 80%, slider keeps 20%  (slider 10, other 40)
+PASS  bounce: slider comes back at 40%  (-20)
+PASS  glancing: slider keeps its sideways part  (slider (30.0, -20.0), other (20.0, 20.0))
+PASS  moving apart: no bump
+PASS  barely closing: no bump
+PASS  both moving the same way at the same speed: no bump
+== wall bounce (piece 2)
+PASS  head-on at 50: leaves at 1.3 x 50 = 65  (-65)
+PASS  slow (12) into the wall: still leaves at the minimum 35  (-35)
+PASS  glancing: keeps its speed along the wall, bounces the part into it  (-39, 40)
+PASS  barely touching (5 into it): no bounce
+PASS  moving away from the wall: no bounce
+== slide steering fades in (piece 2)
+PASS  start of the slide (speed = launch, min 0): no steering
+PASS  half faded: half the steering (linear), a quarter (squared)
+PASS  min 10% at the start
+PASS  flat (min 1) is full all the way
+PASS  fading 80 turns a 44 slide less than flat 60 (can't curve straight back)  (fade 40 deg, flat 67 deg)
+== feel-switch pages
+PASS  defaults: the owner's picks (startup 0.16, grace 0.10, fading steering 80, old run, gentle stagger)
+PASS  Run page option 3 writes its numbers
+
+110 passed, 0 failed

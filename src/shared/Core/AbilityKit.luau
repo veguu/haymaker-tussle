@@ -33,7 +33,19 @@ export type Profile = {
 	-- the daily quest board (Core/Quests.Board), or nil before the first one is dealt. Kept as it came here;
 	-- QuestService checks it with Quests.sanitize when it reads it.
 	quests: any?,
+	-- What this player had of kits that are not active now (archived ones): which they owned, and the one
+	-- they wore. Never played from, never lost: a kit that is restored comes back owned from here.
+	archived: Archived?,
 }
+export type Archived = { owned: { [string]: boolean }, equipped: string? }
+
+local MAX_ARCHIVED = 64 -- kit ids kept from old saves, at most
+local MAX_ID_LENGTH = 40
+
+-- An id from a save that could be a kit's: a short plain string.
+local function plainId(value: any): boolean
+	return typeof(value) == "string" and #value > 0 and #value <= MAX_ID_LENGTH
+end
 
 AbilityKit.VERSION = 1
 AbilityKit.MAX_COINS = 1e9 -- far past anything earned; keeps a broken save from growing without end
@@ -47,10 +59,21 @@ function AbilityKit.newProfile(book: Book): Profile
 	return {
 		version = AbilityKit.VERSION,
 		coins = book.StarterCoins,
-		owned = { [book.DefaultKit] = true },
+		owned = AbilityKit.freeKits(book),
 		equipped = book.DefaultKit,
 		reset = 0,
 	}
+end
+
+--- The kits everyone has: the starter, and every kit that costs nothing.
+function AbilityKit.freeKits(book: Book): { [string]: boolean }
+	local owned: { [string]: boolean } = { [book.DefaultKit] = true }
+	for kitId, kit in book.Kits do
+		if kit.price == 0 then
+			owned[kitId] = true
+		end
+	end
+	return owned
 end
 
 --- A kit in the catalogue by id, or nil.
@@ -70,17 +93,44 @@ function AbilityKit.sanitize(book: Book, raw: any): Profile
 	end
 	local coins = if typeof(raw.coins) == "number" and isFinite(raw.coins) then raw.coins else 0
 	coins = math.clamp(math.floor(coins), 0, AbilityKit.MAX_COINS)
-	local owned: { [string]: boolean } = { [book.DefaultKit] = true }
-	if typeof(raw.owned) == "table" then
-		for kitId, has in raw.owned do
-			if has == true and AbilityKit.kit(book, kitId) then
-				owned[kitId] = true
+	local owned: { [string]: boolean } = AbilityKit.freeKits(book)
+	-- Kits the save names that are not active now are KEPT, apart (`archived`), never dropped: an archived
+	-- kit that is restored comes back owned. Both the save's own list and what was archived before are read.
+	local keptOwned: { [string]: boolean } = {}
+	local kept = 0
+	local before = if typeof(raw.archived) == "table" then raw.archived else nil
+	for _, list in { raw.owned, before and before.owned } do
+		if typeof(list) == "table" then
+			for kitId, has in list do
+				if has ~= true or not plainId(kitId) then
+					continue
+				end
+				if AbilityKit.kit(book, kitId) then
+					owned[kitId] = true
+				elseif not keptOwned[kitId] and kept < MAX_ARCHIVED then
+					keptOwned[kitId] = true
+					kept += 1
+				end
 			end
 		end
 	end
-	local equipped = if typeof(raw.equipped) == "string" and owned[raw.equipped]
-		then raw.equipped
-		else book.DefaultKit
+	-- The kit worn: an active one they own; else the default, and what they wore is remembered.
+	local keptEquipped: string? = if before and plainId(before.equipped)
+		then before.equipped
+		else nil
+	local equipped = book.DefaultKit
+	if typeof(raw.equipped) == "string" and owned[raw.equipped] then
+		equipped = raw.equipped
+	elseif plainId(raw.equipped) and not AbilityKit.kit(book, raw.equipped) then
+		keptEquipped = raw.equipped
+	end
+	if keptEquipped and AbilityKit.kit(book, keptEquipped) then
+		-- The kit they wore is active again: nothing left to remember.
+		keptEquipped = nil
+	end
+	local archived: Archived? = if kept > 0 or keptEquipped
+		then { owned = keptOwned, equipped = keptEquipped }
+		else nil
 	local reset = if typeof(raw.reset) == "number"
 			and isFinite(raw.reset)
 			and raw.reset >= 0
@@ -93,6 +143,7 @@ function AbilityKit.sanitize(book: Book, raw: any): Profile
 		equipped = equipped,
 		reset = reset,
 		quests = if typeof(raw.quests) == "table" then raw.quests else nil,
+		archived = archived,
 	}
 end
 
@@ -104,6 +155,7 @@ local function copy(profile: Profile): Profile
 		equipped = profile.equipped,
 		reset = profile.reset,
 		quests = profile.quests,
+		archived = profile.archived,
 	}
 end
 

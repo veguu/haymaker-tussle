@@ -20,7 +20,7 @@ end
 return {
 	["every new kit is built, and each skill has its numbers"] = function()
 		for _, kitId in NEW_KITS do
-			local kit = (Abilities.Kits :: any)[kitId]
+			local kit = (Abilities.Archive.Kits :: any)[kitId]
 			assert(kit, `{kitId} is a kit`)
 			assert(kit.mobility.built and kit.attack.built, `{kitId} is built`)
 			local move = MOVES[kit.mobility.id]
@@ -48,7 +48,7 @@ return {
 
 	["skill names fit the HUD (about 9 characters)"] = function()
 		for _, kitId in NEW_KITS do
-			local kit = (Abilities.Kits :: any)[kitId]
+			local kit = (Abilities.Archive.Kits :: any)[kitId]
 			assert(#kit.mobility.name <= 9 and #kit.attack.name <= 9, kitId)
 		end
 	end,

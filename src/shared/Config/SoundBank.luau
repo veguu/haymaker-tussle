@@ -423,6 +423,70 @@ local SoundBank: { [string]: Entry } = {
 		name = "HT round_go",
 		creator = "Haymaker Tussle (synthesised, make_ui_sounds.py)",
 	},
+	-- FOOTSTEPS BY SURFACE (2026-12-01, design/footsteps/PLAN.md), played by FootstepController. Free Creator Store
+	-- takes, no game rips. `volume` evens each take to a peak PlaybackLoudness of about 30 (measured in a play
+	-- client at Volume 0.5; a punch peaks ~700, a bump ~6). `length` is generous: it only times the clean-up.
+	["step_grass"] = {
+		takes = {
+			{ id = 129956418693357, length = 0.36, start = 0, volume = 0.29 },
+			{ id = 78534941650081, length = 0.43, start = 0, volume = 0.68 },
+			{ id = 110522236020035, length = 0.4, start = 0, volume = 0.63 },
+			{ id = 135037154891351, length = 0.38, start = 0, volume = 0.52 },
+		},
+		looped = false,
+		name = "footstep grass 1-4",
+		creator = "Robloxmastermanyay",
+	},
+	["step_snow"] = {
+		takes = {
+			{ id = 96692894596329, length = 0.48, start = 0, volume = 0.23 },
+			{ id = 128551000876862, length = 0.51, start = 0, volume = 0.17 },
+			{ id = 104023118530628, length = 0.57, start = 0, volume = 0.26 },
+			{ id = 75297687214064, length = 0.63, start = 0, volume = 0.26 },
+			{ id = 123155171379155, length = 0.59, start = 0, volume = 0.33 },
+		},
+		looped = false,
+		name = "Snow Footstep 1-5 (foley made with clothes)",
+		creator = "prodaikawa",
+	},
+	["step_stone"] = {
+		takes = {
+			{ id = 98375658066754, length = 0.48, start = 0, volume = 0.1 },
+			{ id = 76283126098927, length = 0.53, start = 0, volume = 0.28 },
+			{ id = 82357128779870, length = 0.62, start = 0, volume = 0.066 },
+			{ id = 85098154840446, length = 0.6, start = 0.04, volume = 0.19 },
+		},
+		looped = false,
+		name = "Dirt_step_03 / Dirt_step_08 / Dirt_step_run_06 / debris_step_08",
+		creator = "Dima63945, ra1nsl1_4, StarWithABlox",
+	},
+	["step_sand"] = {
+		takes = {
+			{ id = 98912102275037, length = 0.7, start = 0.07, volume = 0.79 },
+			{ id = 98375658066754, length = 0.48, start = 0, volume = 0.07 },
+			{ id = 76283126098927, length = 0.53, start = 0, volume = 0.2 },
+		},
+		looped = false,
+		name = "Sand Footstep + soft dirt steps",
+		creator = "Alexander366352wewq, Dima63945",
+		play = { pitch = 1.12, eq = { low = -2, mid = 0, high = 2 } },
+	},
+	["step_wood"] = {
+		takes = {
+			{ id = 116028889166618, length = 0.4, start = 0, volume = 0.2 },
+			{ id = 92705710431057, length = 0.4, start = 0, volume = 0.16 },
+			{ id = 76286399907074, length = 0.4, start = 0, volume = 0.18 },
+		},
+		looped = false,
+		name = "footstep wood 1, 3, 4",
+		creator = "Robloxmastermanyay",
+	},
+	["step_plain"] = {
+		takes = { { id = 128143538980943, length = 0.45, start = 0.04, volume = 0.085 } },
+		looped = false,
+		name = "FootstepConcrete",
+		creator = "Shakencarrot510",
+	},
 	-- The pointer comes onto a button. NOT in the mockup (the owner asked for it, 2026-11-17): a soft sine that
 	-- lifts a little where the press falls, at about half the press's level.
 	["ui_hover"] = {

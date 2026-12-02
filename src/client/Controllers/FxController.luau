@@ -32,6 +32,9 @@ local TricksterFx = require(script.Parent.Parent.Fx.TricksterFx)
 local PunchHitFx = require(script.Parent.Parent.Fx.PunchHitFx)
 local StepBurstFx = require(script.Parent.Parent.Fx.StepBurstFx)
 local SwingTrailFx = require(script.Parent.Parent.Fx.SwingTrailFx)
+-- The four kits' M1 effects, library textures only (design/kits/m1_vfx_blueprint_v1.md).
+local M1Play = require(script.Parent.Parent.Fx.M1.M1Play)
+local KitFx = require(script.Parent.Parent.Fx.Kits.KitFx)
 
 local cfg = GameConfig.Effects
 local ROCK = Color3.fromRGB(120, 112, 104)
@@ -58,6 +61,9 @@ local propelEnds: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: an
 -- instead of overwriting each other.
 local kickFov = 0
 local dashFov = 0
+-- The rework's own share of the view (MoveController: wider with real speed, narrower while a dash is charged
+-- or flying), blended into one number there and added here with the rest.
+local speedFov = 0
 local DASH_ZOOM_IN_SECONDS = 0.1
 -- The charge: its sound (sped up as it builds), how far along it is, and whether the view is trembling.
 local chargeSound: Sound? = nil
@@ -69,6 +75,12 @@ local CHARGE_PITCH_HIGH = 0.95
 --- A dash starting: after-images, speed lines, wind streaks and dust (Fx/DashFx), and its gust of
 --- wind. `seconds` is how long that dash runs, `power` how charged it is (0 to 1), which colours it
 --- and deepens its sound.
+--- A remade elemental kit's special on screen (Fx/Kits/KitFx): its thrower calls it at the press, everyone else on
+--- SpecialStarted. `way` is the flat way the body faces (for "FeintEvade", the evaded attacker's position).
+function FxController:KitSpecial(character: Model, skillId: string, way: Vector3)
+	KitFx.play(character, skillId, way)
+end
+
 function FxController:PropelGust(character: Model, seconds: number?, power: number?)
 	local length = seconds or GameConfig.Movement.PropelSeconds
 	propelEnds[character] = os.clock() + length
@@ -166,7 +178,7 @@ function FxController:DashZoom(seconds: number, power: number?)
 	end
 	local name = "HT_DashZoom"
 	RunService:UnbindFromRenderStep(name)
-	local baseFov = self._baseFov or (camera.FieldOfView - kickFov - dashFov)
+	local baseFov = self._baseFov or (camera.FieldOfView - kickFov - dashFov - speedFov)
 	self._baseFov = baseFov
 	local started = os.clock()
 	local peak = cfg.DashFovPunch * (1 + cfg.DashFovChargeBonus * math.clamp(power or 0, 0, 1))
@@ -178,13 +190,34 @@ function FxController:DashZoom(seconds: number, power: number?)
 		local t = os.clock() - started
 		if t >= seconds then
 			dashFov = 0
-			camera.FieldOfView = baseFov + kickFov
+			camera.FieldOfView = baseFov + kickFov + speedFov
 			RunService:UnbindFromRenderStep(name)
 			return
 		end
 		dashFov = peak * ease(t / DASH_ZOOM_IN_SECONDS) * ease((seconds - t) / (seconds * 0.6))
-		camera.FieldOfView = baseFov + kickFov + dashFov
+		camera.FieldOfView = baseFov + kickFov + dashFov + speedFov
 	end)
+end
+
+--- The rework's share of the field of view, in degrees (positive is wider), set every frame by
+--- MoveController. It is added to the kick's punch and the dash's zoom, never written over them, and a
+--- cutscene's own camera is left alone.
+function FxController:SetViewOffset(degrees: number)
+	local camera = workspace.CurrentCamera
+	if not camera or degrees ~= degrees then
+		return
+	end
+	local character = Players.LocalPlayer.Character
+	if
+		camera.CameraType == Enum.CameraType.Scriptable
+		or (character and character:GetAttribute("HT_Ultimate") ~= nil)
+	then
+		return
+	end
+	local baseFov = self._baseFov or (camera.FieldOfView - kickFov - dashFov - speedFov)
+	self._baseFov = baseFov
+	speedFov = degrees
+	camera.FieldOfView = baseFov + kickFov + dashFov + speedFov
 end
 
 --- A puff of the propel's wind behind a punch thrown in the air, level with the body. It has no sound of
@@ -223,18 +256,19 @@ function FxController:HitBurst(target: Model, attacker: Model?, strength: number
 	local strong = strength >= cfg.StrongHitSpeed
 	local scale = if strong then cfg.StrongHitScale else 1
 	local center = tip or root.Position - away * 0.8
-	-- The hit itself: the replica of the reference's punch hit (Fx/PunchHitFx), all particles.
-	-- A strong hit is the reference's heavy hit, which carries its own size.
-	-- A kit with its own punch shows that instead (cosmetic only: the hit is the same hit).
+	-- The hit itself. An M1 of one of the four kits lands in that kit's own look (Fx/M1/M1Play, on the victim's
+	-- torso); anything else keeps the old punch spark (Fx/PunchHitFx). Cosmetic only: the hit is the same hit.
 	local wears = kitOf(attacker)
-	if wears == "Frost" then
-		FrostFx.punch(center, strong)
-	elseif wears == "Inferno" then
-		InfernoFx.punch(center, strong)
-	elseif wears == "Beast" then
-		BeastFx.punch(center, away, strong)
-	else
-		PunchHitFx.play(center, away, if strong then 1 else scale, nil, strong)
+	if not M1Play.hit(target, attacker, strength) then
+		if wears == "Frost" then
+			FrostFx.punch(center, strong)
+		elseif wears == "Inferno" then
+			InfernoFx.punch(center, strong)
+		elseif wears == "Beast" then
+			BeastFx.punch(center, away, strong)
+		else
+			PunchHitFx.play(center, away, if strong then 1 else scale, nil, strong)
+		end
 	end
 
 	-- The punch (m1_hit); a strong hit (the launch) is the finisher (m1_finish, with its long tail) and the
@@ -320,7 +354,7 @@ function FxController:CameraKick(size: number)
 	end
 	local name = "HT_CameraKick"
 	RunService:UnbindFromRenderStep(name)
-	local baseFov = self._baseFov or (camera.FieldOfView - kickFov - dashFov)
+	local baseFov = self._baseFov or (camera.FieldOfView - kickFov - dashFov - speedFov)
 	self._baseFov = baseFov
 	local started = os.clock()
 	-- After the lock-on camera, which replaces the stock camera's view at Camera + 1.
@@ -328,7 +362,7 @@ function FxController:CameraKick(size: number)
 		local share = (os.clock() - started) / cfg.KickShakeSeconds
 		if share >= 1 then
 			kickFov = 0
-			camera.FieldOfView = baseFov + dashFov
+			camera.FieldOfView = baseFov + dashFov + speedFov
 			RunService:UnbindFromRenderStep(name)
 			return
 		end
@@ -340,7 +374,7 @@ function FxController:CameraKick(size: number)
 			0
 		)
 		kickFov = cfg.KickFovPunch * size * left
-		camera.FieldOfView = baseFov + kickFov + dashFov
+		camera.FieldOfView = baseFov + kickFov + dashFov + speedFov
 	end)
 end
 
@@ -667,7 +701,20 @@ local SWING_RIBBON_LIFE = 0.1 -- seconds each bit of a swing's ribbon lasts (the
 --- A swing: its sound, played as soon as the punch starts, and the ribbon its fist or foot leaves in
 --- the air (Fx/SwingTrailFx). The spark is kept for punches that land (HitBurst).
 function FxController:Swing(character: Model)
-	local arm = Knit.GetController("AnimController"):SwingArm(character)
+	local anim = Knit.GetController("AnimController")
+	-- An M1 of one of the four kits shows its own windup tell and, at the strike, its own swing (Fx/M1/M1Play);
+	-- any other swing (the kits' specials) keeps the old ribbon.
+	local kitM1 = M1Play.swingStart(character, anim)
+	local arm = if kitM1 then nil else anim:SwingArm(character)
+	-- A kit weapon the clips move (the katana, the greataxe) is in the right hand: its own tip draws the ribbon.
+	if arm and arm.Name == "Right Arm" then
+		for _, child in character:GetChildren() do
+			if child:IsA("BasePart") and child:FindFirstChild("HT_WeaponJoint") then
+				arm = child
+				break
+			end
+		end
+	end
 	if arm then
 		local punch = GameConfig.Punch
 		SwingTrailFx.play(
@@ -1036,6 +1083,63 @@ local function driftSmoke(character: Model)
 end
 
 function FxController:KnitStart()
+	-- STUDIO ONLY: the M1 effects' review (design/kits/m1_vfx_blueprint_v1.md section 9.2). Setting the local
+	-- player's attribute HT_M1Preview to "side|step|charge|target|nonce" plays that M1 on our own character exactly as a
+	-- real one goes (the clip, the swing at its strike, the hit on the named model at the strike) without the server.
+	-- Never runs outside Studio.
+	if game:GetService("RunService"):IsStudio() then
+		local me = Players.LocalPlayer
+		me:GetAttributeChangedSignal("HT_M1Preview"):Connect(function()
+			local value = me:GetAttribute("HT_M1Preview")
+			local character = me.Character
+			if type(value) ~= "string" or value == "" or not character then
+				return
+			end
+			local side, step, charge, targetName =
+				string.match(value, "^([^|]*)|([^|]*)|([^|]*)|?([^|]*)")
+			local anim = Knit.GetController("AnimController")
+			anim:SetCharge(character, tonumber(charge) or 0)
+			anim:PlaySwing(character, side or "Right", nil, tonumber(step))
+			self:Swing(character)
+			local target = targetName
+				and targetName ~= ""
+				and workspace:FindFirstChild(targetName, true)
+			anim:AtStrike(character, function()
+				if target and target:IsA("Model") then
+					self:HitBurst(target, character, 40, nil)
+				end
+				-- HT_FxFreezeAfter: the effects stop that long after the strike, to be photographed still
+				local after = me:GetAttribute("HT_FxFreezeAfter")
+				if type(after) == "number" then
+					task.delay(after, function()
+						local folder = workspace:FindFirstChild("HT_Fx")
+						for _, item in if folder then folder:GetDescendants() else {} do
+							if item:IsA("ParticleEmitter") then
+								item.TimeScale = 0.001
+							end
+						end
+					end)
+				end
+			end)
+		end)
+	end
+	-- The M1 effects' textures, loaded now so the first hit does not pop in.
+	task.spawn(function()
+		local holders = {}
+		for _, id in M1Play.textures() do
+			local holder = Instance.new("Decal")
+			holder.Texture = id
+			table.insert(holders, holder)
+		end
+		for _, id in KitFx.textures() do
+			local holder = Instance.new("Decal")
+			holder.Texture = id
+			table.insert(holders, holder)
+		end
+		pcall(function()
+			game:GetService("ContentProvider"):PreloadAsync(holders)
+		end)
+	end)
 	-- Frozen and thawed (the Frost kit's Frostbite; StatusService decides both).
 	task.spawn(function()
 		local frozen = Net.client("Frozen")

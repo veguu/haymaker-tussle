@@ -1,0 +1,22 @@
+# Solo (player A vs server bot B), 0 ms simulated ping, startup 0.16, grace 0.10, build punch-12, 2026-11-23.
+# eff = B's press arrival - A's press arrival, as the server saw them (s). throwDue = B's throw start - hit time.
+i,kind,planned,pingA,pingB,arrA,arrB,eff,outcome,who_hit,bPhase,bStatus,throwDue,launchA,launchB
+1,trade,-0.16,1,0,0.033,-0.150,-0.182,hit,SparringBot,idle,none,,24.0,
+2,trade,-0.12,0,0,0.016,-0.117,-0.133,hit,SparringBot,startup,cancelled,0.130,24.0,
+3,trade,-0.08,0,0,0.016,-0.067,-0.083,trade,SparringBot,startup,,0.079,24.0,24.0
+4,trade,-0.04,0,0,0.049,-0.032,-0.081,trade,SparringBot,startup,,0.078,24.0,24.0
+5,trade,+0.00,0,0,0.034,0.017,-0.017,trade,SparringBot,startup,,0.013,24.0,24.0
+6,trade,+0.04,0,0,0.033,0.049,+0.017,trade,spicycaik,startup,,0.013,24.0,24.0
+7,trade,+0.08,0,0,0.032,0.084,+0.052,trade,spicycaik,startup,,0.049,24.0,24.0
+8,trade,+0.12,0,0,0.033,0.133,+0.100,trade,spicycaik,startup,,0.097,24.0,24.0
+9,trade,+0.16,1,0,0.033,0.167,+0.134,hit,spicycaik,startup,cancelled,0.131,24.0,
+10,trade,-0.16,0,0,0.033,-0.151,-0.184,hit,SparringBot,idle,none,,24.0,
+11,trade,-0.12,1,0,0.032,-0.118,-0.150,hit,SparringBot,startup,cancelled,0.146,24.0,
+12,trade,-0.08,0,0,0.032,-0.068,-0.100,trade,SparringBot,startup,,0.096,24.0,24.0
+13,trade,-0.04,1,0,0.032,-0.035,-0.067,trade,SparringBot,startup,,0.063,24.0,24.0
+14,trade,+0.00,1,0,0.032,0.016,-0.016,trade,SparringBot,startup,,0.012,24.0,24.0
+15,trade,+0.04,1,0,0.032,0.049,+0.017,trade,spicycaik,startup,,0.013,24.0,24.0
+16,trade,+0.08,0,0,0.032,0.083,+0.051,trade,spicycaik,startup,,0.047,24.0,24.0
+17,trade,+0.12,0,0,0.031,0.132,+0.101,trade,spicycaik,startup,,0.096,24.0,24.0
+18,trade,+0.16,1,0,0.032,0.165,+0.133,hit,spicycaik,startup,cancelled,0.129,24.0,
+# client: own windup ahead of server start avg 18 min 14 max 48 (n=16) | own fist ahead of server throw avg 10 min 10 max 11 (n=8) | saw bot windup left avg 123 min 0 max 144 (n=44) | local refusals 0 rollbacks 2
