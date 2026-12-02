@@ -60,32 +60,52 @@ export type Kit = {
 }
 
 -- Every M1 clip and what it is. A body with no kit throws the shared hooks: those are the Boxer's look.
-local CLIPS: { [string]: { kit: string, finisher: boolean?, charged: boolean?, arc: string? } } = {
-	JabLeft = { kit = "Boxer" },
-	JabRight = { kit = "Boxer" },
-	BoxHookLeft = { kit = "Boxer" },
-	BoxHook = { kit = "Boxer" },
-	HookLeft = { kit = "Boxer" },
-	HookRight = { kit = "Boxer" },
-	StraightRight = { kit = "Boxer", finisher = true },
-	BoxCharged = { kit = "Boxer", finisher = true, charged = true },
-	SamCut1 = { kit = "Samurai" },
-	SamCut2 = { kit = "Samurai" },
-	SamCut3 = { kit = "Samurai" },
-	SamCut4 = { kit = "Samurai", finisher = true },
-	SamCharged = { kit = "Samurai", charged = true },
-	SamChargedFull = { kit = "Samurai", charged = true },
-	SamDash = { kit = "Samurai", finisher = true, arc = "SamCut1" },
-	AxeCut1 = { kit = "Greataxe" },
-	AxeCut2 = { kit = "Greataxe" },
-	AxeCut3 = { kit = "Greataxe" },
-	AxeCut4 = { kit = "Greataxe", finisher = true },
-	AxeDash = { kit = "Greataxe", finisher = true, arc = "AxeCut4" },
-	BowShot = { kit = "Archer" },
-	BowShot2 = { kit = "Archer" },
-	BowShot3 = { kit = "Archer" },
-	BowShotFull = { kit = "Archer", finisher = true, charged = true },
-}
+local CLIPS: { [string]: { kit: string, finisher: boolean?, charged: boolean?, arc: string?, arm: string? } } =
+	{
+		JabLeft = { kit = "Boxer" },
+		JabRight = { kit = "Boxer" },
+		BoxHookLeft = { kit = "Boxer" },
+		BoxHook = { kit = "Boxer" },
+		HookLeft = { kit = "Boxer" },
+		HookRight = { kit = "Boxer" },
+		StraightRight = { kit = "Boxer", finisher = true },
+		BoxCharged = { kit = "Boxer", finisher = true, charged = true },
+		SamCut1 = { kit = "Samurai" },
+		SamCut2 = { kit = "Samurai" },
+		SamCut3 = { kit = "Samurai" },
+		SamCut4 = { kit = "Samurai", finisher = true },
+		SamCharged = { kit = "Samurai", charged = true },
+		SamChargedFull = { kit = "Samurai", charged = true },
+		SamDash = { kit = "Samurai", finisher = true, arc = "SamCut1" },
+		AxeCut1 = { kit = "Greataxe" },
+		AxeCut2 = { kit = "Greataxe" },
+		AxeCut3 = { kit = "Greataxe" },
+		AxeCut4 = { kit = "Greataxe", finisher = true },
+		AxeDash = { kit = "Greataxe", finisher = true, arc = "AxeCut4" },
+		BowShot = { kit = "Archer" },
+		BowShot2 = { kit = "Archer" },
+		BowShot3 = { kit = "Archer" },
+		BowShotFull = { kit = "Archer", finisher = true, charged = true },
+	}
+-- The remade elemental kits' own chains (made in Eclipse Animator; design/kits/elemental_kits_blueprint_v1.md section 4):
+-- <prefix>Hit1 to Hit4 (lead hand, rear, lead, rear: the convention every kit's clips keep) and <prefix>Charged.
+for kitId, prefix in
+	{
+		Inferno = "Inf",
+		Frost = "Frs",
+		Tempest = "Tmp",
+		Trickster = "Trk",
+		Beast = "Bst",
+		Dragon = "Drg",
+		Bruiser = "Brz",
+	}
+do
+	CLIPS[prefix .. "Hit1"] = { kit = kitId, arm = "Left Arm" }
+	CLIPS[prefix .. "Hit2"] = { kit = kitId, arm = "Right Arm" }
+	CLIPS[prefix .. "Hit3"] = { kit = kitId, arm = "Left Arm" }
+	CLIPS[prefix .. "Hit4"] = { kit = kitId, arm = "Right Arm", finisher = true }
+	CLIPS[prefix .. "Charged"] = { kit = kitId, arm = "Right Arm", finisher = true, charged = true }
+end
 M1Fx.Clips = CLIPS
 
 local FINISHER_SCALE = 1.25
@@ -95,10 +115,13 @@ local HIT_END = 0.5
 local HIT_FREEZE_SCALE = 0.15 -- the hit's particles move this fast through the hit-stop
 
 --- The clip's entry with its Run twin's suffix taken off, or nil when the clip is not an M1.
-function M1Fx.clipInfo(clip: string?): (
-	{ kit: string, finisher: boolean?, charged: boolean?, arc: string? }?,
-	string?
-)
+function M1Fx.clipInfo(clip: string?): ({
+	kit: string,
+	finisher: boolean?,
+	charged: boolean?,
+	arc: string?,
+	arm: string?,
+}?, string?)
 	if not clip then
 		return nil, nil
 	end

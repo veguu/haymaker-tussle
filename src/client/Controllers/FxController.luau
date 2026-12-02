@@ -34,6 +34,7 @@ local StepBurstFx = require(script.Parent.Parent.Fx.StepBurstFx)
 local SwingTrailFx = require(script.Parent.Parent.Fx.SwingTrailFx)
 -- The four kits' M1 effects, library textures only (design/kits/m1_vfx_blueprint_v1.md).
 local M1Play = require(script.Parent.Parent.Fx.M1.M1Play)
+local KitFx = require(script.Parent.Parent.Fx.Kits.KitFx)
 
 local cfg = GameConfig.Effects
 local ROCK = Color3.fromRGB(120, 112, 104)
@@ -74,6 +75,12 @@ local CHARGE_PITCH_HIGH = 0.95
 --- A dash starting: after-images, speed lines, wind streaks and dust (Fx/DashFx), and its gust of
 --- wind. `seconds` is how long that dash runs, `power` how charged it is (0 to 1), which colours it
 --- and deepens its sound.
+--- A remade elemental kit's special on screen (Fx/Kits/KitFx): its thrower calls it at the press, everyone else on
+--- SpecialStarted. `way` is the flat way the body faces (for "FeintEvade", the evaded attacker's position).
+function FxController:KitSpecial(character: Model, skillId: string, way: Vector3)
+	KitFx.play(character, skillId, way)
+end
+
 function FxController:PropelGust(character: Model, seconds: number?, power: number?)
 	local length = seconds or GameConfig.Movement.PropelSeconds
 	propelEnds[character] = os.clock() + length
@@ -1120,6 +1127,11 @@ function FxController:KnitStart()
 	task.spawn(function()
 		local holders = {}
 		for _, id in M1Play.textures() do
+			local holder = Instance.new("Decal")
+			holder.Texture = id
+			table.insert(holders, holder)
+		end
+		for _, id in KitFx.textures() do
 			local holder = Instance.new("Decal")
 			holder.Texture = id
 			table.insert(holders, holder)

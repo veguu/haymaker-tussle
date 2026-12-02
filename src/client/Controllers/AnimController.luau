@@ -143,6 +143,30 @@ do
 			Clips[`{name}Run`] = moving
 		end
 	end
+	-- THE REMADE ELEMENTAL KITS' clips (made in Eclipse Animator, sampled at 60 fps into Config/AnimClipsKit<Kit>, one
+	-- module per kit; a kit with no module yet plays the boxer's), and their legless Run twins.
+	for _, kitId in { "Inferno", "Frost", "Tempest", "Trickster", "Beast", "Dragon", "Bruiser" } do
+		local module = (ReplicatedStorage.Shared.Config :: any):FindFirstChild(
+			`AnimClipsKit{kitId}`
+		)
+		if module then
+			for name, clip in require(module) :: any do
+				if handClipWanted(name) then
+					Clips[name] = clip
+					if not clip.loop then
+						local moving = table.clone(clip)
+						moving.frames = {}
+						for index, frame in clip.frames do
+							local pose = table.clone(frame.pose)
+							pose["Right Leg"], pose["Left Leg"] = nil, nil
+							moving.frames[index] = { t = frame.t, pose = pose }
+						end
+						Clips[`{name}Run`] = moving
+					end
+				end
+			end
+		end
+	end
 	-- The charged haymaker waits coiled (two frames before its wind-up ends) while M1 is held.
 	for _, name in { "BoxCharged", "BoxChargedRun" } do
 		if Clips[name] then
@@ -390,6 +414,42 @@ local KIT_SWINGS: { [string]: { [string]: string } } = {
 	},
 }
 
+-- THE REMADE ELEMENTAL KITS (design/kits/elemental_kits_blueprint_v1.md section 4): one clip set each, made in Eclipse
+-- Animator, by prefix. Every name is wired here; each plays only once its clip exists (the tables above fall back to
+-- the boxer's clips until then). The chain is lead, rear, lead, rear (M1Fx.Clips knows which arm each one punches
+-- with); the specials' swings are "KitR" (R, and the Trickster's backfist), "KitRTell" (the Trickster's open stance)
+-- and "KitT" (T).
+local ELEMENTAL_PREFIX: { [string]: string } = {
+	Inferno = "Inf",
+	Frost = "Frs",
+	Tempest = "Tmp",
+	Trickster = "Trk",
+	Beast = "Bst",
+	Dragon = "Drg",
+	Bruiser = "Brz",
+}
+for kitId, prefix in ELEMENTAL_PREFIX do
+	KIT_STANCES[kitId] = prefix .. "Stance"
+	KIT_STANCE_BODIES[kitId] = prefix .. "StanceBody"
+	KIT_BLOCKS[kitId] = prefix .. "BlockRun"
+	CHAIN_SWINGS[kitId] = { prefix .. "Hit1", prefix .. "Hit2", prefix .. "Hit3", prefix .. "Hit4" }
+	KIT_SWINGS[kitId] = {
+		Charged = prefix .. "Charged",
+		KitR = prefix .. "R",
+		KitRTell = prefix .. "RTell",
+		KitT = prefix .. "T",
+		Left = prefix .. "Hit1",
+		Right = prefix .. "Hit2",
+	}
+	CLIP_ARMS[prefix .. "Hit1"] = "Left Arm"
+	CLIP_ARMS[prefix .. "Hit2"] = "Right Arm"
+	CLIP_ARMS[prefix .. "Hit3"] = "Left Arm"
+	CLIP_ARMS[prefix .. "Hit4"] = "Right Arm"
+	CLIP_ARMS[prefix .. "Charged"] = "Right Arm"
+	CLIP_ARMS[prefix .. "R"] = "Right Arm"
+	CLIP_ARMS[prefix .. "T"] = "Right Arm"
+end
+
 -- The kit a fighter is wearing, for the punches it throws. Nil for bots and bodies with no player.
 local function kitOf(model: Model): string?
 	local player = game:GetService("Players"):GetPlayerFromCharacter(model)
@@ -418,6 +478,9 @@ local SWING_ARMS: { [string]: string } = {
 	DashPunch = "Right Arm",
 	BlinkTell = "Right Arm",
 	BlinkCut = "Right Arm",
+	KitR = "Right Arm",
+	KitRTell = "Left Arm",
+	KitT = "Right Arm",
 }
 
 local SWING_CLIPS: { [string]: string } = {
@@ -436,6 +499,9 @@ local SWING_CLIPS: { [string]: string } = {
 	Counter = "HookLeft",
 	DashPunch = "HookRight",
 	BlinkTell = "HookRight",
+	KitR = "HookRight", -- a remade kit's R, until its own clip exists
+	KitRTell = "HookLeft",
+	KitT = "Uppercut",
 	BlinkCut = "Uppercut",
 	Rain = "HookRight",
 	Chop = "HookRight",

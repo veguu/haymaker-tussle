@@ -23,31 +23,49 @@ local function cheapestPaid(): any
 end
 
 return {
-	["the Boxer is the one active kit (the weapon classes archived 2026-12-02), free and built"] = function()
-		local classes = require("../src/shared/Config/CombatConfig").Classes :: any
-		assert(#ACTIVE.Order == 1, "one active kit")
+	["the Boxer and the seven remade elemental kits are active, each with its own class, built"] = function()
+		local CombatConfig = require("../src/shared/Config/CombatConfig") :: any
+		local classes = CombatConfig.Classes
+		assert(#ACTIVE.Order == 8, "the Boxer and seven remade kits")
 		assert(#AbilityKit.problems(ACTIVE) == 0, table.concat(AbilityKit.problems(ACTIVE), "; "))
-		local wanted = { Boxer = "Brawler" }
+		local wanted = {
+			Boxer = "Brawler",
+			Tempest = "Tempest",
+			Bruiser = "Bruiser",
+			Inferno = "Inferno",
+			Frost = "Frost",
+			Trickster = "Trickster",
+			Beast = "Beast",
+			Dragon = "Dragon",
+		}
 		local seen = 0
+		local skills: { [string]: boolean } = {}
 		for kitId, class in wanted do
 			local kit = ACTIVE.Kits[kitId]
 			assert(kit and kit.class == class, `{kitId} is the {class}'s kit`)
 			assert(type(classes[class]) == "table", `{class} has a class profile`)
-			assert(kit.price == 0 and kit.mobility.built and kit.attack.built)
+			assert(kit.mobility.built and kit.attack.built)
 			assert(
 				#kit.mobility.name <= 9 and #kit.attack.name <= 9,
 				`{kitId}'s skill names fit the HUD`
 			)
+			for _, skill in { kit.mobility, kit.attack } do
+				assert(not skills[skill.id], `{skill.id} is used once`)
+				skills[skill.id] = true
+				assert(
+					type(CombatConfig.Specials[skill.id]) == "table",
+					`{skill.id} has its numbers`
+				)
+			end
 			seen += 1
 		end
-		assert(seen == 1 and ACTIVE.Kits[ACTIVE.DefaultKit] ~= nil)
+		assert(seen == 8 and ACTIVE.Kits[ACTIVE.DefaultKit] ~= nil)
+		assert(ACTIVE.Kits[ACTIVE.DefaultKit].price == 0, "the starter is free")
 		local fresh = AbilityKit.newProfile(ACTIVE)
-		for kitId in wanted do
-			assert(fresh.owned[kitId], `everyone has {kitId}`)
-		end
+		assert(fresh.owned.Boxer, "everyone has the Boxer")
 	end,
 
-	["no archived kit is active, and none of its skills can be reached"] = function()
+	["no archived skill can be reached: the remade kits have all-new skill ids"] = function()
 		local activeSkills = {}
 		for _, kit in ACTIVE.Kits do
 			activeSkills[kit.mobility.id], activeSkills[kit.attack.id] = true, true
@@ -56,8 +74,10 @@ return {
 		for _, kitId in BOOK.Order do
 			local kit = BOOK.Kits[kitId]
 			assert(kit ~= nil, `{kitId} is still in the archive, whole`)
-			assert(ACTIVE.Kits[kitId] == nil, `{kitId} is not active`)
 			assert(not activeSkills[kit.mobility.id] and not activeSkills[kit.attack.id])
+		end
+		for _, kitId in { "Base", "Samurai", "Archer", "Greataxe" } do
+			assert(ACTIVE.Kits[kitId] == nil, `{kitId} stays archived`)
 		end
 		assert(
 			#AbilityKit.problems(BOOK) == 0,
@@ -68,34 +88,37 @@ return {
 	["a save with an archived kit loads a playable default and loses nothing"] = function()
 		local saved = {
 			coins = 420,
-			owned = { Base = true, Frost = true, Dragon = true },
-			equipped = "Frost",
+			owned = { Base = true, Samurai = true, Archer = true, Frost = true },
+			equipped = "Samurai",
 			reset = 1,
 		}
 		local loaded = AbilityKit.sanitize(ACTIVE, saved)
 		assert(loaded.equipped == ACTIVE.DefaultKit, "they play the default kit")
 		assert(loaded.coins == 420 and loaded.reset == 1)
-		assert(loaded.owned.Frost == nil, "an archived kit is not playable")
+		assert(loaded.owned.Samurai == nil, "an archived kit is not playable")
+		assert(loaded.owned.Frost == true, "a remade kit they owned is theirs again")
 		local kept = loaded.archived
 		assert(
-			kept and kept.owned.Frost and kept.owned.Dragon and kept.owned.Base,
+			kept and kept.owned.Samurai and kept.owned.Archer and kept.owned.Base,
 			"what they owned is kept"
 		)
-		assert(kept.equipped == "Frost", "and so is what they wore")
+		assert(kept.equipped == "Samurai", "and so is what they wore")
 		-- Saved and loaded again (and changed in between): still there.
-		-- With the Boxer the one active kit there is nothing else to wear: equipping it again changes nothing.
 		local same, why = AbilityKit.equip(ACTIVE, loaded, "Boxer")
-		assert(same == nil and why == "equipped", "the only kit is already worn")
+		assert(same == nil and why == "equipped", "the Boxer is already worn")
 		local again = AbilityKit.sanitize(ACTIVE, loaded)
-		assert(again.equipped == "Boxer" and again.archived and again.archived.owned.Dragon)
-		assert(again.archived.equipped == "Frost", "the old selection record survives a new choice")
+		assert(again.equipped == "Boxer" and again.archived and again.archived.owned.Archer)
+		assert(
+			again.archived.equipped == "Samurai",
+			"the old selection record survives a new choice"
+		)
 		-- The kit is restored: it comes back owned.
 		local restoredBook = table.clone(ACTIVE)
 		restoredBook.Kits = table.clone(ACTIVE.Kits)
-		restoredBook.Kits.Frost = BOOK.Kits.Frost
+		restoredBook.Kits.Samurai = BOOK.Kits.Samurai
 		local back = AbilityKit.sanitize(restoredBook, again)
-		assert(back.owned.Frost == true, "a restored kit is owned again")
-		assert(back.archived and back.archived.owned.Frost == nil and back.archived.owned.Dragon)
+		assert(back.owned.Samurai == true, "a restored kit is owned again")
+		assert(back.archived and back.archived.owned.Samurai == nil and back.archived.owned.Archer)
 		assert(
 			back.archived.equipped == nil,
 			"and the worn record is settled once that kit is back"
@@ -104,11 +127,11 @@ return {
 
 	["junk in a save's archive is not kept"] = function()
 		local loaded = AbilityKit.sanitize(ACTIVE, {
-			owned = { [string.rep("x", 200)] = true, [5] = true, Frost = "yes", Beast = true },
+			owned = { [string.rep("x", 200)] = true, [5] = true, Samurai = "yes", Archer = true },
 			equipped = 12,
 			archived = { owned = "no", equipped = {} },
 		})
-		assert(loaded.archived and loaded.archived.owned.Beast and loaded.archived.equipped == nil)
+		assert(loaded.archived and loaded.archived.owned.Archer and loaded.archived.equipped == nil)
 		local count = 0
 		for _ in loaded.archived.owned do
 			count += 1

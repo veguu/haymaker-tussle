@@ -211,6 +211,13 @@ function MoveService:Defend(
 	away: Vector3,
 	breaksGuard: boolean?
 ): Moves.Defence
+	-- The Trickster's Feint: a hit on its open stance hits an afterimage. It is answered as a counter with no
+	-- shove (every caller treats a counter as "did not land"); SpecialService cancels the attacker's move and
+	-- schedules the backfist from behind.
+	if Knit.GetService("SpecialService"):Evade(target, attacker) then
+		self._defence:FireAllClients(target, attacker, "evade", 0)
+		return { result = "counter", launch = 0, stagger = 0, hitstun = 0, shove = 0 }
+	end
 	local player = Combatants.playerOf(target)
 	local record = player and records[player]
 	local blocking = record ~= nil

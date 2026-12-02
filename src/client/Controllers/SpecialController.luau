@@ -32,7 +32,87 @@ local SLOT: { [string]: string } = {
 	BlinkCut = "mobility",
 	ArrowRain = "mobility",
 	Spin = "mobility",
+	-- the remade elemental kits (design/kits/elemental_kits_blueprint_v1.md)
+	Fireball = "attack",
+	IceWall = "attack",
+	Twister = "attack",
+	Feint = "attack",
+	Maul = "attack",
+	DragonBreath = "attack",
+	Quake = "attack",
+	Combust = "mobility",
+	FrostDash = "mobility",
+	GaleStep = "mobility",
+	FlipTrap = "mobility",
+	BeastLeap = "mobility",
+	Wingbeat = "mobility",
+	Tackle = "mobility",
 }
+-- The remade kits' specials (their swings are "KitR", "KitRTell", "KitT"; their effects Fx/Kits/KitFx).
+local KIT_SPECIALS: { [string]: boolean } = {
+	Fireball = true,
+	IceWall = true,
+	Twister = true,
+	Feint = true,
+	Maul = true,
+	DragonBreath = true,
+	Quake = true,
+	Combust = true,
+	FrostDash = true,
+	GaleStep = true,
+	FlipTrap = true,
+	BeastLeap = true,
+	Wingbeat = true,
+	Tackle = true,
+}
+-- The remade kits' moves as the shared skill-move runner flies them (MovementController:SkillMove, Core/SkillMove):
+-- a leap or a burst, aimed by the keys, the travel, away from or onto the nearest fighter. Given no id, so none of
+-- the archived kits' effects or remotes run.
+local function moveOf(skillId: string, cfg: any): any?
+	if skillId == "Combust" then
+		return { Kind = "leap", Aim = "keys", Up = cfg.Up, Speed = cfg.Speed }
+	elseif skillId == "FrostDash" then
+		return {
+			Kind = "burst",
+			Aim = "keys",
+			Speed = cfg.Speed,
+			Seconds = cfg.Seconds,
+			Turn = cfg.Turn,
+		}
+	elseif skillId == "FlipTrap" then
+		return { Kind = "leap", Aim = "away", Up = cfg.Up, Speed = cfg.Speed, Range = cfg.Range }
+	elseif skillId == "BeastLeap" then
+		return {
+			Kind = "leap",
+			Aim = "foe",
+			Up = cfg.Up,
+			Speed = cfg.Speed,
+			Range = cfg.Range,
+			Short = 0,
+			MaxSpeed = cfg.MaxSpeed,
+			Hang = cfg.Hang,
+		}
+	elseif skillId == "Wingbeat" then
+		return { Kind = "leap", Aim = "keys", Up = cfg.Up, Speed = cfg.Drift }
+	elseif skillId == "Tackle" then
+		return {
+			Kind = "burst",
+			Aim = "travel",
+			Speed = cfg.Speed,
+			Seconds = cfg.Seconds,
+			Turn = cfg.Turn,
+		}
+	elseif skillId == "Maul" then
+		return {
+			Kind = "burst",
+			Aim = "travel",
+			Speed = cfg.LungeSpeed,
+			Seconds = cfg.LungeSeconds,
+			Turn = 0.2,
+		}
+	end
+	return nil
+end
 
 local SpecialController = Knit.CreateController({
 	Name = "SpecialController",
@@ -302,6 +382,129 @@ function SpecialController:KnitStart()
 		return nil
 	end
 
+	-- ---- THE REMADE ELEMENTAL KITS -----------------------------------------------------------------------------
+	-- Each press plays the kit's own swing (AnimController maps "KitR", "KitRTell", "KitT" to the wearer's clip, or
+	-- a shared one until that clip exists) and its effects (Fx/Kits/KitFx, the same call every other client makes
+	-- on SpecialStarted). The hits are the server's.
+
+	-- A planted special: rooted for its startup (and active time), its swing stretched over the startup.
+	local function planted(
+		character: Model,
+		root: BasePart,
+		skillId: string,
+		cfg: any,
+		extra: number
+	)
+		movement:HeavyKickStarted(cfg.Startup + extra)
+		anim:PlaySwing(character, "KitR", cfg.Startup)
+		fx:KitSpecial(character, skillId, facing(root))
+	end
+
+	play.Fireball = function(character, root, cfg)
+		planted(character, root, "Fireball", cfg, 0)
+		return facing(root)
+	end
+	play.IceWall = function(character, root, cfg)
+		planted(character, root, "IceWall", cfg, 0.1)
+		return facing(root)
+	end
+	play.Twister = function(character, root, cfg)
+		planted(character, root, "Twister", cfg, 0)
+		return facing(root)
+	end
+	play.DragonBreath = function(character, root, cfg)
+		planted(character, root, "DragonBreath", cfg, cfg.Seconds)
+		return facing(root)
+	end
+	play.Quake = function(character, root, cfg)
+		planted(character, root, "Quake", cfg, cfg.Spread)
+		return facing(root)
+	end
+	play.Feint = function(character, root, cfg)
+		movement:HeavyKickStarted(cfg.Startup + cfg.Window)
+		anim:PlaySwing(character, "KitRTell", cfg.Startup + cfg.Window)
+		fx:KitSpecial(character, "Feint", facing(root))
+		return nil
+	end
+
+	-- A special that moves the body through the skill-move runner, after its startup.
+	local function moving(
+		character: Model,
+		root: BasePart,
+		skillId: string,
+		cfg: any,
+		token: number,
+		side: string
+	)
+		anim:PlaySwing(character, side, cfg.Startup)
+		fx:KitSpecial(character, skillId, facing(root))
+		local move = moveOf(skillId, cfg)
+		afterStartup(token, cfg.Startup, function()
+			if move then
+				movement:SkillMove(nil, move)
+			end
+		end)
+	end
+	play.Combust = function(character, root, cfg, token)
+		moving(character, root, "Combust", cfg, token, "KitT")
+		return nil
+	end
+	play.FrostDash = function(character, root, cfg, token)
+		moving(character, root, "FrostDash", cfg, token, "KitT")
+		return nil
+	end
+	play.FlipTrap = function(character, root, cfg, token)
+		moving(character, root, "FlipTrap", cfg, token, "KitT")
+		return nil
+	end
+	play.BeastLeap = function(character, root, cfg, token)
+		moving(character, root, "BeastLeap", cfg, token, "KitT")
+		return nil
+	end
+	play.Wingbeat = function(character, root, cfg, token)
+		moving(character, root, "Wingbeat", cfg, token, "KitT")
+		return nil
+	end
+	play.Tackle = function(character, root, cfg, token)
+		moving(character, root, "Tackle", cfg, token, "KitT")
+		return nil
+	end
+	play.Maul = function(character, root, cfg, token)
+		moving(character, root, "Maul", cfg, token, "KitR")
+		-- one rake each beat after the first (the first is the press's own swing)
+		for rake = 2, cfg.Rakes do
+			task.delay(cfg.Startup + (rake - 1) * cfg.RakeSeconds - 0.04, function()
+				if castToken == token and casting == "Maul" and character.Parent then
+					anim:PlaySwing(character, if rake % 2 == 0 then "Left" else "Right", 0.04)
+				end
+			end)
+		end
+		return nil
+	end
+
+	-- TEMPEST T: the blink (like the Blink Cut's), shortened at walls.
+	play.GaleStep = function(character, root, cfg, token)
+		movement:HeavyKickStarted(cfg.Startup)
+		anim:PlaySwing(character, "KitT", cfg.Startup)
+		fx:KitSpecial(character, "GaleStep", facing(root))
+		afterStartup(token, cfg.Startup, function()
+			local dir = facing(root)
+			local distance = clip(root.Position, dir, cfg.Distance)
+			if distance >= 1 then
+				local speed = cfg.Distance / cfg.Seconds
+				movement:Fly({
+					dir = dir,
+					speed = speed,
+					distance = distance,
+					seconds = distance / speed + 0.05,
+					ground = true,
+					exitSpeed = 0,
+				})
+			end
+		end)
+		return nil
+	end
+
 	-- The press. False when it was turned down.
 	self._use = function(skillId: string): boolean
 		local cfg = specials[skillId]
@@ -361,7 +564,32 @@ function SpecialController:KnitStart()
 	-- The server ended this body's cast early (a counter, a hit, or stopping the barrage): whatever was
 	-- still to come of it here is dropped.
 	if ended then
-		ended.OnClientEvent:Connect(function(character: any, skillId: any, why: any)
+		ended.OnClientEvent:Connect(function(character: any, skillId: any, why: any, other: any)
+			-- The Trickster's Feint evaded a hit: everyone sees the afterimage pop and the backfist; its own client
+			-- moves the body behind the attacker, facing them.
+			if why == "evaded" and typeof(character) == "Instance" and character:IsA("Model") then
+				local foe = if typeof(other) == "Instance" and other:IsA("Model")
+					then other
+					else nil
+				local foeRoot = foe and foe:FindFirstChild("HumanoidRootPart")
+				local cfg = specials.Feint
+				if foeRoot and foeRoot:IsA("BasePart") then
+					fx:KitSpecial(character, "FeintEvade", foeRoot.Position)
+					anim:PlaySwing(character, "KitR", cfg.Punish)
+					if character == player.Character then
+						local root = character:FindFirstChild("HumanoidRootPart")
+						local look =
+							Vector3.new(foeRoot.CFrame.LookVector.X, 0, foeRoot.CFrame.LookVector.Z)
+						look = if look.Magnitude > 0.01 then look.Unit else Vector3.new(0, 0, -1)
+						local behind = foeRoot.Position - look * cfg.Behind
+						if root and root:IsA("BasePart") then
+							root.AssemblyLinearVelocity = Vector3.zero
+							root.CFrame = CFrame.lookAt(behind, behind + look)
+						end
+					end
+				end
+				return
+			end
 			if character ~= player.Character or type(skillId) ~= "string" then
 				return
 			end
@@ -389,6 +617,28 @@ function SpecialController:KnitStart()
 				return
 			end
 			local cfg = specials[skillId]
+			-- A remade kit's special: its own swing and the same effects its thrower sees.
+			if KIT_SPECIALS[skillId] then
+				local root = character:FindFirstChild("HumanoidRootPart")
+				if root and root:IsA("BasePart") then
+					local side = if skillId == "Feint"
+						then "KitRTell"
+						elseif SLOT[skillId] == "mobility" and skillId ~= "Maul" then "KitT"
+						else "KitR"
+					anim:PlaySwing(
+						character,
+						side,
+						if skillId == "Feint" then cfg.Startup + cfg.Window else cfg.Startup
+					)
+					local look = Vector3.new(root.CFrame.LookVector.X, 0, root.CFrame.LookVector.Z)
+					fx:KitSpecial(
+						character,
+						skillId,
+						if look.Magnitude > 0.01 then look.Unit else Vector3.new(0, 0, -1)
+					)
+				end
+				return
+			end
 			anim:PlaySwing(
 				character,
 				if skillId == "ArrowRain"

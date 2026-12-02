@@ -22,6 +22,18 @@ local KITS: { [string]: any } = {
 	Greataxe = require(script.Parent.M1Greataxe),
 	Archer = require(script.Parent.M1Archer),
 }
+-- The remade elemental kits (Fx/Kits/KitM1Sets): fist kits like the Boxer, each in its own element. Whoever wears
+-- one throws its set on the boxer's clips today, and on the kit's own clips once they exist (M1Fx.Clips names them).
+for kitId, set in require(script.Parent.Parent.Kits.KitM1Sets) :: any do
+	KITS[kitId] = set
+end
+
+-- The kit a fighter wears (a player's HT_Kit), for the fist kits that share the boxer's clips.
+local function wornKit(model: Model): string?
+	local player = game:GetService("Players"):GetPlayerFromCharacter(model)
+	local kit = player and player:GetAttribute("HT_Kit")
+	return if typeof(kit) == "string" then kit else nil
+end
 
 local M1Play = {}
 M1Play.Kits = KITS
@@ -106,10 +118,17 @@ function M1Play.swingStart(character: Model, anim: any): boolean
 	if not info or not base or not root then
 		return false
 	end
-	local kit = KITS[info.kit]
+	local kitId = info.kit
+	if kitId == "Boxer" then
+		local worn = wornKit(character)
+		if worn and KITS[worn] and KITS[worn].unitSwing == "palm" then
+			kitId = worn
+		end
+	end
+	local kit = KITS[kitId]
 	local charge = if info.charged then anim:ChargeShare(character) else 0
 	local record: Record = {
-		kit = info.kit,
+		kit = kitId,
 		clip = base,
 		finisher = info.finisher == true,
 		charge = charge,
@@ -228,6 +247,7 @@ function M1Play.strike(character: Model, record: Record)
 		local left = record.clip == "JabLeft"
 			or record.clip == "BoxHookLeft"
 			or record.clip == "HookLeft"
+			or (M1Fx.Clips[record.clip] and M1Fx.Clips[record.clip].arm == "Left Arm")
 		local swingArm = character:FindFirstChild(if left then "Left Arm" else "Right Arm")
 		local arm = if swingArm and swingArm:IsA("BasePart") then swingArm else nil
 		local fist = if arm

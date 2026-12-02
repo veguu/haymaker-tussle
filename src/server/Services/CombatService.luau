@@ -247,7 +247,7 @@ function CombatService:SkillHit(
 	notePairHit(attacker, target, os.clock())
 	Knit.GetService("RoundService"):NoteHit(target, attacker)
 	if Knit.GetService("StatusService"):Shatter(target) then
-		local bonus = (Abilities.KitMoves :: any).Frostbite.Freeze.ShatterBonus
+		local bonus = (CombatConfig.Specials :: any).FrostDash.ShatterBonus
 		out *= bonus
 		lift *= bonus
 	end
@@ -494,7 +494,7 @@ local function landHit(self: any, punch: Punch, target: Model, at: Vector3, from
 	end
 	-- Frozen in ice (the Frost kit's Frostbite): the hit breaks it, and throws them harder for it.
 	if Knit.GetService("StatusService"):Shatter(target) then
-		local bonus = (Abilities.KitMoves :: any).Frostbite.Freeze.ShatterBonus
+		local bonus = (CombatConfig.Specials :: any).FrostDash.ShatterBonus
 		strength *= bonus
 		up *= bonus
 		airUp *= bonus
@@ -1148,10 +1148,21 @@ function CombatService:Strike(attacker: Model, target: Model, spec: { [string]: 
 	notePairHit(attacker, target, os.clock())
 	Knit.GetService("RoundService"):NoteHit(target, attacker)
 	local status = Knit.GetService("StatusService")
-	status:Shatter(target)
-	if launch > 0 then
+	local up = spec.up or 0
+	-- Frozen in ice (the Frost kit's Frostbite): the hit breaks it, and throws them harder for it.
+	if status:Shatter(target) then
+		local bonus = (CombatConfig.Specials :: any).FrostDash.ShatterBonus
+		launch *= bonus
+		up *= bonus
+	end
+	-- In a move that shrugs one hit off (the Bruiser's charge): this one throws them only a share as hard.
+	local armored = Knit.GetService("AbilityService"):TakeArmor(target)
+	if armored then
+		launch *= armored
+		up *= armored
+	end
+	if launch > 0 or up > 0 then
 		status:Unstun(target)
-		local up = spec.up or 0
 		Knit.GetService("KnockbackService"):Launch(target, away.X * launch, away.Z * launch, up, up)
 	end
 	if defence.hitstun > 0 then

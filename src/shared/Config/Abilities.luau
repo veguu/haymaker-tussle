@@ -74,11 +74,15 @@ Abilities.RoundPay = {
 }
 
 -- THE ACTIVE KITS. The combat rework (2026-11-29) had four, one per class; on 2026-12-02 the owner dropped the
--- weapon classes (Samurai, Archer, Greataxe: archived below) and the Boxer is the one kit until the new kits are
--- designed. T is the kit's MOBILITY attack and R its SPECIAL attack: both single presses (their numbers are
--- Config/CombatConfig.Specials, their rules Server/Services/SpecialService). The shop and the Classes page list
--- kits in this order.
-Abilities.Order = { "Boxer" }
+-- weapon classes (Samurai, Archer, Greataxe: archived below) and asked for the old elemental kits back, remade
+-- ("frost, fire, trickster, dragon, beast etc. i still want them all to have unqiue animation kits"). The seven
+-- remade kits keep their old kit ids (so whoever owned one owns it again) but every skill is NEW, with a new id
+-- (design/kits/elemental_kits_blueprint_v1.md): the old ids are still answered by the archived code paths.
+-- Each kit has its own class profile of the same name (Config/CombatConfig.Classes). T is the kit's MOBILITY
+-- attack and R its SPECIAL attack: both single presses (their numbers are Config/CombatConfig.Specials, their
+-- rules Server/Services/SpecialService). The shop and the Classes page list kits in this order.
+Abilities.Order =
+	{ "Boxer", "Tempest", "Bruiser", "Inferno", "Frost", "Trickster", "Beast", "Dragon" }
 
 Abilities.Kits = {
 	Boxer = {
@@ -100,6 +104,139 @@ Abilities.Kits = {
 			built = true,
 		},
 	},
+	Tempest = {
+		id = "Tempest",
+		name = "Tempest",
+		blurb = "Wind. The fastest fists, a whirlwind that carries them off, and a step that pulls them in.",
+		price = 300,
+		class = "Tempest",
+		mobility = {
+			id = "GaleStep",
+			name = "Gale Step",
+			blurb = "Vanish and reappear ahead. Everyone near where you land is pulled in to you.",
+			built = true,
+		},
+		attack = {
+			id = "Twister",
+			name = "Cyclone",
+			blurb = "Loose a whirlwind that crawls forward, holds whoever it catches, then flings them.",
+			built = true,
+		},
+	},
+	Bruiser = {
+		id = "Bruiser",
+		name = "Bruiser",
+		blurb = "Heavy and hard to stop. A charge that carries them, and a pound that shakes the floor.",
+		price = 500,
+		class = "Bruiser",
+		mobility = {
+			id = "Tackle",
+			name = "Charge",
+			blurb = "A shoulder charge that shrugs off one hit and carries the first fighter it meets.",
+			built = true,
+		},
+		attack = {
+			id = "Quake",
+			name = "Quake",
+			blurb = "Pound the floor: a shockwave spreads out and throws everyone it passes.",
+			built = true,
+		},
+	},
+	Inferno = {
+		id = "Inferno",
+		name = "Inferno",
+		blurb = "Fire. Burning fists, a fireball that explodes, and a blast that throws you up.",
+		price = 600,
+		class = "Inferno",
+		mobility = {
+			id = "Combust",
+			name = "Blastoff",
+			blurb = "An explosion under your feet throws you up and away, and everyone beside you too.",
+			built = true,
+		},
+		attack = {
+			id = "Fireball",
+			name = "Fireball",
+			blurb = "Throw a ball of fire. It explodes on the first thing it meets.",
+			built = true,
+		},
+	},
+	Frost = {
+		id = "Frost",
+		name = "Frost",
+		blurb = "Ice. Freeze them where they stand, then break them out of it.",
+		price = 600,
+		class = "Frost",
+		mobility = {
+			id = "FrostDash",
+			name = "Frostbite",
+			blurb = "A fast skate. Everyone you pass is frozen solid; the next hit shatters them.",
+			built = true,
+		},
+		attack = {
+			id = "IceWall",
+			name = "Glacier",
+			blurb = "A stomp. A wall of ice spikes runs forward and throws everyone it reaches into the sky.",
+			built = true,
+		},
+	},
+	Trickster = {
+		id = "Trickster",
+		name = "Trickster",
+		blurb = "Slippery. Make them miss, then punish it.",
+		price = 750,
+		class = "Trickster",
+		mobility = {
+			id = "FlipTrap",
+			name = "Flip",
+			blurb = "Flip away from the nearest fighter. Firecrackers pop where you stood.",
+			built = true,
+		},
+		attack = {
+			id = "Feint",
+			name = "Feint",
+			blurb = "A taunting stance. Whoever hits you hits an afterimage, and you backfist them from behind.",
+			built = true,
+		},
+	},
+	Beast = {
+		id = "Beast",
+		name = "Beast",
+		blurb = "Claws. Leap on the nearest fighter, then tear into them.",
+		price = 800,
+		class = "Beast",
+		mobility = {
+			id = "BeastLeap",
+			name = "Pounce",
+			blurb = "Leap onto the nearest fighter. The landing crushes everyone under it.",
+			built = true,
+		},
+		attack = {
+			id = "Maul",
+			name = "Frenzy",
+			blurb = "A lunge of four claw rakes that drag them along. The last one throws them.",
+			built = true,
+		},
+	},
+	Dragon = {
+		id = "Dragon",
+		name = "Dragon",
+		blurb = "Wings and breath. Rise above the fight and pour fire on it.",
+		price = 1000,
+		class = "Dragon",
+		mobility = {
+			id = "Wingbeat",
+			name = "Wingbeat",
+			blurb = "One wingbeat straight up, even in the air. The downdraft slams everyone below.",
+			built = true,
+		},
+		attack = {
+			id = "DragonBreath",
+			name = "Breath",
+			blurb = "Rooted, pour a long cone of fire ahead. It pushes everyone in it back.",
+			built = true,
+		},
+	},
 } :: { [string]: Kit }
 
 -- THE ARCHIVE. Every kit from before the rework, kept whole: its entry here, its skills' numbers further
@@ -110,6 +247,9 @@ Abilities.Kits = {
 -- and plays the default kit meanwhile.
 -- TO RESTORE ONE: move its entry from ARCHIVED_KITS into Abilities.Kits and add its id to Abilities.Order.
 -- Its ownership comes back for everyone who had it.
+-- REMADE (2026-12-02): Tempest, Inferno, Frost, Beast, Dragon, Bruiser and Trickster are active again under the
+-- same kit ids, with NEW skills (Abilities.Kits above). Their old entries stay here as the record of the old
+-- designs (and of the old skill ids, which no active kit gives); Base and the weapon classes stay archived.
 local ARCHIVED_ORDER = {
 	"Base",
 	"Tempest",

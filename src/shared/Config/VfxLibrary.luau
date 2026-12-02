@@ -129,6 +129,60 @@ local VfxLibrary: { [string]: Texture } = {
 	-- trails (Trail textures)
 	TrailFullWind2 = t(68, "blue", "BeamFull wind 2", 14050906710, 1, 1, 1),
 	TrailSideways2 = t(144, "sav", "BeamSideways Trail 2", 6203493685, 1, 1, 1),
+
+	-- VFX STUDIO's library (the owner's plugin, 2026-12-02: "eclipse and vfx studio probably have all that covered"),
+	-- picked for the remade elemental kits from a picture board in Studio (design/kits/elemental_kits_blueprint_v1.md).
+	-- Numbered from 1001 so they never meet the old catalogue. Grids as VFX Studio reports them (4 = 4x4, 8 = 8x8).
+	VsFlamePuffs = t(
+		1001,
+		"vfxstudio",
+		"Constant flame [Flipbook Particle]",
+		12360893247,
+		4,
+		4,
+		16
+	),
+	VsFlameBurst = t(1002, "vfxstudio", "Flame burst flipbook particle", 12360899465, 4, 4, 16),
+	VsPuffExplosion = t(1003, "vfxstudio", "Images/explosion", 124269383519639, 4, 4, 16),
+	VsFlameWisps = t(1004, "vfxstudio", "Images/Flame Aura8", 72365776684661, 1, 1, 1),
+	VsFireTrail = t(1005, "vfxstudio", "Images/Fire_Stylized_Trail_01", 15938018250, 1, 1, 1),
+	VsShardBurst = t(1006, "vfxstudio", "Images/ShardFB22", 97706064767433, 4, 4, 16),
+	VsShardBurst2 = t(
+		1007,
+		"vfxstudio",
+		"Images/diff_angle_fire_shard_nice_00000",
+		15730376453,
+		4,
+		4,
+		16
+	),
+	VsSharpShard = t(1008, "vfxstudio", "Images/Shard with sharp edge", 7483357409, 1, 1, 1),
+	VsSnowflake = t(1009, "vfxstudio", "PARTICE Snowflake", 242837894, 1, 1, 1),
+	VsSpikeBurst = t(1010, "vfxstudio", "Images/WindImpact2", 18326080169, 4, 4, 16),
+	VsCrescents = t(1011, "vfxstudio", "Images/Wind3 (2)", 14129982189, 4, 4, 16),
+	VsGroundWind = t(1012, "vfxstudio", "Images/GroundWind", 13131393513, 1, 1, 1),
+	VsCloud = t(1013, "vfxstudio", "Tornado particle", 3318493505, 1, 1, 1),
+	VsSmokeRings = t(1014, "vfxstudio", "CircularSmoke", 13494950328, 4, 4, 16),
+	VsScratch = t(1015, "vfxstudio", "Images/scratch_01", 7216852545, 1, 1, 1),
+	VsDiamondStreak = t(1016, "vfxstudio", "Claw trail", 11636552631, 1, 1, 1),
+	VsCartoonSmoke = t(
+		1017,
+		"vfxstudio",
+		"Cartoony smoke [Flipbook Particle]",
+		11632052078,
+		4,
+		4,
+		16
+	),
+	VsDust = t(1018, "vfxstudio", "Images/Dust", 105131408419595, 8, 8, 64),
+	VsSparkles = t(1019, "vfxstudio", "Images/sparkle_flip", 115317702570755, 4, 4, 16),
+	VsLongStar = t(1020, "vfxstudio", "Images/SparkLong", 15785273325, 1, 1, 1),
+	VsConfetti = t(1021, "vfxstudio", "Images/confetti", 16031549988, 1, 1, 1),
+	VsFeathers = t(1022, "vfxstudio", "Images/Feathers_01 (1)", 15810941644, 2, 2, 4),
+	VsRocks = t(1023, "vfxstudio", "Images/rocks", 12181028481, 2, 2, 4),
+	VsDebris = t(1024, "vfxstudio", "Debris1", 15553173363, 4, 4, 16),
+	VsCrack = t(1025, "vfxstudio", "Images/Crack (2)", 70529348714314, 4, 4, 16),
+	VsRingShock = t(1026, "vfxstudio", "Images/RingShockwave4x4", 17612131224, 4, 4, 16),
 }
 
 return VfxLibrary

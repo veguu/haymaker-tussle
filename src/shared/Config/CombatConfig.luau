@@ -418,6 +418,267 @@ local CombatConfig = {
 			Stagger = 22,
 			Gain = 16,
 		},
+
+		-- THE SEVEN REMADE ELEMENTAL KITS (design/kits/elemental_kits_blueprint_v1.md, sections 5-11). Every skill has
+		-- its own mechanic; the blueprint has the verbs and the reasons, these are the starting values.
+
+		-- INFERNO R: a fire ball down the facing; it explodes on the first fighter (within Radius of its path) or
+		-- solid thing, or at the end of its Range, throwing everyone within Blast outward from that point.
+		Fireball = {
+			Cooldown = 7,
+			Startup = 0.22,
+			Speed = 85,
+			Range = 40,
+			Radius = 3,
+			Blast = 9,
+			Tall = 6,
+			Recovery = 0.28,
+			Launch = 85,
+			Up = 35,
+			Hitstun = 0.3,
+			Stagger = 22,
+			Gain = 18,
+		},
+		-- INFERNO T: an explosion under the feet throws the Inferno up and the way the keys point (the client's own
+		-- leap); everyone within Radius of the blast is blown away from it.
+		Combust = {
+			Cooldown = 7,
+			Startup = 0.12,
+			Up = 78, -- the Inferno's own leap: upward speed ...
+			Speed = 50, -- ... and flat speed, the way the keys point
+			Radius = 9,
+			Tall = 6,
+			Recovery = 0.2,
+			Launch = 80,
+			Lift = 45,
+			Hitstun = 0.3,
+			Stagger = 18,
+			Gain = 14,
+		},
+		-- FROST R: a stomp, then a wall of ice spikes runs forward along the floor; each fighter it reaches is thrown
+		-- straight up (each once). Solid cover stops the wall.
+		IceWall = {
+			Cooldown = 8,
+			Startup = 0.3,
+			Speed = 70,
+			Range = 26,
+			HalfWidth = 2.5,
+			Tall = 6,
+			Recovery = 0.35,
+			Launch = 25, -- along the run
+			Up = 110,
+			Hitstun = 0.4,
+			Stagger = 25,
+			Gain = 16,
+			SpikeSeconds = 1.5, -- how long the spikes stand before they break (only what's shown)
+		},
+		-- FROST T: a fast skate the way the keys point (the client's burst); every fighter within Radius of the body
+		-- while it runs is frozen for FreezeSeconds; the next hit on them shatters it, ShatterBonus times as hard.
+		FrostDash = {
+			Cooldown = 8,
+			Startup = 0.06,
+			Speed = 110,
+			Seconds = 0.36,
+			Turn = 0.15,
+			Radius = 6,
+			Tall = 6,
+			Recovery = 0.12,
+			FreezeSeconds = 1,
+			ShatterBonus = 1.5,
+			Gain = 8,
+		},
+		-- TEMPEST R: a whirlwind crawls forward from Ahead studs in front; every Every seconds it hits everyone within
+		-- Radius of its centre and pulls them in (at most MaxHits each); at the end it flings whoever is inside.
+		Twister = {
+			Cooldown = 9,
+			Startup = 0.25,
+			Ahead = 4,
+			Speed = 22,
+			Seconds = 1.2,
+			Every = 0.15,
+			Radius = 5,
+			Tall = 7,
+			Pull = 30, -- studs/s toward the centre, per beat
+			Recovery = 0.25,
+			Hitstun = 0.2,
+			Stagger = 4,
+			MaxHits = 6,
+			Gain = 2,
+			LastLaunch = 80,
+			LastUp = 55,
+			LastHitstun = 0.3,
+			LastStagger = 15,
+		},
+		-- TEMPEST T: a vanish and reappear Distance studs ahead the way the keys point (the client's own blink);
+		-- once it has arrived, everyone within Radius is pulled toward the Tempest.
+		GaleStep = {
+			Cooldown = 6,
+			Startup = 0.1,
+			Distance = 22,
+			Seconds = 0.08,
+			Radius = 9,
+			Tall = 6,
+			Recovery = 0.18,
+			Pull = 50,
+			Hitstun = 0.25,
+			Stagger = 8,
+			Gain = 8,
+		},
+		-- TRICKSTER R: an open, taunting stance for Window seconds. The first hit that would land on it is evaded
+		-- (MoveService:Defend asks Evade): the attacker's move is cancelled and Punish seconds later the Trickster,
+		-- now behind them (its client blinks it there), backfists them. No hit: Recovery, open.
+		Feint = {
+			Cooldown = 8,
+			Startup = 0.05,
+			Window = 0.7,
+			Behind = 3, -- studs behind the attacker the Trickster appears
+			Punish = 0.08,
+			Recovery = 0.35,
+			Launch = 75,
+			Up = 20,
+			Hitstun = 0.35,
+			Stagger = 25,
+			Gain = 20,
+		},
+		-- TRICKSTER T: a back-flip leap away from the nearest fighter within Range (the client's own leap). Where it
+		-- took off, firecrackers pop Fuse seconds later: Pops beats PopSeconds apart on everyone within Radius; the
+		-- last throws them away from that spot.
+		FlipTrap = {
+			Cooldown = 6,
+			Startup = 0.05,
+			Up = 56,
+			Speed = 58,
+			Range = 40,
+			Fuse = 0.45,
+			Pops = 3,
+			PopSeconds = 0.08,
+			Radius = 8,
+			Tall = 5,
+			Recovery = 0.15,
+			Hitstun = 0.15,
+			Stagger = 5,
+			Gain = 3,
+			LastLaunch = 55,
+			LastUp = 25,
+			LastHitstun = 0.3,
+			LastStagger = 12,
+		},
+		-- BEAST R: a lunge (the client's burst) with Rakes rakes RakeSeconds apart, the first at the end of the
+		-- startup. Each reaches Range in a Degrees fan ahead; all but the last drag whoever they reach along at
+		-- DragPush (below the lunge's speed, so they stay in reach); the last reaches all round to LastReach.
+		Maul = {
+			Cooldown = 7,
+			Startup = 0.12,
+			LungeSpeed = 60,
+			LungeSeconds = 0.55,
+			Rakes = 4,
+			RakeSeconds = 0.13,
+			Range = 8,
+			Degrees = 75,
+			Tall = 6,
+			DragPush = 52,
+			DragLift = 8,
+			Hitstun = 0.2,
+			Stagger = 6,
+			Gain = 4,
+			LastReach = 11,
+			LastLaunch = 105,
+			LastUp = 40,
+			LastHitstun = 0.35,
+			LastStagger = 22,
+			Recovery = 0.3,
+		},
+		-- BEAST T: a leap onto the nearest fighter within Range (the client's own leap, aimed to land on them). When
+		-- the body comes down (within WatchSeconds), everyone within Radius of the landing is crushed.
+		BeastLeap = {
+			Cooldown = 7,
+			Startup = 0.1,
+			Up = 46,
+			Speed = 62,
+			Range = 50,
+			MaxSpeed = 120,
+			Hang = 1.6,
+			WatchSeconds = 1.6,
+			Radius = 8,
+			Tall = 6,
+			Recovery = 0.2,
+			Launch = 45,
+			Lift = 50,
+			Hitstun = 0.45,
+			Stagger = 30,
+			Gain = 18,
+		},
+		-- DRAGON R: rooted (it may turn), fire pours out for Seconds in a cone Length long, MouthWidth wide at the
+		-- mouth and EndWidth at its end. Every Every seconds everyone in it is pushed back (a steady shove, not a
+		-- throw); at most MaxTicks each. Solid cover stops it.
+		DragonBreath = {
+			Cooldown = 9,
+			Startup = 0.35,
+			Seconds = 0.8,
+			Every = 0.1,
+			Length = 24,
+			MouthWidth = 2,
+			EndWidth = 9,
+			Tall = 6,
+			Push = 30,
+			Hitstun = 0.12,
+			Stagger = 3,
+			MaxTicks = 8,
+			Gain = 2,
+			Recovery = 0.3,
+		},
+		-- DRAGON T: one wingbeat straight up, from the floor or the air (the client's own push). Its downdraft hits
+		-- everyone within Radius below the Dragon (to Depth under it): slammed down and stunned.
+		Wingbeat = {
+			Cooldown = 8,
+			Startup = 0.1,
+			Up = 92,
+			Drift = 20,
+			Radius = 11,
+			Depth = 30,
+			Recovery = 0.2,
+			Down = 60,
+			Hitstun = 0.35,
+			Stagger = 15,
+			Gain = 10,
+		},
+		-- BRUISER R: a ground pound (armored from the pound). A ring spreads out to Radius in Spread seconds; each
+		-- fighter it passes (on or near the floor, within Tall up) is thrown outward once; inside Centre it breaks
+		-- a guard.
+		Quake = {
+			Cooldown = 9,
+			Startup = 0.4,
+			Spread = 0.4,
+			Radius = 16,
+			Centre = 4,
+			Tall = 4,
+			Recovery = 0.4,
+			Launch = 70,
+			Up = 70,
+			Hitstun = 0.35,
+			Stagger = 28,
+			Gain = 20,
+		},
+		-- BRUISER T: a shoulder charge the way it travels (the client's burst). Armored for ArmorSeconds: the first
+		-- hit that lands throws it only ArmorShare as hard. The first fighter met within Contact is carried along
+		-- and dumped at the end.
+		Tackle = {
+			Cooldown = 8,
+			Startup = 0.12,
+			Speed = 75,
+			Seconds = 0.6,
+			Turn = 0.35,
+			Contact = 5,
+			ArmorSeconds = 0.75,
+			ArmorShare = 0.2,
+			CarryEvery = 0.1,
+			Recovery = 0.26,
+			Launch = 85,
+			Up = 30,
+			Hitstun = 0.35,
+			Stagger = 22,
+			Gain = 16,
+		},
 	},
 
 	-- Bloodlust: one meter per attacker AND target. Only your own hits on that fighter fill your meter toward them.
@@ -436,7 +697,19 @@ local CombatConfig = {
 	-- class buttons (Studio and the place's admins only) until kits carry a class.
 	Classes = {
 		Default = "Brawler",
-		Order = { "Brawler", "Sniper", "Slayer", "Berserker" },
+		Order = {
+			"Brawler",
+			"Inferno",
+			"Frost",
+			"Tempest",
+			"Trickster",
+			"Beast",
+			"Dragon",
+			"Bruiser",
+			"Sniper",
+			"Slayer",
+			"Berserker",
+		},
 		Brawler = {
 			Windup = 1,
 			Cooldown = 1,
@@ -490,6 +763,79 @@ local CombatConfig = {
 			Width = 1.25,
 			Arc = 130, -- degrees, centred
 			ChargeReach = 1, -- was 1.1
+		},
+		-- THE REMADE ELEMENTAL KITS' OWN PROFILES (design/kits/elemental_kits_blueprint_v1.md): each kit's basics play
+		-- differently before any clip of its own exists.
+		Inferno = { -- the Boxer's speed, a notch harder
+			Windup = 1,
+			Cooldown = 1,
+			Launch = 1.15,
+			Stagger = 1,
+			Hitstun = 1,
+			Reach = 1,
+			Width = 1.1,
+			ChargeReach = 1,
+		},
+		Frost = { -- slower, softer throws, much heavier stagger
+			Windup = 1.1,
+			Cooldown = 1.1,
+			Launch = 0.9,
+			Stagger = 1.3,
+			Hitstun = 1.15,
+			Reach = 1,
+			Width = 1,
+			ChargeReach = 1,
+		},
+		Tempest = { -- the fastest chain, a little longer, a little softer
+			Windup = 0.8,
+			Cooldown = 0.85,
+			Launch = 0.9,
+			Stagger = 0.85,
+			Hitstun = 0.9,
+			Reach = 1.1,
+			Width = 1,
+			ChargeReach = 1,
+		},
+		Trickster = {
+			Windup = 0.85,
+			Cooldown = 0.8,
+			Launch = 0.85,
+			Stagger = 0.9,
+			Hitstun = 1,
+			Reach = 1,
+			Width = 0.95,
+			ChargeReach = 1,
+		},
+		Beast = { -- short and wide: swipes, not punches
+			Windup = 0.9,
+			Cooldown = 0.9,
+			Launch = 1,
+			Stagger = 1.1,
+			Hitstun = 1,
+			Reach = 0.9,
+			Width = 1.3,
+			Arc = 120,
+			ChargeReach = 1,
+		},
+		Dragon = { -- slow, long, solid
+			Windup = 1.15,
+			Cooldown = 1.1,
+			Launch = 1.1,
+			Stagger = 1,
+			Hitstun = 1,
+			Reach = 1.15,
+			Width = 1,
+			ChargeReach = 1,
+		},
+		Bruiser = { -- the heaviest basics in the game
+			Windup = 1.3,
+			Cooldown = 1.25,
+			Launch = 1.3,
+			Stagger = 1.35,
+			Hitstun = 1.15,
+			Reach = 1,
+			Width = 1.2,
+			ChargeReach = 1,
 		},
 	},
 
@@ -611,8 +957,26 @@ function CombatConfig.specialLead(skillId: string): number
 		or 0
 	if skillId == "BlinkCut" then
 		active = special.Seconds + special.SlashSeconds
-	elseif skillId == "Slash" or skillId == "PowerArrow" then
-		active = 0 -- the projectile flies on its own: the thrower is free after the release
+	elseif
+		skillId == "Slash"
+		or skillId == "PowerArrow"
+		or skillId == "Fireball"
+		or skillId == "IceWall"
+		or skillId == "Twister"
+		or skillId == "Combust"
+		or skillId == "BeastLeap"
+		or skillId == "Wingbeat"
+		or skillId == "FlipTrap"
+	then
+		-- the projectile, the wall, the whirlwind go on their own, and a leap carries the body by itself: the thrower
+		-- is free after the release (the hits are the server's)
+		active = 0
+	elseif skillId == "Feint" then
+		active = special.Window
+	elseif skillId == "Maul" then
+		active = special.Rakes * special.RakeSeconds
+	elseif skillId == "Quake" then
+		active = special.Spread
 	end
 	return special.Startup + active
 end

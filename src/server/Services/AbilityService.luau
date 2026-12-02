@@ -71,6 +71,12 @@ function AbilityService:KitSwingOf(player: Player): string?
 	return if book.KitSwings[skillId] then skillId else nil
 end
 
+--- This fighter shrugs off the next hit for `seconds`: it throws them only `share` as hard (the Bruiser's
+--- Tackle, SpecialService).
+function AbilityService:GiveArmor(model: Model, seconds: number, share: number)
+	armor[model] = { untilAt = os.clock() + seconds, share = share }
+end
+
 --- A punch or attack skill is about to throw this fighter. If they are in a move that shrugs one off
 --- (the Bruiser's Charge), that is used up and the share of the throw they still take comes back
 --- (0.2: a fifth as hard). Nil otherwise.
