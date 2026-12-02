@@ -1382,7 +1382,8 @@ MapEnvironments.Maps.harbour = {
 				list = { { 1.5, 6.5, 1 }, { 11, 14.5, 0.6 }, { 19, 25, 0.9 } },
 				ramp = 0.6,
 			},
-			streaks = { phone = 0.6 },
+			-- (the spindrift STREAKS are OUT: owner 2026-12-01, "i don't like the snow effect that appears in a line,
+			-- remove that"; no `streaks` entry and no Spindrift part in the model: the gusts now only time the cornice puffs)
 			-- K: the glints run down the frozen fall only within `see` studs and in view; phones keep 4 of the 8
 			fall = { phone = 4, see = 2000 },
 			-- M: a faint puff at the heads of the fighters nearest the camera (within `reach`), each on its own beat;

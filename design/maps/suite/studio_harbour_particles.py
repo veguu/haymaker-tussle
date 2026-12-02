@@ -8,7 +8,7 @@ Run it in EDIT (studio_mcp.py luau --file). It checks the map sits where its bui
 pivot 3000, 100, 0), removes this script's own earlier pieces (HT_Life.Snow, Spindrift, FallSparkle, Fx: nothing else
 of the map is touched, so no backup copy is needed: to undo, delete those four), and adds under Harbour.HT_Life:
   Snow         a FIXED box 600 x 100 x 600 from the floor up, emitters Flakes_1..6 (A; HT_Rate their flakes a second)
-  Spindrift    a FIXED box 380 x 1.4 x 380 over the floor, its front down the wind, emitter Streaks (B; HT_Rate in a gust)
+  (Spindrift, the streaks skimming the floor in a gust, is NOT made any more: removed on the owner's word, 2026-12-01)
   Fx           an anchor part with Smoke_<nn> attachments (C: 27, emitter Smoke, by kind: house, hut, the smokehouse
                thicker and darker) and Cornice_<island>_<gust>_<k> attachments (B: the preview's 40 puffs, each
                emitter Cornice made for its own puff: its size, its alpha, its path; HT_At the second in the 30 s cycle)
@@ -142,17 +142,8 @@ for k = 1, 6 do
 		speed = NumberRange.new(5, 7.5), dir = Enum.NormalId.Bottom, spread = Vector2.new(8, 8),
 		spin = NumberRange.new(0)}})
 end
--- B: the spindrift's streaks (the preview's: 3-8 long, 14-28 studs a second, alpha 0.11-0.37, 0.15-1.5 over the floor)
--- (a FIXED field over the whole floor, like the snow: 380 x 380; 45 a second in a full gust, the camera box's density)
-local drift = host("Spindrift", Vector3.new(380, 1.4, 380),
-	CFrame.lookAt(CENTER + Vector3.new(0, 0.85, 0), CENTER + Vector3.new(0, 0.85, 0) + WIND))
--- (a soft glow squashed long down its path: the Leaf image stood up like white feathers from a fighter's eye, map3s-3b)
-emitter("Streaks", drift, {{tex = TEX.Glow, colour = Color3.fromRGB(246, 249, 255), light = 0.4,
-	size = NumberSequence.new({{NumberSequenceKeypoint.new(0, 1.6, 0.4), NumberSequenceKeypoint.new(1, 1.6, 0.4)}}),
-	squash = NumberSequence.new(2.6),
-	transparency = ns(0, 1, 0.15, 0.62, 0.75, 0.62, 1, 1), life = NumberRange.new(1.6, 3.2), rate = 45, htRate = 45,
-	speed = NumberRange.new(16, 26), dir = Enum.NormalId.Front, spread = Vector2.new(6, 2),
-	orient = Enum.ParticleOrientation.VelocityParallel, rotation = NumberRange.new(0), spin = NumberRange.new(0)}})
+-- B: the spindrift's streaks are OUT (owner 2026-12-01: "i don't like the snow effect that appears in a line, remove
+-- that"): no Spindrift part is made; the loop above still deletes an earlier one
 -- C and B's puffs: the anchor part
 local fx = host("Fx", Vector3.one, CFrame.new(CENTER))
 for _, s in SMOKE do
