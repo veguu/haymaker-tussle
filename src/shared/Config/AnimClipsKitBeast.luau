@@ -1,6 +1,6 @@
 --!strict
 -- AnimClipsKitBeast - the Beast's own clips. The M1 string is v2 (design/kits/elemental_redo_blueprint_v2.md,
--- 2026-12-03; the v1 string was rejected as stiff); the specials' keys are v1. Keys: { frame at 60 fps, "<easing to
+-- 2026-12-03; the v1 string was rejected as stiff); the specials too (2026-12-03). Keys: { frame at 60 fps, "<easing to
 -- the next key>", pose }; Shared/KitClipBake bakes them exactly as Eclipse Animator plays keys.
 --
 -- The actor: feral. Low, hunched and leaning in, never upright; the arms rake on diagonals like claws.
@@ -10,7 +10,7 @@
 --   BstHit2  a left claw raked back the other way
 --   BstHit3  both claws ripped upward from low
 --   BstHit4  the finisher (and the charged punch): a lunge, both claws raked down together
---   BstR     the Frenzy rake (v1 keys); BstT the Pounce (v1 keys)
+--   BstR     the Frenzy rake ; BstT the Pounce
 
 local G = {
 	["Torso"] = { 7, 0, -12, 0, 0, 0.09 },
@@ -21,25 +21,6 @@ local G = {
 	["Left Leg"] = { 1.666, -0.738, -23.074, -0.006, -0.015, 0 },
 }
 local LA = G["Left Arm"]
-
--- A pose from its six parts (the specials' keys): torso, head, right arm, left arm, right leg, left leg.
-local function P6(
-	t: { number },
-	h: { number },
-	ra: { number },
-	la: { number },
-	rl: { number },
-	ll: { number }
-)
-	return {
-		["Torso"] = t,
-		["Head"] = h,
-		["Right Arm"] = ra,
-		["Left Arm"] = la,
-		["Right Leg"] = rl,
-		["Left Leg"] = ll,
-	}
-end
 
 -- THE STRING's poses (redo v2, the same helpers in every kit module): the body below the arms from its lean (X), turn
 -- (Z) and height (pz); the head counter-turns to keep looking at the target; the legs counter the lean (each swings
@@ -228,6 +209,7 @@ return {
 			{ 40, "Sine/InOut", G },
 		},
 	},
+	-- One Frenzy rake (played for each rake): low and lunging, the right claw raked down from over the head.
 	BstR = {
 		frames = 24,
 		strike = 7,
@@ -236,92 +218,78 @@ return {
 			{
 				4,
 				"Quad/In",
-				P6(
-					{ 26, 0, 10, 0, 0, -0.3 },
-					{ -20, 0, -8, 0, 0, 0 },
-					{ -14, -20, 150, 0.3, -0.3, -0.4 },
-					{ -20, 30, -168, -0.4, -0.3, -0.4 },
-					{ 2, -10, 6, 0, 0.3, 0 },
-					{ 1.6, -10, -20, 0, 0.3, 0 }
+				P(
+					B(30, -30, -0.3, -12, 24),
+					{ -60, 0, 185, 0.3, -0.3, -0.4 },
+					{ 30, 0, -120, -0.5, -0.3, -0.35 }
 				),
 			},
 			{
 				7,
 				"Cubic/Out",
-				P6(
-					{ 30, 0, -24, 0, -0.2, -0.3 },
-					{ -24, 0, 20, 0, 0, 0 },
-					{ -14, -20, 150, 0.3, -0.3, -0.4 },
-					{ 0, -30, -55, 0.1, -0.1, -0.2 },
-					{ 3, 20, 14, 0, 0.3, 0.1 },
-					{ 0, 18, -26, 0, 0.3, 0 }
+				P(
+					B(46, 30, -0.42, -20, 30),
+					{ 30, 0, 50, 0.35, 0.05, -0.3 },
+					{ 20, 0, -150, -0.5, -0.4, -0.4 }
 				),
 			},
 			{
 				24,
 				"Sine/InOut",
-				P6(
-					{ 28, 0, -10, 0, -0.15, -0.25 },
-					{ -22, 0, 8, 0, 0, 0 },
-					{ -14, -20, 150, 0.3, -0.3, -0.4 },
-					{ -14, 20, -150, -0.3, -0.3, -0.4 },
-					{ 3, 6, 12, 0, 0.25, 0.08 },
-					{ 0, 6, -24, 0, 0.25, 0 }
+				P(
+					B(40, 20, -0.38, -16, 28),
+					{ 20, 0, 70, 0.35, 0, -0.3 },
+					{ 30, 0, -140, -0.5, -0.4, -0.4 }
 				),
 			},
 		},
 	},
+	-- The Pounce: a coil, then a flat leap at the target, both claws reaching high, both legs trailing.
 	BstT = {
 		frames = 40,
 		strike = 6,
 		keys = {
 			{ 0, "Sine/InOut", G },
 			{
-				6,
+				3,
 				"Quad/In",
-				P6(
-					{ 26, 0, 0, 0, 0, -0.45 },
-					{ -20, 0, 0, 0, 0, 0 },
-					{ -8, 0, -30, 0, 0, 0 },
-					{ -8, 0, 30, 0, 0, 0 },
-					{ 0, 0, 16, 0, 0.45, 0 },
-					{ 0, 0, -16, 0, 0.45, 0 }
+				P(
+					B(30, 0, -0.45, -6, 10),
+					{ 10, 0, -10, 0.3, 0.1, -0.2 },
+					{ -10, 0, 10, -0.3, 0.1, -0.2 }
 				),
 			},
 			{
-				10,
+				6,
 				"Cubic/Out",
-				P6(
-					{ 14, 0, 0, 0, 0, 0.1 },
-					{ -8, 0, 0, 0, 0, 0 },
-					{ -10, 0, -50, 0, 0, 0 },
-					{ -10, 0, 50, 0, 0, 0 },
-					{ 0, 0, -20, 0, 0, 0 },
-					{ 0, 0, 10, 0, 0, 0 }
+				P(
+					B(40, 0, 0, 0, 0),
+					{ -20, 0, 160, 0.2, -0.3, -0.4 },
+					{ 20, 0, -160, -0.2, -0.3, -0.4 },
+					{ 2, 0, -20, 0, 0.2, 0 },
+					{ 1.5, 0, -10, 0, 0.3, 0 }
 				),
 			},
 			{
 				20,
-				"Sine/Out",
-				P6(
-					{ 18, 0, 0, 0, 0, 0 },
-					{ -10, 0, 0, 0, 0, 0 },
-					{ -20, 0, 150, 0, 0, 0 },
-					{ -20, 0, -150, 0, 0, 0 },
-					{ 0, 0, 60, 0, 0.35, -0.35 },
-					{ 0, 0, -60, 0, 0.35, -0.35 }
+				"Sine/InOut",
+				P(
+					B(30, 0, 0, 0, 0),
+					{ -24, 0, 150, 0.2, -0.3, -0.4 },
+					{ 24, 0, -150, -0.2, -0.3, -0.4 },
+					{ 2, 0, 0, 0, 0.3, 0 },
+					{ 1.5, 0, -30, 0, 0.3, 0 }
 				),
 			},
 			{
 				40,
 				"Sine/InOut",
-				P6(
-					{ 16, 0, 0, 0, 0, 0 },
-					{ -10, 0, 0, 0, 0, 0 },
-					{ -20, 0, 140, 0, 0, 0 },
-					{ -20, 0, -140, 0, 0, 0 },
-					{ 0, 0, 40, 0, 0.2, -0.2 },
-					{ 0, 0, -40, 0, 0.2, -0.2 }
+				P(
+					B(26, 0, 0, 0, 0),
+					{ -10, 0, 120, 0.2, -0.3, -0.4 },
+					{ 10, 0, -120, -0.2, -0.3, -0.4 },
+					{ 2, 0, 20, 0, 0.3, 0 },
+					{ 1.5, 0, -40, 0, 0.3, 0 }
 				),
 			},
 		},

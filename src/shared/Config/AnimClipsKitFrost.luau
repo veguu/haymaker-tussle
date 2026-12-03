@@ -1,6 +1,6 @@
 --!strict
 -- AnimClipsKitFrost - the Frost's own clips. The M1 string is v2 (design/kits/elemental_redo_blueprint_v2.md, 2026-12-03;
--- the v1 string was rejected as stiff); the specials' keys are v1. Keys: { frame at 60 fps, "<easing to the next key>",
+-- the v1 string was rejected as stiff); the specials too (2026-12-03). Keys: { frame at 60 fps, "<easing to the next key>",
 -- pose }; Shared/KitClipBake bakes them exactly as Eclipse Animator plays keys.
 --
 -- The actor: a precise, cold technician. Short clean strikes with the palms, the feet sliding, the head level.
@@ -11,7 +11,7 @@
 --   FrsHit2  right palm to the chest, the hips squaring
 --   FrsHit3  a rising left knee, both hands pulling down
 --   FrsHit4  the finisher (and the charged punch): both palms drawn to the hips, then thrust together from a sunk slide
---   FrsR     the Glacier stomp (v1 keys); FrsT the Frostbite skate (v1 keys)
+--   FrsR     the Glacier stomp ; FrsT the Frostbite skate
 
 local G = {
 	["Torso"] = { 7, 0, -12, 0, 0, 0.09 },
@@ -22,25 +22,6 @@ local G = {
 	["Left Leg"] = { 1.666, -0.738, -23.074, -0.006, -0.015, 0 },
 }
 local RA, LA = G["Right Arm"], G["Left Arm"]
-
--- A pose from its six parts (the specials' keys): torso, head, right arm, left arm, right leg, left leg.
-local function P6(
-	t: { number },
-	h: { number },
-	ra: { number },
-	la: { number },
-	rl: { number },
-	ll: { number }
-)
-	return {
-		["Torso"] = t,
-		["Head"] = h,
-		["Right Arm"] = ra,
-		["Left Arm"] = la,
-		["Right Leg"] = rl,
-		["Left Leg"] = ll,
-	}
-end
 
 -- THE STRING's poses (redo v2, the same helpers in every kit module): the body below the arms from its lean (X), turn
 -- (Z) and height (pz); the head counter-turns to keep looking at the target; the legs counter the lean (each swings
@@ -202,50 +183,47 @@ return {
 			{ 40, "Sine/InOut", G },
 		},
 	},
+	-- The Glacier stomp: the left knee lifted high with the arms out for balance, then stamped down into a sunk wide
+	-- stance, both palms driving at the floor ahead (PSYCHIS' Ice Eruption is cast from a stamp; R6 sheets 70-89).
 	FrsR = {
 		frames = 50,
 		strike = 12,
 		keys = {
 			{ 0, "Sine/InOut", G },
 			{
-				10,
+				8,
 				"Quad/In",
-				P6(
-					{ -4, 0, -6, 0, 0, 0.1 },
-					{ 0, 0, 4, 0, 0, 0 },
-					{ -60, 0, 30, 0, 0, 0 },
-					{ -60, 0, -30, 0, 0, 0 },
-					{ 2, 0, -2, 0, 0, 0 },
-					{ 0, 0, -80, 0, 0.45, -0.3 }
+				P(
+					B(-6, -10, 0.06, -6, 0),
+					{ -80, 0, 70, 0.3, -0.1, -0.3 },
+					{ 80, 0, -70, -0.3, -0.1, -0.3 },
+					nil,
+					{ 1.5, 8, -100, 0, 0.35, 0 }
 				),
 			},
 			{
 				12,
 				"Cubic/Out",
-				P6(
-					{ 16, 0, -6, 0, 0, -0.45 },
-					{ -10, 0, 4, 0, 0, 0 },
-					{ -28, 0, -14, 0.1, 0, 0 },
-					{ -28, 0, 14, -0.1, 0, 0 },
-					{ 0, 0, 12, 0, 0.42, 0.05 },
-					{ 0, 0, -22, 0, 0.42, 0 }
+				P(
+					B(26, 0, -0.42, -14, 30),
+					{ 0, 0, 40, 0.2, 0.1, -0.3 },
+					{ 0, 0, -40, -0.2, 0.1, -0.3 }
 				),
 			},
 			{
-				26,
+				30,
 				"Quad/InOut",
-				P6(
-					{ 17, 0, -6, 0, 0, -0.42 },
-					{ -10, 0, 4, 0, 0, 0 },
-					{ -26, 0, -12, 0.1, 0, 0 },
-					{ -26, 0, 12, -0.1, 0, 0 },
-					{ 0, 0, 12, 0, 0.4, 0.05 },
-					{ 0, 0, -22, 0, 0.4, 0 }
+				P(
+					B(27, 0, -0.44, -14, 30),
+					{ 0, 0, 36, 0.2, 0.1, -0.3 },
+					{ 0, 0, -36, -0.2, 0.1, -0.3 }
 				),
 			},
 			{ 50, "Sine/InOut", G },
 		},
 	},
+	-- The Frostbite skate: a push into a long low glide, the rear leg trailing, both arms swept back (TSB's dashes:
+	-- a hard lean, the body low; research v1).
 	FrsT = {
 		frames = 40,
 		strike = 6,
@@ -254,37 +232,28 @@ return {
 			{
 				6,
 				"Cubic/Out",
-				P6(
-					{ 28, 0, -10, 0, 0, -0.35 },
-					{ -20, 0, 8, 0, 0, 0 },
-					{ -12, 0, -40, 0, 0, 0 },
-					{ -12, 0, 40, 0, 0, 0 },
-					{ -6, 0, -40, 0, 0.3, 0.1 },
-					{ 0, 0, -26, 0, 0.35, 0 }
+				P(
+					B(34, -14, -0.34, -36, 30),
+					{ 10, 0, -40, 0.3, 0.1, -0.2 },
+					{ -10, 0, 40, -0.3, 0.1, -0.2 }
 				),
 			},
 			{
 				24,
 				"Sine/InOut",
-				P6(
-					{ 26, 0, -8, 0, 0, -0.33 },
-					{ -18, 0, 6, 0, 0, 0 },
-					{ -14, 0, -44, 0, 0, 0 },
-					{ -14, 0, 44, 0, 0, 0 },
-					{ -6, 0, -46, 0, 0.3, 0.1 },
-					{ 0, 0, -24, 0, 0.33, 0 }
+				P(
+					B(32, -10, -0.32, -38, 32),
+					{ 10, 0, -46, 0.3, 0.1, -0.2 },
+					{ -10, 0, 46, -0.3, 0.1, -0.2 }
 				),
 			},
 			{
 				40,
 				"Sine/InOut",
-				P6(
-					{ 22, 0, -8, 0, 0, -0.3 },
-					{ -16, 0, 6, 0, 0, 0 },
-					{ -14, 0, -36, 0, 0, 0 },
-					{ -14, 0, 36, 0, 0, 0 },
-					{ -4, 0, -36, 0, 0.28, 0.08 },
-					{ 0, 0, -22, 0, 0.3, 0 }
+				P(
+					B(34, -14, -0.34, -36, 30),
+					{ 10, 0, -40, 0.3, 0.1, -0.2 },
+					{ -10, 0, 40, -0.3, 0.1, -0.2 }
 				),
 			},
 		},

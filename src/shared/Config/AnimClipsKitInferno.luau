@@ -1,6 +1,6 @@
 --!strict
 -- AnimClipsKitInferno - the Inferno's own clips. The M1 string is v2 (design/kits/elemental_redo_blueprint_v2.md,
--- 2026-12-03; the v1 string was rejected as stiff); the specials' keys are v1. Keys: { frame at 60 fps, "<easing to
+-- 2026-12-03; the v1 string was rejected as stiff); the specials too (2026-12-03). Keys: { frame at 60 fps, "<easing to
 -- the next key>", pose }; Shared/KitClipBake bakes them exactly as Eclipse Animator plays keys.
 --
 -- The actor: a hot-headed boxer who throws everything wide and fast, fists trailing flame, up on the toes.
@@ -10,7 +10,7 @@
 --   InfHit2  a wide right hook back the other way
 --   InfHit3  a left uppercut out of a crouch, rising onto the toes
 --   InfHit4  the finisher (and the charged punch): a right straight with the whole body thrown behind it
---   InfR     the Fireball throw (v1 keys); InfT the Blastoff (v1 keys)
+--   InfR     the Fireball throw ; InfT the Blastoff
 
 local G = {
 	["Torso"] = { 7, 0, -12, 0, 0, 0.09 },
@@ -167,51 +167,45 @@ return {
 			{ 40, "Sine/InOut", G },
 		},
 	},
+	-- The Fireball: the right hand drawn back to the hip as the body coils away, then thrown out level with a step,
+	-- the whole body behind it (GPO and JJS projectile casts: a big wind-up, a long follow-through; research v1).
 	InfR = {
 		frames = 50,
 		strike = 13,
 		keys = {
 			{ 0, "Sine/InOut", G },
 			{
-				11,
+				9,
 				"Quad/In",
-				{
-					["Torso"] = { 6, 2, -42, 0, 0.12, -0.05 },
-					["Head"] = { -4, 0, 38, 0, 0, 0 },
-					["Right Arm"] = { -6, 4, -28, 0.15, 0.15, 0.2 },
-					["Left Arm"] = { 0, 12, -96, -0.3, 0, -0.2 },
-					["Right Leg"] = { 2, 34, 6, 0, 0.06, 0.05 },
-					["Left Leg"] = { 1.5, 32, -24, 0, 0.06, 0 },
-				},
+				P(
+					B(6, 52, -0.1, -10, 18),
+					{ 20, 0, 10, 0.5, 0.3, -0.2 },
+					{ -10, 0, -100, -0.4, 0, -0.35 }
+				),
 			},
 			{
 				13,
 				"Cubic/Out",
-				{
-					["Torso"] = { 12, -2, 34, 0, -0.22, -0.06 },
-					["Head"] = { -6, 0, -28, 0, 0, 0 },
-					["Right Arm"] = { 0, -4, 92, 0.42, -0.1, -0.32 },
-					["Left Arm"] = { -10, -6, -150, -0.8, -0.6, -0.6 },
-					["Right Leg"] = { 4, -32, 6, 0, 0.1, 0.05 },
-					["Left Leg"] = { -2, -30, -26, 0, 0.08, 0 },
-				},
+				P(
+					B(26, -36, -0.16, -26, 30),
+					{ -4, 0, 94, 0.15, 0.05, -0.45 },
+					{ -10, 0, -40, -0.5, 0.1, -0.25 }
+				),
 			},
 			{
-				24,
+				26,
 				"Quad/InOut",
-				{
-					["Torso"] = { 12, -2, 38, 0, -0.24, -0.06 },
-					["Head"] = { -6, 0, -31, 0, 0, 0 },
-					["Right Arm"] = { 0, -4, 90, 0.43, -0.1, -0.33 },
-					["Left Arm"] = { -10, -6, -148, -0.8, -0.6, -0.6 },
-					["Right Leg"] = { 4, -35, 6, 0, 0.1, 0.05 },
-					["Left Leg"] = { -2, -33, -27, 0, 0.08, 0 },
-				},
+				P(
+					B(27, -40, -0.17, -26, 30),
+					{ -4, 0, 92, 0.15, 0.05, -0.45 },
+					{ -10, 0, -36, -0.5, 0.1, -0.25 }
+				),
 			},
 			{ 50, "Sine/InOut", G },
 		},
 	},
-
+	-- The Blastoff: a deep crouch with the fists down, then launched straight up, stretched, both fists over the head;
+	-- held in the air with the knees tucked (TSB's uppercut launch, sheet tsb_garou_uppercut_slam_6fps).
 	InfT = {
 		frames = 40,
 		strike = 11,
@@ -220,50 +214,42 @@ return {
 			{
 				7,
 				"Quad/In",
-				{
-					["Torso"] = { 22, 0, 0, 0, 0, -0.45 },
-					["Head"] = { -14, 0, 0, 0, 0, 0 },
-					["Right Arm"] = { -10, 0, -30, 0.1, 0.1, 0.1 },
-					["Left Arm"] = { -10, 0, 30, -0.1, 0.1, 0.1 },
-					["Right Leg"] = { 0, 0, 24, 0, 0.42, 0 },
-					["Left Leg"] = { 0, 0, -24, 0, 0.42, 0 },
-				},
+				P(
+					B(22, 0, -0.46, -8, 10),
+					{ 10, 0, -30, 0.3, 0.1, -0.2 },
+					{ -10, 0, 30, -0.3, 0.1, -0.2 }
+				),
 			},
 			{
 				11,
 				"Cubic/Out",
-				{
-					["Torso"] = { -12, 0, 0, 0, 0, 0.1 },
-					["Head"] = { 10, 0, 0, 0, 0, 0 },
-					["Right Arm"] = { -145, 0, 0, 0, 0, 0 },
-					["Left Arm"] = { -145, 0, 0, 0, 0, 0 },
-					["Right Leg"] = { 0, 0, -16, 0, 0, 0 },
-					["Left Leg"] = { 0, 0, 16, 0, 0, 0 },
-				},
+				P(
+					B(-10, 0, 0.2, -10, -10),
+					{ -15, 0, 176, 0.2, -0.2, -0.35 },
+					{ 15, 0, -176, -0.2, -0.2, -0.35 }
+				),
 			},
 			{
 				20,
-				"Sine/Out",
-				{
-					["Torso"] = { 14, 0, 0, 0, 0, 0 },
-					["Head"] = { -6, 0, 0, 0, 0, 0 },
-					["Right Arm"] = { -110, 0, 0, 0, 0, 0 },
-					["Left Arm"] = { -110, 0, 0, 0, 0, 0 },
-					["Right Leg"] = { 0, 0, 62, 0, 0.35, -0.35 },
-					["Left Leg"] = { 0, 0, -62, 0, 0.35, -0.35 },
-				},
+				"Sine/InOut",
+				P(
+					B(-4, 0, 0.1, 0, 0),
+					{ -30, 0, 160, 0.2, -0.2, -0.35 },
+					{ 30, 0, -160, -0.2, -0.2, -0.35 },
+					{ 2, 0, 50, 0, 0.45, 0 },
+					{ 1.5, 0, -30, 0, 0.3, 0 }
+				),
 			},
 			{
 				40,
 				"Sine/InOut",
-				{
-					["Torso"] = { 10, 0, 0, 0, 0, 0 },
-					["Head"] = { -4, 0, 0, 0, 0, 0 },
-					["Right Arm"] = { -95, 0, 0, 0, 0, 0 },
-					["Left Arm"] = { -95, 0, 0, 0, 0, 0 },
-					["Right Leg"] = { 0, 0, 40, 0, 0.2, -0.2 },
-					["Left Leg"] = { 0, 0, -40, 0, 0.2, -0.2 },
-				},
+				P(
+					B(-2, 0, 0.1, 0, 0),
+					{ -40, 0, 150, 0.2, -0.2, -0.35 },
+					{ 40, 0, -150, -0.2, -0.2, -0.35 },
+					{ 2, 0, 44, 0, 0.4, 0 },
+					{ 1.5, 0, -24, 0, 0.25, 0 }
+				),
 			},
 		},
 	},

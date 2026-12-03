@@ -1,6 +1,6 @@
 --!strict
 -- AnimClipsKitDragon - the Dragon's own clips. The M1 string is v2 (design/kits/elemental_redo_blueprint_v2.md,
--- 2026-12-03; the v1 string was rejected as stiff); the specials' keys are v1. Keys: { frame at 60 fps, "<easing to
+-- 2026-12-03; the v1 string was rejected as stiff); the specials too (2026-12-03). Keys: { frame at 60 fps, "<easing to
 -- the next key>", pose }; Shared/KitClipBake bakes them exactly as Eclipse Animator plays keys.
 --
 -- The actor: heavy and regal; open-hand palms and claws, the arms spread wide like wings between strikes.
@@ -10,7 +10,7 @@
 --   DrgHit2  a left claw swiped flat across
 --   DrgHit3  a right claw ripped upward
 --   DrgHit4  the finisher (and the charged punch): both arms spread wide, then both palms driven out together
---   DrgR     the Breath (v1 keys); DrgT the Wingbeat (v1 keys)
+--   DrgR     the Breath ; DrgT the Wingbeat
 
 local G = {
 	["Torso"] = { 7, 0, -12, 0, 0, 0.09 },
@@ -20,25 +20,6 @@ local G = {
 	["Right Leg"] = { 1.998, -0.119, -2.95, -0.001, -0.017, 0 },
 	["Left Leg"] = { 1.666, -0.738, -23.074, -0.006, -0.015, 0 },
 }
-
--- A pose from its six parts (the specials' keys): torso, head, right arm, left arm, right leg, left leg.
-local function P6(
-	t: { number },
-	h: { number },
-	ra: { number },
-	la: { number },
-	rl: { number },
-	ll: { number }
-)
-	return {
-		["Torso"] = t,
-		["Head"] = h,
-		["Right Arm"] = ra,
-		["Left Arm"] = la,
-		["Right Leg"] = rl,
-		["Left Leg"] = ll,
-	}
-end
 
 -- THE STRING's poses (redo v2, the same helpers in every kit module): the body below the arms from its lean (X), turn
 -- (Z) and height (pz); the head counter-turns to keep looking at the target; the legs counter the lean (each swings
@@ -235,102 +216,90 @@ return {
 			{ 40, "Sine/InOut", G },
 		},
 	},
+	-- The Breath: rearing back with the chest up and the arms spread wide like wings (the inhale), then thrown forward
+	-- and down, head first, the arms spread forward, held while the fire pours (the dragon references).
 	DrgR = {
 		frames = 90,
 		strike = 21,
 		keys = {
 			{ 0, "Sine/InOut", G },
 			{
-				20,
+				16,
 				"Quad/In",
-				P6(
-					{ -14, 0, -6, 0, 0.12, 0.12 },
-					{ -18, 0, 4, 0, 0, 0 },
-					{ -60, 0, 40, 0, 0, 0 },
-					{ -60, 0, -40, 0, 0, 0 },
-					{ 2, 0, -3, 0, -0.12, 0 },
-					{ 1.6, 0, -23, 0, -0.12, 0 }
+				P(
+					B(-16, 0, 0.04, -10, 18),
+					{ -100, 0, 60, 0.3, -0.1, -0.3 },
+					{ 100, 0, -60, -0.3, -0.1, -0.3 }
 				),
 			},
 			{
-				23,
+				21,
 				"Cubic/Out",
-				P6(
-					{ 16, 0, -6, 0, -0.2, -0.1 },
-					{ 10, 0, 4, 0, 0, 0 },
-					{ -70, 0, 20, 0, 0, 0 },
-					{ -70, 0, -20, 0, 0, 0 },
-					{ 3, 0, 10, 0, 0.1, 0.06 },
-					{ 0, 0, -30, 0, 0.1, 0 }
+				P(
+					B(22, 0, -0.24, -22, 28),
+					{ -50, 0, 80, 0.3, 0, -0.35 },
+					{ 50, 0, -80, -0.3, 0, -0.35 }
 				),
 			},
 			{
 				45,
 				"Sine/InOut",
-				P6(
-					{ 16, 0, 6, 0, -0.2, -0.1 },
-					{ 10, 0, -6, 0, 0, 0 },
-					{ -70, 0, 22, 0, 0, 0 },
-					{ -70, 0, -18, 0, 0, 0 },
-					{ 3, -6, 10, 0, 0.1, 0.06 },
-					{ 0, -6, -30, 0, 0.1, 0 }
+				P(
+					B(24, 0, -0.26, -22, 28),
+					{ -54, 0, 76, 0.3, 0, -0.35 },
+					{ 54, 0, -76, -0.3, 0, -0.35 }
 				),
 			},
 			{
 				70,
 				"Sine/InOut",
-				P6(
-					{ 16, 0, -6, 0, -0.2, -0.1 },
-					{ 10, 0, 6, 0, 0, 0 },
-					{ -70, 0, 18, 0, 0, 0 },
-					{ -70, 0, -22, 0, 0, 0 },
-					{ 3, 6, 10, 0, 0.1, 0.06 },
-					{ 0, 6, -30, 0, 0.1, 0 }
+				P(
+					B(22, 0, -0.24, -22, 28),
+					{ -50, 0, 80, 0.3, 0, -0.35 },
+					{ 50, 0, -80, -0.3, 0, -0.35 }
 				),
 			},
 			{ 90, "Sine/InOut", G },
 		},
 	},
+	-- The Wingbeat: both arms raised high out to the sides, then beaten down hard, the knees bending with it; held in
+	-- the air with the arms spread.
 	DrgT = {
 		frames = 36,
 		strike = 6,
 		keys = {
 			{ 0, "Sine/InOut", G },
 			{
-				6,
+				3,
 				"Quad/In",
-				P6(
-					{ -6, 0, 0, 0, 0, 0.1 },
-					{ 6, 0, 0, 0, 0, 0 },
-					{ -160, 0, 0, 0, 0, 0 },
-					{ -160, 0, 0, 0, 0, 0 },
-					{ 0, 0, -6, 0, 0, 0 },
-					{ 0, 0, 6, 0, 0, 0 }
+				P(
+					B(-6, 0, 0.04, -6, 10),
+					{ -150, 0, 20, 0.2, -0.2, -0.3 },
+					{ 150, 0, -20, -0.2, -0.2, -0.3 }
+				),
+			},
+			{
+				6,
+				"Cubic/Out",
+				P(
+					B(14, 0, -0.3, -8, 12),
+					{ -30, 0, 10, 0.3, 0.1, -0.2 },
+					{ 30, 0, -10, -0.3, 0.1, -0.2 }
 				),
 			},
 			{
 				10,
-				"Cubic/Out",
-				P6(
-					{ 10, 0, 0, 0, 0, 0 },
-					{ -6, 0, 0, 0, 0, 0 },
-					{ -40, 0, -20, 0, 0, 0 },
-					{ -40, 0, 20, 0, 0, 0 },
-					{ 0, 0, -10, 0, 0, 0 },
-					{ 0, 0, 10, 0, 0, 0 }
+				"Sine/InOut",
+				P(
+					B(10, 0, -0.2, -8, 12),
+					{ -40, 0, 14, 0.3, 0.1, -0.2 },
+					{ 40, 0, -14, -0.3, 0.1, -0.2 }
 				),
 			},
 			{
 				36,
 				"Sine/InOut",
-				P6(
-					{ 6, 0, 0, 0, 0, 0 },
-					{ -4, 0, 0, 0, 0, 0 },
-					{ -70, 0, -10, 0, 0, 0 },
-					{ -70, 0, 10, 0, 0, 0 },
-					{ 0, 0, -6, 0, 0, 0 },
-					{ 0, 0, 6, 0, 0, 0 }
-				),
+				P(B(4, 0, 0, -6, 10), { -80, 0, 20, 0.3, 0, -0.3 }, { 80, 0, -20, -0.3, 0, -0.3 }),
 			},
 		},
 	},

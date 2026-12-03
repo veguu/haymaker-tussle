@@ -1,6 +1,6 @@
 --!strict
 -- AnimClipsKitTempest - the Tempest's own clips. The M1 string is v2 (design/kits/elemental_redo_blueprint_v2.md,
--- 2026-12-03; the v1 string was rejected as stiff); the specials' keys are v1. Keys: { frame at 60 fps, "<easing to
+-- 2026-12-03; the v1 string was rejected as stiff); the specials too (2026-12-03). Keys: { frame at 60 fps, "<easing to
 -- the next key>", pose }; Shared/KitClipBake bakes them exactly as Eclipse Animator plays keys.
 --
 -- The actor: a light, fast kicker; the legs do most of the work and the body swings round them like wind.
@@ -10,7 +10,7 @@
 --   TmpHit2  a turning left back-fist, the body whipping round
 --   TmpHit3  a low right sweep kick from a crouch
 --   TmpHit4  the finisher (and the charged punch): a high right roundhouse, the hips turned over
---   TmpR     the Twister (v1 keys); TmpT the Gale Step (v1 keys)
+--   TmpR     the Twister ; TmpT the Gale Step
 
 local G = {
 	["Torso"] = { 7, 0, -12, 0, 0, 0.09 },
@@ -21,25 +21,6 @@ local G = {
 	["Left Leg"] = { 1.666, -0.738, -23.074, -0.006, -0.015, 0 },
 }
 local RA, LA = G["Right Arm"], G["Left Arm"]
-
--- A pose from its six parts (the specials' keys): torso, head, right arm, left arm, right leg, left leg.
-local function P6(
-	t: { number },
-	h: { number },
-	ra: { number },
-	la: { number },
-	rl: { number },
-	ll: { number }
-)
-	return {
-		["Torso"] = t,
-		["Head"] = h,
-		["Right Arm"] = ra,
-		["Left Arm"] = la,
-		["Right Leg"] = rl,
-		["Left Leg"] = ll,
-	}
-end
 
 -- THE STRING's poses (redo v2, the same helpers in every kit module): the body below the arms from its lean (X), turn
 -- (Z) and height (pz); the head counter-turns to keep looking at the target; the legs counter the lean (each swings
@@ -155,7 +136,7 @@ return {
 					B(20, 30, -0.4, 0, 26),
 					{ -50, 0, 60, 0.5, 0, -0.3 },
 					{ -10, 0, -140, -0.7, -0.5, -0.45 },
-					{ -30, -10, 62, 0, 0.55, 0 }
+					{ -30, -10, 62, 0, -0.1, 0 }
 				),
 			},
 			{
@@ -165,7 +146,7 @@ return {
 					B(20, 40, -0.4, 0, 26),
 					{ -50, 0, 60, 0.5, 0, -0.3 },
 					{ -10, 0, -140, -0.7, -0.5, -0.45 },
-					{ -34, -10, 58, 0, 0.55, 0 }
+					{ -34, -10, 58, 0, -0.1, 0 }
 				),
 			},
 			{ 20, "Sine/InOut", LOAD4 },
@@ -210,62 +191,45 @@ return {
 			{ 40, "Sine/InOut", G },
 		},
 	},
+	-- The Twister: the body wound right with both arms swept out, then whipped left through 120 degrees, the arms
+	-- flinging the wind forward, the body leaning after it (the tornado references: a cast that spins).
 	TmpR = {
 		frames = 44,
 		strike = 15,
 		keys = {
 			{ 0, "Sine/InOut", G },
 			{
-				6,
-				"Sine/InOut",
-				P6(
-					{ 2, 0, 20, 0, 0, 0.09 },
-					{ 0, 0, -14, 0, 0, 0 },
-					{ -70, 0, 120, 0, 0, 0 },
-					{ -30, 0, -170, 0, 0, 0 },
-					{ 2, -14, -3, 0, 0, 0 },
-					{ 1.6, -14, -23, 0, 0, 0 }
-				),
-			},
-			{
-				12,
+				10,
 				"Quad/In",
-				P6(
-					{ 2, 0, -18, 0, 0, 0.09 },
-					{ 0, 0, 12, 0, 0, 0 },
-					{ -30, 0, 170, 0, 0, 0 },
-					{ -70, 0, -120, 0, 0, 0 },
-					{ 2, 14, -3, 0, 0, 0 },
-					{ 1.6, 14, -23, 0, 0, 0 }
+				P(
+					B(6, -70, -0.1, -12, 20),
+					{ -90, 0, 30, 0.3, 0, -0.3 },
+					{ 40, 0, -100, -0.3, 0, -0.3 }
 				),
 			},
 			{
 				15,
 				"Cubic/Out",
-				P6(
-					{ 12, 0, 0, 0, -0.2, 0.02 },
-					{ -6, 0, 0, 0, 0, 0 },
-					{ -10, 0, 96, -0.35, -0.1, -0.2 },
-					{ -10, 0, -96, 0.35, -0.1, -0.2 },
-					{ 3, 0, 8, 0, 0.06, 0.05 },
-					{ 0, 0, -26, 0, 0.06, 0 }
+				P(
+					B(18, 52, -0.16, -14, 24),
+					{ 10, 0, 96, 0.2, 0, -0.4 },
+					{ 90, 0, -60, -0.3, 0, -0.3 }
 				),
 			},
 			{
-				26,
+				30,
 				"Quad/InOut",
-				P6(
-					{ 13, 0, 0, 0, -0.22, 0.02 },
-					{ -6, 0, 0, 0, 0, 0 },
-					{ -10, 0, 94, -0.36, -0.1, -0.2 },
-					{ -10, 0, -94, 0.36, -0.1, -0.2 },
-					{ 3, 0, 8, 0, 0.06, 0.05 },
-					{ 0, 0, -26, 0, 0.06, 0 }
+				P(
+					B(19, 60, -0.17, -14, 24),
+					{ 14, 0, 92, 0.2, 0, -0.4 },
+					{ 94, 0, -56, -0.3, 0, -0.3 }
 				),
 			},
 			{ 44, "Sine/InOut", G },
 		},
 	},
+	-- The Gale Step: a blink dash, the body thrown flat forward and the arms trailing straight back (the dash poses of
+	-- TSB and JJS: the hardest lean of any move).
 	TmpT = {
 		frames = 40,
 		strike = 6,
@@ -273,38 +237,29 @@ return {
 			{ 0, "Sine/InOut", G },
 			{
 				6,
-				"Quad/In",
-				P6(
-					{ 24, 0, -6, 0, 0, -0.35 },
-					{ -16, 0, 4, 0, 0, 0 },
-					{ -14, 0, -36, 0, 0, 0 },
-					{ -14, 0, 36, 0, 0, 0 },
-					{ 0, 0, -10, 0, 0.35, 0 },
-					{ 0, 0, -18, 0, 0.35, 0 }
+				"Cubic/Out",
+				P(
+					B(42, 0, -0.3, -34, 30),
+					{ 10, 0, -50, 0.3, 0.1, -0.2 },
+					{ -10, 0, 50, -0.3, 0.1, -0.2 }
 				),
 			},
 			{
 				10,
-				"Cubic/Out",
-				P6(
-					{ 6, 0, -10, 0, 0, -0.5 },
-					{ -4, 0, 6, 0, 0, 0 },
-					{ -96, 0, 10, 0, 0, 0 },
-					{ -96, 0, -10, 0, 0, 0 },
-					{ -10, 0, -38, 0, 0.45, 0.15 },
-					{ 0, 0, -34, 0, 0.5, 0 }
+				"Sine/InOut",
+				P(
+					B(44, 0, -0.32, -36, 32),
+					{ 10, 0, -56, 0.3, 0.1, -0.2 },
+					{ -10, 0, 56, -0.3, 0.1, -0.2 }
 				),
 			},
 			{
 				26,
-				"Sine/InOut",
-				P6(
-					{ 7, 0, -10, 0, 0, -0.46 },
-					{ -4, 0, 6, 0, 0, 0 },
-					{ -90, 0, 14, 0, 0, 0 },
-					{ -90, 0, -14, 0, 0, 0 },
-					{ -10, 0, -36, 0, 0.42, 0.15 },
-					{ 0, 0, -32, 0, 0.46, 0 }
+				"Quad/InOut",
+				P(
+					B(30, 0, -0.2, -20, 24),
+					{ -10, 0, 60, 0.4, -0.1, -0.3 },
+					{ 10, 0, -60, -0.4, -0.1, -0.3 }
 				),
 			},
 			{ 40, "Sine/InOut", G },

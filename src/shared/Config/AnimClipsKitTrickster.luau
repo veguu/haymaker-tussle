@@ -1,6 +1,6 @@
 --!strict
 -- AnimClipsKitTrickster - the Trickster's own clips. The M1 string is v2 (design/kits/elemental_redo_blueprint_v2.md,
--- 2026-12-03; the v1 string was rejected as stiff); the specials' keys are v1. Keys: { frame at 60 fps, "<easing to
+-- 2026-12-03; the v1 string was rejected as stiff); the specials too (2026-12-03). Keys: { frame at 60 fps, "<easing to
 -- the next key>", pose }; Shared/KitClipBake bakes them exactly as Eclipse Animator plays keys.
 --
 -- The actor: a showy, playful fighter who never hits the same way twice; flicks, a spin, a cheeky palm, a flip.
@@ -10,7 +10,7 @@
 --   TrkHit2  a spinning left heel kick behind, the body turned away
 --   TrkHit3  a right palm up into the face with a side step
 --   TrkHit4  the finisher (and the charged punch): a cartwheel kick, the body tipped over sideways, the right leg high
---   TrkRTell, TrkR the Feint (v1 keys); TrkT the Flip (v1 keys)
+--   TrkRTell, TrkR the Feint ; TrkT the Flip
 
 local G = {
 	["Torso"] = { 7, 0, -12, 0, 0, 0.09 },
@@ -21,26 +21,6 @@ local G = {
 	["Left Leg"] = { 1.666, -0.738, -23.074, -0.006, -0.015, 0 },
 }
 local LA = G["Left Arm"]
-local RL, LL = G["Right Leg"], G["Left Leg"]
-
--- A pose from its six parts (the specials' keys): torso, head, right arm, left arm, right leg, left leg.
-local function P6(
-	t: { number },
-	h: { number },
-	ra: { number },
-	la: { number },
-	rl: { number },
-	ll: { number }
-)
-	return {
-		["Torso"] = t,
-		["Head"] = h,
-		["Right Arm"] = ra,
-		["Left Arm"] = la,
-		["Right Leg"] = rl,
-		["Left Leg"] = ll,
-	}
-end
 
 -- THE STRING's poses (redo v2, the same helpers in every kit module): the body below the arms from its lean (X), turn
 -- (Z) and height (pz); the head counter-turns to keep looking at the target; the legs counter the lean (each swings
@@ -175,7 +155,7 @@ return {
 					["Right Arm"] = { -90, 0, 40, 0.4, 0, -0.3 },
 					["Left Arm"] = { 90, 0, -40, -0.4, 0, -0.3 },
 					["Right Leg"] = { 40, 0, 10, 0, 0.3, 0 },
-					["Left Leg"] = { -20, 0, -10, 0, 0.62, 0 },
+					["Left Leg"] = { -20, 0, -10, 0, 0.3, 0 },
 				},
 			},
 			-- the cartwheel: the body on its side, the right leg high over the top into the target
@@ -206,105 +186,63 @@ return {
 			{ 40, "Sine/InOut", G },
 		},
 	},
+	-- The Feint's tell: an open, mocking stance, the arms spread low, leaning back, the head cocked (JJS's taunts).
 	TrkRTell = {
 		frames = 48,
 		strike = 3,
 		keys = {
 			{ 0, "Sine/InOut", G },
 			{
-				8,
-				"Sine/Out",
-				P6(
-					{ -6, 0, -14, 0, 0.06, 0.09 },
-					{ 4, 10, 10, 0, 0, 0 },
-					{ -50, 0, 25, 0, 0, 0 },
-					{ -50, 0, -25, 0, 0, 0 },
-					RL,
-					LL
+				3,
+				"Quad/Out",
+				P(
+					B(-8, 18, 0, -4, 14),
+					{ -60, 0, 20, 0.4, 0, -0.3 },
+					{ 60, 0, -20, -0.4, 0, -0.3 }
 				),
 			},
 			{
 				20,
 				"Sine/InOut",
-				P6(
-					{ -6, 0, -14, 0, 0.06, 0.09 },
-					{ 4, 12, 10, 0, 0, 0 },
-					{ -50, 0, 25, 0, 0, 0 },
-					{ -30, 0, -75, 0, 0, 0 },
-					RL,
-					LL
+				P(
+					B(-10, 22, 0.02, -4, 14),
+					{ -66, 0, 24, 0.4, 0, -0.3 },
+					{ 66, 0, -24, -0.4, 0, -0.3 }
 				),
 			},
 			{
-				30,
+				34,
 				"Sine/InOut",
-				P6(
-					{ -5, 0, -14, 0, 0.06, 0.09 },
-					{ 4, 8, 10, 0, 0, 0 },
-					{ -50, 0, 25, 0, 0, 0 },
-					{ -40, 0, -45, 0, 0, 0 },
-					RL,
-					LL
+				P(
+					B(-8, 16, 0, -4, 14),
+					{ -60, 0, 20, 0.4, 0, -0.3 },
+					{ 60, 0, -20, -0.4, 0, -0.3 }
 				),
 			},
 			{
 				48,
 				"Sine/InOut",
-				P6(
-					{ -6, 0, -14, 0, 0.06, 0.09 },
-					{ 4, 10, 10, 0, 0, 0 },
-					{ -50, 0, 25, 0, 0, 0 },
-					{ -30, 0, -70, 0, 0, 0 },
-					RL,
-					LL
+				P(
+					B(-9, 20, 0.01, -4, 14),
+					{ -64, 0, 22, 0.4, 0, -0.3 },
+					{ 64, 0, -22, -0.4, 0, -0.3 }
 				),
 			},
 		},
 	},
+	-- The Feint's punish: from behind the attacker, a spinning back-fist, the right arm flung out at head height.
 	TrkR = {
 		frames = 30,
 		strike = 5,
 		keys = {
 			{ 0, "Sine/InOut", G },
-			{
-				3,
-				"Quad/In",
-				P6(
-					{ 8, 0, 40, 0, 0.05, 0.06 },
-					{ -4, 0, -30, 0, 0, 0 },
-					{ -7.564, 2.755, 160.1, 0.6, -0.7, -0.62 },
-					{ -6, -60, -95, -0.5, -0.4, -0.4 },
-					{ 2, -36, -3, 0, -0.02, 0 },
-					{ 1.6, -36, -23, 0, -0.02, 0 }
-				),
-			},
-			{
-				5,
-				"Cubic/Out",
-				P6(
-					{ 6, 0, -62, 0, -0.08, 0.06 },
-					{ -4, 0, 46, 0, 0, 0 },
-					{ -7.564, 2.755, 160.1, 0.6, -0.7, -0.62 },
-					{ -90, 0, -8, 0, 0, 0 },
-					{ 2, 50, -3, 0.1, -0.02, 0 },
-					{ 1.6, 50, -23, 0.1, -0.02, 0 }
-				),
-			},
-			{
-				13,
-				"Sine/InOut",
-				P6(
-					{ 6, 0, -66, 0, -0.08, 0.06 },
-					{ -4, 0, 50, 0, 0, 0 },
-					{ -7.564, 2.755, 160.1, 0.6, -0.7, -0.62 },
-					{ -88, 0, -4, 0, 0, 0 },
-					{ 2, 54, -3, 0.1, -0.02, 0 },
-					{ 1.6, 54, -23, 0.1, -0.02, 0 }
-				),
-			},
+			{ 3, "Quad/Out", P(B(6, 50, -0.04, -8, 16), { 30, 0, 130, 0.5, -0.3, -0.35 }, LA) },
+			{ 5, "Cubic/Out", P(B(14, -60, -0.08, -10, 22), { -96, 0, 84, 0.4, 0, -0.3 }, LA) },
+			{ 13, "Quad/InOut", P(B(14, -66, -0.08, -10, 22), { -100, 0, 78, 0.4, 0, -0.3 }, LA) },
 			{ 30, "Sine/InOut", G },
 		},
 	},
+	-- The Flip: a crouch, then a hop back with the body thrown back and the legs tucked, landing low.
 	TrkT = {
 		frames = 36,
 		strike = 4,
@@ -313,61 +251,41 @@ return {
 			{
 				4,
 				"Quad/In",
-				P6(
-					{ 16, 0, 0, 0, 0, -0.35 },
-					{ -10, 0, 0, 0, 0, 0 },
-					{ -10, 0, -30, 0, 0, 0 },
-					{ -10, 0, 30, 0, 0, 0 },
-					{ 0, 0, 10, 0, 0.35, 0 },
-					{ 0, 0, -10, 0, 0.35, 0 }
+				P(
+					B(20, 0, -0.4, -6, 8),
+					{ 10, 0, -30, 0.3, 0.1, -0.2 },
+					{ -10, 0, 30, -0.3, 0.1, -0.2 }
 				),
 			},
 			{
-				8,
-				"Linear/In",
-				P6(
-					{ -90, 0, 0, 0, 0, 0.6 },
-					{ 0, 0, 0, 0, 0, 0 },
-					{ -30, 0, 60, 0, 0, 0 },
-					{ -30, 0, -60, 0, 0, 0 },
-					{ 0, 0, 80, 0, 0.4, -0.4 },
-					{ 0, 0, -80, 0, 0.4, -0.4 }
-				),
-			},
-			{
-				12,
-				"Linear/In",
-				P6(
-					{ -180, 0, 0, 0, 0, 1.0 },
-					{ 0, 0, 0, 0, 0, 0 },
-					{ -30, 0, 60, 0, 0, 0 },
-					{ -30, 0, -60, 0, 0, 0 },
-					{ 0, 0, 85, 0, 0.45, -0.45 },
-					{ 0, 0, -85, 0, 0.45, -0.45 }
-				),
-			},
-			{
-				16,
-				"Linear/In",
-				P6(
-					{ -270, 0, 0, 0, 0, 0.6 },
-					{ 0, 0, 0, 0, 0, 0 },
-					{ -30, 0, 60, 0, 0, 0 },
-					{ -30, 0, -60, 0, 0, 0 },
-					{ 0, 0, 80, 0, 0.4, -0.4 },
-					{ 0, 0, -80, 0, 0.4, -0.4 }
+				10,
+				"Sine/Out",
+				P(
+					B(-40, 0, 0.1, 0, 0),
+					{ -40, 0, 170, 0.2, -0.2, -0.35 },
+					{ 40, 0, -170, -0.2, -0.2, -0.35 },
+					{ 2, 0, 80, 0, 0.5, 0 },
+					{ 1.5, 0, -80, 0, 0.5, 0 }
 				),
 			},
 			{
 				20,
-				"Sine/Out",
-				P6(
-					{ 18, 0, 0, 0, 0, -0.4 },
-					{ -10, 0, 0, 0, 0, 0 },
-					{ -60, 0, 10, 0, 0, 0 },
-					{ -60, 0, -10, 0, 0, 0 },
-					{ 0, 0, 14, 0, 0.4, 0 },
-					{ 0, 0, -14, 0, 0.4, 0 }
+				"Sine/InOut",
+				P(
+					B(-20, 0, 0.05, 0, 0),
+					{ -50, 0, 130, 0.2, -0.2, -0.35 },
+					{ 50, 0, -130, -0.2, -0.2, -0.35 },
+					{ 2, 0, 50, 0, 0.35, 0 },
+					{ 1.5, 0, -50, 0, 0.35, 0 }
+				),
+			},
+			{
+				26,
+				"Quad/Out",
+				P(
+					B(16, 0, -0.36, -10, 14),
+					{ -30, 0, 60, 0.3, 0, -0.3 },
+					{ 30, 0, -60, -0.3, 0, -0.3 }
 				),
 			},
 			{ 36, "Sine/InOut", G },
