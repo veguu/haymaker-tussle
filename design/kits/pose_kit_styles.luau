@@ -1439,7 +1439,7 @@ local SPECIALS = {
 	-- the Pounce: the superman punch. Up with the rear fist cocked and the legs scissored, and the fist comes down with him
 	BstT = {
 		kit = "Beast",
-		frames = 44,
+		frames = 64, -- the leap is in the air for about 0.65 s: the fist waits for the landing,
 		strike = 6,
 		{
 			3,
@@ -1467,7 +1467,7 @@ local SPECIALS = {
 			},
 		},
 		{
-			20,
+			38,
 			"Quad/In",
 			{
 				lean = 14,
@@ -1479,7 +1479,7 @@ local SPECIALS = {
 			},
 		},
 		{
-			27,
+			47,
 			"Sine/Out",
 			{
 				lean = 40,
@@ -1493,7 +1493,7 @@ local SPECIALS = {
 			},
 		},
 		{
-			34,
+			55,
 			"Sine/InOut",
 			{
 				lean = 41,

@@ -422,7 +422,8 @@ function SpecialController:KnitStart()
 	end
 	play.Feint = function(character, root, cfg)
 		movement:HeavyKickStarted(cfg.Startup + cfg.Window)
-		anim:PlaySwing(character, "KitRTell", cfg.Startup + cfg.Window)
+		-- the stance is up after the startup, and the waving plays through the window (stretched over both it only crawled)
+		anim:PlaySwing(character, "KitRTell", cfg.Startup)
 		fx:KitSpecial(character, "Feint", facing(root))
 		return nil
 	end
@@ -681,11 +682,7 @@ function SpecialController:KnitStart()
 						then "KitRTell"
 						elseif SLOT[skillId] == "mobility" and skillId ~= "Maul" then "KitT"
 						else "KitR"
-					anim:PlaySwing(
-						character,
-						side,
-						if skillId == "Feint" then cfg.Startup + cfg.Window else cfg.Startup
-					)
+					anim:PlaySwing(character, side, cfg.Startup)
 					local look = Vector3.new(root.CFrame.LookVector.X, 0, root.CFrame.LookVector.Z)
 					fx:KitSpecial(
 						character,
