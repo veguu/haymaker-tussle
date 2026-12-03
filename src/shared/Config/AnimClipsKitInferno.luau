@@ -1,19 +1,17 @@
 --!strict
--- AnimClipsKitInferno - the Inferno's own clips (design/kits/elemental_kits_blueprint_v1.md section 5), KEYED in Eclipse
--- Animator on an R6 rig: the projects are saved in the place (ServerStorage."Eclipse Animator Saves", one per clip, by
--- these names) and these are their keys, which Shared/KitClipBake turns into frames exactly as Eclipse plays them.
--- Each key: { frame at 60 fps, "<easing to the next key>", { joint = { rx, ry, rz, px, py, pz } } } (the Transform).
--- Reviewed from behind, the side and above, frozen on the key frames (2026-12-02), feet checked on the floor.
+-- AnimClipsKitInferno - the Inferno's own clips. The M1 string is v2 (design/kits/elemental_redo_blueprint_v2.md,
+-- 2026-12-03; the v1 string was rejected as stiff); the specials' keys are v1. Keys: { frame at 60 fps, "<easing to
+-- the next key>", pose }; Shared/KitClipBake bakes them exactly as Eclipse Animator plays keys.
 --
---   InfHit1   lead hook: a short load away, the shoulders turned through 55 degrees, a wide flat swing (strike 7)
---   InfHit2   rear hook back the other way, at body height (strike 7)
---   InfHit3   lead shovel to the body, sunk 0.3 studs with the feet kept on the floor (strike 7)
---   InfHit4   the finisher: the rear arm loops over the top and drives down onto the target, a 13-frame hold (strike 11)
---             (also the charged punch: a charged M1 is the same hit, stronger, never its own move)
---   InfR      the Fireball: drawn to the hip with the lead hand reaching, a 2-frame thrust, held (strike 13)
---   InfT      the Blastoff: a crouch, then thrown up with the arms flung out in a V and the knees tucked
+-- The actor: a hot-headed boxer who throws everything wide and fast, fists trailing flame, up on the toes.
+-- Basis (research v1): GPO Iron Fist's string and the fire-fist showcase UWFAzh9Wk90; TSB Garou's step-in. Light hits
+-- 20 frames, strike on frame 6; each ends on the next hit's load.
+--   InfHit1  a wide left hook, the elbow up, the body whipping right
+--   InfHit2  a wide right hook back the other way
+--   InfHit3  a left uppercut out of a crouch, rising onto the toes
+--   InfHit4  the finisher (and the charged punch): a right straight with the whole body thrown behind it
+--   InfR     the Fireball throw (v1 keys); InfT the Blastoff (v1 keys)
 
--- The Boxer's guard: every Inferno punch starts and ends in it, so the chain flows out of the current stance.
 local G = {
 	["Torso"] = { 7, 0, -12, 0, 0, 0.09 },
 	["Head"] = { -4.1, 0, 8.25, 0, 0, 0 },
@@ -22,200 +20,153 @@ local G = {
 	["Right Leg"] = { 1.998, -0.119, -2.95, -0.001, -0.017, 0 },
 	["Left Leg"] = { 1.666, -0.738, -23.074, -0.006, -0.015, 0 },
 }
+local RA, LA = G["Right Arm"], G["Left Arm"]
+
+-- THE STRING's poses (redo v2, the same helpers in every kit module): the body below the arms from its lean (X), turn
+-- (Z) and height (pz); the head counter-turns to keep looking at the target; the legs counter the lean (each swings
+-- forward by it), the turn, the drop and the hip tilt a turned AND leaned torso gets (sin(lean) x sin(turn) studs,
+-- measured), and take a stride: rStep / lStep in degrees, positive = that foot FORWARD. Measured axes
+-- (animations/hand/pose_probe.py): Torso +X leans forward, +Z turns to its own left, +Y rolls; Right Arm +Z raises
+-- forward, -X out to the side, +X across the body; Left Arm -Z forward, +X out, -X across; Right Leg +Z forward,
+-- Left Leg -Z forward (a kick is leg Z).
+local function B(lean: number, turn: number, drop: number, rStep: number, lStep: number)
+	local tilt = math.sin(math.rad(lean)) * math.sin(math.rad(turn))
+	return {
+		["Torso"] = { lean, 0, turn, 0, 0, drop },
+		["Head"] = { -lean * 0.6, 0, -turn * 0.85, 0, 0, 0 },
+		["Right Leg"] = { 2, -turn * 0.8, lean + rStep, 0, -drop + tilt, 0 },
+		["Left Leg"] = { 1.5, -turn * 0.8, -lean - lStep, 0, -drop - tilt, 0 },
+	}
+end
+
+-- A pose: the body from B plus the two arms, and optionally a leg replaced (a kick, a knee).
+local function P(
+	body: { [string]: { number } },
+	ra: { number },
+	la: { number },
+	rl: { number }?,
+	ll: { number }?
+)
+	local pose = table.clone(body)
+	pose["Right Arm"] = ra
+	pose["Left Arm"] = la
+	if rl then
+		pose["Right Leg"] = rl
+	end
+	if ll then
+		pose["Left Leg"] = ll
+	end
+	return pose
+end
+
+local LOAD2 = P(
+	B(12, -52, -0.04, -10, 22),
+	{ -40, 0, 120, 0.6, -0.3, -0.3 },
+	{ -10, 0, -130, -0.65, -0.45, -0.45 }
+)
+local LOAD3 = P(
+	B(10, 48, -0.06, -14, 20),
+	{ -8, 0, 140, 0.5, -0.5, -0.45 },
+	{ 0, 0, -40, -0.6, -0.1, -0.3 }
+)
+local LOAD4 = P(
+	B(6, 36, 0.02, -16, 22),
+	{ -12, 0, 118, 0.62, -0.35, -0.3 },
+	{ -10, 0, -150, -0.75, -0.55, -0.5 }
+)
 
 return {
 	InfHit1 = {
-		frames = 30,
-		strike = 7,
+		frames = 20,
+		strike = 6,
 		keys = {
-			{ 0, "Sine/InOut", G },
+			{ 0, "Sine/Out", G },
+			{ 3, "Quad/Out", P(B(8, 24, 0, -4, 16), RA, { 30, 0, -110, -0.8, -0.4, -0.4 }) },
+			-- the elbow up level with the fist, the arm sweeping round past the line
 			{
-				3,
-				"Sine/Out",
-				{
-					["Torso"] = { 9, 3, 16, 0.05, 0.08, 0.04 },
-					["Head"] = { -4, 0, -14, 0, 0, 0 },
-					["Right Arm"] = { -7.564, 2.755, 160.1, 0.6, -0.775, -0.62 },
-					["Left Arm"] = { -8, 52, -112, -0.45, -0.3, -0.4 },
-					["Right Leg"] = { 2, -16, -4, -0.05, -0.02, 0 },
-					["Left Leg"] = { 1.5, -16, -22, -0.05, -0.02, 0 },
-				},
-			},
-			{
-				7,
-				"Cubic/Out",
-				{
-					["Torso"] = { 10, -8, -55, -0.1, -0.18, 0.02 },
-					["Head"] = { -4, 0, 42, 0, 0, 0 },
-					["Right Arm"] = { -7.564, 2.755, 160.1, 0.5, -0.85, -0.72 },
-					["Left Arm"] = { 0, 12, -104, -0.35, -0.05, -0.2 },
-					["Right Leg"] = { -18, 46, 22, 0.25, 0.12, -0.15 },
-					["Left Leg"] = { 14, 48, -30, 0.28, -0.06, -0.16 },
-				},
-			},
-			{
-				17,
+				6,
 				"Sine/InOut",
-				{
-					["Torso"] = { 10, -8, -63, -0.11, -0.2, 0.02 },
-					["Head"] = { -4, 0, 48, 0, 0, 0 },
-					["Right Arm"] = { -7.564, 2.755, 158, 0.48, -0.87, -0.74 },
-					["Left Arm"] = { 0, 2, -101, -0.35, 0, -0.2 },
-					["Right Leg"] = { -21, 50, 25, 0.27, 0.13, -0.16 },
-					["Left Leg"] = { 16, 52, -32, 0.3, -0.07, -0.17 },
-				},
-			},
-			{ 30, "Sine/InOut", G },
-		},
-	},
-
-	InfHit2 = {
-		frames = 30,
-		strike = 7,
-		keys = {
-			{ 0, "Sine/InOut", G },
-			{
-				3,
-				"Sine/Out",
-				{
-					["Torso"] = { 9, -3, -26, -0.05, 0.08, 0.04 },
-					["Head"] = { -4, 0, 20, 0, 0, 0 },
-					["Right Arm"] = { -8, -50, 114, 0.45, -0.3, -0.4 },
-					["Left Arm"] = { -7.564, -2.755, -160.1, -0.85, -0.635, -0.68 },
-					["Right Leg"] = { 2, 14, -4, 0.05, -0.02, 0 },
-					["Left Leg"] = { 1.5, 14, -22, 0.05, -0.02, 0 },
-				},
-			},
-			{
-				7,
-				"Cubic/Out",
-				{
-					["Torso"] = { 14, 8, 48, 0.1, -0.18, 0 },
-					["Head"] = { -6, 0, -40, 0, 0, 0 },
-					["Right Arm"] = { 0, -12, 90, 0.35, -0.05, -0.25 },
-					["Left Arm"] = { -7.564, -2.755, -160.1, -0.8, -0.85, -0.7 },
-					["Right Leg"] = { 4, -40, -2, -0.05, 0.02, -0.05 },
-					["Left Leg"] = { -2, -40, -26, -0.05, 0.02, -0.05 },
-				},
-			},
-			{
-				17,
-				"Sine/InOut",
-				{
-					["Torso"] = { 14, 8, 56, 0.11, -0.2, 0 },
-					["Head"] = { -6, 0, -46, 0, 0, 0 },
-					["Right Arm"] = { 0, -2, 88, 0.35, 0, -0.25 },
-					["Left Arm"] = { -7.564, -2.755, -158, -0.8, -0.87, -0.72 },
-					["Right Leg"] = { 4, -46, -2, -0.06, 0.02, -0.06 },
-					["Left Leg"] = { -2.5, -46, -27, -0.06, 0.02, -0.06 },
-				},
-			},
-			{ 30, "Sine/InOut", G },
-		},
-	},
-
-	InfHit3 = {
-		frames = 30,
-		strike = 7,
-		keys = {
-			{ 0, "Sine/InOut", G },
-			{
-				3,
-				"Sine/Out",
-				{
-					["Torso"] = { 13, 0, 18, 0, 0.05, -0.12 },
-					["Head"] = { -8, 0, -14, 0, 0, 0 },
-					["Right Arm"] = { -7.564, 2.755, 160.1, 0.6, -0.775, -0.62 },
-					["Left Arm"] = { -12, 22, -38, -0.3, -0.2, -0.3 },
-					["Right Leg"] = { 2, -14, -4, 0, 0.12, 0 },
-					["Left Leg"] = { 1.5, -14, -24, 0, 0.12, 0 },
-				},
-			},
-			{
-				7,
-				"Cubic/Out",
-				{
-					["Torso"] = { 20, -4, -34, 0, -0.1, -0.28 },
-					["Head"] = { -12, 0, 28, 0, 0, 0 },
-					["Right Arm"] = { -7.564, 2.755, 160.1, 0.6, -0.8, -0.65 },
-					["Left Arm"] = { 0, -10, -76, -0.1, -0.2, -0.3 },
-					["Right Leg"] = { 3, 30, 12, 0.05, 0.2, 0.1 },
-					["Left Leg"] = { -1, 28, -20, 0.05, 0.26, 0 },
-				},
-			},
-			{
-				17,
-				"Sine/InOut",
-				{
-					["Torso"] = { 18, -4, -40, 0, -0.1, -0.24 },
-					["Head"] = { -11, 0, 32, 0, 0, 0 },
-					["Right Arm"] = { -7.564, 2.755, 158, 0.6, -0.8, -0.66 },
-					["Left Arm"] = { 0, -14, -84, -0.1, -0.2, -0.3 },
-					["Right Leg"] = { 3, 35, 10, 0.05, 0.18, 0.1 },
-					["Left Leg"] = { -1, 33, -21, 0.05, 0.22, 0 },
-				},
-			},
-			{ 30, "Sine/InOut", G },
-		},
-	},
-
-	InfHit4 = {
-		frames = 42,
-		strike = 11,
-		keys = {
-			{ 0, "Sine/InOut", G },
-			{
-				5,
-				"Sine/Out",
-				{
-					["Torso"] = { 2, -2, -28, 0, 0.12, 0.06 },
-					["Head"] = { -2, 0, 22, 0, 0, 0 },
-					["Right Arm"] = { -18, -22, 178, 0.45, -0.3, -0.45 },
-					["Left Arm"] = { -7.564, -2.755, -150, -0.8, -0.6, -0.6 },
-					["Right Leg"] = { 2, 22, -6, 0, -0.02, 0 },
-					["Left Leg"] = { 1.5, 22, -22, 0, -0.02, 0 },
-				},
-			},
-			{
-				9,
-				"Quad/In",
-				{
-					["Torso"] = { 10, 4, 18, 0.05, -0.05, -0.04 },
-					["Head"] = { -6, 0, -14, 0, 0, 0 },
-					["Right Arm"] = { -6, -12, 142, 0.4, -0.2, -0.35 },
-					["Left Arm"] = { -7.564, -2.755, -156, -0.85, -0.65, -0.65 },
-					["Right Leg"] = { 3, -10, -2, 0, 0.05, 0 },
-					["Left Leg"] = { 0, -10, -24, 0, 0.05, 0 },
-				},
+				P(B(16, -46, -0.04, -10, 22), RA, { -40, 0, -92, -0.2, 0.05, -0.3 }),
 			},
 			{
 				11,
-				"Cubic/Out",
-				{
-					["Torso"] = { 16, 6, 42, 0.08, -0.28, -0.1 },
-					["Head"] = { -10, 0, -36, 0, 0, 0 },
-					["Right Arm"] = { 0, -6, 80, 0.38, 0.1, -0.3 },
-					["Left Arm"] = { -10, -6, -176, -0.85, -0.75, -0.6 },
-					["Right Leg"] = { 6, -40, 10, 0, 0.22, 0.08 },
-					["Left Leg"] = { -6, -38, -24, 0, 0.02, 0 },
-				},
+				"Quad/InOut",
+				P(B(17, -54, -0.04, -10, 22), RA, { -48, 0, -90, -0.15, 0.05, -0.3 }),
+			},
+			{ 20, "Sine/InOut", LOAD2 },
+		},
+	},
+	InfHit2 = {
+		frames = 20,
+		strike = 6,
+		keys = {
+			{ 0, "Sine/Out", LOAD2 },
+			{
+				3,
+				"Quad/Out",
+				P(B(13, -58, -0.05, -12, 24), { -50, 0, 112, 0.65, -0.3, -0.3 }, LOAD2["Left Arm"]),
+			},
+			{ 6, "Sine/InOut", P(B(18, 46, -0.06, -14, 22), { 40, 0, 92, 0.2, 0.05, -0.3 }, LA) },
+			{ 11, "Quad/InOut", P(B(18, 54, -0.06, -14, 22), { 48, 0, 90, 0.15, 0.05, -0.3 }, LA) },
+			{ 20, "Sine/InOut", LOAD3 },
+		},
+	},
+	InfHit3 = {
+		frames = 20,
+		strike = 6,
+		keys = {
+			{ 0, "Sine/Out", LOAD3 },
+			{
+				3,
+				"Quad/Out",
+				P(B(16, 30, -0.3, -12, 20), LOAD3["Right Arm"], { 0, 0, -20, -0.5, 0, -0.25 }),
+			},
+			-- the left fist drives straight up the middle, the body rising onto its toes and leaning back
+			{
+				6,
+				"Sine/InOut",
+				P(B(-8, -14, 0.08, -12, 18), RA, { -18, 0, -170, -0.3, -0.2, -0.4 }),
+			},
+			{
+				11,
+				"Quad/InOut",
+				P(B(-9, -16, 0.09, -12, 18), RA, { -20, 0, -174, -0.28, -0.2, -0.4 }),
+			},
+			{ 20, "Sine/InOut", LOAD4 },
+		},
+	},
+	InfHit4 = {
+		frames = 40,
+		strike = 11,
+		keys = {
+			{ 0, "Sine/Out", LOAD4 },
+			{
+				7,
+				"Quad/In",
+				P(B(10, 46, -0.05, -18, 24), { -20, 0, 110, 0.7, -0.3, -0.25 }, LOAD4["Left Arm"]),
+			},
+			-- the straight: the right arm level and fully out, the shoulder through, the rear heel up
+			{
+				11,
+				"Sine/Out",
+				P(
+					B(28, -40, -0.12, -28, 30),
+					{ 0, 0, 92, 0.1, 0.1, -0.45 },
+					{ -20, 0, -140, -0.7, -0.5, -0.45 }
+				),
 			},
 			{
 				24,
-				"Quad/InOut",
-				{
-					["Torso"] = { 18, 6, 46, 0.09, -0.3, -0.11 },
-					["Head"] = { -11, 0, -39, 0, 0, 0 },
-					["Right Arm"] = { 0, -8, 76, 0.38, 0.12, -0.3 },
-					["Left Arm"] = { -10, -6, -174, -0.85, -0.75, -0.6 },
-					["Right Leg"] = { 6, -44, 10, 0, 0.22, 0.08 },
-					["Left Leg"] = { -6, -42, -25, 0, 0.02, 0 },
-				},
+				"Sine/InOut",
+				P(
+					B(29, -44, -0.13, -28, 30),
+					{ 0, 0, 90, 0.1, 0.1, -0.45 },
+					{ -20, 0, -140, -0.7, -0.5, -0.45 }
+				),
 			},
-			{ 42, "Sine/InOut", G },
+			{ 40, "Sine/InOut", G },
 		},
 	},
-
 	InfR = {
 		frames = 50,
 		strike = 13,

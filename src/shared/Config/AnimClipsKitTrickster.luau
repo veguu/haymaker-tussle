@@ -1,17 +1,16 @@
 --!strict
--- AnimClipsKitTrickster - the Trickster's own clips (design/kits/elemental_kits_blueprint_v1.md section 8), KEYED in
--- Eclipse Animator (projects saved in the place under these names); Shared/KitClipBake turns the keys into frames
--- exactly as Eclipse plays them. Each key: { frame at 60 fps, "<easing to the next key>", pose }. Reviewed frozen on
--- the key frames (2026-12-02); feet measured on the floor except in the flip.
+-- AnimClipsKitTrickster - the Trickster's own clips. The M1 string is v2 (design/kits/elemental_redo_blueprint_v2.md,
+-- 2026-12-03; the v1 string was rejected as stiff); the specials' keys are v1. Keys: { frame at 60 fps, "<easing to
+-- the next key>", pose }; Shared/KitClipBake bakes them exactly as Eclipse Animator plays keys.
 --
--- Flicks and slaps, loose and theatrical.
---   TrkHit1   lead finger-jab flick, the head tilting after it (strike 4)
---   TrkHit2   rear backhand slap, from across the body outward (strike 5)
---   TrkHit3   spinning backfist: the torso whips 90 degrees round, the lead arm out at shoulder height (strike 6)
---   TrkHit4   the finisher (and the charged punch): a double palm pop from the chest, then leaning back with a shrug
---   TrkRTell  the Feint: an open taunting stance, arms low and wide, palms up, the lead hand beckoning (0.7 s window)
---   TrkR      the punish: the spinning backfist at head height from behind the attacker (strike 5)
---   TrkT      the Flip: a crouch, then a full tucked back-flip (the torso turned through 360 in four 90-degree keys)
+-- The actor: a showy, playful fighter who never hits the same way twice; flicks, a spin, a cheeky palm, a flip.
+-- Basis (research v1): JJS's Gojo and Yuji strings (xXUZn_olv5U), gallery sheet 85. Light hits 20 frames, strike on
+-- frame 6; each ends on the next hit's load.
+--   TrkHit1  a flicked right back-hand out to the side, almost lazy
+--   TrkHit2  a spinning left heel kick behind, the body turned away
+--   TrkHit3  a right palm up into the face with a side step
+--   TrkHit4  the finisher (and the charged punch): a cartwheel kick, the body tipped over sideways, the right leg high
+--   TrkRTell, TrkR the Feint (v1 keys); TrkT the Flip (v1 keys)
 
 local G = {
 	["Torso"] = { 7, 0, -12, 0, 0, 0.09 },
@@ -21,10 +20,11 @@ local G = {
 	["Right Leg"] = { 1.998, -0.119, -2.95, -0.001, -0.017, 0 },
 	["Left Leg"] = { 1.666, -0.738, -23.074, -0.006, -0.015, 0 },
 }
-local RA, LA, RL, LL = G["Right Arm"], G["Left Arm"], G["Right Leg"], G["Left Leg"]
+local LA = G["Left Arm"]
+local RL, LL = G["Right Leg"], G["Left Leg"]
 
--- A pose: torso, head, right arm, left arm, right leg, left leg.
-local function P(
+-- A pose from its six parts (the specials' keys): torso, head, right arm, left arm, right leg, left leg.
+local function P6(
 	t: { number },
 	h: { number },
 	ra: { number },
@@ -42,191 +42,166 @@ local function P(
 	}
 end
 
+-- THE STRING's poses (redo v2, the same helpers in every kit module): the body below the arms from its lean (X), turn
+-- (Z) and height (pz); the head counter-turns to keep looking at the target; the legs counter the lean (each swings
+-- forward by it), the turn, the drop and the hip tilt a turned AND leaned torso gets (sin(lean) x sin(turn) studs,
+-- measured), and take a stride: rStep / lStep in degrees, positive = that foot FORWARD. Measured axes
+-- (animations/hand/pose_probe.py): Torso +X leans forward, +Z turns to its own left, +Y rolls; Right Arm +Z raises
+-- forward, -X out to the side, +X across the body; Left Arm -Z forward, +X out, -X across; Right Leg +Z forward,
+-- Left Leg -Z forward (a kick is leg Z).
+local function B(lean: number, turn: number, drop: number, rStep: number, lStep: number)
+	local tilt = math.sin(math.rad(lean)) * math.sin(math.rad(turn))
+	return {
+		["Torso"] = { lean, 0, turn, 0, 0, drop },
+		["Head"] = { -lean * 0.6, 0, -turn * 0.85, 0, 0, 0 },
+		["Right Leg"] = { 2, -turn * 0.8, lean + rStep, 0, -drop + tilt, 0 },
+		["Left Leg"] = { 1.5, -turn * 0.8, -lean - lStep, 0, -drop - tilt, 0 },
+	}
+end
+
+-- A pose: the body from B plus the two arms, and optionally a leg replaced (a kick, a knee).
+local function P(
+	body: { [string]: { number } },
+	ra: { number },
+	la: { number },
+	rl: { number }?,
+	ll: { number }?
+)
+	local pose = table.clone(body)
+	pose["Right Arm"] = ra
+	pose["Left Arm"] = la
+	if rl then
+		pose["Right Leg"] = rl
+	end
+	if ll then
+		pose["Left Leg"] = ll
+	end
+	return pose
+end
+
+local LOAD2 = P(
+	B(-2, -50, 0, -8, 16),
+	{ -100, 0, 60, 0.4, 0, -0.3 },
+	{ -10, 0, -150, -0.7, -0.55, -0.5 }
+)
+local LOAD3 = P(
+	B(4, 40, -0.06, -10, 16),
+	{ -10, 0, 140, 0.5, -0.5, -0.45 },
+	{ 30, 0, -120, -0.65, -0.4, -0.4 }
+)
+local LOAD4 = P(
+	B(10, 0, -0.2, -10, 20),
+	{ -40, 0, 60, 0.4, 0, -0.3 },
+	{ 40, 0, -60, -0.4, 0, -0.3 }
+)
+
 return {
 	TrkHit1 = {
-		frames = 24,
-		strike = 4,
+		frames = 20,
+		strike = 6,
 		keys = {
-			{ 0, "Sine/InOut", G },
-			{
-				2,
-				"Quad/In",
-				P(
-					{ 7, 0, -8, 0, 0.03, 0.09 },
-					{ -4, 0, 6, 0, 0, 0 },
-					RA,
-					{ -8, -4, -140, -0.7, -0.5, -0.55 },
-					RL,
-					LL
-				),
-			},
-			{
-				4,
-				"Cubic/Out",
-				P(
-					{ 5, 2, -22, 0, -0.08, 0.09 },
-					{ -4, 0, 16, 0, 0, 0 },
-					{ -7.564, 2.755, 160.1, 0.6, -0.8, -0.66 },
-					{ -2, -2, -102, 0.6, -0.1, -0.12 },
-					{ 2, 10, -3, 0, -0.02, 0 },
-					{ 1.6, 10, -23, 0, -0.02, 0 }
-				),
-			},
-			{
-				10,
-				"Sine/InOut",
-				P(
-					{ 5, 2, -22, 0, -0.08, 0.09 },
-					{ -4, 6, 16, 0, 0, 0 },
-					{ -7.564, 2.755, 160.1, 0.6, -0.8, -0.66 },
-					{ -2, -2, -104, 0.58, -0.1, -0.12 },
-					{ 2, 10, -3, 0, -0.02, 0 },
-					{ 1.6, 10, -23, 0, -0.02, 0 }
-				),
-			},
-			{ 24, "Sine/InOut", G },
+			{ 0, "Sine/Out", G },
+			{ 3, "Quad/Out", P(B(4, 20, 0, -6, 14), { 30, 0, 120, 0.5, -0.3, -0.35 }, LA) },
+			-- the back of the right hand flicked out to the side at head height, the body barely bothering to turn
+			{ 6, "Sine/InOut", P(B(6, -26, -0.02, -6, 16), { -90, 0, 80, 0.4, 0, -0.3 }, LA) },
+			{ 11, "Quad/InOut", P(B(4, -34, -0.02, -6, 16), { -96, 0, 70, 0.4, 0, -0.3 }, LA) },
+			{ 20, "Sine/InOut", LOAD2 },
 		},
 	},
 	TrkHit2 = {
-		frames = 26,
-		strike = 5,
+		frames = 20,
+		strike = 6,
 		keys = {
-			{ 0, "Sine/InOut", G },
+			{ 0, "Sine/Out", LOAD2 },
+			{ 3, "Quad/Out", P(B(8, -80, -0.04, -6, 12), LOAD2["Right Arm"], LOAD2["Left Arm"]) },
+			-- turned away from the target, the left heel kicks back and up into them, the body leaning forward over it
 			{
-				2,
-				"Quad/In",
-				P(
-					{ 7, 0, -20, 0, 0.04, 0.09 },
-					{ -4, 0, 14, 0, 0, 0 },
-					{ -10, 50, 105, 0.3, -0.4, -0.45 },
-					LA,
-					{ 2, 8, -3, 0, -0.02, 0 },
-					{ 1.6, 8, -23, 0, -0.02, 0 }
-				),
-			},
-			{
-				5,
-				"Cubic/Out",
-				P(
-					{ 7, 0, 24, 0, -0.1, 0.09 },
-					{ -4, 0, -20, 0, 0, 0 },
-					{ -6, -24, 98, -0.35, -0.05, -0.15 },
-					{ -7.564, -2.755, -160.1, -0.85, -0.7, -0.7 },
-					{ 3, -30, -4, -0.05, 0, -0.03 },
-					{ 1, -30, -24, -0.05, 0, -0.03 }
-				),
-			},
-			{
-				13,
+				6,
 				"Sine/InOut",
 				P(
-					{ 7, 0, 27, 0, -0.1, 0.09 },
-					{ -4, 0, -22, 0, 0, 0 },
-					{ -6, -32, 97, -0.35, -0.05, -0.15 },
-					{ -7.564, -2.755, -160.1, -0.85, -0.7, -0.7 },
-					{ 3, -32, -4, -0.05, 0, -0.03 },
-					{ 1, -32, -24, -0.05, 0, -0.03 }
+					B(30, -100, 0.02, -4, 0),
+					{ -40, 0, 30, 0.4, 0, -0.3 },
+					{ 40, 0, -30, -0.4, 0, -0.3 },
+					nil,
+					{ 1.5, 80, 70, 0, 0.1, 0 }
 				),
 			},
-			{ 26, "Sine/InOut", G },
+			{
+				11,
+				"Quad/InOut",
+				P(
+					B(28, -104, 0.02, -4, 0),
+					{ -40, 0, 30, 0.4, 0, -0.3 },
+					{ 40, 0, -30, -0.4, 0, -0.3 },
+					nil,
+					{ 1.5, 80, 60, 0, 0.2, 0 }
+				),
+			},
+			{ 20, "Sine/InOut", LOAD3 },
 		},
 	},
 	TrkHit3 = {
-		frames = 26,
+		frames = 20,
 		strike = 6,
 		keys = {
-			{ 0, "Sine/InOut", G },
+			{ 0, "Sine/Out", LOAD3 },
 			{
 				3,
-				"Quad/In",
-				P(
-					{ 8, 0, -28, 0, 0.05, 0.06 },
-					{ -4, 0, 20, 0, 0, 0 },
-					{ -7.564, 2.755, 160.1, 0.6, -0.7, -0.62 },
-					{ -80, 0, -10, 0, 0, 0 },
-					{ 2, 26, -3, 0, -0.02, 0 },
-					{ 1.6, 26, -23, 0, -0.02, 0 }
-				),
+				"Quad/Out",
+				P(B(2, 46, -0.08, -12, 18), { 0, 0, 40, 0.5, -0.1, -0.3 }, LOAD3["Left Arm"]),
 			},
+			-- the right palm shoved up into the face, a side step to the left, the head cocked
+			{ 6, "Sine/InOut", P(B(14, -24, -0.04, 10, 20), { -10, 0, 118, 0.3, -0.1, -0.4 }, LA) },
 			{
-				6,
-				"Cubic/Out",
-				P(
-					{ 8, 0, 90, 0, -0.06, 0.06 },
-					{ -4, 0, -66, 0, 0, 0 },
-					{ -7.564, 2.755, 160.1, 0.6, -0.7, -0.62 },
-					{ -88, 0, -14, -0.1, 0, 0 },
-					{ 2, -68, -3, -0.1, -0.02, 0 },
-					{ 1.6, -68, -23, -0.1, -0.02, 0 }
-				),
+				11,
+				"Quad/InOut",
+				P(B(15, -28, -0.04, 10, 20), { -10, 0, 120, 0.3, -0.1, -0.4 }, LA),
 			},
-			{
-				13,
-				"Sine/InOut",
-				P(
-					{ 8, 0, 95, 0, -0.06, 0.06 },
-					{ -4, 0, -70, 0, 0, 0 },
-					{ -7.564, 2.755, 160.1, 0.6, -0.7, -0.62 },
-					{ -86, 0, -10, -0.1, 0, 0 },
-					{ 2, -72, -3, -0.1, -0.02, 0 },
-					{ 1.6, -72, -23, -0.1, -0.02, 0 }
-				),
-			},
-			{ 26, "Sine/InOut", G },
+			{ 20, "Sine/InOut", LOAD4 },
 		},
 	},
 	TrkHit4 = {
 		frames = 40,
-		strike = 9,
+		strike = 11,
 		keys = {
-			{ 0, "Sine/InOut", G },
+			{ 0, "Sine/Out", LOAD4 },
+			-- tipping over to the left, the left hand reaching for the floor
 			{
-				5,
+				7,
+				"Quad/In",
+				{
+					["Torso"] = { 10, 40, 10, 0, 0, -0.3 },
+					["Head"] = { -6, -20, -8, 0, 0, 0 },
+					["Right Arm"] = { -90, 0, 40, 0.4, 0, -0.3 },
+					["Left Arm"] = { 90, 0, -40, -0.4, 0, -0.3 },
+					["Right Leg"] = { 40, 0, 10, 0, 0.3, 0 },
+					["Left Leg"] = { -20, 0, -10, 0, 0.62, 0 },
+				},
+			},
+			-- the cartwheel: the body on its side, the right leg high over the top into the target
+			{
+				11,
 				"Sine/Out",
-				P(
-					{ 4, 0, -10, 0, 0.1, 0.05 },
-					{ -2, 0, 8, 0, 0, 0 },
-					{ -4, 0, 150, 0.4, -0.6, -0.6 },
-					{ -4, 0, -150, -0.6, -0.6, -0.6 },
-					RL,
-					LL
-				),
+				{
+					["Torso"] = { 14, 70, 14, 0, 0, -0.5 },
+					["Head"] = { -8, -40, -10, 0, 0, 0 },
+					["Right Arm"] = { -130, 0, 30, 0.4, 0, -0.3 },
+					["Left Arm"] = { 120, 0, -30, -0.4, 0, -0.3 },
+					["Right Leg"] = { 80, 0, 30, 0, 0.1, 0 },
+					["Left Leg"] = { -10, 0, -14, 0, 0.4, 0 },
+				},
 			},
 			{
-				9,
-				"Cubic/Out",
-				P(
-					{ 10, 0, -8, 0, -0.18, 0.06 },
-					{ -6, 0, 6, 0, 0, 0 },
-					{ 0, 4, 94, -0.42, 0, -0.1 },
-					{ 0, -4, -94, 0.42, 0, -0.1 },
-					{ 3, 8, 6, 0, 0.04, 0.04 },
-					{ 0, 8, -28, 0, 0.04, 0 }
-				),
-			},
-			{
-				16,
+				22,
 				"Sine/InOut",
-				P(
-					{ -8, 0, -8, 0, 0.05, 0.12 },
-					{ 6, 8, 6, 0, 0, 0 },
-					{ -10, 0, 60, -0.3, 0.2, -0.1 },
-					{ -10, 0, -60, 0.3, 0.2, -0.1 },
-					{ 2, 4, -6, 0, -0.08, 0 },
-					{ 1.6, 4, -20, 0, -0.08, 0 }
-				),
-			},
-			{
-				26,
-				"Sine/InOut",
-				P(
-					{ -6, 0, -10, 0, 0.04, 0.1 },
-					{ 4, 10, 8, 0, 0, 0 },
-					{ -10, 0, 66, -0.3, 0.2, -0.1 },
-					{ -10, 0, -66, 0.3, 0.2, -0.1 },
-					{ 2, 2, -5, 0, -0.06, 0 },
-					{ 1.6, 2, -21, 0, -0.06, 0 }
-				),
+				{
+					["Torso"] = { 14, 64, 12, 0, 0, -0.48 },
+					["Head"] = { -8, -36, -10, 0, 0, 0 },
+					["Right Arm"] = { -126, 0, 30, 0.4, 0, -0.3 },
+					["Left Arm"] = { 116, 0, -30, -0.4, 0, -0.3 },
+					["Right Leg"] = { 70, 0, 30, 0, 0.2, 0 },
+					["Left Leg"] = { -10, 0, -14, 0, 0.4, 0 },
+				},
 			},
 			{ 40, "Sine/InOut", G },
 		},
@@ -239,7 +214,7 @@ return {
 			{
 				8,
 				"Sine/Out",
-				P(
+				P6(
 					{ -6, 0, -14, 0, 0.06, 0.09 },
 					{ 4, 10, 10, 0, 0, 0 },
 					{ -50, 0, 25, 0, 0, 0 },
@@ -251,7 +226,7 @@ return {
 			{
 				20,
 				"Sine/InOut",
-				P(
+				P6(
 					{ -6, 0, -14, 0, 0.06, 0.09 },
 					{ 4, 12, 10, 0, 0, 0 },
 					{ -50, 0, 25, 0, 0, 0 },
@@ -263,7 +238,7 @@ return {
 			{
 				30,
 				"Sine/InOut",
-				P(
+				P6(
 					{ -5, 0, -14, 0, 0.06, 0.09 },
 					{ 4, 8, 10, 0, 0, 0 },
 					{ -50, 0, 25, 0, 0, 0 },
@@ -275,7 +250,7 @@ return {
 			{
 				48,
 				"Sine/InOut",
-				P(
+				P6(
 					{ -6, 0, -14, 0, 0.06, 0.09 },
 					{ 4, 10, 10, 0, 0, 0 },
 					{ -50, 0, 25, 0, 0, 0 },
@@ -294,7 +269,7 @@ return {
 			{
 				3,
 				"Quad/In",
-				P(
+				P6(
 					{ 8, 0, 40, 0, 0.05, 0.06 },
 					{ -4, 0, -30, 0, 0, 0 },
 					{ -7.564, 2.755, 160.1, 0.6, -0.7, -0.62 },
@@ -306,7 +281,7 @@ return {
 			{
 				5,
 				"Cubic/Out",
-				P(
+				P6(
 					{ 6, 0, -62, 0, -0.08, 0.06 },
 					{ -4, 0, 46, 0, 0, 0 },
 					{ -7.564, 2.755, 160.1, 0.6, -0.7, -0.62 },
@@ -318,7 +293,7 @@ return {
 			{
 				13,
 				"Sine/InOut",
-				P(
+				P6(
 					{ 6, 0, -66, 0, -0.08, 0.06 },
 					{ -4, 0, 50, 0, 0, 0 },
 					{ -7.564, 2.755, 160.1, 0.6, -0.7, -0.62 },
@@ -338,7 +313,7 @@ return {
 			{
 				4,
 				"Quad/In",
-				P(
+				P6(
 					{ 16, 0, 0, 0, 0, -0.35 },
 					{ -10, 0, 0, 0, 0, 0 },
 					{ -10, 0, -30, 0, 0, 0 },
@@ -350,7 +325,7 @@ return {
 			{
 				8,
 				"Linear/In",
-				P(
+				P6(
 					{ -90, 0, 0, 0, 0, 0.6 },
 					{ 0, 0, 0, 0, 0, 0 },
 					{ -30, 0, 60, 0, 0, 0 },
@@ -362,7 +337,7 @@ return {
 			{
 				12,
 				"Linear/In",
-				P(
+				P6(
 					{ -180, 0, 0, 0, 0, 1.0 },
 					{ 0, 0, 0, 0, 0, 0 },
 					{ -30, 0, 60, 0, 0, 0 },
@@ -374,7 +349,7 @@ return {
 			{
 				16,
 				"Linear/In",
-				P(
+				P6(
 					{ -270, 0, 0, 0, 0, 0.6 },
 					{ 0, 0, 0, 0, 0, 0 },
 					{ -30, 0, 60, 0, 0, 0 },
@@ -386,7 +361,7 @@ return {
 			{
 				20,
 				"Sine/Out",
-				P(
+				P6(
 					{ 18, 0, 0, 0, 0, -0.4 },
 					{ -10, 0, 0, 0, 0, 0 },
 					{ -60, 0, 10, 0, 0, 0 },
