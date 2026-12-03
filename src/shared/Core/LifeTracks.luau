@@ -30,6 +30,9 @@ export type Node = {
 	h: { number }?, -- { 1 if it starts hidden else 0, the frames it switches ... }
 	sw: string?, -- the map's own mesh it carries (the swings)
 	rest: { number }?, -- where the map has that mesh's pivot (a CFrame's 12 numbers)
+	-- its loop ends on the SAME PICTURE, not where it began (m1: the frost fair's wheel turns a third of a turn a loop; each cabin
+	-- ends where the cabin four on began): the step from the loop's end back to frame 0 is not a jump on screen
+	sym: boolean?,
 }
 export type Hint = { number }
 

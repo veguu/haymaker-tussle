@@ -220,7 +220,7 @@ return {
 		assert(Index.fps == 24 and Index.loop == 720)
 		local p = LifeTracks.problems(all, Index.loop)
 		assert(#p == 0, table.concat(p, "\n"))
-		assert(#all == 374, `{#all} nodes`)
+		assert(#all == 549, `{#all} nodes`)
 		local want = {
 			Gulls = 51,
 			Seals = 15,
@@ -236,6 +236,15 @@ return {
 			Reindeer = 9,
 			PolarBears = 12,
 			Townsfolk = 43,
+			Wheel = 14,
+			Skaters = 42,
+			Block = 1,
+			NewFlags = 15,
+			Lanterns = 41,
+			SkiJumper = 7,
+			Carvers = 24,
+			Bathers = 22,
+			ShipGulls = 9,
 		}
 		for piece, n in want do
 			assert(#byPiece[piece] == n, `{piece}: {#byPiece[piece]}`)
@@ -255,7 +264,8 @@ return {
 				end
 			end
 		end
-		assert(carried == 32, `{carried} swing meshes carried`) -- 2 tip-ups, 7 crates, 16 cod pairs, 7 flags
+		-- 2 tip-ups, 7 crates, 16 cod pairs, 7 flags; then the wheel's 14, the hoist block, 15 new flags
+		assert(carried == 62, `{carried} swing meshes carried`)
 	end,
 
 	["Map 4's life: its config, every node plays, smooth, and the 24 s loop closes"] = function()
@@ -309,6 +319,34 @@ return {
 	["Map 3's life data: smooth, no jumps, and the loop closes (one frame at a time)"] = function()
 		local _, all = load()
 		local worstMove, worstTurn = 0, 0
+		-- where a node's pivot is in the world at a frame (`pre`: a CFrame's 12 numbers)
+		local function place(nd: any, u: number): { number }
+			local x, y, z = LifeTracks.pose(nd, u)
+			local m = nd.pre or { 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1 }
+			return {
+				m[1] + m[4] * x + m[5] * y + m[6] * z,
+				m[2] + m[7] * x + m[8] * y + m[9] * z,
+				m[3] + m[10] * x + m[11] * y + m[12] * z,
+			}
+		end
+		-- `sym`: its loop ends on the same picture (the wheel's cabins: each ends where another began)
+		for _, nd in all do
+			if nd.sym then
+				local last, nearest = place(nd, Index.loop), math.huge
+				for _, other in all do
+					if other.sym then
+						local first = place(other, 0)
+						nearest = math.min(
+							nearest,
+							math.abs(first[1] - last[1])
+								+ math.abs(first[2] - last[2])
+								+ math.abs(first[3] - last[3])
+						)
+					end
+				end
+				assert(nearest < 0.5, `{nd.n}: its loop ends {nearest} studs from any start`)
+			end
+		end
 		for _, nd in all do
 			local hints = { {}, {}, {}, {}, {}, {} } :: { LifeTracks.Hint }
 			for _, hnt in hints do
@@ -324,7 +362,7 @@ return {
 						or (nd.a ~= nil and LifeTracks.value(nd.a, q) < 0.02)
 				end
 				local hid = gone(f - 1) or gone(u)
-				if not hid then
+				if not hid and not (nd.sym and f == Index.loop) then
 					local move = math.sqrt((x - px) ^ 2 + (y - py) ^ 2 + (z - pz) ^ 2)
 					-- an angle may come back a whole turn on at the loop's end
 					local function turn(q: number, p: number): number
