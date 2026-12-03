@@ -21,7 +21,17 @@ def check(c):
     t=TT.study(c); tf=np.median([x["torso_frames"] for x in t]) if t else np.nan
     p=PO.study(c); f=F.fingerprint(c); L=[abs(v)<=1 for k,ls in f["lag"].items() for v in ls]
     return [r["Torso"][W-4],r["Torso"][W+2],arm,tf,p["path"] if p else np.nan,100*np.mean(L) if L else np.nan]
+def arms(c):
+    """Arms that fold wrong: the elbow end leads the fist. A fist thrown back is fine while it hangs low or the arm is straight."""
+    bad=[]; n=int(c.length*60)
+    for i in range(n+1):
+        P=c.pose(i/60); L=np.linalg.inv(P["Torso"])
+        for a in("Right Arm","Left Arm"):
+            fist,top=(L@P[a]@[0,-1,0,1])[:3],(L@P[a]@[0,1,0,1])[:3]
+            if top[2]<fist[2]-.35 and top[2]<-.3 and fist[1]>.3: bad.append((i,a))
+    return bad
 def clips(a):
+
     if a.endswith(".rbxm"): yield from F.fromrbxm(a); return
     path,_,cid=a.partition(".json"); 
     for d in json.load(open(path+".json")):
@@ -29,7 +39,8 @@ def clips(a):
 if __name__=="__main__":
     for a in sys.argv[1:]:
         for c in clips(a):
-            v=check(c); print("==",c.name,"%.2fs"%c.length,"" if v else "no strike found")
+            e=arms(c); v=check(c); print("==",c.name,"%.2fs"%c.length,"" if v else "no strike found")
+            if e: print("  ELBOW FIRST: the elbow end leads the fist on %d frames, %d to %d (%s)"%(len(e),e[0][0],e[-1][0],", ".join(sorted({a for _,a in e}))))
             if not v: continue
             for (n,lo,hi,why),x in zip(RULES,v):
                 ok=lo<=x<=hi if x==x else None

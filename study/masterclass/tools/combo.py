@@ -3,7 +3,7 @@ import sys, os, json, copy
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import flow, pose_lab_copy as PL
-G=PL.stance(); SR,SL=PL.SHOULDER_R,PL.SHOULDER_L; TL,TR=(-1.45,-.25,-.55),(1.45,-.25,-.55)
+G=PL.stance(); SR,SL=PL.SHOULDER_R,PL.SHOULDER_L; TL,TR=(-1.2,-.5,-.45),(1.2,-.5,-.45)   # elbows low and in, as in the stance
 def body(yaw,up,pos,**hands):
     T=flow.torso(yaw,up,pos); return dict(yaw=yaw,up=up,pos=pos,**{k:(T@np.array([*v,1.]))[:3] for k,v in hands.items()})
 moves=[
@@ -13,11 +13,11 @@ moves=[
  # left hook: the back foot steps past, wide base, hips drop into it
  dict(at=35,s=.78,hard=1.15,pose=dict(yaw=-84,up=(.12,1,-.16),pos=(.05,-.52,-1.55),L=(.35,.30,-4.35),R=(1.0,-.1,.55),LE=SL,RE=(1.45,.35,.1),RF=(.75,-3,-2.45),LF=(-.65,-2.85,-.55),face=(-12,6)),via=dict(L=(-2.55,.45,-.75)),lag=dict(RF=-4,LF=1)),
  # gather: keeps turning the same way, drops, hands in to the chest
- dict(at=51,s=.85,pose=dict(body(-205,(.05,1,.08),(.1,-.72,-1.95),L=(-.75,.35,-1.35),R=(.75,.35,-1.35)),LE=TL,RE=TR,LF=(-.15,-3,-2.15),RF=(.15,-2.75,-2.9),face=(-150,10)),lag=dict(face=-1,LF=-4,RF=1)),
- # spinning back kick
- dict(at=62,s=.72,hard=1.1,pose=dict(yaw=-322,up=(-.05,.80,.60),pos=(.05,.05,-2.1),RF=(.1,.45,-5.2),LF=(-.1,-3,-1.95),R=(1.7,.75,-.25),L=(-1.75,1.1,-1.45),RE=SR,LE=SL,face=(-358,2)),lag=dict(RF=1.2,LF=-3,face=-4,R=1.5,L=1.5,pos=0),air=dict(RF=(48,74))),
- # the foot comes down in front and takes the weight
- dict(at=83,s=1.1,pose=dict(yaw=-338,up=(0,1,-.18),pos=(0,-.55,-2.0),RF=(.75,-3,-.95),LF=(-.6,-3,-2.95),R=(.95,.45,-3.3),L=(-.75,.75,-3.5),RE=TR,LE=TL,face=(-360,6)),lag=dict(RF=0,LF=6,R=3,L=4,up=0)),
+ dict(at=51,s=.85,pose=dict(body(-205,(.05,1,.08),(.1,-.72,-1.95),L=(-.6,1.0,-1.35),R=(.6,1.0,-1.35)),LE=TL,RE=TR,LF=(-.15,-3,-2.15),RF=(.15,-2.75,-2.9),face=(-150,10)),lag=dict(face=-1,LF=-4,RF=1)),
+ # spinning back kick. The right arm goes out WITH the leg, the left stays at the chin. (It was thrown behind the back, and came home elbow first: the owner, "the fist is originally facing forward but then its now the elbow")
+ dict(at=62,s=.72,hard=1.1,pose=dict(body(-322,(-.05,.80,.60),(.05,.05,-2.1),R=(1.95,.45,-1.55),L=(-.6,1.0,-1.4)),RE=SR,LE=TL,RF=(.1,.45,-5.2),LF=(-.1,-3,-1.95),face=(-358,2)),lag=dict(RF=1.2,LF=-3,face=-4,R=1.5,L=1.5,pos=0),air=dict(RF=(48,74))),
+ # the foot comes down in front and takes the weight; the fists come straight home in front of the elbows
+ dict(at=83,s=1.1,pose=dict(body(-338,(0,1,-.18),(0,-.55,-2.0),R=(.75,1.05,-1.25),L=(-.6,1.25,-1.4)),RE=TR,LE=TL,RF=(.75,-3,-.95),LF=(-.6,-3,-2.95),face=(-360,6)),lag=dict(RF=0,LF=6,R=3,L=4,up=0)),
 ]
 home=dict(G); home["yaw"]=float(np.atleast_1d(G["yaw"])[0])-360; fc=np.atleast_1d(G["face"]); home["face"]=(fc[0]-360,fc[1])
 for k in("pos","R","L","RF","LF"): home[k]=np.array(G[k])+np.array([0,0,-2.0])

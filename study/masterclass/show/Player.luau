@@ -1,7 +1,7 @@
 -- Plays an effect the way the artists' files describe it: particles, Start/End solid pieces, beams and lights.
 -- Attributes read: EmitCount, EmitDelay, EmitDuration, EffectDuration, *_Curve (bezier nodes), Part_Transparency_*.
 local RunService = game:GetService("RunService")
-local Player = {}
+local Player = { slow = 1 } -- 8 = everything eight times slower
 local DEFAULT = { 0.215, 0.39, 0.355, 0 }
 
 local function curve(ref, name)
@@ -28,6 +28,7 @@ local function ease(c, t) -- 0..1 of the way from Start to End
 	return 1 - (w ^ 3 + 3 * w * w * u * c[2] + 3 * w * u * u * c[4])
 end
 local function over(seconds, step, done)
+	seconds *= Player.slow
 	local t = 0
 	step(0)
 	local link
@@ -55,7 +56,8 @@ end
 
 local function particle(e)
 	e.Enabled = false
-	task.delay(e:GetAttribute("EmitDelay") or 0, function()
+	e.TimeScale /= Player.slow
+	task.delay((e:GetAttribute("EmitDelay") or 0) * Player.slow, function()
 		if not e.Parent then
 			return
 		end
@@ -64,7 +66,7 @@ local function particle(e)
 		e:Emit(if n == nil then 1 else n)
 		if long > 0 then
 			e.Enabled = true
-			task.wait(long)
+			task.wait(long * Player.slow)
 			e.Enabled = false
 		end
 	end)
@@ -82,7 +84,7 @@ local function solid(ref)
 	local times =
 		math.max(1, math.round((ref:GetAttribute("Rate") or 0) * math.min(ref:GetAttribute("EmitDuration") or 0, 0.5)))
 	for i = 0, times - 1 do
-		task.delay((ref:GetAttribute("EmitDelay") or 0) + i / math.max(ref:GetAttribute("Rate") or 1, 1), function()
+		task.delay(((ref:GetAttribute("EmitDelay") or 0) + i / math.max(ref:GetAttribute("Rate") or 1, 1)) * Player.slow, function()
 			local p = a:Clone()
 			p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
 			local spread = ref:GetAttribute("SpreadAngle") or Vector3.zero
@@ -124,10 +126,10 @@ end
 local function beam(b)
 	b.Enabled = false
 	local w0, w1 = b:GetAttribute("Width0_Start") or b.Width0, b:GetAttribute("Width1_Start") or b.Width1
-	task.delay(b:GetAttribute("EmitDelay") or 0, function()
+	task.delay((b:GetAttribute("EmitDelay") or 0) * Player.slow, function()
 		b.Enabled = true
 		over(span(b, "EffectDuration", 0.3), function(k)
-			local e = ease(DEFAULT, k)
+			local e = ease(curve(b, "Width0_Curve"), k)
 			b.Width0 = lerp(w0, b:GetAttribute("Width0_End") or w0, e)
 			b.Width1 = lerp(w1, b:GetAttribute("Width1_End") or w1, e)
 		end, function()

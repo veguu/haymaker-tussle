@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import rbx, curves
 D=__import__("os").path.expanduser(r"~\Downloads")
 def n(v,d=2):
-    s=("%.*f"%(d,v)).rstrip("0").rstrip("."); return "0" if s in("-0","") else s
+    s="%.*f"%(d,v); s=s.rstrip("0").rstrip(".") if "." in s else s; return "0" if s in("-0","") else s
 def rng(v): return n(v[0]) if abs(v[0]-v[1])<1e-4 else n(v[0])+"~"+n(v[1])
 def sv(s,t):
     for a,b in zip(s,s[1:]):

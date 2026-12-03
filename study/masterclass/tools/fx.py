@@ -16,24 +16,24 @@ def ns(v,env=0):
     if isinstance(v,(int,float)): return [(0,v,env),(1,v,env)]
     if isinstance(v,list): return [(t,x,0 if x==0 else min(env,abs(x))) for t,x in v]
     a,b,e=v; return [(t,a+(b-a)*bez(e,t),min(env,abs(a+(b-a)*bez(e,t)))) for t in TT]
-def cs(h):
+def cs(h,times=None):
     h=h if isinstance(h,(list,tuple)) else [h]
     c=[tuple(int(x[i:i+2],16)/255 for i in(0,2,4)) for x in h]
     if len(c)==1: c=c*2
     # hot colours pass quickly, the dark end is long: the pros' keys sit near 0, .25, .6, 1
-    pos={2:[0,1],3:[0,.45,1],4:[0,.22,.6,1],5:[0,.12,.3,.65,1]}[len(c)]
-    return [(p,*x) for p,x in zip(pos,c)]
+    pos={2:[0,1],6:[0,.1,.2,.4,.7,1],3:[0,.45,1],4:[0,.22,.6,1],5:[0,.12,.3,.65,1]}[len(c)]
+    return [(p,*x) for p,x in zip(times or pos,c)]
 ORI={"FC":0,"UP":1,"PAR":2,"PERP":3}; DIR={"Right":0,"Top":1,"Back":2,"Left":3,"Bottom":4,"Front":5}
 TEMPLATE=None
-def E(parent,name,tex,life,size,col,B=10,LE=0,LI=0,tr=0,rot=0,spin=0,spd=0,drag=0,acc=(0,0,0),ori="PERP",z=0,n=1,delay=0,dur=0,rate=0,sq=0,spread=(0,0),env=0,dir="Top",flip=0,locked=False,ts=1,surf=False):
+def E(parent,name,tex,life,size,col,B=10,LE=0,LI=0,tr=0,rot=0,spin=0,spd=0,drag=0,acc=(0,0,0),ori="PERP",z=0,n=1,delay=0,dur=0,rate=0,sq=0,spread=(0,0),env=0,dir="Top",flip=0,locked=False,ts=1,surf=False,disc=False,times=None,inherit=0.):
     r=lambda v:v if isinstance(v,tuple) else (v,v)
     if spd==0 and ori in("PERP","PAR"): spd=.001   # a flat layer needs a direction to lie across
     x=rbxw.new("ParticleEmitter",name,parent,**TEMPLATE.props)
-    lay={0:0,"2":1,"4":2,"8":3}[flip if flip==0 else str(flip)]
-    x.props.update(Texture="rbxassetid://%s"%tex,Lifetime=r(life),Size=ns(size,env),Color=cs(col),Brightness=float(B),LightEmission=float(LE),LightInfluence=float(LI),Transparency=ns(tr),Rotation=r(rot),RotSpeed=r(spin),Speed=r(spd),Drag=float(drag),Acceleration=tuple(map(float,acc)),Orientation=ORI[ori],ZOffset=float(z),Squash=ns(sq),SpreadAngle=tuple(map(float,spread)),EmissionDirection=DIR[dir],FlipbookLayout=lay,FlipbookMode=1,FlipbookFramerate=(1.,1.),FlipbookStartRandom=False,LockedToPart=locked,TimeScale=float(ts),Enabled=False,Rate=float(rate),VelocityInheritance=0.,ShapeStyle=1 if surf else 0,Shape=0,ShapeInOut=0,ShapePartial=1.,
+    lay={0:0,"2":1,"4":2,"8":3}.get(flip if flip==0 else str(flip),4)  # "3x4" = its own grid
+    x.props.update(Texture="rbxassetid://%s"%tex,Lifetime=r(life),Size=ns(size,env),Color=cs(col,times),Brightness=float(B),LightEmission=float(LE),LightInfluence=float(LI),Transparency=ns(tr),Rotation=r(rot),RotSpeed=r(spin),Speed=r(spd),Drag=float(drag),Acceleration=tuple(map(float,acc)),Orientation=ORI[ori],ZOffset=float(z),Squash=ns(sq),SpreadAngle=tuple(map(float,spread)),EmissionDirection=DIR[dir],FlipbookLayout=lay,FlipbookMode=1,FlipbookFramerate=(1.,1.),FlipbookStartRandom=False,LockedToPart=locked,TimeScale=float(ts),Enabled=False,Rate=float(rate),VelocityInheritance=float(inherit),ShapeStyle=1 if surf else 0,Shape=3 if disc else 0,ShapeInOut=0,ShapePartial=.5 if disc else 1.,
         AttributesSerialize=rbxw.attrs(EmitCount=n,EmitDelay=delay,EmitDuration=dur))
     for k in("FlipbookSizeX","FlipbookSizeY"):
-        if k in x.props: x.props[k]={0:1,1:2,2:4,3:8}[lay]
+        if k in x.props: x.props[k]=int(str(flip).split("x")[0 if k[-1]=="X" else 1]) if lay==4 else 1
     x.props["Name"]=name
     return x
 def solid(parent,mesh,start,end,a,b,turn=0,move=(0,0,0),life=.3,t=(0.,1.),col="ffffff",mat=288,delay=0,size_ease=SNAP,fade=LATE,axis="y"):
@@ -69,3 +69,10 @@ def move(root,old,new):
         if c and x.cls not in("Attachment",) and "size" in x.props or (c and x.cls in("Part","MeshPart")):
             d=[c[i]-old[i] for i in range(3)]
             x.props["CFrame"]=tuple(new[i]+sum(T[3*i+k]*d[k] for k in range(3)) for i in range(3))+mul(T,c[3:])
+
+def beam(parent,name,tex,a0,a1,width,life,col,tmpl,B=10,LE=.4,z=0,delay=0,tr=None,ease=(.215,.61,.355,1),texlen=.5,speed=10):
+    """a blade of light between two attachments. width = ((start, end) at a0, (start, end) at a1)"""
+    b=rbxw.new("Beam",name,parent,**tmpl.props); (w0,e0),(w1,e1)=width
+    b.props.update(Name=name,Texture="rbxassetid://%s"%tex,Attachment0=a0.ref,Attachment1=a1.ref,Brightness=float(B),LightEmission=float(LE),LightInfluence=0.,ZOffset=float(z),Color=cs(col),Width0=float(w0),Width1=float(w1),CurveSize0=0.,CurveSize1=0.,TextureLength=float(texlen),TextureSpeed=float(speed),Enabled=False,FaceCamera=True,Transparency=tr or [(0,1,0),(.13,.7,0),(.26,.25,0),(1,0,0)],
+        AttributesSerialize=rbxw.attrs(EffectDuration=(life,life),EmitDelay=delay,Width0_Start=w0,Width0_End=e0,Width1_Start=w1,Width1_End=e1,Width0_Curve=rbxw.bez(*ease)))
+    return b
