@@ -47,6 +47,9 @@ local KEYS = { M1 = true, Space = true, Q = true, F = true }
 local BLOCK_ATTRIBUTE = "HT_Blocking"
 local CLASS_ATTRIBUTE = "HT_Class"
 local INPUTS_PER_SECOND = 40
+-- A dash punch's "I have arrived" beats the body's own position here by up to about 0.2 s (measured 2026-12-03: the punch
+-- was thrown with the body still out of range, and missed). It waits this long to see it arrive.
+local ARRIVE_SLACK = 0.2
 local DASH_SLACK = 0.12 -- a dash is followed this much past its length, for what the server sees late
 local JUMP_FLOOR_REACH = 14 -- a jump's request arrives a moment after takeoff: this near the floor still counts
 local LAND_FLOOR_REACH = 7
@@ -76,6 +79,7 @@ type Dash = {
 	kind: string, -- "dashPunch" or "delayedStrike"
 	player: Player,
 	untilAt: number,
+	arrivedAt: number?, -- a dash punch: when its own client said it had arrived
 	lastPos: Vector3,
 	dir: Vector3, -- flat unit
 	outcome: HitRules.Outcome?,
@@ -634,8 +638,9 @@ function MoveService:KnitStart()
 			elseif a == "dashEnd" then
 				-- A dash punch arrived (short of its full length, at its aim point): its punch goes now.
 				local dash = dashes[character]
-				if dash and dash.kind == "dashPunch" then
-					dash.untilAt = now
+				if dash and dash.kind == "dashPunch" and not dash.arrivedAt then
+					dash.arrivedAt = now
+					dash.untilAt = now + ARRIVE_SLACK
 				end
 				return
 			end
@@ -723,7 +728,9 @@ function MoveService:KnitStart()
 						"Right",
 						cfg.DashPunch.Windup,
 						"momentum",
-						dash.outcome
+						dash.outcome,
+						nil,
+						dash.arrivedAt
 					)
 				end
 			else

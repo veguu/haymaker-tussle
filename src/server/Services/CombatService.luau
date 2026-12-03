@@ -115,6 +115,7 @@ type Punch = {
 	side: string,
 	pressedAt: number, -- when they really pressed, as best the server can tell
 	impactAt: number, -- when their swing really strikes, on the same estimate
+	lockAt: number?, -- when its recovery counts from, if not acceptedAt (ThrowMove's `since`)
 	acceptedAt: number, -- when the server accepted the press; no contact before this counts
 	activeFrom: number,
 	activeUntil: number,
@@ -577,7 +578,7 @@ local function finishPunch(self: any, punch: Punch)
 		Knit.GetService("EndlagService"):Landed(
 			punch.attacker,
 			if HEAVY[punch.side] then punch.side else (punch.endlag or "Punch"),
-			punch.acceptedAt,
+			punch.lockAt or punch.acceptedAt,
 			os.clock()
 		)
 	end
@@ -1029,19 +1030,25 @@ function CombatService:ThrowMove(
 	windup: number,
 	kind: HitRules.Kind?,
 	outcome: HitRules.Outcome?,
-	power: number?
+	power: number?,
+	since: number? -- when its own player threw it, if this server waited (a dash punch): its recovery counts from then
 )
 	local now = os.clock()
 	local record = recordFor(player)
 	local heavy = HEAVY[side]
 	local step = if kind then punchCfg.ComboHits else 0
-	record.lastPunch = now
+	record.lastPunch = since or now
 	record.recovery = 0
 	record.nextStep = 1
 	record.holdAt = nil
 	self._punchStarted:FireAllClients(attacker, side, step, windup, kind, 0)
 	Knit.GetService("EndlagService")
-		:Start(attacker, if heavy then side else "Punch", now, windup + punchCfg.ActiveSeconds)
+		:Start(
+			attacker,
+			if heavy then side else "Punch",
+			since or now,
+			windup + punchCfg.ActiveSeconds
+		)
 	trace(
 		`{player.Name} {side} thrown (move): power {power or 1}, launch {if outcome
 			then math.floor(outcome.launch)
@@ -1065,6 +1072,7 @@ function CombatService:ThrowMove(
 		kind,
 		outcome
 	)
+	punches[attacker].lockAt = since
 end
 
 --- A rework move that is not a swing lands on `target` (a slam's area, the delayed strike's impact): stun

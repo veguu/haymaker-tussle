@@ -230,7 +230,7 @@ local SLAM_FADE = 0.08
 local ROOT_HEIGHT = 3 -- an R6 body's middle above the floor it stands on
 -- From here on, running off takes the legs back from these clips (0.2 s after the fist lands).
 local FREE_AFTER: { [string]: number } = {
-	[DASH_CLIP] = 28 / 60,
+	[DASH_CLIP] = 32 / 60,
 	[SLAM_CLIP] = 49 / 60,
 	BoxGut = 55 / 60,
 	BoxHook = 30 / 60,
