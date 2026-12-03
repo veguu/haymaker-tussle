@@ -3,6 +3,7 @@
 blender -b --factory-startup --python gold/anim/film.py -- <out folder> <clips.json:id:hit frame:travel> <the same for the other>
 travel is the game's lunge, studs forward by frame: 34=0,40=1.6. Add a height for a fall: 0=0/7,37=8/0
 THROW=up in the environment throws the target up instead of back, and stands it closer. THROW=down only staggers it.
+THROW=punch has the target throw a punch that is knocked aside at frame 7 (for a counter).
 Then: ffmpeg -framerate 60 -i <out>/%04d.png film.mp4      The target is 3.9 studs past the lunge and is thrown from the hit frame on.
 """
 
@@ -111,7 +112,16 @@ for f in range(int(length * 60)):
             rise, away, tip = 0.0, 2.5 * (1 - math.exp(-5 * t)), math.radians(min(t * 300, 22))
         back[:3, :3] = [[-math.cos(0), 0, 0], [0, math.cos(tip), math.sin(tip)], [0, math.sin(tip), -math.cos(tip)]]
         back[:3, 3] = (x, rise, -REACH - np.interp(hit, *zip(*steps)) - away)
-        put(target, stand, back)
+        shown = stand
+        if THROW == "punch":
+            lift, side = np.radians(np.interp(f, [1, 7, 14, 24], [0, 92, 80, 20])), np.radians(np.interp(f, [6, 10, 24], [0, 48, 20]))
+            up = np.array([[1, 0, 0], [0, math.cos(lift), -math.sin(lift)], [0, math.sin(lift), math.cos(lift)]])
+            over = np.array([[math.cos(side), 0, math.sin(side)], [0, 1, 0], [-math.sin(side), 0, math.cos(side)]])
+            arm = np.eye(4)
+            arm[:3, :3] = over @ up
+            arm[:3, 3] = np.array([1.5, 0.6, 0]) + arm[:3, :3] @ np.array([0, -0.6, 0])
+            shown = {**stand, "Right Arm": arm}
+        put(target, shown, back)
     for n, (behind, side) in enumerate(views):
         for v, cam in enumerate((behind, side)):
             scene.camera = cam
