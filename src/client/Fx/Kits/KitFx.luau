@@ -18,6 +18,8 @@ local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local Lib = require(ReplicatedStorage.Shared.Config.VfxLibrary)
 local Sfx = require(ReplicatedStorage.Shared.Sfx)
 local FxKit = require(script.Parent.Parent.FxKit)
+local Crater = require(script.Parent.Crater)
+local FrostFx = require(script.Parent.Parent.FrostFx)
 local KitModels = require(script.Parent.Parent.KitModels)
 local M1Fx = require(script.Parent.Parent.M1.M1Fx)
 local Sets = require(script.Parent.KitM1Sets)
@@ -519,33 +521,43 @@ local function glacier(_character: Model, root: BasePart, look: Vector3)
 		}, 1, nil, 0.8)
 		-- one sound for the whole run of spikes (it rings the length of the run)
 		sound("ice_wall", root)
-		-- rows of spikes run forward along the floor, each rising as the wall reaches it
+		-- REDO v2 (owner 2026-12-03: "the ice spikes which is just a straight line of spikes"). The opening is the
+		-- archived Frost kit's Glacier eruption (Fx/FrostFx.strike, reviewed with the owner over ice-1 to ice-17):
+		-- about twenty crystals of very different sizes leaning OUT of one white flash, the PSYCHIS "Ice Eruption"
+		-- fan (YouTube nOloysSOoGY; design/kits/combat_research_v1.md section 2). Past that fan, the wave's run
+		-- keeps growing a jagged RIDGE, not a row: every crystal its own height, lean and turn, leaning away from
+		-- the run's line, the tallest near the middle of the run.
+		FrostFx.strike(root, look)
 		local params = solidParams()
 		local wall = workspace:Raycast(start, look * cfg.Range, params)
 		local reach = if wall then wall.Distance else cfg.Range
-		local rows = math.floor(reach / 2)
-		for row = 1, rows do
-			local along = row * 2
+		-- a fixed jumble (no random): heights, side offsets and leans that never repeat in step
+		local HEIGHTS = { 3.1, 5.6, 2.4, 4.4, 6.4, 2.9, 4.9, 3.6 }
+		local SIDES = { 0.2, -1.5, 1.7, -0.6, 1.1, -1.9, 0.7, -1.1 }
+		local LEANS = { 14, 33, 24, 9, 38, 20, 28, 17 }
+		local count = 0
+		local along = 14 -- the eruption covers the first stretch
+		while along <= reach do
 			local at = start + look * along
 			local ground = FxKit.floorUnder(at + UP * 3, 12)
 			if ground then
 				local delay = along / cfg.Speed
-				for k = -1, 1 do
-					local side = k * (0.9 + (row % 2) * 0.4)
-					local height = (if k == 0 then 4.6 else 3.2) + (row % 3) * 0.5
-					local base = KitModels.rooted(
-						ground + right * side,
-						look,
-						if k == 0 then 8 else 22 * k,
-						row * 47 + k * 31
-					)
+				for k = 1, 2 do
+					count += 1
+					local i = 1 + (count - 1) % #HEIGHTS
+					local side = SIDES[i] * 1.3
+					local middle = 1 - math.abs(along / reach - 0.55) -- taller toward the middle of the run
+					local height = HEIGHTS[i] * (0.75 + 0.45 * middle)
+					local lean = LEANS[i] * (if side >= 0 then 1 else -1) -- away from the line
+					local base =
+						KitModels.rooted(ground + right * side, look, lean, count * 53 + k * 29)
 					KitModels.erupt(
-						if (row + k) % 3 == 0 then "Ice_SpikeThick" else "Ice_SpikeTall",
+						if i % 3 == 0 then "Ice_SpikeThick" else "Ice_SpikeTall",
 						height,
 						base,
-						delay,
+						delay + (k - 1) * 0.03,
 						cfg.SpikeSeconds,
-						ICE[1 + (row + k + 1) % #ICE],
+						ICE[1 + (count + 1) % #ICE],
 						Enum.Material.SmoothPlastic,
 						0.15,
 						nil,
@@ -596,13 +608,17 @@ local function glacier(_character: Model, root: BasePart, look: Vector3)
 					}, 1, nil, 0.6)
 				end)
 			end
+			along += 2.6
 		end
 	end)
 end
 
-local function frostDash(_character: Model, root: BasePart, _look: Vector3)
+local function frostDash(_character: Model, root: BasePart, look: Vector3)
 	local cfg = specials.FrostDash
 	sound("ice_freeze", root)
+	-- REDO v2: the archived Frost kit's Frostbite (Fx/FrostFx, owner-reviewed): a burst of ice where it sets off and
+	-- a thick blue wake with small crystals coming up behind, on top of the frost trail below.
+	FrostFx.frostbite(root, look, cfg.Seconds)
 	later(cfg.Startup, function()
 		local nextAt = 0
 		every(cfg.Seconds + 0.05, function(t)
@@ -1397,14 +1413,80 @@ local function quake(_character: Model, root: BasePart, _look: Vector3)
 		end
 		local floor = floorAt(root.Position)
 		local cf = CFrame.new(floor + UP * 0.2)
+		-- REDO v2 (owner 2026-12-03: the Bruiser's VFX "not very good at all"). Built from the references' ground
+		-- slams (design/kits/combat_research_v1.md section 2: HBG's explosion slam, the "Ground Slam" showcase
+		-- jLa_4IxpUxc, TSB's downslam): the FLOOR ITSELF heaves up in a ring of solid tilted chunks (Kits/Crater),
+		-- glowing cracks spread through it, puffy shaded smoke rolls out low, long rays shoot along the floor, a few
+		-- pieces are thrown, and the screen tints for a moment.
+		Crater.ring(floor, 2.6, 9.5, 18, 1.8, 1.25)
+		Crater.throw(floor, 9, 34, 1)
+		Crater.tint(floor, Color3.fromRGB(255, 170, 90), 0.35, 0.3, 45)
 		burst("Quake", cf, {
+			L({
+				name = "glow cracks",
+				tex = Lib.VsCrackWeb,
+				orient = "flat",
+				size = { { 0, 9 }, { 0.15, 15 }, { 1, 15 } },
+				life = { 1.6 },
+				colour = "hot",
+				bright = 6,
+				emit = 1,
+				static = true,
+				transp = { { 0, 0 }, { 0.5, 0.15 }, { 1, 1 } },
+				z = -0.4,
+			}),
+			L({
+				name = "floor rays",
+				tex = Lib.CapsuleStreak,
+				size = { { 0, 0.5 }, { 1, 0 } },
+				life = { 0.18, 0.26 },
+				count = 14,
+				colour = "white",
+				bright = 8,
+				emit = 1,
+				speed = { 80, 120 },
+				drag = 6,
+				spread = { 84, 180 },
+				squash = { { 0, -4 }, { 1, -3 } },
+				z = 1.5,
+			}),
+			L({
+				name = "rolling puffs",
+				tex = Lib.VsCloudPuffs,
+				size = { { 0, 3 }, { 0.3, 5.5 }, { 1, 6.5 } },
+				life = { 1.1, 1.5 },
+				count = 16,
+				colour = "mid",
+				bright = 0.9,
+				emit = 0,
+				speed = { 18, 30 },
+				drag = 3,
+				spread = { 82, 180 },
+				rot = { 0, 360 },
+				transp = { { 0, 0 }, { 0.7, 0.2 }, { 1, 1 } },
+				z = 0.3,
+			}),
+			L({
+				name = "billow",
+				tex = Lib.VsCartoonSmoke,
+				size = { { 0, 5 }, { 1, 9 } },
+				life = { 0.7 },
+				count = 3,
+				colour = "light",
+				bright = 1.2,
+				emit = 0.2,
+				speed = { 4, 8 },
+				drag = 3,
+				spread = { 30, 30 },
+				z = 0.8,
+			}),
 			flash(7),
 			L({
 				name = "crater crack",
 				tex = Lib.VsCrack,
 				orient = "flat",
 				size = 11,
-				life = { 1.1 },
+				life = { 1.6 },
 				colour = "dark",
 				bright = 0,
 				emit = 0,

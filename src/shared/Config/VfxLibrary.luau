@@ -183,6 +183,19 @@ local VfxLibrary: { [string]: Texture } = {
 	VsDebris = t(1024, "vfxstudio", "Debris1", 15553173363, 4, 4, 16),
 	VsCrack = t(1025, "vfxstudio", "Images/Crack (2)", 70529348714314, 4, 4, 16),
 	VsRingShock = t(1026, "vfxstudio", "Images/RingShockwave4x4", 17612131224, 4, 4, 16),
+	-- Redo v2 (2026-12-03), picked by sight from a Studio board against the ground-slam references (HBG's crater,
+	-- the "Ground Slam" showcase jLa_4IxpUxc: puffy shaded smoke and glowing floor cracks).
+	VsCloudPuffs = t(1027, "vfxstudio", "Images/cloudsdust", 12447064407, 4, 4, 16), -- shaded cartoon cloud puffs
+	VsCartoonSmoke = t(
+		1028,
+		"vfxstudio",
+		"Cartoony smoke [Flipbook Particle]",
+		11632052078,
+		8,
+		8,
+		64
+	), -- white billow
+	VsCrackWeb = t(1029, "vfxstudio", "Images/Crack_16_Big_01", 93520831389146, 1, 1, 1), -- bright spider-web cracks
 }
 
 return VfxLibrary
