@@ -1,6 +1,6 @@
 --!strict
 -- GENERATED FILE - DO NOT EDIT BY HAND. Source: gold/anim/to_game.py
--- The Boxer's remade moves. A clip here replaces the hand-keyed one of the same name (AnimController).
+-- The remade moves. A clip here replaces the hand-keyed one of the same name (AnimController).
 -- `hold` is the pose a move waits in (AnimController:HoldSwing).
 return {
 	BoxDash = {

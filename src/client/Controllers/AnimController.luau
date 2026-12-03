@@ -100,9 +100,10 @@ do
 	-- THE ELEMENTAL KITS' fighting styles (Config/AnimClipsKitStyles: stance, block, M1 string and specials of each),
 	-- and a legless Run twin of each swing that leaves the legs free. (`whole` ones need them: thrown on the run
 	-- without its legs, a kick showed no kick.)
+	local remade = (require :: any)(ReplicatedStorage.Shared.Config.AnimClipsKitMoves) -- takes the place of the keyed one
 	for name, keyed in require(ReplicatedStorage.Shared.Config.AnimClipsKitStyles) :: any do
 		if handClipWanted(name) then
-			local clip = KitClipBake.bake(keyed)
+			local clip = remade[name] or KitClipBake.bake(keyed)
 			Clips[name] = clip
 			if not clip.loop and not clip.whole then
 				local moving = table.clone(clip)
@@ -114,12 +115,6 @@ do
 				end
 				Clips[`{name}Run`] = moving
 			end
-		end
-	end
-	-- The charged haymaker waits coiled (two frames before its wind-up ends) while M1 is held.
-	for _, name in { "BoxCharged", "BoxChargedRun" } do
-		if Clips[name] then
-			Clips[name].hold = 11 / 60
 		end
 	end
 end
@@ -149,7 +144,7 @@ local CHAIN_SWINGS: { [string]: { string } } = {
 -- The basic punches whose feet walk under them (LiveLegs), so their clip is played whole up to STEP_MAX_SPEED: past that he is
 -- running, and the run keeps the legs.
 local STEPPING: { [string]: boolean } =
-	{ JabLeft = true, JabRight = true, BoxHookLeft = true, StraightRight = true }
+	{ JabLeft = true, JabRight = true, BoxHookLeft = true, StraightRight = true, BoxCharged = true }
 local STEP_MAX_SPEED = 32
 -- Between these speeds a fighter walks (LiveLegs) in place of Roblox's stock walk, which swings straight legs and never lifts
 -- them. Faster is the sprint.

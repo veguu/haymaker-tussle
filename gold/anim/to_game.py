@@ -1,5 +1,5 @@
-"""Writes the approved practice moves for the game: Config/AnimClipsBoxer.luau, and AnimClipsBoxerPunches.luau for the
-basic punches (a module past 200,000 characters doesn't fit in Studio).
+"""Writes the approved practice moves for the game: Config/AnimClipsBoxer.luau, AnimClipsBoxerPunches.luau for his
+basic punches and AnimClipsKitMoves.luau for the other kits (a module past 200,000 characters doesn't fit in Studio).
 
 python gold/anim/to_game.py <folder for the bakes>
 
@@ -25,6 +25,12 @@ MOVES = {  # the clip's name in the game: its script, the hit frame and the fram
     "JabRight": dict(script="m1.py", strike=10),
     "BoxHookLeft": dict(script="m1.py", strike=10),
     "StraightRight": dict(script="m1.py", strike=14),
+    "BoxCharged": dict(script="charged.py", strike=21, hold=12),
+    # the other kits' (AnimClipsKitMoves): `limb` is what lands
+    "BrzHit1": dict(script="bruiser.py", strike=12, limb="Left Arm"),
+    "BrzHit2": dict(script="bruiser.py", strike=12, limb="Right Arm"),
+    "BrzHit3": dict(script="bruiser.py", strike=12, limb="Left Arm"),
+    "BrzHit4": dict(script="bruiser.py", strike=17, limb="Right Arm"),
 }
 JOINTS = ["Torso", "Head", "Right Arm", "Left Arm", "Right Leg", "Left Leg"]
 
@@ -38,13 +44,13 @@ def values(m):
 HEAD = [
     "--!strict",
     "-- GENERATED FILE - DO NOT EDIT BY HAND. Source: gold/anim/to_game.py",
-    "-- The Boxer's remade moves. A clip here replaces the hand-keyed one of the same name (AnimController).",
+    "-- The remade moves. A clip here replaces the hand-keyed one of the same name (AnimController).",
     "-- `hold` is the pose a move waits in (AnimController:HoldSwing).",
     "return {",
 ]
-files = {"AnimClipsBoxer": [*HEAD], "AnimClipsBoxerPunches": [*HEAD]}
+files = {"AnimClipsBoxer": [*HEAD], "AnimClipsBoxerPunches": [*HEAD], "AnimClipsKitMoves": [*HEAD]}
 for name, move in MOVES.items():
-    lines = files["AnimClipsBoxerPunches" if move["script"] == "m1.py" else "AnimClipsBoxer"]
+    lines = files["AnimClipsKitMoves" if "limb" in move else "AnimClipsBoxerPunches" if move["script"] in ("m1.py", "charged.py") else "AnimClipsBoxer"]
     bake = f"{sys.argv[1]}/{name}.json"
     subprocess.run([sys.executable, f"gold/anim/{move['script']}", bake], check=True)
     clips = R.load(bake)[0]
@@ -53,6 +59,8 @@ for name, move in MOVES.items():
     lines += [f"\t{name} = {{", "\t\tloop = false,", '\t\tpriority = "Action2",', f"\t\tseconds = {end} / 60,", f"\t\tstrike = {move['strike']} / 60,"]
     if "hold" in move:
         lines.append(f"\t\thold = {move['hold']} / 60,")
+    if "limb" in move:
+        lines.append(f'\t\tlimb = "{move["limb"]}",')
     lines.append("\t\tframes = {")
     for f in range(end + 1):
         poses = ", ".join(f'["{j}"] = {{ {", ".join(f"{v:g}" for v in values(clip.transform(j, f / 60)))} }}' for j in JOINTS)

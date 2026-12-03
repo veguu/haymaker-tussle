@@ -135,8 +135,9 @@ do
 		fs.readFile("src/shared/KitClipBake.luau"),
 		{ debugName = "KitClipBake", environment = env }
 	)() :: any
+	local remade = require("../src/shared/Config/AnimClipsKitMoves") :: any
 	for name, keyed in require("../src/shared/Config/AnimClipsKitStyles") :: any do
-		local clip = KitClipBake.bake(keyed)
+		local clip = remade[name] or KitClipBake.bake(keyed)
 		all[name] = clip
 		if not clip.loop and not clip.whole then
 			all[name .. "Run"] = legless(clip)

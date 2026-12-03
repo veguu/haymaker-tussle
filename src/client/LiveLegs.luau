@@ -73,6 +73,7 @@ local function begin(body: Body)
 			foot.x, foot.z = sole.X, sole.Z
 		end
 	end
+	walker.home = true -- standing (a held punch), they keep to the stance however he turns
 	body.walker = walker
 end
 

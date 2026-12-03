@@ -17,7 +17,7 @@ from m1 import PUNCH_L, PUNCH_R, body  # noqa: E402
 
 m1.GAP = GAP = 23
 RIBS_R, RIBS_L = (1.5, -0.35, -0.8), (-1.5, -0.35, -0.8)  # the free fist, on the body
-BACK_R, BACK_L = (1.6, -0.05, 1.1), (-1.6, -0.05, 1.1)  # and its elbow behind it
+BACK_R, BACK_L = (1.5, 0.75, 0.75), (-1.5, 0.75, 0.75)  # and its elbow behind it, by the shoulder
 FEET = dict(LF=(-0.6, -2.97, -0.8), RF=(0.6, -2.97, 0.8))  # the steps under it are Core/Legs'
 
 
@@ -37,7 +37,7 @@ MOVES = {
     ], 32, 52),
     # and rises out of it behind the rear hand
     "BrzHit2": (12, [
-        dict(at=7.2, s=heavy("R", 0.96), hard=1.1, tail=0.19, pose=dict(body(74, (-0.16, 1, -0.3), (-0.08, -0.28, -0.55), L=RIBS_L), R=(-0.95, 0.3, -4.1), RE=PUNCH_R, LE=BACK_L,
+        dict(at=7.2, s=heavy("R", 0.96), hard=1.1, tail=0.19, pose=dict(body(74, (-0.16, 1, -0.3), (-0.08, -0.28, -0.55), L=RIBS_L), R=(-0.85, 0.3, -3.85), RE=PUNCH_R, LE=BACK_L,
                                                              face=(5, 4), **FEET),
              lag=dict(R=-0.4, L=2.4, pos=-1.6, up=0.8), via=dict(R=(1.6, 0.1, -1.1))),
     ], 32, 54),
@@ -49,8 +49,8 @@ MOVES = {
     ], 33, 55),
     # gathers low for a moment, then drives up and through with everything behind the fist
     "BrzHit4": (17, [
-        dict(at=4.6, s=0.85, pose=dict(body(-98, (0.2, 1, -0.2), (0.14, -0.92, -0.1), R=(1.5, 0.0, 0.1), L=RIBS_L), RE=(1.6, 0.3, 1.2), LE=BACK_L)),
-        dict(at=12.0, s=heavy("R", 1.0), hard=1.15, tail=0.2, pose=dict(body(82, (-0.3, 1, -0.44), (-0.1, -0.42, -0.85), L=RIBS_L), R=(-1.0, 0.35, -4.5), RE=PUNCH_R, LE=BACK_L,
+        dict(at=4.6, s=0.85, pose=dict(body(-98, (0.2, 1, -0.2), (0.14, -0.92, -0.1), R=(1.5, -0.15, -0.35), L=RIBS_L), RE=(1.5, 0.85, 0.85), LE=BACK_L)),
+        dict(at=12.0, s=heavy("R", 1.0), hard=1.15, tail=0.2, pose=dict(body(82, (-0.3, 1, -0.44), (-0.1, -0.42, -0.85), L=RIBS_L), R=(-0.85, 0.35, -4.05), RE=PUNCH_R, LE=BACK_L,
                                                               face=(7, 5), **FEET),
              lag=dict(R=-0.4, L=2.6, pos=-1.8, up=0.8), via=dict(R=(1.6, 0.1, -1.0))),
     ], 44, 70),
