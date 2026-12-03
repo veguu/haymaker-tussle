@@ -67,6 +67,14 @@ local function slideSpeed(distance: number): number
 	return math.sqrt(2 * CombatConfig.Movement.KnockbackDecay * math.max(distance, 0))
 end
 
+-- A fighter's flat velocity as this server sees it. Knockback ADDS to what a body already has (measured 2026-12-02: a carry
+-- re-pushed at 75 every 0.1 s reached 250 studs/s), so repeated pushes only top a body up to the speed it should have.
+local function flatVelocity(model: Model): Vector3
+	local root = Combatants.rootOf(model)
+	local v = if root then root.AssemblyLinearVelocity else Vector3.zero
+	return Vector3.new(v.X, 0, v.Z)
+end
+
 local casts: { [Model]: Cast } = {}
 -- Released projectiles, walls, whirlwinds and traps still running after their thrower was freed (detach): a counter
 -- on the thrower still ends them.
@@ -892,11 +900,17 @@ function SpecialService:KnitStart()
 						hits[hit.model] = taken + 1
 						-- in toward the middle, and along with the wind
 						local inward = -hit.out * math.min(cfg.Pull, slideSpeed(hit.gap - 0.5))
-						shove(cast, character, hit.model, inward + dir * cfg.Speed, {
-							hitstun = cfg.Hitstun,
-							stagger = cfg.Stagger,
-							gain = cfg.Gain,
-						})
+						shove(
+							cast,
+							character,
+							hit.model,
+							inward + dir * cfg.Speed - flatVelocity(hit.model),
+							{
+								hitstun = cfg.Hitstun,
+								stagger = cfg.Stagger,
+								gain = cfg.Gain,
+							}
+						)
 					end
 				end
 			end
@@ -1037,7 +1051,11 @@ function SpecialService:KnitStart()
 					)
 				if reached and not covered(root.Position, other.at) then
 					strike(cast, character, other.model, look, {
-						launch = if last then cfg.LastLaunch else cfg.DragPush,
+						launch = math.max(
+							(if last then cfg.LastLaunch else cfg.DragPush)
+								- math.max(flatVelocity(other.model):Dot(look), 0),
+							if last then 30 else 0
+						),
 						up = if last then cfg.LastUp else cfg.DragLift,
 						hitstun = if last then cfg.LastHitstun else cfg.Hitstun,
 						stagger = if last then cfg.LastStagger else cfg.Stagger,
@@ -1118,7 +1136,10 @@ function SpecialService:KnitStart()
 				then
 					ticks[other.model] = taken + 1
 					strike(cast, character, other.model, look, {
-						launch = cfg.Push,
+						launch = math.max(
+							cfg.Push - math.max(flatVelocity(other.model):Dot(look), 0),
+							0
+						),
 						hitstun = cfg.Hitstun,
 						stagger = cfg.Stagger,
 						gain = cfg.Gain,
@@ -1243,14 +1264,20 @@ function SpecialService:KnitStart()
 		-- Carried: pushed along with the Bruiser until the charge is over, then dumped forward.
 		while os.clock() < untilAt and live(cast, character) and Combatants.isAlive(carried) do
 			local look = flatLook(character)
-			knockback:Launch(carried, look.X * cfg.Speed, look.Z * cfg.Speed, 0, 0)
+			local need = look * cfg.Speed - flatVelocity(carried)
+			if need.Magnitude > 2 then
+				knockback:Launch(carried, need.X, need.Z, 0, 0)
+			end
 			if not hold(cast, character, cfg.CarryEvery) then
 				break
 			end
 		end
 		if Combatants.isAlive(carried) and not cast.cancelled then
 			strike(cast, character, carried, flatLook(character), {
-				launch = cfg.Launch,
+				launch = math.max(
+					cfg.Launch - math.max(flatVelocity(carried):Dot(flatLook(character)), 0),
+					20
+				),
 				up = cfg.Up,
 				hitstun = cfg.Hitstun,
 				stagger = cfg.Stagger / 2,

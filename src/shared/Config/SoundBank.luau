@@ -495,6 +495,88 @@ local SoundBank: { [string]: Entry } = {
 		name = "HT ui_hover",
 		creator = "Haymaker Tussle (synthesised, make_ui_sounds.py)",
 	},
+	-- THE REMADE ELEMENTAL KITS' SOUNDS (2026-12-02): generated in Adobe Firefly by the owner's rule, picked by
+	-- measurement (sfx-lab/firefly/PICKS.md), trimmed to start within 45 ms of the hit and evened to -14 LUFS, then
+	-- uploaded to the game's group. One complete sound per event, played by client Fx/Kits/KitFx. `volume` is lower on
+	-- the steady loud ones (howl, roar) and higher on the quiet, thin ones (ice, shimmer), by their measured RMS.
+	["fire_blast"] = {
+		takes = { { id = 119526604373648, length = 1.4, start = 0, volume = 0.8 } },
+		looped = false,
+		name = "HT fire_blast (Inferno fireball burst)",
+		creator = "Haymaker Tussle (Adobe Firefly)",
+	},
+	["fire_launch"] = {
+		takes = { { id = 123086694309096, length = 1.6, start = 0, volume = 0.75 } },
+		looped = false,
+		name = "HT fire_launch (Inferno Blastoff)",
+		creator = "Haymaker Tussle (Adobe Firefly)",
+	},
+	["ice_wall"] = {
+		takes = { { id = 127191550772731, length = 1.45, start = 0, volume = 1 } },
+		looped = false,
+		name = "HT ice_wall (Frost Glacier spikes)",
+		creator = "Haymaker Tussle (Adobe Firefly)",
+	},
+	["ice_freeze"] = {
+		takes = { { id = 107392326025562, length = 1.2, start = 0, volume = 0.9 } },
+		looped = false,
+		name = "HT ice_freeze (Frost Frostbite snap)",
+		creator = "Haymaker Tussle (Adobe Firefly)",
+	},
+	["wind_twister"] = {
+		takes = { { id = 106574388024345, length = 1.6, start = 0, volume = 0.6 } },
+		looped = false,
+		name = "HT wind_twister (Tempest cyclone howl)",
+		creator = "Haymaker Tussle (Adobe Firefly)",
+	},
+	["wind_pop"] = {
+		takes = { { id = 129968853746317, length = 1.1, start = 0, volume = 0.75 } },
+		looped = false,
+		name = "HT wind_pop (Tempest Gale Step arrival)",
+		creator = "Haymaker Tussle (Adobe Firefly)",
+	},
+	["trick_pops"] = {
+		takes = { { id = 114395402804492, length = 1.8, start = 0, volume = 0.85 } },
+		looped = false,
+		name = "HT trick_pops (Trickster Flip firecrackers)",
+		creator = "Haymaker Tussle (Adobe Firefly)",
+	},
+	["trick_whoosh"] = {
+		takes = { { id = 113757506202963, length = 0.7, start = 0, volume = 1 } },
+		looped = false,
+		name = "HT trick_whoosh (Trickster Feint evade)",
+		creator = "Haymaker Tussle (Adobe Firefly)",
+	},
+	["beast_rake"] = {
+		takes = { { id = 77158742323702, length = 1.1, start = 0, volume = 0.75 } },
+		looped = false,
+		name = "HT beast_rake (Beast Frenzy claw)",
+		creator = "Haymaker Tussle (Adobe Firefly)",
+	},
+	["dragon_roar"] = {
+		takes = { { id = 135089079835301, length = 1.6, start = 0, volume = 0.6 } },
+		looped = false,
+		name = "HT dragon_roar (Dragon Breath)",
+		creator = "Haymaker Tussle (Adobe Firefly)",
+	},
+	["dragon_wing"] = {
+		takes = { { id = 92782163511878, length = 1.05, start = 0, volume = 0.8 } },
+		looped = false,
+		name = "HT dragon_wing (Dragon Wingbeat)",
+		creator = "Haymaker Tussle (Adobe Firefly)",
+	},
+	["bruiser_quake"] = {
+		takes = { { id = 122658126672698, length = 1.4, start = 0, volume = 0.85 } },
+		looped = false,
+		name = "HT bruiser_quake (Bruiser Quake)",
+		creator = "Haymaker Tussle (Adobe Firefly)",
+	},
+	["bruiser_tackle"] = {
+		takes = { { id = 133068136364809, length = 1.2, start = 0, volume = 0.8 } },
+		looped = false,
+		name = "HT bruiser_tackle (Bruiser charge)",
+		creator = "Haymaker Tussle (Adobe Firefly)",
+	},
 }
 
 -- The roles still being chosen (Config/SoundCandidates, the ultimates' sounds): option A of each until the

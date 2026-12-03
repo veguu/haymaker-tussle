@@ -218,7 +218,7 @@ end
 local function fireBlast(at: Vector3, radius: number)
 	local cf = CFrame.new(at)
 	burst("Fireball", cf, {
-		flash(radius * 1.2),
+		flash(radius * 0.7),
 		L({
 			name = "fire ball",
 			tex = Lib.VsFlamePuffs,
@@ -226,7 +226,7 @@ local function fireBlast(at: Vector3, radius: number)
 			life = { 0.45, 0.6 },
 			count = 6,
 			colour = "light",
-			bright = 3,
+			bright = 2.2,
 			emit = 0.6,
 			speed = { 4, 10 },
 			drag = 6,
@@ -415,7 +415,7 @@ local function fireball(character: Model, root: BasePart, look: Vector3)
 			if met or wall or travelled >= cfg.Range then
 				done = true
 				fireBlast(at, cfg.Blast)
-				sound("boom_low", ball, { volume = 1 })
+				sound("fire_blast", ball)
 				return false
 			end
 			return true
@@ -461,7 +461,7 @@ local function combust(_character: Model, root: BasePart, _look: Vector3)
 			smoke(Lib.SmokePuffRing, 6, "dark", 0.8, 3),
 			sparks(Lib.CapsuleStreak, 12, 40, "hot"),
 		}, 1, nil, 1)
-		sound("boom_mid", root, { pitch = 1.2, volume = 0.9 })
+		sound("fire_launch", root)
 		-- a fire trail off the feet while rising
 		every(0.45, function(t)
 			if not root.Parent then
@@ -517,7 +517,8 @@ local function glacier(_character: Model, root: BasePart, look: Vector3)
 			}),
 			smoke(Lib.SmokeSwirlPale, 4, "light", 0.6, 2),
 		}, 1, nil, 0.8)
-		sound("ice_shatter", root, { pitch = 0.75, volume = 0.9 })
+		-- one sound for the whole run of spikes (it rings the length of the run)
+		sound("ice_wall", root)
 		-- rows of spikes run forward along the floor, each rising as the wall reaches it
 		local params = solidParams()
 		local wall = workspace:Raycast(start, look * cfg.Range, params)
@@ -593,9 +594,6 @@ local function glacier(_character: Model, root: BasePart, look: Vector3)
 							z = 1,
 						}),
 					}, 1, nil, 0.6)
-					if row % 2 == 0 then
-						sound("ice_shatter", nil, { pitch = 1.1, volume = 0.35 })
-					end
 				end)
 			end
 		end
@@ -604,7 +602,7 @@ end
 
 local function frostDash(_character: Model, root: BasePart, _look: Vector3)
 	local cfg = specials.FrostDash
-	sound("ice_whoosh", root, { pitch = 1, volume = 1 })
+	sound("ice_freeze", root)
 	later(cfg.Startup, function()
 		local nextAt = 0
 		every(cfg.Seconds + 0.05, function(t)
@@ -673,7 +671,7 @@ local function twister(_character: Model, root: BasePart, look: Vector3)
 		local carrier = spot(CFrame.new(centre), cfg.Seconds + 1)
 		local params = solidParams()
 		local nextAt = 0
-		local nextSound = 0
+		sound("wind_twister", carrier, { cut = cfg.Seconds + 0.2 })
 		every(cfg.Seconds, function(t, dt)
 			local move = look * cfg.Speed * dt
 			if not workspace:Raycast(centre + UP * 2, move, params) then
@@ -694,9 +692,9 @@ local function twister(_character: Model, root: BasePart, look: Vector3)
 								orient = "flat",
 								size = { { 0, 2.4 + level * 1.4 }, { 1, 3.2 + level * 1.6 } },
 								life = { 0.2 },
-								colour = if level == 1 then "hot" else "light",
+								colour = if level == 1 then "light" else "mid",
 								bright = 2.5,
-								emit = 0.5,
+								emit = 0.25,
 								spin = { 600, 800 },
 								transp = { { 0, 0.3 }, { 1, 1 } },
 								z = 0.5,
@@ -713,12 +711,12 @@ local function twister(_character: Model, root: BasePart, look: Vector3)
 						tex = Lib.VsCloud,
 						size = { { 0, 4.5 }, { 1, 6 } },
 						life = { 0.25 },
-						colour = "light",
-						bright = 0.8,
-						emit = 0.2,
+						colour = "deep",
+						bright = 1,
+						emit = 0,
 						spin = { 400, 600 },
 						rot = { 0, 360 },
-						transp = { { 0, 0.5 }, { 1, 1 } },
+						transp = { { 0, 0.25 }, { 1, 1 } },
 						z = -0.2,
 					}),
 					L({
@@ -750,10 +748,6 @@ local function twister(_character: Model, root: BasePart, look: Vector3)
 						z = -0.5,
 					}),
 				}, 1, nil, 0.4)
-			end
-			if t >= nextSound then
-				nextSound = t + 0.3
-				sound("dash", carrier, { pitch = 0.9, volume = 0.5 })
 			end
 			return true
 		end)
@@ -831,6 +825,7 @@ local function galeStep(_character: Model, root: BasePart, look: Vector3)
 		if not root.Parent then
 			return
 		end
+		sound("wind_pop", root)
 		burst("GaleStep", CFrame.new(root.Position), {
 			L({
 				name = "vacuum",
@@ -943,7 +938,7 @@ local function feintEvade(character: Model, foeAt: Vector3)
 				z = 1,
 			}),
 		}, 1, nil, 0.8)
-		sound("dash", root, { pitch = 1.6, volume = 0.7 })
+		sound("trick_whoosh", root)
 	end
 	later(specials.Feint.Punish, function()
 		burst("FeintEvade", CFrame.new(foeAt + UP * 1), {
@@ -1048,7 +1043,10 @@ local function flipTrap(_character: Model, root: BasePart, _look: Vector3)
 				}),
 				sparks(Lib.VsConfetti, if last then 12 else 5, 22, "light"),
 			}, 1, nil, 0.6)
-			sound("punch_crack", nil, { pitch = 1.5 + pop * 0.1, volume = 0.6 })
+			if pop == 1 then
+				-- one sound holds all the pops
+				sound("trick_pops", nil)
+			end
 		end)
 	end
 end
@@ -1124,7 +1122,7 @@ local function rake(root: BasePart, index: number, last: boolean)
 			}),
 		}, 1, nil, 0.7)
 	end
-	sound("swing_heavy", root, { pitch = 1.2 + index * 0.05, volume = 0.7 })
+	sound("beast_rake", root, { pitch = 1 + index * 0.04 })
 end
 
 local function maul(_character: Model, root: BasePart, _look: Vector3)
@@ -1234,7 +1232,7 @@ local function dragonBreath(character: Model, root: BasePart, _look: Vector3)
 	}, 1, if head and head:IsA("BasePart") then head else root, cfg.Startup + 0.1)
 	later(cfg.Startup, function()
 		local nextAt = 0
-		local nextSound = 0
+		sound("dragon_roar", root, { cut = cfg.Seconds })
 		every(cfg.Seconds, function(t)
 			if not root.Parent or root.Parent:GetAttribute("HT_Casting") == nil and t > 0.15 then
 				return false
@@ -1308,10 +1306,6 @@ local function dragonBreath(character: Model, root: BasePart, _look: Vector3)
 						accel = Vector3.new(0, -10, 0),
 					}),
 				}, 1, nil, 0.75)
-			end
-			if t >= nextSound then
-				nextSound = t + 0.25
-				sound("propel", root, { pitch = 0.7, volume = 0.6 })
 			end
 			return true
 		end)
@@ -1388,7 +1382,7 @@ local function wingbeat(_character: Model, root: BasePart, look: Vector3)
 				}, 1, nil, 0.7)
 			end)
 		end
-		sound("dash", root, { pitch = 0.6, volume = 0.9 })
+		sound("dragon_wing", root)
 	end)
 end
 
@@ -1486,7 +1480,7 @@ local function quake(_character: Model, root: BasePart, _look: Vector3)
 			}),
 			smoke(Lib.VsDust, 8, "deep", 0.9, 4),
 		}, 1, nil, 1.2)
-		sound("boom_low", root, { pitch = 0.8, volume = 1 })
+		sound("bruiser_quake", root)
 	end)
 end
 
@@ -1494,6 +1488,8 @@ local function tackle(_character: Model, root: BasePart, _look: Vector3)
 	local cfg = specials.Tackle
 	sound("dash", root, { pitch = 0.7, volume = 0.9 })
 	later(cfg.Startup, function()
+		-- the shoulder drives off (no contact cue reaches the client, so the thud lands on the drive)
+		sound("bruiser_tackle", root)
 		local nextAt = 0
 		every(cfg.Seconds, function(t)
 			if not root.Parent then

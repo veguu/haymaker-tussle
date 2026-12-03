@@ -491,3 +491,24 @@ sounds (section 13); the uppercut, slam, counter, dash-punch and guard-break cli
   Every special's hits, timing and effects, and the clips at speed, still need the play-test review. Stances, blocks,
   uppercut, slam, counter, dash punch and guard break still use the Boxer's clips. The Quake's smash could drive into
   the floor harder; the Fireball throw's pulled-back arm is a little diagonal.
+
+## 15. First play test (2026-12-02, lobby practice row)
+
+Pressed with the real R and T keys against the lobby's Row Dummies, the server's effect on each dummy measured
+(speed, stun, freeze) and the thrower's own travel measured on its client:
+
+- **Worked as built:** Fireball (burst on the first dummy, launch 85), Blastoff (both near dummies thrown, the
+  Inferno rose 15 studs), Glacier ice wall (both dummies in the lane thrown up 110, the ice spikes running out from
+  the stomp), Frostbite freeze (dummies frozen in the ice block), Cyclone (carried and flung three dummies), Gale Step
+  (21-stud blink, the dummy at the arrival pulled), Flip (53-stud leap, the firecrackers threw the dummy at the
+  take-off), Wingbeat (rose 21, dummies below stunned), Quake (both dummies in the ring thrown 70/70), and the Inferno
+  R clip played in game from the Eclipse keys.
+- **Fixed by the test:** the skate, the charge and the Beast's lunge used the old game's dash state, which the
+  rework no longer runs (a 110 studs/s skate went 7 studs): they now run through MovementController:Fly (measured 110
+  studs/s over 40 studs). The Pounce now launches straight at the nearest fighter. Knockback ADDS to a body's speed, so
+  repeated pushes stacked (the charge's carry reached 250 studs/s, the breath shoved 75 studs, the rake drag 149): every
+  repeated push now only tops the target up (carry measured 89 after the fix, breath a steady 30 for 19 studs). The
+  Fireball's core and flash were toned down (washed out to white); the Cyclone's funnel was made visible on pale floors.
+- **Not tested:** the Trickster's Feint evade (nothing in the lobby attacks; scripted mouse input does not throw a
+  punch); the kits' M1 chains in game (same reason); every clip and effect judged on video at full speed (Studio's
+  viewport stopped rendering mid-test); anything in a real round against real players.
