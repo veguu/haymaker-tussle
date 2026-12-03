@@ -85,11 +85,13 @@ do
 	for name, clip in
 		require(game:GetService("ReplicatedStorage").Shared.Config.AnimClipsKitStyles) :: any
 	do
-		if clip.limb then
+		-- the string, the counter and the dash punch; the uppercut and the slam have effects of their own (FxController)
+		local move = string.sub(name, 4)
+		if clip.limb and move ~= "Up" and move ~= "Slam" then
 			CLIPS[name] = {
 				kit = KITS[string.sub(name, 1, 3)],
 				arm = clip.limb,
-				finisher = if string.sub(name, -1) == "4" then true else nil,
+				finisher = if move == "Hit4" or move == "Dash" then true else nil,
 			}
 		end
 	end

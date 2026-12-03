@@ -91,12 +91,13 @@ do
 		end
 	end
 	-- THE ELEMENTAL KITS' fighting styles (Config/AnimClipsKitStyles: stance, block, M1 string and specials of each),
-	-- and the legless Run twins.
+	-- and a legless Run twin of each swing that leaves the legs free. (`whole` ones need them: thrown on the run
+	-- without its legs, a kick showed no kick.)
 	for name, keyed in require(ReplicatedStorage.Shared.Config.AnimClipsKitStyles) :: any do
 		if handClipWanted(name) then
 			local clip = KitClipBake.bake(keyed)
 			Clips[name] = clip
-			if not clip.loop then
+			if not clip.loop and not clip.whole then
 				local moving = table.clone(clip)
 				moving.frames = {}
 				for index, frame in clip.frames do
@@ -192,12 +193,16 @@ for kitId, prefix in ELEMENTAL_PREFIX do
 		KitR = prefix .. "R",
 		KitRTell = prefix .. "RTell",
 		KitT = prefix .. "T",
+		Uppercut = prefix .. "Up",
+		Slam = prefix .. "Slam",
+		Counter = prefix .. "Ctr",
+		DashPunch = prefix .. "Dash",
 		Left = prefix .. "Hit1",
 		Right = prefix .. "Hit2",
 	}
-	for hit = 1, 4 do
-		local clip = Clips[`{prefix}Hit{hit}`]
-		CLIP_ARMS[`{prefix}Hit{hit}`] = clip and clip.limb or "Right Arm" -- a fist or a foot
+	for _, name in { "Hit1", "Hit2", "Hit3", "Hit4", "Up", "Slam", "Ctr", "Dash" } do
+		local clip = Clips[prefix .. name]
+		CLIP_ARMS[prefix .. name] = clip and clip.limb or "Right Arm" -- whatever lands: a fist, a foot, a head
 	end
 	CLIP_ARMS[prefix .. "R"] = "Right Arm"
 	CLIP_ARMS[prefix .. "T"] = "Right Arm"

@@ -139,7 +139,7 @@ do
 	for name, keyed in require("../src/shared/Config/AnimClipsKitStyles") :: any do
 		local clip = KitClipBake.bake(keyed)
 		all[name] = clip
-		if not clip.loop then
+		if not clip.loop and not clip.whole then
 			all[name .. "Run"] = legless(clip)
 		end
 	end

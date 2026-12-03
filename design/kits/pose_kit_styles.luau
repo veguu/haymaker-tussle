@@ -1740,6 +1740,516 @@ local SPECIALS = {
 	},
 }
 
+-- THE SHARED MOVES in each kit's own style: the uppercut (M1 then Space, a launcher), the slam (M1 in the air), the
+-- counter (from a block) and the dash punch. References: the owner's toolbox clips "m1 (downslam)" (an axe kick falling out
+-- of the air), "m1 (uppercut)" (a crouch with the fists back, then the body stretched up and leaning away), "DashM1" (the
+-- body pitched flat, the back leg kicked up) and "Air Down" (the rolling heel), study/toolbox_anims/sheets/punch_3 and 4.
+-- The strike is at the move's own windup: uppercut 0.14 s, slam 0.3 s (the dive, held to the landing), counter 0.06 s,
+-- dash punch 0.04 s (the dash is its wind-up).
+local function hitOf(kit, n, changes)
+	return with(KITS[kit].hits[n].strike, changes or {})
+end
+local COCKED_R = { 1.5, 0.5, -0.6, 1.9, 1.7, 0.1 }
+local SCISSOR_R, SCISSOR_L =
+	{ tuck = { 0.5, -1.0, 1.9 }, reach = 1.9 }, { tuck = { -0.6, -2.4, -1.4 } }
+
+-- UPPERCUTS: { crouched, stretched }
+local UPPERCUTS = {
+	-- the lead uppercut out of a dip
+	Inferno = {
+		"Left Arm",
+		{
+			lean = 24,
+			turn = 32,
+			drop = 0.62,
+			lf = { -0.6, 0.9 },
+			rf = { 0.7, -0.7 },
+			R = CHIN_R,
+			L = { -1.45, 0, 0, -1.2, -1.5, 1.0 },
+		},
+		{
+			lean = -14,
+			turn = -42,
+			hip = { 0, 0.3 },
+			drop = -0.06,
+			lf = { -0.5, 0.9 },
+			rf = { 0.6, -0.6 },
+			R = CHIN_R,
+			L = { at = { 0, 6.4, 2.3 } },
+		},
+	},
+	-- a front kick that goes up under the chin
+	Frost = {
+		"Right Leg",
+		{
+			lean = 14,
+			turn = -20,
+			drop = 0.3,
+			lf = { -0.5, 0.7 },
+			rf = { 0.6, -0.9 },
+			R = CHIN_R,
+			L = CHIN_L,
+		},
+		{
+			lean = -32,
+			turn = 12,
+			hip = { -0.1, 0.3 },
+			drop = -0.06,
+			lf = { -0.35, 0.2 },
+			rf = { at = { 0.1, 6.4, 2.6 } },
+			R = PULL_R,
+			L = OUT_L,
+		},
+	},
+	-- the leg straight up, the body tipped right over
+	Tempest = {
+		"Right Leg",
+		{
+			lean = 10,
+			turn = -54,
+			drop = 0.35,
+			lf = { -0.4, 0.8 },
+			rf = { 0.6, -0.7 },
+			R = CHIN_R,
+			L = CHIN_L,
+		},
+		{
+			lean = -4,
+			turn = 80,
+			tip = -62,
+			hip = { -0.3, 0.3 },
+			drop = -0.05,
+			lf = { -0.3, 0.3 },
+			rf = { at = { 0.1, 7, 1.7 } },
+			R = { at = { 1.6, 2.2, -1.2 } },
+			L = CHIN_L,
+		},
+	},
+	-- slips to the side, then comes up on the inside
+	Trickster = {
+		"Right Arm",
+		{
+			lean = 18,
+			turn = -34,
+			tip = 16,
+			hip = { 0.3, 0 },
+			drop = 0.55,
+			lf = { -0.5, 0.8 },
+			rf = { 0.7, -0.7 },
+			R = { 1.45, 0, 0, 1.2, -1.5, 1.0 },
+			L = CHIN_L,
+		},
+		{
+			lean = -16,
+			turn = 52,
+			hip = { 0, 0.4 },
+			drop = -0.04,
+			lf = { -0.5, 1.0 },
+			rf = { 0.5, -0.7 },
+			R = { at = { 0, 6.3, 2.3 } },
+			L = { -1.4, 0.45, -0.35, -0.7, -0.7, -1.5 },
+		},
+	},
+	-- both fists ripped up from the floor
+	Beast = {
+		"Right Arm",
+		{
+			lean = 36,
+			turn = 0,
+			drop = 0.85,
+			lf = { -0.7, 0.7 },
+			rf = { 0.8, -0.6 },
+			R = PULL_R,
+			L = PULL_L,
+		},
+		{
+			lean = -18,
+			turn = 0,
+			hip = { 0, 0.4 },
+			drop = -0.06,
+			lf = { -0.7, 0.7 },
+			rf = { 0.7, -0.6 },
+			R = { at = { 0.7, 6.4, 2.3 } },
+			L = { at = { -0.7, 6.4, 2.3 } },
+		},
+	},
+	-- the rising elbow: the arm stays short, the whole side drives up behind it
+	Dragon = {
+		"Right Arm",
+		{
+			lean = 18,
+			turn = -40,
+			drop = 0.5,
+			lf = { -0.6, 0.9 },
+			rf = { 0.7, -0.7 },
+			R = { 1.45, 0, 0.2, 1.1, 0.4, 2.0 },
+			L = CHIN_L,
+		},
+		{
+			lean = -8,
+			turn = 56,
+			hip = { 0, 0.6 },
+			drop = -0.06,
+			lf = { -0.6, 1.0 },
+			rf = { 0.6, -0.8 },
+			R = { bar = { 0.4, 3.9, 1.5, 0, 5.6, 2.4 } },
+			L = CHIN_L,
+		},
+	},
+	-- from the knee: the deepest and the heaviest
+	Bruiser = {
+		"Right Arm",
+		{
+			lean = 34,
+			turn = -44,
+			drop = 0.95,
+			lf = { -0.9, 0.9 },
+			rf = { 1.0, -0.8 },
+			R = { 1.5, -0.1, -0.4, 1.4, -1.7, 0.4 },
+			L = CHIN_L,
+		},
+		{
+			lean = -12,
+			turn = 60,
+			hip = { 0, 0.4 },
+			drop = -0.06,
+			lf = { -0.8, 0.9 },
+			rf = { 0.8, -0.8 },
+			R = { at = { 0, 6.3, 2.4 } },
+			L = HIP_L,
+		},
+	},
+}
+
+-- SLAMS: { raised in the air, driven down }
+local SLAMS = {
+	-- the diving cross
+	Inferno = {
+		"Right Arm",
+		{
+			lean = 10,
+			turn = -58,
+			rf = SCISSOR_R,
+			lf = SCISSOR_L,
+			R = COCKED_R,
+			L = { at = { -0.2, 3.2, 3.2 } },
+		},
+		{
+			lean = 44,
+			turn = 58,
+			hip = { 0, 0.4 },
+			drop = 0.7,
+			lf = { -0.6, 1.4 },
+			rf = { 0.7, -1.1 },
+			R = { at = { 0, 1.0, 3.0 } },
+			L = OUT_L,
+		},
+	},
+	-- the stamp: one leg locked straight down
+	Frost = {
+		"Right Leg",
+		{
+			lean = 14,
+			turn = -10,
+			rf = { tuck = { 0.5, -0.2, 1.9 }, reach = 1.6 },
+			lf = { tuck = { -0.6, -2.6, -1.0 } },
+			R = WING_R,
+			L = WING_L,
+		},
+		{
+			lean = 10,
+			turn = 6,
+			hip = { 0, 0.1 },
+			drop = 0.35,
+			lf = { -0.6, -0.9 },
+			rf = { 0.4, 0.7 },
+			R = PULL_R,
+			L = HIP_L,
+		},
+	},
+	-- the falling axe kick
+	Tempest = {
+		"Right Leg",
+		{
+			lean = -18,
+			turn = 10,
+			lf = { tuck = { -0.5, -2.4, 0.4 } },
+			rf = { at = { 0.2, 7, 2.4 } },
+			R = OUT_R,
+			L = OUT_L,
+		},
+		{
+			lean = 28,
+			turn = 14,
+			hip = { 0, 0.4 },
+			drop = 0.45,
+			lf = { -0.6, -1.0 },
+			rf = { 0.4, 1.7 },
+			R = PULL_R,
+			L = PULL_L,
+		},
+	},
+	Trickster = { "Right Leg" }, -- the rolling heel: its keys are below
+	-- both fists overhead, brought down together
+	Beast = {
+		"Right Arm",
+		{
+			lean = -16,
+			turn = 0,
+			rf = { tuck = { 0.6, -2.2, -1.2 } },
+			lf = { tuck = { -0.6, -2.2, -1.2 } },
+			R = { 1.1, 0.8, -0.1, 0.6, 2.6, -0.7 },
+			L = { -1.1, 0.8, -0.1, -0.6, 2.6, -0.7 },
+		},
+		{
+			lean = 50,
+			turn = 0,
+			hip = { 0, 0.2 },
+			drop = 0.9,
+			lf = { -0.8, 0.9 },
+			rf = { 0.8, -0.7 },
+			R = { at = { 0.4, 0.4, 2.7 } },
+			L = { at = { -0.4, 0.4, 2.7 } },
+		},
+	},
+	-- the flying elbow
+	Dragon = {
+		"Right Arm",
+		{
+			lean = 6,
+			turn = -52,
+			rf = SCISSOR_R,
+			lf = SCISSOR_L,
+			R = { 1.35, 1.0, -0.2, 1.2, 2.5, 0.7 },
+			L = { at = { -0.2, 3.4, 3.2 } },
+		},
+		{
+			lean = 40,
+			turn = 54,
+			hip = { 0, 0.4 },
+			drop = 0.66,
+			lf = { -0.7, 1.4 },
+			rf = { 0.7, -1.0 },
+			R = { bar = { 0.5, 2.9, 1.8, -0.4, 1.5, 2.8 } },
+			L = CHIN_L,
+		},
+	},
+	-- the hammer fist, down on one knee behind it
+	Bruiser = {
+		"Right Arm",
+		{
+			lean = -8,
+			turn = -50,
+			rf = { tuck = { 0.7, -2.2, 0.6 } },
+			lf = { tuck = { -0.7, -2.2, -0.8 } },
+			R = { 1.5, 0.6, -0.4, 1.6, 2.5, -0.2 },
+			L = { at = { -0.3, 2.6, 3.0 } },
+		},
+		{
+			lean = 52,
+			turn = 34,
+			hip = { 0, 0.2 },
+			drop = 1.0,
+			lf = { -0.9, 1.2 },
+			rf = { 0.9, -1.0 },
+			R = { at = { 0.2, 0, 2.0 } },
+			L = HIP_L,
+		},
+	},
+}
+
+-- COUNTERS: the kit's quickest real answer, straight out of the block
+local COUNTERS = {
+	Inferno = { "Left Arm", hitOf("Inferno", 3) }, -- the check hook
+	Frost = { "Right Arm", hitOf("Frost", 2) }, -- the reverse punch
+	Tempest = { "Left Leg", hitOf("Tempest", 1) }, -- the cut kick
+	Trickster = { "Left Arm", hitOf("Trickster", 1) }, -- the stop hit
+	-- Lethwei's own weapon: the headbutt
+	Beast = {
+		"Head",
+		{
+			lean = 46,
+			turn = 0,
+			chin = 34,
+			hip = { 0, 1.1 },
+			drop = 0.5,
+			lf = { -0.7, 1.7 },
+			rf = { 0.8, -1.0 },
+			R = PULL_R,
+			L = PULL_L,
+		},
+	},
+	Dragon = { "Right Arm", hitOf("Dragon", 2) }, -- the short elbow
+	-- the rear hook to the ribs
+	Bruiser = {
+		"Right Arm",
+		{
+			lean = 16,
+			turn = 60,
+			tip = 6,
+			hip = { 0.1, 0.5 },
+			drop = 0.45,
+			lf = { -0.9, 1.4 },
+			rf = { 1.0, -0.9 },
+			R = { bar = { 0.5, 2.7, 1.4, -0.8, 2.85, 2.85 } },
+			L = CHIN_L,
+		},
+	},
+}
+
+-- DASH PUNCHES: the body arrives flat out, the back leg still in the air behind it
+local DASHES = {
+	Inferno = {
+		"Right Arm",
+		{
+			lean = 40,
+			turn = 62,
+			hip = { 0, 0.6 },
+			drop = 0.3,
+			rf = { 0.5, 1.2 },
+			lf = { at = { -0.7, 1.9, -3 } },
+			R = { at = { 0, 3.2, 4 } },
+			L = OUT_L,
+		},
+	},
+	Frost = { "Right Arm", hitOf("Frost", 4, { lean = 18, drop = 0.66 }) },
+	Tempest = {
+		"Right Leg",
+		hitOf("Tempest", 2, { drop = -0.25, lf = { tuck = { -0.4, -2.4, -0.4 } } }),
+	},
+	Trickster = { "Left Arm", hitOf("Trickster", 3, { lean = 34, drop = 0.75 }) },
+	Beast = {
+		"Right Arm",
+		{
+			lean = 36,
+			turn = 58,
+			hip = { 0, 0.7 },
+			drop = 0.3,
+			rf = { 0.6, 1.2 },
+			lf = { at = { -0.8, 1.7, -3 } },
+			R = { bar = { 0.6, 3.4, 1.5, -0.8, 3.4, 3.0 } },
+			L = OUT_L,
+		},
+	},
+	Dragon = {
+		"Right Leg",
+		{
+			lean = -24,
+			turn = 20,
+			hip = { -0.15, 0.6 },
+			drop = -0.04,
+			lf = { -0.35, 0.3 },
+			rf = { at = { 0, 3.4, 3.9 } },
+			R = PULL_R,
+			L = CHIN_L,
+		},
+	},
+	Bruiser = { "Right Arm", hitOf("Bruiser", 4) },
+}
+
+-- the same pose a little further on, so a held end is never frozen
+local function settle(p, sign)
+	return with(p, { turn = (p.turn or 0) + sign * 5, lean = (p.lean or 0) + 1.5 })
+end
+for id, kit in KITS do
+	local p = kit.prefix
+	local up, slam, counter, dash = UPPERCUTS[id], SLAMS[id], COUNTERS[id], DASHES[id]
+	SPECIALS[`{p}Up`] = {
+		kit = id,
+		frames = 36,
+		strike = 8,
+		limb = up[1],
+		{ 4, "Quad/In", up[2] },
+		{ 8, "Sine/Out", up[3] },
+		{ 18, "Sine/InOut", settle(up[3], if (up[3].turn or 0) < 0 then -1 else 1) },
+	}
+	if id == "Trickster" then
+		SPECIALS[`{p}Slam`] = {
+			kit = id,
+			frames = 48,
+			strike = 18,
+			limb = slam[1],
+			{
+				4,
+				"Sine/In",
+				{ lean = 40, turn = 0, rf = TUCK_R, lf = TUCK_L, R = WING_R, L = WING_L },
+			},
+			{
+				9,
+				"Linear/In",
+				{ lean = 150, turn = 0, rf = TUCK_R, lf = TUCK_L, R = OUT_R, L = OUT_L },
+			},
+			{
+				14,
+				"Linear/In",
+				{
+					lean = 260,
+					turn = 0,
+					rf = { tuck = { 0.5, -2.8, 0.6 } },
+					lf = TUCK_L,
+					R = OUT_R,
+					L = OUT_L,
+				},
+			},
+			{
+				18,
+				"Sine/Out",
+				{
+					lean = -12,
+					turn = 8,
+					hip = { 0, 0.1 },
+					drop = 0.4,
+					lf = { -0.6, -0.9 },
+					rf = { 0.4, 1.0 },
+					R = OUT_R,
+					L = OUT_L,
+				},
+			},
+			{
+				32,
+				"Sine/InOut",
+				{
+					lean = 12,
+					turn = 4,
+					hip = { 0, 0.2 },
+					drop = 0.5,
+					lf = { -0.6, -0.9 },
+					rf = { 0.4, 1.0 },
+					R = OUT_R,
+					L = OUT_L,
+				},
+			},
+		}
+	else
+		SPECIALS[`{p}Slam`] = {
+			kit = id,
+			frames = 48,
+			strike = 18,
+			limb = slam[1],
+			{ 7, "Sine/InOut", slam[2] },
+			{ 14, "Quad/In", settle(slam[2], -1) },
+			{ 18, "Sine/Out", slam[3] },
+			{ 34, "Sine/InOut", settle(slam[3], 1) },
+		}
+	end
+	SPECIALS[`{p}Ctr`] = {
+		kit = id,
+		frames = 28,
+		strike = 4,
+		limb = counter[1],
+		{ 4, "Sine/Out", counter[2] },
+		{ 13, "Sine/InOut", settle(counter[2], if (counter[2].turn or 0) < 0 then -1 else 1) },
+	}
+	SPECIALS[`{p}Dash`] = {
+		kit = id,
+		frames = 36,
+		strike = 3,
+		limb = dash[1],
+		{ 3, "Sine/Out", dash[2] },
+		{ 16, "Sine/InOut", settle(dash[2], if (dash[2].turn or 0) < 0 then -1 else 1) },
+	}
+end
+
 local ORDER = { "Torso", "Head", "Right Arm", "Left Arm", "Right Leg", "Left Leg" }
 local function text(p)
 	local out = {}
@@ -1761,6 +2271,9 @@ local lines = {
 	"-- styles: each one's stance, block and M1 string, from real martial arts (the references are listed there). Keys as",
 	"-- Shared/KitClipBake reads them. Light hits are 20 frames with the strike on frame 6, each ending on the next one's",
 	"-- load; finishers are 40 with the strike on 11. `limb` is what lands.",
+	"-- `whole`: it needs its legs (a kick, a leap), so it has no legless twin for throwing on the run.",
+	"-- (Not formatted: spread out, this data nears the 200,000 characters Studio allows in a script.)",
+	"-- stylua: ignore",
 	"return {",
 }
 local function clip(name, def, keys)
@@ -1817,17 +2330,17 @@ for _, id in { "Inferno", "Frost", "Tempest", "Trickster", "Beast", "Dragon", "B
 		if not nextHit then
 			frames, cock, land, hold = 40, 7, 11, 24
 		end
-		clip(
-			`{kit.prefix}Hit{i}`,
-			{ `frames = {frames}`, `strike = {land}`, `limb = "{hit.limb}"` },
-			{
-				{ 0, "Sine/Out", pose(load) },
-				{ cock, "Quad/In", pose(wound) },
-				{ land, "Sine/Out", pose(strike) },
-				{ hold, "Sine/InOut", pose(held2) },
-				{ frames, "Sine/InOut", pose(after) },
-			}
-		)
+		local fields = { `frames = {frames}`, `strike = {land}`, `limb = "{hit.limb}"` }
+		if string.find(hit.limb, "Leg") then
+			table.insert(fields, "whole = true")
+		end
+		clip(`{kit.prefix}Hit{i}`, fields, {
+			{ 0, "Sine/Out", pose(load) },
+			{ cock, "Quad/In", pose(wound) },
+			{ land, "Sine/Out", pose(strike) },
+			{ hold, "Sine/InOut", pose(held2) },
+			{ frames, "Sine/InOut", pose(after) },
+		})
 	end
 end
 table.insert(lines, "\t-- THE SPECIALS")
@@ -1849,7 +2362,15 @@ for _, name in names do
 		return x[1] < y[1]
 	end)
 	table.insert(keys, { def.frames, "Linear/In", stance })
-	clip(name, { `frames = {def.frames}`, `strike = {def.strike}` }, keys)
+	local fields = { `frames = {def.frames}`, `strike = {def.strike}` }
+	if def.limb then
+		table.insert(fields, `limb = "{def.limb}"`)
+	end
+	-- only a counter with the fists leaves the legs free to run
+	if not (string.sub(name, 4) == "Ctr" and string.find(def.limb, "Arm")) then
+		table.insert(fields, "whole = true")
+	end
+	clip(name, fields, keys)
 end
 table.insert(lines, "} :: any")
 fs.writeFile("src/shared/Config/AnimClipsKitStyles.luau", table.concat(lines, "\n") .. "\n")

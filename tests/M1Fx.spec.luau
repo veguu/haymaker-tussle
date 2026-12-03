@@ -226,6 +226,12 @@ return {
 		local info, base = M1Fx.clipInfo("FrsHit2Run")
 		assert(info and base == "FrsHit2", "a Run twin is its clip")
 		assert(M1Fx.clipInfo("FrsR") == nil, "a special is not an M1")
+		assert(M1Fx.clipInfo("FrsUp") == nil, "nor is an uppercut")
+		local dash = M1Fx.clipInfo("TmpDash")
+		assert(
+			dash and dash.kit == "Tempest" and dash.finisher,
+			"a dash punch lands like a finisher"
+		)
 	end,
 
 	["sizes are sized to their unit: a hit stays near the torso"] = function()

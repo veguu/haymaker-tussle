@@ -103,6 +103,7 @@ function KitClipBake.bake(def: any): any
 		seconds = def.frames / FPS,
 		strike = if def.strike then round(def.strike / FPS, 4) else nil,
 		limb = def.limb,
+		whole = def.whole,
 		frames = frames,
 	}
 end
