@@ -10,6 +10,7 @@ local AnimAssetIds: { [string]: number } = {
 	BlockRockRun = 138030346181363,
 	BoxCharged = 115052595017407,
 	BoxChargedRun = 126889768929462,
+	BoxDash = 131819816682117,
 	BoxGut = 101946116442185,
 	BoxGutRun = 114300633889433,
 	BoxHook = 138044376287557,

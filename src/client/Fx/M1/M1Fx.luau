@@ -71,6 +71,7 @@ local CLIPS: { [string]: { kit: string, finisher: boolean?, charged: boolean?, a
 		HookRight = { kit = "Boxer" },
 		StraightRight = { kit = "Boxer", finisher = true },
 		BoxCharged = { kit = "Boxer", finisher = true, charged = true },
+		BoxDash = { kit = "Boxer", finisher = true },
 	}
 -- The elemental kits' strings (Config/AnimClipsKitStyles): `arm` is whatever lands, a fist or a foot.
 do

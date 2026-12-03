@@ -59,6 +59,12 @@ do
 			Clips[name] = clip
 		end
 	end
+	-- The Boxer's dash punch (gold/anim/dash_punch.py). It keeps its legs: the driving knee is half the punch.
+	for name, clip in require(ReplicatedStorage.Shared.Config.AnimClipsDashPunch) :: any do
+		if handClipWanted(name) then
+			Clips[name] = clip
+		end
+	end
 	-- A jab thrown ON THE MOVE: the same clip without its leg tracks, so the legs keep walking under
 	-- it. (The standing jab keys both feet to the floor; played while the chain carries the puncher
 	-- forward, those planted feet would slide.) Nothing is posed here: tracks are only left out.
@@ -150,6 +156,7 @@ local CLIP_ARMS: { [string]: string } = {
 	BoxCharged = "Right Arm",
 	BoxGut = "Right Arm",
 	BoxSlam = "Right Arm",
+	BoxDash = "Right Arm",
 }
 -- A KIT'S OWN MOVES, by the swing's name (the `side` PlaySwing is given). Only where the clips exist (Studio,
 -- until they are uploaded); a kit with none, or a name it has no clip for, throws the shared swing below.
@@ -160,7 +167,7 @@ local KIT_SWINGS: { [string]: { [string]: string } } = {
 		Gut = "BoxGut", -- T
 		Slam = "BoxSlam", -- the falling hammer fist
 		Counter = "BoxHook", -- the rear hook
-		DashPunch = "StraightRight",
+		DashPunch = "BoxDash",
 		-- Any other plain left or right (the air punch, the barrage's beats) is a jab.
 		Left = "JabLeft",
 		Right = "JabRight",
@@ -218,6 +225,12 @@ local maxSpeed = GameConfig.Movement.MaxSpeed
 local COMBATANT_TAG = "HT_Combatant"
 local OFF_WEIGHT = 0.001 -- a looping track stays running and in step, without showing
 local SWING_FADE = 0.033
+local DASH_CLIP = "BoxDash"
+local DASH_FREE = 28 / 60 -- 0.2 s after the fist lands
+local DASH_FREE_FADE = 0.2
+local DASH_LEAN_AT = 4 / 60 -- M1 is already held, so the fist is back: skip the part where it goes there
+local DASH_LEAN_FADE = 0.08
+local DASH_HOLD_MAX = 0.8 -- longer than any dash: a lean still waiting by then has lost its punch
 local KICK_FADE = 0.016 -- a landing's first frame is its big pose: it has to arrive at once
 local FAST_FADE = 0.05
 local STRIKE_EVENT = AnimSequence.STRIKE_EVENT
@@ -313,6 +326,7 @@ type Fighter = {
 	breaking: AnimationTrack?, -- the guard-break clip playing (GuardBreak)
 	breakName: string?, -- its clip name without "Run", so it can move to its legless twin
 	breakUntil: number, -- the hit flinches stay off until then: the break is the reaction
+	dashPunchUntil: number?, -- someone else's dash punch is on its way until then (DashLean)
 	heldSwing: string?, -- the swing track waiting drawn back while a punch is held
 	readySeen: string?, -- someone else's held punch, from the server's attribute
 	lastSide: string?,
@@ -678,6 +692,15 @@ local function updateFighter(model: Model, dt: number)
 	if swing and swing.IsPlaying and swing.TimePosition >= swing.Length - cfg.SwingEndFade then
 		swing:Stop(cfg.SwingEndFade)
 		fighter.swingName = nil
+	elseif
+		swing
+		and swing.IsPlaying
+		and fighter.swingName == DASH_CLIP
+		and swing.TimePosition >= DASH_FREE
+		and speed >= cfg.RunVariantSpeed
+	then
+		swing:Stop(DASH_FREE_FADE) -- running off after the dash punch: the legs go back to the run
+		fighter.swingName = nil
 	end
 
 	applyBodyOffset(fighter, now, airborne, dt)
@@ -949,6 +972,9 @@ function AnimController:PlaySwing(
 			-- Let go of a held attack skill (R): it carries on from where it waited. A kit's own held
 			-- move is paced so its fist lands when the hit does (hold point to strike over the windup).
 			local holdAt = Clips[chosen].hold
+			if chosen == DASH_CLIP and holdAt then
+				track.TimePosition = math.max(track.TimePosition, holdAt) -- the dash met someone early
+			end
 			track:AdjustSpeed(
 				if own
 						and holdAt
@@ -958,13 +984,16 @@ function AnimController:PlaySwing(
 			)
 		else
 			track:Play(SWING_FADE, 1, if strike > 0 then math.min(strike / windup, 1) else 1)
+			if chosen == DASH_CLIP then
+				track.TimePosition = Clips[chosen].hold -- its lean never showed: straight to the punch
+			end
 		end
 	end
 end
 
 --- A punch held back: its swing plays up to the clip's hold point (where the arm is drawn back) and
 --- waits there until it's thrown (PlaySwing carries on from there) or let go (CancelSwing).
-function AnimController:HoldSwing(model: Model, side: string)
+function AnimController:HoldSwing(model: Model, side: string, fade: number?)
 	local kit = kitOf(model)
 	local kitClip = if kit and KIT_SWINGS[kit] then KIT_SWINGS[kit][side] else nil
 	local clip = (if kitClip and Clips[kitClip] then kitClip else nil)
@@ -990,12 +1019,38 @@ function AnimController:HoldSwing(model: Model, side: string)
 	if fighter.swingName and fighter.swingName ~= chosen then
 		local old = fighter.tracks[fighter.swingName]
 		if old and old.IsPlaying then
-			old:Stop(SWING_FADE)
+			old:Stop(fade or SWING_FADE)
 		end
 	end
 	fighter.heldSwing = chosen
 	fighter.swingName = chosen
-	track:Play(SWING_FADE, 1, 1)
+	track:Play(fade or SWING_FADE, 1, 1)
+end
+
+--- The lean a dash punch flies in, held until PlaySwing throws it. Only for a kit whose clip has one.
+function AnimController:DashLean(model: Model)
+	self:HoldSwing(model, "DashPunch", DASH_LEAN_FADE)
+	local fighter = fighters[model]
+	if fighter then
+		fighter.dashPunchUntil = os.clock() + DASH_HOLD_MAX
+	end
+	if fighter and fighter.heldSwing == DASH_CLIP then
+		fighter.tracks[DASH_CLIP].TimePosition = DASH_LEAN_AT
+		task.delay(DASH_HOLD_MAX, function()
+			if fighter.heldSwing == DASH_CLIP then
+				self:DropDashLean(model)
+			end
+		end)
+	end
+end
+
+--- The dash ended without its punch.
+function AnimController:DropDashLean(model: Model)
+	local fighter = fighters[model]
+	if fighter and fighter.heldSwing == DASH_CLIP then
+		fighter.heldSwing = nil
+		self:CancelSwing(model)
+	end
 end
 
 --- How charged a fighter's held or thrown M1 is, 0 to 1: the share of the full-power end in a charge-blended
@@ -1448,6 +1503,17 @@ function AnimController:KnitStart()
 							side = "Charged"
 						end
 						self:SetCharge(attacker, if type(charge) == "number" then charge else 0)
+					end
+					-- The server calls a dash punch a "Right" with momentum. Their dash said which one it is.
+					local fighter = fighters[attacker]
+					if
+						kind == "momentum"
+						and fighter
+						and fighter.dashPunchUntil
+						and os.clock() < fighter.dashPunchUntil
+					then
+						fighter.dashPunchUntil = nil
+						side, _step = "DashPunch", nil
 					end
 					self:PlaySwing(
 						attacker,

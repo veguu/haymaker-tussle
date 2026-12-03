@@ -428,6 +428,9 @@ function MoveController:KnitStart()
 		end
 		distance = math.max(clip(root.Position, dir, distance), 0.5)
 		combat:DropHold()
+		if kind == "dashPunch" then
+			anim:DashLean(character)
+		end
 		movement:Fly({
 			dir = dir,
 			speed = speed,
@@ -436,6 +439,9 @@ function MoveController:KnitStart()
 			ground = true,
 			taper = cfg.Dash.Taper,
 			exitSpeed = math.min(speed * cfg.Dash.ExitSpeedShare, topSpeed()),
+			-- a dash punch stops AT whoever it meets: it used to glide on through them
+			behind = if kind == "dashPunch" then cfg.DashPunch.Behind else nil,
+			contactSpeed = if kind == "dashPunch" then cfg.DashPunch.ContactSpeed else nil,
 			stopWhen = if kind == "dashPunch"
 				then function(): boolean
 					return foeAhead(root, dir)
@@ -443,13 +449,16 @@ function MoveController:KnitStart()
 				else nil,
 			onEnd = function(reason: string)
 				if reason == "stunned" or reason == "knocked" then
+					anim:DropDashLean(character)
 					return
 				end
 				-- The dash punch strikes the moment it arrives or meets someone; the delayed strike's
 				-- swing is the beat before its impacts land.
 				if kind == "dashPunch" then
 					send("move", "dashEnd")
-					combat:MoveSwing("DashPunch", cfg.DashPunch.Windup, true)
+					if not combat:MoveSwing("DashPunch", cfg.DashPunch.Windup, true) then
+						anim:DropDashLean(character)
+					end
 				else
 					combat:MoveSwing("Left", cfg.DelayedStrike.Delay * 0.6, true)
 				end
@@ -793,6 +802,9 @@ function MoveController:KnitStart()
 					or move == "delayedStrike"
 				then
 					fx:PropelGust(character, cfg.Dash.BurstSeconds, math.clamp(size, 0, 1))
+					if move == "dashPunch" then
+						anim:DashLean(character)
+					end
 				elseif
 					move == "slamLand"
 					and typeof(point) == "Vector3"

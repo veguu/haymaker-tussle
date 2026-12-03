@@ -296,6 +296,11 @@ function CombatController:KnitStart()
 	self._dropHold = function()
 		holdAt = nil
 		buffered = nil
+		if holdShown then
+			-- now, not next frame: what dropped it may be posing the arm itself (a dash punch's lean)
+			holdShown = false
+			anim:CancelSwing(player.Character)
+		end
 	end
 
 	-- M1 is one of the rework's four keys: MoveController (Core/ComboInput) sees every press and release

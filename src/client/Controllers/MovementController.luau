@@ -105,6 +105,7 @@ export type Flight = {
 	ramp: number?, -- seconds to build up to `speed` (none: at full speed from the first step)
 	hover: boolean?, -- it holds the body where it is for `seconds` (a float): standing still is not "blocked"
 	exitSpeed: number, -- the running speed kept along it afterwards
+	contactSpeed: number?, -- ... and when `stopWhen` ended it, if that is less
 	-- With a taper the speed is a curve (Moves.dashSpeedAt): most of the push at the start, easing down to
 	-- exitSpeed, covering the same distance in the same time. Without one it is `speed` throughout.
 	taper: number?,
@@ -1308,7 +1309,9 @@ function MovementController:_bind(
 				if f.exact and along and reason == "arrived" then
 					root.CFrame += along * (f.distance - travelled)
 				end
-				local keep = f.exitSpeed
+				local keep = if reason == "contact" and f.contactSpeed
+					then math.min(f.exitSpeed, f.contactSpeed)
+					else f.exitSpeed
 				state = if along
 					then Momentum.moving(state, along.X, along.Z, keep)
 					else Momentum.stopped(state)

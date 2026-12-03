@@ -210,6 +210,8 @@ local CombatConfig = {
 	-- M1 first, then Q: the dash punch. Dashes at the aim point and punches on arrival or contact.
 	DashPunch = {
 		ContactRange = 6.5, -- within this of someone ahead, the punch goes at once
+		Behind = 3.5, -- and the dash never carries the puncher closer than this
+		ContactSpeed = 10, -- the speed kept into the punch: a short glide, to where the fist reaches
 		Windup = 0.04,
 		LaunchBase = 55, -- launch = LaunchBase + LaunchPerSpeed x the dash's speed (credited to SpeedCredit) ...
 		LaunchPerSpeed = 0.35,

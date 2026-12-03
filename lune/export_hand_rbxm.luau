@@ -17,6 +17,7 @@ local Instance, CFrame, Enum = roblox.Instance, roblox.CFrame, roblox.Enum
 local MODULES = {
 	"AnimClipsHand",
 	"AnimClipsHandMirror",
+	"AnimClipsDashPunch",
 }
 local LIMBS = { "Head", "Right Arm", "Left Arm", "Right Leg", "Left Leg" }
 local STRIKE_EVENT = "Hit"
