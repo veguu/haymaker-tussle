@@ -31,6 +31,8 @@ type Effect = {
 	ramp: { { any } }?, -- { how bright the original colour is, our colour }
 	swaps: { Swap }?, -- emitters whose name holds `name` get another texture
 	drop: { string }?, -- emitters whose name holds one of these are left out (colours painted in, or the wrong theme)
+	glow: number?, -- no layer glows more than this: glowing smoke disappears on a bright floor
+	lead: number?, -- seconds of the original's own wind-up to skip: our move has its own
 	solid: number?, -- slash layers glow no more than this, so they cover a bright floor instead of washing into it
 }
 
@@ -56,7 +58,21 @@ local GALE = {
 	{ 1, Color3.fromRGB(255, 255, 255) },
 }
 
+-- Kicked-up earth: brown enough to read on snow and on grass.
+local DUST = {
+	{ 0, Color3.fromRGB(40, 28, 20) },
+	{ 0.3, Color3.fromRGB(92, 66, 46) },
+	{ 0.6, Color3.fromRGB(150, 112, 78) },
+	{ 1, Color3.fromRGB(214, 180, 138) },
+}
+
 local EFFECTS: { [string]: Effect } = {
+	-- "flame spell os": a fire pillar, for the Inferno's leap (Combust).
+	FirePillar = { file = "FirePillar", scale = 0.8, lead = 1.1 },
+	-- "WindAndSmokeOS": dust thrown out over the floor with wind in it, for the Bruiser's Quake.
+	DustBlast = { file = "DustBlast", scale = 1, ramp = DUST, glow = 0 },
+	-- "clorinde skill remake": a violet shot's impact, for the Trickster's counter.
+	VioletHit = { file = "VioletHit", scale = 1.3, drop = { "circle with a chunky" } },
 	-- redcube's spinning fire slash as wind, about 9 studs to each side.
 	GaleSlash = {
 		file = "RedSlash",
@@ -160,6 +176,13 @@ local function make(effect: Effect): Model?
 	for _, item in model:GetDescendants() do
 		if item:IsA("ParticleEmitter") then
 			item.ZOffset *= effect.scale -- ScaleTo leaves it, and 35 studs toward the camera can pass behind it
+			if effect.lead then
+				local delay = tonumber(item:GetAttribute("EmitDelay")) or 0
+				item:SetAttribute("EmitDelay", math.max(delay - effect.lead, 0))
+			end
+			if effect.glow then
+				item.LightEmission = math.min(item.LightEmission, effect.glow)
+			end
 			local grid = item:GetAttribute("Grid")
 			local columns, rows = string.match(tostring(grid), "^(%d+)x(%d+)$")
 			if columns then

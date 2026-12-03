@@ -519,39 +519,8 @@ local function combust(_character: Model, root: BasePart, _look: Vector3)
 		-- REDO v2: the launch cracks the floor under it (the references' ground hits: solid chunks, a warm tint)
 		Crater.ring(floor, 1.4, 4.5, 9, 1.2, 0.8)
 		Crater.tint(floor, Color3.fromRGB(255, 140, 60), 0.28, 0.25, 40)
-		burst("Combust", CFrame.new(floor + UP * 0.2), {
-			flash(6),
-			L({
-				name = "blast",
-				tex = Lib.VsFlameBurst,
-				size = { { 0, 3 }, { 0.3, 7 }, { 1, 8 } },
-				life = { 0.4 },
-				count = 2,
-				colour = "light",
-				bright = 3,
-				emit = 0.6,
-				rot = { 0, 360 },
-				z = 1,
-			}),
-			L({
-				name = "blast up",
-				tex = Lib.VsFlamePuffs,
-				size = { { 0, 2 }, { 1, 4 } },
-				life = { 0.35, 0.5 },
-				count = 6,
-				colour = "mid",
-				bright = 3,
-				emit = 0.5,
-				speed = { 14, 26 },
-				drag = 5,
-				spread = { 35, 35 },
-				rot = { 0, 360 },
-				z = 0.8,
-			}),
-			groundRing(Lib.RingBurstTwotone, 1, cfg.Radius * 2.2, "light", 0.4),
-			smoke(Lib.SmokePuffRing, 6, "smoke", 0.8, 3),
-			sparks(Lib.CapsuleStreak, 12, 40, "hot"),
-		}, 1, nil, 1)
+		-- an artist's original pillar of fire, not layers of ours
+		PackFx.play("FirePillar", floor + UP * 3.9)
 		sound("fire_launch", root)
 		-- a fire trail off the feet while rising
 		every(0.45, function(t)
@@ -983,33 +952,7 @@ local function feintEvade(character: Model, foeAt: Vector3)
 		sound("trick_whoosh", root)
 	end
 	later(specials.Feint.Punish, function()
-		burst("FeintEvade", CFrame.new(foeAt + UP * 1), {
-			flash(4),
-			L({
-				name = "gold star",
-				tex = Lib.VsLongStar,
-				size = { { 0, 5 }, { 1, 0 } },
-				life = { 0.2 },
-				colour = "hot",
-				bright = 7,
-				emit = 1,
-				spin = { 200, 260 },
-				z = 1.5,
-			}),
-			L({
-				name = "stars",
-				tex = Lib.Star149,
-				size = { { 0, 0.8 }, { 1, 0 } },
-				life = { 0.3 },
-				count = 6,
-				colour = "hot",
-				bright = 6,
-				emit = 1,
-				speed = { 10, 18 },
-				drag = 6,
-				spread = { 180, 180 },
-			}),
-		}, 1, nil, 0.5)
+		PackFx.play("VioletHit", foeAt)
 	end)
 end
 
@@ -1466,36 +1409,6 @@ local function quake(_character: Model, root: BasePart, _look: Vector3)
 				squash = { { 0, 3 }, { 1, 2.5 } }, -- POSITIVE stretches along the flight (measured in Studio 2026-12-03: -3 gave short blobs); range -3..3
 				z = 1.5,
 			}),
-			L({
-				name = "rolling puffs",
-				tex = Lib.VsCloudPuffs,
-				size = { { 0, 3 }, { 0.3, 5.5 }, { 1, 6.5 } },
-				life = { 1.1, 1.5 },
-				count = 16,
-				colour = "mid",
-				bright = 1.3,
-				emit = 0,
-				speed = { 18, 30 },
-				drag = 3,
-				spread = { 82, 180 },
-				rot = { 0, 360 },
-				transp = { { 0, 0 }, { 0.7, 0.2 }, { 1, 1 } },
-				z = 0.3,
-			}),
-			L({
-				name = "billow",
-				tex = Lib.VsCartoonSmoke,
-				size = { { 0, 5 }, { 1, 9 } },
-				life = { 0.7 },
-				count = 3,
-				colour = "light",
-				bright = 1.2,
-				emit = 0.2,
-				speed = { 4, 8 },
-				drag = 3,
-				spread = { 30, 30 },
-				z = 0.8,
-			}),
 			flash(7),
 			L({
 				name = "crater crack",
@@ -1509,28 +1422,6 @@ local function quake(_character: Model, root: BasePart, _look: Vector3)
 				static = true,
 				transp = { { 0, 0 }, { 0.7, 0.3 }, { 1, 1 } },
 				z = -0.6,
-			}),
-			L({
-				name = "shock ring",
-				tex = Lib.VsRingShock,
-				orient = "flat",
-				size = { { 0, 3 }, { 1, cfg.Radius * 2 } },
-				life = { cfg.Spread },
-				colour = "light",
-				bright = 2.5,
-				emit = 0.5,
-				z = 0.5,
-			}),
-			L({
-				name = "shock ring dark",
-				tex = Lib.RingBurstInk,
-				orient = "flat",
-				size = { { 0, 3 }, { 1, cfg.Radius * 2.05 } },
-				life = { cfg.Spread },
-				colour = "dark",
-				bright = 0,
-				emit = 0,
-				z = 0.2,
 			}),
 			L({
 				name = "rocks",
@@ -1564,8 +1455,8 @@ local function quake(_character: Model, root: BasePart, _look: Vector3)
 				accel = Vector3.new(0, -60, 0),
 				z = 1,
 			}),
-			smoke(Lib.VsDust, 8, "mid", 0.9, 4),
 		}, 1, nil, 1.2)
+		PackFx.play("DustBlast", floor + UP * 0.5, cfg.Radius / 16) -- an artist's original: dust and wind over the floor
 		sound("bruiser_quake", root)
 	end)
 end
