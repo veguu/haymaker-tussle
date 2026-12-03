@@ -1,5 +1,5 @@
 --!strict
--- The remade elemental kits' keyed clips (Config/AnimClipsKit<Kit>, keyed in Eclipse Animator; Shared/KitClipBake turns
+-- The remade elemental kits' keyed clips (Config/AnimClipsKitStyles; Shared/KitClipBake turns
 -- them into frames). Checks their shape: what the baker needs and what AnimController looks them up by.
 local KitClipBake = require("../src/shared/KitClipBake")
 
@@ -11,26 +11,33 @@ local JOINTS = {
 	["Right Leg"] = true,
 	["Left Leg"] = true,
 }
-local MODULES = {
-	Inferno = { prefix = "Inf", clips = require("../src/shared/Config/AnimClipsKitInferno") },
-	Frost = { prefix = "Frs", clips = require("../src/shared/Config/AnimClipsKitFrost") },
-	Tempest = { prefix = "Tmp", clips = require("../src/shared/Config/AnimClipsKitTempest") },
-	Trickster = { prefix = "Trk", clips = require("../src/shared/Config/AnimClipsKitTrickster") },
-	Beast = { prefix = "Bst", clips = require("../src/shared/Config/AnimClipsKitBeast") },
-	Dragon = { prefix = "Drg", clips = require("../src/shared/Config/AnimClipsKitDragon") },
-	Bruiser = { prefix = "Brz", clips = require("../src/shared/Config/AnimClipsKitBruiser") },
+local PREFIXES = {
+	Inferno = "Inf",
+	Frost = "Frs",
+	Tempest = "Tmp",
+	Trickster = "Trk",
+	Beast = "Bst",
+	Dragon = "Drg",
+	Bruiser = "Brz",
 }
+local STYLES = require("../src/shared/Config/AnimClipsKitStyles") :: any
 local EASES = { Sine = true, Quad = true, Cubic = true, Quart = true, Quint = true, Linear = true }
 local DIRECTIONS = { In = true, Out = true, InOut = true }
 
 return {
 	["every keyed clip starts at frame 0, ends on its length, keys in order, every joint at both ends"] = function()
-		for kitId, entry in MODULES do
+		for kitId, prefix in PREFIXES do
 			local count = 0
-			for name, def in entry.clips :: any do
+			local clips = {}
+			for name, def in STYLES do
+				if string.sub(name, 1, #prefix) == prefix then
+					clips[name] = def
+				end
+			end
+			for name, def in clips do
 				count += 1
 				assert(
-					string.sub(name, 1, #entry.prefix) == entry.prefix,
+					string.sub(name, 1, #prefix) == prefix,
 					`{kitId}: {name} has the kit's prefix`
 				)
 				assert(type(def.frames) == "number" and def.frames > 0, `{name} has a length`)
@@ -51,9 +58,11 @@ return {
 						assert(#value == 6, `{name}: {joint} has rotation and position`)
 					end
 				end
+				local legless = string.sub(name, -8) == "BlockRun" -- a blocker can step
 				for joint in JOINTS do
 					assert(
-						keys[1][3][joint] and keys[#keys][3][joint],
+						(legless and string.find(joint, "Leg"))
+							or keys[1][3][joint] and keys[#keys][3][joint],
 						`{name}: {joint} keyed at both ends`
 					)
 				end
@@ -64,7 +73,7 @@ return {
 					)
 				end
 			end
-			assert(count >= 6, `{kitId} has its chain and both specials`)
+			assert(count >= 8, `{kitId} has its stance, block, chain and both specials`)
 		end
 	end,
 

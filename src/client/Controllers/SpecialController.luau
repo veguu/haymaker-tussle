@@ -464,6 +464,7 @@ function SpecialController:KnitStart()
 						seconds = distance / move.Speed + 0.05 + RUN_RAMP * 0.4,
 						ramp = RUN_RAMP,
 						ground = true,
+						behind = cfg.Behind,
 						exitSpeed = 12,
 					})
 				end

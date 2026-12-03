@@ -57,7 +57,8 @@ local function build(spec: Spec): any
 			drag = 10,
 			spread = { 8, 8 },
 			squash = if spec.swingSquash
-				then { { 0, spec.swingSquash }, { 1, spec.swingSquash / 2 } }
+				-- a spec gives it negative for "long"; Roblox stretches along the flight for POSITIVE (measured 2026-12-03)
+				then { { 0, -spec.swingSquash }, { 1, -spec.swingSquash / 2 } }
 				else nil,
 			z = 0.6,
 		},
@@ -202,6 +203,28 @@ local function build(spec: Spec): any
 			z = 1.3,
 			hot = true,
 		},
+		-- REDO v2 (design/kits/combat_research_v1.md section 1): GPO Kamishiki's hits throw 6-10 long, very thin bright
+		-- rays out of the contact point past the body, each hit at new angles; the hit spark carries the impact while the
+		-- animation carries the motion. Thin against soft (the vault's craft rules): a fraction of a torso wide, two
+		-- torsos long, gone in a tenth of a second.
+		{
+			name = "impact rays",
+			orient = "along", -- drawn along their flight, so the stretch reads as a ray out of the contact
+			tex = Lib.CapsuleStreak,
+			at = "torso",
+			size = { { 0, 0.4 }, { 1, 0.1 } },
+			life = { 0.08, 0.12 },
+			count = 8,
+			colour = "hot",
+			bright = 10,
+			emit = 1,
+			speed = { 50, 75 },
+			drag = 22,
+			spread = { 180, 180 },
+			squash = { { 0, 3 }, { 1, 2.5 } }, -- POSITIVE stretches along the flight (measured in Studio 2026-12-03: -3 gave short blobs); range -3..3
+			z = 1.6,
+			hot = true,
+		},
 		{
 			name = "smoke",
 			tex = spec.smoke,
@@ -271,6 +294,7 @@ Sets.Inferno = build({
 		mid = Color3.fromRGB(235, 60, 30),
 		deep = Color3.fromRGB(110, 25, 12),
 		dark = Color3.fromRGB(60, 12, 8),
+		smoke = Color3.fromRGB(88, 80, 78), -- charcoal, for the smoke after a blast
 	},
 	glint = Lib.SparkleBold,
 	swingBody = Lib.VsFlamePuffs,
@@ -298,7 +322,7 @@ Sets.Inferno = build({
 			speed = { 18, 26 },
 			drag = 8,
 			spread = { 10, 10 },
-			squash = { { 0, -2 }, { 1, -1 } },
+			squash = { { 0, 2 }, { 1, 1 } }, -- positive = long along the flight (measured)
 			z = 0.7,
 		},
 	},
@@ -382,11 +406,12 @@ Sets.Frost = build({
 Sets.Tempest = build({
 	palette = {
 		white = Color3.fromRGB(255, 255, 255),
-		hot = Color3.fromRGB(220, 255, 245),
-		light = Color3.fromRGB(150, 230, 210),
-		mid = Color3.fromRGB(120, 200, 255),
-		deep = Color3.fromRGB(60, 85, 100),
-		dark = Color3.fromRGB(40, 55, 70),
+		-- green wind (owner 2026-12-02: "i want the wind to be green")
+		hot = Color3.fromRGB(235, 255, 205),
+		light = Color3.fromRGB(160, 245, 110),
+		mid = Color3.fromRGB(60, 190, 95),
+		deep = Color3.fromRGB(20, 95, 60),
+		dark = Color3.fromRGB(10, 45, 32),
 	},
 	glint = Lib.SparkleThin,
 	swingBody = Lib.VsCrescents,
@@ -457,7 +482,7 @@ Sets.Trickster = build({
 	},
 })
 
--- BEAST: three claw lines across the swing; rake marks, chips and dust on the torso. No blood.
+-- BEAST: bare-knuckle. A heavy burst, chips and dust on the torso; no claw marks (its hits are fists and a knee).
 Sets.Beast = build({
 	palette = {
 		white = Color3.fromRGB(255, 255, 255),
@@ -472,28 +497,13 @@ Sets.Beast = build({
 	swingSquash = -1.2,
 	swingSpeed = { 6, 10 },
 	swingCount = 3,
-	hitBody = Lib.VsScratch,
+	hitBody = Lib.VsPuffExplosion,
 	hitBodySize = 1.8,
 	chunk = Lib.StarChunkShaded,
 	sparks = Lib.LibSpark,
 	sparkCount = 6,
 	smoke = Lib.VsDust,
 	ring = Lib.RingBurstInk,
-	extraHit = {
-		{
-			name = "rake marks",
-			tex = Lib.VsScratch,
-			at = "torso",
-			size = 1.5,
-			life = { 0.22 },
-			count = 1,
-			colour = "mid",
-			bright = 2,
-			emit = 0.3,
-			rot = { -30, -20 },
-			z = 1.3,
-		},
-	},
 })
 
 -- DRAGON: an ember flare and a short fire arc; a gold flame burst and feathers of fire on the torso.
@@ -504,6 +514,7 @@ Sets.Dragon = build({
 		light = Color3.fromRGB(255, 170, 60),
 		mid = Color3.fromRGB(40, 180, 110),
 		deep = Color3.fromRGB(25, 70, 45),
+		dust = Color3.fromRGB(190, 180, 160), -- plain floor dust under the wings
 		dark = Color3.fromRGB(15, 35, 25),
 	},
 	glint = Lib.SparkleBold,

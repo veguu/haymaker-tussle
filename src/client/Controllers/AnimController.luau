@@ -144,28 +144,21 @@ do
 			Clips[`{name}Run`] = moving
 		end
 	end
-	-- THE REMADE ELEMENTAL KITS' clips (made in Eclipse Animator, sampled at 60 fps into Config/AnimClipsKit<Kit>, one
-	-- module per kit; a kit with no module yet plays the boxer's), and their legless Run twins.
-	for _, kitId in { "Inferno", "Frost", "Tempest", "Trickster", "Beast", "Dragon", "Bruiser" } do
-		local module = (ReplicatedStorage.Shared.Config :: any):FindFirstChild(
-			`AnimClipsKit{kitId}`
-		)
-		if module then
-			for name, keyed in require(module) :: any do
-				if handClipWanted(name) then
-					local clip = if keyed.keys then KitClipBake.bake(keyed) else keyed
-					Clips[name] = clip
-					if not clip.loop then
-						local moving = table.clone(clip)
-						moving.frames = {}
-						for index, frame in clip.frames do
-							local pose = table.clone(frame.pose)
-							pose["Right Leg"], pose["Left Leg"] = nil, nil
-							moving.frames[index] = { t = frame.t, pose = pose }
-						end
-						Clips[`{name}Run`] = moving
-					end
+	-- THE ELEMENTAL KITS' fighting styles (Config/AnimClipsKitStyles: stance, block, M1 string and specials of each),
+	-- and the legless Run twins.
+	for name, keyed in require(ReplicatedStorage.Shared.Config.AnimClipsKitStyles) :: any do
+		if handClipWanted(name) then
+			local clip = KitClipBake.bake(keyed)
+			Clips[name] = clip
+			if not clip.loop then
+				local moving = table.clone(clip)
+				moving.frames = {}
+				for index, frame in clip.frames do
+					local pose = table.clone(frame.pose)
+					pose["Right Leg"], pose["Left Leg"] = nil, nil
+					moving.frames[index] = { t = frame.t, pose = pose }
 				end
+				Clips[`{name}Run`] = moving
 			end
 		end
 	end
@@ -430,9 +423,11 @@ local ELEMENTAL_PREFIX: { [string]: string } = {
 	Dragon = "Drg",
 	Bruiser = "Brz",
 }
+-- Each one's own STANDING pose, arms included (Config/AnimClipsKitStyles). Unlike a weapon kit's stance it is
+-- only for standing: their hands are empty, so on the move they pump like everyone's.
+local ELEMENTAL_STANCES: { [string]: string } = {}
 for kitId, prefix in ELEMENTAL_PREFIX do
-	KIT_STANCES[kitId] = prefix .. "Stance"
-	KIT_STANCE_BODIES[kitId] = prefix .. "StanceBody"
+	ELEMENTAL_STANCES[kitId] = prefix .. "Stance"
 	KIT_BLOCKS[kitId] = prefix .. "BlockRun"
 	CHAIN_SWINGS[kitId] = { prefix .. "Hit1", prefix .. "Hit2", prefix .. "Hit3", prefix .. "Hit4" }
 	KIT_SWINGS[kitId] = {
@@ -443,11 +438,10 @@ for kitId, prefix in ELEMENTAL_PREFIX do
 		Left = prefix .. "Hit1",
 		Right = prefix .. "Hit2",
 	}
-	CLIP_ARMS[prefix .. "Hit1"] = "Left Arm"
-	CLIP_ARMS[prefix .. "Hit2"] = "Right Arm"
-	CLIP_ARMS[prefix .. "Hit3"] = "Left Arm"
-	CLIP_ARMS[prefix .. "Hit4"] = "Right Arm"
-	CLIP_ARMS[prefix .. "Charged"] = "Right Arm"
+	for hit = 1, 4 do
+		local clip = Clips[`{prefix}Hit{hit}`]
+		CLIP_ARMS[`{prefix}Hit{hit}`] = clip and clip.limb or "Right Arm" -- a fist or a foot
+	end
 	CLIP_ARMS[prefix .. "R"] = "Right Arm"
 	CLIP_ARMS[prefix .. "T"] = "Right Arm"
 end
@@ -692,6 +686,14 @@ local function setUpFighter(model: Model): Fighter?
 		local track = fighter.tracks[name]
 		if track then
 			track:Play(0, OFF_WEIGHT)
+		end
+	end
+	for kitId, name in ELEMENTAL_STANCES do
+		for _, looped in { name, KIT_BLOCKS[kitId] } do
+			local track = fighter.tracks[looped]
+			if track then
+				track:Play(0, OFF_WEIGHT)
+			end
 		end
 	end
 	fighters[model] = fighter
@@ -1069,7 +1071,15 @@ local function updateFighter(model: Model, dt: number)
 	-- Under a kit's stance the standing body is the kit's own (KIT_STANCE_BODIES) where it has one.
 	local kitBodyName = armless and kit and KIT_STANCE_BODIES[kit]
 	local kitBody = if kitBodyName then fighter.tracks[kitBodyName] else nil
-	setWeight(fighter.tracks.Stance, if armless then 0 else standing)
+	local ownName = kit and ELEMENTAL_STANCES[kit]
+	local ownStance = if ownName then fighter.tracks[ownName] else nil
+	for _, name in ELEMENTAL_STANCES do
+		local track = fighter.tracks[name]
+		if track then
+			setWeight(track, if track == ownStance then standing else 0)
+		end
+	end
+	setWeight(fighter.tracks.Stance, if armless or ownStance then 0 else standing)
 	setWeight(fighter.tracks.StanceBody, if armless and not kitBody then standing else 0)
 	for _, bodyName in KIT_STANCE_BODIES do
 		local body = fighter.tracks[bodyName]
@@ -1077,7 +1087,8 @@ local function updateFighter(model: Model, dt: number)
 			setWeight(body, if body == kitBody then standing else 0)
 		end
 	end
-	setWeight(fighter.tracks.Guard, if kitStance then 0 else 1, 0.15)
+	local guardWeight = if kitStance then 0 elseif ownStance then 1 - standing else 1
+	setWeight(fighter.tracks.Guard, guardWeight, 0.15)
 	for _, name in KIT_STANCES do
 		local track = fighter.tracks[name]
 		if track then

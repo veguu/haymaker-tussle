@@ -38,8 +38,9 @@ end
 
 local Lib = load("src/shared/Config/VfxLibrary.luau")
 local Arcs = load("src/shared/Config/M1Arcs.luau")
+local Styles = require("../src/shared/Config/AnimClipsKitStyles")
 local function service()
-	return { Shared = { Config = { VfxLibrary = Lib } } }
+	return { Shared = { Config = { VfxLibrary = Lib, AnimClipsKitStyles = Styles } } }
 end
 local fakeGame = {
 	GetService = function(_, _name)
@@ -60,7 +61,12 @@ local KITS = {
 	Greataxe = kit("Greataxe"),
 	Archer = kit("Archer"),
 }
-local M1Fx = load("src/client/Fx/M1/M1Fx.luau", { game = fakeGame })
+local M1Fx = load("src/client/Fx/M1/M1Fx.luau", {
+	game = fakeGame,
+	require = function(x)
+		return x
+	end,
+})
 
 local byId = {}
 for _, entry in Lib do
