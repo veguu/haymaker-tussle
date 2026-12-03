@@ -79,6 +79,8 @@ type Rig = {
 	follow: number?, -- the sphere round its root, when it goes far
 	due: number, -- with `screen`: the frame it is looked at again
 	shades: boolean, -- a skin of it casts a shadow: moved even out of view (its shadow may be in it)
+	detail: number?, -- its piece's own `detail` (m1: the snowy map's new islands stand 420+ studs from the floor's edge)
+	tiers: { { number } }?, -- its piece's own `tiers` / `standTiers` (m1: far skaters and a slow swell of light need fewer steps)
 }
 
 local function cframe(t: { number }): CFrame
@@ -256,6 +258,8 @@ function MapLifeTracks.new(model: Model, entry: any, touch: boolean, root: Insta
 					follow = s.f,
 					due = (#rigs + #list) % 6, -- spread over six frames
 					shades = false,
+					detail = if touch then (pcfg.phoneDetail or pcfg.detail) else pcfg.detail,
+					tiers = if s.travels == true then pcfg.tiers else pcfg.standTiers,
 				})
 				-- a rig whose every node stays put and never fades or hides needs nothing after the first pass
 				local r = list[#list]
@@ -407,7 +411,7 @@ function MapLifeTracks.new(model: Model, entry: any, touch: boolean, root: Insta
 				centre, radius = frameOf(r.nodes[1], u).Position, r.follow
 			end
 			local d = math.max(0, (centre - ctx.cam).Magnitude - radius)
-			if not r.travels and d > detail then
+			if not r.travels and d > (r.detail or detail) then
 				continue
 			end
 			if not r.shades and not ctx.seen(centre, radius) then
@@ -421,7 +425,9 @@ function MapLifeTracks.new(model: Model, entry: any, touch: boolean, root: Insta
 					continue
 				end
 			elseif
-				(ctx.frame + r.slot) % Core.every(d, if r.travels then tiers else standTiers) ~= 0
+				(ctx.frame + r.slot)
+					% Core.every(d, r.tiers or (if r.travels then tiers else standTiers))
+				~= 0
 			then
 				continue
 			end

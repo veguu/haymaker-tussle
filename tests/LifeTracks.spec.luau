@@ -220,7 +220,7 @@ return {
 		assert(Index.fps == 24 and Index.loop == 720)
 		local p = LifeTracks.problems(all, Index.loop)
 		assert(#p == 0, table.concat(p, "\n"))
-		assert(#all == 374, `{#all} nodes`)
+		assert(#all == 374 + 175, `{#all} nodes`) -- (m1: + the six new islands' 175)
 		local want = {
 			Gulls = 51,
 			Seals = 15,
@@ -236,6 +236,16 @@ return {
 			Reindeer = 9,
 			PolarBears = 12,
 			Townsfolk = 43,
+			-- m1 (2026-12-03): the six new islands
+			Wheel = 14,
+			Skaters = 42,
+			Block = 1,
+			NewFlags = 15,
+			Lanterns = 41,
+			SkiJumper = 7,
+			Carvers = 24,
+			Bathers = 22,
+			ShipGulls = 9,
 		}
 		for piece, n in want do
 			assert(#byPiece[piece] == n, `{piece}: {#byPiece[piece]}`)
@@ -255,7 +265,8 @@ return {
 				end
 			end
 		end
-		assert(carried == 32, `{carried} swing meshes carried`) -- 2 tip-ups, 7 crates, 16 cod pairs, 7 flags
+		-- 2 tip-ups, 7 crates, 16 cod pairs, 7 flags; m1: the wheel, its lights, 12 cabins, the bear's block, 15 new flags
+		assert(carried == 32 + 30, `{carried} swing meshes carried`)
 	end,
 
 	["Map 4's life: its config, every node plays, smooth, and the 24 s loop closes"] = function()
@@ -306,6 +317,66 @@ return {
 		end
 	end,
 
+	["Map 3's frost fair wheel: its loop ends on the same picture (spokes in twelves, cabins in fours)"] = function()
+		local _, all = load()
+		local cabins, wheels = {}, 0
+		for _, nd in all do
+			if nd.sym then
+				local k = string.match(nd.n, "^Life_Cabin(%d+)$")
+				if k then
+					cabins[tonumber(k) :: number] = nd
+				else
+					-- the wheel (and its lights): it only turns, by whole spokes (a twelfth of a turn) over the loop
+					wheels += 1
+					for i = 1, 3 do
+						assert(
+							type(nd.c[i]) == "number",
+							`{nd.n}: a turning wheel's place does not move`
+						)
+					end
+					local a0, a1 =
+						LifeTracks.value(nd.c[5], 0), LifeTracks.value(nd.c[5], Index.loop)
+					local spokes = (a1 - a0) / (TAU / 12)
+					assert(
+						math.abs(spokes - math.round(spokes)) < 1e-3 and math.round(spokes) ~= 0,
+						`{nd.n}: turns {spokes} spokes`
+					)
+					assert(
+						type(nd.c[4]) == "number" and type(nd.c[6]) == "number",
+						`{nd.n}: turns only about its axle`
+					)
+				end
+			end
+		end
+		assert(wheels == 2, `the wheel and its lights: {wheels} turning nodes`)
+		-- each cabin ends where the cabin four on (the same colour) began: arena-local, its frame (pre) times its place
+		local function at(nd: any, u: number): (number, number, number)
+			local x, y, z = LifeTracks.pose(nd, u)
+			local p = nd.pre
+			return p[1] + p[4] * x + p[5] * y + p[6] * z,
+				p[2] + p[7] * x + p[8] * y + p[9] * z,
+				p[3] + p[10] * x + p[11] * y + p[12] * z
+		end
+		for k = 0, 11 do
+			local nd = cabins[k]
+			assert(nd, `Life_Cabin{k} missing`)
+			local ex, ey, ez = at(nd, Index.loop)
+			local best, at_j = math.huge, -1
+			for j = 0, 11 do
+				local sx, sy, sz = at(cabins[j], 0)
+				local d = math.sqrt((ex - sx) ^ 2 + (ey - sy) ^ 2 + (ez - sz) ^ 2)
+				if d < best then
+					best, at_j = d, j
+				end
+			end
+			assert(best < 0.3, `Life_Cabin{k} ends {best} studs from any cabin's start`)
+			assert(
+				(at_j - k) % 4 == 0 and at_j ~= k,
+				`Life_Cabin{k} ends on Life_Cabin{at_j}'s start: another colour`
+			)
+		end
+	end,
+
 	["Map 3's life data: smooth, no jumps, and the loop closes (one frame at a time)"] = function()
 		local _, all = load()
 		local worstMove, worstTurn = 0, 0
@@ -323,7 +394,8 @@ return {
 					return LifeTracks.hidden(nd.h, q)
 						or (nd.a ~= nil and LifeTracks.value(nd.a, q) < 0.02)
 				end
-				local hid = gone(f - 1) or gone(u)
+				-- (a `sym` node's loop ends on the same picture, not where it began: its last step is checked below)
+				local hid = gone(f - 1) or gone(u) or (nd.sym == true and f == Index.loop)
 				if not hid then
 					local move = math.sqrt((x - px) ^ 2 + (y - py) ^ 2 + (z - pz) ^ 2)
 					-- an angle may come back a whole turn on at the loop's end

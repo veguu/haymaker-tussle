@@ -1365,6 +1365,20 @@ MapEnvironments.Maps.harbour = {
 				Gulls = { phone = 6 },
 				Seals = { phone = 0 },
 				Swings = { phone = 16 },
+				-- m1 (2026-12-03, the owner's "Keep all of it"): the six NEW islands' life. They stand 420 to 640 studs from the
+				-- floor's edge, past `detail`: what must be seen moving from the floor gets its own (the wheel and its cabins,
+				-- the lights' swell, the bear's hoist block, the new flags). The carvers and bathers keep the rule: up close
+				-- only (measured, a play test: the carvers' mallets cost 0.1 ms from the floor for 2 pixels). Skaters, the
+				-- jumper and the ship's gulls travel (`tiers`); a piece's own `tiers` / `standTiers` (every 6th frame for the
+				-- skaters: half a stud a step at 540 studs; every 8th for a 5 to 7 s swell of light) cut the work far off.
+				Wheel = { detail = 1600, phoneDetail = 1600 },
+				Lanterns = { detail = 1600, phoneDetail = 900, standTiers = { { 100000, 8 } } },
+				Block = { detail = 1600, phoneDetail = 900 },
+				NewFlags = { detail = 1100, phone = 8 },
+				Carvers = { phone = 0, tiers = { { 250, 2 }, { 100000, 12 } } }, -- (their ice chips travel: far off, 5 a second)
+				Bathers = { phone = 0 },
+				Skaters = { phone = 3, tiers = { { 250, 2 }, { 100000, 6 } } },
+				ShipGulls = { phone = 2 },
 			},
 		},
 		-- C, the chimney smoke (27 sources in HT_Life.Fx, Smoke_<nn>): Shared/MapLife's own rule, phones keep the 8

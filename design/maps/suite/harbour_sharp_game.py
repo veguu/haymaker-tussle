@@ -75,15 +75,15 @@ def soup(o):
 MESH, TEX = {}, {}
 
 
-def add(name, P, U, S, sheet, anchor=None):
+def add(name, P, U, S, sheet, anchor=None, at=None):
     parts = [(P, U, S)]
     if len(P) > TRI_CAP:
         order = np.argsort(P.mean(1)[:, 0])
         parts = [(P[i], U[i], S[i]) for i in np.array_split(order, math.ceil(len(P) / TRI_CAP))]
     for i, (p, u, s) in enumerate(parts, 1):
-        if anchor is not None:
-            q = math.radians(anchor)
-            c = np.array([math.cos(q) * ANCHOR_R, math.sin(q) * ANCHOR_R, ANCHOR_Z])
+        if anchor is not None or at is not None:
+            q = math.radians(anchor or 0.0)
+            c = np.array(at, float) if at is not None else np.array([math.cos(q) * ANCHOR_R, math.sin(q) * ANCHOR_R, ANCHOR_Z])
             p = np.concatenate([p, np.array([[c, c + (0.05, 0, 0), c + (0, 0.05, 0.02)]])])
             u, s = np.concatenate([u, np.full((1, 3, 2), 0.5)]), np.concatenate([s, np.ones((1, 3, 3))])
         nm = name + ("_%d" % i if len(parts) > 1 else "")
@@ -91,22 +91,28 @@ def add(name, P, U, S, sheet, anchor=None):
         MESH[nm], TEX[nm] = (p, u, s), sheet
 
 
-cells = []
+cells, cells_c = [], []  # cells_c (m1): a third little picture for new swinging pieces whose sheets are not all in the first
 
 
-def in_atlas(rows):
+def in_atlas(rows, pool=None):
     """Many sheets in one small picture: (P, U, S, sheet) rows -> one mesh's arrays."""
+    pool = cells if pool is None else pool
     P, U, S = [], [], []
     for p, u, s, sh in rows:
-        if sh not in cells:
-            cells.append(sh)
-        c = cells.index(sh) % (GRID * GRID)
+        if sh not in pool:
+            pool.append(sh)
+        c = pool.index(sh) % (GRID * GRID)
         q = np.clip(u, 0.0, 1.0) * 0.98 + 0.01
         P.append(p), S.append(s)
         U.append(np.stack([(c % GRID + q[..., 0]) / GRID, 1.0 - (c // GRID + 1.0 - q[..., 1]) / GRID], -1))
     return np.concatenate(P), np.concatenate(U), np.concatenate(S)
 
 
+ARGS = sys.argv[sys.argv.index("--") + 2:]
+OLD = next((os.path.abspath(a.split("=", 1)[1]) for a in ARGS if a.startswith("--delta-from=")), None)
+# m1 (2026-12-03): with --delta-from=<an uploaded build>, its atlas keeps its cell order (new sheets go after), and only the meshes that
+# differ from that build's go into export/harbour_delta.glb (delta.json says which), so a change re-uploads what changed, not the map
+cells = list(json.load(open(os.path.join(OLD, "life.json")))["atlas"]) if OLD else []
 groups, swing, small, rimz = defaultdict(list), defaultdict(list), defaultdict(list), []
 src = 0
 for o in sorted((o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith("Map_Harbour_")), key=lambda o: o.name):
@@ -139,10 +145,37 @@ for o in sorted((o for o in bpy.data.objects if o.type == "MESH" and o.name.star
 rim = np.concatenate(rimz)
 band = rim[np.abs(rim[:, 2] - ANCHOR_Z) < 8.0]
 assert len(band) and np.hypot(band[:, 0], band[:, 1]).max() > ANCHOR_R + 8, "the anchors would show under the arena"
-for piece, rows in sorted(swing.items()):  # first, so every swing's sheets are in the first little picture
+SWG = {s["piece"]: s for s in json.load(open(os.path.join(os.path.dirname(bpy.data.filepath), "landmarks.json"), encoding="utf-8")).get("swings", [])}
+LOW = ("Wheel", "WheelGlow", "Cabin", "BearBlock")  # big movers that must still show at the lowest graphics from the floor (m1)
+
+
+def mover_anchor(piece, rows):
+    """None for a little swing (no anchor since m1: one stretched each little swing's bounds to the arena, so it was drawn in every
+    direction, about 40 draw calls; measured in sharp-3). A wheel: a point of its axle line about ANCHOR_R from the middle (on the axle it
+    never moves as the wheel turns). A piece that only shifts (a cabin round the rim, the hoist's block): far under the arena."""
+    if piece.rstrip("0123456789") not in LOW:
+        return None
+    m = np.array(SWG[piece]["m"])
+    if SWG[piece]["kind"] == "wheel":
+        h, a = m[:3, 3], m[:3, 1] / np.linalg.norm(m[:3, 1])
+        A, B, C = a[0] ** 2 + a[1] ** 2, 2 * (h[0] * a[0] + h[1] * a[1]), h[0] ** 2 + h[1] ** 2 - ANCHOR_R ** 2
+        disc = B * B - 4 * A * C
+        ts = [(-B - math.sqrt(disc)) / (2 * A), (-B + math.sqrt(disc)) / (2 * A)] if disc >= 0 else [-B / (2 * A)]
+        t = min(ts, key=abs)
+        return (h + t * a).tolist()
     c = np.concatenate([r[0] for r in rows]).reshape(-1, 3).mean(0)
-    add("Map_Harbour_Life_%s" % piece, *in_atlas(rows), "life_atlas", math.degrees(math.atan2(c[1], c[0])))
-assert len(cells) <= GRID * GRID, cells
+    q = math.atan2(c[1], c[0])
+    return [math.cos(q) * ANCHOR_R, math.sin(q) * ANCHOR_R, -80.0]
+
+
+for piece, rows in sorted(swing.items()):  # first, so every swing's sheets are in the first little picture
+    at = mover_anchor(piece, rows)
+    if OLD is None or all(r[3] in cells[:GRID * GRID] for r in rows):
+        add("Map_Harbour_Life_%s" % piece, *in_atlas(rows), "life_atlas", at=at)
+    else:  # the uploaded first picture is full: the new pieces' paint goes into a third one (the first two stay as uploaded)
+        add("Map_Harbour_Life_%s" % piece, *in_atlas(rows, cells_c), "life_atlasc", at=at)
+assert len(cells) <= GRID * GRID or OLD, cells
+assert len(cells_c) <= GRID * GRID, cells_c
 for (kind, sh, sec), rows in sorted(groups.items()):
     P, U, S = (np.concatenate([r[i] for r in rows]) for i in range(3))
     if kind == "Yard" and len(P) < FEW and sh not in OWN:
@@ -155,7 +188,7 @@ for (sec, k), rows in sorted(small.items()):
     add("Map_Harbour_Yard_mixed%s_%s" % ("b" * k, sec), *in_atlas(rows), "life_atlas" + "b" * k, AZ[sec])
 assert len(cells) <= 2 * GRID * GRID, (len(cells), cells)
 
-atlas = np.ones((2, GRID * CELL, GRID * CELL, 4), np.float32)
+atlas = np.ones((3, GRID * CELL, GRID * CELL, 4), np.float32)
 
 
 def pixels(sh):
@@ -172,14 +205,19 @@ for c, sh in enumerate(cells):
     k, d = divmod(c, GRID * GRID)
     x, y = (d % GRID) * CELL, (GRID - 1 - d // GRID) * CELL
     atlas[k, y:y + CELL, x:x + CELL] = px
+for c, sh in enumerate(cells_c):
+    px, n = pixels(sh)
+    px = px.reshape(CELL, n // CELL, CELL, n // CELL, 4).mean((1, 3)) if n >= CELL else np.repeat(np.repeat(px, CELL // n, 0), CELL // n, 1)
+    x, y = (c % GRID) * CELL, (GRID - 1 - c // GRID) * CELL
+    atlas[2, y:y + CELL, x:x + CELL] = px
 for f in os.listdir(os.path.join(OUT, "sheets")):
     os.remove(os.path.join(OUT, "sheets", f))
-for k, nm in enumerate(("life_atlas", "life_atlasb")):
+for k, nm in enumerate(("life_atlas", "life_atlasb", "life_atlasc")[:3 if cells_c else 2]):
     im = bpy.data.images.new(nm, GRID * CELL, GRID * CELL, alpha=False)
     im.pixels.foreach_set(atlas[k].ravel())
     im.filepath_raw, im.file_format = os.path.join(OUT, "sheets", nm + ".png"), "PNG"
     im.save()
-used = sorted(set(TEX.values()) - {"life_atlas", "life_atlasb"})
+used = sorted(set(TEX.values()) - {"life_atlas", "life_atlasb", "life_atlasc"})
 for sh in used:
     shutil.copyfile(os.path.join(SHEETS, sh + ".png"), os.path.join(OUT, "sheets", sh + ".png"))
 
@@ -241,7 +279,7 @@ for i, group in enumerate(files, 1):
 man["triangles"] = sum(m["tris"] for m in man["meshes"].values())
 json.dump(man, open(os.path.join(OUT, "manifest.json"), "w", newline="\n"), indent=1)
 json.dump(TEX, open(os.path.join(OUT, "textures.json"), "w", newline="\n"), indent=1)
-json.dump({"atlas": cells}, open(os.path.join(OUT, "life.json"), "w", newline="\n"), indent=1)
+json.dump({"atlas": cells, "atlasc": cells_c}, open(os.path.join(OUT, "life.json"), "w", newline="\n"), indent=1)
 shutil.copyfile(os.path.join(os.path.dirname(bpy.data.filepath), "landmarks.json"), os.path.join(OUT, "landmarks.json"))
 
 raw, rows, at = [], [], 0
@@ -269,3 +307,64 @@ for nm, m in man["meshes"].items():
     by[nm.split("_")[2]][0] += 1
     by[nm.split("_")[2]][1] += m["tris"]
 print("GAME from", src, "meshes ->", len(man["meshes"]), "meshes", man["triangles"], "triangles", dict(by), "| atlas", len(cells), cells, "| sheets", len(used), flush=True)
+
+# --- m1 (2026-12-03): THE DELTA against an uploaded build: which meshes differ (bytes of raw.bin), which are new or gone, which pictures
+# differ; the changed and new meshes alone into export/harbour_delta.glb, so only they are uploaded
+if OLD:
+    old_rows = {r["name"]: r for r in json.load(open(os.path.join(OLD, "raw.json")))}
+    old_raw = open(os.path.join(OLD, "raw.bin"), "rb").read()
+    now = {r["name"]: (r, b) for r, b in zip(rows, raw)}
+
+    def canon(buf, at, nv, nt):
+        """A mesh's triangles as sorted rows (position, uv, shade of each corner, starting at its smallest corner): order-free."""
+        co = np.frombuffer(buf, "<f4", nv * 3, at).reshape(-1, 3)
+        at += nv * 12
+        tri = np.frombuffer(buf, "<u4", nt * 3, at).reshape(-1, 3)
+        at += nt * 12
+        uv = np.frombuffer(buf, "<f4", nt * 6, at).reshape(-1, 3, 2)
+        at += nt * 24
+        sh = np.frombuffer(buf, np.uint8, nt * 9, at).reshape(-1, 3, 3).astype(np.float64)
+        rows_ = np.concatenate([np.round(co[tri], 3), np.round(uv.astype(np.float64), 4), sh], -1)  # (nt, 3 corners, 8)
+        key = rows_.reshape(nt, 3, -1)
+        out = []
+        for t in key:
+            k = min(range(3), key=lambda i: tuple(t[i]))
+            out.append(np.concatenate([t[k], t[(k + 1) % 3], t[(k + 2) % 3]]))
+        out = np.array(out)
+        return out[np.lexsort(out.T[::-1])]
+
+    def shape(buf, at, nv, nt):
+        co = np.frombuffer(buf, "<f4", nv * 3, at).reshape(-1, 3)
+        tri = np.frombuffer(buf, "<u4", nt * 3, at + nv * 12).reshape(-1, 3)
+        c = np.round(co[tri].astype(np.float64), 3)
+        t = np.array([sum(sorted(map(tuple, x)), ()) for x in c]).reshape(nt, 9)
+        return t[np.lexsort(t.T[::-1])]
+
+    changed, new, same_shape = [], [], []
+    for nm, (r1, b) in sorted(now.items()):
+        r = old_rows.get(nm)
+        if r is None:
+            new.append(nm)
+        elif r["nv"] != r1["nv"] or r["nt"] != r1["nt"]:
+            changed.append(nm)
+        elif old_raw[r["at"]:r["at"] + len(b)] != b:
+            x, y = canon(old_raw, r["at"], r["nv"], r["nt"]), canon(b, 0, r1["nv"], r1["nt"])
+            if x.shape != y.shape or np.abs(x - y).max() > 1e-3:
+                # the same shape (corner positions as a set)? then only paint offsets / shade moved: the uploaded one stays
+                sx, sy = shape(old_raw, r["at"], r["nv"], r["nt"]), shape(b, 0, r1["nv"], r1["nt"])
+                (changed if sx.shape != sy.shape or np.abs(sx - sy).max() > 1e-3 else same_shape).append(nm)
+    gone = sorted(set(old_rows) - set(now))
+    pics = {}
+    for nm in ("life_atlas", "life_atlasb", "life_atlasc"):
+        a, b = os.path.join(OLD, "sheets", nm + ".png"), os.path.join(OUT, "sheets", nm + ".png")
+        if os.path.exists(b):
+            pics[nm] = "new" if not os.path.exists(a) else ("same" if open(a, "rb").read() == open(b, "rb").read() else "changed")
+    for o in objs.values():
+        o.select_set(o.name in changed or o.name in new)
+    dp = os.path.join(OUT, "export", "harbour_delta.glb")
+    bpy.ops.export_scene.gltf(filepath=dp, export_format="GLB", use_selection=True, export_yup=True, export_texcoords=True, export_normals=True, export_tangents=False, export_materials="NONE",
+                              export_skins=False, export_animations=False, export_vertex_color="NAME", export_vertex_color_name="Shade", export_all_vertex_colors=False)
+    delta = {"from": OLD, "changed": changed, "new": new, "gone": gone, "same_shape_kept": same_shape, "pictures": pics, "glb_mb": round(os.path.getsize(dp) / 1e6, 2),
+             "triangles": sum(len(objs[n].data.polygons) for n in changed + new)}
+    json.dump(delta, open(os.path.join(OUT, "delta.json"), "w", newline="\n"), indent=1)
+    print("DELTA changed", len(changed), "new", len(new), "gone", len(gone), "same shape kept", len(same_shape), "pictures", pics, "glb", delta["glb_mb"], "MB", flush=True)

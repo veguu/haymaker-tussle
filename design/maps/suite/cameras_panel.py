@@ -83,7 +83,8 @@ GROUPS = (
     ("Turning round at the middle", lambda n: n.startswith("Look_Turn_")),
     ("From the floor's edge", lambda n: n.startswith("Look_FromTheRim_")),
     ("Islands", lambda n: n.startswith("Look_") and n.count("_") == 1 and not n.startswith(("Look_Floor", "Look_Rim"))),
-    ("Life", lambda n: n.startswith("Look_") and len(n) > 6 and n[6] == "_"),
+    ("The new islands' life (by number)", lambda n: n.startswith("Look_") and n[5:].split("_")[0].isdigit()),  # m1: Look_1_Wheel ... Look_11_ShipGulls
+    ("Life", lambda n: n.startswith("Look_") and len(n) > 6 and n[6] == "_" and not n[5].isdigit()),
     ("Snowmen", lambda n: n.startswith("Look_Snowman_") and not n.startswith(("Look_Snowman_Show", "Look_Snowman_Smash", "Look_Snowman_Round"))),
     ("The dragon, alone", lambda n: n.startswith(("Look_KingDragon", "Look_DragonShow"))),
     ("Snowman showroom", lambda n: n.startswith(("Look_Snowman_Show", "Look_Snowman_Smash", "Look_Snowman_Round"))),
@@ -102,7 +103,7 @@ class HT_PT_looks(bpy.types.Panel):
         if TAB == "Map 4":
             self.layout.operator("ht.rebuild", icon="FILE_REFRESH")
         for title, test in GROUPS:
-            names = [n for n in cams if test(n)]
+            names = sorted((n for n in cams if test(n)), key=lambda n: (int(n[5:].split("_")[0]) if n[5:].split("_")[0].isdigit() else 0, n))
             if not names:
                 continue
             box = self.layout.box()
