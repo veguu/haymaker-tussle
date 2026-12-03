@@ -241,18 +241,26 @@ local maxSpeed = GameConfig.Movement.MaxSpeed
 local COMBATANT_TAG = "HT_Combatant"
 local OFF_WEIGHT = 0.001 -- a looping track stays running and in step, without showing
 local SWING_FADE = 0.033
-local DASH_CLIP = "BoxDash"
-local SLAM_CLIP = "BoxSlam"
 local SLAM_HOLD_MAX = 3 -- longer than any dive
 local SLAM_FADE = 0.08
 local ROOT_HEIGHT = 3 -- an R6 body's middle above the floor it stands on
 -- From here on, running off takes the legs back from these clips (0.2 s after the fist lands).
 local FREE_AFTER: { [string]: number } = {
-	[DASH_CLIP] = 32 / 60,
-	[SLAM_CLIP] = 49 / 60,
+	BoxDash = 32 / 60,
+	BoxSlam = 49 / 60,
 	BoxGut = 55 / 60,
 	BoxHook = 30 / 60,
 }
+-- The moves with a pose to wait in (the clip's `hold`): the lean of a dash, the fall of a slam, the slip of a counter.
+local WAITS: { [string]: string } = { BoxDash = "DashPunch", BoxSlam = "Slam", BoxHook = "Counter" }
+for _, prefix in ELEMENTAL_PREFIX do
+	for name, move in { Dash = "DashPunch", Slam = "Slam", Ctr = "Counter" } do
+		local clip = Clips[prefix .. name]
+		if clip and clip.hold then
+			WAITS[prefix .. name], FREE_AFTER[prefix .. name] = move, clip.free
+		end
+	end
+end
 local FREE_FADE = 0.2
 local COUNTER_MISS_FADE = 0.2 -- slow: a counter that met nothing leaves him open
 local DASH_LEAN_AT = 4 / 60 -- M1 is already held, so the fist is back: skip the part where it goes there
@@ -614,7 +622,8 @@ end
 
 -- A held slam's punch goes so that its fist lands with the body. Hit on the way down, it is lost.
 local function watchSlam(model: Model, fighter: Fighter, root: BasePart, now: number)
-	local track = fighter.tracks[SLAM_CLIP]
+	local held = fighter.heldSwing :: string
+	local track = fighter.tracks[held]
 	if
 		not track.IsPlaying
 		or now > (fighter.slamUntil or 0)
@@ -625,7 +634,7 @@ local function watchSlam(model: Model, fighter: Fighter, root: BasePart, now: nu
 		AnimController:CancelSwing(model)
 		return
 	end
-	local clip = Clips[SLAM_CLIP]
+	local clip = Clips[held]
 	local lead = clip.strike - clip.hold
 	local left = untilFloor(root)
 	if left and left <= lead then
@@ -698,7 +707,7 @@ local function updateFighter(model: Model, dt: number)
 		and holdAt
 		and heldTrack.IsPlaying
 		and heldTrack.Speed > 0
-		and heldTrack.TimePosition >= holdAt
+		and heldTrack.TimePosition + dt >= holdAt -- before it runs past: at 20 fps it showed the punch, then jumped back
 	then
 		heldTrack:AdjustSpeed(0)
 		heldTrack.TimePosition = holdAt
@@ -737,7 +746,7 @@ local function updateFighter(model: Model, dt: number)
 	local now = os.clock()
 	local velocity = root.AssemblyLinearVelocity
 	local speed = Vector3.new(velocity.X, 0, velocity.Z).Magnitude
-	if fighter.heldSwing == SLAM_CLIP then
+	if fighter.heldSwing and WAITS[fighter.heldSwing] == "Slam" then
 		watchSlam(model, fighter, root, now)
 	end
 	-- A held punch follows how you're moving NOW, not how you were when you pressed. The standing clip poses
@@ -977,7 +986,7 @@ function AnimController:PlaySwing(
 )
 	-- An ordinary punch is the kit's own, when the kit has one (only the look: the swing is the same).
 	-- `step` is the punch's place in the chain (1 to Punch.ComboHits), for kits with a clip per place.
-	local kit = kitOf(model)
+	local kit = kitOf(model) or "Boxer" -- a bot has no kit: it fights like him
 	local chain = if step and kit then CHAIN_SWINGS[kit] else nil
 	local chainClip = if chain and step then chain[step] else nil
 	local kitClip = if kit and KIT_SWINGS[kit] then KIT_SWINGS[kit][side] else nil
@@ -1093,7 +1102,7 @@ end
 --- A punch held back: its swing plays up to the clip's hold point (where the arm is drawn back) and
 --- waits there until it's thrown (PlaySwing carries on from there) or let go (CancelSwing).
 function AnimController:HoldSwing(model: Model, side: string, fade: number?)
-	local kit = kitOf(model)
+	local kit = kitOf(model) or "Boxer"
 	local kitClip = if kit and KIT_SWINGS[kit] then KIT_SWINGS[kit][side] else nil
 	local clip = (if kitClip and Clips[kitClip] then kitClip else nil)
 		or AnimVariants.swing(kit, side)
@@ -1133,10 +1142,11 @@ function AnimController:DashLean(model: Model)
 	if fighter then
 		fighter.dashPunchUntil = os.clock() + DASH_HOLD_MAX
 	end
-	if fighter and fighter.heldSwing == DASH_CLIP then
-		fighter.tracks[DASH_CLIP].TimePosition = DASH_LEAN_AT
+	local lean = fighter and fighter.heldSwing
+	if lean and WAITS[lean] == "DashPunch" then
+		fighter.tracks[lean].TimePosition = DASH_LEAN_AT
 		task.delay(DASH_HOLD_MAX, function()
-			if fighter.heldSwing == DASH_CLIP then
+			if fighter.heldSwing == lean then
 				self:DropDashLean(model)
 			end
 		end)
@@ -1148,8 +1158,8 @@ end
 function AnimController:Counter(model: Model)
 	self:HoldSwing(model, "Counter")
 	local fighter = fighters[model]
-	local clip = fighter and fighter.heldSwing and Clips[fighter.heldSwing]
-	if not clip or fighter.heldSwing ~= KIT_SWINGS.Boxer.Counter then
+	local held = fighter and fighter.heldSwing
+	if not held or WAITS[held] ~= "Counter" then
 		self:PlaySwing(model, "Counter", 0.06)
 	end
 end
@@ -1158,9 +1168,11 @@ end
 --- which has shown its attempt already.
 function AnimController:CounterEnd(model: Model, caught: boolean, mine: boolean)
 	local fighter = fighters[model]
-	local slipping = fighter ~= nil and fighter.heldSwing == KIT_SWINGS.Boxer.Counter
+	local held = fighter and fighter.heldSwing
+	local slipping = held ~= nil and WAITS[held] == "Counter"
 	if caught and (slipping or not mine) then
-		local clip = Clips[KIT_SWINGS.Boxer.Counter]
+		local kit = kitOf(model)
+		local clip = Clips[held or (KIT_SWINGS[kit or "Boxer"] or KIT_SWINGS.Boxer).Counter]
 		self:PlaySwing(model, "Counter", if clip.hold then clip.strike - clip.hold else 0.06)
 	elseif fighter and slipping then
 		fighter.heldSwing = nil
@@ -1173,7 +1185,8 @@ end
 function AnimController:Slam(model: Model)
 	self:HoldSwing(model, "Slam", SLAM_FADE)
 	local fighter = fighters[model]
-	if not fighter or fighter.heldSwing ~= SLAM_CLIP then
+	local held = fighter and fighter.heldSwing
+	if not held or WAITS[held] ~= "Slam" then
 		self:PlaySwing(model, "Slam", 0.3)
 		return
 	end
@@ -1183,7 +1196,8 @@ end
 --- The dash ended without its punch.
 function AnimController:DropDashLean(model: Model)
 	local fighter = fighters[model]
-	if fighter and fighter.heldSwing == DASH_CLIP then
+	local held = fighter and fighter.heldSwing
+	if held and WAITS[held] == "DashPunch" then
 		fighter.heldSwing = nil
 		self:CancelSwing(model)
 	end

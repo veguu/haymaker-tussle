@@ -56,6 +56,27 @@ MOVES = {  # the clip's name in the game: its script, the hit frame and the fram
     "DrgHit3": dict(script="dragon.py", strike=11, limb="Left Arm"),
     "DrgHit4": dict(script="dragon.py", strike=16, limb="Right Leg"),
 }
+# their other moves (<kit>_moves.py): what lands, and the skills, which land when the skill fires
+KITS = {
+    "inferno": ("Inf", dict(Up="Left Arm", Slam="Right Arm", Ctr="Left Arm", Dash="Right Arm", R=13, T=8, Ult=None, UltHit=None)),
+    "frost": ("Frs", dict(Up="Right Leg", Slam="Right Leg", Ctr="Right Arm", Dash="Right Arm", R=18, T=5)),
+    "tempest": ("Tmp", dict(Up="Right Leg", Slam="Right Leg", Ctr="Left Leg", Dash="Right Leg", T=6)),
+    "trickster": ("Trk", dict(Up="Right Arm", Ctr="Left Arm", Dash="Left Arm", R=5)),
+    "beast": ("Bst", dict(Slam="Right Arm", Ctr="Head", Dash="Right Arm", T=6)),
+    "dragon": ("Drg", dict(Up="Right Arm", Slam="Right Arm", Ctr="Right Arm", Dash="Right Leg", R=21, T=6)),
+    "bruiser": ("Brz", dict(Up="Right Arm", Slam="Right Arm", Ctr="Right Arm", Dash="Right Arm", R=24)),
+}
+TIMES = {  # the hit frame, the pose it waits in, and when running off takes the legs back
+    "Up": dict(strike=11),
+    "Slam": dict(strike=37, hold=32, free=53),
+    "Ctr": dict(strike=18, hold=12, free=32),
+    "Dash": dict(strike=20, hold=15, free=34),
+}
+for kit, (prefix, moves) in KITS.items():
+    for name, what in moves.items():
+        times = TIMES[name] if name in TIMES else dict(strike=what) if what else {}  # a cutscene's clip has no hit of its own
+        limb = dict(limb=what) if name in TIMES else {}
+        MOVES[prefix + name] = dict(script=f"{kit}_moves.py", whole=True, **times, **limb)
 JOINTS = ["Torso", "Head", "Right Arm", "Left Arm", "Right Leg", "Left Leg"]
 
 
@@ -63,6 +84,30 @@ def values(m):
     r = m[:3, :3]
     rx, ry, rz = math.atan2(-r[1, 2], r[2, 2]), math.asin(max(-1, min(1, r[0, 2]))), math.atan2(-r[0, 1], r[0, 0])
     return [round(math.degrees(a), 2) + 0.0 for a in (rx, ry, rz)] + [round(float(v), 3) + 0.0 for v in m[:3, 3]]
+
+
+def kept(clip, end, must):
+    """The frames worth writing: the rest lie on a straight line between these (within 0.4 degrees and 0.008 studs)."""
+    every = [{j: clip.transform(j, f / 60) for j in JOINTS} for f in range(end + 1)]
+    out = [0]
+    while out[-1] < end:
+        a, best = out[-1], out[-1] + 1
+        for b in range(a + 2, min(a + 6, end) + 1):
+            if any(f in must for f in range(a + 1, b)):
+                break
+            ok = True
+            for f in range(a + 1, b):
+                k = (f - a) / (b - a)
+                for j in JOINTS:
+                    x, y, z = every[a][j], every[b][j], every[f][j]
+                    q = R.slerp(R.to_quat(x[:3, :3]), R.to_quat(y[:3, :3]), k)
+                    m = R.to_matrix(q, x[:3, 3] + (y[:3, 3] - x[:3, 3]) * k)
+                    ok = ok and abs(m[:3, :3] - z[:3, :3]).max() < 0.007 and abs(m[:3, 3] - z[:3, 3]).max() < 0.008
+            if not ok:
+                break
+            best = b
+        out.append(best)
+    return out
 
 
 HEAD = [
@@ -73,25 +118,36 @@ HEAD = [
     "return {",
 ]
 files = {}
+baked = {}
 for name, move in MOVES.items():
     punch = move["script"] in ("m1.py", "charged.py")
-    file = f"KitMoves/{move['script'][:-3].capitalize()}" if "limb" in move else "AnimClipsBoxerPunches" if punch else "AnimClipsBoxer"
+    module = "".join(word.capitalize() for word in move["script"][:-3].split("_"))
+    file = f"KitMoves/{module}" if "limb" in move or "whole" in move else "AnimClipsBoxerPunches" if punch else "AnimClipsBoxer"
     lines = files.setdefault(file, [*HEAD])
     bake = f"{sys.argv[1]}/{name}.json"
-    subprocess.run([sys.executable, f"gold/anim/{move['script']}", bake], check=True)
+    if move["script"] not in baked:  # a script bakes all its moves
+        subprocess.run([sys.executable, f"gold/anim/{move['script']}", bake], check=True)
+        baked[move["script"]] = bake
+    bake = baked[move["script"]]
     clips = R.load(bake)[0]
     clip = next((c for c in clips if c.name == name), clips[0])
     end = round(clip.length * 60)
-    lines += [f"\t{name} = {{", "\t\tloop = false,", '\t\tpriority = "Action2",', f"\t\tseconds = {end} / 60,", f"\t\tstrike = {move['strike']} / 60,"]
+    lines += [f"\t{name} = {{", "\t\tloop = false,", '\t\tpriority = "Action2",', f"\t\tseconds = {end} / 60,"]
+    if "strike" in move:
+        lines.append(f"\t\tstrike = {move['strike']} / 60,")
     if "hold" in move:
         lines.append(f"\t\thold = {move['hold']} / 60,")
+    if "free" in move:
+        lines.append(f"\t\tfree = {move['free']} / 60, -- from here, running off takes the legs back")
+    if "whole" in move:
+        lines.append("\t\twhole = true, -- thrown on the run it keeps its legs")
     if "limb" in move:
         lines.append(f'\t\tlimb = "{move["limb"]}",')
-        if "Leg" in move["limb"]:
+        if "Leg" in move["limb"] and "whole" not in move:
             lines.append("\t\twhole = true, -- a kick: thrown on the run it keeps its legs")
             lines.append("\t\tsteps = true, -- and standing, the other leg steps in (AnimController)")
     lines.append("\t\tframes = {")
-    for f in range(end + 1):
+    for f in kept(clip, end, {move.get("strike", 31), move.get("hold", 0)}) if "whole" in move else range(end + 1):
         poses = ", ".join(f'["{j}"] = {{ {", ".join(f"{v:g}" for v in values(clip.transform(j, f / 60)))} }}' for j in JOINTS)
         lines.append(f"\t\t\t{{ t = {f} / 60, pose = {{ {poses} }} }},")
     lines += ["\t\t},", "\t},"]
