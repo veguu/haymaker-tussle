@@ -222,7 +222,9 @@ function Legs.update(
 				local sx, sz = turned(f.side * Legs.WIDTH, 0, heading)
 				-- how far ahead of the hips that spot will be as the foot lands
 				local ox, oz = w.goal[1] - x - vx * left_, w.goal[2] - z - vz * left_
-				local out = math.min(f.out + ox * fx + oz * fz, Legs.STRIDE)
+				-- (a kick's standing foot stays under him, even when someone stops him short)
+				local most = if f.out == Legs.UNDER then Legs.UNDER + 0.2 else Legs.STRIDE
+				local out = math.min(f.out + ox * fx + oz * fz, most)
 				tx, tz = x + sx + vx * left_ + fx * out, z + sz + vz * left_ + fz * out
 			end
 			-- a walking leg swings evenly (the bank's do); a punch's gathers and settles

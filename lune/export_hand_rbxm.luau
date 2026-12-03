@@ -135,7 +135,12 @@ do
 		fs.readFile("src/shared/KitClipBake.luau"),
 		{ debugName = "KitClipBake", environment = env }
 	)() :: any
-	local remade = require("../src/shared/Config/AnimClipsKitMoves") :: any
+	local remade: any = {}
+	for _, file in fs.readDir("src/shared/Config/KitMoves") do
+		for name, clip in require(`../src/shared/Config/KitMoves/{string.gsub(file, "%.luau$", "")}`) :: any do
+			remade[name] = clip
+		end
+	end
 	for name, keyed in require("../src/shared/Config/AnimClipsKitStyles") :: any do
 		local clip = remade[name] or KitClipBake.bake(keyed)
 		all[name] = clip

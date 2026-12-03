@@ -13,7 +13,8 @@ local LiveLegs = {}
 local FADE_IN, FADE_OUT = 0.05, 0.15 -- seconds the walking feet take over in, and hand back in
 local FAR = 110 -- studs from the camera: past this nobody sees a foot
 
-type Leg = { joint: Motor6D, side: number, written: CFrame?, animated: CFrame }
+-- `own`: 1 while a kick has the leg (it keeps the clip's motion), 0 otherwise
+type Leg = { joint: Motor6D, side: number, written: CFrame?, animated: CFrame, own: number }
 type Body = {
 	root: BasePart,
 	rootJoint: Motor6D,
@@ -46,8 +47,8 @@ local function bodyOf(model: Model): Body?
 		root = root,
 		rootJoint = rootJoint,
 		legs = {
-			{ joint = right, side = 1, animated = CFrame.identity },
-			{ joint = left, side = -1, animated = CFrame.identity },
+			{ joint = right, side = 1, animated = CFrame.identity, own = 0 },
+			{ joint = left, side = -1, animated = CFrame.identity, own = 0 },
 		},
 		weight = 0,
 		animated = CFrame.identity,
@@ -78,8 +79,8 @@ local function begin(body: Body)
 end
 
 --- A punch that steps was thrown. `travel` is how far, in studs, it will carry the body the way it faces, and `side` is the
---- punching arm's: 1 right, -1 left.
-function LiveLegs.punch(model: Model, travel: number, side: number)
+--- punching arm's: 1 right, -1 left. A `kick` stands on that side's leg.
+function LiveLegs.punch(model: Model, travel: number, side: number, kick: boolean?)
 	local body = bodyOf(model)
 	if not body then
 		return
@@ -93,7 +94,8 @@ function LiveLegs.punch(model: Model, travel: number, side: number)
 		at.X + look.X * travel,
 		at.Z + look.Z * travel,
 		side,
-		headingOf(body.root)
+		headingOf(body.root),
+		kick
 	)
 end
 
@@ -145,17 +147,33 @@ function LiveLegs.update(model: Model, dt: number, stepping: boolean, kicking: s
 			leg.animated = joint.Transform
 		end
 		local keyed = torso * joint.C0 * leg.animated * joint.C1:Inverse()
-		local posed = if part.Name == kicking then keyed else Legs.bend(torso, keyed)
+		local kicks = part.Name == kicking
+		leg.own = if kicks then math.min(leg.own + dt * 12, 1) else math.max(leg.own - dt * 7, 0)
+		local posed = Legs.bend(torso, keyed)
+		if leg.own > 0 then
+			posed = posed:Lerp(keyed, leg.own)
+		end
 		if walker then
 			local foot = if leg.side > 0 then walker.right else walker.left
 			local sole = at:PointToObjectSpace(Vector3.new(foot.x, at.Y, foot.z))
 			local walking = Legs.pose(torso, leg.side, sole.X, sole.Z, foot.up, foot.step)
-			posed = posed:Lerp(walking, body.weight)
+			if kicks then
+				-- it comes down under him and walks on from there, not out where the kick reached
+				local out = keyed * Vector3.new(0, -1, 0)
+				local down = at
+					* Vector3.new(leg.side * Legs.WIDTH, 0, math.clamp(out.Z, -0.8, 0.8))
+				foot.x, foot.z, foot.swing, foot.up, foot.step, foot.drag =
+					down.X, down.Z, nil, 0, 0, 0
+			end
+			posed = posed:Lerp(walking, body.weight * (1 - leg.own))
 		end
 		if posed ~= keyed then
 			joint.Transform = (torso * joint.C0):Inverse() * posed * joint.C1
 			leg.written = joint.Transform
 		else
+			if leg.written then -- a paused clip doesn't write it again
+				joint.Transform = leg.animated
+			end
 			leg.written = nil
 		end
 	end

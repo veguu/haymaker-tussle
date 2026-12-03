@@ -100,7 +100,12 @@ do
 	-- THE ELEMENTAL KITS' fighting styles (Config/AnimClipsKitStyles: stance, block, M1 string and specials of each),
 	-- and a legless Run twin of each swing that leaves the legs free. (`whole` ones need them: thrown on the run
 	-- without its legs, a kick showed no kick.)
-	local remade = (require :: any)(ReplicatedStorage.Shared.Config.AnimClipsKitMoves) -- takes the place of the keyed one
+	local remade: any = {} -- (gold/anim) takes the place of the keyed one
+	for _, module in ReplicatedStorage.Shared.Config.KitMoves:GetChildren() do
+		for name, clip in (require :: any)(module) do
+			remade[name] = clip
+		end
+	end
 	for name, keyed in require(ReplicatedStorage.Shared.Config.AnimClipsKitStyles) :: any do
 		if handClipWanted(name) then
 			local clip = remade[name] or KitClipBake.bake(keyed)
@@ -217,9 +222,9 @@ for kitId, prefix in ELEMENTAL_PREFIX do
 		if
 			clip
 			and string.sub(name, 1, 3) == "Hit"
-			and not string.find(CLIP_ARMS[prefix .. name], "Leg")
+			and (clip.steps or not string.find(CLIP_ARMS[prefix .. name], "Leg"))
 		then
-			STEPPING[prefix .. name] = true -- a kick keeps the legs it was keyed with
+			STEPPING[prefix .. name] = true -- a kick from before the remake keeps the legs it was keyed with
 		end
 	end
 	CLIP_ARMS[prefix .. "R"] = "Right Arm"
@@ -1039,11 +1044,10 @@ function AnimController:PlaySwing(
 		fighter.lastSide = side
 		fighter.strikeArm = (own and CLIP_ARMS[own]) or SWING_ARMS[side]
 		if STEPPING[chosen] and root then
-			LiveLegs.punch(
-				model,
-				stepRoom(model, root),
-				if fighter.strikeArm == "Left Arm" then -1 else 1
-			)
+			local kick = string.find(fighter.strikeArm :: string, "Leg") ~= nil
+			local right = string.find(fighter.strikeArm :: string, "Right") ~= nil
+			-- the punching side's leg comes through, or the one a kick stands on
+			LiveLegs.punch(model, stepRoom(model, root), if right ~= kick then 1 else -1, kick)
 		end
 		fighter.strikePending = {}
 		fighter.strikeTip = nil
