@@ -1311,6 +1311,8 @@ local function dragonBreath(character: Model, root: BasePart, _look: Vector3)
 	later(cfg.Startup, function()
 		local nextAt = 0
 		sound("dragon_roar", root, { cut = cfg.Seconds })
+		-- REDO v2: the screen warms as the fire pours (HBG's and JJS's big moves tint the screen)
+		Crater.tint(root.Position, Color3.fromRGB(255, 150, 70), 0.22, cfg.Seconds, 40)
 		every(cfg.Seconds, function(t)
 			if not root.Parent or root.Parent:GetAttribute("HT_Casting") == nil and t > 0.15 then
 				return false
