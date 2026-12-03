@@ -57,7 +57,8 @@ local function build(spec: Spec): any
 			drag = 10,
 			spread = { 8, 8 },
 			squash = if spec.swingSquash
-				then { { 0, spec.swingSquash }, { 1, spec.swingSquash / 2 } }
+				-- a spec gives it negative for "long"; Roblox stretches along the flight for POSITIVE (measured 2026-12-03)
+				then { { 0, -spec.swingSquash }, { 1, -spec.swingSquash / 2 } }
 				else nil,
 			z = 0.6,
 		},
@@ -202,6 +203,28 @@ local function build(spec: Spec): any
 			z = 1.3,
 			hot = true,
 		},
+		-- REDO v2 (design/kits/combat_research_v1.md section 1): GPO Kamishiki's hits throw 6-10 long, very thin bright
+		-- rays out of the contact point past the body, each hit at new angles; the hit spark carries the impact while the
+		-- animation carries the motion. Thin against soft (the vault's craft rules): a fraction of a torso wide, two
+		-- torsos long, gone in a tenth of a second.
+		{
+			name = "impact rays",
+			orient = "along", -- drawn along their flight, so the stretch reads as a ray out of the contact
+			tex = Lib.CapsuleStreak,
+			at = "torso",
+			size = { { 0, 0.4 }, { 1, 0.1 } },
+			life = { 0.08, 0.12 },
+			count = 8,
+			colour = "hot",
+			bright = 10,
+			emit = 1,
+			speed = { 50, 75 },
+			drag = 22,
+			spread = { 180, 180 },
+			squash = { { 0, 3 }, { 1, 2.5 } }, -- POSITIVE stretches along the flight (measured in Studio 2026-12-03: -3 gave short blobs); range -3..3
+			z = 1.6,
+			hot = true,
+		},
 		{
 			name = "smoke",
 			tex = spec.smoke,
@@ -298,7 +321,7 @@ Sets.Inferno = build({
 			speed = { 18, 26 },
 			drag = 8,
 			spread = { 10, 10 },
-			squash = { { 0, -2 }, { 1, -1 } },
+			squash = { { 0, 2 }, { 1, 1 } }, -- positive = long along the flight (measured)
 			z = 0.7,
 		},
 	},

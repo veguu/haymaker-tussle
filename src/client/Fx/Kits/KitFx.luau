@@ -833,7 +833,7 @@ local function galeStep(_character: Model, root: BasePart, look: Vector3)
 				speed = { 60, 90 },
 				drag = 4,
 				spread = { 6, 6 },
-				squash = { { 0, -3 }, { 1, -2 } },
+				squash = { { 0, 3 }, { 1, 2 } }, -- positive = long along the flight (measured)
 			}),
 		}, 1, nil, 0.4)
 	end)
@@ -1437,6 +1437,7 @@ local function quake(_character: Model, root: BasePart, _look: Vector3)
 			}),
 			L({
 				name = "floor rays",
+				orient = "along",
 				tex = Lib.CapsuleStreak,
 				size = { { 0, 0.5 }, { 1, 0 } },
 				life = { 0.18, 0.26 },
@@ -1447,7 +1448,7 @@ local function quake(_character: Model, root: BasePart, _look: Vector3)
 				speed = { 80, 120 },
 				drag = 6,
 				spread = { 84, 180 },
-				squash = { { 0, -4 }, { 1, -3 } },
+				squash = { { 0, 3 }, { 1, 2.5 } }, -- POSITIVE stretches along the flight (measured in Studio 2026-12-03: -3 gave short blobs); range -3..3
 				z = 1.5,
 			}),
 			L({
