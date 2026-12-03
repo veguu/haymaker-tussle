@@ -288,6 +288,7 @@ function MovementController:_bind(
 	-- The last ground punch's press: for Punch.MoveSeconds after it you run no faster than Punch.MoveSpeed
 	-- (Combat.stringSpeed). M1s don't stop you or step you any more (2026-11-16, kits-5b).
 	local punchPressedAt: number? = nil
+	local lastFrame = 1 / 60 -- seconds the last drawn frame took
 	local stepUntil = 0 -- a chain punch's step-in walks the puncher toward whoever is in front until then
 	-- A dash pressed while a punch's stun held you: it goes off as the stun ends (Combat.dashBuffered).
 	local dashPressedInStun: number? = nil
@@ -574,6 +575,7 @@ function MovementController:_bind(
 		local step = CombatConfig.Punch.StepSpeed
 		if not keepSpeed then
 			local someoneAhead = false
+			local room = math.huge
 			for _, other in CollectionService:GetTagged("HT_Combatant") do
 				local otherRoot = other ~= character and other:FindFirstChild("HumanoidRootPart")
 				if otherRoot and otherRoot:IsA("BasePart") then
@@ -587,13 +589,16 @@ function MovementController:_bind(
 						and math.abs(offset.Y) < 6
 					then
 						someoneAhead = true
-						break
+						room = math.min(room, along - CombatConfig.Punch.StepStop)
 					end
 				end
 			end
 			if someoneAhead then
 				stepUntil = os.clock() + punchCfg.MoveSeconds
 			end
+			-- Never more than the room left before the next frame: at 8 to 15 frames a second the full push went
+			-- into the target and out the other side (filmed 2026-12-03).
+			step = math.min(step, math.max(room, 0) / lastFrame)
 			if someoneAhead and state.speed < step then
 				state = Momentum.moving(state, faceX, faceZ, step)
 				-- One push on the body itself: the wall check below reads a speed the body doesn't have
@@ -816,6 +821,7 @@ function MovementController:_bind(
 	end
 
 	trove:BindToRenderStep(STEP_NAME, STEP_PRIORITY, function(dt: number)
+		lastFrame = math.clamp(dt, 1 / 240, 0.25)
 		-- Off (user, 2026-11-11): running or dashing into someone does nothing at all.
 		if bumpCfg.BumpsEnabled then
 			checkBumps(os.clock())

@@ -136,6 +136,10 @@ local OUT_L = { -1.45, 0.45, -0.1, -2.3, -0.9, -1.1 }
 
 -- Each kit: `stance`, `block` (arms only), and `hits`: { load = the pose the hit starts from, strike, held? }. The load
 -- of hit 1 is the stance. `limb` is what lands, for the swing's effects.
+-- pulled down and back past the hips: what the hands do as a knee or a front kick drives up between them
+local PULL_R = { 1.5, 0.35, -0.2, 2.0, -1.1, -1.4 }
+local PULL_L = { -1.5, 0.35, -0.2, -2.0, -1.1, -1.4 }
+
 local KITS = {}
 
 KITS.Inferno = {
@@ -306,14 +310,14 @@ KITS.Frost = {
 				L = CHIN_L,
 			},
 			strike = {
-				lean = -15,
+				lean = -24,
 				turn = -14,
 				hip = { 0.2, 0.55 },
 				drop = -0.02,
 				rf = { 0.35, 0.3 },
-				lf = { at = { 0, 3.4, 3.25 } },
+				lf = { at = { 0, 3.5, 3.6 } },
 				R = CHIN_R,
-				L = { -1.3, 0.1, 0.2, -1.5, -1.2, 1.3 },
+				L = PULL_L,
 			},
 		},
 		{
@@ -616,9 +620,9 @@ KITS.Beast = {
 				hip = { 0.2, 0.9 },
 				drop = -0.02,
 				rf = { 0.35, 0.8 },
-				lf = { at = { -0.15, 3.1, 2.75 } },
-				R = { at = { 0.65, 3.6, 2.4 } },
-				L = { at = { -0.75, 3.6, 2.4 } },
+				lf = { at = { -0.1, 3.4, 3.6 }, reach = 1.7 },
+				R = PULL_R,
+				L = PULL_L,
 			},
 		},
 		{
@@ -668,14 +672,14 @@ KITS.Dragon = {
 		{
 			limb = "Left Leg",
 			strike = {
-				lean = -18,
+				lean = -26,
 				turn = -18,
 				hip = { 0.2, 0.4 },
 				drop = -0.03,
 				rf = { 0.35, 0.1 },
-				lf = { at = { 0, 3.4, 3.2 } },
+				lf = { at = { 0, 3.5, 3.6 } },
 				R = CHIN_R,
-				L = { -1.4, 0.4, 0.1, -1.9, -1.2, 1.0 },
+				L = PULL_L,
 			},
 		},
 		{
@@ -697,7 +701,7 @@ KITS.Dragon = {
 				drop = 0.18,
 				lf = { -0.6, 1.6 },
 				rf = { 0.6, -0.9 },
-				R = { bar = { 0.5, 4.0, 3.0, -0.9, 4.5, 1.9 } },
+				R = { bar = { 0.55, 3.5, 1.6, -0.5, 4.1, 3.2 } },
 				L = CHIN_L,
 			},
 		},
@@ -721,7 +725,7 @@ KITS.Dragon = {
 				lf = { -0.5, 1.6 },
 				rf = { 0.7, -0.8 },
 				R = CHIN_R,
-				L = { bar = { -0.5, 4.0, 3.1, 0.9, 4.5, 2.0 } },
+				L = { bar = { -0.55, 3.5, 1.6, 0.5, 4.1, 3.2 } },
 			},
 		},
 		{
@@ -742,9 +746,9 @@ KITS.Dragon = {
 				hip = { -0.1, 1.1 },
 				drop = -0.1,
 				lf = { -0.35, 0.8 },
-				rf = { at = { 0.1, 3.5, 3.1 } },
-				R = { at = { 0.9, 3.4, 2.3 } },
-				L = { at = { -0.75, 3.7, 2.5 } },
+				rf = { at = { 0.1, 3.4, 3.6 }, reach = 1.7 },
+				R = PULL_R,
+				L = PULL_L,
 			},
 		},
 	},
