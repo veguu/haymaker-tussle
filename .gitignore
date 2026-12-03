@@ -82,3 +82,6 @@ design/kits/refs/work/
 
 # Clip blends replaced by newer scripts (2026-12-01), kept on disk for reference only
 animations/hand/superseded_v2/
+
+# The owner's inventory animations (keys, strips, catalogue) stay on their PC
+study/toolbox_anims/
