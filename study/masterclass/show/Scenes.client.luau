@@ -6,6 +6,7 @@ local Input = game:GetService("UserInputService")
 local Lighting = game:GetService("Lighting")
 local RS = game:GetService("ReplicatedStorage")
 local Player = require(RS:WaitForChild("Player"))
+local Flower = require(RS:WaitForChild("Flower"))
 local data = { looks = Http:JSONDecode(require(RS:WaitForChild("Looks"))), clips = {} }
 for _, m in RS:WaitForChild("Clips"):GetChildren() do
 	data.clips[m.Name] = Http:JSONDecode(require(m))
@@ -160,7 +161,11 @@ local function start(name)
 	end)
 	for _, m in scene:GetDescendants() do
 		if m:IsA("Motor6D") and m.Part1 then
-			joints[m.Part1.Name] = m
+			local rig = m:FindFirstAncestorOfClass("Model") -- with two people in a scene, each brings a clip of their own
+			local clip = data.clips[rig and rig:GetAttribute("Clip") or scene:GetAttribute("Clip") or ""]
+			if clip and clip[m.Part1.Name] then
+				table.insert(joints, { m, clip })
+			end
 		elseif
 			m:IsA("Trail")
 			and not m:FindFirstAncestor("Piece")
@@ -176,11 +181,13 @@ local function start(name)
 		scene = scene,
 		cues = cues,
 		joints = joints,
-		clip = data.clips[scene:GetAttribute("Clip") or ""],
 		cam = data.clips[scene:GetAttribute("CamClip") or ""],
 		look = data.looks[scene:GetAttribute("Look") or ""] or {},
 		length = scene:GetAttribute("Length"),
 		next = 1,
+		flower = if scene:FindFirstChild("FlowerAt")
+			then Flower.new(made, scene.FlowerAt.Position, scene.FlowerAt:GetAttributes())
+			else nil,
 	}
 	clock = 0
 	bloom.Size, bloom.Intensity = scene:GetAttribute("BloomSize") or 24, scene:GetAttribute("Bloom") or 1
@@ -196,16 +203,17 @@ RunService.PreSimulation:Connect(function()
 		return
 	end
 	clock += dt * 60 * speed
-	for part, m in now.joints do
-		if now.clip and now.clip[part] then
-			m.Transform = frame(now.clip, part, clock)
-		end
+	for _, j in now.joints do
+		j[1].Transform = frame(j[2], j[1].Part1.Name, clock)
 	end
 	while now.cues[now.next] and clock >= now.cues[now.next][1] do
 		for _, name in now.cues[now.next][2] do
 			fire(now.scene, name)
 		end
 		now.next += 1
+	end
+	if now.flower then
+		now.flower(clock)
 	end
 	if clock > now.length and looping then
 		start(now.scene.Name)

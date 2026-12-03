@@ -96,14 +96,14 @@ for n,src_ in(("Cube","cube2"),("Block","template")):
     for k in q.walk():
         if k.cls in("Part","MeshPart"): k.props.update(Anchored=True,CanCollide=False,CanQuery=False,CanTouch=False,CastShadow=False)
 # ---- mine
-for m in("fx_ink","fx_prism","fx_cube"):
+for m in("fx_ink","fx_prism","fx_cube","fx_bloom"):
     if os.path.exists("tools/%s.py"%m): __import__(m).add(sys.modules[__name__])
 # ---- scripts
 boom=rbx.load(D+"SlashboomOSjax.rbxl")[0]; T_={c:next(x for r in boom for x in r.walk() if x.cls==c) for c in("LocalScript","ModuleScript")}
 def script(cls,name,parent,src):
     x=rbxw.new(cls,name,parent,**T_[cls].props); x.props.update(Source=src,Name=name); x.props["ScriptGuid"]="{%08X-0000-4000-8000-000000000000}"%x.ref
 read=lambda p:open(p,encoding="utf-8").read()
-script("ModuleScript","Player",rs,read("show/Player.luau"))
+script("ModuleScript","Player",rs,read("show/Player.luau")); script("ModuleScript","Flower",rs,read("show/Flower.luau"))
 J=lambda v:"return [==["+json.dumps(v,separators=(",",":"))+"]==]"
 script("ModuleScript","Looks",rs,J(looks)); cf=rbxw.new("Folder","Clips",rs)   # one module per clip: a script may not pass 200,000 characters
 for n,c in clips.items(): script("ModuleScript",n,cf,J(c)); assert len(J(c))<195000,(n,len(J(c)))

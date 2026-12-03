@@ -197,6 +197,7 @@ local function ribbon(at)
 			local p = piece:Clone()
 			p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
 			p.CFrame = CFrame.new(path[1])
+			local tumble = if p.Transparency < 1 then Random.new():NextUnitVector() * 11 else nil -- real lumps turn over
 			local last = 0
 			for _, t in p:GetDescendants() do
 				if t:IsA("Trail") then
@@ -213,6 +214,9 @@ local function ribbon(at)
 				local w = 1 - k
 				p.CFrame =
 					CFrame.new(w ^ 3 * path[1] + 3 * w * w * k * path[2] + 3 * w * k * k * path[3] + k ^ 3 * path[4])
+				if tumble then
+					p.CFrame *= CFrame.Angles(tumble.X * k, tumble.Y * k, tumble.Z * k)
+				end
 			end, function()
 				task.delay(last, p.Destroy, p)
 			end)
