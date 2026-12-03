@@ -219,7 +219,41 @@ end
 
 local function fireBlast(at: Vector3, radius: number)
 	local cf = CFrame.new(at)
+	-- REDO v2: the fire references' explosion (Blox Fruits' Dragon explosion MGHU2mlclyA, the fire moveset wauPbM7qSWE;
+	-- research v1 section 2): a big billowing cream-to-orange puff, long rays, then a DARK smoke puff rolling up after
+	-- the bright part is gone, and the screen warmed for a moment.
+	Crater.tint(at, Color3.fromRGB(255, 150, 70), 0.3, 0.25, 40)
 	burst("Fireball", cf, {
+		L({
+			name = "billow",
+			tex = Lib.VsCartoonSmoke,
+			size = { { 0, radius * 0.6 }, { 0.4, radius * 1.0 }, { 1, radius * 1.15 } },
+			life = { 0.45, 0.6 },
+			count = 4,
+			colour = "mid",
+			bright = 1.2,
+			emit = 0.5,
+			speed = { 6, 12 },
+			drag = 4,
+			spread = { 180, 180 },
+			z = 0.8,
+		}),
+		L({
+			name = "blast rays",
+			orient = "along",
+			tex = Lib.CapsuleStreak,
+			size = { { 0, 0.6 }, { 1, 0.1 } },
+			life = { 0.12, 0.18 },
+			count = 10,
+			colour = "white",
+			bright = 8,
+			emit = 1,
+			speed = { 90, 130 },
+			drag = 12,
+			spread = { 180, 180 },
+			squash = { { 0, 3 }, { 1, 2.5 } }, -- positive = long along the flight (measured)
+			z = 1.5,
+		}),
 		flash(radius * 0.7),
 		L({
 			name = "fire ball",
@@ -296,6 +330,28 @@ local function fireBlast(at: Vector3, radius: number)
 			z = -1,
 		}),
 	}, 1, nil, 1.3)
+	-- the dark smoke after the fire (the reference's last beat: a charcoal puff rolling up as the orange dies)
+	later(0.15, function()
+		burst("Fireball", CFrame.new(at), {
+			L({
+				name = "after smoke",
+				tex = Lib.VsCloudPuffs,
+				size = { { 0, radius * 0.9 }, { 1, radius * 1.5 } },
+				life = { 0.9, 1.2 },
+				count = 5,
+				colour = "dark",
+				bright = 0.2,
+				emit = 0,
+				speed = { 3, 7 },
+				drag = 2,
+				spread = { 60, 60 },
+				accel = Vector3.new(0, 4, 0),
+				rot = { 0, 360 },
+				transp = { { 0, 0.1 }, { 0.6, 0.3 }, { 1, 1 } },
+				z = -0.4,
+			}),
+		}, 1, nil, 1.4)
+	end)
 end
 
 local function fireball(character: Model, root: BasePart, look: Vector3)
@@ -430,6 +486,9 @@ local function combust(_character: Model, root: BasePart, _look: Vector3)
 	local start = root.Position
 	later(cfg.Startup, function()
 		local floor = floorAt(start)
+		-- REDO v2: the launch cracks the floor under it (the references' ground hits: solid chunks, a warm tint)
+		Crater.ring(floor, 1.4, 4.5, 9, 1.2, 0.8)
+		Crater.tint(floor, Color3.fromRGB(255, 140, 60), 0.28, 0.25, 40)
 		burst("Combust", CFrame.new(floor + UP * 0.2), {
 			flash(6),
 			L({
@@ -1185,6 +1244,9 @@ local function beastLeap(_character: Model, root: BasePart, _look: Vector3)
 				return true
 			end
 			local floor = floorAt(root.Position)
+			-- REDO v2: the landing breaks the floor (TSB's downslam slabs, HBG's chunks)
+			Crater.ring(floor, 1.8, 5.5, 10, 1.4, 0.9)
+			Crater.throw(floor, 5, 26, 0.8)
 			burst("BeastLeap", CFrame.new(floor + UP * 0.3), {
 				flash(5),
 				groundRing(Lib.RingBurstInk, 1, cfg.Radius * 2.3, "dark", 0.5),
@@ -1573,6 +1635,11 @@ local function tackle(_character: Model, root: BasePart, _look: Vector3)
 	later(cfg.Startup, function()
 		-- the shoulder drives off (no contact cue reaches the client, so the thud lands on the drive)
 		sound("bruiser_tackle", root)
+		-- the drive-off: a white shock ring round the feet and a burst of dust (TSB dash starts)
+		burst("Tackle", CFrame.new(floorAt(root.Position) + UP * 0.2), {
+			groundRing(Lib.VsRingShock, 1, 7, "light", 0.3),
+			smoke(Lib.VsCloudPuffs, 2.6, "deep", 0.7, 5),
+		}, 1, nil, 0.8)
 		local nextAt = 0
 		every(cfg.Seconds, function(t)
 			if not root.Parent then
@@ -1584,8 +1651,9 @@ local function tackle(_character: Model, root: BasePart, _look: Vector3)
 				burst("Tackle", CFrame.new(floorAt(root.Position) + UP * 0.2), {
 					L({
 						name = "run dust",
-						tex = Lib.VsDust,
-						size = { { 0, 2 }, { 1, 3.5 } },
+						tex = Lib.VsCloudPuffs, -- REDO v2: puffy shaded dust kicked up behind (the dash references)
+						size = { { 0, 1.6 }, { 0.4, 2.8 }, { 1, 3.2 } },
+						rot = { 0, 360 },
 						life = { 0.5 },
 						colour = "deep",
 						bright = 0.3,
