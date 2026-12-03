@@ -26,6 +26,7 @@ ROOT = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
 G = os.path.join(HERE, "..", "out", "suite", "castle_game")
 OUT = os.path.join(ROOT, "src", "shared", "Config", "CastleLife")
 LIMIT = 40000
+SPLIT = {"Crowd": 20000}  # a piece that keeps its two modules (Crowd_1, Crowd_2 are in the place) though it would fit in one
 IDENT = [0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1]
 
 
@@ -89,7 +90,7 @@ def config(d, check):
         chunks, cur, size = [], [], 0
         for nd in nodes:
             s = node(nd)
-            if size + len(s) > LIMIT and cur and (nd["rig"] != cur[-1][0]["rig"] or piece == "Dragon"):
+            if size + len(s) > SPLIT.get(piece, LIMIT) and cur and (nd["rig"] != cur[-1][0]["rig"] or piece == "Dragon"):
                 chunks.append(cur)
                 cur, size = [], 0
             cur.append((nd, s))

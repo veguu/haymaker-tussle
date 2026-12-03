@@ -38,8 +38,12 @@ only in the Team Create place and is kept when you save or publish it.
 
 ## Every time you work
 
-1. **Get the latest first:** `git pull`
-2. Start Rojo: `rojo serve default.project.json`, then Connect from the Rojo plugin in Studio.
+1. **Get the latest first:** `git pull`. On any branch other than main ALSO run `git pull origin main`: a plain
+   `git pull` there never brings main's new code, and that is how the place lost code four times.
+2. **Run the guard, then Rojo:** `python tools/sync_guard.py --serve`, then Connect from the Rojo plugin in Studio.
+   It starts `rojo serve` only when your copy has everything in main and the place holds nothing you would wipe out.
+   If it says STOP, don't sync: read its list, ask whoever wrote those scripts, pull, and run it again.
+   It needs Python 3.10+ and Studio open in Edit mode with its MCP server on (Assistant > ... > Settings > MCP Servers).
 3. Edit the files in `src/` with your editor. Check before you share:
    `lune run test` (tests), `selene src` (lint), `stylua src tests` (format).
 4. **Share your work** when a piece works:
@@ -53,6 +57,7 @@ only in the Team Create place and is kept when you save or publish it.
 
 ## The rules that stop lost work
 
+- **Run `python tools/sync_guard.py` before EVERY sync**, also with another tool or an AI agent. Pressing Connect without it is not protected.
 - **Pull before you sync into Studio.** Rojo makes Studio match YOUR files. If your files are old,
   you put old code into the shared place and hide the other person's newer code.
 - **Only one person runs Rojo into the Team Create place at a time.** Agree out loud who is syncing.
