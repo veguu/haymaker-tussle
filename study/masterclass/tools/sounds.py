@@ -18,5 +18,16 @@ def cross():
     m.put(T(B(L("b_pop1"),lo=300,hi=4500),.05,.05),105,-17)                      # the fist closes
     m.put(T(B(K(L("b_fire2"),.9),lo=40,hi=3200),1.1,.8),121,-9,silent_before=114)   # the X
     return m
+def thunder():
+    m=Mix(5.2)
+    m.put(B(L("b_flap2")[int(.6*SR):int(1.25*SR)],lo=70,hi=2200),31,-17)                                  # up: one heavy flap of air
+    m.put(T(B(L("bolt1"),lo=200,hi=7000),.35,.5),66,-11)                          # struck: the only sharp sound
+    m.put(T(B(K(L("b_thud2"),.9),lo=35,hi=2600),.36,.3),91,-7,silent_before=88)    # down: the ground
+    return m
+def tidal():
+    m=Mix(5.2)
+    m.put(B(L("b_flap2")[int(.6*SR):int(1.25*SR)],lo=70,hi=2200),31,-18)         # up: one flap of air
+    m.put(B(L("wave1"),lo=40,hi=7000),63,-6,silent_before=58)                     # the wave. Its own tail is the rain
+    return m
 if __name__=="__main__":
     n=sys.argv[1]; globals()[n]().save(n,.8)

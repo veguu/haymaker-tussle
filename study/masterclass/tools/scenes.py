@@ -96,7 +96,7 @@ for n,src_ in(("Cube","cube2"),("Block","template")):
     for k in q.walk():
         if k.cls in("Part","MeshPart"): k.props.update(Anchored=True,CanCollide=False,CanQuery=False,CanTouch=False,CastShadow=False)
 # ---- mine
-for m in("fx_ink","fx_prism","fx_cube","fx_bloom","fx_cosmo","fx_cross"):
+for m in("fx_ink","fx_prism","fx_cube","fx_bloom","fx_cosmo","fx_cross","fx_thunder","fx_tidal"):
     if os.path.exists("tools/%s.py"%m): __import__(m).add(sys.modules[__name__])
 # ---- scripts
 boom=rbx.load(D+"SlashboomOSjax.rbxl")[0]; T_={c:next(x for r in boom for x in r.walk() if x.cls==c) for c in("LocalScript","ModuleScript")}

@@ -108,3 +108,14 @@ def place(S,parts,parent,old,new,R=I,size=1.,skip=(),life=1.,hue=None,z=0.):
             if k.cls=="Attachment" and size!=1: a=k.props["CFrame"]; k.props["CFrame"]=tuple(v*size for v in a[:3])+tuple(a[3:])
             if k.cls=="ParticleEmitter": scale(k,size,1.,life); k.props["Enabled"]=False; k.props["ZOffset"]=float(k.props.get("ZOffset",0))+z
             if k.cls=="ParticleEmitter" and hue: k.props["Color"]=[(t,*hue(r,g,b)) for t,r,g,b in k.props["Color"]]
+def take(S,source,names,parent,dur=None,size=1.,life=1.,hue=None,rate=1.,z=0.,count=None):
+    """whole attachments of a downloaded effect, with their own places and directions. dur = how long a continuous one runs here"""
+    for src in source.children:
+        if src.name not in names or src.cls!="Attachment": continue
+        q=S.rbxw.clone(src,parent); c=q.props["CFrame"]; q.props["CFrame"]=tuple(v*size for v in c[:3])+tuple(c[3:])
+        for k in q.walk():
+            if k.cls!="ParticleEmitter": continue
+            a=S.rbx.attrs(k.props.get("AttributesSerialize") or b"") or {}; scale(k,size,1.,life); p=k.props; p["Enabled"]=False; p["ZOffset"]=float(p.get("ZOffset",0))+z; p["Rate"]=float(p["Rate"])*rate
+            if hue: p["Color"]=[(t,*hue(r,g,b)) for t,r,g,b in p["Color"]]
+            d=float(a.get("EmitDuration",0) or 0); n=a.get("EmitCount")
+            p["AttributesSerialize"]=S.rbxw.attrs(EmitCount=count if count is not None else int(n) if n else (0 if d else 1),EmitDelay=float(a.get("EmitDelay",0) or 0),EmitDuration=min(d,dur) if dur else d)
