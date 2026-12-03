@@ -106,7 +106,7 @@ def encode(v, n, tol, slack=3.5):
     return out
 
 
-def channels(L, n, pre, far, loc_tol=0.02, rot_tol=0.004, slack=3.5):
+def channels(L, n, pre, far, loc_tol=0.02, rot_tol=0.004, slack=3.5, up=None):
     """Local matrices L[0..n-1] (rigid; scale apart) -> six channels relative to `pre`, the scale channels, the biggest error (studs, rad)."""
     inv = pre.inverted()
     P, E, S, last = [], [], [], None
@@ -121,7 +121,20 @@ def channels(L, n, pre, far, loc_tol=0.02, rot_tol=0.004, slack=3.5):
     ends = E[0] + np.round((2 * E[-1] - E[-2] - E[0]) / TAU) * TAU
     E, P, S = np.vstack([E, ends]), np.vstack([P, P[0]]), np.vstack([S, S[0]])
     lt, rt = loc_tol + 0.0002 * far, rot_tol + 0.000006 * far
+    if up:  # the cheering: two sines as they are, whatever else lifts it (the dragon's wave) as keys under them
+        H, hops, ph = up
+        x = TAU * hops * np.arange(n + 1) / LOOP + ph
+        P[:, 2] -= H * (0.6 - 0.5 * np.cos(x) - 0.1 * np.cos(2 * x))
     c = [encode(P[:, i], n, lt, slack) for i in range(3)] + [encode(E[:, i], n, rt, slack) for i in range(3)]
+    if up:
+        z = c[2] if isinstance(c[2], dict) else {"b": c[2]}
+        if "k" in z:
+            z["k"] = [round(q + 0.6 * H, 4) if i % 2 else q for i, q in enumerate(z["k"])]
+        else:
+            z["b"] = round(z["b"] + 0.6 * H, 5)
+        w = TAU * hops / LOOP
+        z["s"] = z.get("s", []) + [[round(0.5 * H, 5), round(w, 9), round((ph - math.pi / 2) % TAU, 6)], [round(0.1 * H, 5), round(2 * w, 9), round((2 * ph - math.pi / 2) % TAU, 6)]]
+        c[2] = z
     return c, S
 
 
@@ -155,7 +168,19 @@ for f in range(LOOP):
     bpy.context.scene.frame_set(f + 1)
     for nm, o in obj.items():
         W[nm].append(o.matrix_world.copy())
-off = [nm for nm, d in known.items() if max(abs(a - b) for r, s in zip(d["m"], W[nm][0]) for a, b in zip(r, s)) > 0.002]
+# the parts in the place stand where castle_game.py had them (its life.json): that is every node's w0, whatever the motion does now (the crowds'
+# cheering, map4s-3, starts them elsewhere in the air and leaning)
+CH = lf["CHEER"]
+
+
+def stands_off(nm, d):
+    m = W[nm][0]
+    if known[nm]["blender"] in CH:  # (a part hangs from its node's frame by a fixed offset, so only where it stands must hold)
+        return max(abs(m[i][3] - d["m"][i][3]) for i in (0, 1)) > 0.002
+    return max(abs(a - b) for r, s in zip(d["m"], m) for a, b in zip(r, s)) > 0.002
+
+
+off = [nm for nm, d in known.items() if stands_off(nm, d)]
 print("FRAMES against castle_game's life.json: %d parts, %d off %s" % (len(known), len(off), off[:4]), flush=True)
 assert not off
 
@@ -199,8 +224,8 @@ for nm, o in obj.items():
         L = [pw[f].inverted() @ W[nm][f] for f in range(n)]
         pre = Matrix.Translation(L[0].translation)
     far = W[nm][0].translation.length
-    c, S = channels(L, n, pre, far)
-    nd = {"name": nm, "piece": PIECE[known[nm]["piece"]], "parent": name_of[par.name] if par else None, "template": "map", "pre": cf(pre), "c": c, "w0": cf(W[nm][0]), "_pre": pre}
+    c, S = channels(L, n, pre, far, up=CH.get(o.name))
+    nd = {"name": nm, "piece": PIECE[known[nm]["piece"]], "parent": name_of[par.name] if par else None, "template": "map", "pre": cf(pre), "c": c, "w0": cf(Matrix(known[nm]["m"])), "_pre": pre}
     if np.ptp(S, axis=0).max() > 0.02:
         assert kind in ("flame", "eyes"), (nm, "changes size")
         z = encode(S[:, 2] / S[0, 2], n, 0.02)

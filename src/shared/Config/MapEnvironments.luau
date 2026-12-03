@@ -1511,7 +1511,9 @@ MapEnvironments.Maps.castle = {
 			-- by the SCREEN (Core/LifeTracks.pace): a step of at most `px` pixels, so a rig moves every frame when its
 			-- pixels need it and up to every `most` frames when they do not; a whole movement under `still` pixels keeps
 			-- still (folk turning on the spot at 600 studs)
-			screen = { px = 1.5, most = 6, still = 2 },
+			-- (1.2, not 2: at 2 one third of the joust's gallery and two villagers stood still; owner 2026-12-03: "Make it
+			-- so they're all cherring")
+			screen = { px = 1.5, most = 6, still = 1.2 },
 			phoneScreen = { px = 3, most = 6, still = 4 }, -- untested: phones come at the very end
 			pieces = {
 				Flags = { phone = 24 },
