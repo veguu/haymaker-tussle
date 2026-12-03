@@ -1095,66 +1095,79 @@ end
 
 -- ---- BEAST ---------------------------------------------------------------------------------------------------------
 
-local function rake(root: BasePart, index: number, last: boolean)
-	local look = flat(root.CFrame.LookVector)
-	local at = root.Position + look * 3 + UP * 0.4
-	local tilt = if index % 2 == 0 then 25 else -25
-	burst("Maul", CFrame.lookAt(at, at + look), {
-		L({
-			name = "rake",
-			tex = Lib.VsScratch,
-			size = if last then 7 else 5,
-			life = { 0.18 },
-			colour = "light",
-			bright = 4,
-			emit = 0.6,
-			rot = { tilt, tilt },
-			z = 1.2,
-		}),
-		L({
-			name = "rake dark",
-			tex = Lib.VsScratch,
-			size = if last then 7.6 else 5.4,
-			life = { 0.2 },
-			colour = "dark",
-			bright = 0,
-			emit = 0,
-			rot = { tilt, tilt },
-			z = 0.2,
-		}),
-		L({
-			name = "rake streaks",
-			tex = Lib.ShadedSlash33,
-			size = if last then 6 else 4.5,
-			life = { 0.16 },
-			count = 1,
-			colour = "mid",
-			bright = 3,
-			emit = 0.4,
-			rot = { tilt + 90, tilt + 90 },
-			z = 1,
-		}),
-		L({
-			name = "chips",
-			tex = Lib.StarChunkShaded,
-			size = { { 0, 0.6 }, { 1, 0 } },
-			life = { 0.3 },
-			count = 4,
-			colour = "light",
-			bright = 2,
-			emit = 0.3,
-			speed = { 10, 16 },
-			drag = 6,
-			spread = { 70, 70 },
-			accel = Vector3.new(0, -30, 0),
-		}),
-	}, 1, root, 0.4)
-	-- the last claw is an artist's original sweep; the dust is for a place without the model
-	if last and not PackFx.play("ClawSweep", root.Position, 1, look) then
-		burst("Maul", CFrame.new(floorAt(root.Position) + UP * 0.2), {
-			rollDust(5, "deep", 0.6),
-		}, 1, nil, 0.7)
+-- The claw marks (owner 2026-12-02: "straight or diagonal facing forward, centered to aim at the torso", smaller, and "red
+-- is better than orange"). Three short parallel lines in front of the Beast at torso height, swiped from one end to the
+-- other and wiped off the same way. They hang on the Beast's own root, so a lunge can't smear them.
+local CLAW_AHEAD = 2.6 -- studs in front: the chest of the one it claws
+local CLAW_LENGTH = 3.2 -- long enough for the ends to show past the Beast from behind
+local CLAW_GAP = 0.55 -- between neighbouring lines
+local CLAW_SWIPE, CLAW_HOLD, CLAW_WIPE = 0.06, 0.05, 0.1 -- s
+local CLAW_LOOKS = {
+	-- { width, colour, brightness, glow, how far toward the camera }: a dark edge, then the red line on top
+	{ 0.42, Color3.fromRGB(70, 0, 8), 1, 0, 0.1 },
+	{ 0.24, Color3.fromRGB(255, 30, 36), 2.5, 0.4, 0.2 },
+}
+
+local function clawMarks(root: BasePart, slant: number, size: number)
+	local holder = Instance.new("Folder")
+	holder.Name = "HT_ClawMarks"
+	holder.Parent = root
+	local way = Vector3.new(math.sin(math.rad(slant)), -math.cos(math.rad(slant)), 0) -- the swipe, always downward
+	local side = Vector3.new(-way.Y, way.X, 0)
+	local lines = {}
+	for index = -1, 1 do
+		-- the middle claw is the longest
+		local half = way * CLAW_LENGTH * size * (if index == 0 then 0.5 else 0.41)
+		local middle = side * index * CLAW_GAP * size + Vector3.new(0, 0, -CLAW_AHEAD)
+		local ends: { Attachment } = {} -- tail, widest point, tip
+		for i = 1, 3 do
+			local point = Instance.new("Attachment")
+			point.Name = "HT_Claw"
+			point.Position = middle - half
+			point.Parent = root
+			ends[i] = point
+		end
+		for _, look in CLAW_LOOKS do
+			for i = 1, 2 do -- two halves, so a line is thin at both ends
+				local beam = Instance.new("Beam")
+				beam.Attachment0, beam.Attachment1 = ends[i], ends[i + 1]
+				beam.FaceCamera = true
+				beam.Segments = 1
+				beam.Width0 = if i == 1 then 0 else look[1] * size
+				beam.Width1 = if i == 1 then look[1] * size else 0
+				beam.Color = ColorSequence.new(look[2])
+				beam.Brightness, beam.LightEmission, beam.ZOffset = look[3], look[4], look[5]
+				beam.LightInfluence = 0
+				beam.Transparency = NumberSequence.new(0)
+				beam.Parent = holder
+			end
+		end
+		table.insert(lines, { ends = ends, from = middle - half, to = middle + half })
 	end
+	local total = CLAW_SWIPE + CLAW_HOLD + CLAW_WIPE
+	every(total, function(t)
+		local drawn = math.clamp(t / CLAW_SWIPE, 0, 1)
+		local wiped = math.clamp((t - CLAW_SWIPE - CLAW_HOLD) / CLAW_WIPE, 0, 1)
+		for _, line in lines do
+			line.ends[1].Position = line.from:Lerp(line.to, wiped)
+			line.ends[2].Position = line.from:Lerp(line.to, (wiped + drawn) / 2)
+			line.ends[3].Position = line.from:Lerp(line.to, drawn)
+		end
+		return true
+	end)
+	later(total, function()
+		holder:Destroy()
+		for _, line in lines do
+			for _, point in line.ends do
+				point:Destroy()
+			end
+		end
+	end)
+end
+
+local function rake(root: BasePart, index: number, last: boolean)
+	-- the right hand swipes down to the left, the left hand down to the right; the last one is bigger
+	clawMarks(root, if index % 2 == 1 then -38 else 38, if last then 1.35 else 1)
 	sound("beast_rake", root, { pitch = 1 + index * 0.04 })
 end
 

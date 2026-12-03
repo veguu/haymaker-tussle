@@ -108,6 +108,7 @@ export type Flight = {
 	-- With a taper the speed is a curve (Moves.dashSpeedAt): most of the push at the start, easing down to
 	-- exitSpeed, covering the same distance in the same time. Without one it is `speed` throughout.
 	taper: number?,
+	behind: number?, -- never closer than this to a fighter ahead: it follows them instead of running through
 	stopWhen: (() -> boolean)?, -- checked every step: true ends it ("contact")
 	-- Why it ended: "arrived", "landed", "contact", "blocked" (something solid), "stunned" or "knocked".
 	onEnd: ((reason: string) -> ())?,
@@ -1336,7 +1337,24 @@ function MovementController:_bind(
 				local pace = math.min(
 					asked,
 					math.max((f.distance - travelled) / math.max(dt, 1 / 240), f.exitSpeed or 0)
-				);
+				)
+				if f.behind and along then
+					for _, other in CollectionService:GetTagged("HT_Combatant") do
+						local otherRoot = other ~= character
+							and other:FindFirstChild("HumanoidRootPart")
+						if otherRoot and otherRoot:IsA("BasePart") then
+							local offset = otherRoot.Position - root.Position
+							local ahead = offset:Dot(along)
+							local across = (offset - along * ahead) * Vector3.new(1, 0, 1)
+							if ahead > 0 and across.Magnitude < 3 and math.abs(offset.Y) < 6 then
+								pace = math.min(
+									pace,
+									math.max(ahead - f.behind, 0) / math.max(dt, 1 / 240)
+								)
+							end
+						end
+					end
+				end
 				(f :: any).lastPace = pace
 				if f.ground and along then
 					humanoid.WalkSpeed = pace

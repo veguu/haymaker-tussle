@@ -582,6 +582,7 @@ local CombatConfig = {
 			Startup = 0.12,
 			LungeSpeed = 60,
 			LungeSeconds = 0.55,
+			Behind = 3.5, -- studs kept from the one being clawed, so the lunge never runs through them
 			Rakes = 4,
 			RakeSeconds = 0.13,
 			Range = 8,

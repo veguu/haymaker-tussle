@@ -88,6 +88,7 @@ for i = 3, #process.args do
 		body.Size = roblox.Vector3.new(1, 1, 1)
 		body.Transparency = 1
 		body.Anchored = true
+		piece.CFrame = roblox.CFrame.new() -- centred on it, not where it sat in the bigger effect
 		piece.Parent = body
 		piece = body
 	end
