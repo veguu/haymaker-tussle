@@ -151,6 +151,9 @@ local CHAIN_SWINGS: { [string]: { string } } = {
 local STEPPING: { [string]: boolean } =
 	{ JabLeft = true, JabRight = true, BoxHookLeft = true, StraightRight = true }
 local STEP_MAX_SPEED = 32
+-- Between these speeds a fighter walks (LiveLegs) in place of Roblox's stock walk, which swings straight legs and never lifts
+-- them. Faster is the sprint.
+local WALK_FROM, WALK_TO = 1.5, 18
 -- Which arm each of those clips punches with (for the swing's effects), whatever side the server named.
 local CLIP_ARMS: { [string]: string } = {
 	JabLeft = "Left Arm",
@@ -1039,10 +1042,14 @@ function AnimController:PlaySwing(
 		end
 		fighter.swingName = chosen
 		fighter.lastSide = side
-		if STEPPING[chosen] and root then
-			LiveLegs.punch(model, stepRoom(model, root))
-		end
 		fighter.strikeArm = (own and CLIP_ARMS[own]) or SWING_ARMS[side]
+		if STEPPING[chosen] and root then
+			LiveLegs.punch(
+				model,
+				stepRoom(model, root),
+				if fighter.strikeArm == "Left Arm" then -1 else 1
+			)
+		end
 		fighter.strikePending = {}
 		fighter.strikeTip = nil
 		-- The lead-in to the strike is stretched over the whole windup, so the fist lands when the server
@@ -1675,10 +1682,18 @@ function AnimController:KnitStart()
 			local name = fighter.swingName
 			local track = name and fighter.tracks[name]
 			local playing = track ~= nil and track.IsPlaying
+			local steps = playing and STEPPING[name :: string] == true
+			if not playing and not fighter.skidding and not fighter.wasBraking then
+				steps = fighter.lastSpeed > WALK_FROM
+					and fighter.lastSpeed < WALK_TO
+					and not fighter.dashing
+					and not fighter.cutscene
+					and model:GetAttribute("HT_Stunned") == nil
+			end
 			LiveLegs.update(
 				model,
 				dt,
-				playing and STEPPING[name :: string] == true and not fighter.wasAirborne,
+				steps and not fighter.wasAirborne,
 				if playing then fighter.strikeArm else nil
 			)
 		end

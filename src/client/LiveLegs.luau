@@ -1,9 +1,9 @@
 --!strict
 -- LiveLegs - poses every fighter's legs on top of the animations, each frame, only for what this client shows.
 --
--- Every leg keeps its foot behind its knee (Core/Legs.bend), whatever clip is playing, the stock walk included. While a
--- fighter throws a basic punch that steps (AnimController's STEPPING), the feet walk instead: planted ones stay where they
--- are in the world. Runs in PreSimulation: the animations have set the joints by then and the physics has not used them yet.
+-- Every leg keeps its foot behind its knee (Core/Legs.bend), whatever clip is playing. While a fighter walks, or throws a
+-- basic punch that steps (AnimController's STEPPING), the feet take real steps instead: planted ones stay where they are in
+-- the world. Runs in PreSimulation: the animations have set the joints by then and the physics has not used them yet.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Legs = require(ReplicatedStorage.Shared.Core.Legs)
@@ -52,32 +52,42 @@ local function headingOf(root: BasePart): number
 	return math.atan2(-look.X, -look.Z)
 end
 
---- A punch that steps was thrown. `travel` is how far, in studs, it will carry the body the way it faces.
-function LiveLegs.punch(model: Model, travel: number)
+-- Starts the feet walking from wherever the animation has them.
+local function begin(body: Body)
+	local at = body.root.Position
+	local walker = Legs.new(at.X, at.Z, headingOf(body.root))
+	for _, leg in body.legs do
+		local part = leg.joint.Part1
+		if part then
+			local sole = part.CFrame * Vector3.new(0, -part.Size.Y / 2, 0)
+			local foot = if leg.side > 0 then walker.right else walker.left
+			foot.x, foot.z = sole.X, sole.Z
+		end
+	end
+	body.walker = walker
+end
+
+--- A punch that steps was thrown. `travel` is how far, in studs, it will carry the body the way it faces, and `side` is the
+--- punching arm's: 1 right, -1 left.
+function LiveLegs.punch(model: Model, travel: number, side: number)
 	local body = bodyOf(model)
 	if not body then
 		return
 	end
-	local root, heading = body.root, headingOf(body.root)
-	local at = root.Position
 	if not body.walker or body.weight <= 0 then
-		-- the feet start from wherever the animation has them
-		local walker = Legs.new(at.X, at.Z, heading)
-		for _, leg in body.legs do
-			local part = leg.joint.Part1
-			if part then
-				local sole = part.CFrame * Vector3.new(0, -part.Size.Y / 2, 0)
-				local foot = if leg.side > 0 then walker.right else walker.left
-				foot.x, foot.z = sole.X, sole.Z
-			end
-		end
-		body.walker = walker
+		begin(body)
 	end
-	local look = root.CFrame.LookVector
-	Legs.punch(body.walker, at.X + look.X * travel, at.Z + look.Z * travel)
+	local at, look = body.root.Position, body.root.CFrame.LookVector
+	Legs.punch(
+		body.walker,
+		at.X + look.X * travel,
+		at.Z + look.Z * travel,
+		side,
+		headingOf(body.root)
+	)
 end
 
---- One fighter's legs, this frame. `stepping`: a punch that steps is playing, on the ground. `kicking`: the leg a kick is
+--- One fighter's legs, this frame. `stepping`: its feet walk (a punch that steps, or a walk). `kicking`: the leg a kick is
 --- thrown with, which is left as it was keyed.
 function LiveLegs.update(model: Model, dt: number, stepping: boolean, kicking: string?)
 	local body = bodyOf(model)
@@ -86,6 +96,9 @@ function LiveLegs.update(model: Model, dt: number, stepping: boolean, kicking: s
 		return
 	end
 	local rootJoint, root = body.rootJoint, body.root
+	if stepping and not body.walker then
+		begin(body)
+	end
 	body.weight = if stepping and body.walker
 		then math.min(body.weight + dt / FADE_IN, 1)
 		else math.max(body.weight - dt / FADE_OUT, 0)

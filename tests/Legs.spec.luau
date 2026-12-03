@@ -46,7 +46,7 @@ return {
 			for frame = 0, 75 do
 				local since = frame % 19
 				if since == 0 then
-					Legs.punch(w, 0, -(at + travel))
+					Legs.punch(w, 0, -(at + travel), if steps % 2 == 0 then -1 else 1, 0)
 					steps += 1
 				end
 				local goal = steps * travel
@@ -55,7 +55,6 @@ return {
 				local before = { w.right.x, w.right.z, w.left.x, w.left.z }
 				local up = { w.right.swing, w.left.swing }
 				Legs.update(w, 1 / 60, 0, -at, 0, -speed, 0)
-				assert(not (w.right.swing and w.left.swing), "both feet in the air")
 				for k, foot in { w.right, w.left } do
 					if not foot.swing and not up[k] then
 						assert(

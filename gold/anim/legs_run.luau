@@ -32,7 +32,13 @@ else
 	for i, at in job.forward do
 		local v = (at - (job.forward[i - 1] or at)) * 60
 		if table.find(job.punches, i - 1) then
-			Legs.punch(w, 0, -job.forward[math.min(i + 17, #job.forward)])
+			Legs.punch(
+				w,
+				0,
+				-job.forward[math.min(i + 17, #job.forward)],
+				if table.find(job.punches, i - 1) % 2 == 1 then -1 else 1,
+				0
+			)
 		end
 		local legs = {}
 		local before =

@@ -33,20 +33,23 @@ export type Foot = {
 	fromX: number,
 	fromZ: number,
 	seconds: number,
+	out: number, -- where a punch's step lands, from where the punch ends
 }
-export type Walker = { right: Foot, left: Foot, still: number, follow: Foot?, goal: { number }? }
+export type Walker = { right: Foot, left: Foot, still: number, goal: { number }? }
 
 Legs.WIDTH = 0.5 -- each foot's distance from the middle
 Legs.STANCE = 0.5 -- standing, the right foot is this far back and the left this far forward (the boxing stance)
-Legs.REACH = 1.2 -- a step lands this far ahead of the hips
--- A punch is a boxer's shuffle: the back (right) foot comes up first, then the lead (left) foot steps out and lands with the hit.
-Legs.BACK = -0.7 -- where the two end up round the spot the punch carries him to
-Legs.LEAD = 1.15
-Legs.WIDE = 0.5 -- and how far to each side, so the legs stay apart under a turned body
-Legs.STRIDE = 1.55 -- but never further ahead of the hips than a leg reaches
-Legs.QUICK = 0.105 -- seconds the lead foot takes; the back one is quicker
-Legs.CLOSE = 1.05 -- then a back foot left further behind than this is drawn up under him
-Legs.BEHIND = 1.4 -- a foot left further behind than this has to come along
+Legs.REACH = 0.95 -- a step lands this far ahead of the hips
+-- A punch is one walking step: the leg on the punching side lifts, comes through and lands with the hit. (It was three quick
+-- shuffles. The owner: "it only goes forward, but to take a step you need to go UP and forward".)
+Legs.LEAD = 1.25 -- where that foot lands, from the spot the punch carries him to
+Legs.BACK = -0.7 -- and where the other one is drawn up to after it
+Legs.WIDE = 0.5 -- how far each is to the side
+Legs.STRIDE = 1.6 -- a foot never lands further ahead of the hips than this
+Legs.STEP = 0.165 -- seconds the step takes: a light punch lands at 10 frames
+Legs.CLOSE = 1.25 -- the other foot pushes off once it is this far behind, and comes along
+Legs.HIGH = 0.85 -- how far a long step lifts the foot (the bank's walks: 0.4 to 0.6, over three times as long)
+Legs.BEHIND = 0.5 -- walking, the foot further behind than this is the next to step
 Legs.MOVING = 3 -- studs/s: slower than this is standing
 Legs.SETTLE = 0.35 -- seconds of standing before the feet tidy up into the stance
 
@@ -66,6 +69,7 @@ local function foot(side: number, x: number, z: number, heading: number): Foot
 		fromX = 0,
 		fromZ = 0,
 		seconds = 0.15,
+		out = 0,
 	}
 end
 
@@ -78,14 +82,20 @@ local function lift(f: Foot, seconds: number)
 	f.swing, f.fromX, f.fromZ, f.seconds = 0, f.x, f.z, seconds
 end
 
---- A punch was thrown that will carry the body this far (x, z): the feet shuffle in under it.
-function Legs.punch(w: Walker, x: number, z: number)
-	local back, lead = w.right, w.left
-	if lead.swing then -- never both in the air: it lands where it is
-		lead.swing, lead.up, lead.step = nil, 0, 0
+--- A punch was thrown that will carry the body to x, z, with the right hand (side 1) or the left (-1): that leg steps in.
+function Legs.punch(w: Walker, x: number, z: number, side: number, heading: number)
+	local f, other = w.right, w.left
+	if side < 0 then
+		f, other = other, f
 	end
-	lift(back, Legs.QUICK * 0.8)
-	w.follow, w.goal = lead, { x, z }
+	if other.swing then -- never both in the air: it lands where it is
+		other.swing, other.up, other.step = nil, 0, 0
+	end
+	lift(f, Legs.STEP)
+	w.goal = { x, z }
+	-- the body ends up between its feet, so with the other foot still in front this one steps on the spot
+	local fx, fz = turned(0, -1, heading)
+	f.out = if (other.x - x) * fx + (other.z - z) * fz < -0.1 then Legs.LEAD else Legs.BACK
 end
 
 --- One frame. The body is at x, z, moving at vx, vz.
@@ -113,16 +123,22 @@ function Legs.update(
 	if w.goal and (x - w.goal[1]) * dx + (z - w.goal[2]) * dz > 0.5 then
 		w.goal = nil -- carried on past where the punch was taking him: he is walking now
 	end
+	local pace = math.clamp(2.2 * Legs.REACH / math.max(speed, 0.1), 0.1, 0.34) -- a walking step, at this speed
+	for _, f in { right, left } do
+		if f.swing then
+			if moving and not w.goal then
+				f.seconds = math.min(f.seconds, pace)
+			end
+		elseif (moving or w.goal) and behind(f) > Legs.CLOSE then -- as far back as the leg goes: it pushes off and comes along
+			lift(f, if w.goal then 0.16 else pace)
+			f.out = Legs.BACK
+		end
+	end
 	if not right.swing and not left.swing then
-		if w.follow then
-			lift(w.follow, Legs.QUICK)
-			w.follow = nil
-		elseif w.goal and math.max(behind(right), behind(left)) > Legs.CLOSE then
-			lift(if behind(right) > behind(left) then right else left, 0.13)
-		elseif moving and not w.goal then
+		if moving and not w.goal then
 			local last = if behind(right) > behind(left) then right else left
 			if behind(last) > Legs.BEHIND then
-				lift(last, math.clamp(3 / speed, 0.12, 0.2))
+				lift(last, pace)
 			end
 		elseif w.still > Legs.SETTLE then
 			w.goal = nil
@@ -146,17 +162,17 @@ function Legs.update(
 			local tx, tz = x + hx + dx * ahead + vx * left_, z + hz + dz * ahead + vz * left_
 			if w.goal then
 				local fx, fz = turned(0, -1, heading)
-				local out = if f.side > 0 then Legs.BACK else Legs.LEAD
 				local sx, sz = turned(f.side * Legs.WIDE, 0, heading)
 				-- how far ahead of the hips that spot will be as the foot lands
 				local ox, oz = w.goal[1] - x - vx * left_, w.goal[2] - z - vz * left_
-				out = math.min(out + ox * fx + oz * fz, Legs.STRIDE)
+				local out = math.min(f.out + ox * fx + oz * fz, Legs.STRIDE)
 				tx, tz = x + sx + vx * left_ + fx * out, z + sz + vz * left_ + fz * out
 			end
 			local k = u * u * (3 - 2 * u)
 			f.x, f.z = f.fromX + (tx - f.fromX) * k, f.fromZ + (tz - f.fromZ) * k
 			local far = math.sqrt((tx - f.fromX) ^ 2 + (tz - f.fromZ) ^ 2)
-			f.up = math.sin(math.pi * u) * math.clamp(0.25 + far * 0.12, 0.3, 0.65)
+			-- up first, then forward and down
+			f.up = math.sin(math.pi * u ^ 0.8) * math.clamp(0.4 + far * 0.15, 0.45, Legs.HIGH)
 			local onward = -(
 				(tx - f.fromX) * math.sin(heading) + (tz - f.fromZ) * math.cos(heading)
 			)
@@ -174,8 +190,8 @@ end
 -- the legs bending outwards to the sides instead of just going straight forward? also, i dont think the legs move forward enough
 -- (not rotationally, i mean POSIITON wise) to read as a step".
 Legs.BEND = 0.35 -- studs a standing foot stays behind its knee
-Legs.LIFTED = 0.8 -- and this much more in the middle of a step
-Legs.KNEE = 1.5 -- how far in front of the middle of the torso a knee may go
+Legs.LIFTED = 1 -- and this much more in the middle of a step
+Legs.KNEE = 0.55 -- how far in front of the body a knee may go
 
 local function softMax(a: number, b: number): number
 	return (a + b + math.sqrt((a - b) ^ 2 + 0.0225)) / 2
@@ -191,6 +207,11 @@ local function drop(leg: any): number
 	return math.abs(leg.RightVector.Y) / 2
 		+ math.abs(leg.UpVector.Y)
 		+ math.abs(leg.LookVector.Y) / 2
+end
+
+-- The furthest forward a knee may go: a body turned side-on reaches further forward itself.
+local function kneeLimit(torso: any): number
+	return Legs.KNEE + math.abs(torso.RightVector.Z) + math.abs(torso.LookVector.Z) / 2
 end
 
 -- A leg that points straight ahead, its knee `behind` studs in front of its foot, with its middle at the origin.
@@ -214,7 +235,7 @@ function Legs.pose(torso: any, side: number, x: number, z: number, up: number, s
 	local home = (middle.Z - hip.Z) * 0.5
 	local knee = math.min(
 		softMax(ahead + Legs.BEND + Legs.LIFTED * step, home),
-		softMax(ahead + 0.15, Legs.KNEE)
+		softMax(ahead + 0.15, kneeLimit(torso))
 	)
 	local leg = straight(math.clamp(knee - ahead, 0.12, 1.75))
 	-- the toes hold the floor, and the heel comes up as the leg bends
@@ -236,7 +257,7 @@ function Legs.bend(torso: any, leg: any): any
 	local behind = math.min(softMax(-axis.Z * 2, Legs.BEND), 1.75)
 	local sole = leg.Position - axis
 	-- the foot comes back only as far as the knee would leave the body
-	local over = (torso * Vector3.new(0, -1, 0)).Z - Legs.KNEE - (sole.Z - behind)
+	local over = (torso * Vector3.new(0, -1, 0)).Z - kneeLimit(torso) - (sole.Z - behind)
 	local stood = straight(behind)
 	stood += Vector3.new(leg.Position.X, sole.Y, sole.Z + math.max(over, 0)) + stood.UpVector
 	local bent = leg:Lerp(stood, much)
