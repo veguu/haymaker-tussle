@@ -6,7 +6,8 @@ belong to which flag, gate, person ...), takes those faces OUT of the painted me
 UVs) and animates them. Nothing is baked again. Everything repeats a whole number of times in the dragon's 24 s lap (576 frames).
 
   A FLAGS       32 pennons and 3 great standards wave in hinged strips, each strip a little later than the last; 13 banners breathe
-  B CROWD       the stands jump up as the dragon passes them (a wave that runs round the ring), small cheers in between
+  B CROWD       everyone cheers, up and down, all the time (the owner, 2026-12-03: "make it so its like a cheering motion. Make it so they're
+                all cheering"): the stands, the joust's gallery and rail, and the folk on every island; higher as the dragon passes (a wave)
   C JOUST       the two knights charge, pass before the king, turn, ride back; heralds raise their trumpets; the quintain spins
   D MAYPOLE     ten dancers go round with their ribbons; the garland turns; the clock's hand; washing on its lines; sheep; folk
   E CASTLE      the gate opens as the dragon passes the north; the watch walk the wall; folk cross the king's bridge
@@ -327,6 +328,21 @@ def dragon_time(az):
     return best / 288 * 24.0
 
 
+CHEER = {}  # object -> (height, hops in the 24 s loop, phase): castle_life_game.py sends the cheering as two sines
+RNG2 = random.Random(4600)  # (its own: the other pieces' phases stay as they were approved)
+
+
+def cheer(t, H, n, ph):
+    """Hopping on the spot, `n` hops in the 24 s loop: quick off the ground, a moment in the air. 0 on the ground, H at the top."""
+    x = TAU * n * t / 24.0 + ph
+    return H * (0.6 - 0.5 * math.cos(x) - 0.1 * math.cos(2 * x))
+
+
+def cheers(o, H, n, ph):
+    CHEER[o.name] = (H, n, ph)
+    return lambda t: cheer(t, H, n, ph)
+
+
 def hop(t, at, H, ph, idle=0.45):
     """Three big hops round `at`, small cheers otherwise."""
     d = wrap(t - at)
@@ -353,7 +369,10 @@ def crowd():
                 if me:
                     o = thing("crowd_%s_%d_%s" % (reg, b, "ab"[half]), me, "B crowd")
                     k, ph = g[0][2], RNG.uniform(0, TAU)
-                    play(o, lambda t, at=at + half * 0.3, k=k, ph=ph: T(0, 0, k * hop(t, at, 2.6, ph)), 24.0, 2, "l")
+                    if half == 0:  # the two halves of a block go up in turn
+                        beat, ph2 = RNG2.randint(20, 27), RNG2.uniform(0, TAU)
+                    up = cheers(o, k * 3.2, beat, ph2 + half * math.pi)  # about 5 studs here (these people are drawn 1.6 times up): 8 pixels from the floor; to 7.7 as the dragon passes
+                    play(o, lambda t, at=at + half * 0.3, k=k, ph=ph, up=up: T(0, 0, up(t) + k * hop(t, at, 1.5, ph, 0.0)), 24.0, 1, "l")
 
 
 # --- C. THE JOUST -----------------------------------------------------------------------------------------------------------------------
@@ -393,7 +412,8 @@ def joust():
             if me:
                 o = thing("%s_%d" % (nm, h), me, "C joust")
                 ph = RNG.uniform(0, TAU)
-                play(o, lambda t, h=h, H=H, ph=ph: T(0, 0, hop(t, 4.4 + h * 0.2, H, ph, 0.3)), 24.0, 2, "l")
+                up = cheers(o, 2.4, RNG2.randint(20, 27), h * TAU / 3)  # the thirds in turn
+                play(o, lambda t, h=h, H=H, ph=ph, up=up: T(0, 0, up(t) + hop(t, 4.4 + h * 0.2, H * 0.6, ph, 0.0)), 24.0, 1, "l")
 
 
 # --- D. THE MAYPOLE, THE VILLAGE, THE FOLK -----------------------------------------------------------------------------------------------------
@@ -460,7 +480,13 @@ def maypole():
         if r.get("swing"):
             continue
         ph, sec = RNG.uniform(0, TAU), RNG.choice((6.0, 8.0, 12.0))
-        whole(i, r, "D village", lambda t, k, ph=ph, sec=sec: T(0, 0, 0.35 * k * max(0.0, math.sin(2 * TAU * t / sec + ph)) ** 4) @ R(0.45 * math.sin(TAU * t / sec + ph), "Z"), sec, 6)
+        n, ph2, k = round(sec / RNG2.uniform(0.9, 1.15)) * int(24 / sec), RNG2.uniform(0, TAU), base_of(r)[1]
+
+        def ff(t, _k, ph=ph, sec=sec, n=n, ph2=ph2, k=k):  # hopping, a lean with each hop, looking about
+            return T(0, 0, cheer(t, 2.6 * k, n, ph2)) @ R(0.45 * math.sin(TAU * t / sec + ph), "Z") @ R(0.1 * math.sin(TAU * n * t / 24.0 + ph2), "Y")
+        o = whole(i, r, "D village", ff, sec, 1)
+        if o:
+            CHEER[o.name] = (2.6 * k, n, ph2)
 
 
 # --- E. THE CASTLE AND THE BRIDGE ---------------------------------------------------------------------------------------------------------------
