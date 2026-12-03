@@ -7,6 +7,10 @@ A key is (frame, pose). Space is Roblox's: x right, y up from the HumanoidRootPa
   R, L  where each fist is          RF, LF  where each foot's sole is
   face  degrees the head turns, and how far the chin is down
 Values between keys follow a smooth curve that never overshoots. "snap" keys are passed at full speed.
+
+Smoothness (the owner, 2026-12-02: "the animation isnt really smooth"): the first clip stopped at every pose, with all its
+parts arriving together. So each field has its own clock: "late" moves a key later for the parts that follow (frames, per
+field), and everything away from the hit is rounded off so no pose is a stop.
 """
 
 import json
@@ -93,21 +97,41 @@ def world(p):
     }
 
 
-def bake(name, keys, seconds=None):
-    times = np.array([k[0] for k in keys], float)
-    fast = [k[1].get("snap", False) for k in keys]
+def soften(track, hit, width):
+    """Rounds a curve off with a moving bell `width` frames wide, narrowing to nothing at the hit, so the strike stays sharp."""
+    n = len(track)
+    out = track.copy()
+    frames = np.arange(n)
+    for f in range(n):
+        w = width * min(1.0, abs(f - hit) / 10.0) if hit is not None else width
+        if w < 0.3:
+            continue
+        bell = np.exp(-0.5 * ((frames - f) / w) ** 2)
+        reach = min(f, n - 1 - f)  # keep the first and last pose exactly
+        bell[np.abs(frames - f) > reach] = 0
+        out[f] = (bell[:, None] * track).sum(0) / bell.sum()
+    return out
+
+
+def bake(name, keys, hit=None, smooth=2.0):
     full, last = [], {}
     for _, pose in keys:  # a key only says what changes
-        last = {**last, **{f: np.atleast_1d(np.array(v, float)) for f, v in pose.items() if f != "snap"}}
+        last = {**last, **{f: np.atleast_1d(np.array(v, float)) for f, v in pose.items() if f not in ("snap", "late")}}
         full.append(last)
+    end = int(keys[-1][0])
+    tracks = {}
+    for f, n in FIELDS.items():
+        # only the keys that set this field, each at its own time
+        own = [i for i, (_, pose) in enumerate(keys) if f in pose or i in (0, len(keys) - 1)]
+        times = np.array([keys[i][0] + keys[i][1].get("late", {}).get(f, 0) for i in own], float)
+        fast = [keys[i][1].get("snap", False) for i in own]
+        values = np.array([full[i][f] for i in own])
+        track = np.array([[curve(times, values[:, c], min(t, times[-1]), fast) for c in range(n)] for t in range(end + 1)])
+        tracks[f] = soften(track, hit, smooth)
     out = []
-    for frame in range(int(times[-1]) + 1):
-        p = {
-            f: np.array([curve(times, np.array([k[f][i] for k in full]), frame, fast) for i in range(n)])
-            for f, n in FIELDS.items()
-        }
+    for frame in range(end + 1):
+        w = world({f: track[frame] for f, track in tracks.items()})
         poses = {}
-        w = world(p)
         for part, (parent, c0, c1) in R.JOINTS.items():
             base = w[parent] if parent else np.eye(4)
             t = np.linalg.inv(base @ c0) @ w[part] @ c1

@@ -61,8 +61,11 @@ def body(colours):
 GAP = 40.0  # the two takes stand this far apart, each with its own cameras
 sets = []
 for n, (clip, hit, steps) in enumerate(takes):
-    floor = box("Floor", (30, 0.2, 60), (0.46, 0.66, 0.42))
-    floor.matrix_world = mathutils.Matrix((TO @ np.array([[1, 0, 0, n * GAP], [0, 1, 0, -3.1], [0, 0, 1, -5], [0, 0, 0, 1.0]])).tolist())
+    floor = box("Floor", (30, 0.2, 110), (0.46, 0.66, 0.42))
+    for line in range(-2, 12):  # stripes, or a dash over plain grass looks like standing still
+        stripe = box("Stripe", (30, 0.22, 0.5), (0.38, 0.57, 0.35))
+        stripe.matrix_world = mathutils.Matrix((TO @ np.array([[1, 0, 0, n * GAP], [0, 1, 0, -3.1], [0, 0, 1, -line * 5], [0, 0, 0, 1.0]])).tolist())
+    floor.matrix_world = mathutils.Matrix((TO @ np.array([[1, 0, 0, n * GAP], [0, 1, 0, -3.1], [0, 0, 1, -25], [0, 0, 0, 1.0]])).tolist())
     sets.append((clip, hit, body(FIGHTER), body(TARGET), n * GAP, steps))
 
 
@@ -103,5 +106,9 @@ for f in range(int(length * 60)):
     for n, (behind, side) in enumerate(views):
         for v, cam in enumerate((behind, side)):
             scene.camera = cam
+            if f == 0:
+                cam["home"] = cam.location.y
+            eased = [np.interp(f - lag, *zip(*sets[n][5])) for lag in range(9)]
+            cam.location.y = cam["home"] + float(np.mean(eased))  # the camera follows the dash, a little behind
             scene.render.filepath = os.path.join(out, f"{n}{v}_{f:04d}.png")
             bpy.ops.render.render(write_still=True)
