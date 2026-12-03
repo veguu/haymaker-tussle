@@ -9,7 +9,15 @@ local Instance = roblox.Instance
 
 local KEEP =
 	{ EmitCount = true, EmitDelay = true, Duration = true, MinInitRot = true, MaxInitRot = true }
-local DROP = { Sound = true, RayValue = true, Folder = true, LocalScript = true }
+-- Model and Beam: the artist's player tweens those, and PackFx doesn't
+local DROP = {
+	Sound = true,
+	RayValue = true,
+	Folder = true,
+	LocalScript = true,
+	Model = true,
+	Beam = true,
+}
 
 local root = roblox.deserializeModel(fs.readFile(process.args[1]))
 local function find(path: string)
@@ -40,10 +48,13 @@ local emitters, fliers = 0, 0
 for i = 3, #process.args do
 	local piece = find(process.args[i]):Clone()
 	for _, item in piece:GetDescendants() do
-		if DROP[item.ClassName] then
-			item:Destroy()
-			continue
-		end
+		pcall(function() -- already gone if what held it was dropped
+			if DROP[item.ClassName] then
+				item:Destroy()
+			end
+		end)
+	end
+	for _, item in piece:GetDescendants() do
 		local ease = item:GetAttribute("Easing_Curve")
 		for name in item:GetAttributes() do
 			if not KEEP[name] then
@@ -70,6 +81,15 @@ for i = 3, #process.args do
 			end
 			item.FlipbookIncompatible = ""
 		end
+	end
+	if piece.ClassName == "Attachment" then -- a group inside a bigger effect: give it a part of its own
+		local body = Instance.new("Part")
+		body.Name = piece.Name
+		body.Size = roblox.Vector3.new(1, 1, 1)
+		body.Transparency = 1
+		body.Anchored = true
+		piece.Parent = body
+		piece = body
 	end
 	piece.Parent = out
 end

@@ -29,8 +29,10 @@ type Effect = {
 	file: string,
 	scale: number, -- our size, as a share of the original's
 	ramp: { { any } }?, -- { how bright the original colour is, our colour }
+	life: ColorSequence?, -- for a pure white original: every bright layer takes this colour over its life instead
 	swaps: { Swap }?, -- emitters whose name holds `name` get another texture
-	drop: string?, -- emitters whose name holds this are left out: a picture with its own colours can't be recoloured
+	drop: { string }?, -- emitters whose name holds one of these are left out (colours painted in, or the wrong theme)
+	flash: number?, -- the giant flash layers (15 studs and up) are this share of their size, so a fight stays visible
 	solid: number?, -- slash layers glow no more than this, so they cover a bright floor instead of washing into it
 }
 
@@ -56,13 +58,29 @@ local GALE = {
 	{ 1, Color3.fromRGB(255, 255, 255) },
 }
 
+-- White-hot, then orange, then burnt out to dark red.
+local CLAW = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 244, 225)),
+	ColorSequenceKeypoint.new(0.25, Color3.fromRGB(255, 140, 60)),
+	ColorSequenceKeypoint.new(0.6, Color3.fromRGB(215, 60, 25)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(95, 22, 12)),
+})
+
 local EFFECTS: { [string]: Effect } = {
+	-- fancyslash's white sweep, for the Beast's last claw.
+	ClawSweep = {
+		file = "WhiteSweep",
+		scale = 0.75,
+		life = CLAW,
+		flash = 0.42,
+		drop = { "cursed", "smoke", "fog", "rainbow", "cartoon aoe" },
+	},
 	-- redcube's spinning fire slash as wind, about 9 studs to each side.
 	GaleSlash = {
 		file = "RedSlash",
 		scale = 1,
 		ramp = GALE,
-		drop = "impac", -- fire is painted into it
+		drop = { "impac" }, -- fire is painted into it
 		solid = 0.3,
 		swaps = {
 			{
@@ -144,11 +162,33 @@ local function make(effect: Effect): Model?
 		end
 	end
 	model.WorldPivot = CFrame.new()
-	if effect.drop then
-		for _, item in model:GetDescendants() do
-			if item:IsA("ParticleEmitter") and item.Name:lower():find(effect.drop, 1, true) then
+	for _, item in model:GetDescendants() do
+		if not item:IsA("ParticleEmitter") then
+			continue
+		end
+		local name, peak = item.Name:lower(), 0
+		for _, key in item.Size.Keypoints do
+			peak = math.max(peak, key.Value)
+		end
+		for _, word in effect.drop or {} do
+			if name:find(word, 1, true) then
 				item:Destroy()
+				break
 			end
+		end
+		if effect.flash and peak >= 15 then
+			local keys = {}
+			for _, key in item.Size.Keypoints do
+				table.insert(
+					keys,
+					NumberSequenceKeypoint.new(
+						key.Time,
+						key.Value * effect.flash,
+						key.Envelope * effect.flash
+					)
+				)
+			end
+			item.Size = NumberSequence.new(keys)
 		end
 	end
 	model:ScaleTo(effect.scale)
@@ -191,6 +231,17 @@ local function make(effect: Effect): Model?
 		for _, item in if swap.colour then model:GetDescendants() else {} do
 			if item:IsA("ParticleEmitter") and item.Name:lower():find(swap.name, 1, true) then
 				item.Color = ColorSequence.new(swap.colour :: Color3)
+			end
+		end
+	end
+	if effect.life then
+		for _, item in model:GetDescendants() do
+			local glows = item:IsA("ParticleEmitter")
+				and item.LightEmission >= 0
+				and item.Color.Keypoints[1].Value.R > 0.3 -- leave the black layers that cut the flash's shape
+			if glows then
+				item.Color = effect.life
+				item.Brightness = math.min(item.Brightness, 6)
 			end
 		end
 	end
@@ -319,8 +370,8 @@ local function fly(list: { Flier })
 	end)
 end
 
---- Plays the effect `name` at `at`, `size` times as big as its usual size. False if its model isn't in the place.
-function PackFx.play(name: string, at: Vector3, size: number?): boolean
+--- Plays the effect `name` at `at`, facing `way`, `size` times as big as its usual size. False if its model isn't in the place.
+function PackFx.play(name: string, at: Vector3, size: number?, way: Vector3?): boolean
 	local model = ready(name)
 	if not model then
 		return false
@@ -330,7 +381,7 @@ function PackFx.play(name: string, at: Vector3, size: number?): boolean
 	if size and math.abs(size - 1) > 0.02 then
 		copy:ScaleTo(model:GetScale() * size)
 	end
-	copy:PivotTo(CFrame.new(at))
+	copy:PivotTo(if way then CFrame.lookAt(at, at + way) else CFrame.new(at))
 	copy.Parent = Workspace
 	Debris:AddItem(copy, LIFE)
 	local camera = Workspace.CurrentCamera

@@ -1149,7 +1149,8 @@ local function rake(root: BasePart, index: number, last: boolean)
 			accel = Vector3.new(0, -30, 0),
 		}),
 	}, 1, root, 0.4)
-	if last then
+	-- the last claw is an artist's original sweep; the dust is for a place without the model
+	if last and not PackFx.play("ClawSweep", root.Position, 1, look) then
 		burst("Maul", CFrame.new(floorAt(root.Position) + UP * 0.2), {
 			rollDust(5, "deep", 0.6),
 		}, 1, nil, 0.7)
