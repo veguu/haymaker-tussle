@@ -2250,6 +2250,159 @@ for id, kit in KITS do
 	}
 end
 
+-- THE ULTIMATES' whole-body clips, one for each fighter, on the cutscene's clock (Core/UltimateFlashover holds the beats;
+-- frames are 60ths). Each starts and ends on its own pose, not on the stance.
+-- FLASHOVER, the Inferno's: ONE punch. The owner on the first version (a jab, a hook, a cross and a kick, 2026-12-02): "i
+-- want the finisher to be very fast but this one has a multi hit combo. i just want a finishing move thats all", "the
+-- punch isnt hitting the torso and the victim is crouching for some reason". So the victim stands UPRIGHT on straight legs
+-- and the fist meets the middle of the chest (lune/flashover_gap measures it).
+local INF = KITS.Inferno
+local HANG_R, HANG_L = { 1.5, 0.45, 0.05, 1.6, -1.5, 0.2 }, { -1.5, 0.45, 0.05, -1.6, -1.5, 0.2 }
+local ULT_COIL = {
+	lean = 16,
+	turn = -64,
+	hip = { 0, -0.1 },
+	drop = 0.4,
+	lf = { -0.5, 1.1 },
+	rf = { 0.7, -1.0 },
+	R = { 1.55, 0.35, -0.6, 1.7, 0.75, 1.0 },
+	L = { at = { 0, 3.5, 3.2 } },
+}
+local ULT_PUNCH = {
+	lean = 18,
+	turn = 66,
+	hip = { 0, 0.75 },
+	drop = 0.4,
+	lf = { -0.6, 1.8 },
+	rf = { 0.6, -1.3 },
+	R = { at = { 0, 3.02, 3.9 } },
+	L = OUT_L,
+}
+local STAND = {
+	lean = 3,
+	turn = -4,
+	lf = { -0.5, 0.1 },
+	rf = { 0.5, -0.1 },
+	R = HANG_R,
+	L = HANG_L,
+	chin = 8,
+}
+local ULTS = {
+	InfUlt = {
+		frames = 111,
+		{ 0, "Sine/Out", INF.stance },
+		{ 9, "Sine/InOut", ULT_COIL },
+		{ 18, "Quad/In", with(ULT_COIL, { turn = -72, drop = 0.5 }) },
+		-- the dash: the fist stays back the whole way
+		{
+			23,
+			"Sine/InOut",
+			with(ULT_COIL, {
+				lean = 42,
+				turn = -58,
+				hip = { 0, 0.4 },
+				lf = { tuck = { -0.5, -1.7, 1.6 } },
+				rf = { at = { 0.6, 1.2, -3.4 } },
+			}),
+		},
+		{
+			28,
+			"Quad/In",
+			with(ULT_COIL, {
+				lean = 36,
+				turn = -60,
+				hip = { 0, 0.4 },
+				lf = { tuck = { -0.5, -2.2, 1.6 } },
+				rf = { at = { 0.6, 0.9, -3.2 } },
+			}),
+		},
+		-- the punch, buried
+		{ 31, "Sine/Out", ULT_PUNCH },
+		{ 63, "Quad/In", with(ULT_PUNCH, { turn = 72, lean = 20 }) },
+		-- the boom: driven through
+		{
+			68,
+			"Sine/Out",
+			with(ULT_PUNCH, {
+				turn = 88,
+				lean = 24,
+				hip = { 0, 1.15 },
+				drop = 0.5,
+				R = { at = { 0, 3.2, 4.6 } },
+			}),
+		},
+		{
+			86,
+			"Sine/InOut",
+			with(
+				ULT_PUNCH,
+				{ turn = 92, lean = 25, hip = { 0, 1.2 }, drop = 0.5, R = { at = { 0, 3.2, 4.6 } } }
+			),
+		},
+		{ 111, "Linear/In", INF.stance },
+	},
+	-- the one it happens to (their forward is toward the attacker)
+	InfUltHit = {
+		frames = 111,
+		{ 0, "Sine/InOut", STAND },
+		{ 30, "Quad/Out", STAND },
+		-- the fist: the chest gives, the head and hands follow late; the legs stay straight
+		{
+			33,
+			"Sine/InOut",
+			with(STAND, {
+				lean = 12,
+				turn = 0,
+				hip = { 0, -0.2 },
+				R = { 1.5, 0.4, -0.35, 1.8, -0.75, -1.9 },
+				L = { -1.5, 0.4, -0.35, -1.8, -0.75, -1.9 },
+				chin = 20,
+			}),
+		},
+		-- heating up: pushed up off the fist, the head going back
+		{
+			63,
+			"Quad/In",
+			with(STAND, {
+				lean = -4,
+				turn = 0,
+				hip = { 0, -0.1 },
+				R = { 1.5, 0.4, -0.35, 1.8, -0.75, -1.9 },
+				L = { -1.5, 0.4, -0.35, -1.8, -0.75, -1.9 },
+				chin = -26,
+			}),
+		},
+		-- the boom: thrown back from the chest, everything else left behind
+		{
+			68,
+			"Sine/Out",
+			{
+				lean = 26,
+				turn = 0,
+				hip = { 0, -0.4 },
+				rf = { tuck = { 0.6, -2.9, 1.3 } },
+				lf = { tuck = { -0.6, -2.8, 1.7 } },
+				R = { 1.5, 0.4, 0.4, 1.7, 0.2, 2.3 },
+				L = { -1.5, 0.4, 0.4, -1.7, 0.0, 2.3 },
+				chin = 30,
+			},
+		},
+		{
+			111,
+			"Linear/In",
+			{
+				lean = 30,
+				turn = 6,
+				rf = { tuck = { 0.8, -2.4, 1.8 } },
+				lf = { tuck = { -0.7, -2.1, 2.2 } },
+				R = { 1.5, 0.4, 0.4, 2.1, 0.7, 2.2 },
+				L = { -1.5, 0.4, 0.4, -2.1, 0.5, 2.2 },
+				chin = 10,
+			},
+		},
+	},
+}
+
 local ORDER = { "Torso", "Head", "Right Arm", "Left Arm", "Right Leg", "Left Leg" }
 local function text(p)
 	local out = {}
@@ -2371,6 +2524,19 @@ for _, name in names do
 		table.insert(fields, "whole = true")
 	end
 	clip(name, fields, keys)
+end
+table.insert(lines, "\t-- THE ULTIMATES")
+for _, name in { "InfUlt", "InfUltHit" } do
+	local def, keys = ULTS[name], {}
+	for _, key in def do
+		if type(key) == "table" then
+			table.insert(keys, { key[1], key[2], pose(key[3]) })
+		end
+	end
+	table.sort(keys, function(x, y)
+		return x[1] < y[1]
+	end)
+	clip(name, { `frames = {def.frames}`, "whole = true" }, keys)
 end
 table.insert(lines, "} :: any")
 fs.writeFile("src/shared/Config/AnimClipsKitStyles.luau", table.concat(lines, "\n") .. "\n")

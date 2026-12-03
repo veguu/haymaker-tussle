@@ -31,6 +31,7 @@ local AirFx = require(script.Parent.AirFx)
 local FlashStepFx = require(script.Parent.FlashStepFx)
 local BarrageHitFx = require(script.Parent.BarrageHitFx)
 local ReleaseFx = require(script.Parent.ReleaseFx)
+local FlashoverFx = require(script.Parent.FlashoverFx)
 local CutsceneScreen = require(script.Parent.CutsceneScreen)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local Sfx = require(ReplicatedStorage.Shared.Sfx)
@@ -225,7 +226,7 @@ local function charge(ctx: Context)
 	local state: State = { sounds = {}, voice = {} }
 	states[ctx] = state
 	-- the glint grows on the fist from 0.35 s (the beat plan)
-	task.delay(0.35, fistGlint, ctx, 0.45)
+	task.delay(0.12, fistGlint, ctx, 0.32)
 	-- the low end swells in before anything lands (Itadori, Sea King); no charge-up sound (the user)
 	local bed = sound("ult_bed", ctx, state, { volume = 1 })
 	if bed then
@@ -418,7 +419,10 @@ end
 -- Benimaru's Crimson Moon): the release bass (Config/SoundCandidates ult_release, picked in the Studio sound picker)
 -- swells through the slow sink from here and booms on the release (Core/Ultimates RELEASE_RISE)
 local function releaseRise(ctx: Context, state: State)
-	sound("ult_release", ctx, state, { volume = 1 })
+	local swell = sound("ult_release", ctx, state, { volume = 1 })
+	if swell then
+		swell.TimePosition += Ultimates.RELEASE_SKIP
+	end
 end
 local function launch(ctx: Context, _state: State)
 	local root = rootOf(ctx.target)
@@ -464,7 +468,13 @@ local BASE: { [string]: (Context, State) -> () } = {
 -- Each kit's own cues, by name; a kit without its own plays Base's (Core/Ultimates.timeline does the same).
 local KITS: { [string]: { [string]: (Context, State) -> () } } = {
 	Base = BASE,
+	Inferno = FlashoverFx.cues({
+		sound = sound :: any,
+		foreground = foreground :: any,
+		drawn = drawn,
+	}),
 }
+KITS.Inferno.launch = function() end -- the comet's tail is already on them
 
 --- Plays the cue `name` of `ctx.kit`'s ultimate.
 function UltimateFx.cue(name: string, ctx: Context)
@@ -475,6 +485,11 @@ function UltimateFx.cue(name: string, ctx: Context)
 	local set = KITS[ctx.kit] or KITS.Base
 	local play = set and set[name]
 	local state = states[ctx]
+	if not state and set ~= KITS.Base then
+		-- a kit's own ultimate starts on its first cue, whatever it is called
+		state = { sounds = {}, voice = {} }
+		states[ctx] = state
+	end
 	if play and state then
 		task.spawn(play, ctx, state)
 	end

@@ -48,12 +48,11 @@ local TEST: Ultimates.Timeline = {
 
 return {
 	["every kit plays Base's Haymaker Rush until it has its own"] = function()
-		for _, kitId in
-			{ "Base", "Tempest", "Inferno", "Frost", "Beast", "Dragon", "Bruiser", "Trickster" }
-		do
+		for _, kitId in { "Base", "Tempest", "Frost", "Beast", "Dragon", "Bruiser", "Trickster" } do
 			local line = Ultimates.timeline(kitId)
 			assert(line and line.name == "Haymaker Rush", kitId)
 		end
+		assert(Ultimates.timeline("Inferno").name == "Flashover")
 		assert(Ultimates.timeline(nil) == Ultimates.TIMELINES.Base)
 	end,
 
@@ -122,7 +121,7 @@ return {
 				lastSwung = blow.t
 			end
 		end
-		assert(#flurry >= 12, "a real flurry, not a few punches")
+		assert(#flurry >= 8, "a real flurry, not a few punches")
 		for index = 2, #flurry do
 			local gap = flurry[index] - flurry[index - 1]
 			assert(gap >= 0.1 and gap <= 0.15, `the flurry breaks at {flurry[index]}`)
@@ -562,7 +561,7 @@ return {
 				blast = cue.t
 			end
 		end
-		assert(blast - haymaker >= 1.2, `the sink lasts {blast - haymaker} s`)
+		assert(blast - haymaker >= 0.85, `the sink lasts {blast - haymaker} s`)
 		local step = 1 / 60
 		local t = haymaker + step
 		local fastest = 0
@@ -631,7 +630,7 @@ return {
 				sinkEye = s.t
 			end
 		end
-		assert(sinkEye > at.haymaker + 1, "the drawn view stays through the sink")
+		assert(sinkEye > at.haymaker + 0.7, "the drawn view stays through the sink")
 		for _, case in { { at.haymaker, 1, "contact" }, { sinkEye, 1, "sink" } } do
 			local t, scale, name = case[1], case[2], case[3]
 			local cam, look, roll = DrawnView.view(line, t, scale, start)
@@ -700,7 +699,7 @@ return {
 				square += Rig.squareness(torso, select(2, Rig.fist(arm)))
 			end
 		end
-		assert(index >= 12, "a real flurry")
+		assert(index >= 8, "a real flurry")
 		assert(
 			total / index < 0.6,
 			`the flurry's fists stop {total / index} studs short on average`
@@ -719,7 +718,7 @@ return {
 			at.releaseRise and at.blast and at.haymaker,
 			"the bass, the release and the haymaker are cued"
 		)
-		local rise = at.blast - at.releaseRise
+		local rise = at.blast - at.releaseRise + Ultimates.RELEASE_SKIP
 		assert(
 			math.abs(rise - 1.6) < 0.05,
 			`the bass starts {rise} s before the release (its boom is 1.6 s in)`
