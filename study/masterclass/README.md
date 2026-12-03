@@ -3,7 +3,8 @@
 Built 2026-12-02 from the owner's downloaded Studio files. Not part of the game. What it taught is in the vault:
 `08 Animation/03 Authoring/Pro Motion Measured - The Stroke, Follow-Through and Real Easing.md` and
 `63 VFX Creation/Pro VFX Curves and Construction - Read From the Artists' Own Nodes.md` and
-`63 VFX Creation/Staged Skill Effects - Gather, Collapse, Erupt, Aftermath.md`.
+`63 VFX Creation/Staged Skill Effects - Gather, Collapse, Erupt, Aftermath.md`, and
+`63 VFX Creation/Whole Performances - Body, Camera, Colour and Effects on One Timeline.md`.
 
 Run everything from this folder with Blender's Python. Outputs go to `out/` and stay on the PC, like the downloads.
 
@@ -16,6 +17,10 @@ Run everything from this folder with Blender's Python. Outputs go to `out/` and 
 | `tools/rhythm.py`, `tools/fields.py` | A clip's beats, and where the hips, fists and feet are at each |
 | `tools/score.py <file> [path]` | An effect as a score: every layer in time order with its real curves |
 | `tools/fx.py`, `tools/fx_slash.py`, `tools/fx_impact.py`, `tools/fx_pillar.py` | Author an effect in the same terms. The last three are examples |
+| `tools/timeline.py <file>` | The artists' own timeline: camera, colour, blur and when each effect fires |
+| `tools/shots.py` | How a camera stands and moves against the body |
+| `tools/layers.py <file> <path>` | One effect as a table of layers with drawing ids |
+| `tools/scenes.py` | Build `Favourites.rbxl`: the owner's three favourites as whole performances, and my versions (`fx_ink.py`, `fx_prism.py`, `fx_cube.py`) |
 | `tools/rbx.py`, `tools/rbxw.py` | Read and write Studio files with every property kept |
 | `tools/anims.py` then `tools/unbake_all.py` | Rebuild `out/clips.json` and `out/unbaked.json` after new downloads |
 | `tools/make_show.py` | Build `Practice.rbxl`: originals beside practice pieces. Press 1 to 8 for the stations, 0 to walk, F for slow motion |

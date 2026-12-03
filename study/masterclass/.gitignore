@@ -6,3 +6,4 @@
 !tools/*.ps1
 !show
 !show/*.luau
+!tools/*.sh

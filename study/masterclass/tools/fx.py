@@ -73,14 +73,14 @@ def move(root,old,new):
             d=[c[i]-old[i] for i in range(3)]
             x.props["CFrame"]=tuple(new[i]+sum(T[3*i+k]*d[k] for k in range(3)) for i in range(3))+mul(T,c[3:])
 
-def beam(parent,name,tex,a0,a1,width,life,col,tmpl,B=10,LE=.4,z=0,delay=0,tr=None,ease=(.215,.61,.355,1),texlen=.5,speed=10):
+def beam(parent,name,tex,a0,a1,width,life,col,tmpl,B=10,LE=.4,z=0,delay=0,tr=None,ease=(.215,.61,.355,1),texlen=.5,speed=10,fade=1.,face=True):
     """a blade of light between two attachments. width = ((start, end) at a0, (start, end) at a1)"""
     b=rbxw.new("Beam",name,parent,**tmpl.props); (w0,e0),(w1,e1)=width
-    b.props.update(Name=name,Texture="rbxassetid://%s"%tex,Attachment0=a0.ref,Attachment1=a1.ref,Brightness=float(B),LightEmission=float(LE),LightInfluence=0.,ZOffset=float(z),Color=cs(col),Width0=float(w0),Width1=float(w1),CurveSize0=0.,CurveSize1=0.,TextureLength=float(texlen),TextureSpeed=float(speed),Enabled=False,FaceCamera=True,Transparency=tr or [(0,1,0),(.13,.7,0),(.26,.25,0),(1,0,0)],
-        AttributesSerialize=rbxw.attrs(EffectDuration=(life,life),EmitDelay=delay,Width0_Start=w0,Width0_End=e0,Width1_Start=w1,Width1_End=e1,Width0_Curve=rbxw.bez(*ease)))
+    b.props.update(Name=name,Texture="rbxassetid://%s"%tex,Attachment0=a0.ref,Attachment1=a1.ref,Brightness=float(B),LightEmission=float(LE),LightInfluence=0.,ZOffset=float(z),Color=cs(col),Width0=float(w0),Width1=float(w1),CurveSize0=0.,CurveSize1=0.,TextureLength=float(texlen),TextureSpeed=float(speed),Enabled=False,FaceCamera=face,Transparency=tr or [(0,1,0),(.13,.7,0),(.26,.25,0),(1,0,0)],
+        AttributesSerialize=rbxw.attrs(EffectDuration=(life,life),EmitDelay=delay,Width0_Start=w0,Width0_End=e0,Width1_Start=w1,Width1_End=e1,Width0_Curve=rbxw.bez(*ease),Transparency_Scale_Start=1.,Transparency_Scale_End=float(fade)))
     return b
 
-def ribbon(parent,name,points,trails,life,width,tmpl,A,P,delay=0,n=1):
+def ribbon(parent,name,points,trails,life,width,tmpl,A,P,delay=0,n=1,shape=None):
     """a small piece that flies along a drawn path (4 world points: start, pull out, pull in, end) and leaves trails.
     trails = [(texture, colours, brightness, seconds it lasts)]"""
     at=A(parent,name); at.props["AttributesSerialize"]=rbxw.attrs(Duration=(life,life),EmitDelay=delay,EmitCount=n)
@@ -89,7 +89,7 @@ def ribbon(parent,name,points,trails,life,width,tmpl,A,P,delay=0,n=1):
     q=P(at,"Piece",(0,0,0,1,0,0,0,1,0,0,0,1),(.2,.2,.2)); a0=A(q,"a0",(-width/2,0,0)); a1=A(q,"a1",(width/2,0,0))
     for tex,col,B,last in trails:
         t=rbxw.new("Trail","Trail",q,**tmpl.props)
-        t.props.update(Texture="rbxassetid://%s"%tex,Attachment0=a0.ref,Attachment1=a1.ref,Color=cs(col),Brightness=float(B),Lifetime=float(last),Enabled=True,FaceCamera=True,Name="Trail")
+        t.props.update(Texture="rbxassetid://%s"%tex,Attachment0=a0.ref,Attachment1=a1.ref,Color=cs(col),Brightness=float(B),Lifetime=float(last),Enabled=True,FaceCamera=True,Name="Trail",**({"WidthScale":ns(shape)} if shape else {}))
     return at
 def shell(parent,mesh,start,end,tex,col,life=.3,delay=0,t=(0.,1.),size_ease=PLAIN,fade=PLAIN):
     """a solid piece painted by a tinted picture. start/end = (frame, mesh scale). mesh = a Part with a SpecialMesh to take the shape from"""
@@ -100,3 +100,9 @@ def shell(parent,mesh,start,end,tex,col,life=.3,delay=0,t=(0.,1.),size_ease=PLAI
             if k.cls=="SpecialMesh": k.props["Scale"]=tuple(map(float,sc))
             if k.cls=="Decal": k.props.update(Texture="rbxassetid://%s"%tex,Color3=tuple(map(float,col)),Transparency=1.,AttributesSerialize=rbxw.attrs(Transparency_Start=t[0],Transparency_End=t[1],Transparency_Curve=rbxw.bez(*fade)))
     return m
+
+def trail(parent,a0,a1,tex,col,life,tmpl,B=1,LE=0,tr=None,width=None,length=1,mode=0,face=True):
+    """a ribbon left behind by something a body carries. mode 0 stretch, 1 wrap, 2 static"""
+    t=rbxw.new("Trail","Trail",parent,**tmpl.props)
+    t.props.update(Name="Trail",Attachment0=a0.ref,Attachment1=a1.ref,Texture="rbxassetid://%s"%tex,Color=cs(col),Lifetime=float(life),Brightness=float(B),LightEmission=float(LE),Transparency=ns(tr if tr is not None else grow(.2,1,.26,.59)),
+        WidthScale=ns(width if width is not None else 1),TextureLength=float(length),TextureMode=mode,FaceCamera=face,Enabled=True,MinLength=.07,LightInfluence=0.); return t
