@@ -45,6 +45,8 @@ local function dummy(name: string, at: Vector3, colour: Color3): Model
 	return model
 end
 local caster = dummy("HT_FxCaster", Vector3.zero, Color3.fromRGB(235, 150, 60))
+game:GetService("CollectionService"):AddTag(caster, "HT_Combatant") -- or the floor ray lands on its head
+caster:SetAttribute("HT_Casting", "study") -- held effects (the Breath) stop without it
 
 for _, gui in P:WaitForChild("PlayerGui"):GetChildren() do
 	if gui:IsA("ScreenGui") then

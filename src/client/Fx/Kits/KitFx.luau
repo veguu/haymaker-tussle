@@ -188,7 +188,7 @@ local function smoke(tex: any, size: number, colour: string, life: number, count
 		life = { life * 0.8, life },
 		count = count or 2,
 		colour = colour,
-		bright = 0.25,
+		bright = 0.9, -- a dark colour dimmed as well draws as a flat black blob (seen in game)
 		emit = 0,
 		speed = { 2, 5 },
 		drag = 3,
@@ -196,6 +196,28 @@ local function smoke(tex: any, size: number, colour: string, life: number, count
 		rot = { 0, 360 },
 		transp = { { 0, 0.15 }, { 0.6, 0.3 }, { 1, 1 } },
 		z = -0.5,
+	})
+end
+
+-- Dust rolling out over the floor: shaded puffs thrown sideways to about `reach` studs. (GroundDustWide, used here
+-- before, has no transparency: without additive light it paints a solid square on the floor, seen in game.)
+local function rollDust(reach: number, colour: string, life: number): any
+	return L({
+		name = "rolling dust",
+		tex = Lib.VsCloudPuffs,
+		size = { { 0, 1 }, { 0.4, 1.6 + reach * 0.14 }, { 1, 2 + reach * 0.2 } },
+		life = { life * 0.8, life },
+		count = math.round(7 + reach * 0.7),
+		colour = colour,
+		bright = 0.9,
+		emit = 0,
+		speed = { reach * 2.4, reach * 4.2 },
+		drag = 4,
+		spread = { 88, 88 },
+		accel = Vector3.new(0, -30, 0),
+		rot = { 0, 360 },
+		transp = { { 0, 0.1 }, { 0.5, 0.3 }, { 1, 1 } },
+		z = -0.3,
 	})
 end
 
@@ -318,7 +340,7 @@ local function fireBlast(at: Vector3, radius: number)
 			accel = Vector3.new(0, 6, 0),
 			z = 1,
 		}),
-		smoke(Lib.SmokeInkBurst, radius * 1.1, "deep", 0.9, 3),
+		smoke(Lib.SmokeInkBurst, radius * 1.1, "smoke", 0.9, 3),
 	}, 1, nil, 1)
 	local floor = floorAt(at)
 	burst("Fireball", CFrame.new(floor + UP * 0.15), {
@@ -527,7 +549,7 @@ local function combust(_character: Model, root: BasePart, _look: Vector3)
 				z = 0.8,
 			}),
 			groundRing(Lib.RingBurstTwotone, 1, cfg.Radius * 2.2, "light", 0.4),
-			smoke(Lib.SmokePuffRing, 6, "dark", 0.8, 3),
+			smoke(Lib.SmokePuffRing, 6, "smoke", 0.8, 3),
 			sparks(Lib.CapsuleStreak, 12, 40, "hot"),
 		}, 1, nil, 1)
 		sound("fire_launch", root)
@@ -1052,8 +1074,8 @@ local function flipTrap(_character: Model, root: BasePart, _look: Vector3)
 					tex = Lib.SmokePuffRing,
 					size = if last then 4 else 2.5,
 					life = { 0.45 },
-					colour = "dark",
-					bright = 0.4,
+					colour = "deep",
+					bright = 0.9,
 					emit = 0,
 					z = -0.3,
 				}),
@@ -1125,17 +1147,7 @@ local function rake(root: BasePart, index: number, last: boolean)
 	}, 1, root, 0.4)
 	if last then
 		burst("Maul", CFrame.new(floorAt(root.Position) + UP * 0.2), {
-			L({
-				name = "dust",
-				tex = Lib.GroundDustWide,
-				orient = "flat",
-				size = 9,
-				life = { 0.5 },
-				colour = "deep",
-				bright = 0.3,
-				emit = 0,
-				transp = { { 0, 0.2 }, { 1, 1 } },
-			}),
+			rollDust(5, "deep", 0.6),
 		}, 1, nil, 0.7)
 	end
 	sound("beast_rake", root, { pitch = 1 + index * 0.04 })
@@ -1157,17 +1169,7 @@ local function beastLeap(_character: Model, root: BasePart, _look: Vector3)
 	sound("swing_heavy", root, { pitch = 1.2, volume = 0.8 })
 	later(cfg.Startup, function()
 		burst("BeastLeap", CFrame.new(floorAt(root.Position) + UP * 0.2), {
-			L({
-				name = "takeoff dust",
-				tex = Lib.GroundDustWide,
-				orient = "flat",
-				size = 6,
-				life = { 0.5 },
-				colour = "deep",
-				bright = 0.3,
-				emit = 0,
-				transp = { { 0, 0.2 }, { 1, 1 } },
-			}),
+			rollDust(3.5, "deep", 0.6),
 		}, 1, nil, 0.7)
 		local wasUp = false
 		local params = solidParams()
@@ -1273,8 +1275,8 @@ local function dragonBreath(character: Model, root: BasePart, _look: Vector3)
 						life = { 0.5, 0.6 },
 						count = 2,
 						colour = "light",
-						bright = 3.5,
-						emit = 0.7,
+						bright = 1.4, -- more burns the orange out to white
+						emit = 0.45,
 						speed = { 38, 46 },
 						drag = 1.2,
 						spread = { 8, 8 },
@@ -1289,8 +1291,8 @@ local function dragonBreath(character: Model, root: BasePart, _look: Vector3)
 						life = { 0.3 },
 						count = 1,
 						colour = "hot",
-						bright = 6,
-						emit = 1,
+						bright = 2.5,
+						emit = 0.8,
 						speed = { 45, 50 },
 						drag = 1.5,
 						spread = { 4, 4 },
@@ -1298,18 +1300,18 @@ local function dragonBreath(character: Model, root: BasePart, _look: Vector3)
 					}),
 					L({
 						name = "flame smoke",
-						tex = Lib.VsCartoonSmoke,
+						tex = Lib.VsCloudPuffs,
 						size = { { 0, 1.5 }, { 1, 6 } },
 						life = { 0.55, 0.65 },
 						count = 1,
-						colour = "dark",
-						bright = 0,
+						colour = "deep",
+						bright = 0.9,
 						emit = 0,
 						speed = { 32, 38 },
 						drag = 1.5,
 						spread = { 10, 10 },
 						accel = Vector3.new(0, 6, 0),
-						transp = { { 0, 0.3 }, { 1, 1 } },
+						transp = { { 0, 1 }, { 0.3, 0.45 }, { 1, 1 } },
 						z = -0.5,
 					}),
 					L({
@@ -1351,7 +1353,7 @@ local function wingbeat(_character: Model, root: BasePart, look: Vector3)
 					colour = "mid",
 					bright = 3,
 					emit = 0.5,
-					rot = { side * 30, side * 30 },
+					rot = if side > 0 then { 30, 30 } else { 150, 150 }, -- a mirrored pair
 					speed = { 12, 16 },
 					drag = 4,
 					z = 1,
@@ -1389,17 +1391,7 @@ local function wingbeat(_character: Model, root: BasePart, look: Vector3)
 						emit = 1,
 						z = 0.5,
 					}),
-					L({
-						name = "downdraft dust",
-						tex = Lib.GroundDustWide,
-						orient = "flat",
-						size = cfg.Radius * 1.8,
-						life = { 0.5 },
-						colour = "deep",
-						bright = 0.3,
-						emit = 0,
-						transp = { { 0, 0.2 }, { 1, 1 } },
-					}),
+					rollDust(cfg.Radius, "dust", 0.7),
 				}, 1, nil, 0.7)
 			end)
 		end
@@ -1463,7 +1455,7 @@ local function quake(_character: Model, root: BasePart, _look: Vector3)
 				life = { 1.1, 1.5 },
 				count = 16,
 				colour = "mid",
-				bright = 0.9,
+				bright = 1.3,
 				emit = 0,
 				speed = { 18, 30 },
 				drag = 3,
@@ -1523,18 +1515,6 @@ local function quake(_character: Model, root: BasePart, _look: Vector3)
 				z = 0.2,
 			}),
 			L({
-				name = "dust wave",
-				tex = Lib.GroundDustWide,
-				orient = "flat",
-				size = { { 0, 4 }, { 1, cfg.Radius * 2.2 } },
-				life = { cfg.Spread + 0.25 },
-				colour = "deep",
-				bright = 0.3,
-				emit = 0,
-				transp = { { 0, 0.1 }, { 0.6, 0.3 }, { 1, 1 } },
-				z = -0.3,
-			}),
-			L({
 				name = "rocks",
 				tex = Lib.VsRocks,
 				size = { { 0, 1.1 }, { 1, 0.6 } },
@@ -1566,7 +1546,7 @@ local function quake(_character: Model, root: BasePart, _look: Vector3)
 				accel = Vector3.new(0, -60, 0),
 				z = 1,
 			}),
-			smoke(Lib.VsDust, 8, "deep", 0.9, 4),
+			smoke(Lib.VsDust, 8, "mid", 0.9, 4),
 		}, 1, nil, 1.2)
 		sound("bruiser_quake", root)
 	end)
@@ -1581,7 +1561,7 @@ local function tackle(_character: Model, root: BasePart, _look: Vector3)
 		-- the drive-off: a white shock ring round the feet and a burst of dust (TSB dash starts)
 		burst("Tackle", CFrame.new(floorAt(root.Position) + UP * 0.2), {
 			groundRing(Lib.VsRingShock, 1, 7, "light", 0.3),
-			smoke(Lib.VsCloudPuffs, 2.6, "deep", 0.7, 5),
+			smoke(Lib.VsCloudPuffs, 2.6, "mid", 0.7, 5),
 		}, 1, nil, 0.8)
 		local nextAt = 0
 		every(cfg.Seconds, function(t)
@@ -1598,8 +1578,8 @@ local function tackle(_character: Model, root: BasePart, _look: Vector3)
 						size = { { 0, 1.6 }, { 0.4, 2.8 }, { 1, 3.2 } },
 						rot = { 0, 360 },
 						life = { 0.5 },
-						colour = "deep",
-						bright = 0.3,
+						colour = "mid",
+						bright = 0.9,
 						emit = 0,
 						speed = { 2, 4 },
 						spread = { 60, 60 },

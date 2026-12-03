@@ -481,7 +481,7 @@ Sets.Trickster = build({
 	},
 })
 
--- BEAST: three claw lines across the swing; rake marks, chips and dust on the torso. No blood.
+-- BEAST: bare-knuckle. A heavy burst, chips and dust on the torso; no claw marks (its hits are fists and a knee).
 Sets.Beast = build({
 	palette = {
 		white = Color3.fromRGB(255, 255, 255),
@@ -496,28 +496,13 @@ Sets.Beast = build({
 	swingSquash = -1.2,
 	swingSpeed = { 6, 10 },
 	swingCount = 3,
-	hitBody = Lib.VsScratch,
+	hitBody = Lib.VsPuffExplosion,
 	hitBodySize = 1.8,
 	chunk = Lib.StarChunkShaded,
 	sparks = Lib.LibSpark,
 	sparkCount = 6,
 	smoke = Lib.VsDust,
 	ring = Lib.RingBurstInk,
-	extraHit = {
-		{
-			name = "rake marks",
-			tex = Lib.VsScratch,
-			at = "torso",
-			size = 1.5,
-			life = { 0.22 },
-			count = 1,
-			colour = "mid",
-			bright = 2,
-			emit = 0.3,
-			rot = { -30, -20 },
-			z = 1.3,
-		},
-	},
 })
 
 -- DRAGON: an ember flare and a short fire arc; a gold flame burst and feathers of fire on the torso.
@@ -528,6 +513,7 @@ Sets.Dragon = build({
 		light = Color3.fromRGB(255, 170, 60),
 		mid = Color3.fromRGB(40, 180, 110),
 		deep = Color3.fromRGB(25, 70, 45),
+		dust = Color3.fromRGB(190, 180, 160), -- plain floor dust under the wings
 		dark = Color3.fromRGB(15, 35, 25),
 	},
 	glint = Lib.SparkleBold,
