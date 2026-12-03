@@ -49,6 +49,7 @@ type Effect = {
 	glow: number?, -- no layer glows more than this: glowing smoke disappears on a bright floor
 	lead: number?, -- seconds of the original's own wind-up to skip: our move has its own
 	solids: { Solid }?,
+	blend: boolean?, -- its flipbooks fade from frame to frame
 	follow: number?, -- seconds the effect moves with its target
 	solid: number?, -- slash layers glow no more than this, so they cover a bright floor instead of washing into it
 }
@@ -88,6 +89,7 @@ local EFFECTS: { [string]: Effect } = {
 	-- the Dragon's breath has caught, then bursts. The owner, 2026-12-02: "Yes, put it in".
 	DragonCoil = {
 		file = "DragonCoil",
+		blend = true,
 		scale = 1,
 		follow = 0.31,
 		solids = {
@@ -287,6 +289,9 @@ local function make(effect: Effect): Model?
 	for _, item in model:GetDescendants() do
 		if item:IsA("ParticleEmitter") then
 			item.ZOffset *= effect.scale -- ScaleTo leaves it, and 35 studs toward the camera can pass behind it
+			if effect.blend then
+				(item :: any).FlipbookBlendFrames = true
+			end
 			if effect.lead then
 				local delay = tonumber(item:GetAttribute("EmitDelay")) or 0
 				item:SetAttribute("EmitDelay", math.max(delay - effect.lead, 0))

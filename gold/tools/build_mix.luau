@@ -21,6 +21,23 @@ for _, item in lab:GetService("ReplicatedStorage").Show:GetDescendants() do
 	end
 end
 
+local COPIED = {
+	"Texture",
+	"Size",
+	"Transparency",
+	"Drag",
+	"FlipbookLayout",
+	"FlipbookMode",
+	"FlipbookFramerate",
+	"FlipbookStartRandom",
+	"Shape",
+	"ShapeStyle",
+	"ShapeInOut",
+	"ShapePartial",
+	"VelocityInheritance",
+	"WindAffectsDrag",
+}
+
 local function keys(list, scale: number)
 	local points = {}
 	for _, key in list do
@@ -52,12 +69,19 @@ body.Parent = pack
 
 for _, layer in recipe.layers do
 	local source = assert(sources[string.format("%d", layer.t)], "no source for " .. layer.t)
-	local item = source:Clone()
-	for name in item:GetAttributes() do
-		if name ~= "Grid" then
-			item:SetAttribute(name, nil)
+	-- A new emitter, not a clone: the lab's copies carry newer settings with broken sequences, and one of those in a file
+	-- disconnects Rojo ("NumberSequence must end at time=1.0").
+	local item = Instance.new("ParticleEmitter")
+	item.Name = source.Name
+	for _, property in COPIED do
+		local ok, value = pcall(function()
+			return source[property]
+		end)
+		if ok and value ~= nil then
+			item[property] = value
 		end
 	end
+	item:SetAttribute("Grid", source:GetAttribute("Grid"))
 	local peak = 0.01
 	for _, key in item.Size.Keypoints do
 		peak = math.max(peak, key.Value)
