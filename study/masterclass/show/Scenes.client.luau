@@ -53,7 +53,11 @@ local function frame(clip, part, f) -- one part's place, between two frames
 	local list = clip[part]
 	local i = math.clamp(math.floor(f), 0, #list - 1)
 	local j = math.min(i + 1, #list - 1)
-	return CFrame.new(table.unpack(list[i + 1])):Lerp(CFrame.new(table.unpack(list[j + 1])), math.clamp(f - i, 0, 1))
+	local a, b = CFrame.new(table.unpack(list[i + 1])), CFrame.new(table.unpack(list[j + 1]))
+	if part == "CamPart" and (a.Position - b.Position).Magnitude > 2.5 then
+		return a -- a cut: nothing in between
+	end
+	return a:Lerp(b, math.clamp(f - i, 0, 1))
 end
 
 -- the two pieces of redcube that its timeline makes from code instead of from an effect
