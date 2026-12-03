@@ -15,6 +15,7 @@ field), and everything away from the hit is rounded off so no pose is a stop.
 """
 
 import json
+import os
 import sys
 
 import numpy as np
@@ -89,7 +90,7 @@ def world(p):
     return {"Torso": torso, "Head": place(head, at(0, 1, 0) + head @ np.array([0, 0.5, 0]))}, tips
 
 
-STANCE = R.load("gold/anim/stance.json")[0][0].pose(0)
+STANCE = R.load(os.environ.get("STANCE", "gold/anim/stance.json"))[0][0].pose(0)  # another kit sets STANCE to its own
 
 
 def stance():
