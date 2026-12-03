@@ -56,7 +56,7 @@ return {
 				local up = { w.right.swing, w.left.swing }
 				Legs.update(w, 1 / 60, 0, -at, 0, -speed, 0)
 				for k, foot in { w.right, w.left } do
-					if not foot.swing and not up[k] then
+					if not foot.swing and not up[k] and foot.up == 0 then -- (its toes may be trailing)
 						assert(
 							foot.x == before[k * 2 - 1] and foot.z == before[k * 2],
 							"a planted foot slid"

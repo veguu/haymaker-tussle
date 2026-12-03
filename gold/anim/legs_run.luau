@@ -43,16 +43,20 @@ else
 		local legs = {}
 		local before =
 			{ { w.right.x, w.right.z, w.right.swing }, { w.left.x, w.left.z, w.left.swing } }
-		Legs.update(w, 1 / 60, 0, -at, 0, -v, 0)
+		local _, behind, up = Legs.ride(w, 1 / 60, 0, -v)
+		local torso = cf(job.torso[i]) + roblox.Vector3.new(0, up, behind) -- as it is seen
+		Legs.watch(w, 1 / 60, torso)
+		Legs.update(w, 1 / 60, 0, -at + behind, 0, -v, 0)
 		for k, foot in { w.right, w.left } do
 			if not foot.swing and not before[k][3] then
 				slid += math.abs(foot.x - before[k][1]) + math.abs(foot.z - before[k][2])
 			end
 			legs[k] = {
-				Legs.pose(cf(job.torso[i]), foot.side, foot.x, foot.z + at, foot.up, foot.step)
+				Legs.pose(torso, foot.side, foot.x, foot.z + at, foot.up, foot.step)
 					:GetComponents(),
 			}
 		end
+		legs[3] = { torso:GetComponents() }
 		out[i] = legs
 	end
 	print(string.format("planted feet slid %.3f studs in all", slid))

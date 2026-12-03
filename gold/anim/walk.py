@@ -30,6 +30,9 @@ def walk(clip, forward, punches, name, folder):
     run = ["lune", "run", "gold/anim/legs_run.luau", "walk", folder + "/job.json", folder + "/legs.json"]
     print(subprocess.run(run, capture_output=True, text=True, check=True).stdout.strip())
     for i, (w, legs) in enumerate(zip(poses, json.load(open(folder + "/legs.json")))):
+        seen = PL.place(np.array(legs[2][3:]).reshape(3, 3), legs[2][:3]) @ np.linalg.inv(w["Torso"])
+        for part in w:  # the body where it is seen
+            w[part] = seen @ w[part]
         for part, v in zip(("Right Leg", "Left Leg"), legs):
             w[part] = PL.place(np.array(v[3:]).reshape(3, 3), v[:3])
             top = np.linalg.inv(w["Torso"]) @ w[part] @ [0, 1, 0, 1]

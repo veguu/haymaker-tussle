@@ -14,7 +14,15 @@ local FADE_IN, FADE_OUT = 0.05, 0.15 -- seconds the walking feet take over in, a
 local FAR = 110 -- studs from the camera: past this nobody sees a foot
 
 type Leg = { joint: Motor6D, side: number, written: CFrame?, animated: CFrame }
-type Body = { root: BasePart, rootJoint: Motor6D, legs: { Leg }, walker: any?, weight: number }
+type Body = {
+	root: BasePart,
+	rootJoint: Motor6D,
+	legs: { Leg },
+	walker: any?,
+	weight: number,
+	written: CFrame?, -- the root joint as this module last left it, and the animation's own
+	animated: CFrame,
+}
 local bodies: { [Model]: Body } = setmetatable({}, { __mode = "k" }) :: any
 
 local function motor(parent: Instance?, name: string): Motor6D?
@@ -42,6 +50,7 @@ local function bodyOf(model: Model): Body?
 			{ joint = left, side = -1, animated = CFrame.identity },
 		},
 		weight = 0,
+		animated = CFrame.identity,
 	}
 	bodies[model] = body
 	return body
@@ -106,11 +115,23 @@ function LiveLegs.update(model: Model, dt: number, stepping: boolean, kicking: s
 	if not walker then
 		body.walker = nil
 	end
-	local torso = rootJoint.C0 * rootJoint.Transform * rootJoint.C1:Inverse()
+	if not (body.written and rootJoint.Transform:FuzzyEq(body.written, 1e-4)) then
+		body.animated = rootJoint.Transform
+	end
+	body.written = nil
+	local torso = rootJoint.C0 * body.animated * rootJoint.C1:Inverse()
 	local at = root.CFrame + root.AssemblyLinearVelocity * dt -- where the physics is about to put it
 	if walker then
 		local v = root.AssemblyLinearVelocity
-		Legs.update(walker, dt, at.X, at.Z, v.X, v.Z, headingOf(root))
+		local x, z, up = Legs.ride(walker, dt, v.X, v.Z)
+		Legs.watch(walker, dt, torso)
+		Legs.update(walker, dt, at.X + x, at.Z + z, v.X, v.Z, headingOf(root))
+		local seen = at:VectorToObjectSpace(Vector3.new(x, 0, z)) + Vector3.new(0, up, 0)
+		torso = CFrame.new(seen * body.weight) * torso
+		rootJoint.Transform = rootJoint.C0:Inverse() * torso * rootJoint.C1
+		body.written = rootJoint.Transform
+	elseif not rootJoint.Transform:FuzzyEq(body.animated, 1e-4) then
+		rootJoint.Transform = body.animated
 	end
 	for _, leg in body.legs do
 		local joint = leg.joint
