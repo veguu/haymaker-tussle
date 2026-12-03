@@ -80,6 +80,21 @@ import rebuild
 pc=rebuild.get("InkSwing"); made,kept,total,err=rebuild.clip(pc,"InkRebuilt"); orig=rebuild.original(pc,"InkOriginal")
 rig("InkOriginal",294.5,0,-60+19.8); rig("InkRebuilt",303.5,0,-60-19.8)
 label("ORIGINAL (Marcid)",(294.5,8.6,0)); label("REBUILT FROM %d POSES"%kept,(303.5,8.6,0)); cam(4,(299,5.2,12.5),(299,3.2,0))
+# ---------- 7: pillar of fire
+import fx_pillar
+fl=rbx.load(D+r"\flame spell os.rbxm")[0]; spell=next(x for r in fl for x in r.walk() if x.name=="FlameSpell"); ttrail=next(x for x in spell.walk() if x.cls=="Trail")
+def shape(mesh): return next(x for x in spell.walk() if x.name=="Start" and (str(x.props.get("MeshId")).endswith(mesh) or any(str(c.props.get("MeshId")).endswith(mesh) for c in x.children)))
+shapes={"roll":shape("81705790953891"),"ring":shape("89770980224583"),"spikes":shape("4316118084"),"cracks":shape("5518998253"),"flare":shape("5139788115")}
+h=holder("Pillar",3.4); o=effect(h,"Original"); b=rbxw.clone(spell,o); fx.move(b,b.props["CFrame"],(400.,.6,0)+I)
+m=effect(h,"Mine"); fx_pillar.build(fx,P,A,m,(446.,0.,0.),shapes,ttrail)
+label("ORIGINAL",(400,43,0)); label("MY PRACTICE",(446,43,0)); cam(7,(423,18,54),(423,16,0))
+# ---------- 8: my own piece from the rules
+lights=[x for f in ("SlashboomOSjax.rbxl","redcube.rbxl","day2.rbxm","VFX Water.rbxl","JaxelosCosmoOS.rbxl") for r in rbx.load(D+"\\"+f)[0] for x in r.walk() if x.cls=="PointLight"]
+def lamp(m,pos,full,rng,col,delay,life,flicker=False):
+    q=P(m,"Lamp",tuple(pos)+I); l=rbxw.new("PointLight","Light",q,**lights[0].props)
+    l.props.update(Name="Light",Brightness=0.,Range=float(min(rng,60)),Color=col,Enabled=True,Shadows=False,AttributesSerialize=rbxw.attrs(Full=full,EmitDelay=delay,EffectDuration=(life,life),Flicker=flicker))
+h=holder("March",4.2); m=effect(h,"Mine"); fx_pillar.march(fx,P,A,m,(560.,0.,0.),shapes,ttrail,lamp,rbxw)
+label("MY OWN, FROM THE RULES",(574,43,0)); cam(8,(573,15,58),(573,15,0))
 # ---------- scripts
 rs=get("ReplicatedStorage"); sp=get("StarterPlayer")
 tls=next(x for r in sb for x in r.walk() if x.cls=="LocalScript"); tms=next(x for r in sb for x in r.walk() if x.cls=="ModuleScript")

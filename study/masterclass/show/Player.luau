@@ -84,44 +84,87 @@ local function solid(ref)
 	local times =
 		math.max(1, math.round((ref:GetAttribute("Rate") or 0) * math.min(ref:GetAttribute("EmitDuration") or 0, 0.5)))
 	for i = 0, times - 1 do
-		task.delay(((ref:GetAttribute("EmitDelay") or 0) + i / math.max(ref:GetAttribute("Rate") or 1, 1)) * Player.slow, function()
-			local p = a:Clone()
-			p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
-			local spread = ref:GetAttribute("SpreadAngle") or Vector3.zero
-			local turn = CFrame.Angles(
-				math.rad((math.random() * 2 - 1) * spread.X),
-				math.rad((math.random() * 2 - 1) * spread.Y),
-				0
-			)
-			local rest = a.CFrame:ToObjectSpace(b.CFrame)
-			local m0, m1, mp =
-				a:FindFirstChildOfClass("SpecialMesh"),
-				b:FindFirstChildOfClass("SpecialMesh"),
-				p:FindFirstChildOfClass("SpecialMesh")
-			local decal = p:FindFirstChildOfClass("Decal")
-			local t0 = ref:GetAttribute("Part_Transparency_Start") or (if decal then 1 else 0)
-			local t1 = ref:GetAttribute("Part_Transparency_End") or 1
-			local d0 = a:FindFirstChildOfClass("Decal")
-			local d0s, d0e =
-				d0 and d0:GetAttribute("Transparency_Start") or 0, d0 and d0:GetAttribute("Transparency_End") or 1
-			local cf, cs, ct =
-				curve(ref, "Part_CFrame_Curve"), curve(ref, "Part_Size_Curve"), curve(ref, "Part_Transparency_Curve")
-			p.Parent = workspace.Terrain
-			over(span(ref, "EffectDuration", 0.4), function(k)
-				p.CFrame = a.CFrame * turn * CFrame.new():Lerp(rest, ease(cf, k))
-				p.Size = a.Size:Lerp(b.Size, ease(cs, k))
-				p.Transparency = if decal and t0 == 1 then 1 else math.clamp(lerp(t0, t1, ease(ct, k)), 0, 1)
-				if decal then
-					decal.Transparency = lerp(d0s, d0e, ease(DEFAULT, k))
+		task.delay(
+			((ref:GetAttribute("EmitDelay") or 0) + i / math.max(ref:GetAttribute("Rate") or 1, 1)) * Player.slow,
+			function()
+				local p = a:Clone()
+				p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
+				local spread = ref:GetAttribute("SpreadAngle") or Vector3.zero
+				local turn = CFrame.Angles(
+					math.rad((math.random() * 2 - 1) * spread.X),
+					math.rad((math.random() * 2 - 1) * spread.Y),
+					0
+				)
+				local rest = a.CFrame:ToObjectSpace(b.CFrame)
+				local m0, m1, mp =
+					a:FindFirstChildOfClass("SpecialMesh"),
+					b:FindFirstChildOfClass("SpecialMesh"),
+					p:FindFirstChildOfClass("SpecialMesh")
+				local decal = p:FindFirstChildOfClass("Decal")
+				local t0 = ref:GetAttribute("Part_Transparency_Start") or (if decal then 1 else 0)
+				local t1 = ref:GetAttribute("Part_Transparency_End") or 1
+				local d0 = a:FindFirstChildOfClass("Decal")
+				local d0s, d0e =
+					d0 and d0:GetAttribute("Transparency_Start") or 0, d0 and d0:GetAttribute("Transparency_End") or 1
+				local dt = d0 and curve(d0, "Transparency_Curve") or DEFAULT
+				local pictures = d0 and d0:GetAttribute("FlipbookTextures") -- a list of picture ids, one or many
+				if type(pictures) == "string" and #pictures >= 8 then
+					decal.Texture = string.format("rbxassetid://%.0f", (string.unpack("<d", pictures)))
 				end
-				if m0 and m1 and mp then
-					mp.Scale = m0.Scale:Lerp(m1.Scale, ease(cs, k))
-				end
-			end, function()
-				p:Destroy()
-			end)
-		end)
+				local cf, cs, ct =
+					curve(ref, "Part_CFrame_Curve"),
+					curve(ref, "Part_Size_Curve"),
+					curve(ref, "Part_Transparency_Curve")
+				p.Parent = workspace.Terrain
+				over(span(ref, "EffectDuration", 0.4), function(k)
+					p.CFrame = a.CFrame * turn * CFrame.new():Lerp(rest, ease(cf, k))
+					p.Size = a.Size:Lerp(b.Size, ease(cs, k))
+					p.Transparency = if decal and t0 == 1 then 1 else math.clamp(lerp(t0, t1, ease(ct, k)), 0, 1)
+					if decal then
+						decal.Transparency = lerp(d0s, d0e, ease(dt, k))
+					end
+					if m0 and m1 and mp then
+						mp.Scale = m0.Scale:Lerp(m1.Scale, ease(cs, k))
+					end
+				end, function()
+					p:Destroy()
+				end)
+			end
+		)
 	end
+end
+-- a piece that flies along a drawn path and leaves trails behind it
+local function ribbon(at)
+	local piece, points = at:FindFirstChildWhichIsA("BasePart"), at.Points
+	local list = {}
+	for i = 1, 4 do
+		local p = points:FindFirstChild(tostring(i))
+		list[i] = p and p.WorldPosition
+	end
+	if not list[3] then -- the artists' form: two ends, each with its own handle
+		local one, two = points["1"], points["2"]
+		local out, into = one:FindFirstChild("T0") or one, two:FindFirstChild("T1") or two
+		list = { one.WorldPosition, out.WorldPosition, into.WorldPosition, two.WorldPosition }
+	end
+	task.delay((at:GetAttribute("EmitDelay") or 0) * Player.slow, function()
+		local p = piece:Clone()
+		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
+		p.CFrame = CFrame.new(list[1])
+		local last = 0
+		for _, t in p:GetDescendants() do
+			if t:IsA("Trail") then
+				t.Lifetime *= Player.slow
+				last = math.max(last, t.Lifetime)
+			end
+		end
+		p.Parent = workspace.Terrain
+		over(span(at, "Duration", 0.3), function(k)
+			local w = 1 - k
+			p.CFrame = CFrame.new(w ^ 3 * list[1] + 3 * w * w * k * list[2] + 3 * w * k * k * list[3] + k ^ 3 * list[4])
+		end, function()
+			task.delay(last, p.Destroy, p)
+		end)
+	end)
 end
 local function beam(b)
 	b.Enabled = false
@@ -137,9 +180,37 @@ local function beam(b)
 		end)
 	end)
 end
+-- a flash that dies away, or a nervous flicker while something gathers
+local function light(x)
+	local full, seconds = x:GetAttribute("Full") or x.Brightness, span(x, "EffectDuration", 0.25)
+	x.Brightness = 0
+	task.delay((x:GetAttribute("EmitDelay") or 0) * Player.slow, function()
+		if not x:GetAttribute("Flicker") then
+			over(seconds, function(k)
+				x.Brightness = full * (1 - k) ^ 2
+			end)
+			return
+		end
+		local now = 0
+		for _ = 1, seconds / 0.065 do
+			local new = full * math.random()
+			if math.abs(new - now) < full * 0.28 then
+				new = if now > full / 2 then now - full * 0.4 else now + full * 0.4
+			end
+			now = new
+			x.Brightness = now
+			task.wait(0.065 * Player.slow)
+		end
+		x.Brightness = 0
+	end)
+end
 function Player.emit(root)
 	for _, x in root:GetDescendants() do
-		if x:FindFirstAncestor("Start") or x:FindFirstAncestor("End") then
+		if x:FindFirstAncestor("Start") or x:FindFirstAncestor("End") or x:FindFirstAncestor("Points") then
+			continue
+		end
+		if x:IsA("Attachment") and x:FindFirstChild("Points") then
+			ribbon(x)
 			continue
 		end
 		if x:IsA("ParticleEmitter") then
@@ -149,15 +220,7 @@ function Player.emit(root)
 		elseif x:IsA("Beam") then
 			beam(x)
 		elseif x:IsA("PointLight") then
-			local at = x:GetAttribute("EmitDelay") or 0
-			local full = x:GetAttribute("Full") or x.Brightness
-			x:SetAttribute("Full", full)
-			x.Brightness = 0
-			task.delay(at, function()
-				over(0.25, function(k)
-					x.Brightness = full * (1 - k)
-				end)
-			end)
+			light(x)
 		end
 	end
 end
