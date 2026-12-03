@@ -406,11 +406,12 @@ Sets.Frost = build({
 Sets.Tempest = build({
 	palette = {
 		white = Color3.fromRGB(255, 255, 255),
-		hot = Color3.fromRGB(220, 255, 245),
-		light = Color3.fromRGB(150, 230, 210),
-		mid = Color3.fromRGB(120, 200, 255),
-		deep = Color3.fromRGB(60, 85, 100),
-		dark = Color3.fromRGB(40, 55, 70),
+		-- green wind (owner 2026-12-02: "i want the wind to be green")
+		hot = Color3.fromRGB(235, 255, 205),
+		light = Color3.fromRGB(160, 245, 110),
+		mid = Color3.fromRGB(60, 190, 95),
+		deep = Color3.fromRGB(20, 95, 60),
+		dark = Color3.fromRGB(10, 45, 32),
 	},
 	glint = Lib.SparkleThin,
 	swingBody = Lib.VsCrescents,

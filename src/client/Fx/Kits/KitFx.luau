@@ -864,6 +864,10 @@ local function galeStep(_character: Model, root: BasePart, look: Vector3)
 			return
 		end
 		sound("wind_pop", root)
+		-- an artist's original slash as green wind; what follows is the old arrival, for a place without the model
+		if PackFx.play("GaleSlash", root.Position, 1) then
+			return
+		end
 		burst("GaleStep", CFrame.new(root.Position), {
 			L({
 				name = "vacuum",

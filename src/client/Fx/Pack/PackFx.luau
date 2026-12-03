@@ -17,12 +17,21 @@ local Workspace = game:GetService("Workspace")
 
 local PackFx = {}
 
-type Swap = { name: string, texture: string, bright: number, emit: number }
+type Swap = {
+	name: string,
+	texture: string,
+	bright: number,
+	emit: number,
+	colour: Color3?, -- instead of the ramp's
+	single: boolean?, -- the new texture is one picture, not a flipbook
+}
 type Effect = {
 	file: string,
 	scale: number, -- our size, as a share of the original's
 	ramp: { { any } }?, -- { how bright the original colour is, our colour }
 	swaps: { Swap }?, -- emitters whose name holds `name` get another texture
+	drop: string?, -- emitters whose name holds this are left out: a picture with its own colours can't be recoloured
+	solid: number?, -- slash layers glow no more than this, so they cover a bright floor instead of washing into it
 }
 
 local FIRE = {
@@ -35,7 +44,37 @@ local FIRE = {
 	{ 1, Color3.fromRGB(255, 255, 255) },
 }
 
+-- The Tempest's wind: lime light, emerald body, near-black edges that still read on grass (the owner, 2026-12-02: "i want
+-- the wind to be green"; colours from Pew's "Wind Moveset", YouTube -RYr9ZNJPGM).
+local GALE = {
+	{ 0, Color3.fromRGB(5, 30, 22) },
+	{ 0.15, Color3.fromRGB(10, 60, 40) },
+	{ 0.3, Color3.fromRGB(20, 125, 65) },
+	{ 0.45, Color3.fromRGB(70, 205, 85) },
+	{ 0.62, Color3.fromRGB(165, 250, 110) },
+	{ 0.8, Color3.fromRGB(235, 255, 205) },
+	{ 1, Color3.fromRGB(255, 255, 255) },
+}
+
 local EFFECTS: { [string]: Effect } = {
+	-- redcube's spinning fire slash as wind, about 9 studs to each side.
+	GaleSlash = {
+		file = "RedSlash",
+		scale = 1,
+		ramp = GALE,
+		drop = "impac", -- fire is painted into it
+		solid = 0.3,
+		swaps = {
+			{
+				name = "cube",
+				texture = "rbxassetid://85858177391804",
+				bright = 2,
+				emit = 0,
+				colour = Color3.fromRGB(40, 120, 60),
+				single = true,
+			},
+		},
+	},
 	-- slash blue's explosion (the owner's pick of nine, and approved in fire on 2026-12-02). Fits a blast of radius 9.
 	InfernoBlast = {
 		file = "BlueExplosion",
@@ -92,13 +131,25 @@ local function make(effect: Effect): Model?
 	for _, piece in source:GetChildren() do
 		local copy = piece:Clone()
 		if copy:IsA("BasePart") then
-			copy.CFrame = CFrame.new()
-			copy.CanQuery = false
-			copy.CanTouch = false
-			copy.CanCollide = false
-			copy.Anchored = true
+			copy:PivotTo(CFrame.new()) -- takes the parts inside it along
 		end
 		copy.Parent = model
+	end
+	for _, item in model:GetDescendants() do
+		if item:IsA("BasePart") then
+			item.CanQuery = false
+			item.CanTouch = false
+			item.CanCollide = false
+			item.Anchored = true
+		end
+	end
+	model.WorldPivot = CFrame.new()
+	if effect.drop then
+		for _, item in model:GetDescendants() do
+			if item:IsA("ParticleEmitter") and item.Name:lower():find(effect.drop, 1, true) then
+				item:Destroy()
+			end
+		end
 	end
 	model:ScaleTo(effect.scale)
 	for _, item in model:GetDescendants() do
@@ -117,6 +168,9 @@ local function make(effect: Effect): Model?
 					item.Texture = swap.texture
 					item.Brightness = swap.bright
 					item.LightEmission = swap.emit
+					if swap.single then
+						item.FlipbookLayout = Enum.ParticleFlipbookLayout.None
+					end
 				end
 			end
 		end
@@ -131,6 +185,20 @@ local function make(effect: Effect): Model?
 				)
 			end
 			item.Color = ColorSequence.new(keys)
+		end
+	end
+	for _, swap in effect.swaps or {} do
+		for _, item in if swap.colour then model:GetDescendants() else {} do
+			if item:IsA("ParticleEmitter") and item.Name:lower():find(swap.name, 1, true) then
+				item.Color = ColorSequence.new(swap.colour :: Color3)
+			end
+		end
+	end
+	if effect.solid then
+		for _, item in model:GetDescendants() do
+			if item:IsA("ParticleEmitter") and item.Name:lower():find("slash", 1, true) then
+				item.LightEmission = math.min(item.LightEmission, effect.solid)
+			end
 		end
 	end
 	return model
@@ -262,11 +330,7 @@ function PackFx.play(name: string, at: Vector3, size: number?): boolean
 	if size and math.abs(size - 1) > 0.02 then
 		copy:ScaleTo(model:GetScale() * size)
 	end
-	for _, piece in copy:GetChildren() do
-		if piece:IsA("BasePart") then
-			piece.CFrame = CFrame.new(at)
-		end
-	end
+	copy:PivotTo(CFrame.new(at))
 	copy.Parent = Workspace
 	Debris:AddItem(copy, LIFE)
 	local camera = Workspace.CurrentCamera
@@ -309,11 +373,7 @@ local function warm(name: string)
 	end
 	local copy = model:Clone()
 	local ahead = camera.CFrame.Position + camera.CFrame.LookVector * 40
-	for _, piece in copy:GetChildren() do
-		if piece:IsA("BasePart") then
-			piece.CFrame = CFrame.new(ahead)
-		end
-	end
+	copy:PivotTo(CFrame.new(ahead))
 	copy.Parent = Workspace
 	for _, item in copy:GetDescendants() do
 		if item:IsA("ParticleEmitter") then
