@@ -51,7 +51,7 @@ def add(S):
     # ---- 30: the wheel turns with the body. The torso carries it, so it flips exactly as they do
     t=me.find("Torso"); w=A(t,"Wheel"); leg=me.find("Right Leg")
     for y0,y1,tex,col,B,LE,life,n_ in((-6.2,.6,"10302438478",["ffffff","8cc0ff","1c48c8"],2.2,.1,.30,1.),(-6.8,-.4,"94971612927662",["6ba4ff","2a5ad8","081232"],3.,0,.36,1.),(-5.4,-1.4,"102335728934763",["ffffff","c8dcff"],2.6,.3,.22,2.)):
-        fx.trail(leg,A(leg,"H0",(0,y0,0)),A(leg,"H1",(0,y1,0)),tex,col,life,S.ttrail,B=B,LE=LE,tr=[(0,.05),(.6,.15),(1,1)],width=[(0,1),(1,.35)],length=n_,mode=0,face=False)
+        stage.ribbon(S,leg,(0,y0,0),(0,y1,0),tex,col,life,(UP+6,HIT+1),B=B,LE=LE,tr=[(0,.05),(.6,.15),(1,1)],width=[(0,1),(1,.35)],length=n_,mode=0,face=False)
     E(w,"Drop",DOT,(.4,.9),[(0,0),(.1,.4),(1,0)],FOAM,B=2,ori="FC",spd=(14,40),spread=(180,180),acc=(0,-60,0),drag=1.5,n=0,dur=.46,rate=110,env=.22)
     # ---- 59: the heel
     p=at("Slam",(.4,3.2,-1.2)); stage.take(S,src,("Wind Impact","Impact","Smoke"),p,dur=.16,size=1.25,hue=cool,rate=2.2,life=1.5)

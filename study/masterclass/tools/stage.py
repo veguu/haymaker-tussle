@@ -119,3 +119,6 @@ def take(S,source,names,parent,dur=None,size=1.,life=1.,hue=None,rate=1.,z=0.,co
             if hue: p["Color"]=[(t,*hue(r,g,b)) for t,r,g,b in p["Color"]]
             d=float(a.get("EmitDuration",0) or 0); n=a.get("EmitCount")
             p["AttributesSerialize"]=S.rbxw.attrs(EmitCount=count if count is not None else int(n) if n else (0 if d else 1),EmitDelay=float(a.get("EmitDelay",0) or 0),EmitDuration=min(d,dur) if dur else d)
+def ribbon(S,limb,a,b,tex,col,life,frames,**k):
+    """a wave, a blade or a brush stroke drawn by a limb, only between two frames. a and b = its two edges, in the limb's own space"""
+    t=S.fx.trail(limb,S.A(limb,"R0",a),S.A(limb,"R1",b),tex,col,life,S.ttrail,**k); t.props["AttributesSerialize"]=S.rbxw.attrs(From=frames[0],To=frames[1]); return t

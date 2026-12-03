@@ -73,11 +73,11 @@ def move(root,old,new):
             d=[c[i]-old[i] for i in range(3)]
             x.props["CFrame"]=tuple(new[i]+sum(T[3*i+k]*d[k] for k in range(3)) for i in range(3))+mul(T,c[3:])
 
-def beam(parent,name,tex,a0,a1,width,life,col,tmpl,B=10,LE=.4,z=0,delay=0,tr=None,ease=(.215,.61,.355,1),texlen=.5,speed=10,fade=1.,face=True):
+def beam(parent,name,tex,a0,a1,width,life,col,tmpl,B=10,LE=.4,z=0,delay=0,tr=None,ease=(.215,.61,.355,1),texlen=.5,speed=10,fade=1.,face=True,hold=None):
     """a blade of light between two attachments. width = ((start, end) at a0, (start, end) at a1)"""
     b=rbxw.new("Beam",name,parent,**tmpl.props); (w0,e0),(w1,e1)=width
     b.props.update(Name=name,Texture="rbxassetid://%s"%tex,Attachment0=a0.ref,Attachment1=a1.ref,Brightness=float(B),LightEmission=float(LE),LightInfluence=0.,ZOffset=float(z),Color=cs(col),Width0=float(w0),Width1=float(w1),CurveSize0=0.,CurveSize1=0.,TextureLength=float(texlen),TextureSpeed=float(speed),Enabled=False,FaceCamera=face,Transparency=tr or [(0,1,0),(.13,.7,0),(.26,.25,0),(1,0,0)],
-        AttributesSerialize=rbxw.attrs(EffectDuration=(life,life),EmitDelay=delay,Width0_Start=w0,Width0_End=e0,Width1_Start=w1,Width1_End=e1,Width0_Curve=rbxw.bez(*ease),Transparency_Scale_Start=1.,Transparency_Scale_End=float(fade)))
+        AttributesSerialize=rbxw.attrs(EffectDuration=(life,life),EmitDelay=delay,Width0_Start=w0,Width0_End=e0,Width1_Start=w1,Width1_End=e1,Width0_Curve=rbxw.bez(*ease),Transparency_Scale_Start=1.,Transparency_Scale_End=float(fade),**({"Transparency_Scale_Curve":rbxw.bez(*hold)} if hold else {})))
     return b
 
 def ribbon(parent,name,points,trails,life,width,tmpl,A,P,delay=0,n=1,shape=None):

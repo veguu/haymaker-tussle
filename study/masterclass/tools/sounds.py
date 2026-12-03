@@ -29,5 +29,11 @@ def tidal():
     m.put(B(L("b_flap2")[int(.6*SR):int(1.25*SR)],lo=70,hi=2200),31,-18)         # up: one flap of air
     m.put(B(L("wave1"),lo=40,hi=7000),63,-6,silent_before=58)                     # the wave. Its own tail is the rain
     return m
+def inkrise():
+    m=Mix(5.2)
+    m.put(B(K(L("leaf2"),.42),lo=120,hi=1800),36,-19,silent_before=14)            # the fist drags through the ink
+    m.put(B(K(L("b_finish"),.95),hi=6000),49,-6)                                  # the punch
+    m.put(T(B(K(L("wave2"),.72),lo=60,hi=1500),.7,.6),76,-15,silent_before=62)    # ink comes down
+    return m
 if __name__=="__main__":
     n=sys.argv[1]; globals()[n]().save(n,.8)

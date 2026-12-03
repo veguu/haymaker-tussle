@@ -156,7 +156,7 @@ local function start(name)
 	made = Instance.new("Folder")
 	made.Name = "Playing"
 	made.Parent = workspace
-	local cues, joints = {}, {}
+	local cues, joints, ribbons = {}, {}, {}
 	for f, list in Http:JSONDecode(scene:GetAttribute("Cues")) do
 		table.insert(cues, { tonumber(f), list })
 	end
@@ -179,12 +179,17 @@ local function start(name)
 			m:SetAttribute("Own", m:GetAttribute("Own") or m.Lifetime)
 			m.Lifetime = m:GetAttribute("Own") * Player.slow
 			m:Clear()
+			if m:GetAttribute("From") then -- a ribbon that only draws during the strike
+				m.Enabled = false
+				table.insert(ribbons, m)
+			end
 		end
 	end
 	now = {
 		scene = scene,
 		cues = cues,
 		joints = joints,
+		ribbons = ribbons,
 		cam = data.clips[scene:GetAttribute("CamClip") or ""],
 		look = data.looks[scene:GetAttribute("Look") or ""] or {},
 		length = scene:GetAttribute("Length"),
@@ -209,6 +214,9 @@ RunService.PreSimulation:Connect(function()
 	clock += dt * 60 * speed
 	for _, j in now.joints do
 		j[1].Transform = frame(j[2], j[1].Part1.Name, clock)
+	end
+	for _, m in now.ribbons do
+		m.Enabled = clock >= m:GetAttribute("From") and clock <= m:GetAttribute("To")
 	end
 	while now.cues[now.next] and clock >= now.cues[now.next][1] do
 		for _, name in now.cues[now.next][2] do
