@@ -3,6 +3,7 @@
 blender -b --factory-startup --python gold/anim/film.py -- <out folder> <clips.json:id:hit frame:travel> <the same for the other>
 travel is the game's lunge, studs forward by frame: 34=0,40=1.6. Add a height for a fall: 0=0/7,37=8/0
 THROW=up in the environment throws the target up instead of back, and stands it closer. THROW=down only staggers it.
+HITS=9,28,47,70 films a string: every hit but the last pushes the target 3.5 studs, the last one throws it.
 THROW=punch has the target throw a punch that is knocked aside at frame 7 (for a counter).
 Then: ffmpeg -framerate 60 -i <out>/%04d.png film.mp4      The target is 3.9 studs past the lunge and is thrown from the hit frame on.
 """
@@ -19,6 +20,7 @@ sys.path.insert(0, "gold/tools")
 import r6_clips as R  # noqa: E402
 
 THROW = os.environ.get("THROW")
+HITS = [float(h) for h in os.environ.get("HITS", "").split(",") if h]
 REACH = {"up": 3.3, "down": 3.4}.get(THROW, 3.9)
 out, *specs = sys.argv[sys.argv.index("--") + 1 :]
 os.makedirs(out, exist_ok=True)
@@ -112,6 +114,14 @@ for f in range(int(length * 60)):
             rise, away, tip = 0.0, 2.5 * (1 - math.exp(-5 * t)), math.radians(min(t * 300, 22))
         back[:3, :3] = [[-math.cos(0), 0, 0], [0, math.cos(tip), math.sin(tip)], [0, math.sin(tip), -math.cos(tip)]]
         back[:3, 3] = (x, rise, -REACH - np.interp(hit, *zip(*steps)) - away)
+        if HITS and f < HITS[-1]:
+            jolt = max((math.exp(-(f - h) / 4) for h in HITS if f >= h), default=0.0)
+            back[:3, :3] = [[-1, 0, 0], [0, math.cos(0.22 * jolt), math.sin(0.22 * jolt)], [0, math.sin(0.22 * jolt), -math.cos(0.22 * jolt)]]
+            back[1, 3] = 0.0
+        if HITS:
+            pushed = 3.5 * sum(min(max(f - h, 0.0) / 9, 1.0) for h in HITS[:-1])
+            away = 22 * (1 - math.exp(-2.6 * max(0.0, f - HITS[-1]) / 60)) / 2.6
+            back[2, 3] = -REACH - np.interp(HITS[0], *zip(*steps)) - pushed - away
         shown = stand
         if THROW == "punch":
             lift, side = np.radians(np.interp(f, [1, 7, 14, 24], [0, 92, 80, 20])), np.radians(np.interp(f, [6, 10, 24], [0, 48, 20]))
