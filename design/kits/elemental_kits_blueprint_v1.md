@@ -1,5 +1,7 @@
 # The elemental kits, remade: blueprint v1 (2026-12-02)
 
+> **Rejected reference (the owner, 2026-12-02):** Blox Fruits, mentioned below, is not to be used for anything in the kits.
+
 Written for the record before building, per the owner's design rules (long prose, every assumption checked against the
 real project). The owner, 2026-12-02: "for now, lets focus on remaking the old classes like frost, fire, trickster,
 dragon, beast etc. i still want them all to have unqiue animation kits though", and "i bought something called eclipse

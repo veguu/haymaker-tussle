@@ -100,7 +100,7 @@ A hot-headed boxer: wide hooks, fists trailing flame.
   left uppercut from a crouch. Hit 4: a right straight with the body thrown behind it, a fire burst out of the fist.
   [GPO Iron Fist; the fire-fist showcase `UWFAzh9Wk90`]
 - **Fireball (R)** and **Blastoff (T)** keep their mechanics; the burst becomes the fire references' billowing
-  cream-to-orange puffs with a dark smoke puff after (`wauPbM7qSWE`, `MGHU2mlclyA`), plus a ring of fire on the
+  cream-to-orange puffs with a dark smoke puff after (`wauPbM7qSWE`), plus a ring of fire on the
   floor at Blastoff's launch.
 
 ### Tempest

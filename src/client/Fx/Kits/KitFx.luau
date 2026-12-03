@@ -243,7 +243,7 @@ end
 
 local function fireBlast(at: Vector3, radius: number)
 	local cf = CFrame.new(at)
-	-- REDO v2: the fire references' explosion (Blox Fruits' Dragon explosion MGHU2mlclyA, the fire moveset wauPbM7qSWE;
+	-- REDO v2: the fire references' explosion (the fire moveset wauPbM7qSWE;
 	-- research v1 section 2): a big billowing cream-to-orange puff, long rays, then a DARK smoke puff rolling up after
 	-- the bright part is gone, and the screen warmed for a moment.
 	Crater.tint(at, Color3.fromRGB(255, 150, 70), 0.3, 0.25, 40)
