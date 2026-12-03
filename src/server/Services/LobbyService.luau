@@ -374,7 +374,6 @@ end
 -- Leaves nothing of the sky leg behind for this player: a flight under way is cancelled (their client stops
 -- flying them), they stand up, and the checkpoints they reached are forgotten.
 local function settle(player: Player)
-	local character = player.Character
 	if flying[player] then
 		flying[player] = nil
 		LobbyService._flight:FireClient(player, nil)
