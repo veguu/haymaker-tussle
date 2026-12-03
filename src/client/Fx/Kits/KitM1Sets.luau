@@ -294,6 +294,7 @@ Sets.Inferno = build({
 		mid = Color3.fromRGB(235, 60, 30),
 		deep = Color3.fromRGB(110, 25, 12),
 		dark = Color3.fromRGB(60, 12, 8),
+		smoke = Color3.fromRGB(88, 80, 78), -- charcoal, for the smoke after a blast
 	},
 	glint = Lib.SparkleBold,
 	swingBody = Lib.VsFlamePuffs,

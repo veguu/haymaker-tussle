@@ -340,16 +340,16 @@ local function fireBlast(at: Vector3, radius: number)
 				size = { { 0, radius * 0.9 }, { 1, radius * 1.5 } },
 				life = { 0.9, 1.2 },
 				count = 5,
-				colour = "dark",
-				bright = 0.2,
+				colour = "smoke", -- near-black flattened the puffs' shading into blots
+				bright = 1,
 				emit = 0,
 				speed = { 3, 7 },
 				drag = 2,
 				spread = { 60, 60 },
 				accel = Vector3.new(0, 4, 0),
 				rot = { 0, 360 },
-				transp = { { 0, 0.1 }, { 0.6, 0.3 }, { 1, 1 } },
-				z = -0.4,
+				transp = { { 0, 0 }, { 0.6, 0.1 }, { 1, 1 } },
+				z = 0.2,
 			}),
 		}, 1, nil, 1.4)
 	end)
@@ -473,7 +473,8 @@ local function fireball(character: Model, root: BasePart, look: Vector3)
 			end
 			if met or wall or travelled >= cfg.Range then
 				done = true
-				fireBlast(at, cfg.Blast)
+				-- off the wall it hit, or half the burst draws inside it (seen in Studio 2026-12-03)
+				fireBlast(if wall then at + wall.Normal * 1.6 else at, cfg.Blast)
 				sound("fire_blast", ball)
 				return false
 			end
