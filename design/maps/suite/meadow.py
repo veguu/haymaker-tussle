@@ -1,6 +1,6 @@
 """Map 1 of the suite, "Grassy Plains" (Gnomon's revamp; owner brief 2026-11-20). The BENCHMARK the other five follow.
 
-    blender -b --factory-startup -P meadow.py -- <out folder> [--dry] [--fast] [--no-render]
+    blender -b --factory-startup -P meadow.py -- <out folder> [--dry] [--fast] [--no-render] [--near | --art | --art=mill | --art=rim | --art=houses | --art=floor] [--floor=cells]
 
 Owner, 2026-11-20: "it should look like grass plains", "props in the background, like houses, so it looks like a
 small village". My reading: grass everywhere, not a stone stadium.
@@ -104,12 +104,15 @@ POND = dict(x=0.0, y=0.0, semiX=24.0, semiY=18.0, wobble=[(3, 0.08, 0.6), (5, 0.
 POND_SAND = (226, 200, 146)  # the shore, as on the approved sheet
 POND_WET = (150, 132, 96)  # the bed under the water
 POND_WATER = (64, 166, 186)
+POND_WATER_DEEP, POND_WATER_LIP = (38, 122, 152), (126, 204, 208)  # artpass-2, his A: the darker centre, the pale shallow lip
+POND_BANDS = (0.56, 0.885)  # where they change, as shares of the water's own oval radius (smooth lines, not on the grid)
 POND_WATER_CLEAR = 0.2  # the water's Transparency in the game (0.8 opaque on the sheet)
 # the game's colours: first guesses from the floor's own retune (the game's light lifts colours), measured and
 # retuned in a play test like the floor (part Color and Transparency: no upload)
 POND_SAND_GAME = (190, 170, 128)
 POND_WET_GAME = (126, 112, 88)
 POND_WATER_GAME = (56, 140, 160)
+POND_WATER_DEEP_GAME, POND_WATER_LIP_GAME = (33, 103, 131), (110, 172, 179)  # the same step down as the water's own
 
 
 def _pond_ss(e0, e1, x):
@@ -224,7 +227,73 @@ def _area_up(bm):
     return sum(f.calc_area() for f in bm.faces if f.normal.z > 0.5), sum(f.calc_area() for f in bm.faces if f.normal.z <= 0.5)
 
 
+# THE CUT FLOOR (artpass-7, 2026-12-01; his "Yes, build it"): the floor's pieces come from meadow_floor.py (its
+# docstring has the why): turf, trampled grass, earth, the earth's dark lip, and the pond's bank and bed as radial
+# sheets, all on one plane with shared outlines. `--floor=cells` builds the floor as it was until then (the dirt on its
+# 2-stud cells, the pond's cell sheets); the flowers still read the old dirt cells either way, so their layout stands.
+FLOOR_CUT = "--floor=cells" not in sys.argv
+_FLOOR = {}
+
+
+def floor_piece(layer):
+    """One piece of the cut floor as a bmesh (Blender x = x, y = -z), every face up."""
+    if not _FLOOR:
+        if os.path.dirname(_p) not in sys.path:  # this folder (Blender runs the file, it does not import from here)
+            sys.path.insert(0, os.path.dirname(_p))
+        import meadow_floor
+
+        _FLOOR["mod"] = meadow_floor
+        _FLOOR["shapes"] = meadow_floor.shapes()
+    d = _FLOOR["shapes"][layer]
+    ys = d.get("y")
+    bm = bmesh.new()
+    vs = [bm.verts.new((d["v"][2 * k], -d["v"][2 * k + 1], ys[k] if ys else 0.0)) for k in range(len(d["v"]) // 2)]
+    flat = 0
+    for k in range(0, len(d["t"]), 3):
+        a, b, c = (vs[i].co for i in d["t"][k : k + 3])
+        # the cut leaves a few triangles of no area (three points in a line after rounding to 0.001): they draw
+        # nothing and are left out; a real triangle that looked down would stop the build
+        if (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x) < 1e-6:
+            flat += 1
+            continue
+        bm.faces.new((vs[d["t"][k]], vs[d["t"][k + 1]], vs[d["t"][k + 2]]))
+    bm.normal_update()
+    assert all(f.normal.z > 0.5 for f in bm.faces), ("a face of the cut floor does not look up", layer)
+    assert flat <= len(d["t"]) // 3 // 50, ("too many flat triangles in the cut floor", layer, flat)
+    if flat:
+        print(f"FLOOR piece {layer}: {flat} triangles of no area left out", flush=True)
+    return bm
+
+
+def surface_cut():
+    """The fighting surface as meadow_floor.py cuts it: four flat meshes on one plane that never overlap. No texture
+    and no UVs: each takes its flat colour and its Textures in Studio (the ground image, its fine tile, the studs)."""
+    floor_piece("turf")
+    MF = _FLOOR["mod"]
+    area = {}
+    for layer in ("turf", "tramp", "earth", "lip"):
+        part, key = MF.PIECES[layer][0].split("_", 1)[1], MF.PIECES[layer][1]
+        bm = floor_piece(layer)
+        up, down = _area_up(bm)
+        assert down < 1e-6, (layer, down)
+        area[layer] = up
+        obj = make(f"Map_{NAME}_Floor", part, "turf", bm, "Map")
+        obj.data.materials.append(flat_material(f"Map_{NAME}_Floor_{part}_Flat", MF.C[key]))
+        PAINTED.append(obj)  # no baked paint: a flat colour
+        print(f"FLOOR {obj.name}: {len(obj.data.polygons)} triangles", flush=True)
+    n = 256
+    disc = 0.5 * n * (RADIUS + FLOOR_OUT) ** 2 * math.sin(math.tau / n)
+    rim = MF.pond_ring(1.0)
+    pond_area = 0.5 * abs(float(np.sum(rim[:, 0] * np.roll(rim[:, 1], -1) - np.roll(rim[:, 0], -1) * rim[:, 1])))
+    assert abs(sum(area.values()) + pond_area - disc) < 1.0, ("the cut floor does not add up", area, pond_area, disc)
+    print(f"FLOOR radius {RADIUS}, cut: trampled {area['tramp'] / disc:.1%}, earth {(area['earth'] + area['lip']) / disc:.1%} of the floor", flush=True)
+    DATA["floor"] = {"colour": list(GRASS_GAME), "material": "Grass"}  # the collider's (what footsteps and dust read)
+    DATA["floor_studs"] = dict(FLOOR_STUDS, colours={f"Map_{NAME}_{MF.PIECES[k][0]}": list(MF.C[MF.PIECES[k][1]]) for k in ("turf", "tramp", "earth", "lip")})
+
+
 def surface():
+    if FLOOR_CUT:
+        return surface_cut()
     """The floor as TWO flat meshes that share one plane and never overlap (so nothing can flicker): the dirt patches,
     and the green everywhere else out to the lip. No texture and no UVs: each is one flat colour set in Studio (so the
     owner can retune a colour without an upload), with the stud Texture over it."""
@@ -288,27 +357,275 @@ def surface():
     DATA["floor_studs"] = dict(FLOOR_STUDS, colours={f"Map_{NAME}_Floor_Grass": list(GRASS_GAME), f"Map_{NAME}_Floor_Dirt": list(DIRT_GAME)})
 
 
+# --- THE RIM (artpass-3, 2026-11-30; the owner's pick B from `Arena art pass - piece 3 sheets/`) ------------------------
+# His brief: "let the turf roll over the edge into a slim soil layer, a few rooted cracks and large interlocking rock
+# planes. Put roots where living soil could hold them." Built here, used by edge() and crag():
+#   - THE TURF (Lip): the roll at the floor's edge is the one it was (the same chamfer, the same line, 0.45 past the
+#     collider at most); below it the hem hangs in rounded tongues with short stretches between, never shorter than the
+#     old lip's shortest (2.6) nor longer than its longest (5.0), so the life's vines and lip flowers sit where they sat.
+#   - THE SOIL: one slim painted band between the turf's hem and the rock's top, deep only in the cracks.
+#   - THE ROCK's first ring: large slabs that interlock (keystones: one wider at its top, the next at its foot), each a
+#     few broad planes, their tops stepped. 12 CRACKS, exactly where the life's 12 hanging roots are (RIM_ROOTS), so
+#     each root hangs out of a soil-filled crack and nothing of the life moves.
+#   - BELOW the first ring: the boulders as they were (his pick: B, over A the whole hang rebuilt), see crag().
+# No slab reaches past the old rock's own silhouette (RIM_HULL) or past the soil's face: no new ledge.
+RIM_ROOTS = [(180.082, -6.515), (153.532, -94.34), (76.396, -163.204), (-16.648, -179.429), (-99.962, -149.932), (-160.696, -81.54),
+             (-180.198, -0.905), (-146.79, 104.522), (-87.963, 157.272), (9.194, 179.965), (91.054, 155.503),
+             (158.643, 85.466)]  # arena-local (x, z) of the life's roots (meadow_life.py's HANGS, as exported: life.json "rim")
+# the old rock's silhouette before artpass-3 (meadow_r5, what was in the game): the furthest any of it reached at or
+# below a height, in 2-stud steps from -90 up (measured by artpass/ap_rim.py's BEFORE, rim_hull.json)
+RIM_HULL = (-90.0, 2.0, [164.795, 164.795, 165.743, 165.743, 169.422, 169.831, 169.831, 169.831, 169.831, 169.831, 169.831, 169.986,
+                         170.038, 170.038, 175.446, 175.446, 175.446, 175.446, 176.468, 176.468, 176.806, 176.806, 176.806, 177.653,
+                         177.653, 180.201, 180.201, 180.201, 180.201, 180.201, 180.201, 180.293, 180.293, 180.293, 180.293, 180.293,
+                         180.293, 180.293, 180.293, 180.293, 180.293, 180.293, 180.293, 180.293, 180.293, 180.293, 180.293])
+RIM_REACH = 0.1  # no rock further past the circle than the soil's face (crag()'s LIP_REACH, FLOOR_OUT)
+RIM_UP = Vector((0.0, 0.0, 1.0))
+RIM_UV_ROWS = 16
+assert A == B, "the rim's plan is written for Map 1's circle"
+RIM_S = sorted((math.atan2(z, x) % math.tau) * RADIUS for x, z in RIM_ROOTS)  # the cracks, as arc lengths (oval(t))
+
+
+def rim_dist(s, c):
+    """Signed distance along the rim from c to s (it wraps)."""
+    return (s - c + PERIM / 2) % PERIM - PERIM / 2
+
+
+def rim_crack(s):
+    return min(abs(rim_dist(s, c)) for c in RIM_S)
+
+
+def rim_frame(s, inset=0.0):
+    """At arc length s: the point on the circle moved `inset` inward (Blender, z = 0), the tangent (toward growing
+    s) and the outward normal."""
+    x, z, nx, nz = oval(t_at(s), inset)
+    return Vector((x, -z, 0.0)), Vector((-nz, -nx, 0.0)), Vector((nx, -nz, 0.0))
+
+
+def rim_cut(bm, co, no):
+    """Keeps what is behind the plane (the side its normal points away from) and closes the cut."""
+    geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
+    bmesh.ops.bisect_plane(bm, geom=geom, plane_co=co, plane_no=Vector(no).normalized(), clear_outer=True)
+    edges = [e for e in bm.edges if e.is_boundary]
+    if edges:
+        bmesh.ops.holes_fill(bm, edges=edges, sides=0)
+
+
+def rim_hull_r(z):
+    z0, step, r = RIM_HULL
+    return r[max(0, min(len(r) - 1, int((z - z0) / step)))]
+
+
+def rim_keep_in(bm):
+    """Pulls a rock in until every vertex is inside the old silhouette (and no further out than the soil's face):
+    each step moves it along the worst vertex's own radius; a rock too broad for its place is narrowed."""
+    for step in range(40):
+        over, v = max(((math.hypot(u.co.x, u.co.y) - min(rim_hull_r(u.co.z), RADIUS + RIM_REACH), u) for u in bm.verts), key=lambda t: t[0])
+        if over <= 0.0:
+            return
+        if step % 8 == 7:
+            mid = sum((u.co for u in bm.verts), Vector()) / len(bm.verts)
+            bmesh.ops.scale(bm, vec=(0.9, 0.9, 1.0), space=Matrix.Translation(-mid), verts=bm.verts[:])
+            continue
+        bmesh.ops.translate(bm, vec=-Vector((v.co.x, v.co.y, 0.0)).normalized() * (over + 0.03), verts=bm.verts[:])
+    raise RuntimeError("a rim slab would not fit inside the old silhouette")
+
+
+def rim_plan():
+    """The first ring: a crack at every root, two to four slabs between cracks, their joints leaning one way then
+    the other (so each slab is a keystone)."""
+    rng = random.Random(311)
+    slabs = []
+    sign = 1
+    for i, c in enumerate(RIM_S):
+        nxt = RIM_S[(i + 1) % len(RIM_S)] + (PERIM if i == len(RIM_S) - 1 else 0.0)
+        span = nxt - c
+        n = max(2, round(span / rng.uniform(27.0, 33.0)))
+        marks = [c] + [c + span * (k + rng.uniform(-0.16, 0.16)) / n for k in range(1, n)] + [nxt]
+        joints = []
+        for k, m in enumerate(marks):
+            if k in (0, n):  # a crack: a V, its sides leaning apart toward the top
+                joints.append(dict(s=m, crack=True, hw=rng.uniform(1.5, 2.0), deep=rng.uniform(12.0, 18.0), lean=rng.uniform(-0.1, 0.1)))
+            else:
+                sign = -sign
+                joints.append(dict(s=m, crack=False, k=sign * math.tan(math.radians(rng.uniform(7.0, 16.0))), tw=rng.uniform(-0.14, 0.14)))
+        if i > 0:
+            joints[0] = slabs[-1]["j1"]  # the crack the last span ended at
+        for k in range(n):
+            slabs.append(dict(j0=joints[k], j1=joints[k + 1], top=-rng.uniform(4.5, 5.7), inset=rng.choice((0.0, 0.0, 0.5, 1.1, 1.8))))
+    slabs[-1]["j1"] = slabs[0]["j0"]
+    return slabs
+
+
+RIM_SLABS = rim_plan()
+
+
+def rim_rock_top(s):
+    """The first ring's top under arc length s (the lower of two slabs at a joint, so the soil covers both)."""
+    best = -4.5
+    for sl in RIM_SLABS:
+        a = sl["j0"]["s"]
+        w, u = (sl["j1"]["s"] - a) % PERIM, (s - a) % PERIM
+        if u <= w + 1.2 or u >= PERIM - 1.2:
+            best = min(best, sl["top"])
+    return best
+
+
+def rim_lobe(s):
+    """Broad variation round the island (0 to 1): where the slabs hang lower, where they are slight."""
+    t = s / PERIM * math.tau
+    return max(0.0, min(1.0, 0.5 + 0.34 * math.sin(3 * t + 0.7) + 0.22 * math.sin(5 * t + 2.9) + 0.1 * math.sin(11 * t + 1.3)))
+
+
+def rim_strip(rows_at, stations):
+    """A band round the rim: rows_at(i) -> [(inset, height), ...] at stations[i]; quads between neighbours, facing out."""
+    bm = bmesh.new()
+    uvl = bm.loops.layers.uv.new("UVMap")
+    loops, profs = [], []
+    for i, s in enumerate(stations):
+        t = t_at(s)
+        profs.append(rows_at(i))
+        loops.append([bm.verts.new(W(*oval(t, w)[:2], h)) for w, h in profs[-1]])
+    n = len(loops)
+    # ITS OWN TEXTURE LAYOUT (art_paint.py KEEP_UV): the band is 1,131 studs long and a few tall, and the baker's
+    # automatic unwrap gave it about a pixel a stud (paint on it came out as blurred blocks: SYMPTOMS). Cut into
+    # RIM_UV_ROWS lengths laid one over another: about 14 px a stud along and 9 across, in the same 1024 px image.
+    steps = [max(0.5, math.dist(p, q)) for p, q in zip(profs[0], profs[0][1:])]
+    vs = [sum(steps[:r]) / sum(steps) for r in range(len(steps) + 1)]
+    per = -(-n // RIM_UV_ROWS)
+    for i in range(n):
+        j = (i + 1) % n
+        row = i // per
+        i0, i1 = row * per, min(n, row * per + per)
+        s0 = stations[i0]
+        s1 = stations[i1 % n] + (PERIM if i1 == n else 0.0)
+        sj = stations[j] + (PERIM if j == 0 else 0.0)
+        u0, u1 = 0.004 + 0.992 * (stations[i] - s0) / (s1 - s0), 0.004 + 0.992 * (sj - s0) / (s1 - s0)
+        vb, vh = (row + 0.06) / RIM_UV_ROWS, 0.88 / RIM_UV_ROWS
+        for r in range(len(loops[i]) - 1):
+            f = bm.faces.new((loops[i][r], loops[j][r], loops[j][r + 1], loops[i][r + 1]))
+            for lp, (u, v) in zip(f.loops, ((u0, vs[r]), (u1, vs[r]), (u1, vs[r + 1]), (u0, vs[r + 1]))):
+                lp[uvl].uv = (u, vb + vh * v)
+    bm.normal_update()
+    bm.faces.ensure_lookup_table()
+    # the hanging face must look outward: flip the whole band if the first one does not
+    f = bm.faces[1] if len(bm.faces) > 1 else bm.faces[0]
+    mid = f.calc_center_median()
+    if f.normal.dot(Vector((mid.x, mid.y, 0.0))) < 0:
+        bmesh.ops.reverse_faces(bm, faces=bm.faces[:])
+    return bm
+
+
+def rim_lip_soil():
+    rng = random.Random(19)
+    # the hem: (arc length, how far it hangs below the floor, how far its tip tucks in)
+    knots = []
+    s = 0.0
+    while s < PERIM - 3.0:
+        room = PERIM - s
+        if rng.random() < 0.45 and rim_crack(s) > 9.0 and rim_crack(s + 8.0) > 5.0 and room > 18.0:
+            # a tongue of turf: a rounded drape, fuller on one side
+            wd, dep = rng.uniform(6.0, 11.0), rng.uniform(3.9, 4.95)
+            shape = [(0.0, 0.0), (0.16, 0.55), (0.36, 0.9), (0.55, 1.0), (0.76, 0.78), (0.92, 0.3)]
+            if rng.random() < 0.5:
+                shape = shape[:1] + [(1.0 - u, v) for u, v in reversed(shape[1:])]  # the same drape, fuller on its other side
+            for u, v in shape:
+                knots.append((s + wd * u, 2.7 + (dep - 2.7) * v, 0.26 * v))
+            s += wd
+        else:
+            knots.append((s, 2.62 + 0.4 * (0.5 + 0.5 * math.sin(s / 6.3 + 0.8)) + rng.uniform(0.0, 0.1), rng.uniform(0.0, 0.1)))
+            s += rng.uniform(4.0, 7.0)
+    # a point out of order folds the band over itself (seen as dark triangles in the bake, artpass-3)
+    assert all(b[0] - a[0] > 0.3 for a, b in zip(knots, knots[1:])), "the hem's points must run one way round the rim"
+    assert all(2.6 <= k[1] <= 5.0 for k in knots), "the hem left the old lip's range: the life's vines would not be seated"
+
+    def lip_rows(i):
+        _s, dep, tuck = knots[i]
+        # THE DARK LINE (suite-1c review): the first three rows ARE the roll as it was. The floor reaches FLOOR_OUT
+        # past the circle and the roll starts exactly at the floor's edge, 0.02 under it (no flat strip, no groove);
+        # its top runs on only 0.3 under the floor, and bake_paint_lit_edges repaints that hidden strip light so
+        # nothing dark can bleed out. 0.45 past the collider's edge at most, so a fighter never seems to stand on
+        # grass and fall.
+        return [(0.19, -0.02), (-FLOOR_OUT, -0.02), (-0.45, -0.37), (-0.45, -2.3), (-0.45 + tuck, -dep), (0.2, -dep + 0.1)]
+
+    add("Lip", "Grass", "leaf_lip", rim_strip(lip_rows, [k[0] for k in knots]))
+
+    # the soil: a face just behind the lip's, its foot on the rock's top; deep only in the cracks
+    marks = set()
+    s = 0.0
+    while s < PERIM:
+        marks.add(round(s, 2))
+        s += 2.6
+    for sl in RIM_SLABS:
+        j = sl["j0"]
+        if j["crack"]:
+            marks.update(round((j["s"] + d) % PERIM, 2) for d in (-2.6, -1.5, -0.6, 0.0, 0.6, 1.5, 2.6))
+        else:
+            marks.update(round((j["s"] + d) % PERIM, 2) for d in (-1.2, 1.2))
+    marks = sorted(marks)
+    marks = [m for i, m in enumerate(marks) if i == 0 or m - marks[i - 1] > 0.5]
+    jit = [(rng.uniform(0.02, 0.18), rng.uniform(-0.06, 0.18)) for _ in marks]
+
+    def soil_rows(i):
+        s_ = marks[i]
+        d = rim_crack(s_)
+        foot = rim_rock_top(s_) - 0.6
+        face, mid = jit[i]
+        if d < 2.7:  # the crack: soil runs down between the slabs, its face a little forward so the root sits in it
+            k = 1.0 - d / 2.7
+            foot = min(foot, -6.9 - 3.6 * k * k * (3 - 2 * k))
+            face, mid = 0.0, -0.05
+        return [(face, -0.6), (mid, -3.1), (face + 0.04, foot), (6.0, foot)]
+
+    add("Soil", "Earth", "stone_soil", rim_strip(soil_rows, marks))
+
+
+def rim_slab(rng, sl):
+    """One slab of the first ring, cut from a block by broad planes: its face (receding going down), two returns back
+    to its joints, an undercut, its two joints (a crack's side or a keystone's), sometimes one more off a corner."""
+    j0, j1 = sl["j0"], sl["j1"]
+    s0 = j0["s"]
+    w = rim_dist(j1["s"], s0) % PERIM
+    sc = s0 + w / 2
+    h, d = rng.uniform(30.0, 40.0) + 14.0 * rim_lobe(sc), rng.uniform(15.0, 21.0)
+    P0, T, O = rim_frame(sc, sl["inset"])
+    P0 = P0 + RIM_UP * sl["top"]
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    rot = Matrix((T, O, RIM_UP)).transposed().to_4x4()
+    bmesh.ops.transform(bm, matrix=Matrix.Translation(P0 - O * (d / 2) - RIM_UP * (h / 2)) @ rot @ Matrix.Diagonal((w + 40.0, d + 24.0, h + 30.0, 1.0)), verts=bm.verts[:])
+    rim_cut(bm, P0, RIM_UP)
+    rim_cut(bm, P0 - O * d, -O)
+    lean, yaw = math.radians(rng.uniform(4.0, 11.0)), math.radians(rng.uniform(-5.0, 5.0))
+    rim_cut(bm, P0, (O * math.cos(yaw) + T * math.sin(yaw)) * math.cos(lean) - RIM_UP * math.sin(lean))
+    for side in (-1, 1):
+        f, c, l2 = rng.uniform(0.16, 0.32), math.radians(rng.uniform(12.0, 24.0)), math.radians(rng.uniform(2.0, 14.0))
+        rim_cut(bm, P0 + T * (side * w * f), (O * math.cos(c) + T * (side * math.sin(c))) * math.cos(l2) - RIM_UP * math.sin(l2))
+    q = math.radians(rng.uniform(26.0, 44.0))
+    rim_cut(bm, P0 - RIM_UP * (h * rng.uniform(0.38, 0.6)), O * math.cos(q) - RIM_UP * math.sin(q) + T * rng.uniform(-0.25, 0.25))
+    for j, side in ((j0, -1), (j1, 1)):
+        Pj = rim_frame(j["s"])[0] + RIM_UP * sl["top"]
+        if j["crack"]:
+            k = math.tan(j["lean"]) - side * j["hw"] / j["deep"]  # each side leans toward the crack's middle going down
+            rim_cut(bm, Pj + T * (-side * j["hw"]), T * side - RIM_UP * (side * k) + O * (side * 0.06))
+        else:
+            rim_cut(bm, Pj + T * (side * 0.35), T * side - RIM_UP * (side * j["k"]) + O * (side * j["tw"]))
+    if rng.random() < 0.6:  # one more broad plane off an upper corner, so no two slabs share an outline
+        side = rng.choice((-1, 1))
+        rim_cut(bm, P0 + T * (side * w * rng.uniform(0.2, 0.4)) - RIM_UP * (h * rng.uniform(0.12, 0.3)),
+                (O * 0.75 + T * (side * 0.5)) * math.cos(0.5) + RIM_UP * math.sin(0.5) * -1.0)
+    rim_cut(bm, P0 - RIM_UP * h - O * (d * 0.3), -RIM_UP + T * rng.uniform(-0.3, 0.3) + O * rng.uniform(0.2, 0.55))
+    rim_keep_in(bm)
+    bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(4), verts=bm.verts[:], edges=bm.edges[:])
+    # its top (under the soil) and its back (inside the island) are never seen: not built
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.dot(RIM_UP) > 0.96 or f.normal.dot(-O) > 0.96], context="FACES")
+    bmesh.ops.triangulate(bm, faces=bm.faces[:])
+    return bm
+
+
 # --- the edge and the island under it -----------------------------------------------------------------------------
 def edge():
-    rng = random.Random(19)
-    # the turf rolls over: a grass lip just under the floor's edge, its outer top rounded, its hanging edge a soft wave
-    # (the first pass's stepped, per-block bottoms read as game blocks)
-    def wave(amp, k1, k2, ph):
-        return lambda s: amp * (0.5 + 0.3 * math.sin(s / k1 + ph) + 0.2 * math.sin(s / k2 + ph * 2.3))
-
-    # THE DARK LINE (suite-1c review): the lip's rounded corner began 0.15 inside the floor's edge, so the floor's
-    # zero-thick edge hung over a gap with a shadow under it, and the lip's top ran 2.2 studs on under the floor,
-    # where the bake painted it black (occluded) and that bled out along the visible edge. Now the floor reaches
-    # FLOOR_OUT past the oval and the lip's roll starts exactly at the floor's edge, 0.02 under it (no flat strip,
-    # no groove); its top runs on only 0.3 under the floor (covering the two outlines' chord mismatch), and
-    # bake_paint_lit_edges repaints that hidden strip light so nothing dark can bleed out. 0.45 past the collider's
-    # edge at most, so a fighter never seems to stand on grass and fall.
-    course("Lip", "Grass", "leaf_lip", -0.45, 0.2, -2.6, -0.02, rng, 3.0, 5.0, gap=0.0, outer_chamfer=0.45 - FLOOR_OUT,
-           inner_chamfer=0.01, bottom_fn=wave(2.4, 9.0, 3.7, 0.4))
-    # soil under it, flush with the lip's inner face (so no slot opens up under the floor's rim), its own slower
-    # wave; painted as stone (a tone per block, painted edge light, hue shift)
-    course("Soil", "Earth", "stone_soil", -FLOOR_OUT, 6.0, -6.6, -2.6, rng, 4.0, 7.0, gap=0.0, top_chamfer=0.6,
-           bottom_fn=wave(3.0, 14.0, 5.1, 1.7))
+    # the turf and the soil (artpass-3: rim_lip_soil above; until then two course()s of blocks, git 6d75ea6)
+    rim_lip_soil()
     # hidden fill so no joint shows sky
     core = bmesh.new()
     n = 96
@@ -393,10 +710,76 @@ def bake_paint_lit_edges(obj, px):
 
 K["bake_paint"] = bake_paint_lit_edges
 
+# --- the art pass (artpass-2, 2026-11-30): TINTS and painted DETAILS, for the meshes that ask for them (the mill's
+# cloth, its timber boss, the plaster under the eave). art_paint.py is the suite's own copy of the shared baker with
+# those two hooks; the lobby's baker is untouched, and every mesh nothing names keeps the baker above.
+_art_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "art_paint.py")
+exec(compile(open(_art_file, encoding="utf-8").read(), _art_file, "exec"))
+# a mesh a tint or a detail names is painted by bake_paint_art, every other by the baker it had; the rim's edge light
+# (bake_paint_lit_edges) then runs on either (artpass-3: the rim has details AND keeps its edge light; the mill's and
+# the pond's meshes are not in EDGE_LIT, so they come out as they did)
+_plain_bake = _shared_bake
+_shared_bake = lambda obj, px: (bake_paint_art if art_wants(obj) else _plain_bake)(obj, px)  # noqa: E731, F821
+K["bake_paint"] = bake_paint_lit_edges
+
+
+# --- the rim's paint (artpass-3; his pick B): what stays inside a face ------------------------------------------------
+def _rim_band_base(c, seed):
+    """A band's colour from its base alone: the shared painter's tone per facet would give every triangle of the band
+    its own shade."""
+    x, y, z = c["x"], c["y"], c["z"]
+    col = c["base"] * (1.0 + 0.14 * (P.fbm3(x * 0.11, y * 0.11, z * 0.3, seed, 2) - 0.5))[..., None]
+    return P.mix(col, c["dark"], 0.5 * np.clip(-c["N"][..., 2], 0.0, 1.0))  # its underside
+
+
+def _rim_lip_paint(c):
+    x, y, z = c["x"], c["y"], c["z"]
+    down = np.clip((-z - 0.4) / 4.4, 0.0, 1.0)
+    blades = P.fbm3(x * 2.4, y * 2.4, z * 0.14, 7, 2)  # stretched down the face: blades of grass
+    col = P.mix(_rim_band_base(c, 5), c["light"], 0.55 * (1.0 - down) ** 2)  # the sunlit roll
+    col = P.mix(col, c["dark"], 0.42 * down * (0.5 + 0.9 * P.smoothstep(0.44, 0.6, blades)))  # darker toward the hem
+    return P.mix(col, c["light"], 0.3 * P.smoothstep(0.58, 0.72, blades) * (1.0 - 0.6 * down))
+
+
+def _rim_soil_paint(c):
+    x, y, z = c["x"], c["y"], c["z"]
+    humus = P.smoothstep(-5.4, -3.0, z)
+    col = P.mix(_rim_band_base(c, 9), c["dark"], 0.55 * humus)  # dark and cool under the turf, warm below
+    wob = 0.5 * (P.fbm3(x * 0.16, y * 0.16, 0.0, 12, 2) - 0.5)
+    seam = np.exp(-(((z + 4.75 - wob) / 0.16) ** 2))  # one pale line of subsoil, wandering a little
+    col = P.mix(col, c["light"], 0.4 * seam)
+    return P.mix(col, c["light"], 0.2 * (1.0 - humus) * P.fbm3(x * 0.2, y * 0.2, z * 0.5, 12, 2))
+
+
+def _rim_rock_paint(c):
+    x, y, z = c["x"], c["y"], c["z"]
+    deep = 1.0 - P.smoothstep(-120.0, -18.0, z)
+    col = P.mix(c["col"], P.fill(z.shape, PAL["stone_deep"][2]), 0.42 * deep)  # cooler and deeper the lower it hangs
+    stain = P.smoothstep(-12.5, -4.5, z) * (0.35 + 0.65 * P.fbm3(x * 0.3, y * 0.3, z * 0.05, 44, 2))
+    return P.mix(col, P.fill(z.shape, PAL["stone_soil"][0]), 0.5 * stain)  # damp soil washed down from the band
+
+
+def _rim_deep_paint(c):
+    low = 1.0 - P.smoothstep(-210.0, -90.0, c["z"])
+    return P.mix(c["col"], c["dark"], 0.3 * low)
+
+
+DETAILS.append(("_Lip_", _rim_lip_paint))  # noqa: F821
+DETAILS.append((f"Map_{NAME}_Soil_", _rim_soil_paint))  # noqa: F821
+DETAILS.append(("_Crag_Rock", _rim_rock_paint))  # noqa: F821
+DETAILS.append(("_Crag_Deep", _rim_deep_paint))  # noqa: F821
+KEEP_UV.extend(("_Lip_", f"Map_{NAME}_Soil_"))  # noqa: F821  the two bands bring their own layout (rim_strip)
+
 LIP_REACH = FLOOR_OUT  # how far past the oval a rock may reach: no further out than the soil's face
 
 
 def crag():
+    # THE FIRST RING (artpass-3, his pick B): the interlocking slabs, in a mesh (and so a whole texture) of their own:
+    # Crag_Rock_1 is the rock a fighter sees at arm's length; every rock below goes to Crag_Rock_2 and Crag_Deep
+    slab_rng = random.Random(53)
+    for sl in RIM_SLABS:
+        add("Crag", "Rock", "stone_rock", rim_slab(slab_rng, sl))
+    BAGS[("Crag", "Rock", "stone_rock", "Map", "")].append([bmesh.new(), 0])
     rng = random.Random(53)
 
     def rock(key, x, z, foot, size, top=None, lean=0.0, cuts=None, clamp_t=None):
@@ -411,6 +794,9 @@ def crag():
             reach = max(((m @ v.co).x - ox) * nx + (-(m @ v.co).y - oz) * nz for v in c.verts)
             if reach > LIP_REACH:
                 m = Matrix.Translation(W(-nx * (reach - LIP_REACH), -nz * (reach - LIP_REACH), 0.0)) @ m
+        if top is not None:  # the old first ring (the flat-topped one): drawn, so every rock below is the one it was, not kept
+            c.free()
+            return
         add("Crag", key.split("_")[1].capitalize(), key, c, m)
 
     # jumbled, overlapping bands: sizes from half to one and a half, spacing under a rock's width, each rock's height
@@ -461,7 +847,8 @@ def crag():
 # a stud stretched up a 5-stud stalk would read as a smear)
 POND_DECO = [(86, 172, 80), (124, 198, 98), (255, 150, 190), (255, 206, 60),  # pad, pad lit, bloom, yolk
              (70, 150, 74), (96, 172, 84), (58, 128, 66), (122, 84, 60),  # reeds (three greens), cattail
-             (150, 156, 176), (184, 188, 200), (128, 134, 156)]  # pebbles
+             (150, 156, 176), (184, 188, 200), (128, 134, 156),  # pebbles
+             (255, 244, 214)]  # a cream bloom (artpass-2): cell 11 and its plain twin 27, the image stays 512 x 256
 POND_WADE = (5.0, 3.0)  # the review's wading fighter (the pads keep clear of it, as on the sheet)
 POND_RIM = []  # the bank's rim for the collider, arena-local Roblox (x, height, z)
 POND_TRIS = []  # the bowl's collider triangles, the same axes
@@ -521,26 +908,56 @@ def pond():
 
     made = {}
     for part, cells, rgb in (("PondShore", shore, POND_SAND), ("PondBed", wet, POND_WET)):
-        obj = make(f"Map_{NAME}_Floor", part, "turf", sheet(cells), "Map")
+        # the cut floor (artpass-7): the bank and the bed are RADIAL sheets from the bank's own smooth rim (rings of
+        # constant height: the waterline is a smooth oval; it crossed the cell sheet in a pale sawtooth)
+        obj = make(f"Map_{NAME}_Floor", part, "turf", floor_piece("shore" if part == "PondShore" else "bed") if FLOOR_CUT else sheet(cells), "Map")
         obj.data.materials.append(flat_material(f"Map_{NAME}_Floor_{part}_Flat", rgb))
         PAINTED.append(obj)
         made[part] = len(obj.data.polygons)
-    # the water: a flat surface at the waterline along a smooth shore, thick to below the bed (never paper-thin)
-    pts = pond_outline(rho_w * 1.01, 160)
+    # the water: a flat surface at the waterline along a smooth shore, thick to below the bed (never paper-thin).
+    # artpass-2 (his A, 2026-11-30, "smooth bands"): THREE flat colours on one plane that never overlap: a darker
+    # centre, the water, a pale shallow lip along the shore. The outline, the waterline and the depth are as before;
+    # the lip's piece carries the wall and the underside. Flat colours: he can retune them in Studio, no upload.
+    n_out, n_in = 160, 80
+    outer = pond_outline(rho_w * 1.01, n_out)
+    lip_in = pond_outline(rho_w * POND_BANDS[1], n_in)
+    deep_out = pond_outline(rho_w * POND_BANDS[0], n_in)
+    zt, zb = -POND["water"], -POND["depth"] - 0.1
+
+    def water_piece(part, rgb, bm):
+        bmesh.ops.triangulate(bm, faces=bm.faces[:])
+        bm.normal_update()
+        assert all(f.normal.z > 0.99 for f in bm.faces if abs(f.calc_center_median().z - zt) < 1e-4), part  # tops face up
+        obj = make(f"Map_{NAME}_Pond", part, "stone_slate", bm, "Map")
+        obj.data.materials.append(flat_material(f"Map_{NAME}_Pond_{part}_Flat", rgb))
+        PAINTED.append(obj)
+        made[part] = len(obj.data.polygons)
+
     bm = bmesh.new()
-    top = [bm.verts.new((x, y, -POND["water"])) for x, y in pts]
-    bot = [bm.verts.new((x, y, -POND["depth"] - 0.1)) for x, y in pts]
-    bm.faces.new(top)
+    bm.faces.new([bm.verts.new((x, y, zt)) for x, y in deep_out])
+    water_piece("WaterDeep", POND_WATER_DEEP, bm)
+    bm = bmesh.new()
+    d = [bm.verts.new((x, y, zt)) for x, y in deep_out]
+    lp = [bm.verts.new((x, y, zt)) for x, y in lip_in]
+    for k in range(n_in):
+        m = (k + 1) % n_in
+        bm.faces.new((d[k], lp[k], lp[m], d[m]))
+    water_piece("Water", POND_WATER, bm)
+    bm = bmesh.new()
+    lp = [bm.verts.new((x, y, zt)) for x, y in lip_in]
+    top = [bm.verts.new((x, y, zt)) for x, y in outer]
+    bot = [bm.verts.new((x, y, zb)) for x, y in outer]
+    for k in range(n_in):  # one inner edge to two outer ones
+        m = (k + 1) % n_in
+        o0, o1, o2 = top[2 * k], top[2 * k + 1], top[(2 * k + 2) % n_out]
+        bm.faces.new((lp[k], o0, o1))
+        bm.faces.new((lp[k], o1, lp[m]))
+        bm.faces.new((lp[m], o1, o2))
     bm.faces.new(list(reversed(bot)))
-    for k in range(len(pts)):
-        m = (k + 1) % len(pts)
+    for k in range(n_out):
+        m = (k + 1) % n_out
         bm.faces.new((top[k], bot[k], bot[m], top[m]))
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    bmesh.ops.triangulate(bm, faces=bm.faces[:])
-    obj = make(f"Map_{NAME}_Pond", "Water", "stone_slate", bm, "Map")
-    obj.data.materials.append(flat_material(f"Map_{NAME}_Pond_Water_Flat", POND_WATER))
-    PAINTED.append(obj)
-    made["Water"] = len(obj.data.polygons)
+    water_piece("WaterLip", POND_WATER_LIP, bm)
     # the lily pads, blooms and pebbles (no shadows), the tall reeds (shadows): pond_options.py look C, the same draws
     bags = {}
     for name in ("Deco", "Reeds"):
@@ -561,23 +978,75 @@ def pond():
     rng = random.Random(1126)  # the sheet's seed
     w = POND["water"]
     u = 0.3
-    pads = []
-    while len(pads) < 11:
+    # THE LILY PADS (artpass-2, 2026-11-30, shown on the pond edge sheet): four CLUSTERS at the margins beside the reed
+    # clumps, open water between them; each leaf round with a V notch, a few turned off the grid; a bloom (rose or
+    # cream) on each cluster's big leaf. Only the faces that can be seen are built. The old 11 scattered pads' random
+    # draws are still made and thrown away, so the reeds and pebbles after them stand exactly where they were approved.
+    _old = []  # the old pads' draws, thrown away, so the reeds and pebbles after them fall exactly where they did
+    while len(_old) < 11:
         x, y = rng.uniform(-22, 22), rng.uniform(-16, 16)
-        if float(pond_rho(x, y)) < rho_w * 0.86 and math.dist((x, y), POND_WADE) > 4.5 and all(math.dist((x, y), p) > 3.2 for p in pads):
-            pads.append((x, y))
-    for k, (x, y) in enumerate(pads):
-        leaf = POND_DECO[0] if k % 3 else POND_DECO[1]
-        notch = rng.randrange(4)
-        for a in range(-2, 3):
-            for b in range(-2, 3):
-                if abs(a) + abs(b) > 3 or (notch == 0 and a == 0 and b > 0) or (notch == 1 and a == 0 and b < 0) or \
-                        (notch == 2 and b == 0 and a > 0) or (notch == 3 and b == 0 and a < 0):
+        if float(pond_rho(x, y)) < rho_w * 0.86 and math.dist((x, y), POND_WADE) > 4.5 and all(math.dist((x, y), p) > 3.2 for p in _old):
+            _old.append((x, y))
+    for _k in _old:
+        rng.randrange(4)
+
+    def rblock(name, rgb, cx, cy, lx, ly, cr, sr, z0, s, sz, sides=(True, True, True, True)):
+        b, uvl = bags[name]
+        k = POND_DECO.index(rgb)
+        vs = []
+        for dz in (0, 1):
+            for dx, dy in ((-0.5, -0.5), (0.5, -0.5), (0.5, 0.5), (-0.5, 0.5)):
+                px_, py_ = lx + dx * s, ly + dy * s
+                vs.append(b.verts.new((cx + px_ * cr - py_ * sr, cy + px_ * sr + py_ * cr, z0 + dz * sz)))
+        faces = [((0, 1, 5, 4), s, sz), ((1, 2, 6, 5), s, sz), ((2, 3, 7, 6), s, sz), ((3, 0, 4, 7), s, sz)]
+        for f, wd, h in [fc for fc, on in zip(faces, sides) if on] + [((4, 5, 6, 7), s, s)]:
+            cell = k if max(wd, h) <= 2.0 * min(wd, h) else 16 + k
+            u0, v0 = (cell % 8 * 64 + 16) / 512.0, (cell // 8 * 64 + 16) / 256.0
+            face = b.faces.new([vs[q] for q in f])
+            for lp, uv in zip(face.loops, ((u0, v0), (u0 + 0.0625, v0), (u0 + 0.0625, v0 + 0.125), (u0, v0 + 0.125))):
+                lp[uvl].uv = uv
+
+    def pad(cx, cy, R, leaf, notch, rot=0.0):
+        """A round leaf of blocks with a V notch; only the faces that can be seen are built."""
+        cx, cy = round(cx / u) * u, round(cy / u) * u
+        cr, sr = math.cos(rot), math.sin(rot)
+        n = int(R) + 1
+        cells = set()
+        for a in range(-n, n + 1):
+            for b in range(-n, n + 1):
+                d = math.hypot(a, b)
+                if d > R + 0.01:
                     continue
-                block("Deco", leaf, x + a * u - u / 2, y + b * u - u / 2, -w - 0.04, u, u, 0.1)
-        if k % 3 == 0:
-            block("Deco", POND_DECO[2], x - u / 2 + 0.3, y - u / 2 + 0.3, -w + 0.06, u, u, u)
-            block("Deco", POND_DECO[3], x + 0.38, y + 0.38, -w + 0.36, 0.14, 0.14, 0.14)
+                if d > 0.9 and abs((math.atan2(b, a) - notch + math.pi) % math.tau - math.pi) < 0.42:
+                    continue
+                cells.add((a, b))
+        for a, b in cells:
+            rblock("Deco", leaf, cx, cy, a * u, b * u, cr, sr, -w - 0.04, u, 0.1,
+                   sides=((a, b - 1) not in cells, (a + 1, b) not in cells, (a, b + 1) not in cells, (a - 1, b) not in cells))
+        pads.append((cx, cy))
+        return cx, cy
+
+    def bloom(cx, cy, petal):
+        for a, b in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
+            rblock("Deco", petal, cx, cy, a * u * 0.8, b * u * 0.8, 1.0, 0.0, -w + 0.06, u * 0.8, 0.2 if (a, b) != (0, 0) else 0.3)
+        rblock("Deco", POND_DECO[3], cx, cy, 0.0, 0.0, 1.0, 0.0, -w + 0.36, 0.16, 0.14)
+
+    def spot(th, rr):
+        wob = 1.0 + sum(a * math.sin(kk * th + ph) for kk, a, ph in POND["wobble"])
+        return math.cos(th) * POND["semiX"] * rr * wob, math.sin(th) * POND["semiY"] * rr * wob
+
+    pads = []
+    # (angle round the pond, bloom, how many leaves round the big one): beside the reed clumps, clear of the wader
+    for ci, (th, petal, extra) in enumerate(((3.22, POND_DECO[2], 4), (5.12, POND_DECO[11], 4), (2.02, POND_DECO[11], 4), (0.5, POND_DECO[2], 2))):
+        ax, ay = spot(th, rho_w * 0.7)
+        ax, ay = pad(ax, ay, 3.6, POND_DECO[1], th + 2.3)
+        bloom(ax + 0.3, ay + 0.3, petal)
+        rad, tan = (math.cos(th), math.sin(th)), (-math.sin(th), math.cos(th))
+        # offsets in studs: (toward the bank, along the bank), then the leaf's size in blocks and its turn
+        for q, (dr, dt, R, rot) in enumerate(((0.35, 2.0, 2.5, 0.0), (-0.45, -2.05, 2.5, 0.45 if ci in (0, 2) else 0.0), (-1.75, 0.55, 1.6, 0.0), (0.9, 3.45, 1.6, 0.0))[:extra]):
+            x, y = ax + rad[0] * dr + tan[0] * dt, ay + rad[1] * dr + tan[1] * dt
+            if float(pond_rho(x, y)) < rho_w * 0.9 and math.dist((x, y), POND_WADE) > 4.5:
+                pad(x, y, R, POND_DECO[0] if q % 2 == 0 else POND_DECO[1], th + 2.3 + 1.3 * (q + 1), rot)
     # TALL reeds in clumps at the waterline (owner: "make the plants next to the pond look tall"): chest height to a
     # little over a fighter's head, stalks of three blocks stepping a little sideways (a bend on the grid), cattail
     # heads, long flat leaves
@@ -650,7 +1119,8 @@ def pond():
     DATA["pond"] = {
         "shape": {"x": POND["x"], "z": 0.0 - POND["y"], "semiX": POND["semiX"], "semiZ": POND["semiY"], "wobble": POND["wobble"],
                   "depth": POND["depth"], "inner": POND["inner"], "water": POND["water"]},
-        "water": {"mesh": f"Map_{NAME}_Pond_Water", "colour": list(POND_WATER_GAME), "transparency": POND_WATER_CLEAR},
+        "water": {"mesh": f"Map_{NAME}_Pond_Water", "colour": list(POND_WATER_GAME), "transparency": POND_WATER_CLEAR,
+                  "bands": {f"Map_{NAME}_Pond_WaterDeep": list(POND_WATER_DEEP_GAME), f"Map_{NAME}_Pond_WaterLip": list(POND_WATER_LIP_GAME)}},
         "decor": {f"Map_{NAME}_Pond_Deco": {"shadow": False}, f"Map_{NAME}_Pond_Reeds": {"shadow": True}},
         "cells": len(basin), "water_cells": len(wet), "pads": len(pads), "reeds": reeds,
     }
@@ -929,31 +1399,121 @@ def T(*co):
     return Matrix.Translation(co)
 
 
-def house(x, z, yaw, w, d, wall_h, rng, roof="bark_thatch", walls="plaster", accent="cloth_teal", storeys=1,
-          chimney=True, element="Village", door_side=0.0):
-    """A storybook house facing local -y. Squat tapered walls on a deep stone plinth, timber corner posts and bands
-    at every join, a heavy overhanging roof (thatch thick and rounded, slate thinner) set a little crooked, a
-    leaning chimney with a cap, a door and shuttered windows in the accent colour."""
-    y = H(x, z)
-    m = Matrix.Translation(W(x, z, y)) @ Matrix.Rotation(yaw, 4, "Z")
-    vput(element, "stone_wall", bbox((w + 1.8, d + 1.8, 9.5), 0.5), m @ T(0, 0, -8.0), region=VREGION[0])
+# --- THE HOUSES (artpass-4, 2026-11-30; the owner's pick A from `Arena art pass - piece 4 sheets/`): the same house in
+# the same place and envelope (footprint, wall height, ridge, overhangs, chimney; the generator's dice rolled in the
+# same order, so every placement stays), built so its roof's load can be read: each slope ONE profiled slab with its
+# eave cut plumb, walnut timbers where the load goes, the back wall unbroken, ONE accent a house. What a house's own
+# dice decide (its accent, its window's side, a newer patch on its roof) comes from its place, never from the shared
+# dice. The paint follows HOUSES and PATCHES (_house_detail below).
+PAL.update(
+    {
+        "ap_walnut": (srgb(98, 70, 54), srgb(150, 112, 82), srgb(52, 38, 38)),
+        "ap_newthatch": (srgb(238, 208, 132), srgb(252, 232, 166), srgb(178, 140, 82)),
+        "ap_newslate": (srgb(152, 168, 190), srgb(192, 204, 220), srgb(100, 110, 134)),
+        "ap_newmoss": (srgb(190, 194, 104), srgb(216, 220, 138), srgb(126, 132, 70)),
+    }
+)
+PATCH_KEY = {"bark_thatch": "ap_newthatch", "stone_slate": "ap_newslate", "bark_moss": "ap_newmoss"}
+HOUSE_ELEMENTS = ("Village", "Farm", "FarHouse")
+HOUSES = []  # every house built: its inverse frame and sizes
+PATCHES = []  # (a roof slope's inverse frame, lo, hi, the roof's key): a newer patch of thatch or slate
+
+
+def _roof_numbers(w, d, wall_h, roof, storeys):
     top = 1.5 + wall_h
-    vput(element, walls, bbox((w, d, wall_h), 0.5, (0.97, 0.97)), m @ T(0, 0, 1.5), region=VREGION[0])
-    if storeys == 2:  # a jettied upper floor, overhanging on every side
-        up = wall_h * 0.8
-        vput(element, "bark_timber", bbox((w + 2.2, d + 2.2, 1.2), 0.3), m @ T(0, 0, top - 0.4), region=VREGION[0])
-        vput(element, walls, bbox((w + 1.8, d + 1.8, up), 0.5, (0.98, 0.98)), m @ T(0, 0, top + 0.8), region=VREGION[0])
-        top = top + 0.8 + up
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            vput(element, "bark_timber", bbox((1.7, 1.7, top - 1.6), 0.3), m @ T(sx * (w / 2 - 0.1), sy * (d / 2 - 0.1), 1.5), region=VREGION[0])
-    vput(element, "bark_timber", bbox((w + 0.9, d + 0.9, 1.3), 0.3), m @ T(0, 0, top - 1.0), region=VREGION[0])
-    # roof: a gable volume under two heavy slabs and a ridge roll, the whole roof turned a touch off square
+    if storeys == 2:
+        top = top + 0.8 + wall_h * 0.8
     thatch = roof.startswith("bark")
     th = 3.0 if thatch else 1.8
     over_d, over_l = (3.2, 2.4) if thatch else (2.4, 1.8)
     rise = d * (0.78 if thatch else 0.62)
+    run_ = math.hypot(d / 2 + over_d, rise + over_d * rise / (d / 2))
+    pitch = math.atan2(rise, d / 2)
+    return top, thatch, th, over_d, over_l, rise, run_, pitch
+
+
+def _slab_frame(top, rise, run_, pitch, side):
+    """A roof slope's frame: x along the ridge, y = side * (distance down the slope - run / 2), z out of the roof,
+    0 on the slab's middle plane."""
+    return Matrix.Translation((0, side * (run_ / 2) * math.cos(pitch), top + rise - (run_ / 2) * math.sin(pitch) + 0.2)) @ Matrix.Rotation(-side * pitch, 4, "X")
+
+
+def _house_plan(x, z, w, d, wall_h, roof, storeys, door_side):
+    """What a house's own dice decide (seeded by its place)."""
+    own = random.Random(int(round(x * 7.0)) * 100003 + int(round(z * 7.0)))
+    run_ = _roof_numbers(w, d, wall_h, roof, storeys)[6]
+    p = dict(shutters_accent=own.random() < 0.5, win=(-door_side * 0.3) if door_side else own.choice((-0.3, 0.3)), patch=None)
+    if own.random() < 0.45:
+        pw, ps = own.uniform(7.0, 11.0), own.uniform(6.0, 9.0)
+        p["patch"] = (own.choice((-1, 1)), own.uniform(-w * 0.32, w * 0.32 - pw), pw, own.uniform(0.18, 0.42) * run_, ps)
+    return p
+
+
+def roof_slab(length, run_, th, thatch, pitch, side):
+    """One slope: a profile (distance down the slope, height off the slab's middle plane) drawn along the ridge. The
+    eave is cut plumb from the old slab's lower corner up, so the roof is no deeper and reaches no further than it did."""
+    sp, cp = math.sin(pitch), math.cos(pitch)
+    hv = 3.4 if thatch else 2.2  # the plumb face's height
+    s1, t1 = run_ - hv * sp, -th / 2 + hv * cp
+    if thatch:
+        t1 = min(t1, th / 2 - 0.9)
+        prof = [(0.0, -th / 2), (run_, -th / 2), (s1, t1), (s1 - 0.55, t1 + 0.6), (s1 - 1.7, th / 2 + 0.12), (run_ * 0.5, th / 2 + 0.3), (0.0, th * 0.42)]
+    else:
+        t1 = min(t1, th / 2 - 0.3)
+        prof = [(0.0, -th / 2), (run_, -th / 2), (s1, t1), (s1 - 0.4, th / 2), (0.0, th / 2)]
+    b = bmesh.new()
+    loops = [[b.verts.new((xx, side * (s - run_ / 2), t)) for s, t in prof] for xx in (-length / 2, length / 2)]
+    n = len(prof)
+    for i in range(n):
+        j = (i + 1) % n
+        b.faces.new((loops[0][i], loops[0][j], loops[1][j], loops[1][i]))
+    b.faces.new(loops[0])
+    b.faces.new(list(reversed(loops[1])))
+    bmesh.ops.recalc_face_normals(b, faces=b.faces[:])
+    bmesh.ops.triangulate(b, faces=b.faces[:])
+    return b
+
+
+def house(x, z, yaw, w, d, wall_h, rng, roof="bark_thatch", walls="plaster", accent="cloth_teal", storeys=1,
+          chimney=True, element="Village", door_side=0.0):
+    """A storybook house facing local -y. Squat tapered walls on a deep stone plinth, stout walnut corner posts and
+    a wall plate, a heavy overhanging roof (thatch thick with a rounded shoulder, slate thinner) set a little crooked
+    with its eave cut plumb, a truss on each gable, a leaning chimney with a cap, a door in a timber frame over a
+    stone doorstep and ONE shuttered window; the wall away from the door is left unbroken."""
+    R = VREGION[0]
+    y = H(x, z)
+    m = Matrix.Translation(W(x, z, y)) @ Matrix.Rotation(yaw, 4, "Z")
     skew = Matrix.Rotation(rng.uniform(-0.03, 0.03), 4, "Z")
+    top, thatch, th, over_d, over_l, rise, run_, pitch = _roof_numbers(w, d, wall_h, roof, storeys)
+    plan = _house_plan(x, z, w, d, wall_h, roof, storeys, door_side)
+    HOUSES.append(dict(inv=m.inverted(), w=w, d=d, top=top, rise=rise, th=th, pitch=pitch, wall_h=wall_h, storeys=storeys, walls=walls,
+                       lip=top + rise + 0.2 - run_ * math.sin(pitch) - (th / 2) * math.cos(pitch), door_x=door_side * w * 0.25,
+                       oak_door=accent != "bark_door" and plan["shutters_accent"]))
+    if plan["patch"]:
+        side, px0, pw, s0, ps = plan["patch"]
+        ya, yb = side * (s0 - run_ / 2), side * (s0 + ps - run_ / 2)
+        PATCHES.append(((m @ skew @ _slab_frame(top, rise, run_, pitch, side)).inverted(), (px0, min(ya, yb), th / 2 - 1.0), (px0 + pw, max(ya, yb), th / 2 + 1.2), roof))
+
+    def put_(key, b, mat=Matrix()):
+        vput(element, key, b, m @ mat, region=R)
+
+    def timber(p0, p1, sw, sh, mat=Matrix(), key="bark_timber"):
+        b, bm_ = beam(p0, p1, sw, sh)
+        put_(key, b, mat @ bm_)
+
+    # the plinth, the walls, the jetty
+    put_("stone_wall", bbox((w + 1.8, d + 1.8, 9.5), 0.5), T(0, 0, -8.0))
+    put_(walls, bbox((w, d, wall_h), 0.5, (0.97, 0.97)), T(0, 0, 1.5))
+    if storeys == 2:  # a jettied upper floor, overhanging on every side
+        up = wall_h * 0.8
+        put_("bark_timber", bbox((w + 2.2, d + 2.2, 1.2), 0.3), T(0, 0, 1.5 + wall_h - 0.4))
+        put_(walls, bbox((w + 1.8, d + 1.8, up), 0.5, (0.98, 0.98)), T(0, 0, 1.5 + wall_h + 0.8))
+    # the frame: stout corner posts on the plinth, the wall plate on them
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            put_("bark_timber", bbox((2.0, 2.0, top - 1.6), 0.3), T(sx * (w / 2 - 0.1), sy * (d / 2 - 0.1), 1.5))
+    put_("bark_timber", bbox((w + 0.9, d + 0.9, 1.3), 0.3), T(0, 0, top - 1.0))
+    # the gable volume under the roof
     g = bmesh.new()
     L, D = w / 2 - 0.2, d / 2 - 0.2
     a = [g.verts.new((-L, -D, top)), g.verts.new((-L, D, top)), g.verts.new((-L, 0, top + rise))]
@@ -962,38 +1522,61 @@ def house(x, z, yaw, w, d, wall_h, rng, roof="bark_thatch", walls="plaster", acc
     g.faces.new((c[2], c[1], c[0]))
     g.faces.new((a[0], c[0], c[1], a[1]))
     bmesh.ops.recalc_face_normals(g, faces=g.faces[:])
-    vput(element, walls, g, m, region=VREGION[0])
-    run_ = math.hypot(d / 2 + over_d, rise + over_d * rise / (d / 2))
-    pitch = math.atan2(rise, d / 2)
+    put_(walls, g)
+    # the roof: two profiled slopes and the ridge roll, the whole roof turned a touch off square
     for side in (-1, 1):
-        slab = bbox((w + 2 * over_l, run_, th), 0.9 if thatch else 0.4)
-        # the slab's inner edge on the ridge, sloping down to the eave
-        r = Matrix.Translation((0, side * (run_ / 2) * math.cos(pitch), top + rise - (run_ / 2) * math.sin(pitch) + 0.2)) @ Matrix.Rotation(-side * pitch, 4, "X") @ Matrix.Translation((0, 0, -th / 2))
-        vput(element, roof, slab, m @ skew @ r, region=VREGION[0])
+        put_(roof, roof_slab(w + 2 * over_l, run_, th, thatch, pitch, side), skew @ _slab_frame(top, rise, run_, pitch, side))
     ridge = bmesh.new()
     tube(ridge, [(-(w / 2 + over_l), 0, top + rise + th * 0.55), ((w / 2 + over_l), 0, top + rise + th * 0.55)], [th * 0.75, th * 0.75], sides=6)
-    vput(element, roof, ridge, m @ skew, region=VREGION[0])
+    put_(roof, ridge, skew)
+    # each gable: a king post and two struts off the tie beam, knee braces off the posts, the purlin ends and the
+    # barge boards under the verge
+    tanp = math.tan(pitch)
+
+    def under(yy, drop):  # the roof's underside over y, `drop` further down
+        return top + rise + 0.2 - abs(yy) * tanp - (th / 2 + drop) / math.cos(pitch)
+
+    for sx in (-1, 1):
+        xg = sx * (w / 2 + 0.2)
+        timber((xg, 0, top + 0.2), (xg, 0, top + rise - 1.4), 1.4, 1.0)
+        for sy in (-1, 1):
+            timber((xg, sy * D * 0.62, top + 0.2), (xg, sy * 0.4, top + rise * 0.6), 1.1, 0.9)
+            timber((xg, sy * (d / 2 - 0.6), top - 4.4), (xg, sy * (d / 2 - 4.6), top - 0.6), 1.1, 0.9)
+        xv = sx * (w / 2 + over_l - 0.7)
+        ye = d / 2 + over_d - 1.0
+        for sy in (-1, 1):
+            timber((xv, 0, under(0, 0.5)), (xv, sy * ye, under(ye, 0.5)), 1.2, 1.2, skew)
+        x0, x1 = sx * (w / 2 - 0.4), sx * (w / 2 + over_l - 0.25)
+        timber((x0, 0, under(0, 0.6) - 0.2), (x1, 0, under(0, 0.6) - 0.2), 1.5, 1.5, skew)
+        for sy in (-1, 1):
+            timber((x0, sy * (d / 2 + 0.1), top - 0.35), (x1 - 0.3, sy * (d / 2 + 0.1), top - 0.35), 1.2, 1.2)
     if chimney:
         cx = w / 2 - 4.0
         lean = Matrix.Rotation(rng.uniform(-0.07, 0.07), 4, "Y")
         ch_h = rise + 6.0
-        vput(element, "stone_wall", bbox((3.8, 3.8, ch_h), 0.4, (0.82, 0.82)), m @ T(cx, d * 0.18, top - 1.0) @ lean, region=VREGION[0])
-        vput(element, "stone_wall", bbox((4.4, 4.4, 1.0), 0.3), m @ T(cx, d * 0.18, top - 1.0) @ lean @ T(0, 0, ch_h), region=VREGION[0])
-    # door, windows, shutters
-    vput(element, accent, bbox((4.4, 1.0, 7.4), 0.3), m @ T(door_side * w * 0.25, -d / 2 - 0.25, 1.5), region=VREGION[0])
-    vput(element, "stone_wall", bbox((6.0, 1.3, 1.2), 0.3), m @ T(door_side * w * 0.25, -d / 2 - 0.3, 9.0), region=VREGION[0])
-    rows = [(5.0, -d / 2 - 0.2, [fx for fx in (-0.3, 0.0, 0.3) if abs(fx - door_side * 0.25) > 0.18])]
+        put_("stone_wall", bbox((3.8, 3.8, ch_h), 0.4, (0.82, 0.82)), T(cx, d * 0.18, top - 1.0) @ lean)
+        put_("stone_wall", bbox((4.4, 4.4, 1.0), 0.3), T(cx, d * 0.18, top - 1.0) @ lean @ T(0, 0, ch_h))
+    # the door in a timber frame over a stone doorstep; one window; the back wall unbroken. ONE accent a house: its
+    # door or its shutters (so every accent mesh that was in a region is still there), the other walnut
+    dx = door_side * w * 0.25
+    plain = accent == "bark_door"
+    door_key = accent if (plain or not plan["shutters_accent"]) else "bark_door"
+    shut_key = accent if (plain or plan["shutters_accent"]) else "bark_door"
+    put_(door_key, bbox((4.4, 1.0, 7.4), 0.3), T(dx, -d / 2 - 0.25, 1.5))
+    for s in (-1, 1):
+        timber((dx + s * 2.75, -d / 2 - 0.45, 1.5), (dx + s * 2.75, -d / 2 - 0.45, 9.2), 1.0, 1.3)
+    timber((dx - 3.6, -d / 2 - 0.5, 9.7), (dx + 3.6, -d / 2 - 0.5, 9.7), 1.3, 1.5)
+    put_("stone_wall", bbox((7.0, 2.6, 2.4), 0.3), T(dx, -d / 2 - 2.1, -0.9))
+    rows = [(5.0, -d / 2 - 0.2, [plan["win"]])]
     if storeys == 2:
-        rows.append((top - wall_h * 0.8 + 2.0, -d / 2 - 1.1, [-0.32, 0.0, 0.32]))
+        rows.append((top - wall_h * 0.8 + 2.0, -d / 2 - 1.1, [-0.28, 0.28]))
     for z0, front, xs in rows:
         for fx in xs:
             wx = fx * w
-            vput(element, "bark_door", bbox((3.4, 0.8, 3.6), 0.25), m @ T(wx, front, z0), region=VREGION[0])
-            vput(element, "stone_wall", bbox((4.2, 1.2, 0.7), 0.2), m @ T(wx, front - 0.2, z0 - 0.6), region=VREGION[0])
+            put_("bark_door", bbox((3.4, 0.8, 3.6), 0.0), T(wx, front, z0))
+            put_("stone_wall", bbox((4.4, 1.3, 0.7), 0.0), T(wx, front - 0.2, z0 - 0.6))
             for s in (-1, 1):
-                vput(element, accent, bbox((1.5, 0.7, 3.8), 0.2), m @ T(wx + s * 2.6, front - 0.1, z0 - 0.1), region=VREGION[0])
-    for fx in (-0.25, 0.25):
-        vput(element, "bark_door", bbox((3.4, 0.8, 3.6), 0.25), m @ T(fx * w, d / 2 + 0.2, 5.0), region=VREGION[0])
+                put_(shut_key, bbox((1.6, 0.7, 3.9), 0.0), T(wx + s * 2.7, front - 0.1, z0 - 0.15))
 
 
 def chapel(x, z, yaw, rng):
@@ -1035,7 +1618,14 @@ def windmill(x, z, face_x, face_z):
     """THE landmark (owner, 2026-11-20: "a lot bigger"): about 200 studs to the top of the sails. A stone foot, a
     tapered plaster tower with a slight belly, timber bands at the joins, a gallery with a railing, a thatched
     dome with a gold finial, and four lattice sails, two of them half reefed. The sails are their own meshes
-    (WindmillSails) round the hub, so the game can turn them; the hub is recorded in landmarks.json."""
+    (WindmillSails) round the hub, so the game can turn them; the hub is recorded in landmarks.json.
+
+    THE ART PASS (artpass-1 and -2, 2026-11-30; he approved it in Blender, "Yes, all four"): the sails are CLOTH held
+    between ribs (a billow per bay, a firm warm hem on the leading edge, a furled roll where a sail is reefed); the
+    hub is a JOINT (a stout axle through dark cheeks and a lintel, an ochre collar, a stepped stone corbel carrying it
+    down into the wall, a dark boss with a gold cap where the four stocks cross); brackets under the gallery; a thick
+    thatch eave with a dark soffit. Sail count, span, reef, axis, hub and every mesh name are as before. No new mesh:
+    the dark and ochre pieces use keys the mill already has, or TINTS (art_paint.py)."""
     y = H(x, z)
     yaw = facing(x, z, face_x, face_z)
     # suite-1c review: still "tree-high" from the lobby, so the whole mill is built at WINDMILL_SCALE (about 400
@@ -1057,7 +1647,6 @@ def windmill(x, z, face_x, face_z):
         bb = bmesh.new()
         annulus(bb, r_at(hb) - 0.5, r_at(hb) + 1.2, hb, hb + 2.4, n)
         vput("Windmill", "bark_timber", bb, m)
-    # the gallery: a deck on brackets and a railing
     gh = 40.0
     deck = bmesh.new()
     annulus(deck, r_at(gh) - 0.5, r_at(gh) + 7.5, gh - 1.4, gh + 0.8, n)
@@ -1069,26 +1658,42 @@ def windmill(x, z, face_x, face_z):
         a = (k + 0.5) / n * math.tau
         rr = r_at(gh) + 7.0
         vput("Windmill", "bark_timber", bbox((0.9, 0.9, 5.0), 0.2), m @ T(math.cos(a) * rr, math.sin(a) * rr, gh + 0.6))
-    # door, windows (front and sides), the gallery door
+        # NEW: a bracket under the deck at every post, so the gallery is carried, not stuck on
+        c, s = math.cos(a), math.sin(a)
+        bm_, mt = beam((c * (r_at(gh - 9.0) - 0.3), s * (r_at(gh - 9.0) - 0.3), gh - 9.0), (c * (r_at(gh) + 6.4), s * (r_at(gh) + 6.4), gh - 1.5), 1.2, 1.2)
+        vput("Windmill", "bark_door", bm_, m @ mt)
     vput("Windmill", "bark_door", bbox((7.0, 2.0, 12.0), 0.4), m @ T(0, -24.6, 0))
     vput("Windmill", "cloth_teal", bbox((5.6, 1.4, 10.0), 0.3), m @ T(0, -25.0, 1.0))
     for h in (24.0, 56.0, 84.0):
         for a in (0.0, -0.9, 0.9):
             rr = r_at(h) - 0.2
             vput("Windmill", "bark_door", bbox((4.2, 1.6, 6.0), 0.3), m @ Matrix.Rotation(a, 4, "Z") @ T(0, -rr, h))
-    # the cap: a thatched dome, a gold finial
+    # the cap: the thatch now has a THICK eave (3 studs of edge to read from the arena) over a dark soffit
     cap = bmesh.new()
     rt = r_at(HT)
-    ring_prism(cap, [(rt + 3.0, HT - 1.0), (rt + 4.6, HT + 5.0), (rt + 3.2, HT + 14.0), (rt * 0.55, HT + 23.0), (1.2, HT + 28.0)], n)
+    ring_prism(cap, [(rt + 3.0, HT - 1.0), (rt + 5.6, HT + 0.6), (rt + 5.2, HT + 4.2), (rt + 3.2, HT + 14.0), (rt * 0.55, HT + 23.0), (1.2, HT + 28.0)], n)
     vput("Windmill", "bark_thatch", cap, m)
+    sof = bmesh.new()
+    annulus(sof, rt + 0.4, rt + 4.8, HT - 2.2, HT - 0.9, n)
+    vput("Windmill", "bark_door", sof, m)
     vput("Windmill", "cloth_gold", bbox((2.0, 2.0, 8.0), 0.3), m @ T(0, 0, HT + 27.0))
-    # sails, round the hub on the arena side
-    # the hub stands well out from the tower on a windshaft, so the sails clear the gallery
+    # THE HUB JOINT. The axle (a stout turned shaft, mid timber) leaves the cap between two dark cheeks under a dark
+    # lintel; an ochre collar fastens it; a stepped stone corbel carries the load down into the pale wall.
     hub = (0.0, -34.0, HT + 6.0)
-    vput("Windmill", "bark_timber", bbox((6.0, 26.0, 6.0), 0.5), m @ T(0, -21.0, HT + 3.0))
-    vput("WindmillSails", "bark_timber", bbox((7.0, 8.0, 7.0), 0.5), m @ T(hub[0], hub[1], hub[2] - 3.5))
+    vput("Windmill", "bark_timber", turned([(3.7, 6.0), (3.7, 33.0)], 8, axis_y=True), m @ T(0, 0, HT + 6.0))
+    for sx in (-1, 1):
+        vput("Windmill", "bark_door", bbox((3.6, 12.5, 12.5), 0.5), m @ T(sx * 6.0, -20.5, HT - 0.6))
+    vput("Windmill", "bark_door", bbox((17.2, 13.5, 3.0), 0.5), m @ T(0, -20.5, HT + 11.6))
+    vput("Windmill", "cloth_gold", turned([(5.6, 27.6), (5.6, 30.0)], 8, axis_y=True), m @ T(0, 0, HT + 6.0))
+    for wd, dp, zz, yy in ((15.6, 11.0, HT - 4.2, -19.6), (12.0, 7.6, HT - 8.0, -17.4), (8.4, 4.6, HT - 11.8, -15.6)):
+        vput("Windmill", "stone_wall", bbox((wd, dp, 3.8), 0.4), m @ T(0, yy, zz))
+    # the boss where the four stocks cross (it turns with the sails): timber key, tinted dark, a gold cap on its nose
+    vput("WindmillSails", "bark_timber", turned([(6.4, 31.6), (6.9, 33.0), (6.9, 38.6), (5.4, 40.0)], 8, axis_y=True), m @ T(0, 0, hub[2]))
+    vput("WindmillSails", "bark_timber", turned([(2.6, 40.0), (2.0, 42.2)], 8, axis_y=True), m @ T(0, 0, hub[2]))
+    tint("WindmillSails_Timber", m @ T(*hub), (-7.2, -6.2, -7.2), (7.2, 2.6, 7.2), "bark_door")
+    tint("WindmillSails_Timber", m @ T(*hub), (-2.8, -8.6, -2.8), (2.8, -5.9, 2.8), "cloth_gold")
     reef = (1.0, 0.6, 1.0, 0.5)
-    # thicker stocks, rails and bars, fewer bars (suite-1c review: the thin lattice would shimmer at 1,000 studs)
+    BAY, Z0, Z1, BILLOW, TH = 10.6, 4.6, 17.6, 1.0, 0.5  # a SHALLOW belly: at 2.3 the ribs shaded the cloth and it read grey from the floor
     for k in range(4):
         a = math.radians(30 + 90 * k)
         r = Matrix.Translation((hub[0], hub[1] - 2.0, hub[2])) @ Matrix.Rotation(-a, 4, "Y")
@@ -1098,13 +1703,74 @@ def windmill(x, z, face_x, face_z):
         for q in range(7):
             vput("WindmillSails", "bark_timber", bbox((2.2, 2.2, 17.0), 0.35), m @ r @ T(21.0 + q * 10.6, 0, 1.0))
         span = 66.0 * reef[k]
-        vput("WindmillSails", "cloth_cream", bbox((span, 0.6, 13.0), 0.2), m @ r @ T(21.0 + span / 2, 0.8, 4.6))
+        # the cloth: a sheet behind the ribs, pulled flat AT each rib and bellying between them and across its width
+        c = bmesh.new()
+        xs = [21.0 + i * BAY / 2 for i in range(int(span / (BAY / 2)) + 1)]
+        if xs[-1] < 21.0 + span - 0.5:
+            xs.append(21.0 + span)
+        vs = (0.0, 0.3, 0.7, 1.0)
+        grid = {}
+        for i, xx in enumerate(xs):
+            for j, v in enumerate(vs):
+                bay = abs(math.sin(math.pi * (xx - 21.0) / BAY))
+                yy = 0.8 + BILLOW * math.sin(math.pi * v) ** 0.8 * (0.35 + 0.65 * bay)
+                zz = Z0 + (Z1 - Z0) * v
+                grid[i, j, 0] = c.verts.new((xx, yy - TH / 2, zz))
+                grid[i, j, 1] = c.verts.new((xx, yy + TH / 2, zz))
+        for i in range(len(xs) - 1):
+            for j in range(len(vs) - 1):
+                c.faces.new((grid[i, j, 0], grid[i + 1, j, 0], grid[i + 1, j + 1, 0], grid[i, j + 1, 0]))
+                c.faces.new((grid[i, j + 1, 1], grid[i + 1, j + 1, 1], grid[i + 1, j, 1], grid[i, j, 1]))
+            for j in (0, len(vs) - 1):
+                c.faces.new((grid[i, j, 0], grid[i, j, 1], grid[i + 1, j, 1], grid[i + 1, j, 0]))
+        for i in (0, len(xs) - 1):
+            for j in range(len(vs) - 1):
+                c.faces.new((grid[i, j, 0], grid[i, j + 1, 0], grid[i, j + 1, 1], grid[i, j, 1]))
+        bmesh.ops.recalc_face_normals(c, faces=c.faces[:])
+        vput("WindmillSails", "cloth_cream", c, m @ r)
+        # the hem: a firm rolled edge along the leading side, warmer than the cloth
+        vput("WindmillSails", "cloth_cream", bbox((span + 0.8, 1.5, 1.5), 0.3), m @ r @ T(21.0 + span / 2, 1.4, Z1 - 2.4))
+        tint("WindmillSails_Cream", m @ r, (20.0, 0.4, Z1 - 2.6), (22.0 + span, 2.6, Z1 - 0.7), "ap_hem")
+        if reef[k] < 1.0:  # a reefed sail: its spare cloth furled in a roll at the reef point, tied twice
+            roll, mt = beam((21.0 + span + 1.6, 1.4, Z0 - 0.2), (21.0 + span + 1.6, 1.4, Z1 + 0.2), 3.2, 3.2, 0.9)
+            vput("WindmillSails", "cloth_cream", roll, m @ r @ mt)
+            for zt in (Z0 + 3.2, Z1 - 3.2):
+                tint("WindmillSails_Cream", m @ r, (21.0 + span - 0.4, -0.6, zt - 0.5), (21.0 + span + 3.8, 3.6, zt + 0.5), "bark_door")
+        MILL_SAILS.append(((m @ r).inverted(), span))
+    inv = m.inverted()
+    DETAILS.append(("Windmill_Plaster", lambda c, inv=inv, HT=HT: _eave_shadow(c, inv, HT)))
+    DETAILS.append(("WindmillSails_Cream", _cloth_paint))
     hub_world = m @ Vector(hub)
     DATA["windmill"] = {
-        "hub": [round(hub_world.x, 2), round(hub_world.z, 2), round(-hub_world.y, 2)],  # arena-local x, y, z
-        "axis": [round(math.sin(yaw), 4), 0.0, round(math.cos(yaw), 4)],  # toward the arena, arena-local
+        "hub": [round(hub_world.x, 2), round(hub_world.z, 2), round(-hub_world.y, 2)],
+        "axis": [round(math.sin(yaw), 4), 0.0, round(math.cos(yaw), 4)],
         "meshes": "Map_Meadow_WindmillSails_*",
     }
+
+
+MILL_SAILS = []  # (a sail's inverse frame, its cloth's span): what the cloth's painted seams and folds follow
+
+
+def _eave_shadow(c, inv, HT):
+    """The wall darkens and warms under the cap, so a cream sail passing in front of the tower still reads."""
+    _lx, _ly, lz = art_local(inv, c["x"], c["y"], c["z"])
+    t = P.smoothstep(HT - 26.0, HT - 2.0, lz) * 0.36
+    return P.mix(c["col"], np.array(srgb(198, 166, 126)), t)
+
+
+def _cloth_paint(c):
+    """Inside each cloth panel: a faint seam where it is lashed to each rib, and a warm shadow where it folds back
+    toward the hub end and the trailing edge."""
+    col = c["col"]
+    warm = np.array(srgb(232, 204, 158))
+    for inv, span in MILL_SAILS:
+        lx, ly, lz = art_local(inv, c["x"], c["y"], c["z"])
+        on = (lx > 20.5) & (lx < 21.5 + span) & (lz > 4.0) & (lz < 14.9) & (ly > 0.0) & (ly < 5.0)
+        bay = np.abs(np.sin(np.pi * (lx - 21.0) / 10.6))
+        seam = (1.0 - P.smoothstep(0.0, 0.16, bay)) * 0.15
+        fold = (1.0 - P.smoothstep(21.0, 30.0, lx)) * 0.26 + (1.0 - P.smoothstep(4.6, 7.4, lz)) * 0.16
+        col = np.where(on[..., None], P.mix(P.mix(col, warm, np.clip(fold, 0, 0.4)), c["dark"] * np.array([1.1, 1.0, 0.9]), seam), col)
+    return col
 
 
 # --- island details: lines laid on the ground, hedgerows, cheap far trees -----------------------------------
@@ -1231,16 +1897,64 @@ def village():
             put(asset, fx, fz, H(fx, fz), rng.uniform(0, 6.28), rng.uniform(3.0, 4.0))
     # the windmill on its own island
     windmill(MILL[0], MILL[1], 0.0, 0.0)
+    village_flush()
+
+
+def village_flush():
     for (element, key, region), bm in VILLAGE.items():
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
         add(element, key.split("_")[-1].capitalize(), key, bm, region=region)
     VILLAGE.clear()
 
 
+def mill_only():
+    """`--art`: the windmill alone, exactly as village() builds it (the same call, the same meshes and names)."""
+    windmill(MILL[0], MILL[1], 0.0, 0.0)
+    village_flush()
+
+
+# --- THE FARM'S FIELDS (artpass-4; his pick A): the wheat stands in raised rows, cut back from the west in a stepped
+# front (a pale cut face on each row, stubble behind it); the six bales are rounded, three lying in a row as the baler
+# left them and three stacked. The flat rows are laid on the island's OWN top (island_top_bvh: the mesh, not the
+# height formula), because the formula's ground came through the wheat field's west corner in the game.
+WHEAT_CUT = {0: -58.0, 2: -46.0, 4: -34.0, 6: -22.0, 8: -10.0}  # where each wheat row is cut back to (along the row, from the west)
+WHEAT_H = 3.2
+BALE_SPOTS = [(-66.0, 24.6, 0), (-50.0, 24.6, 0), (-36.0, 24.6, 0), (-60.0, 31.4, 1), (-60.0, 38.2, 1), (-60.0, 34.8, 2)]  # along, across, 0 lying / 1 stacked / 2 on top
+WHEAT_FIELD = {}  # the wheat field's frame, for its paint
+BALES = []  # each bale's inverse frame (its axis along local z)
+
+
+def island_top_bvh(isl):
+    """An island's top exactly as islands() lays it (the same fan of rings), to set flat things on the mesh itself."""
+    from mathutils.bvhtree import BVHTree
+
+    _name, cx, cz, rx, rz = isl[:5]
+    n = 40
+    fr = (0.22, 0.45, 0.66, 0.84, 1.0)
+    vs = [W(cx, cz, island_h(isl, cx, cz))]
+    for f in fr:
+        for i in range(n):
+            a = i / n * math.tau
+            k = f * outline(isl, a)
+            x, z = cx + math.cos(a) * rx * k, cz + math.sin(a) * rz * k
+            vs.append(W(x, z, island_h(isl, x, z)))
+    fs = [(0, 1 + i, 1 + (i + 1) % n) for i in range(n)]
+    for r in range(len(fr) - 1):
+        r0, r1 = 1 + r * n, 1 + (r + 1) * n
+        for i in range(n):
+            j = (i + 1) % n
+            fs.append((r0 + i, r1 + i, r1 + j))
+            fs.append((r0 + i, r1 + j, r0 + j))
+    return BVHTree.FromPolygons(vs, fs)
+
+
 def farm():
-    """The farm island: two fields of striped crops in hedgerows, bales in the wheat, a farmhouse and a barn."""
+    """The farm island: two fields of striped crops in hedgerows (the wheat half harvested, its bales in a row and a
+    stack), a farmhouse and a barn. The dice are rolled exactly as before the art pass (the old bales' three draws
+    too), so the hedges, the corner trees and the houses come out where they were."""
     rng = random.Random(211)
     _n, cx, cz, rx, rz = ISLE["Farm"][:5]
+    ground = island_top_bvh(ISLE["Farm"])
     for (fx, fz, fw, fd, yaw, ka, kb) in (
         (cx - 85, cz + 15, 150, 100, 0.12, "crop_wheat", "crop_furrow"),
         (cx + 95, cz - 45, 140, 90, -0.2, "crop_green", "crop_sage"),
@@ -1248,36 +1962,60 @@ def farm():
         ux, uz = math.cos(yaw), math.sin(yaw)
         vx, vz = -uz, ux
         sw = 10.0
+        wheat = ka == "crop_wheat"
+
+        def at(u, v, h=0.6):
+            px, pz = fx + u * ux + v * vx, fz + u * uz + v * vz
+            y = H(px, pz)
+            hit = ground.ray_cast(W(px, pz, 900.0), Vector((0.0, 0.0, -1.0)))[0]
+            if hit is not None:
+                y = max(y, hit.z)
+            return W(px, pz, y + h)
+
+        if wheat:
+            WHEAT_FIELD.update(fx=fx, fz=fz, ux=ux, uz=uz, vx=vx, vz=vz, fw=fw, fd=fd, sw=sw)
         for k in range(int(fd / sw)):
             v0, v1 = -fd / 2 + k * sw, -fd / 2 + (k + 1) * sw - 0.8
             key = ka if k % 2 == 0 else kb
             bm = bmesh.new()
-            segs = max(2, int(fw / 15))
-            row0, row1 = [], []
-            for q in range(segs + 1):
-                u = -fw / 2 + q * fw / segs
-                for row, v in ((row0, v0), (row1, v1)):
-                    px, pz = fx + u * ux + v * vx, fz + u * uz + v * vz
-                    row.append(bm.verts.new(W(px, pz, H(px, pz) + 0.6)))
-            for q in range(segs):
+            ucut = WHEAT_CUT[k] if key == "crop_wheat" else fw / 2
+            n_flat = max(2, int((ucut + fw / 2) / 7.5))
+            us = [-fw / 2 + q * (ucut + fw / 2) / n_flat for q in range(n_flat + 1)]
+            row0, row1 = [bm.verts.new(at(u, v0)) for u in us], [bm.verts.new(at(u, v1)) for u in us]
+            for q in range(n_flat):
                 bm.faces.new((row0[q], row0[q + 1], row1[q + 1], row1[q]))
             for f in bm.faces:
                 f.normal_update()
                 if f.normal.z < 0:
                     f.normal_flip()
+            if ucut < fw / 2:  # the standing wheat: a raised row with a rounded shoulder, its west end the cut face
+                n_up = max(2, int((fw / 2 - ucut) / 15))
+                us = [ucut + q * (fw / 2 - ucut) / n_up for q in range(n_up + 1)]
+                sec = [(0.0, -0.3), (0.3, WHEAT_H * 0.72), (1.3, WHEAT_H), (v1 - v0 - 1.3, WHEAT_H), (v1 - v0 - 0.3, WHEAT_H * 0.72), (v1 - v0, -0.3)]
+                up = bmesh.new()
+                rings = [[up.verts.new(at(u, v0 + dv, 0.6 + dh)) for dv, dh in sec] for u in us]
+                for q in range(n_up):
+                    for i in range(len(sec) - 1):
+                        up.faces.new((rings[q][i], rings[q][i + 1], rings[q + 1][i + 1], rings[q + 1][i]))
+                up.faces.new(rings[0])
+                up.faces.new(list(reversed(rings[-1])))
+                bmesh.ops.recalc_face_normals(up, faces=up.faces[:])
+                append(bm, up)
             add("Crops", key.split("_")[1].capitalize(), key, bm, region=grp("Farm"))
         corners = [(fx + su * (fw / 2 + 4) * ux + sv * (fd / 2 + 4) * vx, fz + su * (fw / 2 + 4) * uz + sv * (fd / 2 + 4) * vz) for su, sv in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
         hedge(corners, rng, closed=True, region=grp("Farm"))
         for x, z in corners:
             if rng.random() < 0.75:
                 put(rng.choice(["Tree_A", "Tree_C", "Tree_E"]), x, z, H(x, z), rng.uniform(0, 6.28), rng.uniform(2.4, 3.0))
-        if "crop_wheat" in (ka, kb):
+        if wheat:
             for _b in range(6):
-                u, v = rng.uniform(-fw * 0.4, fw * 0.4), rng.uniform(-fd * 0.4, fd * 0.4)
-                px, pz = fx + u * ux + v * vx, fz + u * uz + v * vz
-                b = bmesh.new()
-                bmesh.ops.create_cone(b, cap_ends=True, cap_tris=False, segments=8, radius1=3.4, radius2=3.4, depth=5.0)
-                add("Crops", "Bales", "crop_hay", b, Matrix.Translation(W(px, pz, H(px, pz) + 3.0)) @ Matrix.Rotation(rng.uniform(0, 6.28), 4, "Z") @ Matrix.Rotation(math.pi / 2, 4, "X"), region=grp("Farm"))
+                rng.uniform(-fw * 0.4, fw * 0.4), rng.uniform(-fd * 0.4, fd * 0.4), rng.uniform(0, 6.28)  # the old bales' dice
+                u, v, kind = BALE_SPOTS[_b]
+                b = turned([(2.75, -2.5), (3.4, -1.85), (3.4, 1.85), (2.75, 2.5)], 12)
+                p = at(u, v, 0.6 + 3.1 + (5.3 if kind == 2 else 0.0))
+                mb = Matrix.Translation(p) @ Matrix.Rotation(-yaw + (0.0 if kind else math.pi / 2) + (0.12 if _b % 2 else -0.08), 4, "Z") @ Matrix.Diagonal((1.0, 1.0, 0.92, 1.0)) @ Matrix.Rotation(math.pi / 2, 4, "Y")
+                BALES.append(mb.inverted())
+                add("Crops", "Bales", "crop_hay", b, mb, region=grp("Farm"))
     hx, hz = cx + 20, cz + 110
     VREGION[0] = "Farm"
     house(hx, hz, facing(hx, hz, 0.0, 0.0), 36, 24, 14, rng, roof="bark_thatch", walls="plaster", accent="cloth_teal", element="Farm")
@@ -1287,6 +2025,167 @@ def farm():
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
         add(element, key.split("_")[-1].capitalize(), key, bm, region=region)
     VILLAGE.clear()
+
+
+# --- the houses' and the field's paint (artpass-4; art_paint.py's DETAILS, and PAINT_AS for the walnut frame) ---------
+EAVE_SHADE = np.array(srgb(150, 126, 130))  # the eave's shadow on cream: a cool plum-grey
+WALL_SPLASH = np.array(srgb(170, 142, 106))  # rain splash off the plinth
+ACCENT_FADE = {"cloth_teal": (np.array(srgb(108, 156, 160)), 0.8), "cloth_coral": (np.array(srgb(216, 132, 112)), 0.32),
+               "cloth_gold": (np.array(srgb(222, 184, 104)), 0.26), "paint_sage": (np.array(srgb(138, 160, 140)), 0.2)}
+
+
+def _eaves(c, col, only_barn=False):
+    """The eave's shadow on the long walls, the verge's on the gables, the jetty's under an upper floor."""
+    x, y, z = c["x"], c["y"], c["z"]
+    for h in HOUSES:
+        if only_barn and h["walls"] != "bark_timber":
+            continue
+        lx, ly, lz = art_local(h["inv"], x, y, z)
+        hw, hd = h["w"] / 2, h["d"] / 2
+        on = (np.abs(lx) < hw + 1.6) & (np.abs(ly) < hd + 1.6) & (lz > 1.2) & (lz < h["top"] + h["rise"] + 1.0)
+        long_wall = np.abs(ly) > hd * 0.9
+        t = P.smoothstep(h["lip"] - 3.4, h["lip"] + 0.4, lz) * 0.5 * long_wall
+        zu = h["top"] + h["rise"] + 0.2 - np.abs(ly) * math.tan(h["pitch"]) - (h["th"] / 2) / math.cos(h["pitch"])
+        t = np.maximum(t, P.smoothstep(zu - 3.0, zu - 0.2, lz) * 0.42 * (np.abs(lx) > hw * 0.9))
+        if h["storeys"] == 2:
+            zj = 1.5 + h["wall_h"] - 0.4
+            t = np.maximum(t, P.smoothstep(zj - 2.4, zj, lz) * (lz < zj + 0.1) * 0.36)
+        sp = (1.0 - P.smoothstep(1.5, 3.6, lz)) * 0.24 * (0.4 + 1.2 * P.fbm3(x * 0.3, y * 0.3, z * 0.3, 17, 2))
+        col = np.where(on[..., None], P.mix(P.mix(col, EAVE_SHADE, t), WALL_SPLASH, np.clip(sp, 0.0, 0.4)), col)
+    return col
+
+
+def _wall_paint(c):
+    return _eaves(c, c["col"] * np.array([0.985, 0.955, 0.9]))  # the cream a little softer and warmer
+
+
+def _roof_paint(c):
+    x, y, z = c["x"], c["y"], c["z"]
+    col, nz = c["col"], c["N"][..., 2]
+    thatch = c["key"] != "stone_slate"
+    wob = 1.6 * (P.fbm3(x * 0.3, y * 0.3, z * 0.3, 77, 2) - 0.5)
+    for inv, lo, hi, k1 in PATCHES:  # the newer patch first, so the courses run on across it
+        if k1 != c["key"]:
+            continue
+        lx, ly, lz = art_local(inv, x, y, z)
+        m_ = P.smoothstep(lo[0] - 0.6, lo[0] + 0.6, lx + wob) * (1.0 - P.smoothstep(hi[0] - 0.6, hi[0] + 0.6, lx + wob))
+        m_ = m_ * P.smoothstep(lo[1] - 0.6, lo[1] + 0.6, ly - wob) * (1.0 - P.smoothstep(hi[1] - 0.6, hi[1] + 0.6, ly - wob)) * ((lz > lo[2]) & (lz < hi[2]))
+        col = P.mix(col, col * (np.array(PAL[PATCH_KEY[k1]][0]) / np.array(PAL[k1][0])), 0.8 * m_)
+    ph = z / (5.2 if thatch else 2.8) + 0.3 * (P.fbm3(x * 0.05, y * 0.05, 0.0, 3, 2) - 0.5)
+    fr = ph - np.floor(ph)
+    slope = nz > 0.3
+    col = P.mix(col, c["dark"], (0.4 if thatch else 0.28) * slope * (1.0 - P.smoothstep(0.0, 0.2, fr)))  # under each course's butt
+    col = P.mix(col, c["light"], 0.16 * slope * P.smoothstep(0.2, 0.5, fr) * (1.0 - P.smoothstep(0.5, 1.0, fr)))
+    plumb = 1.0 - P.smoothstep(0.1, 0.3, np.abs(nz))  # the eave's and the verge's cut faces
+    col = P.mix(col, np.array(srgb(128, 94, 62)) if thatch else np.array(srgb(70, 76, 98)), 0.74 * plumb)
+    return P.mix(col, np.array(srgb(72, 54, 52)), 0.8 * P.smoothstep(0.15, 0.5, -nz))  # the soffit
+
+
+def _timber_paint(c):
+    """The frame is walnut (PAINT_AS); a barn's walls are oak boards."""
+    x, y, z = c["x"], c["y"], c["z"]
+    col = c["col"]
+    oak = np.array(srgb(190, 142, 94)) / np.array(PAL["ap_walnut"][0])
+    for h in HOUSES:
+        if h["walls"] != "bark_timber":
+            continue
+        lx, ly, lz = art_local(h["inv"], x, y, z)
+        hw, hd = h["w"] / 2, h["d"] / 2
+        on = (np.abs(lx) < hw + 0.12) & (np.abs(ly) < hd + 0.12) & (lz > 1.4) & (lz < h["top"] + h["rise"] + 0.5)
+        q = np.where(np.abs(ly) > hd * 0.9, lx, ly) / 2.4
+        gap = 1.0 - P.smoothstep(0.0, 0.1, np.abs(q - np.round(q)))
+        tone = ((np.round(q) * 0.618) % 1.0) * 0.18 - 0.09
+        boards = P.mix(col * oak * (1.0 + tone)[..., None], np.array(PAL["ap_walnut"][2]), 0.6 * gap)
+        col = np.where(on[..., None], boards, col)
+    return _eaves(c, col, only_barn=True)
+
+
+def _accent_paint(c):
+    to, k = ACCENT_FADE[c["key"]]
+    n = P.fbm3(c["x"] * 0.5, c["y"] * 0.5, c["z"] * 0.5, 13, 2)
+    return P.mix(c["col"], to, np.clip(k * (0.5 + n), 0.0, 0.8))
+
+
+def _door_paint(c):
+    """A door that is not its house's accent: oak boards and two cross boards, in its walnut frame."""
+    x, y, z = c["x"], c["y"], c["z"]
+    col = c["col"]
+    oak = np.array(srgb(198, 152, 102)) / np.array(PAL["bark_door"][0])
+    for h in HOUSES:
+        if not h["oak_door"]:
+            continue
+        lx, ly, lz = art_local(h["inv"], x, y, z)
+        on = (np.abs(lx - h["door_x"]) < 2.3) & (ly < -h["d"] / 2 + 0.4) & (ly > -h["d"] / 2 - 1.0) & (lz > 1.4) & (lz < 9.0)
+        q = (lx - h["door_x"]) / 1.1
+        boards = P.mix(col * oak, np.array(PAL["ap_walnut"][2]), 0.55 * (1.0 - P.smoothstep(0.0, 0.12, np.abs(q - np.round(q)))))
+        ledge = (np.abs(lz - 3.3) < 0.36) | (np.abs(lz - 7.3) < 0.36)
+        col = np.where(on[..., None], P.mix(boards, np.array(PAL["ap_walnut"][0]), 0.7 * ledge), col)
+    return col
+
+
+def _house_detail(c):
+    k = c["key"]
+    if k == "bark_door":
+        return _door_paint(c)
+    if k.startswith("plaster"):
+        return _wall_paint(c)
+    if k in PATCH_KEY:
+        return _roof_paint(c)
+    if k == "bark_timber":
+        return _timber_paint(c)
+    if k in ACCENT_FADE:
+        return _accent_paint(c)
+    return c["col"]
+
+
+def _wheat_paint(c):
+    x, y, z = c["x"], c["y"], c["z"]
+    f = WHEAT_FIELD
+    ax, az = x - f["fx"], -y - f["fz"]
+    u, v = ax * f["ux"] + az * f["uz"], ax * f["vx"] + az * f["vz"]
+    N = c["N"]
+    top = np.clip(N[..., 2], 0.0, 1.0)
+    k = np.clip(np.floor((v + f["fd"] / 2) / f["sw"]), 0, 9).astype(int)
+    cuts = np.array([WHEAT_CUT.get(i, -1e9) for i in range(10)])
+    stubble = u < cuts[k] - 0.05
+    col = c["col"]
+    heads = P.smoothstep(0.42, 0.66, P.fbm3(u * 0.22, v * 0.9, 0.0, 5, 2))
+    stand = P.mix(col, c["light"], 0.4 * top * heads)
+    stalks = P.smoothstep(0.42, 0.62, P.fbm3(u * 1.7, v * 1.7, z * 0.1, 21, 2))
+    stand = P.mix(stand, c["dark"], 0.42 * (1.0 - top) * (0.55 + 0.8 * stalks))
+    face = P.smoothstep(0.6, 0.85, -(N[..., 0] * f["ux"] - N[..., 1] * f["uz"]))  # the cut face looks west, down the row
+    stand = P.mix(stand, np.array(srgb(252, 238, 190)), 0.86 * face)
+    stand = P.mix(stand, c["dark"], 0.3 * face * P.smoothstep(0.55, 0.7, P.fbm3(v * 2.4, z * 2.4, 0.0, 9, 1)))
+    rows = 0.5 + 0.5 * np.sin(v * math.tau / 3.1)
+    stub = P.mix(P.fill(z.shape, srgb(232, 204, 140)), c["dark"], 0.2 * rows + 0.14 * P.smoothstep(0.6, 0.75, P.fbm3(u * 0.8, v * 0.8, 0.0, 33, 2)))
+    return np.where(stubble[..., None], stub, stand)
+
+
+def _bale_paint(c):
+    x, y, z = c["x"], c["y"], c["z"]
+    col = c["col"]
+    twine = np.array(srgb(112, 78, 52))
+    for inv in BALES:
+        lx, ly, lz = art_local(inv, x, y, z)
+        r, ang = np.hypot(lx, ly), np.arctan2(ly, lx)
+        on = (r < 4.3) & (np.abs(lz) < 3.3)
+        side = np.abs(lz) < 1.95
+        wrap = P.fbm3(ang * 1.3, lz * 3.0, 0.0, 31, 2)  # straw running round the roll
+        c2 = P.mix(col, c["dark"], 0.26 * side * P.smoothstep(0.5, 0.66, wrap))
+        c2 = P.mix(c2, c["light"], 0.22 * side * P.smoothstep(0.5, 0.66, 1.0 - wrap))
+        coil = 0.5 + 0.5 * np.sin(r * math.tau / 1.05 + ang)  # the end grain: the bundle's own spiral
+        c2 = P.mix(c2, c["dark"], 0.34 * (~side) * P.smoothstep(0.55, 0.9, coil))
+        c2 = P.mix(c2, c["light"], 0.3 * (~side) * (1.0 - P.smoothstep(0.0, 1.3, r)))
+        band = side * (1.0 - P.smoothstep(0.2, 0.32, np.abs(np.abs(lz) - 0.95)))
+        col = np.where(on[..., None], P.mix(c2, twine, 0.85 * band), col)
+    return col
+
+
+for _el in HOUSE_ELEMENTS:
+    DETAILS.append((f"Map_{NAME}_{_el}_", _house_detail))  # noqa: F821
+    PAINT_AS.append((f"Map_{NAME}_{_el}_Timber", "ap_walnut"))  # noqa: F821
+DETAILS.append(("_Crops_Wheat", _wheat_paint))  # noqa: F821
+DETAILS.append(("_Crops_Bales", _bale_paint))  # noqa: F821
 
 
 def groves():
@@ -1689,11 +2588,12 @@ def add_lobby():
                 if obj is not None:
                     obj.data.materials.clear()
                     obj.data.materials.append(_stud_material(obj.name + "_Studs", rgb))
-            water = bpy.data.objects.get(f"Map_{NAME}_Pond_Water")
-            if water is not None:
-                bsdf = water.data.materials[0].node_tree.nodes["Principled BSDF"]
-                bsdf.inputs["Alpha"].default_value = 1.0 - POND_WATER_CLEAR
-                bsdf.inputs["Roughness"].default_value = 0.35
+            for band in ("Water", "WaterDeep", "WaterLip"):
+                water = bpy.data.objects.get(f"Map_{NAME}_Pond_{band}")
+                if water is not None:
+                    bsdf = water.data.materials[0].node_tree.nodes["Principled BSDF"]
+                    bsdf.inputs["Alpha"].default_value = 1.0 - POND_WATER_CLEAR
+                    bsdf.inputs["Roughness"].default_value = 0.35
             _fighter(*POND_WADE, (52, 96, 214), 2.4, z=-float(pond_bed(*POND_WADE)))
     if NEAR_ONLY:
         build = os.path.join(MAPS, "out", "suite", ISLANDS_FROM)
@@ -1709,4 +2609,16 @@ def add_lobby():
 
 
 BUILDERS = [surface, edge, crag, pond, floor_flowers] if NEAR_ONLY else [surface, edge, crag, pond, islands, village, farm, groves, pack, floor_flowers]
+ART = next((a for a in sys.argv if a == "--art" or a.startswith("--art=")), None)
+if ART:  # ONLY what the art pass changed, for a patch upload (art_patch_export.py); --art=mill (artpass-2: the pond, the
+    # mill), --art=rim (artpass-3: the lip, the soil, the rock) and --art=houses (artpass-4: the houses, the farm's
+    # crops) build one piece of it
+    BUILDERS = {"--art": [surface, edge, crag, pond, islands, village, farm, groves, pack], "--art=mill": [surface, pond, mill_only],
+                "--art=rim": [surface, edge, crag], "--art=houses": [islands, village, farm, groves, pack],
+                "--art=floor": [surface, pond]}[ART]  # artpass-7: the cut floor and the pond's bank (meadow_floor.py)
+    if ART == "--art=houses":  # the islands, trees and hedges are built (the houses stand on them and take their
+        # shade in the bake) but only this piece's meshes are PAINTED; the rest of that build is not for upload
+        ART_ONLY = ("_Village_", "_Farm_", "_FarHouse_", "_Crops_Wheat", "_Crops_Furrow", "_Crops_Green", "_Crops_Sage", "_Crops_Bales")
+        _art_bake = K["bake_paint"]
+        K["bake_paint"] = lambda obj, px: _art_bake(obj, px) if any(k in obj.name for k in ART_ONLY) else print("NOT PAINTED (not this piece's)", obj.name, flush=True)  # noqa: E731
 run(NAME, BUILDERS, cameras=meadow_cameras)

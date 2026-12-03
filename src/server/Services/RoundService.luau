@@ -25,6 +25,8 @@
 -- countdown, then fill bots
 -- are built along the lobby's viewing edge until the round would have BotFill fighters, and the round waits
 -- for them. They're placed and held like everyone else; any left when the round ends are removed.
+-- Bots never fight on alone: once no real player is left in the round it ends with no winner
+-- (Round.EndWhenOnlyBots; 14 bots were still at it after 338 s in a test, 2026-12-02).
 --
 -- MAPS: the finished map stays up through RoundOver (the winner's moment). When the round ends, everyone still
 -- on it is sent to the lobby FIRST, then MapService:RoundEnded() takes the arena away behind the fade and brings
@@ -116,6 +118,21 @@ local function countStanding(): number
 	local count = 0
 	for _ in standing do
 		count += 1
+	end
+	return count
+end
+
+-- How many of those are real players; nil when bots may fight on alone (Round.EndWhenOnlyBots = false; a
+-- GameConfig without the setting counts as on).
+local function playersStanding(): number?
+	if cfg.EndWhenOnlyBots == false then
+		return nil
+	end
+	local count = 0
+	for model in standing do
+		if Combatants.playerOf(model) then
+			count += 1
+		end
 	end
 	return count
 end
@@ -399,15 +416,14 @@ local function beginFight()
 		model:SetAttribute(HOLD, nil)
 	end
 	settleOuts()
-	local result = Round.settle(countStanding())
+	local result = Round.settle(countStanding(), playersStanding())
 	if result == "fight" then
 		setPhase("Fighting", fightLimit) -- nil unless the admin panel set a time limit
 		return
 	end
 	-- Everyone else left during the countdown: there's no fight to have.
-	local winner = next(standing)
-	if winner then
-		finishRound(winner)
+	if result == "winner" then
+		finishRound(next(standing))
 	else
 		finishRound(nil)
 	end
@@ -496,7 +512,7 @@ local function step()
 			finishRound(nil)
 		elseif Round.batchDue(arena, firstOutAt, now) then
 			settleOuts()
-			local result = Round.settle(countStanding())
+			local result = Round.settle(countStanding(), playersStanding())
 			if result == "winner" then
 				finishRound(next(standing))
 			elseif result == "none" then

@@ -11,12 +11,14 @@
 --   * waterfalls (HT_Waterfalls, design/maps/suite/studio_falls.py; map2s-3): they move by themselves (the Beams'
 --     TextureSpeed, the particles' own clock), so nothing is stepped; only Reduced Motion touches them, set once and
 --     again when the setting changes, never per frame.
+--   * beam: Map 3's lighthouse light roaming the arena (Shared/MapBeam; map3s-2), stepped here in the same frame.
 -- Reduced Motion: movers, and the waterfalls' flow and spray, run at a third of the speed. Missing parts are skipped;
 -- nothing errors.
 
 local GuiService = game:GetService("GuiService")
 local UserInputService = game:GetService("UserInputService")
 
+local MapBeam = require(script.Parent.MapBeam)
 local MapLife = require(script.Parent.MapLife)
 local MapMotion = require(script.Parent.Core.MapMotion)
 
@@ -42,7 +44,7 @@ function MapExtras.new(model: Instance?, entry: any): Extras?
 			model
 			and model:IsA("Model")
 			and entry
-			and (entry.spinners or entry.phoneHide or entry.life)
+			and (entry.spinners or entry.phoneHide or entry.life or entry.beam)
 		)
 	then
 		return nil
@@ -85,6 +87,7 @@ function MapExtras.new(model: Instance?, entry: any): Extras?
 		end
 	end
 	local life = if entry.life then MapLife.new(model :: Model, entry, touch) else nil
+	local beam = if entry.beam then MapBeam.new(model :: Model, entry, touch) else nil
 	-- the waterfalls: their own speeds kept, so Reduced Motion scales them and turning it off puts them back exactly
 	local falls = model:FindFirstChild("HT_Waterfalls")
 	local fallBeams: { [Beam]: number } = {}
@@ -119,6 +122,9 @@ function MapExtras.new(model: Instance?, entry: any): Extras?
 		if life then
 			life:step(t)
 		end
+		if beam then
+			beam:step(t)
+		end
 		if #spinners == 0 then
 			return
 		end
@@ -144,6 +150,10 @@ function MapExtras.new(model: Instance?, entry: any): Extras?
 		if life then
 			life:destroy()
 			life = nil
+		end
+		if beam then
+			beam:destroy()
+			beam = nil
 		end
 		if fallWatch then
 			fallWatch:Disconnect()

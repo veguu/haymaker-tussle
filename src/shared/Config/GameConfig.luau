@@ -253,6 +253,7 @@ local GameConfig = {
 		AfkToggleSeconds = 0.5,
 		BotFill = 25,
 		BotFillStudioOnly = false,
+		EndWhenOnlyBots = true,
 	},
 	Lobby = {
 		Enabled = true,
@@ -422,6 +423,8 @@ local GameConfig = {
 					Moves = false,
 					Beat = 1.5,
 					Tell = 0.45,
+					SkipSeconds = 0.15,
+					WarnPad = 0.1,
 				},
 			},
 			Sections = {
@@ -819,6 +822,19 @@ local GameConfig = {
 					FaceBack = -1,
 				},
 			},
+			SeatRules = {
+				_note = "Seats on Bell Rock: a seat rests RestSeconds after someone gets up; for the last StandBeforeRound seconds of a round's countdown every seat is off and everyone the round will take is stood up; seats come back BackAfter seconds after the countdown ends.",
+				RestSeconds = 1.2,
+				StandBeforeRound = 1.2,
+				BackAfter = 2,
+			},
+		},
+		LastCatch = {
+			_note = "The last catch (LobbyService): anyone not in a round who falls Below studs under the lobby's fall line inside this box round the lobby (Side studs past either side, Front studs before the viewing edge, Back studs past the sky leg's end) is sent to spawn.",
+			Below = 15,
+			Side = 200,
+			Front = 10,
+			Back = 100,
 		},
 	},
 	Maps = {

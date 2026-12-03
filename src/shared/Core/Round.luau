@@ -138,10 +138,11 @@ function Round.batchDue(arena: ArenaSettings, firstOutAt: number?, now: number):
 end
 
 --- After a batch, with this many still standing: "fight" on, a "winner", or "none" (everyone left went
---- out together).
-function Round.settle(standing: number): string
+--- out together). `players` is how many of them are real people: with none left, bots do not fight on
+--- among themselves and nobody wins. Leave it out to let them.
+function Round.settle(standing: number, players: number?): string
 	if standing >= 2 then
-		return "fight"
+		return if players == 0 then "none" else "fight"
 	elseif standing == 1 then
 		return "winner"
 	end

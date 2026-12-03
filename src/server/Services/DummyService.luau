@@ -675,7 +675,8 @@ local function trainerThink(
 	local bot = trainer.bot
 	local position = root.Position
 	-- thought skipped for a while (stunned, launched, held in a string): the beat starts again with a fresh warning
-	local skipped = dummy.thoughtAt ~= nil and now - (dummy.thoughtAt :: number) > 0.15
+	local skipped = dummy.thoughtAt ~= nil
+		and now - (dummy.thoughtAt :: number) > (bot.SkipSeconds or 0.15)
 	dummy.thoughtAt = now
 	local seen: Vector3? = nil
 	if target then
@@ -743,7 +744,7 @@ local function trainerThink(
 		end
 		local due = dummy.beatDue or (now + bot.Beat)
 		if skipped then
-			due = math.max(due, now + bot.Tell + 0.1)
+			due = math.max(due, now + bot.Tell + (bot.WarnPad or 0.1))
 		end
 		dummy.beatDue = due
 		setTell(dummy, now >= due - bot.Tell)
@@ -795,7 +796,11 @@ local function stepDummy(
 	local grounded = humanoid.FloorMaterial ~= Enum.Material.Air
 	local air = dummy.model:GetAttribute("HT_Air")
 	-- A clash dummy that stopped thinking (stunned, launched, held) puts its warning out at once
-	if dummy.tell and dummy.tell.Enabled and now - (dummy.thoughtAt or 0) > 0.15 then
+	if
+		dummy.tell
+		and dummy.tell.Enabled
+		and now - (dummy.thoughtAt or 0) > ((dummy.spec.trainer :: any).bot.SkipSeconds or 0.15)
+	then
 		setTell(dummy, false)
 	end
 	-- Held on a round's spawn through the countdown, or out of the round: it stands still and leaves

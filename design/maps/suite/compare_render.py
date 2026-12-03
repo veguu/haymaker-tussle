@@ -1,10 +1,11 @@
 """One island from a fighter's side, for comparing models across maps (map2-4, 2026-11-26).
 
     blender -b <map>.blend -P compare_render.py -- --x=<arena x> --z=<arena z> --top=<island top> --out=<png>
-        [--dist=430] [--golden | --snowy]
+        [--dist=430] [--golden | --snowy | --tourney]
 
 The camera stands `dist` studs from the island's centre on the arena's side, 45 above its top, looking at it, 35 mm,
-EEVEE, 1280 x 720. --golden puts Map 2's light (his pick A) on the scene first, --snowy Map 3's (his pick B). Never saves the blend.
+EEVEE, 1280 x 720. --golden puts Map 2's light (his pick A) on the scene first, --snowy Map 3's (his pick B),
+--tourney Map 4's (his pick A). Never saves the blend.
 """
 import math
 import sys
@@ -22,6 +23,10 @@ SKY_STOPS = ((0.0, (250, 218, 180)), (0.22, (196, 208, 224)), (0.7, (88, 146, 21
 # MAP 3's LIGHT B (owner 2026-11-28, "Snowy grey afternoon", harbour_look.py LIGHTS["B"]): a soft grey-white overcast, pale
 # grey at the horizon easing to a cool grey-blue overhead (still never a split), a cool low sun with soft shadows.
 SNOWY_STOPS = ((0.0, (222, 226, 232)), (0.22, (196, 204, 216)), (0.7, (156, 170, 192)))
+
+
+# MAP 4's LIGHT A (owner 2026-12-02, "Tournament day", castle_look.py LIGHTS["A"]): a clear warm sun 46 degrees up.
+TOURNEY_STOPS = ((0.0, (214, 228, 238)), (0.22, (104, 162, 224)), (0.7, (36, 88, 184)))
 
 
 def smooth_sky(world, stops=SKY_STOPS):
@@ -67,6 +72,11 @@ if "snowy" in ARGS:
     sun.data.angle = math.radians(12.0)
     sun.rotation_euler = (math.radians(90.0 - 32.0), 0.0, math.radians(230.0))
     smooth_sky(sc.world, SNOWY_STOPS)
+if "tourney" in ARGS:
+    sun = next(o for o in bpy.data.objects if o.type == "LIGHT" and o.data.type == "SUN")
+    sun.data.color, sun.data.energy = (1.0, 0.95, 0.86), 4.2
+    sun.rotation_euler = (math.radians(90.0 - 46.0), 0.0, math.radians(-30.0))
+    smooth_sky(sc.world, TOURNEY_STOPS)
 sc.render.engine = "BLENDER_EEVEE"
 sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 1280, 720, 100
 try:

@@ -40,9 +40,12 @@ def main():
     lobby = game["config"]["Lobby"]
     spots = json.load(open(os.path.join(HERE, "out", "village", "petals.json"), encoding="utf-8"))
     petals = dict(PETALS, Spots=[{"X": s["u"], "Back": s["d"], "Up": s["h"], "Radius": s["r"]} for s in spots])
-    # the obby's sky leg (2026-11-20): its checkpoints, bell, glove and the back wall's gap live in village_config.json
+    # the obby's sky leg (2026-11-20): its checkpoints, bell, glove and the back wall's gap live in village_config.json;
+    # the hangout's seats on Bell Rock are written by village.py (out/village/seats.json): LobbyService puts a Seat at each
+    seats = json.load(open(os.path.join(HERE, "out", "village", "seats.json"), encoding="utf-8"))
+    village["Sky"]["Seats"] = [{"X": p["u"], "Back": p["d"], "Up": p["h"], "FaceX": p["fu"], "FaceBack": p["fd"]} for p in seats]
     want = {"Depth": village["Depth"], "TrainingDepth": village["TrainingDepth"], "Dummies": [], "Training": sections, "Petals": petals,
-            "Sky": village["Sky"]}
+            "Sky": village["Sky"], "LastCatch": village["LastCatch"]}
     for key, value in want.items():
         if lobby.get(key) != value:
             print(f"Lobby.{key}: {json.dumps(lobby.get(key))[:70]} -> {json.dumps(value)[:70]}")

@@ -19,7 +19,7 @@ local OVAL: any = Round.arenaFor(BASE, OVAL_ENTRY, nil) -- the oval, on a stand-
 -- since its rebuild (2026-11-27); Map 3, "The Frozen Harbour", the same circle (map3s-1, 2026-11-29)
 local MEADOW: any = Round.arenaFor(BASE, (Envs :: any).Maps.meadow, nil)
 local MEADOW_RADIUS = 180
-local CIRCLES = { meadow = true, quarry = true, harbour = true }
+local CIRCLES = { meadow = true, quarry = true, harbour = true, castle = true }
 
 return {
 	["the oval stand-in is Gnomon's doubled oval, 426 x 352 studs, as absolute numbers"] = function()

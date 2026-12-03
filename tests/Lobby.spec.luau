@@ -4,6 +4,7 @@
 local GameConfig = require("../src/shared/Config/GameConfig")
 local Envs = require("../src/shared/Config/MapEnvironments")
 local Lobby = require("../src/shared/Core/Lobby")
+local LobbyLayout = require("../src/shared/Config/LobbyLayout")
 local Spectate = require("../src/shared/Core/Spectate")
 
 local CFG: any = GameConfig.Lobby
@@ -295,6 +296,44 @@ return {
 		for _, spot in { sky.Bell, sky.Glove.Pad } do
 			local x, z = CFG.CenterX + spot.X, CFG.ViewEdgeZ + spot.Back
 			assert((x - rock.x) ^ 2 + (z - rock.z) ^ 2 < (rock.radius - 3) ^ 2, "off Bell Rock")
+		end
+	end,
+
+	["the picnic lawn's seats are on Bell Rock, each resting on a bench, a table bench or the grass"] = function()
+		local seats = Lobby.seats(CFG)
+		assert(#seats >= 8, "a hangout needs places to sit")
+		local marks = Lobby.checkpoints(CFG)
+		local rock = marks[#marks]
+		for index, seat in seats do
+			assert(
+				-- inside Bell Rock's solid top (the landing circle the obby is proven on)
+				(seat.x - rock.x) ^ 2 + (seat.z - rock.z) ^ 2 < rock.radius ^ 2,
+				`seat {index} is off Bell Rock`
+			)
+			assert(
+				math.abs(seat.faceX ^ 2 + seat.faceZ ^ 2 - 1) < 1e-3,
+				`seat {index} faces nowhere`
+			)
+			-- the highest solid top under it, at or below the seat
+			local u, d, h = seat.x - CFG.CenterX, seat.z - CFG.ViewEdgeZ, seat.y - CFG.FloorY
+			local top = -math.huge
+			for _, c: any in LobbyLayout.colliders do
+				local over = if c.kind == "cyl"
+					then (u - c.u) ^ 2 + (d - c.d) ^ 2 <= c.r * c.r
+					else u >= c.u0 and u <= c.u1 and d >= c.d0 and d <= c.d1
+				-- colliders are stored to 0.1 stud (village.py box_c), so a bench top can read up to 0.1 above its seat
+				if over and c.kind ~= "wedge" and c.h1 <= h + 0.1 then
+					top = math.max(top, c.h1)
+				end
+			end
+			assert(
+				h - top >= -0.1 and h - top <= 1.0,
+				`seat {index} floats {h - top} above what holds it`
+			)
+		end
+		-- and the landing at the front stays clear of them
+		for _, seat in seats do
+			assert(seat.z > rock.z - 4, "a seat stands where you land")
 		end
 	end,
 

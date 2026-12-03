@@ -80,7 +80,6 @@ local reached: { [Player]: number } = {}
 local onGlove: { [Player]: boolean } = {}
 local flying: { [Player]: number } = {} -- the flight under way (its start time is its token)
 local rang: { [Player]: number } = {}
-local FLIGHT = "HT_Flight" -- character attribute while the Haymaker's flight carries you
 -- THE 1V1 ARENA: its bot, the bot's home, and the bout (the challenger is whoever last stood on the ring).
 local ringBot: Model? = nil
 local ringBotHome: CFrame? = nil
@@ -110,7 +109,11 @@ end
 local function fellNearLobby(at: Vector3): boolean
 	local x0, x1, z0, z1 = Lobby.bounds(cfg)
 	local beyond = if cfg.Sky and cfg.Sky.Enabled then cfg.Sky.Region.Back1 - cfg.Depth else 0
-	return at.X > x0 - 200 and at.X < x1 + 200 and at.Z > z0 - 10 and at.Z < z1 + beyond + 100
+	local box: any = cfg.LastCatch
+	return at.X > x0 - box.Side
+		and at.X < x1 + box.Side
+		and at.Z > z0 - box.Front
+		and at.Z < z1 + beyond + box.Back
 end
 
 -- Which open edge's air this spot is in, or nil (TrainingGrounds.edgeAt on the cached edges).
@@ -283,10 +286,10 @@ function LobbyService:IsIn(player: Player): boolean
 	return player:GetAttribute(IN_LOBBY) == true
 end
 
---- Counts someone as out of the lobby at once, without moving them. For the round, which moves them.
 local seatParts: { Seat } = {} -- the picnic lawn's seats (spawnSeats)
 local seatsOff = false -- every lobby seat switched off: the last moments before a round (standBeforeRound)
-local SEAT_REST = 1.2 -- a seat stays off this long after someone gets up from it, so they don't sit straight back
+local seatRules: any = (cfg.Sky and cfg.Sky.SeatRules) or {} -- Lobby.Sky.SeatRules (design/lobby/village_config.json)
+local SEAT_REST = seatRules.RestSeconds or 1.2 -- a seat stays off this long after someone gets up from it
 
 -- Gets a body off a seat it sits on (the server breaks the weld: the game has Roblox's jump off, so the usual
 -- way out does not work), before anything moves it: a body welded to an anchored Seat would drag the Seat along.
@@ -325,8 +328,8 @@ end
 -- STAND BEFORE A ROUND: a round moves everyone who is not AFK onto the arena the moment its countdown ends, and a
 -- body still sitting there would be pulled back to its seat (see standUp). So for the last STAND_BEFORE_ROUND
 -- seconds of the countdown, anyone it will take is stood up first.
-local STAND_BEFORE_ROUND = 1.2
-local SEATS_BACK_AFTER = 2 -- seconds after the countdown ends: everyone the round took has been placed
+local STAND_BEFORE_ROUND = seatRules.StandBeforeRound or 1.2
+local SEATS_BACK_AFTER = seatRules.BackAfter or 2 -- seconds after the countdown ends: the round has placed everyone
 local function setSeats(off: boolean)
 	if seatsOff == off then
 		return
@@ -371,12 +374,8 @@ end
 -- Leaves nothing of the sky leg behind for this player: a flight under way is cancelled (their client stops
 -- flying them), they stand up, and the checkpoints they reached are forgotten.
 local function settle(player: Player)
-	local character = player.Character
 	if flying[player] then
 		flying[player] = nil
-		if character then
-			character:SetAttribute(FLIGHT, nil)
-		end
 		LobbyService._flight:FireClient(player, nil)
 	end
 	standUp(player)
@@ -384,6 +383,7 @@ local function settle(player: Player)
 	onGlove[player] = nil
 end
 
+--- Counts someone as out of the lobby at once, without moving them. For the round, which moves them.
 function LobbyService:Release(player: Player)
 	-- a round is about to move them (RoundService.place): nothing of the lobby may come along
 	settle(player)
@@ -1059,10 +1059,16 @@ function LobbyService:KnitInit()
 	self._fx = Net.server("LobbyFx")
 	-- "let me get up": no arguments; only ever undoes a sit on one of the lobby's own seats
 	self._stand = Net.server("LobbyStand")
+	local lastStand: { [Player]: number } = {}
+	Players.PlayerRemoving:Connect(function(player)
+		lastStand[player] = nil
+	end)
 	self._stand.OnServerEvent:Connect(function(player: Player, ...)
-		if select("#", ...) ~= 0 then
+		local now = os.clock()
+		if select("#", ...) ~= 0 or now - (lastStand[player] or -math.huge) < 0.25 then
 			return
 		end
+		lastStand[player] = now
 		local character = player.Character
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 		local seat = humanoid and humanoid.SeatPart
@@ -1097,7 +1103,6 @@ function LobbyService:FlyHome(player: Player)
 	local token = os.clock()
 	flying[player] = token
 	reached[player] = nil -- the course is done: the next run starts from the beginning
-	character:SetAttribute(FLIGHT, true)
 	Knit.GetService("KickService"):Release(character)
 	Knit.GetService("StaggerService"):Reset(character)
 	self._fx:FireAllClients("glove", player)
@@ -1108,7 +1113,6 @@ function LobbyService:FlyHome(player: Player)
 		end
 		flying[player] = nil
 		if character.Parent and not Knit.GetService("RoundService"):IsStanding(character) then
-			character:SetAttribute(FLIGHT, nil)
 			local body = Combatants.rootOf(character)
 			if body and (body.Position - to).Magnitude > 6 then
 				-- their client never flew them (or lagged far behind): put them where the flight ends
@@ -1202,7 +1206,7 @@ function LobbyService:KnitStart()
 				and root
 				and not flying[player]
 				and not round:IsStanding(character)
-				and root.Position.Y < cfg.FloorY - cfg.FallDepth - 15
+				and root.Position.Y < cfg.FloorY - cfg.FallDepth - cfg.LastCatch.Below
 				and fellNearLobby(root.Position)
 			then
 				-- off the lobby somewhere no catch covers (steered out of the cliff's air, say): back to spawn
@@ -1217,7 +1221,7 @@ function LobbyService:KnitStart()
 					or Lobby.inSky(cfg, position.X, position.Z)
 					or edgeAir ~= nil
 				)
-					and (position.Y > cfg.FloorY - cfg.FallDepth or flying[player] == true)
+					and (position.Y > cfg.FloorY - cfg.FallDepth or flying[player] ~= nil)
 					and not round:IsStanding(character)
 				if inside ~= self:IsIn(player) then
 					player:SetAttribute(IN_LOBBY, if inside then true else nil)

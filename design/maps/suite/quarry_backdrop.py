@@ -35,6 +35,8 @@ quarry_backdrop_v3: 24,433 triangles, the same show-through, no floating pieces 
 
     blender -b <painted build>/quarry.blend -P quarry_backdrop.py -- <out folder>
         -> backdrop.glb, backdrop.json (centres, sizes, triangles), backdrop_palette.png, backdrop.blend
+    blender -b <a build with the derrick>/quarry.blend -P quarry_backdrop.py -- <out folder> --only=Boom
+        -> the same files holding Map_Quarry_Backdrop_Boom alone (a patch upload); --only=Mast: Map_Quarry_Backdrop_Mast
 """
 import json
 import math
@@ -47,6 +49,16 @@ import numpy as np
 from mathutils import Vector
 
 OUT = os.path.abspath(sys.argv[sys.argv.index("--") + 1])
+# --only=Boom (artpass-5, 2026-11-30): the swinging boom's copy ALONE, from a build that holds the derrick (the art
+# pass's patch build, quarry.py --art=derrick): the same rules, the same mesh name, its own small palette
+ONLY = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--only=")), None)
+# --only=Mast (the same day): the derrick's MAST alone, as Map_Quarry_Backdrop_Mast, a NEW small mesh beside the
+# approved backdrop. Found at graphics 1 in the game: the backdrop had NO mast (only slivers and its three collars). The
+# mast is one tapered box of more than 16 faces, so it was copied as an oriented box at 88% of its extents, as wide at
+# its head as at its foot; that stood out of the real tapering mast, was shrunk four times, still showed, and had its
+# faces removed. Here it is its own convex hull at 90% (the boom's rule), which follows the taper.
+assert ONLY in (None, "Boom", "Mast"), "only the boom or the mast can be built alone"
+MAST = ONLY == "Mast"
 os.makedirs(OUT, exist_ok=True)
 scene = bpy.context.scene
 
@@ -267,9 +279,9 @@ for ob in sorted((o for o in bpy.data.objects if o.type == "MESH"), key=lambda o
     t = ob.name.split("_")
     element, region = t[2], region_of(ob.name)
     boom = element == "DerrickBoom"
-    if (element in SKIP_ELEMENTS and not boom) or region in SKIP_REGIONS:
+    if (element in SKIP_ELEMENTS and not boom) or region in SKIP_REGIONS or (ONLY == "Boom" and not boom) or (MAST and "_Derrick_Crane_" not in ob.name):
         continue
-    quarter = "Boom" if boom else QUARTER.get(region)
+    quarter = "Boom" if boom else ("Mast" if MAST else QUARTER.get(region))
     assert quarter, f"{ob.name}: no quarter for region {region}"
     key = ob.get("kit_key", "")
     cell = cell_index(avg_colour(ob))
@@ -290,14 +302,14 @@ for ob in sorted((o for o in bpy.data.objects if o.type == "MESH"), key=lambda o
     for isl in parts_of(b):
         pts = list({v.co.copy().freeze() for f in isl for v in f.verts})
         lo, hi, d = dims(pts)
-        if d[0] < MIN_SIZE or d[1] < MIN_THICK:
+        if d[0] < MIN_SIZE or d[1] < MIN_THICK or (MAST and d[0] < 300.0):  # the mast is 377 studs tall
             stats["dropped"] += 1
             continue
-        if len(isl) <= 16 or boom:
-            if not boom and (d[0] < HULL_SIZE or d[1] < HULL_THICK):
+        if len(isl) <= 16 or boom or MAST:
+            if not (boom or MAST) and (d[0] < HULL_SIZE or d[1] < HULL_THICK):
                 stats["dropped"] += 1
                 continue
-            if not boom and d[2] < SLAB:  # a thin slab (a moss cushion): one flat rectangle fitted to its top, 85%
+            if not (boom or MAST) and d[2] < SLAB:  # a thin slab (a moss cushion): one flat rectangle fitted to its top, 85%
                 stats["slab"] += put(dst, *slab_rect(pts, 0.85, drop), cell)
                 continue
             verts, faces = hull_faces(pts)
@@ -569,7 +581,7 @@ for name, b in BMS.items():
     seen = seen_faces()
     v2["seen_removed"] = v2.get("seen_removed", 0) + len(seen)
     bmesh.ops.delete(b, geom=seen, context="FACES")
-    if name == "Boom":
+    if name in ("Boom", "Mast"):
         continue
     b.faces.ensure_lookup_table()
     b.faces.index_update()

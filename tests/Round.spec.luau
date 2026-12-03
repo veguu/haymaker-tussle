@@ -115,6 +115,18 @@ return {
 		assert(Round.settle(0) == "none")
 	end,
 
+	["bots do not fight on alone: with no real player left, nobody wins"] = function()
+		assert(ROUND.EndWhenOnlyBots == true)
+		assert(Round.settle(14, 0) == "none")
+		assert(Round.settle(2, 0) == "none")
+		assert(Round.settle(14, 1) == "fight", "one real player keeps it going")
+		assert(Round.settle(2, 2) == "fight")
+		assert(Round.settle(1, 1) == "winner")
+		assert(Round.settle(1, 0) == "winner", "the last one standing wins, bot or not")
+		assert(Round.settle(0, 0) == "none")
+		assert(Round.settle(14, nil) == "fight", "switched off: bots fight on")
+	end,
+
 	["the phases go round in order"] = function()
 		local phase = "Intermission"
 		local seen = {}

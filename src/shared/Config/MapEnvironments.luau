@@ -1154,17 +1154,17 @@ MapEnvironments.Maps.quarry = {
 		-- GUSTS (his "make the desert particle more subtle, it feels like its too consistent ... higher too ... almost
 		-- everywhere"): three gusts in each 16 s, the middle one weaker, calm between; the blown sand's emitters follow
 		-- the gust (HT_Life.Gusts, phones half), and leaves fly as each gust comes in (`count` a full gust, `phone` on
-		-- phones). The wind's way: +x, as in his preview. `follow`: the sand's and leaves' boxes (160 studs across) sit
-		-- `upwind` studs upwind of the camera, never past `within` of the arena's middle, so the same few specks his
-		-- preview shows are in every player's view (map2s-4: spread over the whole floor they read as nothing).
+		-- phones). The wind's way: +x, as in his preview. FIXED FIELDS (owner 2026-11-30, his Map 3 ruling "it should
+		-- already be scattered around the map", then "Yes, change Map 2"): the sand's and leaves' boxes no longer
+		-- follow the camera; they cover the whole floor and 130 studs upwind of it (a grain's flight), with the rates
+		-- and the leaves' counts raised by the area (x 7.9), so near the eye they are as thick as his approved look.
 		gusts = {
 			cycle = 16,
 			list = { { 0.4, 4.4, 1 }, { 6.2, 9.2, 0.55 }, { 10.8, 14.8, 0.9 } },
 			ramp = 0.6,
 			way = { 1, 0 },
 			sand = { phone = 0.5 },
-			leaves = { count = 9, phone = 4 },
-			follow = { upwind = 70, within = 200 },
+			leaves = { count = 71, phone = 31 },
 		},
 	},
 }
@@ -1268,6 +1268,319 @@ MapEnvironments.Maps.harbour = {
 	-- the phone path: the ring of far peaks (_Far0 .. _Far11: 1,200-1,540 studs out, hazed) and the snow grain over the
 	-- painted ground (Map 1's HT_GrassGrain rule, life-4) come out of a phone's copy of the map
 	phoneHide = { "_Far", "HT_SnowGrain" },
+	-- THE LIGHTHOUSE'S ROAMING LIGHT (owner 2026-11-28/29: "make it so the lighthouse makes it so moves around teh arena
+	-- randomly"; "light from light tower will light up the arena HUGELY"): Shared/MapBeam on each client, the path by
+	-- Core/RoamLight. HIS PICK B ("B for sure", 2026-11-29, map3s-2, work/map3s-2/map3s2_light_sheet.jpg): COOL WHITE,
+	-- the shaft from the lantern and a 45-stud patch, exactly as the sheet showed it.
+	beam = {
+		lamp = { 0, 418, -640 }, -- arena-local: the lantern (harbour landmarks.json `lamp`)
+		every = { 1.8, 3.6 }, -- seconds between the random spots it steers toward
+		reach = 120, -- the spots fall within this of the centre
+		edge = 122, -- the patch's centre never passes this, so even the 58-stud no-light disc stays on the 180 floor
+		hop = 60, -- neighbouring spots at least this far apart: it always travels
+		-- a STEADY GLIDE (owner 2026-11-29: "i dont want the light to be like, glitching, it should be smooth
+		-- conisistently"): one speed, the heading turning at most `turn` degrees a second, that turn easing in and out
+		speed = 45,
+		turn = 100,
+		turnAccel = 300,
+		arrive = 25, -- this close to its spot it holds its heading until the next
+		colour = { 226, 238, 255 },
+		-- 32 rings (16 showed bands once brightened); `noLight`: where the spotlight is off (phones, the lowest graphics
+		-- setting) the disc alone carries the light, bigger and brighter (map3s-2: 0.9 / 3 read clearly at quality 1)
+		patch = {
+			radius = 45,
+			peak = 0.5,
+			brightness = 1.6,
+			rings = 32,
+			noLight = { radius = 58, peak = 0.85, brightness = 3 },
+		},
+		-- NO SPOTLIGHT (owner 2026-11-29, map3s-3a, after A was in: "THE LIGHT ITSELF STILL FEELS TOOOOO GLITCHY",
+		-- "some parts of the light doesn't follow the rest of the lights", "like it lags behind"): the moving SpotLight's
+		-- glow on the floor came a fraction of a second late in blocky steps at EVERY graphics level in this place (it
+		-- was put down to the lowest level in map3s-2), trailing the disc. The soft disc alone carries the light
+		-- everywhere now, bigger and brighter (`patch.noLight`, the look phones and graphics 1 already had). The table
+		-- was: light = { brightness = 8, height = 60, angle = 110, phone = false, minSlider = 2 }.
+		-- { width at the lamp, width on the floor as a share of the patch's radius, transparency }; phones the 2 widest
+		shaft = {
+			layers = {
+				{ 16, 1.5, 0.82 },
+				{ 11, 1.05, 0.78 },
+				{ 7, 0.65, 0.73 },
+				{ 3.5, 0.3, 0.66 },
+			},
+			phoneLayers = 2,
+		},
+		-- life D: the lantern's halo, brighter as the beam turns toward this player (full within 0 degrees, none past 12)
+		glow = {
+			size = 50,
+			peak = 0.8,
+			low = 0.12,
+			high = 0.87,
+			wide = 12,
+			power = 2,
+			brightness = 2,
+			rings = 10,
+		},
+		-- life D: a few glints a second on the ice the patch crosses (Config/HarbourIce), fewer on phones
+		glint = { mask = "HarbourIce", rate = 6, phoneRate = 3, radius = 22 },
+		-- IT PICKS OUT FIGHTERS (owner 2026-11-29, map3s-3a: "the watch tower thing should also stagger or like hold on
+		-- 1-2 people for a couple seconds ... make it creative"; HIS PICK A, LOCK-ON, from work/map3s-3a/
+		-- light_letters_sheet.jpg): about one aim in three is a fighter (the same one on every client); it glides to
+		-- them, slows (speed eased, 60 studs/s/s), follows them 2.5 s, then roams on to its next spot before it may
+		-- pick again (Core/RoamLight). Fighters out by the rim are lit from the floor's edge (its disc still covers them).
+		focus = { share = 0.35, hold = 2.5 },
+	},
+	-- MAP 3's LIFE, piece 3a (owner 2026-11-28: "why not just do all of it", then "yeah its good" after watching it play
+	-- in his Blender, map3-4): the swinging crates, cod and flags (I), the ice fishers and tip-ups (G), windows and
+	-- lamps (H), roof snow (J), the dog sled (L), gulls (E), seals (F), penguins (P), foxes (Q), owls (R), puffins (S),
+	-- reindeer (T), polar bears (U), townsfolk (V). Played from his preview's OWN KEYS (Config/HarbourLife, generated by
+	-- design/maps/suite/harbour_life_game.py + harbour_life_luau.py), Shared/MapLifeTracks in Shared/MapLife's loop. Its
+	-- snaps (turnarounds in 2 frames, a cub jumping 10 studs) are eased over 0.67 s: his ruling, steady and smooth.
+	life = {
+		tracks = {
+			data = "HarbourLife", -- the module in Config
+			-- a rig moves every Nth frame by its distance from the camera ({ up to studs, every }): all of the life is
+			-- 380+ studs out, small and slow. `tiers` for rigs that TRAVEL (gulls, the sled, walkers: their path shows
+			-- from afar, so smoother), `standTiers` for those that STAND (only limbs and swings move: under a pixel far
+			-- off). Measured in map3s-3a: 0.5-0.6 ms (about 59 parts a frame, ~6.4 microseconds each) with standing
+			-- rigs moving out to 650 studs; the vault's rule for tiny things is "only near".
+			tiers = { { 250, 1 }, { 400, 2 }, { 800, 3 }, { 100000, 4 } },
+			standTiers = { { 200, 1 }, { 300, 2 }, { 100000, 4 } },
+			phoneTiers = { { 250, 2 }, { 500, 3 }, { 100000, 5 } },
+			phoneStandTiers = { { 250, 3 }, { 100000, 5 } },
+			-- a STANDING rig (a seal, a perched gull, a fisher, a swing) farther than this keeps still: a 0.7-stud head
+			-- turn is under 1.5 px at 400 studs
+			detail = 400,
+			phoneDetail = 300,
+			-- phones: how many of a piece's rigs move (travelling ones first; the rest keep still, or leave when they
+			-- travel); the HANDOFF map3-4 game plan: gulls 6, seals still, the swings half
+			pieces = {
+				Gulls = { phone = 6 },
+				Seals = { phone = 0 },
+				Swings = { phone = 16 },
+			},
+		},
+		-- C, the chimney smoke (27 sources in HT_Life.Fx, Smoke_<nn>): Shared/MapLife's own rule, phones keep the 8
+		-- nearest the arena (the HANDOFF map3-4 game plan), each at its own rate
+		smoke = { phone = 8 },
+		-- MAP 3's PARTICLES, piece 3b (map3s-3b; the preview's pieces A, B, C, K, M, design/maps/suite/harbour_life.py):
+		-- Shared/MapParticles in Shared/MapLife's loop. The emitters' looks are in the map's model (design/maps/suite/
+		-- studio_harbour_particles.py, from the preview's numbers via harbour_particles_game.py); here how they behave.
+		particles = {
+			data = "HarbourParticles", -- K's sparkle paths (Config, generated by harbour_particles_luau.py)
+			-- A: a FIXED field of snow over the arena and round it (600 x 600), born through its height from the floor to
+			-- 100 up, so it is there from the first frame and thickest near the ground (owner 2026-11-29: "the snow
+			-- shouldn't only render where you move and see ... it should already be scattered around the map and it should
+			-- also be towards the ground more"; then "a little more falling snow" than his preview); phones 25% of it
+			-- `prewarm`: seconds of flakes made at once when the map appears, so it is already snowing everywhere
+			snow = { phone = 0.25, prewarm = 6 },
+			-- B: the preview's three gusts in its 30 s loop (strength 1, 0.6, 0.9); the streaks skim the whole floor (a
+			-- fixed field like the snow), phones 60% of them; the cornice puffs (in Fx) blow off the islands' lips at the
+			-- preview's own moments, none on phones
+			gusts = {
+				cycle = 30,
+				list = { { 1.5, 6.5, 1 }, { 11, 14.5, 0.6 }, { 19, 25, 0.9 } },
+				ramp = 0.6,
+			},
+			-- (the spindrift STREAKS are OUT: owner 2026-12-01, "i don't like the snow effect that appears in a line,
+			-- remove that"; no `streaks` entry and no Spindrift part in the model: the gusts now only time the cornice puffs)
+			-- K: the glints run down the frozen fall only within `see` studs and in view; phones keep 4 of the 8
+			fall = { phone = 4, see = 2000 },
+			-- M: a faint puff at the heads of the fighters nearest the camera (within `reach`), each on its own beat;
+			-- the look from the preview (a puff 0.36 -> 1.5-1.8 studs across, alpha 0.42, 1.8 forward and 0.7 up in 2.5 s)
+			breath = {
+				every = 2.5,
+				count = 8,
+				phone = 4,
+				puffs = 2,
+				reach = 150,
+				mouth = { 0, -0.15, -0.75 }, -- from the head's centre (its front is -z)
+				tilt = 21, -- degrees up from straight ahead
+				speed = { 0.8, 1.2 },
+				spread = 8,
+				-- a runner's puff starts at their speed and slows behind them (Drag) instead of hanging where they were
+				inherit = 0.8,
+				drag = 1.2,
+				life = 2.5,
+				texture = "rbxassetid://119052464621710", -- FxKit Glow
+				colour = { 244, 247, 252 },
+				-- (the preview's alpha on the soft Glow image hardly showed; at 0.35 it hid a face seen from the front:
+				-- between, less dimmed by the grey light)
+				light = 0.3,
+				size = { { 0, 0.7 }, { 1, 2.5, 0.3 } },
+				transparency = { { 0, 1 }, { 0.1, 0.45 }, { 0.6, 0.68 }, { 1, 1 } },
+			},
+		},
+	},
+}
+
+-- MAP 4 OF THE ARENA SUITE, the medieval map, "The King's Colosseum" (owner 2026-12-01/02; design/maps/suite/castle.py,
+-- HANDOFF map4-1 .. map4-6, map4s-1): a colosseum's broken ring of stands round the circle, the king's castle to the north,
+-- islands in the gaps. LIGHT A, a clear tournament day (his pick): a warm sun 46 degrees up over the lobby's left shoulder
+-- (clock 13.7 at latitude 61 puts Roblox's sun on the preview's, found in a play test with Lighting:GetSunDirection).
+-- HIS RULING 2026-12-02: the same blur and haze as the other maps, the stadium included (the blur is Map 1's, the density 0.34;
+-- only the haze's COLOUR is this map's). THE DISTANCE RULE, his pick A 2026-12-02 ("this will apply to every map now"): the
+-- nearest scenery about 470 studs from the middle, the islands in the gaps about 580.
+-- NO LOW-GRAPHICS COPY of the islands: each real mesh carries an anchor near the middle (castle_game.py says why).
+-- NOT IN THE ROTATION until the owner approves it (game.json Maps.Rotation); his admin panel can switch to it.
+local castleEnvironment = deepCopy(meadowEnvironment)
+castleEnvironment.sun =
+	{ clockTime = 13.7, latitude = 61, colour = { 255, 240, 214 }, brightness = 3 }
+castleEnvironment.ambient = {
+	ambient = { 96, 104, 124 },
+	outdoor = { 118, 128, 152 },
+	bottom = { 40, 34, 26 },
+	shadowSoftness = 0.2,
+	diffuse = 0.8,
+	specular = 0,
+}
+castleEnvironment.exposure = -0.15
+castleEnvironment.grade =
+	{ saturation = 0, contrast = 0.12, brightness = 0, tint = { 255, 252, 246 } }
+castleEnvironment.atmosphere = {
+	density = 0.34,
+	offset = 0.35,
+	colour = { 186, 218, 252 },
+	decay = { 150, 196, 246 },
+	glare = 0,
+	haze = 0,
+}
+-- light A's own sky (design/maps/suite/castle_sky.py): one gradient with no line (the first one turned from white to blue within
+-- 10 degrees and read as a band over the horizon: the same colours over twice the height now, map4s-1)
+castleEnvironment.sky = {
+	textures = {
+		side = "rbxassetid://107128454640569",
+		up = "rbxassetid://86734815859043",
+		down = "rbxassetid://103354332092204",
+	},
+}
+-- Map 1's leaves and petals fall from Map 1's trees: none here (doves, smoke and sparks come with the life)
+castleEnvironment.motes = { list = {} }
+-- the clouds keep out of the view to THE CASTLE (its tallest tower's top at +488)
+castleEnvironment.landmarks = {
+	{ name = "Castle", x = 0, y = 250, z = -820, radius = 250 },
+}
+-- every drift lane flies over this map's towers: Map 1's fly at 160 to 350, through the castle, the abbey and the trebuchet
+do
+	local lanes = {}
+	for _, high in
+		{
+			{ across = -700, y = 900, length = 150, speed = 1.0, phase = 0.15, stretched = 0.5 },
+			{ across = -950, y = 1080, length = 160, speed = 0.9, phase = 0.6, stretched = 0.6 },
+			{ across = -1300, y = 1120, length = 150, speed = 1.1, phase = 0.85, stretched = 0.5 },
+			{ across = 700, y = 560, length = 140, speed = 1.0, phase = 0.3, stretched = 0.5 },
+			{ across = 900, y = 620, length = 150, speed = 0.9, phase = 0.72, stretched = 0.6 },
+			{ across = 1150, y = 680, length = 150, speed = 1.1, phase = 0.5, stretched = 0.5 },
+		}
+	do
+		table.insert(lanes, high)
+	end
+	castleEnvironment.clouds.drift.lanes = lanes
+end
+MapEnvironments.Maps.castle = {
+	name = "The King's Colosseum",
+	model = "Castle",
+	codeObstacles = false,
+	-- THE CIRCLE, Map 1's: radius 180 (castle_floor.py R, the floor's collider in the map model), the spawns at 0.9 of it
+	arena = {
+		semiX = 180,
+		semiZ = 180,
+		spawnShare = 0.9,
+	},
+	environment = castleEnvironment,
+	-- the phone path: the far ring (1,100 to 1,550 studs out, hazed) and the grain over the painted floor come out of a
+	-- phone's copy of the map
+	phoneHide = { "_Far_", "HT_StoneGrain" },
+	-- MAP 4's LIFE (owner 2026-12-02: "can make the stuff on the castles animate, like the flag, and everything else
+	-- aswell", then "its good" watching it in his Blender; design/maps/suite/castle_life.py, map4-5, and the king's dragon,
+	-- "yes this dragon is really good"): flags, the crowd's wave as the dragon passes, the joust, the maypole, the castle's
+	-- gate and watch, the stands' sails and gates, the yards, the dragon on its 24 s lap. Their OWN KEYS (Config/CastleLife,
+	-- castle_life_game.py + castle_life_luau.py) on the map's own parts in HT_Life, by Shared/MapLifeTracks.
+	life = {
+		near = 260,
+		far = 2000,
+		tracks = {
+			data = "CastleLife",
+			-- by the SCREEN (Core/LifeTracks.pace): a step of at most `px` pixels, so a rig moves every frame when its
+			-- pixels need it and up to every `most` frames when they do not; a whole movement under `still` pixels keeps
+			-- still (folk turning on the spot at 600 studs)
+			screen = { px = 1.5, most = 6, still = 2 },
+			phoneScreen = { px = 3, most = 6, still = 4 }, -- untested: phones come at the very end
+			pieces = {
+				Flags = { phone = 24 },
+				Village = { phone = 12 },
+				Stands = { phone = 10 },
+			},
+		},
+		-- doves round the abbey's spire, ravens round the roost (castle_life.py's flocks: a lap in 12 s)
+		flocks = {
+			{
+				kind = "Gull",
+				centre = { 551.6, 390, -644 },
+				radii = { 104, 84 },
+				dir = 1,
+				period = 12,
+				phase = 0,
+				count = 3,
+				spread = 22,
+				flap = 1.5,
+				amp = 0.75,
+			},
+			{
+				kind = "Gull",
+				centre = { 551.6, 390, -644 },
+				radii = { 92, 74 },
+				dir = 1,
+				period = 12,
+				phase = 0.36,
+				count = 3,
+				spread = 22,
+				flap = 1.5,
+				amp = 0.75,
+				phone = false,
+			},
+			{
+				kind = "Gull",
+				centre = { 551.6, 390, -644 },
+				radii = { 80, 64 },
+				dir = 1,
+				period = 12,
+				phase = 0.7,
+				count = 3,
+				spread = 22,
+				flap = 1.5,
+				amp = 0.75,
+				phone = false,
+			},
+			{
+				kind = "Jackdaw",
+				centre = { -507.3, 320, -618.2 },
+				radii = { 84, 67 },
+				dir = -1,
+				period = 12,
+				phase = 0.1,
+				count = 3,
+				spread = 22,
+				flap = 1.4,
+				amp = 0.75,
+			},
+			{
+				kind = "Jackdaw",
+				centre = { -507.3, 320, -618.2 },
+				radii = { 68, 54 },
+				dir = -1,
+				period = 12,
+				phase = 0.6,
+				count = 3,
+				spread = 22,
+				flap = 1.4,
+				amp = 0.75,
+				phone = false,
+			},
+		},
+		smoke = { phone = 5 },
+		particles = {}, -- nothing of its own: the smoke's and the sparks' pace for Reduced Motion (Shared/MapParticles)
+	},
 }
 
 return MapEnvironments

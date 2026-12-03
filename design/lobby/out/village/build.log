@@ -146,13 +146,13 @@ Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
-PAINTED Lobby_Sakura_Leaf: 3390 tris, 512px
+PAINTED Lobby_Sakura_Leaf: 3406 tris, 512px
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
-PAINTED Lobby_Sakura_Blush: 4448 tris, 1024px
+PAINTED Lobby_Sakura_Blush: 4422 tris, 1024px
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
@@ -200,19 +200,7 @@ Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
-PAINTED Lobby_Benches_Stone: 880 tris, 512px
-Info: Baking map saved to internal image, save it externally or pack it
-Info: Baking map saved to internal image, save it externally or pack it
-Info: Baking map saved to internal image, save it externally or pack it
-Info: Baking map saved to internal image, save it externally or pack it
-Info: Baking map saved to internal image, save it externally or pack it
-PAINTED Lobby_Benches_Timber: 440 tris, 256px
-Info: Baking map saved to internal image, save it externally or pack it
-Info: Baking map saved to internal image, save it externally or pack it
-Info: Baking map saved to internal image, save it externally or pack it
-Info: Baking map saved to internal image, save it externally or pack it
-Info: Baking map saved to internal image, save it externally or pack it
-PAINTED Lobby_Shops_Plaster: 300 tris, 256px
+PAINTED Lobby_Shops_Plaster: 288 tris, 256px
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
@@ -242,13 +230,19 @@ Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
-PAINTED Lobby_Lanterns_Timber: 3888 tris, 512px
+PAINTED Lobby_Shops_Gable: 24 tris, 256px
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
-PAINTED Lobby_Lanterns_Paper: 864 tris, 512px
+PAINTED Lobby_Lanterns_Timber: 4260 tris, 1024px
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED Lobby_Lanterns_Paper: 1044 tris, 512px
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
@@ -272,97 +266,97 @@ Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
-PAINTED Lobby_Obby_Timber: 1864 tris, 512px
+PAINTED Lobby_Obby_Timber: 992 tris, 512px
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
-PAINTED Lobby_Banners_Timber: 684 tris, 512px
+PAINTED Lobby_Obby_Gold: 408 tris, 256px
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
-PAINTED Lobby_Banners_Teal: 84 tris, 256px
+PAINTED Lobby_Obby_Stone: 2552 tris, 512px
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
-PAINTED Lobby_Bunting_Rope: 1136 tris, 512px
+PAINTED Lobby_Bunting_Rope: 896 tris, 512px
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
-PAINTED Lobby_Bunting_Lav: 24 tris, 256px
+PAINTED Lobby_Bunting_Lav: 22 tris, 256px
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
-PAINTED Lobby_Bunting_Mint: 24 tris, 256px
+PAINTED Lobby_Bunting_Mint: 19 tris, 256px
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
-PAINTED Lobby_Bunting_Cream: 24 tris, 256px
+PAINTED Lobby_Bunting_Cream: 16 tris, 256px
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
-PAINTED Lobby_Bunting_Coral: 25 tris, 256px
+PAINTED Lobby_Bunting_Coral: 17 tris, 256px
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
-PAINTED Lobby_Bunting_Gold: 23 tris, 256px
+PAINTED Lobby_Bunting_Gold: 18 tris, 256px
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
-PAINTED Lobby_Bunting_Teal: 22 tris, 256px
+PAINTED Lobby_Bunting_Teal: 20 tris, 256px
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
-PAINTED Lobby_Isles_Stone: 440 tris, 256px
+PAINTED Lobby_Isles_Stone: 478 tris, 256px
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
-PAINTED Lobby_Isles_Under: 436 tris, 256px
+PAINTED Lobby_Isles_Under: 444 tris, 256px
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
-PAINTED Lobby_Isles_Grass: 224 tris, 256px
+PAINTED Lobby_Isles_Grass: 275 tris, 256px
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
-PAINTED Lobby_BellRock_Stone: 88 tris, 256px
+PAINTED Lobby_BellRock_Stone: 100 tris, 256px
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
-PAINTED Lobby_BellRock_Under: 88 tris, 256px
+PAINTED Lobby_BellRock_Under: 96 tris, 256px
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
-PAINTED Lobby_BellRock_Grass: 58 tris, 256px
+PAINTED Lobby_BellRock_Grass: 46 tris, 256px
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
@@ -398,7 +392,7 @@ Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
-PAINTED Lobby_GloveFrame_Timber: 168 tris, 256px
+PAINTED Lobby_GloveFrame_Timber: 252 tris, 256px
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
@@ -434,25 +428,79 @@ Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
-PAINTED Lobby_Perch_Stone: 2932 tris, 512px
+PAINTED Lobby_Hangout_Timber: 892 tris, 512px
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED Lobby_Hangout_Gold: 56 tris, 256px
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED Lobby_Hangout_Cream: 48 tris, 256px
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED Lobby_Hangout_Wicker: 192 tris, 256px
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED Lobby_Hangout_Coral: 76 tris, 256px
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED Lobby_Hangout_Bread: 60 tris, 256px
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED Lobby_Hangout_Teal: 36 tris, 256px
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED Lobby_Hangout_Logs: 28 tris, 256px
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED Lobby_Hangout_Rope: 176 tris, 256px
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED Lobby_BellRock_Path: 264 tris, 256px
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED Lobby_BellRock_Moss: 42 tris, 256px
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED Lobby_Perch_Stone: 2792 tris, 512px
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 PAINTED Lobby_Perch_Gold: 156 tris, 256px
-Info: Baking map saved to internal image, save it externally or pack it
-Info: Baking map saved to internal image, save it externally or pack it
-Info: Baking map saved to internal image, save it externally or pack it
-Info: Baking map saved to internal image, save it externally or pack it
-Info: Baking map saved to internal image, save it externally or pack it
-PAINTED Lobby_Banners_Gold: 72 tris, 256px
-Info: Baking map saved to internal image, save it externally or pack it
-Info: Baking map saved to internal image, save it externally or pack it
-Info: Baking map saved to internal image, save it externally or pack it
-Info: Baking map saved to internal image, save it externally or pack it
-Info: Baking map saved to internal image, save it externally or pack it
-PAINTED Lobby_Banners_Coral: 48 tris, 256px
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
@@ -506,30 +554,6 @@ Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
-PAINTED Lobby_Arches_Coral: 9 tris, 256px
-Info: Baking map saved to internal image, save it externally or pack it
-Info: Baking map saved to internal image, save it externally or pack it
-Info: Baking map saved to internal image, save it externally or pack it
-Info: Baking map saved to internal image, save it externally or pack it
-Info: Baking map saved to internal image, save it externally or pack it
-PAINTED Lobby_Arches_Gold: 9 tris, 256px
-Info: Baking map saved to internal image, save it externally or pack it
-Info: Baking map saved to internal image, save it externally or pack it
-Info: Baking map saved to internal image, save it externally or pack it
-Info: Baking map saved to internal image, save it externally or pack it
-Info: Baking map saved to internal image, save it externally or pack it
-PAINTED Lobby_TrainWall_Coral: 6 tris, 256px
-Info: Baking map saved to internal image, save it externally or pack it
-Info: Baking map saved to internal image, save it externally or pack it
-Info: Baking map saved to internal image, save it externally or pack it
-Info: Baking map saved to internal image, save it externally or pack it
-Info: Baking map saved to internal image, save it externally or pack it
-PAINTED Lobby_TrainWall_Teal: 3 tris, 256px
-Info: Baking map saved to internal image, save it externally or pack it
-Info: Baking map saved to internal image, save it externally or pack it
-Info: Baking map saved to internal image, save it externally or pack it
-Info: Baking map saved to internal image, save it externally or pack it
-Info: Baking map saved to internal image, save it externally or pack it
 PAINTED Lobby_Training_Timber: 324 tris, 256px
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
@@ -566,13 +590,13 @@ Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
-PAINTED Lobby_Mats_Clay: 972 tris, 512px
+PAINTED Lobby_Mats_Clay: 960 tris, 512px
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
-PAINTED Lobby_Mats_Cream: 12 tris, 256px
+PAINTED Lobby_Mats_Cream: 180 tris, 256px
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
@@ -626,248 +650,264 @@ Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
-PAINTED Lobby_Mats_Mint: 186 tris, 256px
+PAINTED Lobby_Mats_Coral: 168 tris, 256px
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
 Info: Baking map saved to internal image, save it externally or pack it
-PAINTED Lobby_Banners_Mint: 24 tris, 256px
-09:51.610  render           | Saved: 'C:\Users\dumpl\Documents\LihFolk\LihFolk Vault V2\LihFolk Vault V2\Haymaker Tussle\Project\design\lobby\out\village\village_over.png'
-10:13.453  render           | Saved: 'C:\Users\dumpl\Documents\LihFolk\LihFolk Vault V2\LihFolk Vault V2\Haymaker Tussle\Project\design\lobby\out\village\village_top.png'
-10:51.781  render           | Saved: 'C:\Users\dumpl\Documents\LihFolk\LihFolk Vault V2\LihFolk Vault V2\Haymaker Tussle\Project\design\lobby\out\village\village_spawn.png'
-11:40.656  render           | Saved: 'C:\Users\dumpl\Documents\LihFolk\LihFolk Vault V2\LihFolk Vault V2\Haymaker Tussle\Project\design\lobby\out\village\village_square.png'
-12:29.641  render           | Saved: 'C:\Users\dumpl\Documents\LihFolk\LihFolk Vault V2\LihFolk Vault V2\Haymaker Tussle\Project\design\lobby\out\village\village_market.png'
-13:18.891  render           | Saved: 'C:\Users\dumpl\Documents\LihFolk\LihFolk Vault V2\LihFolk Vault V2\Haymaker Tussle\Project\design\lobby\out\village\village_obby.png'
-14:03.219  render           | Saved: 'C:\Users\dumpl\Documents\LihFolk\LihFolk Vault V2\LihFolk Vault V2\Haymaker Tussle\Project\design\lobby\out\village\village_training.png'
-14:41.360  render           | Saved: 'C:\Users\dumpl\Documents\LihFolk\LihFolk Vault V2\LihFolk Vault V2\Haymaker Tussle\Project\design\lobby\out\village\village_backyard.png'
-15:11.906  render           | Saved: 'C:\Users\dumpl\Documents\LihFolk\LihFolk Vault V2\LihFolk Vault V2\Haymaker Tussle\Project\design\lobby\out\village\village_traintop.png'
-15:38.110  render           | Saved: 'C:\Users\dumpl\Documents\LihFolk\LihFolk Vault V2\LihFolk Vault V2\Haymaker Tussle\Project\design\lobby\out\village\village_sky.png'
-16:06.031  render           | Saved: 'C:\Users\dumpl\Documents\LihFolk\LihFolk Vault V2\LihFolk Vault V2\Haymaker Tussle\Project\design\lobby\out\village\village_bellrock.png'
-16:58.688  render           | Saved: 'C:\Users\dumpl\Documents\LihFolk\LihFolk Vault V2\LihFolk Vault V2\Haymaker Tussle\Project\design\lobby\out\village\village_fromsquare.png'
-17:32.406  render           | Saved: 'C:\Users\dumpl\Documents\LihFolk\LihFolk Vault V2\LihFolk Vault V2\Haymaker Tussle\Project\design\lobby\out\village\village_cliff.png'
-18:18.797  render           | Saved: 'C:\Users\dumpl\Documents\LihFolk\LihFolk Vault V2\LihFolk Vault V2\Haymaker Tussle\Project\design\lobby\out\village\village_arena1v1.png'
-18:43.688  render           | Saved: 'C:\Users\dumpl\Documents\LihFolk\LihFolk Vault V2\LihFolk Vault V2\Haymaker Tussle\Project\design\lobby\out\village\village_arena.png'
+PAINTED Lobby_Cliff_Stone: 164 tris, 256px
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED Lobby_Mats_Mint: 192 tris, 256px
+09:45.094  render           | Saved: 'C:\Users\dumpl\Documents\LihFolk\LihFolk Vault V2\LihFolk Vault V2\Haymaker Tussle\Project\design\lobby\out\village\village_over.png'
+10:04.204  render           | Saved: 'C:\Users\dumpl\Documents\LihFolk\LihFolk Vault V2\LihFolk Vault V2\Haymaker Tussle\Project\design\lobby\out\village\village_top.png'
+10:35.313  render           | Saved: 'C:\Users\dumpl\Documents\LihFolk\LihFolk Vault V2\LihFolk Vault V2\Haymaker Tussle\Project\design\lobby\out\village\village_spawn.png'
+11:13.438  render           | Saved: 'C:\Users\dumpl\Documents\LihFolk\LihFolk Vault V2\LihFolk Vault V2\Haymaker Tussle\Project\design\lobby\out\village\village_square.png'
+11:52.219  render           | Saved: 'C:\Users\dumpl\Documents\LihFolk\LihFolk Vault V2\LihFolk Vault V2\Haymaker Tussle\Project\design\lobby\out\village\village_market.png'
+12:32.188  render           | Saved: 'C:\Users\dumpl\Documents\LihFolk\LihFolk Vault V2\LihFolk Vault V2\Haymaker Tussle\Project\design\lobby\out\village\village_obby.png'
+13:06.172  render           | Saved: 'C:\Users\dumpl\Documents\LihFolk\LihFolk Vault V2\LihFolk Vault V2\Haymaker Tussle\Project\design\lobby\out\village\village_training.png'
+13:40.688  render           | Saved: 'C:\Users\dumpl\Documents\LihFolk\LihFolk Vault V2\LihFolk Vault V2\Haymaker Tussle\Project\design\lobby\out\village\village_backyard.png'
+14:07.516  render           | Saved: 'C:\Users\dumpl\Documents\LihFolk\LihFolk Vault V2\LihFolk Vault V2\Haymaker Tussle\Project\design\lobby\out\village\village_traintop.png'
+14:30.875  render           | Saved: 'C:\Users\dumpl\Documents\LihFolk\LihFolk Vault V2\LihFolk Vault V2\Haymaker Tussle\Project\design\lobby\out\village\village_sky.png'
+14:39.954  render           | Saved: 'C:\Users\dumpl\Documents\LihFolk\LihFolk Vault V2\LihFolk Vault V2\Haymaker Tussle\Project\design\lobby\out\village\village_bellrock.png'
+14:54.141  render           | Saved: 'C:\Users\dumpl\Documents\LihFolk\LihFolk Vault V2\LihFolk Vault V2\Haymaker Tussle\Project\design\lobby\out\village\village_fromsquare.png'
+15:28.594  render           | Saved: 'C:\Users\dumpl\Documents\LihFolk\LihFolk Vault V2\LihFolk Vault V2\Haymaker Tussle\Project\design\lobby\out\village\village_cliff.png'
+16:12.016  render           | Saved: 'C:\Users\dumpl\Documents\LihFolk\LihFolk Vault V2\LihFolk Vault V2\Haymaker Tussle\Project\design\lobby\out\village\village_arena1v1.png'
+16:33.938  render           | Saved: 'C:\Users\dumpl\Documents\LihFolk\LihFolk Vault V2\LihFolk Vault V2\Haymaker Tussle\Project\design\lobby\out\village\village_arena.png'
 Info: Saved as "village.blend"
 INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_draco_bridge.dll
 INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_meshopt_bridge.dll
-04:31:40 | INFO: Starting glTF 2.0 export
-04:31:40 | INFO: Extracting primitive: Lobby_Arches_Coral
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Arches_Gold
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Arches_Timber
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Arena_Canvas
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Arena_Clay
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Arena_Stone
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Arena_Teal
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Arena_Trim
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Banners_Coral
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Banners_Gold
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Banners_Mint
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Banners_Teal
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Banners_Timber
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Beds_Soil
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Beds_Stone
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Bell_Gold
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Bell_Iron
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_BellFrame_Timber
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_BellRock_Clay
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_BellRock_Gold
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_BellRock_Grass
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_BellRock_Stone
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_BellRock_Timber
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_BellRock_Under
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Benches_Stone
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Benches_Timber
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Bunting_Coral
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Bunting_Cream
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Bunting_Gold
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Bunting_Lav
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Bunting_Mint
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Bunting_Rope
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Bunting_Teal
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Crag_Blue
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Crag_Cream
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Crag_Sand
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Glove_Arm
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Glove_Cuff
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Glove_Red
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Glove_Spring
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_GloveFrame_Timber
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_GreatTree_Bark
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_GreatTree_Blush
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_GreatTree_Leaf
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_GreatTree_Soil
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_GreatTree_Stone
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Ground_Stone
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Isles_Grass
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Isles_Stone
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Isles_Under
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Lanterns_Paper
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Lanterns_Timber
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Mats_Canvas
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Mats_Clay
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Mats_Cream
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Mats_Gold
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Mats_Mint
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Mats_Teal
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Medallion_Clay
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Medallion_Teal
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Medallion_Trim
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Obby_Timber
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Parapet_Stone
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Paving1_Stone
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Paving2_Stone
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Paving3_Stone
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Paving4_Stone
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Paving5_Stone
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Paving6_Stone
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Paving7_Stone
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Paving8_Stone
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Paving9_Stone
-04:31:41 | INFO: Primitives created: 1
-04:31:41 | INFO: Extracting primitive: Lobby_Perch_Gold
-04:31:41 | INFO: Primitives created: 1
-04:31:42 | INFO: Finished glTF 2.0 export in 1.153111457824707 s
+17:07:08 | INFO: Starting glTF 2.0 export
+17:07:08 | INFO: Extracting primitive: Lobby_Arches_Timber
+17:07:08 | INFO: Primitives created: 1
+17:07:08 | INFO: Extracting primitive: Lobby_Arena_Canvas
+17:07:08 | INFO: Primitives created: 1
+17:07:08 | INFO: Extracting primitive: Lobby_Arena_Clay
+17:07:08 | INFO: Primitives created: 1
+17:07:08 | INFO: Extracting primitive: Lobby_Arena_Stone
+17:07:08 | INFO: Primitives created: 1
+17:07:08 | INFO: Extracting primitive: Lobby_Arena_Teal
+17:07:08 | INFO: Primitives created: 1
+17:07:08 | INFO: Extracting primitive: Lobby_Arena_Trim
+17:07:08 | INFO: Primitives created: 1
+17:07:08 | INFO: Extracting primitive: Lobby_Beds_Soil
+17:07:08 | INFO: Primitives created: 1
+17:07:08 | INFO: Extracting primitive: Lobby_Beds_Stone
+17:07:08 | INFO: Primitives created: 1
+17:07:08 | INFO: Extracting primitive: Lobby_Bell_Gold
+17:07:08 | INFO: Primitives created: 1
+17:07:08 | INFO: Extracting primitive: Lobby_Bell_Iron
+17:07:08 | INFO: Primitives created: 1
+17:07:08 | INFO: Extracting primitive: Lobby_BellFrame_Timber
+17:07:08 | INFO: Primitives created: 1
+17:07:08 | INFO: Extracting primitive: Lobby_BellRock_Clay
+17:07:08 | INFO: Primitives created: 1
+17:07:08 | INFO: Extracting primitive: Lobby_BellRock_Gold
+17:07:08 | INFO: Primitives created: 1
+17:07:08 | INFO: Extracting primitive: Lobby_BellRock_Grass
+17:07:08 | INFO: Primitives created: 1
+17:07:08 | INFO: Extracting primitive: Lobby_BellRock_Moss
+17:07:08 | INFO: Primitives created: 1
+17:07:08 | INFO: Extracting primitive: Lobby_BellRock_Path
+17:07:08 | INFO: Primitives created: 1
+17:07:08 | INFO: Extracting primitive: Lobby_BellRock_Stone
+17:07:08 | INFO: Primitives created: 1
+17:07:08 | INFO: Extracting primitive: Lobby_BellRock_Timber
+17:07:08 | INFO: Primitives created: 1
+17:07:08 | INFO: Extracting primitive: Lobby_BellRock_Under
+17:07:08 | INFO: Primitives created: 1
+17:07:08 | INFO: Extracting primitive: Lobby_Bunting_Coral
+17:07:08 | INFO: Primitives created: 1
+17:07:08 | INFO: Extracting primitive: Lobby_Bunting_Cream
+17:07:08 | INFO: Primitives created: 1
+17:07:08 | INFO: Extracting primitive: Lobby_Bunting_Gold
+17:07:08 | INFO: Primitives created: 1
+17:07:08 | INFO: Extracting primitive: Lobby_Bunting_Lav
+17:07:08 | INFO: Primitives created: 1
+17:07:08 | INFO: Extracting primitive: Lobby_Bunting_Mint
+17:07:08 | INFO: Primitives created: 1
+17:07:08 | INFO: Extracting primitive: Lobby_Bunting_Rope
+17:07:08 | INFO: Primitives created: 1
+17:07:08 | INFO: Extracting primitive: Lobby_Bunting_Teal
+17:07:08 | INFO: Primitives created: 1
+17:07:08 | INFO: Extracting primitive: Lobby_Cliff_Stone
+17:07:08 | INFO: Primitives created: 1
+17:07:08 | INFO: Extracting primitive: Lobby_Crag_Blue
+17:07:08 | INFO: Primitives created: 1
+17:07:08 | INFO: Extracting primitive: Lobby_Crag_Cream
+17:07:08 | INFO: Primitives created: 1
+17:07:08 | INFO: Extracting primitive: Lobby_Crag_Sand
+17:07:08 | INFO: Primitives created: 1
+17:07:08 | INFO: Extracting primitive: Lobby_Glove_Arm
+17:07:08 | INFO: Primitives created: 1
+17:07:08 | INFO: Extracting primitive: Lobby_Glove_Cuff
+17:07:08 | INFO: Primitives created: 1
+17:07:08 | INFO: Extracting primitive: Lobby_Glove_Red
+17:07:08 | INFO: Primitives created: 1
+17:07:08 | INFO: Extracting primitive: Lobby_Glove_Spring
+17:07:08 | INFO: Primitives created: 1
+17:07:08 | INFO: Extracting primitive: Lobby_GloveFrame_Timber
+17:07:08 | INFO: Primitives created: 1
+17:07:08 | INFO: Extracting primitive: Lobby_GreatTree_Bark
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_GreatTree_Blush
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_GreatTree_Leaf
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_GreatTree_Soil
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_GreatTree_Stone
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Ground_Stone
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Hangout_Bread
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Hangout_Coral
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Hangout_Cream
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Hangout_Gold
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Hangout_Logs
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Hangout_Rope
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Hangout_Teal
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Hangout_Timber
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Hangout_Wicker
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Isles_Grass
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Isles_Stone
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Isles_Under
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Lanterns_Paper
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Lanterns_Timber
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Mats_Canvas
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Mats_Clay
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Mats_Coral
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Mats_Cream
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Mats_Gold
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Mats_Mint
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Mats_Teal
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Medallion_Clay
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Medallion_Teal
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Medallion_Trim
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Obby_Gold
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Obby_Stone
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Obby_Timber
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Parapet_Stone
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Paving1_Stone
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Paving2_Stone
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Paving3_Stone
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Paving4_Stone
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Paving5_Stone
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Paving6_Stone
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Finished glTF 2.0 export in 1.4480798244476318 s
 
-GLB village_1.glb 12.04 MB 73 meshes
-04:31:42 | INFO: Starting glTF 2.0 export
-04:31:42 | INFO: Extracting primitive: Lobby_Perch_Stone
-04:31:42 | INFO: Primitives created: 1
-04:31:42 | INFO: Extracting primitive: Lobby_Petals_Blush
-04:31:42 | INFO: Primitives created: 1
-04:31:42 | INFO: Extracting primitive: Lobby_Petals_Coral
-04:31:42 | INFO: Primitives created: 1
-04:31:42 | INFO: Extracting primitive: Lobby_Planters_Soil
-04:31:42 | INFO: Primitives created: 1
-04:31:42 | INFO: Extracting primitive: Lobby_Planters_Stone
-04:31:42 | INFO: Primitives created: 1
-04:31:42 | INFO: Extracting primitive: Lobby_Props_Cream
-04:31:42 | INFO: Primitives created: 1
-04:31:42 | INFO: Extracting primitive: Lobby_Props_Timber
-04:31:42 | INFO: Primitives created: 1
-04:31:42 | INFO: Extracting primitive: Lobby_Retaining_Stone
-04:31:42 | INFO: Primitives created: 1
-04:31:42 | INFO: Extracting primitive: Lobby_Sakura_Bark
-04:31:42 | INFO: Primitives created: 1
-04:31:42 | INFO: Extracting primitive: Lobby_Sakura_Blush
-04:31:42 | INFO: Primitives created: 1
-04:31:42 | INFO: Extracting primitive: Lobby_Sakura_Leaf
-04:31:42 | INFO: Primitives created: 1
-04:31:42 | INFO: Extracting primitive: Lobby_Shops_Clay
-04:31:42 | INFO: Primitives created: 1
-04:31:42 | INFO: Extracting primitive: Lobby_Shops_Coral
-04:31:42 | INFO: Primitives created: 1
-04:31:42 | INFO: Extracting primitive: Lobby_Shops_Cream
-04:31:42 | INFO: Primitives created: 1
-04:31:42 | INFO: Extracting primitive: Lobby_Shops_Gold
-04:31:42 | INFO: Primitives created: 1
-04:31:42 | INFO: Extracting primitive: Lobby_Shops_Plaster
-04:31:42 | INFO: Primitives created: 1
-04:31:42 | INFO: Extracting primitive: Lobby_Shops_Roof
-04:31:42 | INFO: Primitives created: 1
-04:31:42 | INFO: Extracting primitive: Lobby_Shops_Teal
-04:31:42 | INFO: Primitives created: 1
-04:31:42 | INFO: Extracting primitive: Lobby_Shops_Timber
-04:31:42 | INFO: Primitives created: 1
-04:31:42 | INFO: Extracting primitive: Lobby_Steps_Stone
-04:31:42 | INFO: Primitives created: 1
-04:31:42 | INFO: Extracting primitive: Lobby_Training_Timber
-04:31:42 | INFO: Primitives created: 1
-04:31:42 | INFO: Extracting primitive: Lobby_TrainWall_Clay
-04:31:42 | INFO: Primitives created: 1
-04:31:42 | INFO: Extracting primitive: Lobby_TrainWall_Coral
-04:31:42 | INFO: Primitives created: 1
-04:31:42 | INFO: Extracting primitive: Lobby_TrainWall_Stone
-04:31:42 | INFO: Primitives created: 1
-04:31:42 | INFO: Extracting primitive: Lobby_TrainWall_Teal
-04:31:42 | INFO: Primitives created: 1
-04:31:42 | INFO: Extracting primitive: Lobby_TrainWall_Timber
-04:31:42 | INFO: Primitives created: 1
-04:31:42 | INFO: Extracting primitive: Lobby_Walk_Stone
-04:31:42 | INFO: Primitives created: 1
-04:31:42 | INFO: Extracting primitive: Lobby_Zones_Coral
-04:31:42 | INFO: Primitives created: 1
-04:31:42 | INFO: Extracting primitive: Lobby_Zones_Gold
-04:31:42 | INFO: Primitives created: 1
-04:31:42 | INFO: Extracting primitive: Lobby_Zones_Mint
-04:31:42 | INFO: Primitives created: 1
-04:31:42 | INFO: Extracting primitive: Lobby_Zones_Teal
-04:31:42 | INFO: Primitives created: 1
-04:31:42 | INFO: Finished glTF 2.0 export in 0.6806783676147461 s
+GLB village_1.glb 12.24 MB 75 meshes
+17:07:09 | INFO: Starting glTF 2.0 export
+17:07:09 | INFO: Extracting primitive: Lobby_Paving7_Stone
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Paving8_Stone
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Paving9_Stone
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Perch_Gold
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Perch_Stone
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Petals_Blush
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Petals_Coral
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Planters_Soil
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Planters_Stone
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Props_Cream
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Props_Timber
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Retaining_Stone
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Sakura_Bark
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Sakura_Blush
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Sakura_Leaf
+17:07:09 | INFO: Primitives created: 1
+17:07:09 | INFO: Extracting primitive: Lobby_Shops_Clay
+17:07:10 | INFO: Primitives created: 1
+17:07:10 | INFO: Extracting primitive: Lobby_Shops_Coral
+17:07:10 | INFO: Primitives created: 1
+17:07:10 | INFO: Extracting primitive: Lobby_Shops_Cream
+17:07:10 | INFO: Primitives created: 1
+17:07:10 | INFO: Extracting primitive: Lobby_Shops_Gable
+17:07:10 | INFO: Primitives created: 1
+17:07:10 | INFO: Extracting primitive: Lobby_Shops_Gold
+17:07:10 | INFO: Primitives created: 1
+17:07:10 | INFO: Extracting primitive: Lobby_Shops_Plaster
+17:07:10 | INFO: Primitives created: 1
+17:07:10 | INFO: Extracting primitive: Lobby_Shops_Roof
+17:07:10 | INFO: Primitives created: 1
+17:07:10 | INFO: Extracting primitive: Lobby_Shops_Teal
+17:07:10 | INFO: Primitives created: 1
+17:07:10 | INFO: Extracting primitive: Lobby_Shops_Timber
+17:07:10 | INFO: Primitives created: 1
+17:07:10 | INFO: Extracting primitive: Lobby_Steps_Stone
+17:07:10 | INFO: Primitives created: 1
+17:07:10 | INFO: Extracting primitive: Lobby_Training_Timber
+17:07:10 | INFO: Primitives created: 1
+17:07:10 | INFO: Extracting primitive: Lobby_TrainWall_Clay
+17:07:10 | INFO: Primitives created: 1
+17:07:10 | INFO: Extracting primitive: Lobby_TrainWall_Stone
+17:07:10 | INFO: Primitives created: 1
+17:07:10 | INFO: Extracting primitive: Lobby_TrainWall_Timber
+17:07:10 | INFO: Primitives created: 1
+17:07:10 | INFO: Extracting primitive: Lobby_Walk_Stone
+17:07:10 | INFO: Primitives created: 1
+17:07:10 | INFO: Extracting primitive: Lobby_Zones_Coral
+17:07:10 | INFO: Primitives created: 1
+17:07:10 | INFO: Extracting primitive: Lobby_Zones_Gold
+17:07:10 | INFO: Primitives created: 1
+17:07:10 | INFO: Extracting primitive: Lobby_Zones_Mint
+17:07:10 | INFO: Primitives created: 1
+17:07:10 | INFO: Extracting primitive: Lobby_Zones_Teal
+17:07:10 | INFO: Primitives created: 1
+17:07:10 | INFO: Finished glTF 2.0 export in 0.8910572528839111 s
 
-GLB village_2.glb 7.78 MB 31 meshes
-TRIANGLES 96695 MESHES 104 COLLIDERS 123 KIT PIECES 98
+GLB village_2.glb 8.62 MB 34 meshes
+TRIANGLES 99221 MESHES 109 COLLIDERS 119 KIT PIECES 99
 Info: Saved as "village.blend"
 SAVED C:\Users\dumpl\Documents\LihFolk\LihFolk Vault V2\LihFolk Vault V2\Haymaker Tussle\Project\design\lobby\out\village\village.blend
 Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)

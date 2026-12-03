@@ -53,6 +53,16 @@ return {
 			"a gust that ends first"
 		)
 		assert(#Kinds.problems({ tufts = { reach = 3 } }) > 0, "tufts with half their numbers")
+		assert(
+			#Kinds.problems({
+					gusts = {
+						cycle = 16,
+						list = { { 1, 2, 1 } },
+						follow = { upwind = 70, within = 200 },
+					},
+				}) > 0,
+			"weather that follows the camera is caught (owner 2026-11-29/30: fixed fields only)"
+		)
 		assert(#Kinds.problems({}) == 0, "no new kinds: nothing to say")
 	end,
 
@@ -73,6 +83,8 @@ return {
 			last = t
 		end
 		assert(#starts == 6, `three gusts a cycle, each once: {#starts}`)
+		assert(g.follow == nil, "the sand and leaves are fixed fields over the whole floor")
+		assert(g.leaves.phone <= g.leaves.count and g.sand.phone <= 1, "phones keep fewer")
 	end,
 
 	["every tumbleweed motion rolls the WHOLE way across, never stopping, and off the far edge"] = function()

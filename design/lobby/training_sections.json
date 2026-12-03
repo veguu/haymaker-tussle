@@ -34,7 +34,9 @@
    "WildSwingChance": 0,
    "Moves": false,
    "Beat": 1.5,
-   "Tell": 0.45
+   "Tell": 0.45,
+   "SkipSeconds": 0.15,
+   "WarnPad": 0.1
   }
  },
  "Sections": [
@@ -191,7 +193,7 @@
     {
      "X": 62,
      "Back": 258,
-     "Radius": 3.5,
+     "Radius": 4.5,
      "DirX": 1,
      "DirZ": 0,
      "OutSpeed": 55,
@@ -201,7 +203,7 @@
     {
      "X": 62,
      "Back": 284,
-     "Radius": 3.5,
+     "Radius": 4.5,
      "DirX": 1,
      "DirZ": 0,
      "OutSpeed": 80,
@@ -211,7 +213,7 @@
     {
      "X": 62,
      "Back": 310,
-     "Radius": 3.5,
+     "Radius": 4.5,
      "DirX": 1,
      "DirZ": 0,
      "OutSpeed": 110,

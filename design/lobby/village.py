@@ -57,6 +57,7 @@ PAL.update(
         "bark": (srgb(98, 70, 56), srgb(140, 104, 80), srgb(52, 38, 40)),
         "leaf_pink": (srgb(60, 170, 90), srgb(110, 210, 120), srgb(30, 100, 70)),
         "leaf_blush": (srgb(255, 210, 63), srgb(255, 232, 140), srgb(190, 140, 30)),
+        "leaf_moss": (srgb(40, 140, 72), srgb(80, 176, 96), srgb(22, 86, 54)),
         "cloth_coral": (srgb(240, 82, 90), srgb(250, 130, 130), srgb(150, 44, 60)),
         "cloth_gold": (srgb(255, 210, 63), srgb(255, 232, 140), srgb(190, 140, 30)),
         "cloth_cream": (srgb(255, 244, 214), srgb(255, 250, 236), srgb(176, 176, 190)),
@@ -281,9 +282,9 @@ def banner(u, d, h0, key, rng, tall=15.0, face=0.0, solid=True):
         cl.faces.new((pts[i], pts[i + 1], pts[i + 3], pts[i + 2]))
 
 
-def arch(a, b, h0, key, rng, tall=13.0):
-    """A station's frame: two posts at lobby points a and b (u, d), a double beam, and the station's colour hung
-    between them."""
+def arch(a, b, h0, key, rng, tall=13.0, hangings=False):
+    """A station's frame: two posts at lobby points a and b (u, d), a double beam, and (hangings) the station's
+    colour hung between them. Owner, 2026-11-21: no banners, so the gates are built without the hangings."""
     timber, cl = bag("Arches", "Timber", "bark_timber"), cloth("Arches", key)
     pa, pb = at(a[0], a[1], h0), at(b[0], b[1], h0)
     up = Vector((0, 0, tall))
@@ -294,7 +295,7 @@ def arch(a, b, h0, key, rng, tall=13.0):
     tube(timber, [pa + up - along * 1.6 + Vector((0, 0, -0.4)), pb + up + along * 1.6 + Vector((0, 0, -0.4))], [0.5, 0.5], sides=6, rng=rng)
     tube(timber, [pa + up + Vector((0, 0, -2.4)), pb + up + Vector((0, 0, -2.4))], [0.32, 0.32], sides=5, rng=rng)
     span = (pb - pa).length
-    for t0, t1, drop in ((0.14, 0.4, 5.0), (0.4, 0.6, 6.4), (0.6, 0.86, 5.0)):
+    for t0, t1, drop in ((0.14, 0.4, 5.0), (0.4, 0.6, 6.4), (0.6, 0.86, 5.0)) if hangings else ():
         p0, p1 = pa + along * span * t0 + up + Vector((0, 0, -2.6)), pa + along * span * t1 + up + Vector((0, 0, -2.6))
         mid = (p0 + p1) / 2 + Vector((0, 0, -drop - 1.2))
         cl.faces.new([cl.verts.new(v) for v in (p0, p1, p1 + Vector((0, 0, -drop)), mid, p0 + Vector((0, 0, -drop)))])
@@ -366,10 +367,10 @@ def ring_tiles(pick, cu, cd, r0, r1, n, h, phase=0.0):
         target = pick(i)
         lo = [target.verts.new(at(cu + math.cos(t) * r, cd + math.sin(t) * r, h - 0.3)) for r, t in pts]
         hi = [target.verts.new(at(cu + math.cos(t) * r, cd + math.sin(t) * r, h)) for r, t in pts]
-        for k in range(4):
+        for k in range(4):  # wound so each face points out (the tiles were inside-out before 2026-11-21)
             j = (k + 1) % 4
-            target.faces.new((lo[k], lo[j], hi[j], hi[k]))
-        target.faces.new(hi)
+            target.faces.new((hi[k], hi[j], lo[j], lo[k]))
+        target.faces.new(list(reversed(hi)))
 
 
 def ground():
@@ -576,8 +577,7 @@ def great_tree():
     for i, asset in enumerate(("Bush_Round", "Flowers_Coral", "Plant_Broadleaf", "Bush_Double", "Flowers_Daisy_Big", "Plant_Spiky", "Flowers_Bell", "Bush_Low", "Flowers_Tulip", "Plant_Roundleaf")):
         a = i / 10 * math.tau
         put(asset, cu + math.cos(a) * 7.4, cd + math.sin(a) * 7.4, top - 0.35, rng.uniform(0, 6.28), 1.3)
-    for a in (0.0, math.pi):  # benches in the shade, either side
-        bench(cu + math.cos(a) * 15.5, cd + math.sin(a) * 15.5, SQ_H, rng, along_d=abs(math.cos(a)) > 0.7)
+    # (its two benches went 2026-11-21: the owner, "remove the banners and the benches")
 
 
 # --- shops: real little buildings. Walls, a pitched tile roof, an open shopfront with the keeper in plain sight -----
@@ -596,7 +596,9 @@ def shop(u0, u1, d0, d1, base, face, rng, key, station):
         plain_box(wall, u0, u1, da, db, base, eave)
         box_c(u0, u1, da, db, base, eave)
         gable = [at(u0, (da + db) / 2, eave), at(u1, (da + db) / 2, eave), at(um, (da + db) / 2, ridge - 0.3)]
-        wall.faces.new([wall.verts.new(v) for v in gable])
+        gables = bag("Shops", "Gable", "stone_trim")  # both sides, so it shows from inside and out
+        gables.faces.new([gables.verts.new(v) for v in gable])
+        gables.faces.new([gables.verts.new(v + Vector((0, 0.03, 0))) for v in reversed(gable)])  # a hair apart, so the two never weld
     cu = uf - face * 0.8  # the counter: a low front wall with a plank top
     plain_box(wall, min(cu - 0.8, cu + 0.8), max(cu - 0.8, cu + 0.8), d0 + 0.8, d1 - 0.8, base, base + 2.8)
     crate(tim, cu, dm, base + 2.8, (2.6, d1 - d0 - 1.2, 0.4), rng)
@@ -614,9 +616,13 @@ def shop(u0, u1, d0, d1, base, face, rng, key, station):
             t0, t1 = k / courses, (k + 1) / courses + 0.06
             ua, ub2 = e_u + (um - e_u) * t0, e_u + (um - e_u) * min(t1, 1.0)
             ha, hb = eave - 0.5 + (ridge - eave + 0.5) * t0 + 0.28, eave - 0.5 + (ridge - eave + 0.5) * min(t1, 1.0)
-            vs = [roof.verts.new(at(x, d, h + dz)) for dz in (0.0, 0.45) for (x, h) in ((ua, ha), (ub2, hb)) for d in (d0 - 1.4, d1 + 1.4)]
+            course = bmesh.new()  # one closed tile course, its faces turned outward before it joins the roof
+            vs = [course.verts.new(at(x, d, h + dz)) for dz in (0.0, 0.45) for (x, h) in ((ua, ha), (ub2, hb)) for d in (d0 - 1.4, d1 + 1.4)]
             for quad in ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)):
-                roof.faces.new([vs[i] for i in quad])
+                course.faces.new([vs[i] for i in quad])
+            bmesh.ops.recalc_face_normals(course, faces=course.faces[:])
+            bmesh.ops.triangulate(course, faces=course.faces[:])
+            append(roof, course)
     tube(tim, [at(um, d0 - 1.7, ridge + 0.1), at(um, d1 + 1.7, ridge + 0.1)], [0.4, 0.4], sides=6, rng=rng)
     # the awning: striped canvas reaching out over the customer, its edge above head height
     n = 6
@@ -667,26 +673,32 @@ def shops():
 
 
 def hop_deck(u, d, top, rng, half_u=8.0, half_d=8.0, posts="centre"):
-    """One timber deck of the course on its posts. posts: "centre" (one post, two along a long deck), "sides"
-    (two at the deck's sides, so a walkway under it stays clear), "hub" (one thick post at the middle)."""
-    tim = bag("Obby", "Timber", "bark_timber")
+    """One deck of the course: a plank top with a GOLD TRIM round its edge (the course's colour, so it reads as a
+    route and not as furniture), on chunky stacked-stone pillars (no table braces). posts: "centre" one pillar
+    (two along a long deck), "sides" two at the deck's sides (a walkway under it stays clear), "corners" four at its
+    corners, "back" two along its back edge (the deck reaches out over a walkway in front of them)."""
+    tim, gold, stone = bag("Obby", "Timber", "bark_timber"), cloth("Obby", "cloth_gold"), bag("Obby", "Stone", "stone_cream")
     deck(tim, u - half_u, u + half_u, d - half_d, d + half_d, top, rng)
+    e = 0.45
+    for a0, a1, b0, b1 in ((u - half_u - 0.2, u + half_u + 0.2, d - half_d - 0.2, d - half_d + e), (u - half_u - 0.2, u + half_u + 0.2, d + half_d - e, d + half_d + 0.2),
+                           (u - half_u - 0.2, u - half_u + e, d - half_d + e, d + half_d - e), (u + half_u - e, u + half_u + 0.2, d - half_d + e, d + half_d - e)):
+        plain_box(gold, a0, a1, b0, b1, top - 1.0, top + 0.1)
     if posts == "sides":
-        spots, radius = [(u - half_u + 0.9, d), (u + half_u - 0.9, d)], 0.8
-    elif posts == "hub":
-        spots, radius = [(u, d)], 1.6
+        spots = [(u - half_u + 1.6, d), (u + half_u - 1.6, d)]
+    elif posts == "corners":
+        spots = [(u + su * (half_u - 1.6), d + sd * (half_d - 1.6)) for su in (-1, 1) for sd in (-1, 1)]
+    elif posts == "back":
+        spots = [(u - half_u + 2.2, d + half_d - 1.6), (u + half_u - 2.2, d + half_d - 1.6)]
     else:
-        spots, radius = ([(u, d)] if half_d <= 10 else [(u, d - half_d * 0.55), (u, d + half_d * 0.55)]), 0.95
+        spots = [(u, d)] if half_d <= 10 else [(u, d - half_d * 0.55), (u, d + half_d * 0.55)]
     for pu, pd in spots:
         base = height_at(pd)
-        tube(tim, [at(pu, pd, base - 0.2), at(pu, pd, top - 0.6)], [radius, radius * 0.84], sides=6 if radius < 1.2 else 8, rng=rng)
-        reach = min(half_u, half_d) - 0.8
-        for k in range(4):
-            v = Vector((math.cos(k * math.pi / 2 + 0.8), math.sin(k * math.pi / 2 + 0.8), 0))
-            if posts == "sides":  # struts lean in under the deck, never out over the walk
-                v = Vector(((u - pu) / max(abs(u - pu), 0.01) * 0.7, (1 if k % 2 else -1) * 0.7, 0))
-            tube(tim, [at(pu, pd, top - 5.2), at(pu, pd, top - 0.7) + v * reach], [0.28, 0.26], sides=5, rng=rng)
-        post_c(pu, pd, radius + 0.05, base, top - 1.1)
+        n = max(2, round((top - 1.0 - base) / 2.8))
+        step = (top - 1.0 - base) / n
+        for k in range(n):
+            w = 2.9 - k * 0.1
+            append(stone, brick((w, w, step + 0.06), rng), T(pu, pd, base - 0.2 + k * step, rng.uniform(-0.07, 0.07)))
+        post_c(pu, pd, 1.5, base, top - 1.1)
     box_c(u - half_u, u + half_u, d - half_d, d + half_d, top - 1.1, top)
 
 
@@ -705,14 +717,14 @@ def obby_course():
     for i in range(n):
         a, b = d0 + i * (d1 - d0) / n, d0 + (i + 1) * (d1 - d0) / n
         z = top * (i + 1) / n
-        plain_box(tim, u0, u1, a + 0.06, b - 0.06, z - 0.7, z)
+        plank = cloth("Obby", "cloth_gold") if i in (0, n - 1) else tim  # the course's gold at its start and its top
+        plain_box(plank, u0, u1, a + 0.06, b - 0.06, z - 0.7, z)
     for u in (u0 + 1.0, u1 - 1.0):
         tube(tim, [at(u, d0, 0.1), at(u, d1, top - 0.9)], [0.42, 0.42], sides=5, rng=rng)
         for t in (0.34, 0.62, 0.9):
             dd = d0 + (d1 - d0) * t
             tube(tim, [at(u, dd, height_at(dd) - 0.2), at(u, dd, top * t - 0.8)], [0.5, 0.42], sides=6, rng=rng)
     COLLISION.append({"kind": "wedge", "u0": u0, "u1": u1, "d0": d0, "d1": d1, "h0": 0.0, "h1": top})
-    banner(u1 + 1.6, d0 + 1.0, 0.0, "cloth_teal", rng, tall=11.0, face=0.0, solid=False)
     obby("Ramp", top, u0, u1, d0, d1, how="run up it, from the balcony's left corner")
     # (name, u, d, top, half_u, half_d, posts, how). posts: "centre" one post, "sides" two at the walkway's edges
     # so the walk under the deck stays clear, "hub" one thick post at the middle of the cross.
@@ -721,8 +733,8 @@ def obby_course():
         ("Deck 2", -66, 113, 17.0, 8, 8, "centre", "running jump, 4 up"),
         ("Deck 3", -66, 153, 18.0, 8, 8, "centre", "over the training wall, 1 up"),
         ("Deck 4", -66, 194, 19.0, 8, 8, "centre", "running jump, 1 up, above the dummy row's far edge"),
-        ("Turn deck", -42, 234, 20.0, 8, 8, "centre", "running jump onto the walkway cross, 1 up; turn right"),
-        ("Crossroads", 0, 234, 21.0, 12, 12, "hub", "running jump, 1 up: the middle of the cross; turn left"),
+        ("Turn deck", -42, 234, 20.0, 8, 8, "back", "running jump onto the walkway cross, 1 up; turn right"),
+        ("Crossroads", 0, 234, 21.0, 12, 12, "corners", "running jump, 1 up: the middle of the cross; turn left"),
         ("Spine 1", 0, 278, 22.0, 8, 8, "sides", "running jump down the spine, 1 up"),
         ("Spine 2", 0, 318, 23.0, 8, 8, "sides", "running jump, 1 up; next, out through the gap in the back wall"),
     )
@@ -750,8 +762,6 @@ def obby_course():
     box_c(57, 75, 1, 19, 0.0, 28.0)
     deck(tim, 55, 75, 0.5, 19.5, 29.0, rng, thick=1.0)
     box_c(55, 75, 0.5, 19.5, 28.0, 29.0)
-    for u, key in ((56, "cloth_gold"), (74, "cloth_coral")):
-        banner(u, 1.5, 29.0, key, rng, tall=11.0, face=math.pi / 2)
     crate(tower, 65, 4.5, 29.0, (4.6, 4.6, 2.0), rng)
     cup = [(0.0, 1.0), (0.4, 1.2), (0.8, 0.45), (1.8, 0.4), (2.2, 1.1), (3.3, 1.7), (4.0, 1.9), (4.1, 1.6)]
     tube(gold, [at(65, 4.5, 31.0 + z) for z, _ in cup], [r for _, r in cup], sides=10, rng=rng, jitter=0.0)
@@ -761,6 +771,8 @@ def obby_course():
 
 
 # --- the sky leg: floating isles behind the lobby, and Bell Rock ----------------------------------------------------
+_hangout = os.path.join(HERE, "hangout.py")
+exec(compile(open(_hangout, encoding="utf-8").read(), _hangout, "exec"), globals())  # picnic tables, blankets, string lights, SEATS
 SKY = cfg["Sky"]
 ISLES = ((-14.0, 402.0, 27.0, 7.0), (12.0, 436.0, 29.0, 7.0), (-10.0, 472.0, 31.0, 7.0), (10.0, 506.0, 33.0, 7.0))
 
@@ -812,7 +824,7 @@ def float_isle(u, d, top, r, rng, element="Isles", depth=None):
     cyl_c(u, d, r, top - 1.2, top)
 
 
-def summit_flag(u, d, h, rng, tall=30.0):
+def summit_flag(u, d, h, rng, tall=44.0):
     """A tall pole with a big gold pennant: the obby's goal, seen over the training wall from the square."""
     tim, gold = bag("BellRock", "Timber", "bark_timber"), cloth("BellRock", "cloth_gold")
     tube(tim, [at(u, d, h - 0.3), at(u, d, h + tall)], [0.7, 0.45], sides=7, rng=rng)
@@ -859,6 +871,10 @@ def glove_machine(u, d, h, rng):
         for sd in (0, 1):
             tube(frame, [at(u + su * 2.6, d + 3.0 + sd * 4.0, h - 0.3), at(u + su * 2.6, d + 3.0 + sd * 4.0, hz + 2.4)], [0.5, 0.42], sides=6, rng=rng)
     crate(frame, u, d + 5.0, hz + 2.2, (6.2, 5.2, 0.7), rng)
+    # a timber cradle under the arm and the cuff, from the ground: the glove rides on it when it punches
+    for dd in (-0.6, 1.6):
+        tube(frame, [at(u, d + dd, h - 0.3), at(u, d + dd, hz - 1.9)], [0.45, 0.38], sides=6, rng=rng)
+    crate(frame, u, d + 0.5, hz - 2.2, (2.4, 3.4, 0.4), rng)
     crate(frame, u, d + 7.0, h - 0.2, (6.2, 1.4, hz - h + 2.2), rng)
     box_c(u - 3.2, u + 3.2, d + 2.4, d + 7.8, h, hz + 3.0)
     # the spring: a gold coil from the frame's back to the arm
@@ -907,19 +923,59 @@ def sky_leg(rng):
     bu, bd, bh, brr = br["X"], br["Back"], br["Up"], br["Radius"]
     float_isle(bu, bd, bh, brr, rng, element="BellRock", depth=52.0)
     obby("Bell Rock", bh, u=bu, d=bd, r=brr, how="running jump, 3 up: THE END. Ring the bell; the glove punches you home")
+    # the goal you see from the village: a tall gold pennant (44 studs, so its top clears the training wall from
+    # most of the square)
     summit_flag(bu - 9.0, bd + 25.0, bh, rng)
     bell = SKY["Bell"]
     bell_post(bell["X"], bell["Back"], bh, rng)
     glove = SKY["Glove"]
     glove_machine(glove["X"], glove["Back"], bh, rng)
-    sakura(bu + 6.0, bd + 20.0, bh, rng, s=1.7, petals=True)
-    bench(bu - 12.0, bd + 19.0, bh, rng, along_d=False)
-    for u, d, way in ((bu - 26.0, bd + 8.0, (1, 0)), (bu + 26.0, bd + 6.0, (-1, 0)), (bu - 4.0, bd + 28.0, (0, 1))):
-        LAMPS.append((u, d, bh, way, 7.5))
-    ring = ("Bush_Big", "Flowers_Coral", "Plant_Spiky", "Bush_Round", "Flowers_Bell", "Plant_Roundleaf", "Bush_Double", "Flowers_Daisy_Small", "Plant_Tall_Blade", "Bush_Wide")
-    for i, asset in enumerate(ring):
-        a = math.pi * (0.2 + 0.6 * i / (len(ring) - 1))  # round the back half only; the front is the landing
-        put(asset, bu + math.cos(a) * (brr - 3.0), bd + math.sin(a) * (brr - 3.0), bh, rng.uniform(0, 6.28), rng.uniform(1.2, 1.5))
+    # THE PICNIC LAWN (owner, 2026-11-20: "make the end of an obby like a chill area, with a picnic, tables, etc.
+    # make it look like a hangout place"; he picked option A of three): the tree in the middle, two picnic tables
+    # by it, three checked blankets with a basket and a cushion each, string lights round the back. The front
+    # half stays open: it is where you land, and where the bell and the glove are.
+    sakura(bu + 2.0, bd + 12.0, bh, rng, s=1.7, petals=True)
+    picnic_table(bu - 12.0, bd + 6.0, bh, rng, along_u=False)
+    picnic_table(bu + 15.0, bd + 13.0, bh, rng, along_u=True)
+    spots = [(bu - 12.0, bd + 6.0, 6.0), (bu + 15.0, bd + 13.0, 6.0), (bu + 2.0, bd + 12.0, 3.0), (bu - 9.0, bd + 25.0, 2.0)]
+    for u, d, a, b, yaw in ((bu - 4.0, bd + 23.0, "cloth_gold", "cloth_cream", 0.15), (bu + 13.0, bd + 2.0, "cloth_teal", "cloth_cream", -0.25),
+                            (bu - 21.0, bd + 17.0, "cloth_coral", "cloth_cream", 0.35)):
+        blanket(u, d, bh, 7.0, 7.0, a, b, yaw=yaw)
+        basket(u + 1.8, d + 1.6, bh + 0.1, rng)
+        cushion(u - 1.6, d - 1.2, bh + 0.1, "cloth_gold" if a != "cloth_gold" else "cloth_teal", rng)
+        spots.append((u, d, 5.0))
+    log_seat(bu + 3.0, bd - 1.0, bh, rng, 0.25)  # a log by the tree, facing the way you arrive
+    spots.append((bu + 3.0, bd - 1.0, 3.0))
+    # string lights in a ring round the group, close enough to read as one place
+    posts = [(bu - 28.0, bd + 10.0), (bu - 20.0, bd + 24.0), (bu + 2.0, bd + 30.0), (bu + 22.0, bd + 22.0), (bu + 26.0, bd + 2.0)]
+    string_lights(posts, bh, rng)
+    spots += [(u, d, 2.0) for u, d in posts]
+    # a path of flat stepping stones from where you land to the tree
+    path = bag("BellRock", "Path", "stone_pave")
+    for k in range(6):
+        t = k / 5
+        pu, pd = bu + 6.0 + (bu + 2.0 - (bu + 6.0)) * t + rng.uniform(-0.6, 0.6), bd - 20.0 + 26.0 * t
+        append(path, brick((rng.uniform(2.6, 3.2), rng.uniform(2.2, 2.8), 0.32), rng), T(pu, pd, bh - 0.2, rng.uniform(0, math.tau)))
+    # darker grass patches on the lawn, so it is not one flat green
+    moss = bag("BellRock", "Moss", "leaf_moss")
+    for u, d, r in ((bu - 18.0, bd - 10.0, 5.0), (bu + 20.0, bd - 12.0, 4.0), (bu - 8.0, bd + 30.0, 4.5), (bu + 25.0, bd + 12.0, 3.5), (bu - 26.0, bd + 8.0, 3.0), (bu + 8.0, bd - 26.0, 3.5)):
+        patch = bmesh.new()
+        ring = [patch.verts.new(at(u + math.cos(k / 9 * math.tau) * r * rng.uniform(0.75, 1.15), d + math.sin(k / 9 * math.tau) * r * rng.uniform(0.75, 1.15), bh + 0.06)) for k in range(9)]
+        face = patch.faces.new(ring)
+        face.normal_update()
+        if face.normal.z < 0:  # facing up, the only side Roblox draws
+            face.normal_flip()
+        bmesh.ops.triangulate(patch, faces=patch.faces[:])
+        append(moss, patch)
+    # kit plants: round the back edge, and clumps of flowers and grass across the lawn, never on a prop or the path
+    clumps = [(bu + math.cos(a) * (brr - 3.5), bd + math.sin(a) * (brr - 3.5)) for a in (math.pi * (0.12 + 0.76 * i / 13) for i in range(14))]
+    clumps += [(bu - 16.0, bd - 6.0), (bu + 22.0, bd - 6.0), (bu - 24.0, bd - 14.0), (bu + 14.0, bd - 22.0), (bu - 6.0, bd - 24.0), (bu + 26.0, bd + 8.0)]
+    kinds = ("Bush_Big", "Flowers_Coral", "Plant_Spiky", "Bush_Round", "Flowers_Bell", "Plant_Groundcover", "Flowers_Daisy_Small", "Plant_Tall_Blade", "Flowers_Tulip", "Bush_Low", "Flowers_Daisy_Big", "Plant_Broadleaf")
+    for i, (pu, pd) in enumerate(clumps):
+        far = all(math.hypot(pu - u, pd - d) > r + 2.5 for u, d, r in spots)
+        off_path = all(math.hypot(pu - (bu + 6.0 - 4.0 * k / 5), pd - (bd - 20.0 + 26.0 * k / 5)) > 4.0 for k in range(6))
+        if far and off_path:
+            put(kinds[i % len(kinds)], pu, pd, bh, rng.uniform(0, 6.28), rng.uniform(1.2, 1.5))
 
 
 # --- the square's furniture: everything here is a seat, shade, light or a notice ----------------------------------
@@ -927,10 +983,8 @@ def square():
     rng = random.Random(83)
     h = SQ_H
     tim, paper = bag("Props", "Timber", "bark_timber"), cloth("Props", "cloth_cream")
-    for u in (-30, 0, 30):  # the front row's benches, at the back of the balcony
-        bench(u, 17.0, 0.0, rng, along_d=False)
-    for u, d, along in ((-24, 62, True), (24, 62, True), (-16, 40, False), (16, 40, False)):
-        bench(u, d, h, rng, along_d=along)
+    # NO BENCHES, NO BANNERS (owner, 2026-11-21: "remove the banners and the benches on the lobby map, i dont really
+    # mess with it"): the balcony's and the square's benches and the banner poles are gone
     # the notice board, at the top of the balcony's steps
     for u in (-4, 4):
         tube(tim, [at(u, 33.5, h - 0.2), at(u, 33.5, h + 7.6)], [0.4, 0.34], sides=6, rng=rng)
@@ -947,12 +1001,9 @@ def square():
         fallen_petals(u, 107, h, 4.0, 11.0, 40, rng)
     for u, d, way in ((-36, 70, (1, 0)), (36, 52, (-1, 0)), (-12, 110, (0, -1)), (12, 110, (0, -1)), (36, 100, (-1, 0)), (-36, 46, (1, 0))):
         LAMPS.append((u, d, h, way, 8.5))
-    for u, key in ((-14, "cloth_coral"), (14, "cloth_gold")):
-        banner(u, 47, h, key, rng, tall=13.0, face=math.pi if u < 0 else 0.0)
-    for u in (-STEP_HALF + 1.5, STEP_HALF - 1.5):
-        banner(u, TR_D - RUN / 2, SQ_H, "cloth_teal" if u < 0 else "cloth_coral", rng, face=math.pi if u < 0 else 0.0)
-    # bunting: every end is tied to something (a banner pole's top, a shop's ridge, the tree, the main gate)
-    lines = [((-14, 47, 16.6), (14, 47, 16.6)), ((-14, 47, 16.6), (-50, 49, 18.6)), ((14, 47, 16.6), (50, 49, 18.6)), ((-50, 73, 18.6), (-1.5, 95, 21)), ((1.5, 95, 21), (50, 73, 18.6)),
+    # bunting: every end is tied to something (a shop's ridge, the tree, the main gate's beam). The three strings
+    # that hung from the banner poles went with them.
+    lines = [((-50, 73, 18.6), (-1.5, 95, 21)), ((1.5, 95, 21), (50, 73, 18.6)),
              ((-50, 97, 18.6), (-13.4, WALL_D, 24.5)), ((50, 97, 18.6), (13.4, WALL_D, 24.5))]
     for i, (a, b) in enumerate(lines):
         bunting(at(*a), at(*b), start=i)
@@ -985,8 +1036,6 @@ def training_wall():
                 pu = end + (1.4 if end == a else -1.4)
                 crate(cap, pu, WALL_D, h - 0.3, (2.8, 3.4, 10.6), rng)
                 hang(at(pu, WALL_D - 2.0, h + 9.4), drop=0.6, s=0.9)
-        if abs((a + b) / 2) < 40:  # banners only on the two inner stretches: the outer ones are under the obby's line
-            banner((a + b) / 2, WALL_D, h + 8.6, FLAGS[int(abs(a)) % 3], rng, tall=8.0, face=math.pi / 2, solid=False)
     arch((GATES[0][0], WALL_D), (GATES[0][1], WALL_D), h, "cloth_coral", rng)
     arch((GATES[2][0], WALL_D), (GATES[2][1], WALL_D), h, "cloth_gold", rng)
     g0, g1 = GATES[1]
@@ -994,10 +1043,7 @@ def training_wall():
         tube(tim, [at(u, WALL_D, h - 0.2), at(u, WALL_D, h + 17.0)], [0.9, 0.75], sides=6, rng=rng)
     tube(tim, [at(g0 - 4.4, WALL_D, h + 16.2), at(g1 + 4.4, WALL_D, h + 16.2)], [0.6, 0.6], sides=6, rng=rng)
     tube(tim, [at(g0 - 2.6, WALL_D, h + 13.4), at(g1 + 2.6, WALL_D, h + 13.4)], [0.4, 0.4], sides=5, rng=rng)
-    for t0, t1, drop, key in ((g0, g0 + 7, 4.2, "cloth_coral"), (g0 + 7, g1 - 7, 5.4, "cloth_teal"), (g1 - 7, g1, 4.2, "cloth_coral")):
-        cl = cloth("TrainWall", key)
-        p0, p1 = at(t0 + 0.3, WALL_D, h + 13.2), at(t1 - 0.3, WALL_D, h + 13.2)
-        cl.faces.new([cl.verts.new(v) for v in (p0, p1, p1 + Vector((0, 0, -drop)), (p0 + p1) / 2 + Vector((0, 0, -drop - 1.2)), p0 + Vector((0, 0, -drop)))])
+    # (the cloths that hung from the main gate's beam went 2026-11-21: no banners)
     for u in (g0 + 3, 0, g1 - 3):
         hang(at(u, WALL_D + 0.8, h + 13.0))
 
@@ -1095,9 +1141,6 @@ def training():
     ring_tiles(lambda i: cloth("Mats", "cloth_gold") if i % 2 == 0 else bag("Mats", "Canvas", "cloth_cream"), dm["X"], dm["Back"], 1.2, dm["Radius"] - 1.2, 16, h + 0.1)
     ring_tiles(lambda i: bag("Mats", "Clay", "stone_clay"), dm["X"], dm["Back"], dm["Radius"] - 1.0, dm["Radius"], 28, h + 0.14)
     x_mark(s["Mark"]["X"], s["Mark"]["Back"], h + 0.2)
-    for a in range(4):  # four gold banners round the circle: the zone's landmark from the walkway
-        ang = a * math.pi / 2 + math.pi / 4
-        banner(dm["X"] + math.cos(ang) * (dm["Radius"] + 4), dm["Back"] + math.sin(ang) * (dm["Radius"] + 4), h, "cloth_gold", rng, tall=11.0, face=math.pi / 2, solid=True)
 
     # 1V1 BOT ARENA: a raised round stone arena, blue-and-cream rings on top, a clay edge line, steps at the front
     s = sec["Arena"]
@@ -1119,22 +1162,29 @@ def training():
     for k in range(4):  # four steps up the front, from the bar walkway
         crate(trim, (st["X0"] + st["X1"]) / 2, st["Back0"] + (k + 0.5) * (st["Back1"] - st["Back0"]) / 4, h - 0.3, (st["X1"] - st["X0"], (st["Back1"] - st["Back0"]) / 4 + 0.1, (k + 1) * ring["Raise"] / 4 + 0.3), rng)
     COLLISION.append({"kind": "wedge", "u0": st["X0"], "u1": st["X1"], "d0": st["Back0"], "d1": st["Back1"], "h0": h, "h1": top})
-    for a in (0.6, 2.55, 3.7, 5.65):  # four blue banners round it on the sand
-        banner(cu + math.cos(a) * (r + 4.5), cd + math.sin(a) * (r + 4.5), h, "cloth_teal", rng, tall=12.0, face=a + math.pi / 2, solid=True)
 
     # RECOVERY CLIFF: the lobby's right edge is left open (edges() leaves out the parapet there); a clay lip on the
     # edge, a green-and-cream ring at each pad (LobbyService writes LIGHT, MEDIUM, HEAVY), a mark where you land
     # when you miss
     s = sec["Cliff"]
     e = s["Edge"]
-    plain_box(bag("Mats", "Clay", "stone_clay"), HX - 1.2, HX + 0.1, e["Back0"], e["Back1"], h - 0.1, h + 0.14)
+    stripes = max(4, round((e["Back1"] - e["Back0"]) / 3.0))
+    for k in range(stripes):  # hazard stripes along the open edge
+        d0s, d1s = e["Back0"] + (e["Back1"] - e["Back0"]) * k / stripes, e["Back0"] + (e["Back1"] - e["Back0"]) * (k + 1) / stripes
+        plain_box(cloth("Mats", "cloth_coral") if k % 2 == 0 else cloth("Mats", "cloth_cream"), HX - 2.4, HX + 0.1, d0s + 0.05, d1s - 0.05, h - 0.1, h + 0.16)
+    for dd in (e["Back0"] - 2.5, e["Back1"] + 2.5):  # a broken rock at each end of the opening
+        c = chunk((5.0, 4.6, 4.2), rng, cuts=10, bevel=0.0)
+        append(bag("Cliff", "Stone", "stone_cream"), c, T(HX - 2.2, dd, h - 0.4, rng.uniform(0, math.tau)))
+        box_c(HX - 4.6, HX + 0.2, dd - 2.2, dd + 2.2, h, h + 3.4)
     for pad in s["Pads"]:
         ring_tiles(lambda i: cloth("Mats", "cloth_mint") if i % 2 == 0 else bag("Mats", "Canvas", "cloth_cream"), pad["X"], pad["Back"], 0.4, pad["Radius"], 10, h + 0.12)
-        plain_box(cloth("Mats", "cloth_mint"), pad["X"] + pad["Radius"] + 0.6, HX - 1.6, pad["Back"] - 0.35, pad["Back"] + 0.35, h - 0.1, h + 0.12)
+        plain_box(cloth("Mats", "cloth_mint"), pad["X"] + pad["Radius"] + 0.6, HX - 2.8, pad["Back"] - 0.45, pad["Back"] + 0.45, h - 0.1, h + 0.12)
+        tip = HX - 3.2  # a chevron at the stripe's end, pointing at the drop
+        chev = cloth("Mats", "cloth_mint")
+        pts = [at(tip - 2.4, pad["Back"] - 2.0, h + 0.13), at(tip, pad["Back"], h + 0.13), at(tip - 2.4, pad["Back"] + 2.0, h + 0.13), at(tip - 1.4, pad["Back"], h + 0.13)]
+        chev.faces.new([chev.verts.new(p) for p in pts])
     ret = e["Return"]
     ring_tiles(lambda i: bag("Mats", "Clay", "stone_clay"), ret["X"], ret["Back"], 1.8, 2.6, 12, h + 0.14)
-    for d in (250, 318):  # two green banners at the cliff's ends, set back from the edge
-        banner(HX - 6.0, d, h, "cloth_mint", rng, tall=13.0, face=math.pi, solid=True)
 
     # the leaderboards: three timber boards on the right-hand wall, each under its own little roof. LobbyService
     # puts the lists on their faces (GameConfig.Lobby.Boards).
@@ -1174,6 +1224,7 @@ def main():
     json.dump(STATIONS, open(os.path.join(OUT, "stations.json"), "w", encoding="utf-8"), indent=1)
     json.dump(BOARDS, open(os.path.join(OUT, "boards.json"), "w", encoding="utf-8"), indent=1)
     json.dump(PETALS, open(os.path.join(OUT, "petals.json"), "w", encoding="utf-8"), indent=1)
+    json.dump(SEATS, open(os.path.join(OUT, "seats.json"), "w", encoding="utf-8"), indent=1)
     scene = bpy.context.scene
     cams = {
         "Over": C.camera("Over", at(190, -150, 190), at(0, 110, 0), lens=30),
