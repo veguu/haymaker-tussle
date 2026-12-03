@@ -466,7 +466,12 @@ local CombatConfig = {
 			Startup = 0.3,
 			Speed = 70,
 			Range = 26,
-			HalfWidth = 2.5,
+			HalfWidth = 2.5, -- along the ridge
+			-- The fan of crystals it opens with (Fx/FrostFx's cluster, its middle 8 studs ahead) is far wider than the
+			-- ridge: its hit is as wide as the ice reaches at body height, from BurstFrom to BurstTo studs ahead.
+			BurstHalfWidth = 7,
+			BurstFrom = 4,
+			BurstTo = 12,
 			Tall = 6,
 			Recovery = 0.35,
 			Launch = 25, -- along the run

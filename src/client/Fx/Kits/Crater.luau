@@ -10,8 +10,11 @@
 --
 -- Decoration on this client only: anchored, no collision, no touch, invisible to rays.
 
+local CollectionService = game:GetService("CollectionService")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
+
+local FxKit = require(script.Parent.Parent.FxKit)
 
 local Crater = {}
 
@@ -27,17 +30,13 @@ local TURNS = { 13, 71, 152, 233, 301, 37, 194, 268, 110, 340 }
 local function floorParams(): RaycastParams
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
-	local ignore = {}
-	for _, model in Workspace:GetChildren() do
-		if model:IsA("Model") and model:FindFirstChildOfClass("Humanoid") then
-			table.insert(ignore, model)
-		end
-	end
+	local ignore = CollectionService:GetTagged("HT_Combatant") -- every fighter, wherever it sits in the Workspace
 	local fx = Workspace:FindFirstChild("HT_Fx")
 	if fx then
 		table.insert(ignore, fx)
 	end
 	params.FilterDescendantsInstances = ignore
+	params.RespectCanCollide = true
 	return params
 end
 
@@ -90,7 +89,7 @@ local function animate(step: (t: number) -> boolean)
 	local started = os.clock()
 	local connection: RBXScriptConnection
 	connection = RunService.RenderStepped:Connect(function()
-		if not step(os.clock() - started) then
+		if not step((os.clock() - started) / FxKit.slowness()) then
 			connection:Disconnect()
 		end
 	end)
@@ -154,6 +153,49 @@ function Crater.ring(
 	end
 end
 
+-- One loose piece `part` (size about `s`) flying from where it is at `velocity` under gravity, turning its own way
+-- (`k` picks the turn), until it lands; it lies there a moment, then sinks into the floor.
+local function fly(part: BasePart, s: number, velocity: Vector3, k: number, params: RaycastParams)
+	local start = part.Position
+	local spin = part.CFrame.Rotation
+	local landed: CFrame? = nil
+	local landedAt = 0
+	animate(function(t)
+		if not part.Parent then
+			return false
+		end
+		if not landed then
+			local p = start + velocity * t + Vector3.yAxis * (-0.5 * GRAVITY * t * t)
+			local turn = CFrame.Angles(math.rad(TILTS[k] * 6 * t), math.rad(TURNS[k] * 2 * t), 0)
+			part.CFrame = CFrame.new(p) * turn * spin
+			if t > 0.1 and velocity.Y - GRAVITY * t < 0 then
+				local ground = floorAt(p, params)
+				if ground and p.Y <= ground.Y + s * 0.3 then
+					landed = CFrame.new(ground) * turn * spin
+					landedAt = t
+					part.CFrame = landed :: CFrame
+				end
+			end
+			if t > 3 then
+				part:Destroy()
+				return false
+			end
+		else
+			local since = t - landedAt
+			if since > 1.2 then
+				local a = math.min((since - 1.2) / SINK, 1)
+				-- straight down into the floor, whichever way the piece happens to lie
+				part.CFrame = (landed :: CFrame) - Vector3.yAxis * s * 1.2 * a * a
+				if a >= 1 then
+					part:Destroy()
+					return false
+				end
+			end
+		end
+		return true
+	end)
+end
+
 --- `count` smaller pieces thrown up and out from `centre`, `speed` studs/s, landing and sinking.
 function Crater.throw(centre: Vector3, count: number, speed: number, scale: number)
 	local params = floorParams()
@@ -162,49 +204,30 @@ function Crater.throw(centre: Vector3, count: number, speed: number, scale: numb
 		local k = 1 + (i * 3 - 1) % #SIZES
 		local s = SIZES[k] * 0.45 * scale
 		local part = block(Vector3.new(s, s * 0.8, s * 1.1), material, colour)
+		part.CFrame = CFrame.new(centre + Vector3.yAxis * 0.5)
+			* CFrame.Angles(math.rad(TILTS[k] * 6), math.rad(TURNS[k]), 0)
 		local angle = math.rad(TURNS[k] + i * 29)
 		local out = Vector3.new(math.cos(angle), 0, math.sin(angle))
 		local velocity = out * speed * (0.5 + 0.1 * (k % 5))
 			+ Vector3.yAxis * speed * (0.9 + 0.08 * (k % 4))
-		local spin = CFrame.Angles(math.rad(TILTS[k] * 6), math.rad(TURNS[k]), 0)
-		local start = centre + Vector3.yAxis * 0.5
-		local landed: CFrame? = nil
-		local landedAt = 0
-		animate(function(t)
-			if not part.Parent then
-				return false
-			end
-			if not landed then
-				local p = start + velocity * t + Vector3.yAxis * (-0.5 * GRAVITY * t * t)
-				local turn =
-					CFrame.Angles(math.rad(TILTS[k] * 6 * t), math.rad(TURNS[k] * 2 * t), 0)
-				part.CFrame = CFrame.new(p) * turn * spin
-				if t > 0.1 and velocity.Y - GRAVITY * t < 0 then
-					local ground = floorAt(p, params)
-					if ground and p.Y <= ground.Y + s * 0.3 then
-						landed = CFrame.new(ground) * turn * spin
-						landedAt = t
-						part.CFrame = landed :: CFrame
-					end
-				end
-				if t > 3 then
-					part:Destroy()
-					return false
-				end
-			else
-				local since = t - landedAt
-				if since > 1.2 then
-					local a = math.min((since - 1.2) / SINK, 1)
-					part.CFrame = (landed :: CFrame) * CFrame.new(0, -s * 1.2 * a * a, 0)
-					if a >= 1 then
-						part:Destroy()
-						return false
-					end
-				end
-			end
-			return true
-		end)
+		fly(part, s, velocity, k, params)
 	end
+end
+
+--- `count` loose rocks made of the floor at `centre`, for an effect that moves them itself (the tornado's orbit).
+function Crater.rocks(centre: Vector3, count: number, scale: number): { BasePart }
+	local _, material, colour = floorAt(centre, floorParams())
+	local rocks = {}
+	for i = 1, count do
+		local s = SIZES[1 + (i * 3 - 1) % #SIZES] * 0.5 * scale
+		rocks[i] = block(Vector3.new(s, s * 0.8, s * 1.1), material, colour)
+	end
+	return rocks
+end
+
+--- Lets such a rock go at `velocity`: it flies, lands and sinks like any thrown piece.
+function Crater.release(rock: BasePart, velocity: Vector3, index: number)
+	fly(rock, rock.Size.X, velocity, 1 + index % #TILTS, floorParams())
 end
 
 --- A short screen tint for the biggest hits (HBG turns the screen orange for its biggest blows, JJS's Red tints it

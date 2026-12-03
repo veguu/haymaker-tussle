@@ -19,6 +19,7 @@ local Lib = require(ReplicatedStorage.Shared.Config.VfxLibrary)
 local Sfx = require(ReplicatedStorage.Shared.Sfx)
 local FxKit = require(script.Parent.Parent.FxKit)
 local Crater = require(script.Parent.Crater)
+local Tornado = require(script.Parent.Tornado)
 local FrostFx = require(script.Parent.Parent.FrostFx)
 local KitModels = require(script.Parent.Parent.KitModels)
 local M1Fx = require(script.Parent.Parent.M1.M1Fx)
@@ -743,90 +744,23 @@ local function twister(_character: Model, root: BasePart, look: Vector3)
 			return
 		end
 		local centre = floorAt(root.Position + look * cfg.Ahead)
-		local carrier = spot(CFrame.new(centre), cfg.Seconds + 1)
 		local params = solidParams()
-		local nextAt = 0
-		sound("wind_twister", carrier, { cut = cfg.Seconds + 0.2 })
+		-- REDO v2: the funnel is its own module (Kits/Tornado): wind bands that orbit it in 3D, stacked rings, rocks
+		-- carried round, from TSB's and two showcase tornadoes. It stands a little taller than it hits.
+		local tornado = Tornado.new(centre, cfg.Radius, cfg.Tall * 1.5, paletteOf("Twister"), Lib)
+		Crater.ring(centre, 1.2, 3.6, 8, 0.6, 0.6) -- the floor breaks where it forms
+		sound("wind_twister", tornado.part, { cut = cfg.Seconds + 0.2 })
+		tornado:step(0, centre)
 		every(cfg.Seconds, function(t, dt)
 			local move = look * cfg.Speed * dt
 			if not workspace:Raycast(centre + UP * 2, move, params) then
 				centre += move
 			end
-			carrier.CFrame = CFrame.new(centre)
-			if t >= nextAt then
-				nextAt = t + 0.07
-				for level = 0, 2 do
-					burst(
-						"Twister",
-						CFrame.new(centre + UP * (0.8 + level * 2.2))
-							* CFrame.Angles(0, t * 20 + level, 0),
-						{
-							L({
-								name = "funnel ring",
-								tex = Lib.LibWindC,
-								orient = "flat",
-								size = { { 0, 2.4 + level * 1.4 }, { 1, 3.2 + level * 1.6 } },
-								life = { 0.2 },
-								colour = if level == 1 then "light" else "mid",
-								bright = 2.5,
-								emit = 0.25,
-								spin = { 600, 800 },
-								transp = { { 0, 0.3 }, { 1, 1 } },
-								z = 0.5,
-							}),
-						},
-						1,
-						nil,
-						0.3
-					)
-				end
-				burst("Twister", CFrame.new(centre + UP * 2.5), {
-					L({
-						name = "funnel body",
-						tex = Lib.VsCloud,
-						size = { { 0, 4.5 }, { 1, 6 } },
-						life = { 0.25 },
-						colour = "deep",
-						bright = 1,
-						emit = 0,
-						spin = { 400, 600 },
-						rot = { 0, 360 },
-						transp = { { 0, 0.25 }, { 1, 1 } },
-						z = -0.2,
-					}),
-					L({
-						name = "funnel crescents",
-						tex = Lib.VsCrescents,
-						size = 3.5,
-						life = { 0.2 },
-						count = 2,
-						colour = "hot",
-						bright = 3,
-						emit = 0.6,
-						spin = { 700, 900 },
-						rot = { 0, 360 },
-						z = 0.8,
-					}),
-				}, 1, nil, 0.35)
-				burst("Twister", CFrame.new(centre + UP * 0.2), {
-					L({
-						name = "base dust",
-						tex = Lib.GroundDustWide,
-						orient = "flat",
-						size = 5.5,
-						life = { 0.3 },
-						colour = "deep",
-						bright = 0.3,
-						emit = 0,
-						spin = { 300, 400 },
-						transp = { { 0, 0.3 }, { 1, 1 } },
-						z = -0.5,
-					}),
-				}, 1, nil, 0.4)
-			end
+			tornado:step(t, centre)
 			return true
 		end)
 		later(cfg.Seconds, function()
+			tornado:stop()
 			burst("Twister", CFrame.new(centre + UP * 2), {
 				flash(4),
 				L({
@@ -843,7 +777,7 @@ local function twister(_character: Model, root: BasePart, look: Vector3)
 				smoke(Lib.SmokePuffRing, 4, "light", 0.6, 3),
 				sparks(Lib.LibLight, 10, 40, "hot"),
 			}, 1, nil, 0.8)
-			sound("launch", carrier, { volume = 0.8 })
+			sound("launch", tornado.part, { volume = 0.8 })
 		end)
 	end)
 end
