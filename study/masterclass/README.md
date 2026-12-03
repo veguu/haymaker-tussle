@@ -25,6 +25,12 @@ Run everything from this folder with Blender's Python. Outputs go to `out/` and 
 | `tools/fx_bloom.py`, `tools/bloom_act.py`, `show/Flower.luau` | **Bloom**, an original skill: the effects and camera, the two bodies, and the flower |
 | `tools/bloom_sound.py`, `tools/bloomfilm.sh` | Bloom's sound, and its film |
 | `tools/cues.py <wav>` | How busy a soundtrack is, and whether its sounds can be told apart |
+| `tools/act.py`, `tools/stage.py` | Every skill since Star Crusher: the two bodies, the camera with cuts, the sound mix, and reusing layers of a download |
+| `tools/fx_cosmo.py`, `fx_cross`, `fx_thunder`, `fx_tidal`, `fx_inkrise`, `fx_dawn`, `fx_claw` | The seven skills built from the owner's downloads, one file each |
+| `tools/sounds.py`, `tools/mixcheck.sh <skill> <seconds>` | Their sounds, and a check of how busy and loud each one is |
+| `tools/sheet.sh <recording> <start> <frames> <columns>` | Stills of a recording at chosen frames of the scene |
+| `tools/scenefilm.sh` | A film: real speed with sound, then slow |
+| `tools/parts.py <file>` | What an effect file contains |
 | `tools/hear.py <wav>` | What a sound is made of: bands, notes, how soft it starts |
 | `tools/rbx.py`, `tools/rbxw.py` | Read and write Studio files with every property kept |
 | `tools/anims.py` then `tools/unbake_all.py` | Rebuild `out/clips.json` and `out/unbaked.json` after new downloads |

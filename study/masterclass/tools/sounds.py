@@ -35,5 +35,15 @@ def inkrise():
     m.put(B(K(L("b_finish"),.95),hi=6000),49,-6)                                  # the punch
     m.put(T(B(K(L("wave2"),.72),lo=60,hi=1500),.7,.6),76,-15,silent_before=62)    # ink comes down
     return m
+def dawn():
+    m=Mix(5.2); h=B(K(L("glow1"),.5),lo=150,hi=1600)[:int(1.1*SR)]; h=h*np.linspace(0,1,len(h))**1.6; h[-900:]*=np.linspace(1,0,900)
+    m.put(h,76,-17)                                                                 # gather: one low hum that swells and cuts out
+    r=L("b_dragon1"); r=T(B(K(r,1.15),lo=90,hi=4200),.62,.35); r[:1500]*=np.linspace(0,1,1500)
+    m.put(r*np.concatenate([np.linspace(1.5,1,int(.15*SR)),np.ones(len(r)-int(.15*SR))]),82,-9,start=True)     # the beam: one roar, as long as the beam
+    return m
+def claw():
+    m=Mix(4.6); m.put(B(L("b_flap2"),lo=90,hi=2600),60,-21)                         # the turn: one soft flap
+    c=B(L("b_claw1"),lo=70,hi=3800); m.put(c,75,-9,silent_before=66)                 # the swipe that ends in the hit
+    m.put(T(B(L("b_blast1"),lo=50,hi=900),.28,.3),76,-14,silent_before=74); return m
 if __name__=="__main__":
     n=sys.argv[1]; globals()[n]().save(n,.8)
