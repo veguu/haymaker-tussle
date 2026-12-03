@@ -1,12 +1,13 @@
-"""Writes the approved dash punch for the game: Config/AnimClipsDashPunch.luau.
+"""Writes the approved practice moves for the game: Config/AnimClipsBoxer.luau.
 
-python gold/anim/to_game.py <dash.json> [<retimed.json>]      (dash.json comes from dash_punch.py)
+python gold/anim/to_game.py <folder for the bakes>
 
-The game dashes for about 0.22 s and the hit lands 0.04 s after it arrives, so the clip is retimed, not reposed: the lean
-plays during the dash, waits at HOLD, and the punch goes when the dash arrives."""
+Each move is baked by its own script here. A move with `times` is retimed, not reposed: the dash punch was posed at its own
+pace, but the game dashes for about 0.22 s and the hit lands 0.04 s after it arrives, so its lean plays during the dash,
+waits at `hold`, and the punch goes when the dash arrives."""
 
-import json
 import math
+import subprocess
 import sys
 
 sys.path.insert(0, "gold/anim")
@@ -14,27 +15,22 @@ sys.path.insert(0, "gold/tools")
 import r6_clips as R  # noqa: E402
 from pose_lab import curve  # noqa: E402
 
-# game frame, frame of the approved clip
-TIMES = [(0, 0), (7, 9), (13, 18), (16, 24), (27, 38), (57, 78)]
-HOLD, STRIKE, END = 13, 16, 57
+MOVES = {  # the clip's name in the game: its script, the hit frame, and (game frame, frame of the approved clip)
+    "BoxDash": dict(script="dash_punch.py", strike=16, hold=13, times=[(0, 0), (7, 9), (13, 18), (16, 24), (27, 38), (57, 78)]),
+    "BoxUppercut": dict(script="uppercut.py", strike=11),
+}
 JOINTS = ["Torso", "Head", "Right Arm", "Left Arm", "Right Leg", "Left Leg"]
 
-clip = R.load(sys.argv[1])[0][0]
-game, source = zip(*TIMES)
-fast = [False, False, False, True, False, False]
 
-
-def at(frame):
-    return curve(game, source, frame, fast) if 0 < frame < END else source[0 if frame <= 0 else -1]
-
-
-# the curve eases in and out at its ends; the clip already does that itself, so the first and last stretch run straight
-def when(frame):
-    if frame <= 7:
-        return frame * 9 / 7
-    if frame >= 27:
-        return 38 + (frame - 27) * 40 / 30
-    return at(frame)
+def when(times, frame):
+    """The approved clip's frame to show at a game frame. The first and last stretch run straight, the middle is smooth."""
+    if not times:
+        return frame
+    game, source = zip(*times)
+    if frame <= game[1] or frame >= game[-2]:
+        i = 0 if frame <= game[1] else len(times) - 2
+        return source[i] + (frame - game[i]) * (source[i + 1] - source[i]) / (game[i + 1] - game[i])
+    return curve(game, source, frame, [False, False, False, True, False, False])
 
 
 def values(m):
@@ -46,23 +42,23 @@ def values(m):
 lines = [
     "--!strict",
     "-- GENERATED FILE - DO NOT EDIT BY HAND. Source: gold/anim/to_game.py",
-    "-- The Boxer's dash punch. `hold` is the lean it waits in while the dash flies (AnimController:HoldSwing).",
+    "-- The Boxer's remade moves. A clip here replaces the hand-keyed one of the same name (AnimController).",
+    "-- `hold` is the pose a move waits in (AnimController:HoldSwing).",
     "return {",
-    "\tBoxDash = {",
-    "\t\tloop = false,",
-    '\t\tpriority = "Action2",',
-    f"\t\tseconds = {END} / 60,",
-    f"\t\tstrike = {STRIKE} / 60,",
-    f"\t\thold = {HOLD} / 60,",
-    "\t\tframes = {",
 ]
-keys = []
-for f in range(END + 1):
-    poses = {j: clip.transform(j, when(f) / 60) for j in JOINTS}
-    inner = ", ".join(f'["{j}"] = {{ {", ".join(f"{v:g}" for v in values(m))} }}' for j, m in poses.items())
-    lines.append(f"\t\t\t{{ t = {f} / 60, pose = {{ {inner} }} }},")
-    keys.append({"t": f / 60, "poses": {j: {"cf": [*m[:3, 3].tolist(), *m[:3, :3].ravel().tolist()], "style": "Linear", "dir": "Out"} for j, m in poses.items()}})
-lines += ["\t\t},", "\t},", "}", ""]
-open("src/shared/Config/AnimClipsDashPunch.luau", "w", encoding="utf-8", newline="\n").write("\n".join(lines))
-if len(sys.argv) > 2:
-    json.dump([{"id": "game", "name": "game", "loop": False, "keys": keys}], open(sys.argv[2], "w"))
+for name, move in MOVES.items():
+    bake = f"{sys.argv[1]}/{name}.json"
+    subprocess.run([sys.executable, f"gold/anim/{move['script']}", bake], check=True)
+    clip = R.load(bake)[0][0]
+    times = move.get("times")
+    end = times[-1][0] if times else round(clip.length * 60)
+    lines += [f"\t{name} = {{", "\t\tloop = false,", '\t\tpriority = "Action2",', f"\t\tseconds = {end} / 60,", f"\t\tstrike = {move['strike']} / 60,"]
+    if "hold" in move:
+        lines.append(f"\t\thold = {move['hold']} / 60,")
+    lines.append("\t\tframes = {")
+    for f in range(end + 1):
+        poses = ", ".join(f'["{j}"] = {{ {", ".join(f"{v:g}" for v in values(clip.transform(j, when(times, f) / 60)))} }}' for j in JOINTS)
+        lines.append(f"\t\t\t{{ t = {f} / 60, pose = {{ {poses} }} }},")
+    lines += ["\t\t},", "\t},"]
+lines += ["}", ""]
+open("src/shared/Config/AnimClipsBoxer.luau", "w", encoding="utf-8", newline="\n").write("\n".join(lines))

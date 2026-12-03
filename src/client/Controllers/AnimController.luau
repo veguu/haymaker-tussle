@@ -59,8 +59,9 @@ do
 			Clips[name] = clip
 		end
 	end
-	-- The Boxer's dash punch (gold/anim/dash_punch.py). It keeps its legs: the driving knee is half the punch.
-	for name, clip in require(ReplicatedStorage.Shared.Config.AnimClipsDashPunch) :: any do
+	-- The Boxer's remade moves (gold/anim). They replace the hand-keyed clip of the same name. The dash punch isn't in
+	-- the list below: it keeps its legs, because the driving knee is half the punch.
+	for name, clip in require(ReplicatedStorage.Shared.Config.AnimClipsBoxer) :: any do
 		if handClipWanted(name) then
 			Clips[name] = clip
 		end

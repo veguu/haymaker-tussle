@@ -354,6 +354,7 @@ function CombatController:KnitStart()
 		recovery = 0
 		buffered = nil
 		holdAt = nil
+		holdShown = false -- this swing takes over the drawn-back arm; left on, the next frame would cancel it
 		anim:PlaySwing(character, side, windup)
 		fx:Swing(character)
 		self.PunchEvent:Fire("thrown")
