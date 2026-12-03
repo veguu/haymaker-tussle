@@ -260,8 +260,6 @@ function CombatController:KnitStart()
 		lastPress = os.clock()
 		recovery = 0
 		endlag:Start("AirShot", CombatConfig.specialLead("AirShot"))
-		-- This client's own arrow leaves at once along that aim; the server's word comes a moment later.
-		Knit.GetController("WeaponController"):Aim(character, "AirShot", aim)
 		anim:PlaySwing(character, "Charged", 0.05)
 		fx:Swing(character)
 		if specialRequest then

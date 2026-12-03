@@ -2,7 +2,7 @@
 -- M1Fx - the four kits' M1 effects (design/kits/m1_vfx_blueprint_v1.md): the swing of every M1 (hit or miss) and
 -- the hit on contact, each kit in its own look, built only from library textures (Config/VfxLibrary).
 --
--- Each kit's effects are DATA (Fx/M1/M1Boxer, M1Samurai, M1Greataxe, M1Archer): lists of layers. This module turns a
+-- Each kit's effects are DATA (Fx/M1/M1Boxer, Fx/Kits/KitM1Sets): lists of layers. This module turns a
 -- list into emitters on a small invisible carrier welded to the body it belongs to, places each layer at its anchor,
 -- emits each its count after its delay and removes the carrier when the longest layer is over. No code moves a
 -- particle once it is emitted: speed, drag, curves and flipbooks do (the vault method, 63 VFX Creation/How Roblox VFX
@@ -70,22 +70,6 @@ local CLIPS: { [string]: { kit: string, finisher: boolean?, charged: boolean?, a
 		HookRight = { kit = "Boxer" },
 		StraightRight = { kit = "Boxer", finisher = true },
 		BoxCharged = { kit = "Boxer", finisher = true, charged = true },
-		SamCut1 = { kit = "Samurai" },
-		SamCut2 = { kit = "Samurai" },
-		SamCut3 = { kit = "Samurai" },
-		SamCut4 = { kit = "Samurai", finisher = true },
-		SamCharged = { kit = "Samurai", charged = true },
-		SamChargedFull = { kit = "Samurai", charged = true },
-		SamDash = { kit = "Samurai", finisher = true, arc = "SamCut1" },
-		AxeCut1 = { kit = "Greataxe" },
-		AxeCut2 = { kit = "Greataxe" },
-		AxeCut3 = { kit = "Greataxe" },
-		AxeCut4 = { kit = "Greataxe", finisher = true },
-		AxeDash = { kit = "Greataxe", finisher = true, arc = "AxeCut4" },
-		BowShot = { kit = "Archer" },
-		BowShot2 = { kit = "Archer" },
-		BowShot3 = { kit = "Archer" },
-		BowShotFull = { kit = "Archer", finisher = true, charged = true },
 	}
 -- The elemental kits' strings (Config/AnimClipsKitStyles): `arm` is whatever lands, a fist or a foot.
 do
