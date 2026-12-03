@@ -1,0 +1,77 @@
+-- Take pieces of an original effect out of its model, as a file Rojo can read.
+-- lune run gold/tools/build_pack.luau <unpacked.rbxm> <out.rbxm> <piece path> [<piece path> ...]
+-- The game plays the result with src/client/Fx/Pack/PackFx. Nothing about the look is changed here: sounds, camera shake
+-- and editor leftovers are dropped, and what Rojo's older format can't hold is kept as attributes for PackFx to restore.
+local fs = require("@lune/fs")
+local process = require("@lune/process")
+local roblox = require("@lune/roblox")
+local Instance = roblox.Instance
+
+local KEEP =
+	{ EmitCount = true, EmitDelay = true, Duration = true, MinInitRot = true, MaxInitRot = true }
+local DROP = { Sound = true, RayValue = true, Folder = true, LocalScript = true }
+
+local root = roblox.deserializeModel(fs.readFile(process.args[1]))
+local function find(path: string)
+	local node
+	for name in path:gmatch("[^/]+") do
+		local found
+		for _, child in if node then node:GetChildren() else root do
+			if child.Name == name then
+				found = child
+				break
+			end
+		end
+		node = assert(found, "no piece " .. path)
+	end
+	return node
+end
+
+local function read(item, property: string)
+	local ok, value = pcall(function()
+		return item[property]
+	end)
+	return if ok then value else nil
+end
+
+local out = Instance.new("Folder")
+out.Name = "Pack"
+local emitters, fliers = 0, 0
+for i = 3, #process.args do
+	local piece = find(process.args[i]):Clone()
+	for _, item in piece:GetDescendants() do
+		if DROP[item.ClassName] then
+			item:Destroy()
+			continue
+		end
+		local ease = item:GetAttribute("Easing_Curve")
+		for name in item:GetAttributes() do
+			if not KEEP[name] then
+				item:SetAttribute(name, nil) -- the curves are raw bytes, which a sync can't carry as text
+			end
+		end
+		if ease and #ease >= 32 then
+			-- the piece's speed along its path: one cubic curve, as four x,y points
+			local numbers = {}
+			local raw = buffer.fromstring(ease)
+			for k = 0, 7 do
+				table.insert(numbers, string.format("%.4f", buffer.readf32(raw, k * 4)))
+			end
+			item:SetAttribute("Ease", table.concat(numbers, " "))
+			fliers += 1
+		end
+		if item.ClassName == "ParticleEmitter" then
+			emitters += 1
+			local layout = read(item, "FlipbookLayout")
+			local grid = read(item, "FlipbookIncompatible")
+			item:SetAttribute("Grid", if layout == nil and grid then grid else nil)
+			if layout == nil then
+				item.FlipbookLayout = roblox.Enum.ParticleFlipbookLayout.Grid4x4
+			end
+			item.FlipbookIncompatible = ""
+		end
+	end
+	piece.Parent = out
+end
+fs.writeFile(process.args[2], roblox.serializeModel({ out }))
+print(emitters .. " emitters, " .. fliers .. " flying pieces, written to " .. process.args[2])

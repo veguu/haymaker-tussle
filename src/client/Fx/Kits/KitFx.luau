@@ -23,6 +23,7 @@ local Tornado = require(script.Parent.Tornado)
 local FrostFx = require(script.Parent.Parent.FrostFx)
 local KitModels = require(script.Parent.Parent.KitModels)
 local M1Fx = require(script.Parent.Parent.M1.M1Fx)
+local PackFx = require(script.Parent.Parent.Pack.PackFx)
 local Sets = require(script.Parent.KitM1Sets)
 
 local specials: any = CombatConfig.Specials
@@ -224,6 +225,11 @@ local function fireBlast(at: Vector3, radius: number)
 	-- research v1 section 2): a big billowing cream-to-orange puff, long rays, then a DARK smoke puff rolling up after
 	-- the bright part is gone, and the screen warmed for a moment.
 	Crater.tint(at, Color3.fromRGB(255, 150, 70), 0.3, 0.25, 40)
+	-- An artist's original explosion in fire colours, made for a blast of radius 9 (owner 2026-12-02: "Yes, put it in").
+	-- What follows is the old blast, for a place that has the scripts but not the model.
+	if PackFx.play("InfernoBlast", at, radius / 9) then
+		return
+	end
 	burst("Fireball", cf, {
 		L({
 			name = "billow",
