@@ -65,7 +65,8 @@ local CombatConfig = {
 		TapSeconds = 0.18, -- M1 held no longer than this is a tap
 		-- The step-in: a chain punch thrown with someone in front (within StepRange, in the punch's lane) steps
 		-- toward them at StepSpeed and coasts off, so a chain thrown standing still keeps up with its own knock.
-		StepSpeed = 18, -- studs/s (about 4 studs of travel)
+		-- 2026-12-03 redo v2: 18 -> 26, so the puncher walks INTO every hit like GPO's strings (research v1 sect. 1).
+		StepSpeed = 26, -- studs/s (about 5 studs of travel)
 		StepRange = 13, -- studs
 		-- How near a puncher throwing a chain comes to whoever is in front: fist's reach, so a jab or straight
 		-- (3.3 to 3.9 studs) lands ON the body, not inside it. Keep it equal to Overrides.Punch.LockMinDistance,
@@ -74,7 +75,10 @@ local CombatConfig = {
 		StepStop = 4.2,
 		ChargeSeconds = 1, -- held this much longer than a tap is a full charge
 		-- The chain's setup punches (hits 1 to 3): no launch.
-		ChainHitstun = 0.2, -- seconds of action lock
+		-- Seconds of action lock. 2026-12-03 redo v2: 0.2 -> 0.45. At 0.2 it ran out before the next chain hit
+		-- (0.31 s apart, plus the 0.12 s queue), so the victim was free between every hit; GPO's stun outlasts the
+		-- gap and is topped up by each hit (design/kits/combat_research_v1.md, section 1).
+		ChainHitstun = 0.45,
 		ChainStagger = 8, -- stagger each adds
 		-- The chain's last punch (hit 4).
 		FinisherLaunch = 70, -- knockback speed, studs/s

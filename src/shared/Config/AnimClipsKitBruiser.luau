@@ -1,16 +1,22 @@
 --!strict
--- AnimClipsKitBruiser - the Bruiser's own clips (design/kits/elemental_kits_blueprint_v1.md section 11), KEYED in Eclipse
--- Animator (projects saved in the place under these names); Shared/KitClipBake turns the keys into frames exactly as
--- Eclipse plays them. Each key: { frame at 60 fps, "<easing to the next key>", pose }. Feet measured within 0.23 studs
--- of the floor on every grounded key (2026-12-02); the charge's stride lifts a foot on purpose.
+-- AnimClipsKitBruiser - the Bruiser's own clips, v2 (design/kits/elemental_redo_blueprint_v2.md section 3; the v1 set
+-- was rejected 2026-12-03 as stiff). Keys: { frame at 60 fps, "<easing to the next key>", pose }; Shared/KitClipBake
+-- bakes them exactly as Eclipse Animator plays keys.
 --
--- Big, slow, all shoulders: the heaviest basics in the game, with long holds and heavy recoveries.
---   BrzHit1  lead hammer hook, a big load and the torso turned through 62 degrees (strike 8)
---   BrzHit2  rear overhand over the top (strike 8)
---   BrzHit3  a short forearm shove across the chest, the body driven in (strike 7)
---   BrzHit4  the finisher (and the charged punch): a full-body rear haymaker swung round, held 14 frames (strike 12)
---   BrzR     the Quake: both fists raised together over 18 frames, rising, then smashed down to a deep squat (strike 24)
---   BrzT     the Charge: head down, the lead shoulder forward, the arms tucked, a heavy running stride
+-- The actor: a big, slow-footed brawler who hits with the shoulders and hips; every punch drags the body forward.
+-- Basis (research v1): GPO Iron Fist's string (the body driving into each hit, a running stride, never back to guard
+-- between hits), TSB Garou's step-in, gallery sheet 73 (knockout and body shot). Rules: light hits are 20 frames with
+-- the strike on frame 6 (the game's 0.1 s startup); each hit ENDS on the next hit's load, so the string is continuous
+-- (hold 3-6 frames, snap in 1-3: vault Guide 9); the finisher keeps a real recovery.
+--   BrzHit1  lead (left) hook: the torso whips right through ~75 degrees, ends loaded for the right hand
+--   BrzHit2  rear (right) overhand, sinking: ends crouched and turned, loaded for the body shot
+--   BrzHit3  left hook to the body from the crouch, digging up: ends with both fists rising for the hammer
+--   BrzHit4  the finisher (and the charged punch): both fists over the head, hammered down, knees dropping
+--   BrzR     the Quake: crouch, rise onto the toes with the fists high, slam both fists into the floor
+--   BrzT     the Charge: shoulder down, head tucked, a heavy driving stride
+--
+-- Measured axes (animations/hand/pose_probe.py, 2026-12-03): Torso +X leans forward, +Z turns to its own left, pz is
+-- height. Right Arm +Z raises forward (90 = level), -X out to the side. Right Leg +Z swings forward, Left Leg +Z back.
 
 local G = {
 	["Torso"] = { 7, 0, -12, 0, 0, 0.09 },
@@ -22,200 +28,165 @@ local G = {
 }
 local RA, LA = G["Right Arm"], G["Left Arm"]
 
--- A pose: torso, head, right arm, left arm, right leg, left leg.
-local function P(
-	t: { number },
-	h: { number },
-	ra: { number },
-	la: { number },
-	rl: { number },
-	ll: { number }
+-- The body below the arms: torso lean (X), turn (Z) and height (pz, negative = down); the head keeps looking at the
+-- target (it counter-turns the torso); the legs keep the feet on the floor (they counter the lean, the turn and the
+-- drop) and take a stride: rStep / lStep in degrees, positive = that foot FORWARD.
+local function B(
+	lean: number,
+	turn: number,
+	drop: number,
+	rStep: number,
+	lStep: number,
+	look: number?
 )
+	local face = look or 0
+	-- A turned AND leaned torso tilts sideways (CFrame.Angles applies the turn inside the lean), lifting one hip and
+	-- dropping the other by about sin(lean) x sin(turn) studs: measured +0.22 / -0.20 at lean 20, turn -40. Each leg
+	-- slides along its length to cancel it, and up by the drop.
+	local tilt = math.sin(math.rad(lean)) * math.sin(math.rad(turn))
 	return {
-		["Torso"] = t,
-		["Head"] = h,
-		["Right Arm"] = ra,
-		["Left Arm"] = la,
-		["Right Leg"] = rl,
-		["Left Leg"] = ll,
+		["Torso"] = { lean, 0, turn, 0, 0, drop },
+		["Head"] = { -lean * 0.6, 0, -turn * 0.85 + face, 0, 0, 0 },
+		-- a forward lean swings the hips back and the feet with them: each leg swings forward by the lean to stay under
+		["Right Leg"] = { 2, -turn * 0.8, lean + rStep, 0, -drop + tilt, 0 },
+		["Left Leg"] = { 1.5, -turn * 0.8, -lean - lStep, 0, -drop - tilt, 0 },
 	}
 end
 
+-- A pose: the body from B plus the two arms.
+local function P(body: { [string]: { number } }, ra: { number }, la: { number })
+	local pose = table.clone(body)
+	pose["Right Arm"] = ra
+	pose["Left Arm"] = la
+	return pose
+end
+
+-- The string's shared poses (each hit's end is the next one's start).
+local LOAD2 = P(
+	B(14, -48, -0.12, -14, 22),
+	{ -30, 0, 128, 0.55, -0.35, -0.35 },
+	{ -10, -30, -112, -0.6, -0.4, -0.45 }
+)
+local LOAD3 = P(
+	B(26, 40, -0.38, -22, 24),
+	{ -10, -20, 120, 0.4, -0.3, -0.5 },
+	{ 10, 15, -62, -0.55, -0.25, -0.3 }
+)
+local LOAD4 = P(
+	B(-6, -8, -0.08, -10, 18),
+	{ -15, -10, 188, 0.2, -0.2, -0.3 },
+	{ -15, 10, -188, -0.2, -0.2, -0.3 }
+)
+
 return {
 	BrzHit1 = {
-		frames = 34,
-		strike = 8,
+		frames = 20,
+		strike = 6,
 		keys = {
-			{ 0, "Sine/InOut", G },
+			{ 0, "Sine/Out", G },
+			-- load: the torso turns left, the left fist drops back and out, weight on the back foot
 			{
-				4,
-				"Sine/Out",
-				P(
-					{ 10, 4, 22, 0.05, 0.1, 0.02 },
-					{ -4, 0, -18, 0, 0, 0 },
-					RA,
-					{ -10, 56, -108, -0.45, -0.3, -0.4 },
-					{ 2, -20, -4, -0.05, 0, 0 },
-					{ 1.5, -20, -22, -0.05, 0, 0 }
-				),
+				3,
+				"Quad/Out",
+				P(B(10, 18, -0.06, -4, 18), RA, { 15, -25, -125, -0.75, -0.45, -0.4 }),
 			},
+			-- strike: the torso whips right, the left arm swings level across the line, lead foot planted
 			{
-				8,
-				"Cubic/Out",
-				P(
-					{ 14, -8, -62, -0.1, -0.2, -0.04 },
-					{ -6, 0, 48, 0, 0, 0 },
-					{ -7.564, 2.755, 160.1, 0.5, -0.85, -0.72 },
-					{ 0, 10, -88, -0.35, 0, -0.2 },
-					{ -18, 50, 22, 0.25, 0.15, -0.15 },
-					{ 14, 52, -30, 0.28, 0, -0.16 }
-				),
-			},
-			{
-				20,
+				6,
 				"Sine/InOut",
-				P(
-					{ 14, -8, -70, -0.11, -0.22, -0.04 },
-					{ -6, 0, 54, 0, 0, 0 },
-					{ -7.564, 2.755, 158, 0.48, -0.87, -0.74 },
-					{ 0, 0, -86, -0.35, 0, -0.2 },
-					{ -21, 54, 25, 0.27, 0.15, -0.16 },
-					{ 16, 56, -32, 0.3, 0, -0.17 }
-				),
+				P(B(20, -40, -0.12, -12, 26), RA, { -20, 35, -96, -0.25, 0, -0.3 }),
 			},
-			{ 34, "Sine/InOut", G },
+			{
+				11,
+				"Quad/InOut",
+				P(B(21, -46, -0.13, -13, 26), RA, { -18, 46, -92, -0.2, 0, -0.3 }),
+			},
+			{ 20, "Sine/InOut", LOAD2 },
 		},
 	},
 	BrzHit2 = {
-		frames = 34,
-		strike = 8,
+		frames = 20,
+		strike = 6,
 		keys = {
-			{ 0, "Sine/InOut", G },
+			{ 0, "Sine/Out", LOAD2 },
 			{
-				4,
-				"Sine/Out",
-				P(
-					{ 2, -2, -30, 0, 0.12, 0.06 },
-					{ -2, 0, 24, 0, 0, 0 },
-					{ -18, -22, 178, 0.45, -0.3, -0.45 },
-					LA,
-					{ 2, 22, -6, 0, -0.02, 0 },
-					{ 1.5, 22, -22, 0, -0.02, 0 }
-				),
+				3,
+				"Quad/Out",
+				P(B(16, -54, -0.18, -18, 24), { -38, 0, 136, 0.6, -0.4, -0.3 }, LOAD2["Left Arm"]),
 			},
+			-- strike: the right fist comes over the top and down, the body sinking behind it
+			{ 6, "Sine/InOut", P(B(30, 38, -0.3, -24, 28), { -12, -22, 96, 0.15, 0, -0.35 }, LA) },
 			{
-				8,
-				"Cubic/Out",
-				P(
-					{ 18, 6, 46, 0.08, -0.3, -0.12 },
-					{ -12, 0, -38, 0, 0, 0 },
-					{ 0, -6, 78, 0.38, 0.1, -0.3 },
-					{ -10, -6, -176, -0.85, -0.75, -0.6 },
-					{ 6, -42, 12, 0, 0.26, 0.08 },
-					{ -6, -40, -24, 0, 0.04, 0 }
-				),
-			},
-			{
-				20,
+				11,
 				"Quad/InOut",
-				P(
-					{ 19, 6, 50, 0.09, -0.32, -0.12 },
-					{ -12, 0, -41, 0, 0, 0 },
-					{ 0, -8, 74, 0.38, 0.12, -0.3 },
-					{ -10, -6, -174, -0.85, -0.75, -0.6 },
-					{ 6, -46, 12, 0, 0.26, 0.08 },
-					{ -6, -44, -25, 0, 0.04, 0 }
-				),
+				P(B(31, 44, -0.33, -24, 28), { -10, -26, 90, 0.12, 0, -0.35 }, LA),
 			},
-			{ 34, "Sine/InOut", G },
+			{ 20, "Sine/InOut", LOAD3 },
 		},
 	},
 	BrzHit3 = {
-		frames = 30,
-		strike = 7,
+		frames = 20,
+		strike = 6,
 		keys = {
-			{ 0, "Sine/InOut", G },
+			{ 0, "Sine/Out", LOAD3 },
 			{
 				3,
-				"Sine/Out",
+				"Quad/Out",
 				P(
-					{ 4, 0, 14, 0, 0.12, 0.05 },
-					{ -2, 0, -10, 0, 0, 0 },
-					RA,
-					{ -10, 0, -150, -0.7, -0.5, -0.5 },
-					{ 2, -10, -3, 0, 0, 0 },
-					{ 1.6, -10, -23, 0, 0, 0 }
+					B(28, 46, -0.42, -22, 24),
+					LOAD3["Right Arm"],
+					{ 14, 10, -56, -0.6, -0.25, -0.25 }
 				),
 			},
+			-- strike: the left fist digs up into the body, the torso turning right and rising a little
 			{
-				7,
-				"Cubic/Out",
-				P(
-					{ 16, 0, -26, 0, -0.45, -0.1 },
-					{ -6, 0, 20, 0, 0, 0 },
-					{ -7.564, 2.755, 160.1, 0.6, -0.8, -0.66 },
-					{ 0, -70, -92, 0.3, -0.2, -0.3 },
-					{ 3, 24, 10, 0, 0.08, 0.1 },
-					{ 0, 22, -26, 0, 0.08, 0 }
-				),
-			},
-			{
-				17,
+				6,
 				"Sine/InOut",
-				P(
-					{ 16, 0, -28, 0, -0.47, -0.1 },
-					{ -6, 0, 22, 0, 0, 0 },
-					{ -7.564, 2.755, 160.1, 0.6, -0.8, -0.66 },
-					{ 0, -72, -92, 0.3, -0.2, -0.3 },
-					{ 3, 26, 10, 0, 0.08, 0.1 },
-					{ 0, 24, -26, 0, 0.08, 0 }
-				),
+				P(B(20, -34, -0.3, -18, 28), RA, { -14, 42, -78, -0.15, 0, -0.35 }),
 			},
-			{ 30, "Sine/InOut", G },
+			{
+				11,
+				"Quad/InOut",
+				P(B(19, -40, -0.28, -18, 28), RA, { -12, 48, -84, -0.12, 0, -0.35 }),
+			},
+			{ 20, "Sine/InOut", LOAD4 },
 		},
 	},
 	BrzHit4 = {
-		frames = 52,
-		strike = 12,
+		frames = 40,
+		strike = 10,
 		keys = {
-			{ 0, "Sine/InOut", G },
+			{ 0, "Sine/Out", LOAD4 },
+			-- up on the toes, the fists high and back over the head
 			{
-				8,
+				6,
+				"Quad/In",
+				P(
+					B(-12, -4, 0.12, -8, 16),
+					{ -10, -15, 205, 0.1, -0.1, -0.2 },
+					{ -10, 15, -205, -0.1, -0.1, -0.2 }
+				),
+			},
+			-- strike: both fists hammered down onto the target, the knees dropping
+			{
+				10,
 				"Sine/Out",
 				P(
-					{ 6, 0, -42, 0, 0.15, 0.04 },
-					{ -4, 0, 34, 0, 0, 0 },
-					{ -40, 0, -30, 0.2, 0.1, 0.1 },
-					{ -7.564, -2.755, -150, -0.8, -0.6, -0.6 },
-					{ 2, 36, -6, 0, -0.02, 0 },
-					{ 1.5, 36, -22, 0, -0.02, 0 }
+					B(36, 0, -0.5, -20, 30),
+					{ -6, -24, 72, 0.1, 0, -0.4 },
+					{ -6, 24, -72, -0.1, 0, -0.4 }
 				),
 			},
 			{
-				12,
-				"Cubic/Out",
+				22,
+				"Sine/InOut",
 				P(
-					{ 16, 4, 80, 0.12, -0.3, -0.1 },
-					{ -10, 0, -64, 0, 0, 0 },
-					{ 0, -40, 96, 0.2, 0, -0.3 },
-					{ -10, -6, -174, -0.85, -0.75, -0.6 },
-					{ 6, -66, 10, 0, 0.22, 0.08 },
-					{ -6, -64, -24, 0, 0.04, 0 }
+					B(38, 2, -0.52, -20, 30),
+					{ -6, -26, 68, 0.1, 0, -0.4 },
+					{ -6, 26, -68, -0.1, 0, -0.4 }
 				),
 			},
-			{
-				26,
-				"Quad/InOut",
-				P(
-					{ 17, 4, 86, 0.13, -0.32, -0.1 },
-					{ -10, 0, -68, 0, 0, 0 },
-					{ 0, -48, 94, 0.2, 0, -0.3 },
-					{ -10, -6, -172, -0.85, -0.75, -0.6 },
-					{ 6, -70, 10, 0, 0.22, 0.08 },
-					{ -6, -68, -25, 0, 0.04, 0 }
-				),
-			},
-			{ 52, "Sine/InOut", G },
+			{ 40, "Sine/InOut", G },
 		},
 	},
 	BrzR = {
@@ -223,52 +194,43 @@ return {
 		strike = 24,
 		keys = {
 			{ 0, "Sine/InOut", G },
+			-- the load: a crouch, the fists swung down and back
 			{
-				18,
-				"Quad/In",
+				9,
+				"Sine/InOut",
 				P(
-					{ -8, 0, -6, 0, 0.05, 0.15 },
-					{ 6, 0, 4, 0, 0, 0 },
-					{ -12, 0, 176, 0.3, -0.2, -0.5 },
-					{ -12, 0, -176, -0.3, -0.2, -0.5 },
-					{ 2, 0, -3, 0, -0.15, 0 },
-					{ 1.6, 0, -23, 0, -0.15, 0 }
+					B(22, 0, -0.35, -6, 6),
+					{ -10, 0, -30, 0.2, 0, -0.2 },
+					{ -10, 0, 30, -0.2, 0, -0.2 }
 				),
 			},
+			-- the rise: up on the toes, leaning back, both fists over the head
 			{
-				21,
+				19,
 				"Quad/In",
 				P(
-					{ 10, 0, -6, 0, -0.05, 0.05 },
-					{ -4, 0, 4, 0, 0, 0 },
-					{ -8, 0, 120, 0.2, -0.1, -0.4 },
-					{ -8, 0, -120, -0.2, -0.1, -0.4 },
-					{ 2, 0, -3, 0, -0.05, 0 },
-					{ 1.6, 0, -23, 0, -0.05, 0 }
+					B(-14, 0, 0.3, -4, 4),
+					{ -12, 0, 200, 0.1, -0.1, -0.3 },
+					{ -12, 0, -200, -0.1, -0.1, -0.3 }
 				),
 			},
+			-- the slam: the fists into the floor, the body folded over them, the feet wide
 			{
 				24,
 				"Cubic/Out",
 				P(
-					{ 30, 0, -6, 0, -0.3, -0.6 },
-					{ -20, 0, 4, 0, 0, 0 },
-					{ 0, 0, 40, 0.1, 0.1, -0.1 },
-					{ 0, 0, -40, -0.1, 0.1, -0.1 },
-					{ 4, 0, 26, 0, 0.6, 0.2 },
-					{ 0, 0, -36, 0, 0.6, 0 }
+					B(48, 0, -0.85, -10, 10),
+					{ 0, 0, 30, 0.15, 0.1, -0.2 },
+					{ 0, 0, -30, -0.15, 0.1, -0.2 }
 				),
 			},
 			{
-				38,
+				40,
 				"Quad/InOut",
 				P(
-					{ 31, 0, -6, 0, -0.32, -0.58 },
-					{ -21, 0, 4, 0, 0, 0 },
-					{ 0, 0, 38, 0.1, 0.1, -0.1 },
-					{ 0, 0, -38, -0.1, 0.1, -0.1 },
-					{ 4, 0, 26, 0, 0.58, 0.2 },
-					{ 0, 0, -36, 0, 0.58, 0 }
+					B(50, 0, -0.88, -10, 10),
+					{ 0, 0, 28, 0.15, 0.1, -0.2 },
+					{ 0, 0, -28, -0.15, 0.1, -0.2 }
 				),
 			},
 			{ 60, "Sine/InOut", G },
@@ -278,41 +240,42 @@ return {
 		frames = 40,
 		strike = 7,
 		keys = {
-			{ 0, "Sine/InOut", G },
+			{ 0, "Sine/Out", G },
+			-- shoulder down: the left shoulder leads, the head tucked, the arms tight; then a driving stride
 			{
 				7,
-				"Cubic/Out",
+				"Sine/InOut",
 				P(
-					{ 30, 0, -35, 0, 0, -0.25 },
-					{ -26, 0, 26, 0, 0, 0 },
-					{ -10, 0, 40, 0.1, 0, 0.1 },
-					{ 0, -40, -70, 0.2, -0.2, -0.2 },
-					{ 2, 30, -24, 0, 0.25, 0 },
-					{ 0, 30, -4, 0, 0.25, 0 }
+					B(36, -50, -0.15, -28, 30),
+					{ -10, 0, 60, 0.3, 0, -0.2 },
+					{ 10, -30, -70, -0.2, -0.3, -0.3 }
 				),
 			},
 			{
-				20,
+				17,
 				"Sine/InOut",
 				P(
-					{ 30, 0, -35, 0, 0, -0.25 },
-					{ -26, 0, 26, 0, 0, 0 },
-					{ -10, 0, 40, 0.1, 0, 0.1 },
-					{ 0, -40, -70, 0.2, -0.2, -0.2 },
-					{ 2, 30, 10, 0, 0.25, 0 },
-					{ 0, 30, -36, 0, 0.25, 0 }
+					B(38, -50, -0.2, 26, -22),
+					{ -10, 0, 66, 0.3, 0, -0.2 },
+					{ 10, -30, -70, -0.2, -0.3, -0.3 }
+				),
+			},
+			{
+				27,
+				"Sine/InOut",
+				P(
+					B(36, -50, -0.15, -28, 30),
+					{ -10, 0, 60, 0.3, 0, -0.2 },
+					{ 10, -30, -70, -0.2, -0.3, -0.3 }
 				),
 			},
 			{
 				40,
 				"Sine/InOut",
 				P(
-					{ 30, 0, -35, 0, 0, -0.25 },
-					{ -26, 0, 26, 0, 0, 0 },
-					{ -10, 0, 40, 0.1, 0, 0.1 },
-					{ 0, -40, -70, 0.2, -0.2, -0.2 },
-					{ 2, 30, -24, 0, 0.25, 0 },
-					{ 0, 30, -4, 0, 0.25, 0 }
+					B(38, -50, -0.2, 26, -22),
+					{ -10, 0, 66, 0.3, 0, -0.2 },
+					{ 10, -30, -70, -0.2, -0.3, -0.3 }
 				),
 			},
 		},

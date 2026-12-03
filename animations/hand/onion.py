@@ -24,12 +24,6 @@ from mathutils import Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import r6_rig  # noqa: E402
 
-args = sys.argv[sys.argv.index("--") + 1 :]
-clips_path, out_dir = os.path.abspath(args[0]), os.path.abspath(args[1])  # Blender reads "//" paths oddly
-wanted = args[2:]
-os.makedirs(out_dir, exist_ok=True)
-with open(clips_path, encoding="utf-8") as f:
-    clips = json.load(f)
 
 STEP = 3  # frames between ghosts (20 a second)
 W, H = 800, 620
@@ -110,66 +104,95 @@ def motion(a, b):
     return total
 
 
-for name in sorted(clips):
-    if wanted and name not in wanted:
-        continue
-    clip = clips[name]
-    frames = clip["frames"]
-    n = len(frames)
-    strike = clip.get("strike")
-    strike_index = None
-    if strike is not None:
-        strike_index = min(range(n), key=lambda i: abs(frames[i]["t"] - strike))
 
-    scene = reset()
-    floor(scene)
-    rig, body = r6_rig.build_rig()
-    body.hide_render = True
-    picks = list(range(0, n, STEP))
-    if picks[-1] != n - 1:
-        picks.append(n - 1)
-    # the root moves nowhere in these clips; the character faces -Y in Blender (Roblox -Z forward)
-    for i in picks:
-        t = i / max(n - 1, 1)
-        alpha = 0.95 if i == strike_index else 0.35
-        g = ghost(scene, rig, body, frames[i]["pose"], time_colour(t), alpha)
-    if strike_index is not None and strike_index not in picks:
-        ghost(scene, rig, body, frames[strike_index]["pose"], (1, 1, 1, 1), 0.95)
-    scene.display.shading.show_xray = False
-    # Workbench draws object-colour alpha as see-through only with xray off and transparency on
-    scene.display.shading.color_type = "OBJECT"
-    scene.render.film_transparent = False
-    # the game camera: behind the fighter (+Y in Blender is behind, since it faces -Y), above the head
-    behind = camera(scene, "behind", (3.0, 13.0, 7.0), (0, -1.5, 2.4), lens=40)
-    side = camera(scene, "side", (20.0, -1.0, 2.6), (0, -1.0, 2.6), ortho=10.5)
-    tmp = os.path.join(out_dir, "_tmp")
-    os.makedirs(tmp, exist_ok=True)
-    render(scene, behind, os.path.join(tmp, name + "_behind.png"))
-    render(scene, side, os.path.join(tmp, name + "_side.png"))
 
-    # key poses: local minima of motion between neighbouring frames, plus the strike, as solid figures in a row
-    speeds = [motion(frames[i]["pose"], frames[min(i + 1, n - 1)]["pose"]) for i in range(n)]
-    keys = [0]
-    for i in range(1, n - 1):
-        if speeds[i] <= speeds[i - 1] and speeds[i] <= speeds[i + 1] and i - keys[-1] >= 4:
-            keys.append(i)
-    if strike_index is not None and strike_index not in keys:
-        keys.append(strike_index)
-    keys.append(n - 1)
-    # the filmstrip shows every STEP-th frame (and the strike), so spacing and holds read along the row
-    keys = sorted(set(picks + ([strike_index] if strike_index is not None else [])))[:16]
-    for obj in list(scene.collection.objects):
-        if obj.name.startswith("ghost"):
-            bpy.data.objects.remove(obj)
-    spacing = 4.0
-    for k, i in enumerate(keys):
-        g = ghost(scene, rig, body, frames[i]["pose"], time_colour(i / max(n - 1, 1)), 1.0)
-        g.location.x -= (k - (len(keys) - 1) / 2) * spacing
-    scene.render.resolution_x, scene.render.resolution_y = 1600, 300
-    # three-quarter from behind (the camera players swing to in combos), orthographic so every figure is equal size
-    strip = camera(scene, "strip", (14.0, 22.0, 7.0), (0, 0, 2.4), ortho=len(keys) * spacing * 0.95)
-    render(scene, strip, os.path.join(tmp, name + "_strip.png"))
-    labels = ",".join(f"{frames[i]['t']:.2f}" for i in keys)
-    with open(os.path.join(tmp, name + "_keys.txt"), "w") as f:
-        f.write(f"{name}: {n} frames ({frames[-1]['t']:.2f} s), strike {strike}, key poses at {labels}\n")
-    print("rendered", name)
+def feet(rig):
+    """Each foot's lowest corner above the floor (studs), from the posed rig: (right, left)."""
+    out = []
+    parts = r6_rig.part_matrices(rig)
+    for leg in ("Right Leg", "Left Leg"):
+        m = parts[leg]
+        low = min((m @ Vector((x, -1.0, z))).y for x in (-0.5, 0.5) for z in (-0.5, 0.5))
+        out.append(r6_rig.ROOT_HEIGHT + low)
+    return out
+
+
+def main():
+    args = sys.argv[sys.argv.index("--") + 1 :]
+    clips_path, out_dir = os.path.abspath(args[0]), os.path.abspath(args[1])  # Blender reads "//" paths oddly
+    wanted = args[2:]
+    os.makedirs(out_dir, exist_ok=True)
+    with open(clips_path, encoding="utf-8") as f:
+        clips = json.load(f)
+    for name in sorted(clips):
+        if wanted and name not in wanted:
+            continue
+        clip = clips[name]
+        frames = clip["frames"]
+        n = len(frames)
+        strike = clip.get("strike")
+        strike_index = None
+        if strike is not None:
+            strike_index = min(range(n), key=lambda i: abs(frames[i]["t"] - strike))
+
+        scene = reset()
+        floor(scene)
+        rig, body = r6_rig.build_rig()
+        body.hide_render = True
+        picks = list(range(0, n, STEP))
+        foot_log = []
+        if picks[-1] != n - 1:
+            picks.append(n - 1)
+        # the root moves nowhere in these clips; the character faces -Y in Blender (Roblox -Z forward)
+        for i in picks:
+            t = i / max(n - 1, 1)
+            alpha = 0.95 if i == strike_index else 0.35
+            g = ghost(scene, rig, body, frames[i]["pose"], time_colour(t), alpha)
+            foot_log.append((frames[i]["t"], *feet(rig)))
+        if strike_index is not None and strike_index not in picks:
+            ghost(scene, rig, body, frames[strike_index]["pose"], (1, 1, 1, 1), 0.95)
+        scene.display.shading.show_xray = False
+        # Workbench draws object-colour alpha as see-through only with xray off and transparency on
+        scene.display.shading.color_type = "OBJECT"
+        scene.render.film_transparent = False
+        # the game camera: behind the fighter (+Y in Blender is behind, since it faces -Y), above the head
+        behind = camera(scene, "behind", (3.0, 13.0, 7.0), (0, -1.5, 2.4), lens=40)
+        side = camera(scene, "side", (20.0, -1.0, 2.6), (0, -1.0, 2.6), ortho=10.5)
+        tmp = os.path.join(out_dir, "_tmp")
+        os.makedirs(tmp, exist_ok=True)
+        render(scene, behind, os.path.join(tmp, name + "_behind.png"))
+        render(scene, side, os.path.join(tmp, name + "_side.png"))
+
+        # key poses: local minima of motion between neighbouring frames, plus the strike, as solid figures in a row
+        speeds = [motion(frames[i]["pose"], frames[min(i + 1, n - 1)]["pose"]) for i in range(n)]
+        keys = [0]
+        for i in range(1, n - 1):
+            if speeds[i] <= speeds[i - 1] and speeds[i] <= speeds[i + 1] and i - keys[-1] >= 4:
+                keys.append(i)
+        if strike_index is not None and strike_index not in keys:
+            keys.append(strike_index)
+        keys.append(n - 1)
+        # the filmstrip shows every STEP-th frame (and the strike), so spacing and holds read along the row
+        keys = sorted(set(picks + ([strike_index] if strike_index is not None else [])))[:16]
+        for obj in list(scene.collection.objects):
+            if obj.name.startswith("ghost"):
+                bpy.data.objects.remove(obj)
+        spacing = 4.0
+        for k, i in enumerate(keys):
+            g = ghost(scene, rig, body, frames[i]["pose"], time_colour(i / max(n - 1, 1)), 1.0)
+            g.location.x -= (k - (len(keys) - 1) / 2) * spacing
+        scene.render.resolution_x, scene.render.resolution_y = 1600, 300
+        # three-quarter from behind (the camera players swing to in combos), orthographic so every figure is equal size
+        strip = camera(scene, "strip", (14.0, 22.0, 7.0), (0, 0, 2.4), ortho=len(keys) * spacing * 0.95)
+        render(scene, strip, os.path.join(tmp, name + "_strip.png"))
+        labels = ",".join(f"{frames[i]['t']:.2f}" for i in keys)
+        with open(os.path.join(tmp, name + "_keys.txt"), "w") as f:
+            f.write(f"{name}: {n} frames ({frames[-1]['t']:.2f} s), strike {strike}, key poses at {labels}\n")
+            f.write("  feet (t: right, left above floor): ")
+            f.write("  ".join(f"{t:.2f}: {r:+.2f} {lft:+.2f}" for t, r, lft in foot_log) + "\n")
+        print("rendered", name)
+        print("FEET", name, " ".join(f"{t:.2f}:{r:+.2f}/{lft:+.2f}" for t, r, lft in foot_log))
+
+
+if __name__ == "__main__":
+    main()
