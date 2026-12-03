@@ -517,11 +517,13 @@ local SoundBank: { [string]: Entry } = {
 		name = "HT ice_wall (Frost Glacier spikes)",
 		creator = "Haymaker Tussle (Adobe Firefly)",
 	},
+	-- The Frostbite's dash: one soft swoosh, 93% of it under 2 kHz. (The Firefly ice crackle it had, 80% of it over
+	-- 2 kHz, "sounds like nails scratching chalkboard": the owner, 2026-12-02.)
 	["ice_freeze"] = {
-		takes = { { id = 107392326025562, length = 1.2, start = 0, volume = 0.9 } },
+		takes = { { id = 9113069900, length = 2.43, start = 0.92, volume = 1.1 } },
 		looped = false,
-		name = "HT ice_freeze (Frost Frostbite snap)",
-		creator = "Haymaker Tussle (Adobe Firefly)",
+		name = "Air Fingers Short Swooshing Bursts Sucking 2 (SFX)",
+		creator = "ProSoundEffects",
 	},
 	["wind_twister"] = {
 		takes = { { id = 106574388024345, length = 1.6, start = 0, volume = 0.6 } },

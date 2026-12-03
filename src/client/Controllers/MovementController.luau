@@ -109,6 +109,9 @@ export type Flight = {
 	-- exitSpeed, covering the same distance in the same time. Without one it is `speed` throughout.
 	taper: number?,
 	behind: number?, -- never closer than this to a fighter ahead: it follows them instead of running through
+	-- A blink: it ends at exactly `distance`. (At this speed one long frame is several studs: measured 2026-12-02, a
+	-- 22-stud step went anywhere from 12 to 30.)
+	exact: boolean?,
 	stopWhen: (() -> boolean)?, -- checked every step: true ends it ("contact")
 	-- Why it ended: "arrived", "landed", "contact", "blocked" (something solid), "stunned" or "knocked".
 	onEnd: ((reason: string) -> ())?,
@@ -1302,6 +1305,9 @@ function MovementController:_bind(
 				reason = "blocked"
 			end
 			if reason then
+				if f.exact and along and reason == "arrived" then
+					root.CFrame += along * (f.distance - travelled)
+				end
 				local keep = f.exitSpeed
 				state = if along
 					then Momentum.moving(state, along.X, along.Z, keep)

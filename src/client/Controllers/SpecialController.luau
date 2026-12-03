@@ -555,6 +555,7 @@ function SpecialController:KnitStart()
 					distance = distance,
 					seconds = distance / speed + 0.05,
 					ground = true,
+					exact = true,
 					exitSpeed = 0,
 				})
 			end
