@@ -31,6 +31,7 @@ export type Layer = {
 	life: { number },
 	count: number,
 	colour: string, -- a palette role
+	over: { Color3 }?, -- instead: these colours in turn over its life
 	bright: number,
 	emit: number?, -- LightEmission
 	z: number?,
@@ -199,7 +200,15 @@ function M1Fx.emitter(
 	e.Size = numberSeq(layer.size, unit)
 	e.Lifetime = NumberRange.new(layer.life[1], layer.life[2] or layer.life[1])
 	e.Transparency = plainSeq(layer.transp or { { 0, 0 }, { 0.7, 0 }, { 1, 1 } })
-	e.Color = ColorSequence.new(palette[layer.colour] or Color3.new(1, 1, 1))
+	if layer.over then
+		local keys = {}
+		for i, colour in layer.over do
+			table.insert(keys, ColorSequenceKeypoint.new((i - 1) / (#layer.over - 1), colour))
+		end
+		e.Color = ColorSequence.new(keys)
+	else
+		e.Color = ColorSequence.new(palette[layer.colour] or Color3.new(1, 1, 1))
+	end
 	e.Brightness = layer.bright * (if layer.hot then hot else 1)
 	e.LightEmission = layer.emit or 1
 	e.LightInfluence = 0

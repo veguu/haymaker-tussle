@@ -1195,6 +1195,43 @@ end
 
 -- ---- DRAGON --------------------------------------------------------------------------------------------------------
 
+local DRAGON_FIRE = {
+	Color3.fromRGB(255, 246, 216),
+	Color3.fromRGB(255, 176, 48),
+	Color3.fromRGB(224, 64, 26),
+	Color3.fromRGB(122, 15, 12),
+}
+local COIL_BURST = 0.31 -- s from the coil's start to its burst
+
+-- Wraps each fighter the breath has really hit (the server has stunned them) in the fire coil, once a breath.
+local function coilCaught(root: BasePart, look: Vector3, caught: { [Instance]: boolean })
+	local cfg = specials.DragonBreath
+	for _, other in CollectionService:GetTagged(COMBATANT_TAG) do
+		local body = other:FindFirstChild("HumanoidRootPart")
+		if
+			caught[other]
+			or other == root.Parent
+			or not body
+			or not body:IsA("BasePart")
+			or other:GetAttribute("HT_Stunned") == nil
+		then
+			continue
+		end
+		local offset = body.Position - root.Position
+		local along = offset:Dot(look)
+		local side = (Vector3.new(offset.X, 0, offset.Z) - look * along).Magnitude
+		if along > 0 and along < cfg.Length + 3 and side < cfg.EndWidth / 2 + 1 then
+			caught[other] = true
+			PackFx.play("DragonCoil", body.Position - UP * 3, 1, nil, body)
+			later(COIL_BURST, function()
+				if body.Parent then
+					sound("fire_blast", body)
+				end
+			end)
+		end
+	end
+end
+
 local function dragonBreath(character: Model, root: BasePart, _look: Vector3)
 	local cfg = specials.DragonBreath
 	local head = character:FindFirstChild("Head")
@@ -1215,6 +1252,7 @@ local function dragonBreath(character: Model, root: BasePart, _look: Vector3)
 	later(cfg.Startup, function()
 		local nextAt = 0
 		sound("dragon_roar", root, { cut = cfg.Seconds })
+		local caught: { [Instance]: boolean } = {} -- who this breath has wrapped in fire
 		-- REDO v2: the screen warms as the fire pours (HBG's and JJS's big moves tint the screen)
 		Crater.tint(root.Position, Color3.fromRGB(255, 150, 70), 0.22, cfg.Seconds, 40)
 		every(cfg.Seconds, function(t)
@@ -1225,39 +1263,42 @@ local function dragonBreath(character: Model, root: BasePart, _look: Vector3)
 			local mouth = (
 				if head and head:IsA("BasePart") then head.Position else root.Position + UP * 1.5
 			) + look * 1.2
+			if t >= cfg.Seconds - COIL_BURST then
+				coilCaught(root, look, caught) -- so that its burst ends the breath
+			end
 			if t >= nextAt then
 				nextAt = t + 0.04
 				local frame = CFrame.lookAt(mouth, mouth + look) * CFrame.Angles(-math.pi / 2, 0, 0)
 				burst("DragonBreath", frame, {
 					L({
 						name = "flame",
-						tex = Lib.VsFlamePuffs,
-						size = { { 0, 1.2 }, { 0.6, 5 }, { 1, 7 } },
-						life = { 0.5, 0.6 },
-						count = 2,
-						colour = "light",
-						bright = 1.4, -- more burns the orange out to white
-						emit = 0.45,
-						speed = { 38, 46 },
+						tex = Lib.UniqueFire,
+						size = { { 0, 2 }, { 0.5, 6 }, { 1, 8 } },
+						life = { 0.4, 0.5 },
+						count = 1,
+						over = DRAGON_FIRE,
+						bright = 2.5,
+						emit = 0, -- solid: glow turned the overlapping puffs into one yellow blob
+						speed = { 44, 54 },
 						drag = 1.2,
-						spread = { 8, 8 },
+						spread = { 7, 7 },
 						rot = { 0, 360 },
 						spin = { -90, 90 },
-						z = 1,
 					}),
 					L({
 						name = "flame core",
-						tex = Lib.VsFlameWisps,
-						size = { { 0, 0.8 }, { 1, 3 } },
-						life = { 0.3 },
+						tex = Lib.UniqueFire,
+						size = { { 0, 1 }, { 1, 4 } },
+						life = { 0.28 },
 						count = 1,
-						colour = "hot",
+						colour = "white",
 						bright = 2.5,
-						emit = 0.8,
-						speed = { 45, 50 },
-						drag = 1.5,
-						spread = { 4, 4 },
-						z = 1.2,
+						emit = 0.2,
+						speed = { 50, 58 },
+						drag = 1.2,
+						spread = { 3, 3 },
+						rot = { 0, 360 },
+						z = 0.4,
 					}),
 					L({
 						name = "flame smoke",
@@ -1265,7 +1306,7 @@ local function dragonBreath(character: Model, root: BasePart, _look: Vector3)
 						size = { { 0, 1.5 }, { 1, 6 } },
 						life = { 0.55, 0.65 },
 						count = 1,
-						colour = "deep",
+						over = { Color3.fromRGB(96, 50, 34), Color3.fromRGB(40, 34, 34) },
 						bright = 0.9,
 						emit = 0,
 						speed = { 32, 38 },
