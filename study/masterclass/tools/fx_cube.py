@@ -11,7 +11,7 @@ def add(S):
     CUBES=("126951455870703",); HEX="72320817855123"; DOT="13887114225"
     def dust(p,n,v,k=1.,dir="Top",spread=(0,0),**q):
         """the specks of every stage: the same cubes, dots and thin lights, only faster or slower"""
-        E(p,"Hex",HEX,(.5,1.5),[(0,0),(.19,.37*k),(1,0)],["00c8ff","0078ff"],B=3,spin=(-50,50),ori="FC",spd=(0,v),drag=5,dir=dir,spread=spread,z=2,n=n,env=.37*k,**q)
+        E(p,"Hex",HEX,(.5,1.5),[(0,0),(.19,.37*k),(1,0)],["00d8ff","0090ff"],B=6,spin=(-50,50),ori="FC",spd=(0,v),drag=5,dir=dir,spread=spread,z=2,n=n,env=.37*k,**q)
         E(p,"Dot",DOT,(.5,1.5),[(0,0),(.2,.62*k),(1,0)],["2c6bff"],B=10,LE=.5,rot=(0,360),spin=(-300,300),ori="FC",spd=(0,v),drag=5,dir=dir,spread=(spread[0]+15,spread[1]+15),z=2,n=n,env=.6*k,**q)
     def pillars(p,n):
         """light that does not fly: it stands, and gets thinner"""
@@ -31,7 +31,7 @@ def add(S):
     fx.move(p,tuple(p.props["CFrame"]),tuple(b[1][1][i]+off[i] for i in range(3))+tuple(b[1][1][3:])); t=P(f,"BoostTo",tuple(b[2][1][i]+off[i] for i in range(3))+tuple(b[2][1][3:])); t.props["AttributesSerialize"]=S.rbxw.attrs(Seconds=.3,Ease="Linear")
     a=A(p,"Fire",(0,0,1)); burst=dict(dur=.2,dir="Back")
     for tx,life,v in(("16846880120",.3,50),("16848303531",.3,100),("16860267787",.2,100)): E(a,"Flame",tx,life,(5,10,fx.EVEN),["54d0ff","0040ff"],B=6.2,tr=(0,1,fx.LATE),sq=(0,.82,fx.EVEN),rot=-90,ori="PAR",spd=v,drag=5,flip="4x4",rate=5,z=-5,**burst)
-    for tx in CUBES: E(p,"Cube",tx,(.1,.5),[(0,0),(.3,1.75),(1,0)],["00c8ff","0078ff"],B=3,sq=G(0,1,.17,.49),rot=90,ori="PAR",spd=(0,120),drag=5,n=5,rate=20,env=1,**burst)
+    for tx in CUBES: E(p,"Cube",tx,(.1,.5),[(0,0),(.3,1.75),(1,0)],["00d8ff","0090ff"],B=6,sq=G(0,1,.17,.49),rot=90,ori="PAR",spd=(0,120),drag=5,n=5,rate=20,env=1,**burst)
     for tx in("16859930558","96626727980511"): E(p,"Fog",tx,(.2,1),G(0,5,.38,.81),["2a8ae0","1048c0"],B=1.6,tr=(.82,1,fx.LATE),rot=(0,360),ori="FC",spd=(20,100),drag=5,flip="4x4",n=20,rate=35,env=2,**burst)
     dust(p,10,100,.8,**burst,rate=50); lens(a,(5,20,fx.EVEN),(.2,.5),"0088ff",3,tr=[(0,1),(.12,.94),(1,1)],n=10,rate=50,**burst)
     a0,a1=A(p,"Near",(0,0,-3.65)),A(p,"Far",(0,0,19.4))
@@ -71,12 +71,12 @@ def add(S):
     for size,col,B,LE,n,zz in((6,"1950ff",1,0,1,3),(4,"15a0ff",5,1,2,4)): E(c,"Star","13903581452",.6,G(0,size,.56,.81),[col],B=B,LE=LE,ori="FC",n=n,z=zz,**on)
     E(a,"Dial","75512937974560",(.7,1.2),G(8,0,.28,.73),["37a0ff","72c0ff"],B=2.9,tr=[(0,1),(.21,0),(.42,0),(1,1)],rot=(0,360),spin=(200,700),spread=(360,360),ori="FC",n=10,env=2,z=2,**on)
     E(a,"Swirl","2048097307",.5,G(7,0,.28,.73),["19b0ff","1d50ff"],B=2.9,tr=[(0,1),(.16,0),(.68,0),(1,1)],rot=(0,360),spin=360,ori="FC",z=2,**on)
-    E(a,"Petal","120078029174414",(.5,1),5,["00c8ff","0078ff"],B=3,rot=(0,360),spread=(360,360),flip="4x4",n=5,z=2,**on)
+    E(a,"Petal","120078029174414",(.5,1),5,["00d8ff","0090ff"],B=6,rot=(0,360),spread=(360,360),flip="4x4",n=5,z=2,**on)
     E(a,"Ray","87617291266023",1.2,10,["2ea0ff","2650ff"],B=2,LE=.5,tr=inout,sq=G(0,1,.5,.9),rot=(0,360),spin=300,spd=.1,spread=(360,360),n=5,z=2,**on)
     E(a,"Flare","90246218106752",.9,G(10,0,.36,.89),["19b0ff","1d50ff"],B=2.9,LE=1,tr=gone,rot=(0,360),ori="FC",z=2,**on); lens(a,G(10,0,.36,.89),1.2,"2060ff",1,tr=gone,z=3,**on)
     E(a,"Ring","18254173589",1.2,G(0,5,.36,.89),["2a90ff"],B=1,LE=.5,tr=G(0,1,.3,.8),ori="FC",flip="4x4",z=2,**on)
     r=fx.ribbon(a,"Thread",[(0,0,0),(5.5,0,-4),(5,0,-11),(0,0,-15)],[("16892370570",["0088ff"],3,.2)],.5,1.2,S.ttrail,A,P); r.props["AttributesSerialize"]=S.rbxw.attrs(Duration=(.5,.5),EmitCount=6,SpreadAngle=(360.,360.,0.))
-    E(r.find("Piece"),"Cube",HEX,.2,(.8,0,fx.EVEN),["00c8ff","0078ff"],B=3,rot=(0,360),spin=(-50,50),ori="FC",n=3,dur=.4,rate=50)
+    E(r.find("Piece"),"Cube",HEX,.2,(.8,0,fx.EVEN),["00d8ff","0090ff"],B=6,rot=(0,360),spin=(-50,50),ori="FC",n=3,dur=.4,rate=50)
     # ---- 199: the slash, on the one tilted plane of the sword
     p=at("slash",(.87,-.41,1.33),(10,1,10),(.95,.28,-.11,-.21,.89,.41,.21,-.37,.91)); a=A(p,"Cut"); burn=["3d90ff","2570ff","2238a2","07124d"]
     for tx,life,size,col,B,rot,w,sq,dr,tr in(("71388668613742",.7,8,burn,1,225,0,0,"Top",0),("112992912425881",.3,7,["31a0ff","2350ff"],4.4,120,0,0,"Bottom",0),("125934554957599",.5,6.5,["2a80ff"],5,0,0,0,"Top",0),("80275361728655",1,8,["2280ff","000c41","000000"],2,-65,0,0,"Top",0),
@@ -94,7 +94,7 @@ def add(S):
         q=S.rbxw.clone(S.props.find(n),S.props); q.name=n+"Ice"; q.props["Name"]=n+"Ice"
         for k in q.walk():
             if k.cls in("Part","MeshPart"):
-                k.props["Color3uint8"]=(.1,.42,1.) if k.name=="Cube2" or n=="Block" else (.02,.07,.3); k.props["Material"]=288 if k.name=="Cube2" or n=="Block" else 256
+                k.props["Color3uint8"]=(.1,.42,1.) if k.name=="Cube2" or n=="Block" else (.05,.28,.95); k.props["Material"]=288 if k.name=="Cube2" or n=="Block" else 256
                 if "TextureID" in k.props: k.props["TextureID"]=""
                 k.props.pop("TextureContent",None)
             if k.cls=="SelectionBox": k.props["Color3"]=(.6,.88,1.)
