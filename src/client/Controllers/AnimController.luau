@@ -59,8 +59,8 @@ do
 			Clips[name] = clip
 		end
 	end
-	-- The Boxer's remade moves (gold/anim). They replace the hand-keyed clip of the same name. The dash punch and
-	-- slam aren't in the list below: they keep their legs (the driving knee, the landing on one knee).
+	-- The Boxer's remade moves (gold/anim). They replace the hand-keyed clip of the same name. The dash punch, slam
+	-- and gut punch aren't in the list below: they keep their legs (the driving knee, the landing, the strides).
 	for name, clip in require(ReplicatedStorage.Shared.Config.AnimClipsBoxer) :: any do
 		if handClipWanted(name) then
 			Clips[name] = clip
@@ -78,7 +78,6 @@ do
 			"BoxHook",
 			"BoxUppercut",
 			"BoxCharged",
-			"BoxGut",
 			"BlockHold",
 			"BlockRock",
 			"GuardBreak",
@@ -231,7 +230,11 @@ local SLAM_HOLD_MAX = 3 -- longer than any dive
 local SLAM_FADE = 0.08
 local ROOT_HEIGHT = 3 -- an R6 body's middle above the floor it stands on
 -- From here on, running off takes the legs back from these clips (0.2 s after the fist lands).
-local FREE_AFTER: { [string]: number } = { [DASH_CLIP] = 28 / 60, [SLAM_CLIP] = 49 / 60 }
+local FREE_AFTER: { [string]: number } = {
+	[DASH_CLIP] = 28 / 60,
+	[SLAM_CLIP] = 49 / 60,
+	BoxGut = 55 / 60,
+}
 local FREE_FADE = 0.2
 local DASH_LEAN_AT = 4 / 60 -- M1 is already held, so the fist is back: skip the part where it goes there
 local DASH_LEAN_FADE = 0.08
@@ -1031,8 +1034,8 @@ function AnimController:PlaySwing(
 			)
 		else
 			track:Play(SWING_FADE, 1, if strike > 0 then math.min(strike / windup, 1) else 1)
-			if chosen == DASH_CLIP then
-				track.TimePosition = Clips[chosen].hold -- its lean never showed: straight to the punch
+			if FREE_AFTER[chosen] then
+				track.TimePosition = Clips[chosen].hold -- what comes before never showed: straight to the punch
 			end
 		end
 	end

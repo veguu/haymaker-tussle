@@ -42,6 +42,7 @@ local book: any = Abilities
 local specials: any = CombatConfig.Specials
 local CAST_ATTRIBUTE = "HT_Casting"
 local MIN_REQUEST_GAP = 0.05
+local GUT_RUN_SLACK = 0.2
 local MOVE_LATENCY = 0.12 -- how long after a client's own move this server sees the body arrive
 local BODY_LAG = 0.25 -- how much later still it can see that body on a slow frame rate or line (measured 2026-12-02: up to 0.3)
 local BLINK_ARRIVE_WAIT = 0.6 -- the longest the blink cut waits to see the body arrive
@@ -305,7 +306,9 @@ function SpecialService:KnitStart()
 			return
 		end
 		cast.armored = true -- the committed striking beat can't be flinched out of by a light hit
-		local untilAt = os.clock() + cfg.MaxSeconds + MOVE_LATENCY
+		-- (measured 2026-12-02: the run takes longer than MaxSeconds to get up to speed, and a long one was seen here
+		-- after the wait had ended, so the punch landed on screen and did nothing)
+		local untilAt = os.clock() + cfg.MaxSeconds + MOVE_LATENCY + GUT_RUN_SLACK
 		while os.clock() < untilAt and live(cast, character) do
 			local root = Combatants.rootOf(character)
 			if not root then

@@ -19,6 +19,7 @@ MOVES = {  # the clip's name in the game: its script, the hit frame, and (game f
     "BoxDash": dict(script="dash_punch.py", strike=16, hold=13, times=[(0, 0), (7, 9), (13, 18), (16, 24), (27, 38), (57, 78)]),
     "BoxUppercut": dict(script="uppercut.py", strike=11),
     "BoxSlam": dict(script="slam.py", strike=37, hold=32),
+    "BoxGut": dict(script="gut.py", strike=43, hold=39),
 }
 JOINTS = ["Torso", "Head", "Right Arm", "Left Arm", "Right Leg", "Left Leg"]
 

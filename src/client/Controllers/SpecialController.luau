@@ -243,12 +243,15 @@ function SpecialController:KnitStart()
 	-- How long a special's RUN takes to reach its speed (rework-13: both used to jump from rest to full speed
 	-- in one frame, 0 to 75 studs/s).
 	local RUN_RAMP = 0.14
+	local GUT_WINDUP = 4 / 60 -- from reaching someone to the fist in the belly
+	-- The run-in plays as it is; the punch at the end of it goes when he gets there (onEnd below).
 	play.GutPunch = function(character, root, cfg, token)
-		anim:PlaySwing(character, "Gut", cfg.Startup + 0.12)
+		anim:HoldSwing(character, "Gut")
 		afterStartup(token, cfg.Startup, function()
 			local dir = facing(root)
 			local distance = clip(root.Position, dir, cfg.Speed * cfg.MaxSeconds)
 			if distance < 1 then
+				anim:PlaySwing(character, "Gut", GUT_WINDUP)
 				return
 			end
 			fx:PropelGust(character, distance / cfg.Speed, 0)
@@ -260,12 +263,13 @@ function SpecialController:KnitStart()
 				ramp = RUN_RAMP, -- the first steps build up to the run
 				ground = true,
 				exitSpeed = 12, -- a skid on a miss
+				behind = 3.5, -- never through the one he is punching
 				stopWhen = function(): boolean
 					return foeAhead(root, dir, cfg.Contact)
 				end,
 				onEnd = function(reason: string)
-					if reason == "contact" and character.Parent then
-						anim:PlaySwing(character, "Right", 0.04)
+					if reason ~= "stunned" and reason ~= "knocked" and character.Parent then
+						anim:PlaySwing(character, "Gut", GUT_WINDUP) -- on a miss it swings at nothing
 					end
 				end,
 			})
@@ -648,6 +652,20 @@ function SpecialController:KnitStart()
 				end
 				return
 			end
+			if
+				skillId == "GutPunch"
+				and character ~= player.Character
+				and typeof(character) == "Instance"
+				and character:IsA("Model")
+			then
+				-- Someone else's run-in is over: he reached someone (or missed), or was stopped.
+				if why == "done" then
+					anim:PlaySwing(character, "Gut", GUT_WINDUP)
+				else
+					anim:CancelSwing(character)
+				end
+				return
+			end
 			if character ~= player.Character or type(skillId) ~= "string" then
 				return
 			end
@@ -693,6 +711,15 @@ function SpecialController:KnitStart()
 				end
 				return
 			end
+			if skillId == "GutPunch" then
+				anim:HoldSwing(character, "Gut")
+				task.delay(cfg.Startup, function()
+					if character.Parent then
+						fx:PropelGust(character, 0.3, 0)
+					end
+				end)
+				return
+			end
 			anim:PlaySwing(
 				character,
 				if skillId == "ArrowRain"
@@ -704,7 +731,7 @@ function SpecialController:KnitStart()
 					else "Right",
 				cfg.Startup
 			)
-			if skillId == "GutPunch" or skillId == "BlinkCut" or skillId == "Spin" then
+			if skillId == "BlinkCut" or skillId == "Spin" then
 				task.delay(cfg.Startup, function()
 					if character.Parent then
 						fx:PropelGust(character, 0.3, 0)
