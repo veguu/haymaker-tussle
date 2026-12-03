@@ -170,9 +170,9 @@ local VfxLibrary: { [string]: Texture } = {
 		"vfxstudio",
 		"Cartoony smoke [Flipbook Particle]",
 		11632052078,
-		4,
-		4,
-		16
+		8,
+		8,
+		64 -- 8x8: VFX Studio lists grid 8 and the sheet shows 8 puffs a row (was 4, 4, 16)
 	),
 	VsDust = t(1018, "vfxstudio", "Images/Dust", 105131408419595, 8, 8, 64),
 	VsSparkles = t(1019, "vfxstudio", "Images/sparkle_flip", 115317702570755, 4, 4, 16),
@@ -186,15 +186,6 @@ local VfxLibrary: { [string]: Texture } = {
 	-- Redo v2 (2026-12-03), picked by sight from a Studio board against the ground-slam references (HBG's crater,
 	-- the "Ground Slam" showcase jLa_4IxpUxc: puffy shaded smoke and glowing floor cracks).
 	VsCloudPuffs = t(1027, "vfxstudio", "Images/cloudsdust", 12447064407, 4, 4, 16), -- shaded cartoon cloud puffs
-	VsCartoonSmoke = t(
-		1028,
-		"vfxstudio",
-		"Cartoony smoke [Flipbook Particle]",
-		11632052078,
-		8,
-		8,
-		64
-	), -- white billow
 	VsCrackWeb = t(1029, "vfxstudio", "Images/Crack_16_Big_01", 93520831389146, 1, 1, 1), -- bright spider-web cracks
 }
 
