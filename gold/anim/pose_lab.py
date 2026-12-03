@@ -5,6 +5,7 @@ A key is (frame, pose). Space is Roblox's: x right, y up from the HumanoidRootPa
   up    where the top of the torso points (its lean), any length
   pos   the torso's middle
   R, L  where each fist is          RF, LF  where each foot's sole is
+  RE, LE  where each elbow is, from the middle of the torso (SHOULDER_R / SHOULDER_L = the arm is straight)
   face  degrees the head turns, and how far the chin is down
 Values between keys follow a smooth curve that never overshoots. "snap" keys are passed at full speed.
 
@@ -21,7 +22,9 @@ import numpy as np
 sys.path.insert(0, "gold/tools")
 import r6_clips as R  # noqa: E402
 
-FIELDS = {"yaw": 1, "up": 3, "pos": 3, "R": 3, "L": 3, "RF": 3, "LF": 3, "face": 2}
+FIELDS = {"yaw": 1, "up": 3, "pos": 3, "R": 3, "L": 3, "RE": 3, "LE": 3, "RF": 3, "LF": 3, "face": 2}
+SHOULDER_R, SHOULDER_L = (1.4, 0.6, 0), (-1.4, 0.6, 0)
+DOWN = np.array([0, -1.0, 0])
 
 
 def curve(times, values, t, fast):
@@ -66,16 +69,6 @@ def place(turn, at):
     return m
 
 
-def limb(body, top, tip, hang):
-    """A limb whose end is at `tip`, in line with the joint at `top`; `hang` is its turn when it points down the body."""
-    way = unit(tip - top)
-    turn = swing(body[:3, :3] @ hang @ np.array([0, -1.0, 0]), way) @ body[:3, :3] @ hang
-    return place(turn, tip - way)
-
-
-AHEAD = np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0]], float).T  # an arm held out in front
-
-
 def world(p):
     yaw = np.radians(p["yaw"][0])
     up = unit(p["up"])
@@ -87,14 +80,68 @@ def world(p):
     ry = np.array([[np.cos(turn), 0, np.sin(turn)], [0, 1, 0], [-np.sin(turn), 0, np.cos(turn)]])
     rx = np.array([[1, 0, 0], [0, np.cos(-chin), -np.sin(-chin)], [0, np.sin(-chin), np.cos(-chin)]])
     head = ry @ rx
-    return {
-        "Torso": torso,
-        "Head": place(head, at(0, 1, 0) + head @ np.array([0, 0.5, 0])),
-        "Right Arm": limb(torso, at(1.4, 0.6, 0), p["R"], AHEAD),
-        "Left Arm": limb(torso, at(-1.4, 0.6, 0), p["L"], AHEAD),
-        "Right Leg": limb(torso, at(0.5, -0.8, 0), p["RF"], np.eye(3)),
-        "Left Leg": limb(torso, at(-0.5, -0.8, 0), p["LF"], np.eye(3)),
+    tips = {  # each limb as where its end is, and the point its other end comes from
+        "Right Arm": (p["R"], at(*p["RE"])),
+        "Left Arm": (p["L"], at(*p["LE"])),
+        "Right Leg": (p["RF"], at(0.5, -0.8, 0)),
+        "Left Leg": (p["LF"], at(-0.5, -0.8, 0)),
     }
+    return {"Torso": torso, "Head": place(head, at(0, 1, 0) + head @ np.array([0, 0.5, 0]))}, tips
+
+
+STANCE = R.load("gold/anim/stance.json")[0][0].pose(0)
+
+
+def stance():
+    """The game's own boxing stance as a key, so clips start and end in it."""
+    torso = STANCE["Torso"]
+    end = lambda part, y: (STANCE[part] @ np.array([0, y, 0, 1.0]))[:3]  # noqa: E731
+    local = lambda v: (np.linalg.inv(torso) @ np.array([*v, 1.0]))[:3]  # noqa: E731
+    head = STANCE["Head"]
+    return dict(
+        yaw=np.degrees(np.arctan2(torso[0, 2], torso[2, 2])), up=torso[:3, 1], pos=torso[:3, 3],
+        R=end("Right Arm", -1), L=end("Left Arm", -1), RE=local(end("Right Arm", 1)), LE=local(end("Left Arm", 1)),
+        RF=end("Right Leg", -1), LF=end("Left Leg", -1),
+        face=(np.degrees(np.arctan2(head[0, 2], head[2, 2])), np.degrees(np.arctan2(head[1, 2], head[1, 1]))),
+    )
+
+
+def about(axis, angle):
+    k = np.array([[0, -axis[2], axis[1]], [axis[2], 0, -axis[0]], [-axis[1], axis[0], 0]])
+    return np.eye(3) + np.sin(angle) * k + (1 - np.cos(angle)) * k @ k
+
+
+def carry(part, tips):
+    """A limb through time, turning only as far as its direction does. Working its turn out afresh on every frame made the
+    arms spin round their own length (the owner: "the arm spins"). What is left over at the end is undone bit by bit."""
+    ways = [unit(tip - top) for tip, top in tips]
+    turns = [swing(STANCE[part][:3, :3] @ DOWN, ways[0]) @ STANCE[part][:3, :3]]
+    for a, b in zip(ways, ways[1:]):
+        turns.append(swing(a, b) @ turns[-1])
+    home = swing(STANCE[part][:3, :3] @ DOWN, ways[-1]) @ STANCE[part][:3, :3]
+    off = home @ turns[-1].T
+    left = np.arctan2(np.array([off[2, 1] - off[1, 2], off[0, 2] - off[2, 0], off[1, 0] - off[0, 1]]) @ ways[-1], np.trace(off) - 1)
+    moved = np.cumsum([0] + [np.arccos(np.clip(a @ b, -1, 1)) + 0.1 for a, b in zip(ways, ways[1:])])
+    share = moved / moved[-1]
+    return [place(about(w, left * s) @ t, tip - w) for w, t, s, (tip, _) in zip(ways, turns, share, tips)]
+
+
+def settle(frames, ease=14):
+    """Ends exactly on the game's stance: what the fields can't express fades in over the last and first frames."""
+    n = len(frames) - 1
+    for part in R.SIZES:
+        for at, near in ((0, range(0, ease)), (n, range(n - ease, n + 1))):
+            fix = np.linalg.inv(frames[at][part]) @ STANCE[part]
+            if np.abs(fix - np.eye(4)).max() < 1e-6:
+                continue
+            q, home = R.to_quat(fix[:3, :3]), fix[:3, 3].copy()
+            changed = {}
+            for f in near:
+                k = 1 - abs(f - at) / ease
+                k = k * k * (3 - 2 * k)
+                changed[f] = frames[f][part] @ R.to_matrix(R.slerp(np.array([1.0, 0, 0, 0]), q, k), home * k)
+            for f, m in changed.items():
+                frames[f][part] = m
 
 
 def soften(track, hit, width):
@@ -128,9 +175,14 @@ def bake(name, keys, hit=None, smooth=2.0):
         values = np.array([full[i][f] for i in own])
         track = np.array([[curve(times, values[:, c], min(t, times[-1]), fast) for c in range(n)] for t in range(end + 1)])
         tracks[f] = soften(track, hit, smooth)
+    bodies, limbs = zip(*[world({f: track[frame] for f, track in tracks.items()}) for frame in range(end + 1)])
+    frames = [dict(b) for b in bodies]
+    for part in limbs[0]:
+        for f, m in enumerate(carry(part, [tips[part] for tips in limbs])):
+            frames[f][part] = m
+    settle(frames)
     out = []
-    for frame in range(end + 1):
-        w = world({f: track[frame] for f, track in tracks.items()})
+    for frame, w in enumerate(frames):
         poses = {}
         for part, (parent, c0, c1) in R.JOINTS.items():
             base = w[parent] if parent else np.eye(4)

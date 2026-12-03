@@ -39,6 +39,40 @@ def kinks(clip):
     return found
 
 
+def spins(clip):
+    """The most each limb rolls round its own length in one frame. Good clips stay under about 17 degrees."""
+    n = int(round(clip.length * 60)) + 1
+    poses = [clip.pose(i / 60) for i in range(n)]
+    out = {}
+    for part in R.TIP:
+        worst = (0, 0)
+        for i, (a, b) in enumerate(zip(poses, poses[1:])):
+            turn = b[part][:3, :3] @ a[part][:3, :3].T
+            axis = np.array([turn[2, 1] - turn[1, 2], turn[0, 2] - turn[2, 0], turn[1, 0] - turn[0, 1]]) / 2
+            size = np.linalg.norm(axis)
+            if size > 1e-9:
+                along = a[part][:3, 1] + b[part][:3, 1]
+                roll = np.degrees(np.arctan2(size, (np.trace(turn) - 1) / 2)) * abs(axis / size @ along / np.linalg.norm(along))
+                worst = max(worst, (round(float(roll)), i))
+        out[part] = f"{worst[0]} at {worst[1]}"
+    return out
+
+
+def through(clip):
+    """Frames where an arm is inside the torso, past where the two normally meet at the shoulder."""
+    n = int(round(clip.length * 60)) + 1
+    grid = np.array([[x, y, z, 1] for x in (-0.35, 0, 0.35) for y in (-0.8, -0.4, 0, 0.3) for z in (-0.35, 0, 0.35)]).T
+    found = {}
+    for i in range(n):
+        q = clip.pose(i / 60)
+        for part in ("Right Arm", "Left Arm"):
+            at = (np.linalg.inv(q["Torso"]) @ q[part] @ grid)[:3]
+            inside = (np.abs(at[0]) < 0.85) & (np.abs(at[1]) < 0.85) & (np.abs(at[2]) < 0.4)
+            if inside.sum() > 2:
+                found.setdefault(part, []).append(i)
+    return {part: " ".join(str(i) for i in f) for part, f in found.items()}
+
+
 def report(clip):
     v = speeds(clip)
     total = sum(v.values()) / len(v)
@@ -56,7 +90,8 @@ def report(clip):
     together = np.mean([np.std([np.argmax(s[a:b]) for s in v.values()]) for a, b in zip([0, *stops], [*stops, len(total)]) if b - a > 3])
     jerk = np.abs(np.diff(total, 2)).mean()
     print(f"  stops between poses: {len(stops)} at {stops};  parts peak {together:.1f} frames apart;  roughness {jerk:.2f}")
-    print("  kinks:", kinks(clip) or "none")
+    print("  kinks:", kinks(clip) or "none", "  most spin in a frame:", spins(clip))
+    print("  arm through the body:", through(clip) or "never")
 
 
 if __name__ == "__main__":
