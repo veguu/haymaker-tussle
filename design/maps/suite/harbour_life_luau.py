@@ -140,5 +140,5 @@ def main(folder, check):
 
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    folder = args[0] if args else os.path.join(ROOT, "design", "maps", "out", "suite", "harbour_life_game")
+    folder = args[0] if args else os.path.join(ROOT, "design", "maps", "out", "suite", "harbour_life_moved")  # sharp-3: harbour_life_move.py's (seven islands moved)
     main(os.path.abspath(folder), "--check" in sys.argv)

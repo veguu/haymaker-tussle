@@ -1239,6 +1239,13 @@ do
 	local lanes = {}
 	for _, lane in harbourEnvironment.clouds.drift.lanes do
 		if lane.across > 0 then
+			-- sharp-3 (2026-12-03): the two lowest (160 and 185) drifted through the ice carvers' bear, whose head stands
+			-- 175 up beyond the fishing huts; at 235 and 240 they clear every island (work/sharp-3/lanes2.luau)
+			local raised = ({ [160] = 235, [185] = 240 })[lane.y]
+			if raised then
+				lane = table.clone(lane)
+				lane.y = raised
+			end
 			table.insert(lanes, lane)
 		end
 	end

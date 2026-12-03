@@ -40,6 +40,17 @@ ONLY = sys.argv[sys.argv.index("--only") + 1].split(",") if "--only" in sys.argv
 LIFE_AT = DATA.setdefault("life", {})
 
 
+# sharp-3 (2026-12-02): `--next`: the owner's new distance (floes, rookery, cliff, ice-breaker moved) and six new islands
+# (harbour_more.py); the places are harbour_places.py's. Without it the build is the map as it stands in the place.
+NEXT = {}
+if "--next" in sys.argv:
+    sys.path.insert(0, _d)
+    import harbour_places
+
+    NEXT = harbour_places.NEXT
+    assert NEXT, "harbour_places.NEXT is empty"
+
+
 def _j(v):
     if isinstance(v, Matrix):
         return [[round(c, 4) for c in r] for r in v]
@@ -94,6 +105,20 @@ def cone(r, h, seg=7, r2=0.0):
     return b
 
 
+def icicle(ib, pts, radii, sides, rng):
+    """An icicle: the tube as approved; on a `--next` build a plain four-sided point of the same length and width (the tubes were
+    41,000 of the map's 271,000 triangles). The tube is still rolled, so every other piece keeps its place."""
+    tube(ib, pts, radii, sides=sides, rng=rng)
+    if not NEXT:
+        return
+    ib.clear()
+    r, z0, z1 = radii[0], pts[0][2], pts[-1][2]
+    top = [ib.verts.new((math.cos(a) * r, math.sin(a) * r, z0)) for a in (0.4, 1.97, 3.54, 5.11)]
+    tip = ib.verts.new((0.0, 0.0, z1))
+    for i in range(4):
+        ib.faces.new((top[(i + 1) % 4], top[i], tip))
+
+
 def flatlump(r, rng, squash=0.3, jitter=0.12):
     """A snow drift or cap: a squashed faceted lump, flat underneath (its foot at -r * squash * 0.35)."""
     return lump(r, rng, squash=squash, jitter=jitter, subdiv=1, flat_bottom=0.35)
@@ -112,6 +137,7 @@ class Isle:
     """One snow island in its own frame: local -y faces the arena (the front), u across, v front-to-back."""
 
     def __init__(self, name, cx, cz, rx, rz, top, depth, rng, region, hole=None, hill=0.0):
+        cx, cz = NEXT.get(name, (cx, cz))
         self.name, self.cx, self.cz, self.rx, self.rz, self.top, self.depth, self.rng, self.reg = name, cx, cz, rx, rz, top, depth, rng, region
         self.hole, self.hill = hole, hill  # hole: the share of the outline that is ICE (a frozen bay or lake) inside a snowy shore
         self.yaw = facing(cx, cz, 0.0, 0.0)
@@ -252,7 +278,7 @@ def snow_isle(I, element="Island", icicles=18, drifts=22):
             u, v = I.edge_at(t, 1.012)
             L = rng.uniform(7.0, 21.0) * (1.0 if q % 2 else 0.55)
             ib = bmesh.new()
-            tube(ib, [(0, 0, 0.6), (0, 0, -L * 0.5), (0, 0, -L)], [rng.uniform(0.9, 1.4), 0.6, 0.08], sides=5, rng=rng)
+            icicle(ib, [(0, 0, 0.6), (0, 0, -L * 0.5), (0, 0, -L)], [rng.uniform(0.9, 1.4), 0.6, 0.08], 5, rng)
             place(element, "ice_icicle", ib, I.M @ T(u, v, top - 4.6), I.reg)
     # drifts on the top toward the edge, so the snow is uneven
     for k in range(drifts):
@@ -306,7 +332,7 @@ def _roof(el, m, w, d, top, rise, rng, reg, over_l=2.0, over_d=1.8, th=1.6, icic
                 y = rng.uniform(-d / 2, d / 2)
                 ib = bmesh.new()
                 ll = rng.uniform(1.6, 4.2)
-                tube(ib, [(0, 0, 0.3), (0, 0, -ll)], [0.45, 0.06], sides=4, rng=rng)
+                icicle(ib, [(0, 0, 0.3), (0, 0, -ll)], [0.45, 0.06], 4, rng)
                 place(el, "ice_icicle", ib, m @ skew @ T(ex, y, ez), reg)
     ridge = bmesh.new()
     tube(ridge, [(0, -(d / 2 + over_d), top + rise + th * 0.7), (0, d / 2 + over_d, top + rise + th * 0.7)], [th * 1.0, th * 1.0], sides=6)
@@ -1235,7 +1261,7 @@ def cliff_isle():
         for k in range(6):
             ib = bmesh.new()
             L = rng.uniform(12.0, 36.0)
-            tube(ib, [(0, 0, 0.8), (0, 0, -L * 0.5), (0, 0, -L)], [rng.uniform(1.4, 2.2), 1.0, 0.12], sides=5, rng=rng)
+            icicle(ib, [(0, 0, 0.8), (0, 0, -L * 0.5), (0, 0, -L)], [rng.uniform(1.4, 2.2), 1.0, 0.12], 5, rng)
             place(el, "ice_icicle", ib, I.M @ T(s_ * (8.0 + k * 2.2), face_v(lip[2] - 2.0) - 1.5, lip[2] + 0.4), reg)  # map3-3: kept under the lip (the outer ones hung in air)
     place(el, "ice_sheet", disc(26.0, 0.6, 20), I.M @ T(pu, pv, y - 0.25), reg)
     fv0 = face_v(y + 2.0)
@@ -1399,14 +1425,17 @@ def floes():
 # ---------------------------------------------------------------------------------- far: a ring of snowy peaks
 def peak(I, rng, h, r):
     """A snowy mountain on a far island: a jagged granite cone, its top 45% white."""
+    if NEXT:  # real ridges (harbour_more.py), the same spot, height and width; rolled on its own so the pines keep their places
+        mountain(I.M @ T(0.0, 20.0, I.surf(0, 20) - 6.0), r * 1.12, h, random.Random(int(h * 7 + abs(I.cx))), I.reg, line=0.46)
     b = cone(r, h, 7)
     for v in b.verts:
         if 0.05 < v.co.z < h - 0.5:
             v.co.x += rng.uniform(-0.12, 0.12) * r * (1 - v.co.z / h)
             v.co.y += rng.uniform(-0.12, 0.12) * r * (1 - v.co.z / h)
-    place("Island", "stone_granite", b, I.M @ T(rng.uniform(-10, 10), 20.0, I.surf(0, 20) - 6.0) @ Rz(rng.uniform(0, 6)), I.reg)
-    s = cone(r * 0.47, h * 0.46, 7)
-    place("Island", "snow_top", s, I.M @ T(0, 20.0, I.surf(0, 20) - 6.0 + h * 0.55) @ Rz(rng.uniform(0, 6)), I.reg)
+    m0, m1 = I.M @ T(rng.uniform(-10, 10), 20.0, I.surf(0, 20) - 6.0) @ Rz(rng.uniform(0, 6)), I.M @ T(0, 20.0, I.surf(0, 20) - 6.0 + h * 0.55) @ Rz(rng.uniform(0, 6))
+    if not NEXT:
+        place("Island", "stone_granite", b, m0, I.reg)
+        place("Island", "snow_top", cone(r * 0.47, h * 0.46, 7), m1, I.reg)
 
 
 def far_peaks():
@@ -1927,6 +1956,12 @@ DATA["jobs"] = {
 ALL_ISLES = {"Town": harbour_town, "Lighthouse": lighthouse_isle, "Bay": bay_isle, "Quay": quay_isle, "Camp": camp_isle, "Racks": racks_isle,
              "Pines": pine_isle, "Cliff": cliff_isle, "Breaker": breaker_isle, "Floes": floes, "Far": far_peaks, "Rookery": rookery_isle,
              "Arena": arena, "Snowmen": snowmen}
+if NEXT:  # the new islands stand after every older one and before the snowmen
+    _p = os.path.join(_d, "harbour_more.py")
+    exec(compile(open(_p, encoding="utf-8").read(), _p, "exec"))  # noqa: S102
+    _last = {k: ALL_ISLES.pop(k) for k in ("Arena", "Snowmen")}
+    ALL_ISLES.update(MORE)  # noqa: F821
+    ALL_ISLES.update(_last)
 BUILDERS = [harbour_town] if SAMPLE else ([ALL_ISLES[n] for n in ONLY] if ONLY else list(ALL_ISLES.values()))
 if GAME:  # map3s-1: the swinging pieces become their own meshes after everything is built, before flush and the paint
     assert not ONLY and not SAMPLE, "--game builds the whole map"
