@@ -476,8 +476,7 @@ function MoveController:KnitStart()
 	run.counter = function()
 		local character = body()
 		if character then
-			-- PROVISIONAL: a quick jab stands in for a counter animation.
-			anim:PlaySwing(character, "Counter", 0.06)
+			anim:Counter(character)
 		end
 		send("move", "counter")
 	end
@@ -847,6 +846,7 @@ function MoveController:KnitStart()
 						note("THEY BLOCKED")
 					end
 				elseif result == "counter" then
+					anim:CounterEnd(defender, true, mine)
 					if theirs then
 						fx:ClashPulse(defender, attacker)
 					end
@@ -859,6 +859,7 @@ function MoveController:KnitStart()
 					end
 				elseif result == "counterMiss" and mine then
 					-- The server dropped the block: the counter met nothing.
+					anim:CounterEnd(defender, false, true)
 					note("COUNTER MISSED")
 					movement:SetBlocking(false)
 					state.blocking = false

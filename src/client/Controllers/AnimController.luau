@@ -59,8 +59,8 @@ do
 			Clips[name] = clip
 		end
 	end
-	-- The Boxer's remade moves (gold/anim). They replace the hand-keyed clip of the same name. The dash punch, slam
-	-- and gut punch aren't in the list below: they keep their legs (the driving knee, the landing, the strides).
+	-- The Boxer's remade moves (gold/anim). They replace the hand-keyed clip of the same name. The dash punch, slam,
+	-- gut punch and counter (BoxHook) aren't in the list below: they keep their legs.
 	for name, clip in require(ReplicatedStorage.Shared.Config.AnimClipsBoxer) :: any do
 		if handClipWanted(name) then
 			Clips[name] = clip
@@ -75,7 +75,6 @@ do
 			"JabLeft",
 			"StraightRight",
 			"BoxHookLeft",
-			"BoxHook",
 			"BoxUppercut",
 			"BoxCharged",
 			"BlockHold",
@@ -165,7 +164,7 @@ local KIT_SWINGS: { [string]: { [string]: string } } = {
 		Charged = "BoxCharged", -- M1 held: an overhand haymaker
 		Gut = "BoxGut", -- T
 		Slam = "BoxSlam", -- the falling hammer fist
-		Counter = "BoxHook", -- the rear hook
+		Counter = "BoxHook", -- a slip, then the right hand over the top
 		DashPunch = "BoxDash",
 		-- Any other plain left or right (the air punch, the barrage's beats) is a jab.
 		Left = "JabLeft",
@@ -234,8 +233,10 @@ local FREE_AFTER: { [string]: number } = {
 	[DASH_CLIP] = 28 / 60,
 	[SLAM_CLIP] = 49 / 60,
 	BoxGut = 55 / 60,
+	BoxHook = 30 / 60,
 }
 local FREE_FADE = 0.2
+local COUNTER_MISS_FADE = 0.2 -- slow: a counter that met nothing leaves him open
 local DASH_LEAN_AT = 4 / 60 -- M1 is already held, so the fist is back: skip the part where it goes there
 local DASH_LEAN_FADE = 0.08
 local DASH_HOLD_MAX = 0.8 -- longer than any dash: a lean still waiting by then has lost its punch
@@ -1094,6 +1095,31 @@ function AnimController:DashLean(model: Model)
 	end
 end
 
+--- A counter attempt: the slip, held for as long as it may catch something (CounterEnd). A kit whose clip has no such
+--- pose throws it whole.
+function AnimController:Counter(model: Model)
+	self:HoldSwing(model, "Counter")
+	local fighter = fighters[model]
+	local clip = fighter and fighter.heldSwing and Clips[fighter.heldSwing]
+	if not clip or fighter.heldSwing ~= KIT_SWINGS.Boxer.Counter then
+		self:PlaySwing(model, "Counter", 0.06)
+	end
+end
+
+--- It caught a hit: the punch goes. Or it met nothing, and the hands come home empty. `mine` is the counter's own client,
+--- which has shown its attempt already.
+function AnimController:CounterEnd(model: Model, caught: boolean, mine: boolean)
+	local fighter = fighters[model]
+	local slipping = fighter ~= nil and fighter.heldSwing == KIT_SWINGS.Boxer.Counter
+	if caught and (slipping or not mine) then
+		local clip = Clips[KIT_SWINGS.Boxer.Counter]
+		self:PlaySwing(model, "Counter", if clip.hold then clip.strike - clip.hold else 0.06)
+	elseif fighter and slipping then
+		fighter.heldSwing = nil
+		self:CancelSwing(model, COUNTER_MISS_FADE)
+	end
+end
+
 --- A slam: the arched fall, held until updateFighter sees the floor coming (a fall has no fixed length). A kit whose
 --- clip has no such pose plays it from the click.
 function AnimController:Slam(model: Model)
@@ -1193,14 +1219,14 @@ end
 
 --- A swing the server refused or that got beaten stops here, so it doesn't play through someone.
 --- Anything waiting on its strike still gets shown, because that came from the server.
-function AnimController:CancelSwing(model: Model?)
+function AnimController:CancelSwing(model: Model?, fade: number?)
 	local fighter = model and fighters[model]
 	if not fighter or not fighter.swingName then
 		return
 	end
 	local track = fighter.tracks[fighter.swingName]
 	if track and track.IsPlaying then
-		track:Stop(FAST_FADE)
+		track:Stop(fade or FAST_FADE)
 	end
 	fighter.swingName = nil
 	local waiting = fighter.strikePending

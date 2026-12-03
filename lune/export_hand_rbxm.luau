@@ -113,7 +113,6 @@ local RUN_LIST = {
 	"JabLeft",
 	"StraightRight",
 	"BoxHookLeft",
-	"BoxHook",
 	"BoxUppercut",
 	"BoxCharged",
 	"BlockHold",
