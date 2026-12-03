@@ -78,7 +78,9 @@ local CombatConfig = {
 		-- Seconds of action lock. 2026-12-03 redo v2: 0.2 -> 0.45. At 0.2 it ran out before the next chain hit
 		-- (0.31 s apart, plus the 0.12 s queue), so the victim was free between every hit; GPO's stun outlasts the
 		-- gap and is topped up by each hit (design/kits/combat_research_v1.md, section 1).
-		ChainHitstun = 0.45,
+		-- 0.45 -> 0.55 the same day: measured on a real four-hit string, 0.45 ended 0.01 s before the finisher landed
+		-- (its startup is 0.08 s longer), so the victim could slip out just before it.
+		ChainHitstun = 0.55,
 		ChainStagger = 8, -- stagger each adds
 		-- The chain's last punch (hit 4).
 		FinisherLaunch = 70, -- knockback speed, studs/s

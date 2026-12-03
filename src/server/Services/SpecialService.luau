@@ -817,15 +817,17 @@ function SpecialService:KnitStart()
 			local wall = workspace:Raycast(at, dir * step, solidParams())
 			local reach = if wall then wall.Distance else step
 			local next = at + dir * reach
-			local half = if travelled + reach >= cfg.BurstFrom and travelled <= cfg.BurstTo
-				then cfg.BurstHalfWidth
-				else cfg.HalfWidth
 			for _, other in others(character) do
+				-- as wide as the ice is where THEY stand: the fan first, then the ridge
+				local ahead = dir:Dot(other.at - from)
+				local half = if ahead >= cfg.BurstFrom and ahead <= cfg.BurstTo
+					then cfg.BurstHalfWidth
+					else cfg.HalfWidth
 				if
 					not thrown[other.model]
 					and math.abs(other.at.Y - at.Y) <= cfg.Tall
 					and Moves.pathGap(at.X, at.Z, next.X, next.Z, other.at.X, other.at.Z) <= half
-					and dir:Dot(other.at - from) > 0 -- never someone beside or behind the caster
+					and ahead > 0 -- never someone beside or behind the caster
 				then
 					thrown[other.model] = true
 					strike(cast, character, other.model, dir, {
