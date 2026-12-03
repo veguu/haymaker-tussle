@@ -1,0 +1,8 @@
+*
+!.gitignore
+!README.md
+!tools
+!tools/*.py
+!tools/*.ps1
+!show
+!show/*.luau
