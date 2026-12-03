@@ -644,3 +644,206 @@ number,texture_id,name,first_seen_in,grid,studs,seconds,glow,brightness,layers_u
 643,1349050856,Multiple Specs 17,WindSmoke,1x1,6.0,2.25,0.0,1.0,1
 644,137596045221383,Wind24,WindSmoke,1x1,25.0,1.25,1.0,0.94,3
 645,70685370455207,Transparenct Blast 5,WindSmoke,1x1,25.0,1.25,1.0,0.1,3
+646,7180700683,13,Combat_System_Test_Place (1),1x1,0.28,1,1,3,2
+647,7008506724,Shield,Combat_System_Test_Place (1),1x1,2.87,1.2,1,10,1
+648,73547327,Blood,Combat_System_Test_Place (1),1x1,2,0.5,0.4,1,1
+649,6490035152,BigSparkle,Combat_System_Test_Place (1),1x1,2,1.5,1,1,6
+650,2812850886,Spark,Combat_System_Test_Place (1),1x1,2.54,0.2,1,1,1
+651,8271495905,Radial,Combat_System_Test_Place (1),1x1,6.31,0.6,0.45,6.46,1
+652,16207759830,DangerKanji,Combat_System_Test_Place (1),1x1,1,1.5,1,1,1
+653,8617980454,Crack,Combat_System_Test_Place (1),1x1,4.68,1.2,0.45,10,1
+654,5123250796,Circle,Combat_System_Test_Place (1),1x1,2.2,0.25,1,1,1
+655,8114157061,Sparks,Combat_System_Test_Place (1),1x1,0.5,2,0.6,4.78,1
+656,7156327608,Slashes,Combat_System_Test_Place (1),1x1,1.66,0.8,0,1,1
+657,134531274,Blood2,Combat_System_Test_Place (1),1x1,0.12,1.5,0.2,1,1
+658,8610473870,CenterPiece,Combat_System_Test_Place (1),1x1,4.68,0.8,0.45,6.46,1
+659,241779220,Blood3,Combat_System_Test_Place (1),1x1,2,1,0.2,1,1
+660,11337924189,eweqqwe,DBZ FX,2x2,5.09,0.3,1,1,3
+661,8667276133,ParticleEmitter,DBZ FX,1x1,10.65,0.2,1,1,2
+662,7000716848,5,DBZ FX,1x1,3.67,0.21,-0.75,0,4
+663,14505769431,ParticleEmitter,DBZ FX,1x1,19.31,1.6,1,1,2
+664,10365552059,ParticleEmitter,DBZ FX,1x1,7.6,0.1,1,3,4
+665,1084999891,ParticleEmitter,DBZ FX,1x1,9.01,0.06,1,3,5
+666,15370174971,ParticleEmitter,DBZ FX,4x4,3.18,0.21,1,1,4
+667,6967099425,5,DBZ FX,1x1,5.12,0.5,1,8,14
+668,7540719572,5,DBZ FX,1x1,2.1,0.35,1,8,2
+669,16746843422,ParticleEmitter,DBZ FX,1x1,41.14,0.07,1,3,2
+670,15269685466,wind,DBZ FX,1x1,14.57,1.6,1,1,2
+671,12444217105,ParticleEmitter,DBZ FX,1x1,14.04,0.13,0,0,13
+672,7162072137,ParticleEmitter,DBZ FX,1x1,10.69,0.1,1,3,4
+673,7216856402,3,Kurukuru,1x1,15,0.2,1,5,3
+674,12160798454,Glow,Kurukuru,1x1,7.5,0.2,0,5,4
+675,14006783533,Flare,Kurukuru,1x1,0.35,0.6,1,10,2
+676,15841621175,embers,Kurukuru,8x8,0.6,1.7,0,25,1
+677,99041440302229,ParticleEmitter,Kurukuru,4x4,5.69,1,0,1,1
+678,16573798532,Inwards Bezier Lines 2,Kurukuru,4x4,22,0.5,1,25,1
+679,11037547494,8,Kurukuru,1x1,25,0.3,1,440,1
+680,18584658493,Main wind body,Kurukuru,1x1,7.32,0.6,0,1,1
+681,8079219224,7,Kurukuru,1x1,18.53,0.5,1,1,1
+682,15413764911,FLAMESHARDS,Kurukuru,4x4,6.83,0.6,0,20,1
+683,8242018934,dots,Kurukuru,1x1,0.43,0.8,0,12,1
+684,7216854591,ToolazyToLabel,Kurukuru,1x1,1.98,0.7,1,10,1
+685,17708477042,reachifyring,Kurukuru,4x4,6.87,0.3,0,5,1
+686,128307569069149,1,Kurukuru,1x1,11,0.5,0.78,10,1
+687,14920879393,22,Kurukuru,4x4,10,0.5,-2,45,1
+688,1084996536,2,Kurukuru,1x1,22,0.5,1,15,1
+689,9997556038,embers1,Kurukuru,1x1,1,2,0,15,1
+690,17889753348,BlueFire,Kurukuru,4x4,4.8,0.6,0,20,1
+691,13348146849,Glow,Kurukuru,1x1,12,0.175,0,5,1
+692,17733110991,Star3,Kurukuru,4x4,13,0.55,0,5,1
+693,15853894417,electricity,Kurukuru,4x4,10,0.4,1,10,1
+694,18584258150,Black Swirling embers,Kurukuru,1x1,10.79,0.7,0,0,3
+695,108680062906792,Main rays,Kurukuru,1x1,8.34,0.7,0.3,5,1
+696,14620496138,Red wind detail,Kurukuru,1x1,10.48,0.5,0,3,3
+697,18584563820,Black outer wind crescents,Kurukuru,1x1,9.14,0.5,0,1,2
+698,14595543880,Smoke,Roblox_TSBG_Combat,4x4,17.09,0.4,1,1,4
+699,1084970835,1,Roblox_TSBG_Combat,1x1,8.1,0.05,1,1,8
+700,12207978910,Pls,Roblox_TSBG_Combat,4x4,15,0.1,1,5,5
+701,12318427204,BiggerPls,Roblox_TSBG_Combat,1x1,25,1.5,1,1,11
+702,16173196755,TP,Roblox_TSBG_Combat,4x4,1,0.35,0.1,3,10
+703,11858203067,TP,Roblox_TSBG_Combat,4x4,1,0.1,0.1,3,5
+704,15254929610,shock2,Roblox_TSBG_Combat,1x1,14.81,2,0,1,6
+705,12262387727,4,Roblox_TSBG_Combat,1x1,15.22,0.2,0.6,4,8
+706,15642850379,4,Roblox_TSBG_Combat,4x4,8.98,1,1,1,8
+707,15539803911,omgspread,Roblox_TSBG_Combat,4x4,15,0.3,1,5,15
+708,10261810912,F2C,Roblox_TSBG_Combat,1x1,26.58,0.2,0.4,1,8
+709,11499447365,HAHAH,Roblox_TSBG_Combat,4x4,1.35,0.25,1,17,16
+710,7216851605,ParticleEmitter,Roblox_TSBG_Combat,1x1,18.86,3.5,0.3,1,5
+711,9132707475,Blast3,Roblox_TSBG_Combat,1x1,18.13,0.4,-1,10,4
+712,9142631906,Ok,Roblox_TSBG_Combat,1x1,20.25,0.3,1,1,5
+713,7216851093,Smoke,Roblox_TSBG_Combat,1x1,3.62,3,0.2,1,12
+714,14968098582,Shock,Roblox_TSBG_Combat,4x4,25,0.3,1,1,5
+715,14505952260,12,Roblox_TSBG_Combat,1x1,1.99,0.4,0,0,4
+716,12403454500,Shock4,Roblox_TSBG_Combat,1x1,22,2,1,0.3,6
+717,9556807995,ShockRea,Roblox_TSBG_Combat,1x1,25,0.3,1,1,13
+718,10447166825,Glints,Roblox_TSBG_Combat,1x1,6.98,0.1,1,1,4
+719,13795988483,Bruu,Roblox_TSBG_Combat,4x4,32.09,0.4,-1,10,8
+720,15800225643,1,Roblox_TSBG_Combat,4x4,7.5,0.6,0,55,4
+721,14068629763,11,Roblox_TSBG_Combat,4x4,11.49,0.3,0.72,5,58
+722,15625480486,1,Roblox_TSBG_Combat,4x4,11.13,0.3,1,1,4
+723,15314016207,6,Roblox_TSBG_Combat,1x1,6.5,0.4,0.4,5,22
+724,8512404223,4,Roblox_TSBG_Combat,1x1,22.66,0.12,1,2,28
+725,14680194852,1,Roblox_TSBG_Combat,1x1,6.45,0.1,0,0,4
+726,11799607237,Smoke,Roblox_TSBG_Combat,8x8,18.15,1.3,0,500,4
+727,12685367098,Wind1,Roblox_TSBG_Combat,1x1,16.93,0.6,1,0.3,4
+728,7160024951,1,Roblox_TSBG_Combat,1x1,17.69,0.12,1,12,12
+729,13993227947,PunchHit,Roblox_TSBG_Combat,1x1,0.18,0.7,0,1,2
+730,8030760338,Stary,Roblox_TSBG_Combat,1x1,0.63,0.25,1,5,19
+731,10050828365,9,Roblox_TSBG_Combat,1x1,1.7,0.13,0.6,15,42
+732,8708637750,Glow,Roblox_TSBG_Combat,1x1,10.37,0.3,1,1,4
+733,9132627063,Blast3,Roblox_TSBG_Combat,1x1,22.91,0.4,-1,10,4
+734,9484877661,Smokey,Roblox_TSBG_Combat,1x1,2.12,0.25,1,5,4
+735,15253620649,Floor2,Roblox_TSBG_Combat,1x1,10,0.2,1,17,20
+736,9220417162,Grad2,Roblox_TSBG_Combat,1x1,24.36,0.2,0,3,8
+737,13305806509,In,Roblox_TSBG_Combat,1x1,10,0.2,0,5,4
+738,14010324404,Smoke,Roblox_TSBG_Combat,4x4,17.14,1,0,2.64,4
+739,13622785046,F1,Roblox_TSBG_Combat,1x1,27.8,0.15,1,1,4
+740,14960943986,Temp,Roblox_TSBG_Combat,1x1,10,0.1,1,1,4
+741,12144047227,Smoke3,Roblox_TSBG_Combat,4x4,4.06,0.6,1,8.31,4
+742,15927895043,16,Roblox_TSBG_Combat,1x1,0.84,0.13,0.6,25,2
+743,14864155491,UmPls,Roblox_TSBG_Combat,4x4,15,0.45,1,1,5
+744,13353274005,BOO,Roblox_TSBG_Combat,1x1,4.83,0.25,1,25,2
+745,10457298633,ASh,Roblox_TSBG_Combat,1x1,14.43,2,0,17,12
+746,15042124428,STreak2,Roblox_TSBG_Combat,4x4,0.98,0.25,1,5,2
+747,15317888667,Dust4,Roblox_TSBG_Combat,1x1,1.94,2.2,0.3,1,1
+748,15317869825,Dust4,Roblox_TSBG_Combat,1x1,1.94,2.2,0.3,1,1
+749,15540697602,TP,Roblox_TSBG_Combat,4x4,1,0.25,0.25,3,10
+750,12470494358,CrescR,Roblox_TSBG_Combat,1x1,12,1.5,0.8,1,3
+751,15288826534,8,Roblox_TSBG_Combat,1x1,2.19,0.35,0.6,12,46
+752,9129150942,Boo2,Roblox_TSBG_Combat,1x1,3,0.25,1,17,2
+753,15541274353,Cesc2,Roblox_TSBG_Combat,4x4,12,1.5,0.8,1,3
+754,14505776454,4,Roblox_TSBG_Combat,1x1,18.45,0.75,1,1,4
+755,11183842680,Inner,Roblox_TSBG_Combat,1x1,40.08,0.1,1,1,4
+756,13712000835,1,Roblox_TSBG_Combat,8x8,17.88,0.45,1,1,4
+757,15311740558,PLS,Roblox_TSBG_Combat,1x1,22,2,1,0.3,3
+758,111445438504982,Slashes2,SlashesThingieLol,4x4,10,0.175,1,25,1
+759,15640022727,Slashes,SlashesThingieLol,4x4,10,0.175,0,25,1
+760,16879608903,ParticleEmitter,SlashesThingieLol,4x4,12.36,0.15,-5,25,1
+761,15638729672,ParticleEmitter,SlashesThingieLol,1x1,14,0.1,0,25,1
+762,81080803470792,Slashes,SlashesThingieLol,4x4,10,0.175,0,25,1
+763,7216848832,Startup,SlashesThingieLol,1x1,27.23,0.2,0,25,2
+764,15401642957,Startup,SlashesThingieLol,1x1,16,0.1,0,25,1
+765,10931118955,Hit,Sword Combat System,1x1,5.34,0.4,1,10,1
+766,7447358016,Lines2,Sword Combat System,1x1,1.15,0.4,1,10,2
+767,10310285221,Smol,battlegroundsFile,1x1,3.06,0.17,1,18,1
+768,9973574373,Flare(1),battlegroundsFile,1x1,7.92,0.3,1,10,2
+769,1084991215,Ring,battlegroundsFile,1x1,2.5,0.35,1,3,1
+770,18226254680,Charge1,battlegroundsFile,4x4,3.12,0.6,0,10,1
+771,8494034818,Specs,battlegroundsFile,1x1,0.31,0.4,1,18,1
+772,11187665050,Flash,battlegroundsFile,1x1,5.89,0.135,0.35,5,2
+773,12239789629,Ring,battlegroundsFile,4x4,2.5,0.25,1,3,1
+774,9792585384,Smoke2,battlegroundsFile,1x1,3,0.4,0,1,2
+775,11197917329,Specs,battlegroundsFile,1x1,0.7,1,0.35,5,2
+776,10310287499,Lines,battlegroundsFile,1x1,0.62,0.4,1,6.84,2
+777,8133065785,Charge1,battlegroundsFile,1x1,3.12,0.15,0,10,3
+778,14111026588,Smoke1,battlegroundsFile,1x1,8,0.55,1,1,3
+779,7483357409,SparkDebris,battlegroundsFile,1x1,0.77,1,0,10,4
+780,10176632695,Wind,battlegroundsFile,1x1,8,0.575,1,1,2
+781,14110975885,Rocks,battlegroundsFile,2x2,0.16,0.6,0,1,2
+782,10516131606,Crack(1),battlegroundsFile,1x1,4.74,0.3,1,10,1
+783,10310289435,Sparkles,battlegroundsFile,1x1,0.56,0.4,1,18,1
+784,10358044068,Smoke1,battlegroundsFile,1x1,8,0.55,1,1,2
+785,11862051043,Lightning 5,excall,4x4,15,0.424015,0.75,15,1
+786,18707464177,ParticleEmitter,excall,4x4,42.24,0.7,-6,7,2
+787,15314587909,Shockwave1,excall,1x1,54,0.4,1,5,1
+788,130312252864830,Lightning 4,excall,4x4,15,0.3,-3,15,1
+789,15314495414,impact1,excall,1x1,35,0.5,-3,5,2
+790,8099980096,FlameWisps,excall,1x1,10,1,0,10,2
+791,15315925771,Shockwave2,excall,1x1,54,0.4,1,5,1
+792,18224762254,Lines,excall,1x1,11.06,1,1,0,40
+793,95424096298889,Lightning 4,excall,4x4,15,0.424015,-3,15,1
+794,14354678512,Light1,excall,4x4,15,0.501844,0.75,15,1
+795,14734416823,impact2,excall,1x1,35,1,0,15,1
+796,18586399139,Inner black Wind Detail,excall,1x1,63.03,1,0,1,1
+797,15667561065,ParticleEmitter,excall,4x4,30.93,0.3,-6,7,3
+798,95777888591628,Ground cracks,excall,4x4,27.61,1,0.45,3,2
+799,16021218964,Lightning Emit 2,excall,4x4,15,0.6,-1,14,2
+800,83542657955250,Lightning 4,excall,4x4,15,0.3,0,15,1
+801,13700216973,ParticleEmitter,excall,1x1,32.59,0.6,-6,15,2
+802,12893271073,ParticleEmiter,excall,4x4,10,1,0,15,12
+803,15823517398,rayo,excall,8x8,65,1,0,15,1
+804,16021249467,Lightning Emit 1,excall,4x4,15,0.6,1,14,2
+805,14108924593,Lightning,lightningblasts,2x2,6,0.6,1,25,1
+806,11492870634,Lightning1,lightningblasts,4x4,0.58,0.5,0,8,2
+807,12263979438,Ground3,lightningblasts,1x1,20,2,0.3,6,1
+808,13923982915,Lightning,lightningblasts,2x2,15.4,0.2,1,35,1
+809,13889972725,Lightning1,lightningblasts,4x4,8.5,0.6,0.15,5,1
+810,11371924820,ParticleEmitter,lightningblasts,8x8,1.56,0.9,1,27,2
+811,13410359900,Smoke2,lightningblasts,8x8,5.93,2.66667,0,1,1
+812,13892146397,Crescents1,lightningblasts,4x4,10,4,0,4.5,1
+813,13782885260,Realistic,lightningblasts,4x4,11.25,1.8,0.5,5,1
+814,13393405731,Lightning,lightningblasts,4x4,5,0.4,0,25,1
+815,13889964143,Lightning,lightningblasts,4x4,8.5,0.6,0.15,5,1
+816,13780092154,Electric,lightningblasts,4x4,0.78,0.6,0.5,10,2
+817,10198434999,impact 2,m1 and dash,4x4,10,0.6,1,1,1
+818,515986879,squares down,m1 and dash,1x1,0.64,0.6,1,1,2
+819,528256032,glow,m1 and dash,1x1,6,0.6,0.5,1,3
+820,10558425570,circls,m1 and dash,8x8,7.26,0.6,1,1,3
+821,12222002958,debris,m1 and dash,1x1,0.44,0.6,1,1,2
+822,11895782540,impact 1,m1 and dash,4x4,5.77,0.6,1,1,1
+823,14198018713,lines,m1 and dash,1x1,1.2,0.6,1,1,1
+824,1075864321,glow,m1 and dash,1x1,7.26,0.6,1,1,1
+825,14050223758,Fog,sbhjdfhj,1x1,10,5,1,1,1
+826,1862573,ParticleEmitter,sbhjdfhj,1x1,12.47,4,0,1,2
+827,12800314277,ParticleEmitter,sbhjdfhj,2x2,1.5,0.15,1,1,1
+828,7216855914,ParticleEmitter,sbhjdfhj,1x1,1,2,1,1,5
+829,16502428362,ParticleEmitter,sbhjdfhj,4x4,10,2,1,2,1
+830,7216849325,ParticleEmitter,sbhjdfhj,1x1,6.37,1,1,1,3
+831,14054628491,ParticleEmitter,sbhjdfhj,1x1,16.19,5,1,1,1
+832,14050321697,ParticleEmitter,sbhjdfhj,1x1,12.47,4,1,1,1
+833,14049993216,ParticleEmitter,sbhjdfhj,1x1,11.42,2,1,1,2
+834,14050094484,swirl,sbhjdfhj,1x1,10,2,1,3,1
+835,14221378803,ParticleEmitter,sbhjdfhj,1x1,18.84,4,1,0.1,1
+836,7216849703,Top,sbhjdfhj,1x1,16,8,1,1,1
+837,14279114116,Clover,sbhjdfhj,1x1,0.28,3,1,3,1
+838,8890667599,ParticleEmitter,sbhjdfhj,1x1,12.42,5,1,1,1
+839,7216850580,ParticleEmitter,sbhjdfhj,1x1,18.84,4,0,1,1
+840,8315450991,ParticleEmitter,sbhjdfhj,1x1,10.79,5,1,1,1
+841,917181007,ParticleEmitter,sbhjdfhj,1x1,5.43,4,1,3,1
+842,7216847852,ParticleEmitter,sbhjdfhj,1x1,1.56,3,1,2,1
+843,15440984216,ParticleEmitter,sbhjdfhj,1x1,6,5,1,0,1
+844,12878479033,ParticleEmitter,sbhjdfhj,1x1,12.47,4,1,1,1
+845,14049414463,Fog2,sbhjdfhj,1x1,10,6,1,0.15,1
+846,17426661930,ParticleEmitter,sbhjdfhj,1x1,4.63,5,1,0.01,1
+847,14050109275,Fog,sbhjdfhj,1x1,10,5,1,1,1
+848,14054635072,Slash,sbhjdfhj,1x1,10,8,1,1,1

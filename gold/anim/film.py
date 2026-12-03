@@ -2,6 +2,7 @@
 
 blender -b --factory-startup --python gold/anim/film.py -- <out folder> <clips.json:id:hit frame:travel> <the same for the other>
 travel is the game's lunge, studs forward by frame: 34=0,40=1.6
+THROW=up in the environment throws the target up instead of back, and stands it closer.
 Then: ffmpeg -framerate 60 -i <out>/%04d.png film.mp4      The target is 3.9 studs past the lunge and is thrown from the hit frame on.
 """
 
@@ -16,6 +17,8 @@ import numpy as np
 sys.path.insert(0, "gold/tools")
 import r6_clips as R  # noqa: E402
 
+UP = os.environ.get("THROW") == "up"
+REACH = 3.3 if UP else 3.9
 out, *specs = sys.argv[sys.argv.index("--") + 1 :]
 os.makedirs(out, exist_ok=True)
 takes = []
@@ -101,7 +104,10 @@ for f in range(int(length * 60)):
         back = np.eye(4)
         tip = math.radians(min(t * 420, 38))
         back[:3, :3] = [[-math.cos(0), 0, 0], [0, math.cos(tip), math.sin(tip)], [0, math.sin(tip), -math.cos(tip)]]
-        back[:3, 3] = (x, 0.35 * math.sin(min(t * 6, math.pi)), -3.9 - np.interp(hit, *zip(*steps)) - 22 * (1 - math.exp(-2.6 * t)) / 2.6)
+        rise, away = 0.35 * math.sin(min(t * 6, math.pi)), 22 * (1 - math.exp(-2.6 * t)) / 2.6
+        if UP:
+            rise, away = max(0.0, 26 * t - 32 * t * t), 3 * min(t, 0.8)
+        back[:3, 3] = (x, rise, -REACH - np.interp(hit, *zip(*steps)) - away)
         put(target, stand, back)
     for n, (behind, side) in enumerate(views):
         for v, cam in enumerate((behind, side)):
