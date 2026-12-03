@@ -59,8 +59,8 @@ do
 			Clips[name] = clip
 		end
 	end
-	-- The Boxer's remade moves (gold/anim). They replace the hand-keyed clip of the same name. The dash punch isn't in
-	-- the list below: it keeps its legs, because the driving knee is half the punch.
+	-- The Boxer's remade moves (gold/anim). They replace the hand-keyed clip of the same name. The dash punch and
+	-- slam aren't in the list below: they keep their legs (the driving knee, the landing on one knee).
 	for name, clip in require(ReplicatedStorage.Shared.Config.AnimClipsBoxer) :: any do
 		if handClipWanted(name) then
 			Clips[name] = clip
@@ -79,7 +79,6 @@ do
 			"BoxUppercut",
 			"BoxCharged",
 			"BoxGut",
-			"BoxSlam",
 			"BlockHold",
 			"BlockRock",
 			"GuardBreak",
@@ -227,8 +226,13 @@ local COMBATANT_TAG = "HT_Combatant"
 local OFF_WEIGHT = 0.001 -- a looping track stays running and in step, without showing
 local SWING_FADE = 0.033
 local DASH_CLIP = "BoxDash"
-local DASH_FREE = 28 / 60 -- 0.2 s after the fist lands
-local DASH_FREE_FADE = 0.2
+local SLAM_CLIP = "BoxSlam"
+local SLAM_HOLD_MAX = 3 -- longer than any dive
+local SLAM_FADE = 0.08
+local ROOT_HEIGHT = 3 -- an R6 body's middle above the floor it stands on
+-- From here on, running off takes the legs back from these clips (0.2 s after the fist lands).
+local FREE_AFTER: { [string]: number } = { [DASH_CLIP] = 28 / 60, [SLAM_CLIP] = 49 / 60 }
+local FREE_FADE = 0.2
 local DASH_LEAN_AT = 4 / 60 -- M1 is already held, so the fist is back: skip the part where it goes there
 local DASH_LEAN_FADE = 0.08
 local DASH_HOLD_MAX = 0.8 -- longer than any dash: a lean still waiting by then has lost its punch
@@ -327,6 +331,7 @@ type Fighter = {
 	breaking: AnimationTrack?, -- the guard-break clip playing (GuardBreak)
 	breakName: string?, -- its clip name without "Run", so it can move to its legless twin
 	breakUntil: number, -- the hit flinches stay off until then: the break is the reaction
+	slamUntil: number?, -- a held slam gives up then (Slam)
 	dashPunchUntil: number?, -- someone else's dash punch is on its way until then (DashLean)
 	heldSwing: string?, -- the swing track waiting drawn back while a punch is held
 	readySeen: string?, -- someone else's held punch, from the server's attribute
@@ -568,6 +573,44 @@ local function freezePose(fighter: Fighter, seconds: number)
 	end
 end
 
+--- How long until a falling body's feet reach the floor; 0 when they are on it, nil over nothing.
+local function untilFloor(root: BasePart): number?
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = CollectionService:GetTagged(COMBATANT_TAG)
+	params.RespectCanCollide = true
+	local hit = workspace:Raycast(root.Position, Vector3.new(0, -400, 0), params)
+	if not hit then
+		return nil
+	end
+	return Moves.fallTime(
+		hit.Distance - ROOT_HEIGHT,
+		root.AssemblyLinearVelocity.Y,
+		workspace.Gravity + CombatConfig.Slam.DiveGravity
+	)
+end
+
+-- A held slam's punch goes so that its fist lands with the body. Hit on the way down, it is lost.
+local function watchSlam(model: Model, fighter: Fighter, root: BasePart, now: number)
+	local track = fighter.tracks[SLAM_CLIP]
+	if
+		not track.IsPlaying
+		or now > (fighter.slamUntil or 0)
+		or model:GetAttribute("HT_Stunned") ~= nil
+		or model:GetAttribute("HT_Air") ~= nil
+	then
+		fighter.heldSwing = nil
+		AnimController:CancelSwing(model)
+		return
+	end
+	local clip = Clips[SLAM_CLIP]
+	local lead = clip.strike - clip.hold
+	local left = untilFloor(root)
+	if left and left <= lead then
+		AnimController:PlaySwing(model, "Slam", lead)
+	end
+end
+
 local function updateFighter(model: Model, dt: number)
 	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local humanoid = model:FindFirstChildOfClass("Humanoid")
@@ -649,6 +692,9 @@ local function updateFighter(model: Model, dt: number)
 	local now = os.clock()
 	local velocity = root.AssemblyLinearVelocity
 	local speed = Vector3.new(velocity.X, 0, velocity.Z).Magnitude
+	if fighter.heldSwing == SLAM_CLIP then
+		watchSlam(model, fighter, root, now)
+	end
 	-- A held punch follows how you're moving NOW, not how you were when you pressed. The standing clip poses
 	-- the legs and torso too (a planted stance), and it waits frozen above the run's priority, so held while
 	-- you then ran it pinned the legs still. Once the hold has settled, moving swaps it for the arms-and-head
@@ -696,11 +742,11 @@ local function updateFighter(model: Model, dt: number)
 	elseif
 		swing
 		and swing.IsPlaying
-		and fighter.swingName == DASH_CLIP
-		and swing.TimePosition >= DASH_FREE
+		and FREE_AFTER[fighter.swingName :: string]
+		and swing.TimePosition >= FREE_AFTER[fighter.swingName :: string]
 		and speed >= cfg.RunVariantSpeed
 	then
-		swing:Stop(DASH_FREE_FADE) -- running off after the dash punch: the legs go back to the run
+		swing:Stop(FREE_FADE) -- running off after the punch: the legs go back to the run
 		fighter.swingName = nil
 	end
 
@@ -973,8 +1019,8 @@ function AnimController:PlaySwing(
 			-- Let go of a held attack skill (R): it carries on from where it waited. A kit's own held
 			-- move is paced so its fist lands when the hit does (hold point to strike over the windup).
 			local holdAt = Clips[chosen].hold
-			if chosen == DASH_CLIP and holdAt then
-				track.TimePosition = math.max(track.TimePosition, holdAt) -- the dash met someone early
+			if FREE_AFTER[chosen] and holdAt then
+				track.TimePosition = math.max(track.TimePosition, holdAt) -- the dash or the fall was a short one
 			end
 			track:AdjustSpeed(
 				if own
@@ -1043,6 +1089,18 @@ function AnimController:DashLean(model: Model)
 			end
 		end)
 	end
+end
+
+--- A slam: the arched fall, held until updateFighter sees the floor coming (a fall has no fixed length). A kit whose
+--- clip has no such pose plays it from the click.
+function AnimController:Slam(model: Model)
+	self:HoldSwing(model, "Slam", SLAM_FADE)
+	local fighter = fighters[model]
+	if not fighter or fighter.heldSwing ~= SLAM_CLIP then
+		self:PlaySwing(model, "Slam", 0.3)
+		return
+	end
+	fighter.slamUntil = os.clock() + SLAM_HOLD_MAX
 end
 
 --- The dash ended without its punch.

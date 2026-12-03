@@ -117,7 +117,6 @@ local RUN_LIST = {
 	"BoxUppercut",
 	"BoxCharged",
 	"BoxGut",
-	"BoxSlam",
 	"BlockHold",
 	"BlockRock",
 	"GuardBreak",

@@ -387,8 +387,7 @@ function MoveController:KnitStart()
 				end
 			end,
 		})
-		-- PROVISIONAL: the punch swing stands in for a slam animation.
-		anim:PlaySwing(character, "Slam", 0.3)
+		anim:Slam(character)
 		send("move", "slam", Vector3.new(tx, floorY or at.Y, tz))
 	end
 
@@ -805,6 +804,8 @@ function MoveController:KnitStart()
 					if move == "dashPunch" then
 						anim:DashLean(character)
 					end
+				elseif move == "slam" then
+					anim:Slam(character)
 				elseif
 					move == "slamLand"
 					and typeof(point) == "Vector3"
