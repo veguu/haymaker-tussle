@@ -167,7 +167,7 @@ for _, name in RUN_LIST do
 		all[name .. "Run"] = legless(all[name])
 	end
 end
--- THE REMADE ELEMENTAL KITS' keyed clips (Config/AnimClipsKit<Kit>), baked by the game's own Shared/KitClipBake, and a
+-- THE REMADE ELEMENTAL KITS' keyed clips (Config/AnimClipsKitStyles), baked by the game's own Shared/KitClipBake, and a
 -- legless Run copy of each one that doesn't loop (AnimController; keep in step). KitClipBake uses Roblox's CFrame,
 -- which Lune only has in its Roblox library, so it is loaded with that in its globals.
 do
@@ -177,18 +177,11 @@ do
 		fs.readFile("src/shared/KitClipBake.luau"),
 		{ debugName = "KitClipBake", environment = env }
 	)() :: any
-	for _, kitId in
-		{ "Inferno", "Frost", "Tempest", "Trickster", "Beast", "Dragon", "Bruiser", "Styles" }
-	do
-		local path = `src/shared/Config/AnimClipsKit{kitId}.luau`
-		if fs.isFile(path) then
-			for name, keyed in require(`../{path}`) :: any do
-				local clip = if keyed.keys then KitClipBake.bake(keyed) else keyed
-				all[name] = clip
-				if not clip.loop then
-					all[name .. "Run"] = legless(clip)
-				end
-			end
+	for name, keyed in require("../src/shared/Config/AnimClipsKitStyles") :: any do
+		local clip = KitClipBake.bake(keyed)
+		all[name] = clip
+		if not clip.loop then
+			all[name .. "Run"] = legless(clip)
 		end
 	end
 end

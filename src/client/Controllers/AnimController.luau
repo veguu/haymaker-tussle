@@ -144,30 +144,21 @@ do
 			Clips[`{name}Run`] = moving
 		end
 	end
-	-- THE REMADE ELEMENTAL KITS' clips and their legless Run twins: each kit's specials in Config/AnimClipsKit<Kit>, and
-	-- every kit's stance, block and M1 string in Config/AnimClipsKitStyles.
-	for _, kitId in
-		{ "Inferno", "Frost", "Tempest", "Trickster", "Beast", "Dragon", "Bruiser", "Styles" }
-	do
-		local module = (ReplicatedStorage.Shared.Config :: any):FindFirstChild(
-			`AnimClipsKit{kitId}`
-		)
-		if module then
-			for name, keyed in require(module) :: any do
-				if handClipWanted(name) then
-					local clip = if keyed.keys then KitClipBake.bake(keyed) else keyed
-					Clips[name] = clip
-					if not clip.loop then
-						local moving = table.clone(clip)
-						moving.frames = {}
-						for index, frame in clip.frames do
-							local pose = table.clone(frame.pose)
-							pose["Right Leg"], pose["Left Leg"] = nil, nil
-							moving.frames[index] = { t = frame.t, pose = pose }
-						end
-						Clips[`{name}Run`] = moving
-					end
+	-- THE ELEMENTAL KITS' fighting styles (Config/AnimClipsKitStyles: stance, block, M1 string and specials of each),
+	-- and the legless Run twins.
+	for name, keyed in require(ReplicatedStorage.Shared.Config.AnimClipsKitStyles) :: any do
+		if handClipWanted(name) then
+			local clip = KitClipBake.bake(keyed)
+			Clips[name] = clip
+			if not clip.loop then
+				local moving = table.clone(clip)
+				moving.frames = {}
+				for index, frame in clip.frames do
+					local pose = table.clone(frame.pose)
+					pose["Right Leg"], pose["Left Leg"] = nil, nil
+					moving.frames[index] = { t = frame.t, pose = pose }
 				end
+				Clips[`{name}Run`] = moving
 			end
 		end
 	end

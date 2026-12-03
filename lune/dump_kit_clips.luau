@@ -1,5 +1,5 @@
 --!strict
--- Bakes the remade elemental kits' keyed clips (Config/AnimClipsKit<Kit>) with the game's own Shared/KitClipBake and
+-- Bakes the remade elemental kits' keyed clips (Config/AnimClipsKitStyles) with the game's own Shared/KitClipBake and
 -- writes them as JSON for the onion-skin study renders (animations/hand/onion.py):
 --   { <clip>: { strike = seconds?, frames = { { t, pose = { [joint] = { rx, ry, rz, px, py, pz } } } } } }
 --
@@ -17,14 +17,9 @@ local KitClipBake = luau.load(
 )() :: any
 
 local out = {}
-for _, kitId in { "Inferno", "Frost", "Tempest", "Trickster", "Beast", "Dragon", "Bruiser", "Styles" } do
-	local path = `src/shared/Config/AnimClipsKit{kitId}.luau`
-	if fs.isFile(path) then
-		for name, keyed in require(`../{path}`) :: any do
-			local clip = if keyed.keys then KitClipBake.bake(keyed) else keyed
-			out[name] = { strike = clip.strike, frames = clip.frames, kit = kitId }
-		end
-	end
+for name, keyed in require("../src/shared/Config/AnimClipsKitStyles") :: any do
+	local clip = KitClipBake.bake(keyed)
+	out[name] = { strike = clip.strike, frames = clip.frames }
 end
 local target = process.args[1] or "animations/hand/out/kit_clips.json"
 fs.writeFile(target, net.jsonEncode(out))
