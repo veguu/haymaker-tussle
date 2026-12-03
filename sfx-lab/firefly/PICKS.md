@@ -25,6 +25,24 @@ Picks: trimmed to the sound (from just before its onset to the end of its ring, 
 | bruiser_quake | Quake | "heavy ground pound, a deep thud with rumble and rocks cracking apart" | 17049 5o1 | shortest ring, early peak |
 | bruiser_tackle | Charge contact | "body tackle impact, a heavy dull shoulder thud into someone, dry" | 977881 OXA | the only take peaking near its start |
 
-Not yet in the game: Roblox plays audio only from uploaded asset ids, and uploads wait for the owner's word. Once
-uploaded, each id goes into `Config/SoundBank` under its role, and `Fx/Kits/KitFx` switches from the stand-in roles to
-these. Not judged by ear: the picks were chosen by measurement only; the owner's listen is the real test.
+Uploaded 2026-12-02 (owner: "Yes, upload them") to the game's group 2970443 through Open Cloud; each sits in
+`Config/SoundBank` under its role and `Fx/Kits/KitFx` plays it, one sound per event. Moderation was "Reviewing" at
+upload time.
+
+| Role | Asset id | Played at |
+|---|---|---|
+| fire_blast | 119526604373648 | the fireball bursts |
+| fire_launch | 123086694309096 | Blastoff fires under the feet |
+| ice_wall | 127191550772731 | Glacier's stomp (once for the whole run of spikes) |
+| ice_freeze | 107392326025562 | Frostbite starts |
+| wind_twister | 106574388024345 | the cyclone forms (once, cut at its end) |
+| wind_pop | 129968853746317 | Gale Step arrives |
+| trick_pops | 114395402804492 | the Flip's first pop (holds all three) |
+| trick_whoosh | 113757506202963 | the Feint evades |
+| beast_rake | 77158742323702 | each Frenzy rake |
+| dragon_roar | 135089079835301 | Breath starts (once, cut at its end) |
+| dragon_wing | 92782163511878 | the wing flap |
+| bruiser_quake | 122658126672698 | Quake lands |
+| bruiser_tackle | 133068136364809 | the charge drives off (no contact cue reaches the client) |
+
+Not judged by ear: the picks were chosen by measurement only; the owner's listen is the real test.
