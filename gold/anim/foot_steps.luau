@@ -24,13 +24,14 @@ export type Walker = { right: Foot, left: Foot, still: number, follow: Foot?, go
 
 FootSteps.WIDTH = 0.5 -- each foot's distance from the middle
 FootSteps.STANCE = 0.5 -- standing, the right foot is this far back and the left this far forward (the boxing stance)
-FootSteps.REACH = 1.6 -- a step lands this far ahead of the hips
+FootSteps.REACH = 1.1 -- a step lands this far ahead of the hips
 -- A punch is a boxer's shuffle: the back (right) foot comes up first, then the lead (left) foot steps out and lands with the hit.
-FootSteps.BACK = -0.85 -- where the two end up round the spot the punch carries him to
-FootSteps.LEAD = 0.9
-FootSteps.WIDE = 0.8 -- and how far to each side, so the legs stay apart under a turned body
-FootSteps.STRIDE = 2 -- but never further ahead of the hips than a leg reaches
-FootSteps.QUICK = 0.08 -- seconds each of the two takes
+FootSteps.BACK = -0.7 -- where the two end up round the spot the punch carries him to
+FootSteps.LEAD = 0.5
+FootSteps.WIDE = 0.6 -- and how far to each side, so the legs stay apart under a turned body
+FootSteps.STRIDE = 1.05 -- but never further ahead of the hips than a leg reaches
+FootSteps.QUICK = 0.105 -- seconds the lead foot takes; the back one is quicker
+FootSteps.CLOSE = 1.05 -- then a back foot left further behind than this is drawn up under him
 FootSteps.BEHIND = 2 -- a foot left further behind than this has to come along
 FootSteps.MOVING = 3 -- studs/s: slower than this is standing
 FootSteps.SETTLE = 0.4 -- seconds of standing before the feet tidy up into the stance
@@ -102,12 +103,16 @@ function FootSteps.update(
 	local function behind(f: Foot): number
 		return -((f.x - x) * dx + (f.z - z) * dz)
 	end
+	if w.goal and (x - w.goal[1]) * dx + (z - w.goal[2]) * dz > 0.5 then
+		w.goal = nil -- carried on past where the punch was taking him: he is walking now
+	end
 	if not right.swing and not left.swing then
 		if w.follow then
 			lift(w.follow, FootSteps.QUICK)
 			w.follow = nil
-		elseif moving then
-			w.goal = nil
+		elseif w.goal and math.max(behind(right), behind(left)) > FootSteps.CLOSE then
+			lift(if behind(right) > behind(left) then right else left, 0.13)
+		elseif moving and not w.goal then
 			local last = if behind(right) > behind(left) then right else left
 			if behind(last) > FootSteps.BEHIND then
 				lift(last, math.clamp(3 / speed, 0.12, 0.2))

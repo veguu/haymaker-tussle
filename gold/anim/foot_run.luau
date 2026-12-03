@@ -26,7 +26,11 @@ for i, f in job.forward do
 			worst = math.max(worst, d)
 		end
 	end
-	table.insert(out, { w.right.x, w.right.up, w.right.z + f, w.left.x, w.left.up, w.left.z + f })
+	local function step(ft)
+		return if ft.swing then math.sin(math.pi * ft.swing) else 0
+	end
+	local r, l = w.right, w.left
+	table.insert(out, { r.x, r.up, r.z + f, step(r), l.x, l.up, l.z + f, step(l) })
 end
 fs.writeFile(process.args[2], serde.encode("json", out))
 print(string.format("planted feet slid %.3f studs in all, worst frame %.3f", slide, worst))
