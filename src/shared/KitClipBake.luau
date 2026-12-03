@@ -102,6 +102,7 @@ function KitClipBake.bake(def: any): any
 		priority = def.priority or "Action2",
 		seconds = def.frames / FPS,
 		strike = if def.strike then round(def.strike / FPS, 4) else nil,
+		limb = def.limb,
 		frames = frames,
 	}
 end

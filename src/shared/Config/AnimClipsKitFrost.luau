@@ -1,16 +1,7 @@
 --!strict
--- AnimClipsKitFrost - the Frost's own clips. The M1 string is v2 (design/kits/elemental_redo_blueprint_v2.md, 2026-12-03;
--- the v1 string was rejected as stiff); the specials too (2026-12-03). Keys: { frame at 60 fps, "<easing to the next key>",
--- pose }; Shared/KitClipBake bakes them exactly as Eclipse Animator plays keys.
---
--- The actor: a precise, cold technician. Short clean strikes with the palms, the feet sliding, the head level.
--- Basis (research v1): GPO's strings (the body driving into each hit, never back to guard between hits), TSB Garou's
--- step-in; R6 sheets 70-89 for palm and knee shapes. Light hits 20 frames, strike on frame 6; each ends on the next
--- hit's load; the finisher keeps its recovery.
---   FrsHit1  straight left palm, the body turning in behind it
---   FrsHit2  right palm to the chest, the hips squaring
---   FrsHit3  a rising left knee, both hands pulling down
---   FrsHit4  the finisher (and the charged punch): both palms drawn to the hips, then thrust together from a sunk slide
+-- AnimClipsKitFrost - the Frost's two specials (its stance, block and M1 string are in AnimClipsKitStyles).
+-- Keys: { frame at 60 fps, "<easing to the next key>", pose }; Shared/KitClipBake bakes them exactly as Eclipse
+-- Animator plays keys.
 --   FrsR     the Glacier stomp ; FrsT the Frostbite skate
 
 local G = {
@@ -21,7 +12,6 @@ local G = {
 	["Right Leg"] = { 1.998, -0.119, -2.95, -0.001, -0.017, 0 },
 	["Left Leg"] = { 1.666, -0.738, -23.074, -0.006, -0.015, 0 },
 }
-local RA, LA = G["Right Arm"], G["Left Arm"]
 
 -- THE STRING's poses (redo v2, the same helpers in every kit module): the body below the arms from its lean (X), turn
 -- (Z) and height (pz); the head counter-turns to keep looking at the target; the legs counter the lean (each swings
@@ -60,129 +50,7 @@ local function P(
 	return pose
 end
 
-local LOAD2 = P(
-	B(12, -34, -0.06, -10, 24),
-	{ -22, 0, 124, 0.55, -0.35, -0.35 },
-	{ -8, 0, -96, -0.3, 0, -0.3 }
-)
-local LOAD3 = P(
-	B(4, 10, -0.04, -6, 12),
-	{ -10, 0, 150, 0.5, -0.6, -0.5 },
-	{ -10, 0, -150, -0.7, -0.55, -0.5 }
-)
-local LOAD4 = P(
-	B(14, 0, -0.18, -12, 18),
-	{ 10, 0, 18, 0.3, 0.2, -0.2 },
-	{ -10, 0, -18, -0.3, 0.2, -0.2 }
-)
-
 return {
-	FrsHit1 = {
-		frames = 20,
-		strike = 6,
-		keys = {
-			{ 0, "Sine/Out", G },
-			{ 3, "Quad/Out", P(B(8, 16, -0.03, -4, 14), RA, { 0, 0, -120, -0.7, -0.4, -0.4 }) },
-			{ 6, "Sine/InOut", P(B(16, -30, -0.06, -10, 24), RA, { -8, 0, -94, -0.3, 0, -0.32 }) },
-			{
-				11,
-				"Quad/InOut",
-				P(B(17, -32, -0.06, -10, 24), RA, { -8, 0, -92, -0.28, 0, -0.32 }),
-			},
-			{ 20, "Sine/InOut", LOAD2 },
-		},
-	},
-	FrsHit2 = {
-		frames = 20,
-		strike = 6,
-		keys = {
-			{ 0, "Sine/Out", LOAD2 },
-			{
-				3,
-				"Quad/Out",
-				P(B(13, -40, -0.08, -12, 26), { -26, 0, 120, 0.6, -0.4, -0.3 }, LOAD2["Left Arm"]),
-			},
-			{ 6, "Sine/InOut", P(B(20, 28, -0.1, -16, 26), { -8, 0, 94, 0.3, 0, -0.34 }, LA) },
-			{ 11, "Quad/InOut", P(B(21, 31, -0.1, -16, 26), { -8, 0, 92, 0.28, 0, -0.34 }, LA) },
-			{ 20, "Sine/InOut", LOAD3 },
-		},
-	},
-	FrsHit3 = {
-		frames = 20,
-		strike = 6,
-		keys = {
-			{ 0, "Sine/Out", LOAD3 },
-			{
-				3,
-				"Quad/Out",
-				P(
-					B(0, 8, 0.02, -8, 6),
-					{ -10, 0, 160, 0.5, -0.5, -0.5 },
-					{ -10, 0, -160, -0.7, -0.5, -0.5 }
-				),
-			},
-			-- the knee drives up to chest height, both hands pulling the target down onto it
-			{
-				6,
-				"Sine/InOut",
-				P(
-					B(-6, -6, 0.05, -4, 0),
-					{ 10, 0, 70, 0.4, 0.1, -0.3 },
-					{ -10, 0, -70, -0.4, 0.1, -0.3 },
-					nil,
-					{ 1.5, 4.8, -98, 0, 0.35, 0 }
-				),
-			},
-			{
-				11,
-				"Quad/InOut",
-				P(
-					B(-5, -6, 0.04, -4, 0),
-					{ 10, 0, 66, 0.4, 0.1, -0.3 },
-					{ -10, 0, -66, -0.4, 0.1, -0.3 },
-					nil,
-					{ 1.5, 4.8, -92, 0, 0.3, 0 }
-				),
-			},
-			{ 20, "Sine/InOut", LOAD4 },
-		},
-	},
-	FrsHit4 = {
-		frames = 40,
-		strike = 11,
-		keys = {
-			{ 0, "Sine/Out", LOAD4 },
-			{
-				7,
-				"Quad/In",
-				P(
-					B(10, 0, -0.24, -14, 20),
-					{ 14, 0, 6, 0.35, 0.3, -0.15 },
-					{ -14, 0, -6, -0.35, 0.3, -0.15 }
-				),
-			},
-			-- both palms thrust out together at chest height, the body sunk low and sliding in on a long stance
-			{
-				11,
-				"Sine/Out",
-				P(
-					B(30, 0, -0.34, -26, 30),
-					{ 6, 0, 92, 0.05, 0, -0.42 },
-					{ -6, 0, -92, -0.05, 0, -0.42 }
-				),
-			},
-			{
-				24,
-				"Sine/InOut",
-				P(
-					B(31, 0, -0.35, -26, 30),
-					{ 6, 0, 90, 0.05, 0, -0.42 },
-					{ -6, 0, -90, -0.05, 0, -0.42 }
-				),
-			},
-			{ 40, "Sine/InOut", G },
-		},
-	},
 	-- The Glacier stomp: the left knee lifted high with the arms out for balance, then stamped down into a sunk wide
 	-- stance, both palms driving at the floor ahead (PSYCHIS' Ice Eruption is cast from a stamp; R6 sheets 70-89).
 	FrsR = {

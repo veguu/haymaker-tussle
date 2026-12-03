@@ -17,7 +17,7 @@ local KitClipBake = luau.load(
 )() :: any
 
 local out = {}
-for _, kitId in { "Inferno", "Frost", "Tempest", "Trickster", "Beast", "Dragon", "Bruiser" } do
+for _, kitId in { "Inferno", "Frost", "Tempest", "Trickster", "Beast", "Dragon", "Bruiser", "Styles" } do
 	local path = `src/shared/Config/AnimClipsKit{kitId}.luau`
 	if fs.isFile(path) then
 		for name, keyed in require(`../{path}`) :: any do

@@ -247,8 +247,9 @@ function M1Play.strike(character: Model, record: Record)
 		local left = record.clip == "JabLeft"
 			or record.clip == "BoxHookLeft"
 			or record.clip == "HookLeft"
-			or (M1Fx.Clips[record.clip] and M1Fx.Clips[record.clip].arm == "Left Arm")
-		local swingArm = character:FindFirstChild(if left then "Left Arm" else "Right Arm")
+		local entry = M1Fx.Clips[record.clip]
+		local limb = (entry and entry.arm) or (if left then "Left Arm" else "Right Arm")
+		local swingArm = character:FindFirstChild(limb)
 		local arm = if swingArm and swingArm:IsA("BasePart") then swingArm else nil
 		local fist = if arm
 			then (arm.CFrame * CFrame.new(0, -1 - FIST_REACH, 0)).Position

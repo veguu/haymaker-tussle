@@ -87,24 +87,28 @@ local CLIPS: { [string]: { kit: string, finisher: boolean?, charged: boolean?, a
 		BowShot3 = { kit = "Archer" },
 		BowShotFull = { kit = "Archer", finisher = true, charged = true },
 	}
--- The remade elemental kits' own chains (made in Eclipse Animator; design/kits/elemental_kits_blueprint_v1.md section 4):
--- <prefix>Hit1 to Hit4 (lead hand, rear, lead, rear: the convention every kit's clips keep) and <prefix>Charged.
-for kitId, prefix in
-	{
-		Inferno = "Inf",
-		Frost = "Frs",
-		Tempest = "Tmp",
-		Trickster = "Trk",
-		Beast = "Bst",
-		Dragon = "Drg",
-		Bruiser = "Brz",
-	}
+-- The elemental kits' strings (Config/AnimClipsKitStyles): `arm` is whatever lands, a fist or a foot.
 do
-	CLIPS[prefix .. "Hit1"] = { kit = kitId, arm = "Left Arm" }
-	CLIPS[prefix .. "Hit2"] = { kit = kitId, arm = "Right Arm" }
-	CLIPS[prefix .. "Hit3"] = { kit = kitId, arm = "Left Arm" }
-	CLIPS[prefix .. "Hit4"] = { kit = kitId, arm = "Right Arm", finisher = true }
-	CLIPS[prefix .. "Charged"] = { kit = kitId, arm = "Right Arm", finisher = true, charged = true }
+	local KITS = {
+		Inf = "Inferno",
+		Frs = "Frost",
+		Tmp = "Tempest",
+		Trk = "Trickster",
+		Bst = "Beast",
+		Drg = "Dragon",
+		Brz = "Bruiser",
+	}
+	for name, clip in
+		require(game:GetService("ReplicatedStorage").Shared.Config.AnimClipsKitStyles) :: any
+	do
+		if clip.limb then
+			CLIPS[name] = {
+				kit = KITS[string.sub(name, 1, 3)],
+				arm = clip.limb,
+				finisher = if string.sub(name, -1) == "4" then true else nil,
+			}
+		end
+	end
 end
 M1Fx.Clips = CLIPS
 

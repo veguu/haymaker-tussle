@@ -1,15 +1,7 @@
 --!strict
--- AnimClipsKitInferno - the Inferno's own clips. The M1 string is v2 (design/kits/elemental_redo_blueprint_v2.md,
--- 2026-12-03; the v1 string was rejected as stiff); the specials too (2026-12-03). Keys: { frame at 60 fps, "<easing to
--- the next key>", pose }; Shared/KitClipBake bakes them exactly as Eclipse Animator plays keys.
---
--- The actor: a hot-headed boxer who throws everything wide and fast, fists trailing flame, up on the toes.
--- Basis (research v1): GPO Iron Fist's string and the fire-fist showcase UWFAzh9Wk90; TSB Garou's step-in. Light hits
--- 20 frames, strike on frame 6; each ends on the next hit's load.
---   InfHit1  a wide left hook, the elbow up, the body whipping right
---   InfHit2  a wide right hook back the other way
---   InfHit3  a left uppercut out of a crouch, rising onto the toes
---   InfHit4  the finisher (and the charged punch): a right straight with the whole body thrown behind it
+-- AnimClipsKitInferno - the Inferno's two specials (its stance, block and M1 string are in AnimClipsKitStyles).
+-- Keys: { frame at 60 fps, "<easing to the next key>", pose }; Shared/KitClipBake bakes them exactly as Eclipse
+-- Animator plays keys.
 --   InfR     the Fireball throw ; InfT the Blastoff
 
 local G = {
@@ -20,7 +12,6 @@ local G = {
 	["Right Leg"] = { 1.998, -0.119, -2.95, -0.001, -0.017, 0 },
 	["Left Leg"] = { 1.666, -0.738, -23.074, -0.006, -0.015, 0 },
 }
-local RA, LA = G["Right Arm"], G["Left Arm"]
 
 -- THE STRING's poses (redo v2, the same helpers in every kit module): the body below the arms from its lean (X), turn
 -- (Z) and height (pz); the head counter-turns to keep looking at the target; the legs counter the lean (each swings
@@ -59,114 +50,7 @@ local function P(
 	return pose
 end
 
-local LOAD2 = P(
-	B(12, -52, -0.04, -10, 22),
-	{ -40, 0, 120, 0.6, -0.3, -0.3 },
-	{ -10, 0, -130, -0.65, -0.45, -0.45 }
-)
-local LOAD3 = P(
-	B(10, 48, -0.06, -14, 20),
-	{ -8, 0, 140, 0.5, -0.5, -0.45 },
-	{ 0, 0, -40, -0.6, -0.1, -0.3 }
-)
-local LOAD4 = P(
-	B(6, 36, 0.02, -16, 22),
-	{ -12, 0, 118, 0.62, -0.35, -0.3 },
-	{ -10, 0, -150, -0.75, -0.55, -0.5 }
-)
-
 return {
-	InfHit1 = {
-		frames = 20,
-		strike = 6,
-		keys = {
-			{ 0, "Sine/Out", G },
-			{ 3, "Quad/Out", P(B(8, 24, 0, -4, 16), RA, { 30, 0, -110, -0.8, -0.4, -0.4 }) },
-			-- the elbow up level with the fist, the arm sweeping round past the line
-			{
-				6,
-				"Sine/InOut",
-				P(B(16, -46, -0.04, -10, 22), RA, { -40, 0, -92, -0.2, 0.05, -0.3 }),
-			},
-			{
-				11,
-				"Quad/InOut",
-				P(B(17, -54, -0.04, -10, 22), RA, { -48, 0, -90, -0.15, 0.05, -0.3 }),
-			},
-			{ 20, "Sine/InOut", LOAD2 },
-		},
-	},
-	InfHit2 = {
-		frames = 20,
-		strike = 6,
-		keys = {
-			{ 0, "Sine/Out", LOAD2 },
-			{
-				3,
-				"Quad/Out",
-				P(B(13, -58, -0.05, -12, 24), { -50, 0, 112, 0.65, -0.3, -0.3 }, LOAD2["Left Arm"]),
-			},
-			{ 6, "Sine/InOut", P(B(18, 46, -0.06, -14, 22), { 40, 0, 92, 0.2, 0.05, -0.3 }, LA) },
-			{ 11, "Quad/InOut", P(B(18, 54, -0.06, -14, 22), { 48, 0, 90, 0.15, 0.05, -0.3 }, LA) },
-			{ 20, "Sine/InOut", LOAD3 },
-		},
-	},
-	InfHit3 = {
-		frames = 20,
-		strike = 6,
-		keys = {
-			{ 0, "Sine/Out", LOAD3 },
-			{
-				3,
-				"Quad/Out",
-				P(B(16, 30, -0.3, -12, 20), LOAD3["Right Arm"], { 0, 0, -20, -0.5, 0, -0.25 }),
-			},
-			-- the left fist drives straight up the middle, the body rising onto its toes and leaning back
-			{
-				6,
-				"Sine/InOut",
-				P(B(-8, -14, 0.08, -12, 18), RA, { -18, 0, -170, -0.3, -0.2, -0.4 }),
-			},
-			{
-				11,
-				"Quad/InOut",
-				P(B(-9, -16, 0.09, -12, 18), RA, { -20, 0, -174, -0.28, -0.2, -0.4 }),
-			},
-			{ 20, "Sine/InOut", LOAD4 },
-		},
-	},
-	InfHit4 = {
-		frames = 40,
-		strike = 11,
-		keys = {
-			{ 0, "Sine/Out", LOAD4 },
-			{
-				7,
-				"Quad/In",
-				P(B(10, 46, -0.05, -18, 24), { -20, 0, 110, 0.7, -0.3, -0.25 }, LOAD4["Left Arm"]),
-			},
-			-- the straight: the right arm level and fully out, the shoulder through, the rear heel up
-			{
-				11,
-				"Sine/Out",
-				P(
-					B(28, -40, -0.12, -28, 30),
-					{ 0, 0, 92, 0.1, 0.1, -0.45 },
-					{ -20, 0, -140, -0.7, -0.5, -0.45 }
-				),
-			},
-			{
-				24,
-				"Sine/InOut",
-				P(
-					B(29, -44, -0.13, -28, 30),
-					{ 0, 0, 90, 0.1, 0.1, -0.45 },
-					{ -20, 0, -140, -0.7, -0.5, -0.45 }
-				),
-			},
-			{ 40, "Sine/InOut", G },
-		},
-	},
 	-- The Fireball: the right hand drawn back to the hip as the body coils away, then thrown out level with a step,
 	-- the whole body behind it (GPO and JJS projectile casts: a big wind-up, a long follow-through; research v1).
 	InfR = {

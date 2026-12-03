@@ -20,6 +20,7 @@ local MODULES = {
 	Dragon = { prefix = "Drg", clips = require("../src/shared/Config/AnimClipsKitDragon") },
 	Bruiser = { prefix = "Brz", clips = require("../src/shared/Config/AnimClipsKitBruiser") },
 }
+local STYLES = require("../src/shared/Config/AnimClipsKitStyles") :: any
 local EASES = { Sine = true, Quad = true, Cubic = true, Quart = true, Quint = true, Linear = true }
 local DIRECTIONS = { In = true, Out = true, InOut = true }
 
@@ -27,7 +28,13 @@ return {
 	["every keyed clip starts at frame 0, ends on its length, keys in order, every joint at both ends"] = function()
 		for kitId, entry in MODULES do
 			local count = 0
-			for name, def in entry.clips :: any do
+			local clips = table.clone(entry.clips :: any)
+			for name, def in STYLES do
+				if string.sub(name, 1, #entry.prefix) == entry.prefix then
+					clips[name] = def
+				end
+			end
+			for name, def in clips do
 				count += 1
 				assert(
 					string.sub(name, 1, #entry.prefix) == entry.prefix,
@@ -51,9 +58,11 @@ return {
 						assert(#value == 6, `{name}: {joint} has rotation and position`)
 					end
 				end
+				local legless = string.sub(name, -8) == "BlockRun" -- a blocker can step
 				for joint in JOINTS do
 					assert(
-						keys[1][3][joint] and keys[#keys][3][joint],
+						(legless and string.find(joint, "Leg"))
+							or keys[1][3][joint] and keys[#keys][3][joint],
 						`{name}: {joint} keyed at both ends`
 					)
 				end
@@ -64,7 +73,7 @@ return {
 					)
 				end
 			end
-			assert(count >= 6, `{kitId} has its chain and both specials`)
+			assert(count >= 8, `{kitId} has its stance, block, chain and both specials`)
 		end
 	end,
 
