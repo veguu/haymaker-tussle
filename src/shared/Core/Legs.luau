@@ -56,6 +56,7 @@ Legs.REACH = 0.95 -- a walking step lands this far ahead of the hips
 -- look "like a robot shifting between legs".
 Legs.LEAD = 1.1 -- where the foot that comes through lands, from the spot the punch carries him to
 Legs.BACK = -0.7 -- or, stepping on the spot, where it goes back to
+Legs.UNDER = 0 -- or the standing foot of a kick
 Legs.STEP = 0.2 -- seconds that takes
 Legs.STRIDE = 1.5 -- a foot never lands further ahead of the hips than this
 Legs.TRAIL = 1.15 -- the other foot is left this far behind him, and from there its toes come along
@@ -110,7 +111,8 @@ local function lift(f: Foot, seconds: number)
 end
 
 --- A punch was thrown that will carry the body to x, z, with the right hand (side 1) or the left (-1): that leg comes through.
-function Legs.punch(w: Walker, x: number, z: number, side: number, heading: number)
+--- A kick: `side` is the standing leg's, and it steps in right under him.
+function Legs.punch(w: Walker, x: number, z: number, side: number, heading: number, kick: boolean?)
 	local f, other = w.right, w.left
 	if side < 0 then
 		f, other = other, f
@@ -120,7 +122,10 @@ function Legs.punch(w: Walker, x: number, z: number, side: number, heading: numb
 	w.goal, w.home, w.since, w.turn = { x, z }, false, 0, 0
 	-- the body ends up between its feet, so with the other foot still in front this one steps on the spot
 	local fx, fz = turned(0, -1, heading)
-	f.out = if (other.x - x) * fx + (other.z - z) * fz < -0.1 then Legs.LEAD else Legs.BACK
+	f.out = if kick
+		then Legs.UNDER
+		elseif (other.x - x) * fx + (other.z - z) * fz < -0.1 then Legs.LEAD
+		else Legs.BACK
 end
 
 --- The legs go back to the stance as the torso does: call it each frame with the torso's CFrame.

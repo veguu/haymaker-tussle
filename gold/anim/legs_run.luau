@@ -1,6 +1,6 @@
 -- Runs the game's own leg maths (Core/Legs) on dumped poses, for filming and checking. CFrames are 12 numbers.
 -- lune run gold/anim/legs_run.luau bend <in> <out>    in: { clip = { { torso, right, left } ... } }, out: the same, legs only
--- lune run gold/anim/legs_run.luau walk <in> <out>    in: { torso, forward = studs per frame, punches = { frames } }
+-- lune run gold/anim/legs_run.luau walk <in> <out>    in: { torso, forward = studs per frame, punches = { frames }, sides = { 1 or -1 } }
 local fs = require("@lune/fs")
 local process = require("@lune/process")
 local roblox = require("@lune/roblox")
@@ -36,8 +36,9 @@ else
 				w,
 				0,
 				-job.forward[math.min(i + 17, #job.forward)],
-				if table.find(job.punches, i - 1) % 2 == 1 then -1 else 1,
-				0
+				job.sides[table.find(job.punches, i - 1)],
+				0,
+				job.kicks[table.find(job.punches, i - 1)]
 			)
 		end
 		local legs = {}

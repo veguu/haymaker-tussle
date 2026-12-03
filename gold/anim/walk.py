@@ -22,10 +22,14 @@ def flat(m):
     return [*m[:3, 3].tolist(), *m[:3, :3].flatten().tolist()]
 
 
-def walk(clip, forward, punches, name, folder):
+def walk(clip, forward, punches, name, folder, kicks=None):
+    """kicks: {punch number: the leg that kicks}. That leg keeps its own motion, and the other one steps in."""
+    kicks = kicks or {}
     c, keys, gaps = R.Clip(clip), [], []
     poses = [c.pose(min(i / 60, c.length)) for i in range(len(forward))]
-    job = dict(torso=[flat(p["Torso"]) for p in poses], forward=forward, punches=punches)
+    sides = [(1 if n % 2 else -1) if n not in kicks else (-1 if kicks[n] == "Right Leg" else 1) for n in range(len(punches))]
+    job = dict(torso=[flat(p["Torso"]) for p in poses], forward=forward, punches=punches, sides=sides, kicks=[n in kicks for n in range(len(punches))])
+    own = {"Right Leg": 0.0, "Left Leg": 0.0}  # how much a leg is its own
     json.dump(job, open(folder + "/job.json", "w"))
     run = ["lune", "run", "gold/anim/legs_run.luau", "walk", folder + "/job.json", folder + "/legs.json"]
     print(subprocess.run(run, capture_output=True, text=True, check=True).stdout.strip())
@@ -34,7 +38,10 @@ def walk(clip, forward, punches, name, folder):
         for part in w:  # the body where it is seen
             w[part] = seen @ w[part]
         for part, v in zip(("Right Leg", "Left Leg"), legs):
-            w[part] = PL.place(np.array(v[3:]).reshape(3, 3), v[:3])
+            n = max((k for k, at in enumerate(punches) if at <= i), default=-1)
+            own[part] = min(own[part] + 0.2, 1) if kicks.get(n) in (part, "both") else max(own[part] - 0.2, 0)
+            m, k = PL.place(np.array(v[3:]).reshape(3, 3), v[:3]), own[part]
+            w[part] = R.to_matrix(R.slerp(R.to_quat(m[:3, :3]), R.to_quat(w[part][:3, :3]), k), m[:3, 3] + (w[part][:3, 3] - m[:3, 3]) * k)
             top = np.linalg.inv(w["Torso"]) @ w[part] @ [0, 1, 0, 1]
             gaps.append(np.linalg.norm(np.maximum(np.abs(top[:3]) - [1, 1, 0.5], 0)))  # from the torso's surface
         out = {}
