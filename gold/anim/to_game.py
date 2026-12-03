@@ -1,4 +1,5 @@
-"""Writes the approved practice moves for the game: Config/AnimClipsBoxer.luau.
+"""Writes the approved practice moves for the game: Config/AnimClipsBoxer.luau, and AnimClipsBoxerPunches.luau for the
+basic punches (a module past 200,000 characters doesn't fit in Studio).
 
 python gold/anim/to_game.py <folder for the bakes>
 
@@ -19,6 +20,11 @@ MOVES = {  # the clip's name in the game: its script, the hit frame and the fram
     "BoxSlam": dict(script="slam.py", strike=37, hold=32),
     "BoxGut": dict(script="gut.py", strike=43, hold=39),
     "BoxHook": dict(script="counter.py", strike=18, hold=12),  # the counter's name in the game
+    # the basic punches, one string (their feet are Core/Legs': these legs only show where it hands over)
+    "JabLeft": dict(script="m1.py", strike=10),
+    "JabRight": dict(script="m1.py", strike=10),
+    "BoxHookLeft": dict(script="m1.py", strike=10),
+    "StraightRight": dict(script="m1.py", strike=14),
 }
 JOINTS = ["Torso", "Head", "Right Arm", "Left Arm", "Right Leg", "Left Leg"]
 
@@ -29,17 +35,20 @@ def values(m):
     return [round(math.degrees(a), 2) + 0.0 for a in (rx, ry, rz)] + [round(float(v), 3) + 0.0 for v in m[:3, 3]]
 
 
-lines = [
+HEAD = [
     "--!strict",
     "-- GENERATED FILE - DO NOT EDIT BY HAND. Source: gold/anim/to_game.py",
     "-- The Boxer's remade moves. A clip here replaces the hand-keyed one of the same name (AnimController).",
     "-- `hold` is the pose a move waits in (AnimController:HoldSwing).",
     "return {",
 ]
+files = {"AnimClipsBoxer": [*HEAD], "AnimClipsBoxerPunches": [*HEAD]}
 for name, move in MOVES.items():
+    lines = files["AnimClipsBoxerPunches" if move["script"] == "m1.py" else "AnimClipsBoxer"]
     bake = f"{sys.argv[1]}/{name}.json"
     subprocess.run([sys.executable, f"gold/anim/{move['script']}", bake], check=True)
-    clip = R.load(bake)[0][0]
+    clips = R.load(bake)[0]
+    clip = next((c for c in clips if c.name == name), clips[0])
     end = round(clip.length * 60)
     lines += [f"\t{name} = {{", "\t\tloop = false,", '\t\tpriority = "Action2",', f"\t\tseconds = {end} / 60,", f"\t\tstrike = {move['strike']} / 60,"]
     if "hold" in move:
@@ -49,5 +58,7 @@ for name, move in MOVES.items():
         poses = ", ".join(f'["{j}"] = {{ {", ".join(f"{v:g}" for v in values(clip.transform(j, f / 60)))} }}' for j in JOINTS)
         lines.append(f"\t\t\t{{ t = {f} / 60, pose = {{ {poses} }} }},")
     lines += ["\t\t},", "\t},"]
-lines += ["}", ""]
-open("src/shared/Config/AnimClipsBoxer.luau", "w", encoding="utf-8", newline="\n").write("\n".join(lines))
+for file, lines in files.items():
+    with open(f"src/shared/Config/{file}.luau", "w", encoding="utf-8", newline="\n") as out:
+        out.write("\n".join([*lines, "}", ""]))
+subprocess.run(["stylua", *[f"src/shared/Config/{file}.luau" for file in files]], check=True)

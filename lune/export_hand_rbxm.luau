@@ -18,6 +18,7 @@ local MODULES = {
 	"AnimClipsHand",
 	"AnimClipsHandMirror",
 	"AnimClipsBoxer",
+	"AnimClipsBoxerPunches",
 }
 local LIMBS = { "Head", "Right Arm", "Left Arm", "Right Leg", "Left Leg" }
 local STRIKE_EVENT = "Hit"

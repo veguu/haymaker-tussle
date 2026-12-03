@@ -30,6 +30,7 @@ local KitClipBake = require(ReplicatedStorage.Shared.KitClipBake)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Moves = require(ReplicatedStorage.Shared.Core.Moves)
 local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
+local LiveLegs = require(script.Parent.Parent.LiveLegs)
 
 local cfg = GameConfig.Animation
 -- Every clip that is played: the baked ones, and each kit's own punches made from them
@@ -61,9 +62,11 @@ do
 	end
 	-- The Boxer's remade moves (gold/anim). They replace the hand-keyed clip of the same name. The dash punch, slam,
 	-- gut punch and counter (BoxHook) aren't in the list below: they keep their legs.
-	for name, clip in require(ReplicatedStorage.Shared.Config.AnimClipsBoxer) :: any do
-		if handClipWanted(name) then
-			Clips[name] = clip
+	for _, file in { "AnimClipsBoxer", "AnimClipsBoxerPunches" } do
+		for name, clip in (require :: any)(ReplicatedStorage.Shared.Config[file]) do
+			if handClipWanted(name) then
+				Clips[name] = clip
+			end
 		end
 	end
 	-- A jab thrown ON THE MOVE: the same clip without its leg tracks, so the legs keep walking under
@@ -143,6 +146,11 @@ local BREAK_FADE = 0.03
 local CHAIN_SWINGS: { [string]: { string } } = {
 	Boxer = { "JabLeft", "JabRight", "BoxHookLeft", "StraightRight" },
 }
+-- The basic punches whose feet walk under them (LiveLegs), so their clip is played whole up to STEP_MAX_SPEED: past that he is
+-- running, and the run keeps the legs.
+local STEPPING: { [string]: boolean } =
+	{ JabLeft = true, JabRight = true, BoxHookLeft = true, StraightRight = true }
+local STEP_MAX_SPEED = 32
 -- Which arm each of those clips punches with (for the swing's effects), whatever side the server named.
 local CLIP_ARMS: { [string]: string } = {
 	JabLeft = "Left Arm",
@@ -208,6 +216,13 @@ for kitId, prefix in ELEMENTAL_PREFIX do
 	for _, name in { "Hit1", "Hit2", "Hit3", "Hit4", "Up", "Slam", "Ctr", "Dash" } do
 		local clip = Clips[prefix .. name]
 		CLIP_ARMS[prefix .. name] = clip and clip.limb or "Right Arm" -- whatever lands: a fist, a foot, a head
+		if
+			clip
+			and string.sub(name, 1, 3) == "Hit"
+			and not string.find(CLIP_ARMS[prefix .. name], "Leg")
+		then
+			STEPPING[prefix .. name] = true -- a kick keeps the legs it was keyed with
+		end
 	end
 	CLIP_ARMS[prefix .. "R"] = "Right Arm"
 	CLIP_ARMS[prefix .. "T"] = "Right Arm"
@@ -615,6 +630,29 @@ local function watchSlam(model: Model, fighter: Fighter, root: BasePart, now: nu
 	end
 end
 
+-- How far a chain punch will carry this fighter forward: MovementController's step-in, up to whoever is in front.
+local function stepRoom(model: Model, root: BasePart): number
+	local look = root.CFrame.LookVector
+	local room = math.huge
+	for _, other in CollectionService:GetTagged(COMBATANT_TAG) do
+		local otherRoot = other ~= model and other:FindFirstChild("HumanoidRootPart")
+		if otherRoot and otherRoot:IsA("BasePart") then
+			local offset = otherRoot.Position - root.Position
+			local along = offset.X * look.X + offset.Z * look.Z
+			local across = math.abs(offset.X * look.Z - offset.Z * look.X)
+			if
+				along > 0
+				and along <= CombatConfig.Punch.StepRange
+				and across < 3
+				and math.abs(offset.Y) < 6
+			then
+				room = math.min(room, along - CombatConfig.Punch.StepStop)
+			end
+		end
+	end
+	return if room == math.huge then 0 else math.clamp(room, 0, 5)
+end
+
 local function updateFighter(model: Model, dt: number)
 	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local humanoid = model:FindFirstChildOfClass("Humanoid")
@@ -959,7 +997,8 @@ function AnimController:PlaySwing(
 		local velocity = root.AssemblyLinearVelocity
 		speed = Vector3.new(velocity.X, 0, velocity.Z).Magnitude
 	end
-	local chosen = if (speed >= cfg.RunVariantSpeed or fighter.dashing)
+	local steps = STEPPING[clip] and speed < STEP_MAX_SPEED
+	local chosen = if ((speed >= cfg.RunVariantSpeed and not steps) or fighter.dashing)
 			and fighter.tracks[`{clip}Run`]
 		then `{clip}Run`
 		else clip
@@ -1000,6 +1039,9 @@ function AnimController:PlaySwing(
 		end
 		fighter.swingName = chosen
 		fighter.lastSide = side
+		if STEPPING[chosen] and root then
+			LiveLegs.punch(model, stepRoom(model, root))
+		end
 		fighter.strikeArm = (own and CLIP_ARMS[own]) or SWING_ARMS[side]
 		fighter.strikePending = {}
 		fighter.strikeTip = nil
@@ -1626,6 +1668,19 @@ function AnimController:KnitStart()
 			if not seen[model] then
 				fighters[model] = nil
 			end
+		end
+	end)
+	RunService.PreSimulation:Connect(function(dt: number)
+		for model, fighter in fighters do
+			local name = fighter.swingName
+			local track = name and fighter.tracks[name]
+			local playing = track ~= nil and track.IsPlaying
+			LiveLegs.update(
+				model,
+				dt,
+				playing and STEPPING[name :: string] == true and not fighter.wasAirborne,
+				if playing then fighter.strikeArm else nil
+			)
 		end
 	end)
 end

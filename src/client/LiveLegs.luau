@@ -1,0 +1,130 @@
+--!strict
+-- LiveLegs - poses every fighter's legs on top of the animations, each frame, only for what this client shows.
+--
+-- Every leg keeps its foot behind its knee (Core/Legs.bend), whatever clip is playing, the stock walk included. While a
+-- fighter throws a basic punch that steps (AnimController's STEPPING), the feet walk instead: planted ones stay where they
+-- are in the world. Runs in PreSimulation: the animations have set the joints by then and the physics has not used them yet.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Legs = require(ReplicatedStorage.Shared.Core.Legs)
+
+local LiveLegs = {}
+
+local FADE_IN, FADE_OUT = 0.05, 0.15 -- seconds the walking feet take over in, and hand back in
+local FAR = 110 -- studs from the camera: past this nobody sees a foot
+
+type Leg = { joint: Motor6D, side: number, written: CFrame?, animated: CFrame }
+type Body = { root: BasePart, rootJoint: Motor6D, legs: { Leg }, walker: any?, weight: number }
+local bodies: { [Model]: Body } = setmetatable({}, { __mode = "k" }) :: any
+
+local function motor(parent: Instance?, name: string): Motor6D?
+	local found = parent and parent:FindFirstChild(name)
+	return if found and found:IsA("Motor6D") then found else nil
+end
+
+local function bodyOf(model: Model): Body?
+	local known = bodies[model]
+	if known and known.rootJoint.Parent and known.legs[1].joint.Parent then
+		return known
+	end
+	local root = model:FindFirstChild("HumanoidRootPart")
+	local torso = model:FindFirstChild("Torso")
+	local rootJoint, right, left =
+		motor(root, "RootJoint"), motor(torso, "Right Hip"), motor(torso, "Left Hip")
+	if not root or not root:IsA("BasePart") or not rootJoint or not right or not left then
+		return nil
+	end
+	local body: Body = {
+		root = root,
+		rootJoint = rootJoint,
+		legs = {
+			{ joint = right, side = 1, animated = CFrame.identity },
+			{ joint = left, side = -1, animated = CFrame.identity },
+		},
+		weight = 0,
+	}
+	bodies[model] = body
+	return body
+end
+
+local function headingOf(root: BasePart): number
+	local look = root.CFrame.LookVector
+	return math.atan2(-look.X, -look.Z)
+end
+
+--- A punch that steps was thrown. `travel` is how far, in studs, it will carry the body the way it faces.
+function LiveLegs.punch(model: Model, travel: number)
+	local body = bodyOf(model)
+	if not body then
+		return
+	end
+	local root, heading = body.root, headingOf(body.root)
+	local at = root.Position
+	if not body.walker or body.weight <= 0 then
+		-- the feet start from wherever the animation has them
+		local walker = Legs.new(at.X, at.Z, heading)
+		for _, leg in body.legs do
+			local part = leg.joint.Part1
+			if part then
+				local sole = part.CFrame * Vector3.new(0, -part.Size.Y / 2, 0)
+				local foot = if leg.side > 0 then walker.right else walker.left
+				foot.x, foot.z = sole.X, sole.Z
+			end
+		end
+		body.walker = walker
+	end
+	local look = root.CFrame.LookVector
+	Legs.punch(body.walker, at.X + look.X * travel, at.Z + look.Z * travel)
+end
+
+--- One fighter's legs, this frame. `stepping`: a punch that steps is playing, on the ground. `kicking`: the leg a kick is
+--- thrown with, which is left as it was keyed.
+function LiveLegs.update(model: Model, dt: number, stepping: boolean, kicking: string?)
+	local body = bodyOf(model)
+	local camera = workspace.CurrentCamera
+	if not body or (camera and (camera.CFrame.Position - body.root.Position).Magnitude > FAR) then
+		return
+	end
+	local rootJoint, root = body.rootJoint, body.root
+	body.weight = if stepping and body.walker
+		then math.min(body.weight + dt / FADE_IN, 1)
+		else math.max(body.weight - dt / FADE_OUT, 0)
+	local walker = if body.weight > 0 then body.walker else nil
+	if not walker then
+		body.walker = nil
+	end
+	local torso = rootJoint.C0 * rootJoint.Transform * rootJoint.C1:Inverse()
+	local at = root.CFrame + root.AssemblyLinearVelocity * dt -- where the physics is about to put it
+	if walker then
+		local v = root.AssemblyLinearVelocity
+		Legs.update(walker, dt, at.X, at.Z, v.X, v.Z, headingOf(root))
+	end
+	for _, leg in body.legs do
+		local joint = leg.joint
+		local part = joint.Part1
+		if not joint.Enabled or not part then
+			continue
+		end
+		-- Nothing animated it since last frame (a far body's clips are played less often): start from the same pose again.
+		if not (leg.written and joint.Transform:FuzzyEq(leg.written, 1e-4)) then
+			leg.animated = joint.Transform
+		end
+		local keyed = torso * joint.C0 * leg.animated * joint.C1:Inverse()
+		local posed = if part.Name == kicking then keyed else Legs.bend(torso, keyed)
+		if walker then
+			local foot = if leg.side > 0 then walker.right else walker.left
+			local sole = at:PointToObjectSpace(Vector3.new(foot.x, at.Y, foot.z))
+			local step = if foot.swing then math.sin(math.pi * foot.swing) else 0
+			local walking = Legs.pose(torso, leg.side, sole.X, sole.Z, foot.up, step)
+			posed = posed:Lerp(walking, body.weight)
+		end
+		if posed ~= keyed then
+			joint.Transform = (torso * joint.C0):Inverse() * posed * joint.C1
+			leg.written = joint.Transform
+		else
+			leg.written = nil
+		end
+	end
+end
+
+return LiveLegs

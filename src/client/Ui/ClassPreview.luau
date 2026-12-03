@@ -16,6 +16,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local ClassIdleClips = require(ReplicatedStorage.Shared.Config.ClassIdleClips)
+local Legs = require(ReplicatedStorage.Shared.Core.Legs)
 local HudMotion = require(script.Parent.HudMotion)
 
 local ClassPreview = {}
@@ -125,6 +126,16 @@ function ClassPreview.new(parent: Instance, props: { [string]: any }?): Preview
 		for name, motor in motors do
 			local moved = pose[name]
 			motor.C0 = if moved then home[name] * moved else home[name]
+		end
+		-- feet behind their knees, as every fighter stands (client/LiveLegs)
+		local waist = motors.Torso
+		local torso = if waist then waist.C0 * waist.C1:Inverse() else CFrame.identity
+		for _, name in { "Right Leg", "Left Leg" } do
+			local hip = motors[name]
+			if hip then
+				local leg = Legs.bend(torso, torso * hip.C0 * hip.C1:Inverse())
+				hip.C0 = torso:Inverse() * leg * hip.C1
+			end
 		end
 	end
 
