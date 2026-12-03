@@ -842,6 +842,8 @@ local GameConfig = {
 		Rotation = {
 			"meadow",
 			"quarry",
+			"harbour",
+			"castle",
 		},
 		Order = "random",
 		StartMap = "",
