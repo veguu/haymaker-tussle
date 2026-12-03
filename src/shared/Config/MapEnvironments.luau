@@ -1491,6 +1491,96 @@ MapEnvironments.Maps.castle = {
 	-- the phone path: the far ring (1,100 to 1,550 studs out, hazed) and the grain over the painted floor come out of a
 	-- phone's copy of the map
 	phoneHide = { "_Far_", "HT_StoneGrain" },
+	-- MAP 4's LIFE (owner 2026-12-02: "can make the stuff on the castles animate, like the flag, and everything else
+	-- aswell", then "its good" watching it in his Blender; design/maps/suite/castle_life.py, map4-5, and the king's dragon,
+	-- "yes this dragon is really good"): flags, the crowd's wave as the dragon passes, the joust, the maypole, the castle's
+	-- gate and watch, the stands' sails and gates, the yards, the dragon on its 24 s lap. Their OWN KEYS (Config/CastleLife,
+	-- castle_life_game.py + castle_life_luau.py) on the map's own parts in HT_Life, by Shared/MapLifeTracks.
+	life = {
+		near = 260,
+		far = 2000,
+		tracks = {
+			data = "CastleLife",
+			-- by the SCREEN (Core/LifeTracks.pace): a step of at most `px` pixels, so a rig moves every frame when its
+			-- pixels need it and up to every `most` frames when they do not; a whole movement under `still` pixels keeps
+			-- still (folk turning on the spot at 600 studs)
+			screen = { px = 1.5, most = 6, still = 2 },
+			phoneScreen = { px = 3, most = 6, still = 4 }, -- untested: phones come at the very end
+			pieces = {
+				Flags = { phone = 24 },
+				Village = { phone = 12 },
+				Stands = { phone = 10 },
+			},
+		},
+		-- doves round the abbey's spire, ravens round the roost (castle_life.py's flocks: a lap in 12 s)
+		flocks = {
+			{
+				kind = "Gull",
+				centre = { 551.6, 390, -644 },
+				radii = { 104, 84 },
+				dir = 1,
+				period = 12,
+				phase = 0,
+				count = 3,
+				spread = 22,
+				flap = 1.5,
+				amp = 0.75,
+			},
+			{
+				kind = "Gull",
+				centre = { 551.6, 390, -644 },
+				radii = { 92, 74 },
+				dir = 1,
+				period = 12,
+				phase = 0.36,
+				count = 3,
+				spread = 22,
+				flap = 1.5,
+				amp = 0.75,
+				phone = false,
+			},
+			{
+				kind = "Gull",
+				centre = { 551.6, 390, -644 },
+				radii = { 80, 64 },
+				dir = 1,
+				period = 12,
+				phase = 0.7,
+				count = 3,
+				spread = 22,
+				flap = 1.5,
+				amp = 0.75,
+				phone = false,
+			},
+			{
+				kind = "Jackdaw",
+				centre = { -507.3, 320, -618.2 },
+				radii = { 84, 67 },
+				dir = -1,
+				period = 12,
+				phase = 0.1,
+				count = 3,
+				spread = 22,
+				flap = 1.4,
+				amp = 0.75,
+			},
+			{
+				kind = "Jackdaw",
+				centre = { -507.3, 320, -618.2 },
+				radii = { 68, 54 },
+				dir = -1,
+				period = 12,
+				phase = 0.6,
+				count = 3,
+				spread = 22,
+				flap = 1.4,
+				amp = 0.75,
+				phone = false,
+			},
+		},
+		smoke = { phone = 5 },
+		particles = {}, -- nothing of its own: the smoke's and the sparks' pace for Reduced Motion (Shared/MapParticles)
+	},
 }
 
 return MapEnvironments

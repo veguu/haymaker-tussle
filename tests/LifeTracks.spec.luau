@@ -1,6 +1,7 @@
 --!strict
 local LifeTracks = require("../src/shared/Core/LifeTracks")
 local Index = require("../src/shared/Config/HarbourLife")
+local Castle = require("../src/shared/Config/CastleLife")
 local MapEnvironments = require("../src/shared/Config/MapEnvironments")
 local MapLife = require("../src/shared/Core/MapLife")
 
@@ -106,6 +107,19 @@ return {
 		end
 	end,
 
+	["turn gives a hinge the same angles as pose"] = function()
+		local nd: any = {
+			n = "x",
+			r = "x",
+			c = { 1, 2, 3, 0.3, { b = 0, s = { { 0.2, TAU / 48, 1 } } }, -1.1 },
+		}
+		for u = 0, 100, 9 do
+			local _, _, _, a, b, c = LifeTracks.pose(nd, u)
+			local x, y, z = LifeTracks.turn(nd, u)
+			assert(x == a and y == b and z == c)
+		end
+	end,
+
 	["size reads Blender's scale in Roblox's axes"] = function()
 		local x, y, z = LifeTracks.size(
 			{ n = "p", r = "p", c = { 0, 0, 0, 0, 0, 0 }, sc = { 2, 3, 4 } } :: any,
@@ -114,6 +128,28 @@ return {
 		assert(x == 2 and y == 4 and z == 3)
 		local a, b, c = LifeTracks.size({ n = "p", r = "p", c = { 0, 0, 0, 0, 0, 0 } } :: any, 0)
 		assert(a == 1 and b == 1 and c == 1)
+	end,
+
+	["a channel with its own shorter loop repeats inside the map's"] = function()
+		local c = { k = { 0, 0, 24, 6, 48, 0 }, l = 48 }
+		assert(near(LifeTracks.value(c, 12), 3))
+		assert(near(LifeTracks.value(c, 48 + 12), 3) and near(LifeTracks.value(c, 48 * 11 + 36), 3))
+		local nd = { n = "a", r = "a", c = { 0, 0, 0, 0, 0, c } }
+		assert(#LifeTracks.problems({ nd }, 576) == 0)
+		assert(#LifeTracks.problems({ nd }, 100) == 1, "48 does not divide 100")
+		local short =
+			{ n = "b", r = "b", c = { 0, 0, 0, 0, 0, { k = { 0, 0, 24, 6, 40, 0 }, l = 48 } } }
+		assert(#LifeTracks.problems({ short }, 576) == 1, "keys must end at their own loop")
+	end,
+
+	["a rig moves as often as its pixels need, and keeps still under a pixel or two"] = function()
+		local s = { px = 1.5, most = 4, still = 2 }
+		assert(LifeTracks.pace(280, 100, 400, s) == 1) -- the dragon: every frame
+		assert(LifeTracks.pace(500, 8, 4, s) == 4) -- the crowd's hop at 500 studs: 12 pixels a second
+		assert(LifeTracks.pace(400, 30, 15, s) == 1) -- a great standard at 400: 58 pixels a second
+		assert(LifeTracks.pace(500, 15, 6, s) == 3) -- a pennon at 500: 23 pixels a second
+		assert(LifeTracks.pace(900, 2, 1.7, s) == nil) -- folk turning at 900: 1.5 pixels in all
+		assert(LifeTracks.pace(0, 1, 1, s) == 1 or LifeTracks.pace(0, 1, 1, s) ~= nil) -- at the camera: no error
 	end,
 
 	["far rigs move less often, by the tiers"] = function()
@@ -220,6 +256,54 @@ return {
 			end
 		end
 		assert(carried == 32, `{carried} swing meshes carried`) -- 2 tip-ups, 7 crates, 16 cod pairs, 7 flags
+	end,
+
+	["Map 4's life: its config, every node plays, smooth, and the 24 s loop closes"] = function()
+		local life = MapEnvironments.Maps.castle.life
+		assert(life and #MapLife.problems(life) == 0, table.concat(MapLife.problems(life), "; "))
+		assert(life.tracks.data == "CastleLife" and Castle.fps == 24 and Castle.loop == 576)
+		for _, key in { "screen", "phoneScreen" } do
+			local s = life.tracks[key]
+			assert(s.px > 0 and s.most >= 1 and s.most <= 6 and s.still > 0, key)
+		end
+		local all, count = {}, {}
+		for _, piece in Castle.pieces do
+			count[piece] = 0
+			for _, m in Castle.modules[piece] do
+				for _, nd in (require :: any)("../src/shared/Config/CastleLife/" .. m) do
+					table.insert(all, nd)
+					count[piece] += 1
+				end
+			end
+		end
+		for name in life.tracks.pieces do
+			assert(count[name], `{name}: not a piece`)
+		end
+		local p = LifeTracks.problems(all, Castle.loop)
+		assert(#p == 0, table.concat(p, "\n"))
+		-- 328 moving parts less the ten ribbons (beams), the dragon's 45 pieces and its root
+		assert(
+			#all == 364 and count.Dragon == 46 and count.Flags == 143 and count.Crowd == 46,
+			`{#all}`
+		)
+		for _, nd in all do
+			local r = Castle.rigs[nd.r]
+			assert(r and r.v >= 0 and r.m >= 0, `{nd.r}: no sphere, speed or range`)
+			local px, py, pz, pa, pb, pc = LifeTracks.pose(nd, 0)
+			for f = 1, Castle.loop do
+				local x, y, z, a, b, c = LifeTracks.pose(nd, f % Castle.loop)
+				local move = math.sqrt((x - px) ^ 2 + (y - py) ^ 2 + (z - pz) ^ 2)
+				local function turn(q: number, w: number): number
+					local d = (q - w) % TAU
+					return math.min(d, TAU - d)
+				end
+				local tn = math.max(turn(a, pa), turn(b, pb), turn(c, pc))
+				assert(move < 3.6, `{nd.n}: jumps {move} studs at frame {f}`) -- (the dragon: 3.1 a frame)
+				-- (a limb may be quick: the dragon's blink, 0.62)
+				assert(tn < (if nd.p then 1 else 0.6), `{nd.n}: turns {tn} rad in a frame at {f}`)
+				px, py, pz, pa, pb, pc = x, y, z, a, b, c
+			end
+		end
 	end,
 
 	["Map 3's life data: smooth, no jumps, and the loop closes (one frame at a time)"] = function()

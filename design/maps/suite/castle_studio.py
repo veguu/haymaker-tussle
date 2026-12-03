@@ -7,7 +7,8 @@ upload_ids.json. Run each in EDIT from disk (create-roblox-game's studio_mcp.py 
   2 studio_castle   studio_map.py's: turned and placed, the floor's collider, the studs
   3 studio_paint    the shared sheets on the meshes (TextureID: the GLBs carry no pictures, so 35 pictures serve 482 meshes), the floor's
                     picture and grain under the studs, RenderFidelity (castle_game.py's cut edges and anchors: see FIDELITY below)
-Safe to run again: 3 alone after a new picture; 1 to 3 after new meshes (the older model goes to HT_MapsArchive).
+Safe to run again: 3 alone after a new picture; 1 to 3 after new meshes (the older model goes to HT_MapsArchive), THEN
+castle_life_luau.py's studio_life.luau (the life: it moves the Life parts into HT_Life; the dragon needs its import again).
 """
 import json
 import os
@@ -84,7 +85,7 @@ local report = { painted = 0, missing = {}, floor = 0 }
 for sheet, names in ON do
 	local id = assert(SHEET[sheet], "no id for " .. sheet)
 	for _, n in string.split(names, " ") do
-		local p = MAP:FindFirstChild("Map_Castle_" .. n)
+		local p = MAP:FindFirstChild("Map_Castle_" .. n, true) -- (the moving ones are in HT_Life: castle_life_luau.py)
 		if p then
 			p.TextureID = id
 			p.Color = Color3.new(1, 1, 1)

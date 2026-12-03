@@ -8,7 +8,8 @@
 -- A NODE (one moving part, or an empty that carries others) has six channels in Blender's terms: location x y z and
 -- rotation x y z (XYZ Euler); optionally its scale (sc), its alpha (a) and when it is hidden (h). A CHANNEL is a
 -- number, or { b = a still middle, k = { frame, value, ... } (frames 0 to the loop's end, played linearly, as Blender
--- plays its own keys), s = { { amp, per frame, phase, offset? }, ... } (Blender's sine modifiers, added) }.
+-- plays its own keys), s = { { amp, per frame, phase, offset? }, ... } (Blender's sine modifiers, added), l = the keys'
+-- own shorter loop in frames (Map 4, map4s-2: a pennon's 48 frames repeat inside the map's 576) }.
 -- `pose` turns a node's channels into Roblox axes (x, y up, z toward the lobby: Roblox = (x, z, -y) of Blender),
 -- relative to its parent (or to the map's pivot): a position and three angles for
 -- CFrame.fromEulerAngles(rx, ry, rz, Enum.RotationOrder.YZX). Shared/MapLifeTracks moves the parts.
@@ -16,7 +17,7 @@
 
 local LifeTracks = {}
 
-export type Channel = number | { b: number?, k: { number }?, s: { { number } }? }
+export type Channel = number | { b: number?, k: { number }?, s: { { number } }?, l: number? }
 export type Node = {
 	n: string, -- its name (its part in HT_Life.<Piece>)
 	r: string, -- its rig (the root node's name)
@@ -81,9 +82,10 @@ function LifeTracks.value(c: Channel, u: number, hint: Hint?): number
 		if #k == 2 then
 			v = k[2]
 		else
-			local i = LifeTracks.seek(k, u, hint)
+			local w = if c.l then u % c.l else u
+			local i = LifeTracks.seek(k, w, hint)
 			local f0, f1 = k[i], k[i + 2]
-			local q = if f1 > f0 then math.clamp((u - f0) / (f1 - f0), 0, 1) else 0
+			local q = if f1 > f0 then math.clamp((w - f0) / (f1 - f0), 0, 1) else 0
 			v = k[i + 1] + (k[i + 3] - k[i + 1]) * q
 		end
 	end
@@ -128,6 +130,14 @@ function LifeTracks.pose(
 	return lx, lz, -ly, a, cz, -b
 end
 
+--- Only the three angles of `pose`, for a node whose place in its parent never changes (a hinge).
+function LifeTracks.turn(nd: Node, u: number, hints: { Hint }?): (number, number, number)
+	local c = nd.c
+	local v = LifeTracks.value
+	local h = hints or {}
+	return v(c[4], u, h[4]), v(c[6], u, h[6]), -v(c[5], u, h[5])
+end
+
 --- A node's scale at frame u as a part's Size factors (Roblox axes: x, y up, z), or 1, 1, 1.
 function LifeTracks.size(nd: Node, u: number): (number, number, number)
 	local sc = nd.sc
@@ -148,6 +158,23 @@ function LifeTracks.every(d: number, tiers: { { number } }): number
 	return tiers[#tiers][2]
 end
 
+export type Screen = { px: number, most: number, still: number }
+
+-- pixels a stud spans at one stud's distance: a 1080-line screen in the game's 70-degree view
+LifeTracks.SCREEN = 771
+
+--- How often a rig at `d` studs from the camera is moved by what the SCREEN shows of it (Map 4: its scenery is big and
+--- 290 to 1,500 studs off, so distance alone says little): the fastest corner of it goes `speed` studs a second and
+--- gets `range` studs from its middle pose at most. Every Nth frame (60 a second), N as large as keeps a step under
+--- `s.px` pixels, at most `s.most`; nil when its whole movement is under `s.still` pixels (it keeps still).
+function LifeTracks.pace(d: number, speed: number, range: number, s: Screen): number?
+	local px = LifeTracks.SCREEN / math.max(d, 1)
+	if range * px < s.still then
+		return nil
+	end
+	return math.clamp(math.floor(s.px * 60 / math.max(speed * px, 1e-3)), 1, s.most)
+end
+
 local function isChannel(c: any, loop: number): boolean
 	if type(c) == "number" then
 		return c == c
@@ -163,7 +190,11 @@ local function isChannel(c: any, loop: number): boolean
 		if type(k) ~= "table" or #k < 2 or #k % 2 ~= 0 then
 			return false
 		end
-		if #k > 2 and (k[1] ~= 0 or k[#k - 1] ~= loop) then
+		local own = c.l or loop
+		if type(own) ~= "number" or own <= 0 or loop % own ~= 0 then
+			return false
+		end
+		if #k > 2 and (k[1] ~= 0 or k[#k - 1] ~= own) then
 			return false
 		end
 		for i = 3, #k, 2 do

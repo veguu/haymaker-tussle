@@ -9,6 +9,7 @@
 --   Snow       a box part over the arena and round it, from the floor up: its emitters Flakes_<n> (HT_Rate: their flakes
 --              a second) - A, the falling snow
 --   Spindrift  a thin box part over the whole floor: its emitter Streaks (HT_Rate: the streaks a second in a full gust) - B
+--   (Map 4's Fx also holds Sparks_<nn> attachments, emitter Sparks: only paced here, like its smoke)
 --   Fx         an anchor part: Cornice_<island>_<gust>_<k> attachments (emitter Cornice, HT_At: the second in the gust
 --              cycle its puff blows off the island's lip) - B; Smoke_<nn> attachments (emitter Smoke) - C, steered by
 --              Shared/MapLife (phones keep the nearest few), only paced here
@@ -118,7 +119,7 @@ function MapParticles.new(model: Model, entry: any, touch: boolean, root: Instan
 					table.insert(cornice, { e = e, at = at })
 				end
 			end
-		elseif string.sub(a.Name, 1, 6) == "Smoke_" then
+		elseif string.sub(a.Name, 1, 6) == "Smoke_" or string.sub(a.Name, 1, 7) == "Sparks_" then
 			for _, e in emitters(a) do
 				keep(e)
 			end
