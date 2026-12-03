@@ -30,6 +30,11 @@ return {
 		local leg = swung(-35)
 		assert((Legs.bend(TORSO, leg).Position - leg.Position).Magnitude < 0.03)
 	end,
+	["a standing leg turned outwards is pointed straight ahead"] = function()
+		local out = CFrame.Angles(0, math.rad(-35), math.rad(8)) * swung(10)
+		local leg = Legs.bend(TORSO, out)
+		assert(math.abs(leg.LookVector.X) < 0.02 and math.abs(leg.UpVector.X) < 0.02)
+	end,
 	["a kick is left alone"] = function()
 		local leg = swung(95)
 		assert(Legs.bend(TORSO, leg) == leg)
@@ -58,8 +63,7 @@ return {
 							"a planted foot slid"
 						)
 					end
-					local step = if foot.swing then math.sin(math.pi * foot.swing) else 0
-					local leg = Legs.pose(TORSO, foot.side, foot.x, foot.z + at, foot.up, step)
+					local leg = Legs.pose(TORSO, foot.side, foot.x, foot.z + at, foot.up, foot.step)
 					assert(ahead(leg) < 0, "the foot is in front of the knee")
 				end
 			end

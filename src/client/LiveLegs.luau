@@ -114,8 +114,7 @@ function LiveLegs.update(model: Model, dt: number, stepping: boolean, kicking: s
 		if walker then
 			local foot = if leg.side > 0 then walker.right else walker.left
 			local sole = at:PointToObjectSpace(Vector3.new(foot.x, at.Y, foot.z))
-			local step = if foot.swing then math.sin(math.pi * foot.swing) else 0
-			local walking = Legs.pose(torso, leg.side, sole.X, sole.Z, foot.up, step)
+			local walking = Legs.pose(torso, leg.side, sole.X, sole.Z, foot.up, foot.step)
 			posed = posed:Lerp(walking, body.weight)
 		end
 		if posed ~= keyed then

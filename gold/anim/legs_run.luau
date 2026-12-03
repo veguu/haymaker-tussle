@@ -42,9 +42,8 @@ else
 			if not foot.swing and not before[k][3] then
 				slid += math.abs(foot.x - before[k][1]) + math.abs(foot.z - before[k][2])
 			end
-			local step = if foot.swing then math.sin(math.pi * foot.swing) else 0
 			legs[k] = {
-				Legs.pose(cf(job.torso[i]), foot.side, foot.x, foot.z + at, foot.up, step)
+				Legs.pose(cf(job.torso[i]), foot.side, foot.x, foot.z + at, foot.up, foot.step)
 					:GetComponents(),
 			}
 		end

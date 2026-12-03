@@ -29,6 +29,7 @@ export type Foot = {
 	up: number, -- and how far above the floor
 	side: number, -- 1 right, -1 left
 	swing: number?, -- 0 to 1 through a step, nil while planted
+	step: number, -- how far the knee leads it: 0 planted or stepping back, 1 in the middle of a long step forward
 	fromX: number,
 	fromZ: number,
 	seconds: number,
@@ -37,17 +38,17 @@ export type Walker = { right: Foot, left: Foot, still: number, follow: Foot?, go
 
 Legs.WIDTH = 0.5 -- each foot's distance from the middle
 Legs.STANCE = 0.5 -- standing, the right foot is this far back and the left this far forward (the boxing stance)
-Legs.REACH = 1.1 -- a step lands this far ahead of the hips
+Legs.REACH = 1.2 -- a step lands this far ahead of the hips
 -- A punch is a boxer's shuffle: the back (right) foot comes up first, then the lead (left) foot steps out and lands with the hit.
 Legs.BACK = -0.7 -- where the two end up round the spot the punch carries him to
-Legs.LEAD = 0.5
-Legs.WIDE = 0.6 -- and how far to each side, so the legs stay apart under a turned body
-Legs.STRIDE = 1.05 -- but never further ahead of the hips than a leg reaches
+Legs.LEAD = 1.15
+Legs.WIDE = 0.5 -- and how far to each side, so the legs stay apart under a turned body
+Legs.STRIDE = 1.55 -- but never further ahead of the hips than a leg reaches
 Legs.QUICK = 0.105 -- seconds the lead foot takes; the back one is quicker
 Legs.CLOSE = 1.05 -- then a back foot left further behind than this is drawn up under him
 Legs.BEHIND = 1.4 -- a foot left further behind than this has to come along
 Legs.MOVING = 3 -- studs/s: slower than this is standing
-Legs.SETTLE = 0.4 -- seconds of standing before the feet tidy up into the stance
+Legs.SETTLE = 0.35 -- seconds of standing before the feet tidy up into the stance
 
 local function turned(x: number, z: number, heading: number): (number, number)
 	local c, s = math.cos(heading), math.sin(heading)
@@ -60,6 +61,7 @@ local function foot(side: number, x: number, z: number, heading: number): Foot
 		x = x + hx,
 		z = z + hz,
 		up = 0,
+		step = 0,
 		side = side,
 		fromX = 0,
 		fromZ = 0,
@@ -80,7 +82,7 @@ end
 function Legs.punch(w: Walker, x: number, z: number)
 	local back, lead = w.right, w.left
 	if lead.swing then -- never both in the air: it lands where it is
-		lead.swing, lead.up = nil, 0
+		lead.swing, lead.up, lead.step = nil, 0, 0
 	end
 	lift(back, Legs.QUICK * 0.8)
 	w.follow, w.goal = lead, { x, z }
@@ -154,18 +156,26 @@ function Legs.update(
 			local k = u * u * (3 - 2 * u)
 			f.x, f.z = f.fromX + (tx - f.fromX) * k, f.fromZ + (tz - f.fromZ) * k
 			local far = math.sqrt((tx - f.fromX) ^ 2 + (tz - f.fromZ) ^ 2)
-			f.up = math.sin(math.pi * u) * math.clamp(0.2 + far * 0.06, 0.25, 0.4)
+			f.up = math.sin(math.pi * u) * math.clamp(0.25 + far * 0.12, 0.3, 0.65)
+			local onward = -(
+				(tx - f.fromX) * math.sin(heading) + (tz - f.fromZ) * math.cos(heading)
+			)
+			f.step = math.sin(math.pi * u) * math.clamp(onward, 0, 1)
 			f.swing = u
 			if u >= 1 then
-				f.swing, f.up = nil, 0
+				f.swing, f.up, f.step = nil, 0, 0
 			end
 		end
 	end
 end
 
-Legs.BEND = 0.3 -- studs a standing foot stays behind its knee
-Legs.LIFTED = 0.55 -- and this much more in the middle of a step
-Legs.KNEE = 0.9 -- how far in front of the middle of the torso a knee may go
+-- The shapes below are measured off the R6 walks in the reference bank (2026-12-03): the toes point straight ahead (0 to 3
+-- degrees), no lean to the side, and the top of a stepping leg slides up to 1.3 studs in front of the body. The owner: "why are
+-- the legs bending outwards to the sides instead of just going straight forward? also, i dont think the legs move forward enough
+-- (not rotationally, i mean POSIITON wise) to read as a step".
+Legs.BEND = 0.35 -- studs a standing foot stays behind its knee
+Legs.LIFTED = 0.8 -- and this much more in the middle of a step
+Legs.KNEE = 1.5 -- how far in front of the middle of the torso a knee may go
 
 local function softMax(a: number, b: number): number
 	return (a + b + math.sqrt((a - b) ^ 2 + 0.0225)) / 2
@@ -183,57 +193,54 @@ local function drop(leg: any): number
 		+ math.abs(leg.LookVector.Y) / 2
 end
 
+-- A leg that points straight ahead, its knee `behind` studs in front of its foot, with its middle at the origin.
+local function straight(behind: number): any
+	local sine = behind / 2
+	local cosine = math.sqrt(1 - sine * sine)
+	return CFrame.fromMatrix(
+		Vector3.new(0, 0, 0),
+		Vector3.new(1, 0, 0),
+		Vector3.new(0, cosine, -sine),
+		Vector3.new(0, sine, cosine)
+	)
+end
+
 --- A leg under a foot that is flat at x, z (the root's space) and `up` studs off the floor; `step` is 0 planted to 1 in the
---- middle of a step. The whole leg goes forward and the foot bends back behind the knee, standing on its toes.
+--- middle of a step. The whole leg goes forward and the foot bends back behind the knee.
 function Legs.pose(torso: any, side: number, x: number, z: number, up: number, step: number): any
-	local look = torso.LookVector
-	local turn = math.clamp(math.atan2(-look.X, -look.Z) * 0.3, -0.45, 0.45) -- the toes turn a little with the hips
-	local way = Vector3.new(-math.sin(turn), 0, -math.cos(turn))
 	local middle = torso * Vector3.new(0, -1, 0)
 	local hip = torso * Vector3.new(0.5 * side, -1, 0)
-	local sole = Vector3.new(x, up - 3, z)
-	local ahead = (sole - middle):Dot(way)
-	local home = (hip - middle):Dot(way) * 0.5
+	local ahead = middle.Z - z
+	local home = (middle.Z - hip.Z) * 0.5
 	local knee = math.min(
 		softMax(ahead + Legs.BEND + Legs.LIFTED * step, home),
 		softMax(ahead + 0.15, Legs.KNEE)
 	)
-	local tilt = math.asin(math.clamp(knee - ahead, 0.12, 1.75) / 2)
-	local axis = way * math.sin(tilt) + Vector3.new(0, math.cos(tilt), 0) -- up the leg
-	local front = way * math.cos(tilt) - Vector3.new(0, math.sin(tilt), 0)
-	local middleOfLeg = sole + way * 0.5 - front * 0.5 + axis -- the toes hold the floor, and the heel comes up
-	return CFrame.fromMatrix(middleOfLeg, front:Cross(axis), axis, -front)
+	local leg = straight(math.clamp(knee - ahead, 0.12, 1.75))
+	-- the toes hold the floor, and the heel comes up as the leg bends
+	return leg + Vector3.new(x, up - 3, z - 0.5) + leg.ZVector * 0.5 + leg.UpVector
 end
 
---- An animation's leg with its foot brought back behind its knee, if it is standing on its heel. The leg turns about its own
---- middle, so the knee goes forward as far as the foot comes back, and it stays on the floor. A leg that is kicking, or under
---- a body that is bent over or lying down, is left alone.
+--- An animation's leg pointed straight ahead with its foot behind its knee. The foot stays where it was keyed and the knee
+--- goes forward over it. A leg that is kicking, or under a body that is bent over, lying down or spinning, is left alone.
 function Legs.bend(torso: any, leg: any): any
-	local axis = leg.UpVector
-	local way = Vector3.new(leg.LookVector.X, 0, leg.LookVector.Z)
-	if way.Magnitude < 0.1 then
-		return leg
-	end
-	way = way.Unit
-	local behind = axis:Dot(way) * 2 -- the foot, behind the knee
+	local axis, look = leg.UpVector, leg.LookVector
 	local low = leg.Position.Y - drop(leg) + 3
 	local much = share(torso.UpVector.Y, 0.6, 0.85)
 		* share(axis.Y, 0.3, 0.6)
 		* (1 - share(low, 0.5, 1.2))
-	local wanted = softMax(behind, Legs.BEND)
-	if much <= 0 or wanted - behind < 0.01 then
+		* share(-look.Z / math.max(math.sqrt(look.X ^ 2 + look.Z ^ 2), 0.1), -0.9, 0.3)
+	if much <= 0 then
 		return leg
 	end
-	local sine = (behind + (wanted - behind) * much) / 2
-	local rest = axis - way * axis:Dot(way)
-	local leaned = way * sine + rest.Unit * math.sqrt(1 - sine * sine)
-	local about = axis:Cross(leaned)
-	if about.Magnitude < 1e-5 then
-		return leg
-	end
-	local spin = CFrame.fromAxisAngle(about.Unit, math.asin(math.min(about.Magnitude, 1)))
-	local bent = spin * (leg - leg.Position)
-	return bent + leg.Position + Vector3.new(0, drop(bent) - drop(leg), 0)
+	local behind = math.min(softMax(-axis.Z * 2, Legs.BEND), 1.75)
+	local sole = leg.Position - axis
+	-- the foot comes back only as far as the knee would leave the body
+	local over = (torso * Vector3.new(0, -1, 0)).Z - Legs.KNEE - (sole.Z - behind)
+	local stood = straight(behind)
+	stood += Vector3.new(leg.Position.X, sole.Y, sole.Z + math.max(over, 0)) + stood.UpVector
+	local bent = leg:Lerp(stood, much)
+	return bent + Vector3.new(0, leg.Position.Y - drop(leg) - bent.Position.Y + drop(bent), 0)
 end
 
 return Legs
