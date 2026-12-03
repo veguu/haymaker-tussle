@@ -1414,4 +1414,83 @@ MapEnvironments.Maps.harbour = {
 	},
 }
 
+-- MAP 4 OF THE ARENA SUITE, the medieval map, "The King's Colosseum" (owner 2026-12-01/02; design/maps/suite/castle.py,
+-- HANDOFF map4-1 .. map4-6, map4s-1): a colosseum's broken ring of stands round the circle, the king's castle to the north,
+-- islands in the gaps. LIGHT A, a clear tournament day (his pick): a warm sun 46 degrees up over the lobby's left shoulder
+-- (clock 13.7 at latitude 61 puts Roblox's sun on the preview's, found in a play test with Lighting:GetSunDirection).
+-- HIS RULING 2026-12-02: the same blur and haze as the other maps, the stadium included (the blur is Map 1's, the density 0.34;
+-- only the haze's COLOUR is this map's). THE DISTANCE RULE, his pick A 2026-12-02 ("this will apply to every map now"): the
+-- nearest scenery about 470 studs from the middle, the islands in the gaps about 580.
+-- NO LOW-GRAPHICS COPY of the islands: each real mesh carries an anchor near the middle (castle_game.py says why).
+-- NOT IN THE ROTATION until the owner approves it (game.json Maps.Rotation); his admin panel can switch to it.
+local castleEnvironment = deepCopy(meadowEnvironment)
+castleEnvironment.sun =
+	{ clockTime = 13.7, latitude = 61, colour = { 255, 240, 214 }, brightness = 3 }
+castleEnvironment.ambient = {
+	ambient = { 96, 104, 124 },
+	outdoor = { 118, 128, 152 },
+	bottom = { 40, 34, 26 },
+	shadowSoftness = 0.2,
+	diffuse = 0.8,
+	specular = 0,
+}
+castleEnvironment.exposure = -0.15
+castleEnvironment.grade =
+	{ saturation = 0, contrast = 0.12, brightness = 0, tint = { 255, 252, 246 } }
+castleEnvironment.atmosphere = {
+	density = 0.34,
+	offset = 0.35,
+	colour = { 186, 218, 252 },
+	decay = { 150, 196, 246 },
+	glare = 0,
+	haze = 0,
+}
+-- light A's own sky (design/maps/suite/castle_sky.py): one gradient with no line (the first one turned from white to blue within
+-- 10 degrees and read as a band over the horizon: the same colours over twice the height now, map4s-1)
+castleEnvironment.sky = {
+	textures = {
+		side = "rbxassetid://107128454640569",
+		up = "rbxassetid://86734815859043",
+		down = "rbxassetid://103354332092204",
+	},
+}
+-- Map 1's leaves and petals fall from Map 1's trees: none here (doves, smoke and sparks come with the life)
+castleEnvironment.motes = { list = {} }
+-- the clouds keep out of the view to THE CASTLE (its tallest tower's top at +488)
+castleEnvironment.landmarks = {
+	{ name = "Castle", x = 0, y = 250, z = -820, radius = 250 },
+}
+-- every drift lane flies over this map's towers: Map 1's fly at 160 to 350, through the castle, the abbey and the trebuchet
+do
+	local lanes = {}
+	for _, high in
+		{
+			{ across = -700, y = 900, length = 150, speed = 1.0, phase = 0.15, stretched = 0.5 },
+			{ across = -950, y = 1080, length = 160, speed = 0.9, phase = 0.6, stretched = 0.6 },
+			{ across = -1300, y = 1120, length = 150, speed = 1.1, phase = 0.85, stretched = 0.5 },
+			{ across = 700, y = 560, length = 140, speed = 1.0, phase = 0.3, stretched = 0.5 },
+			{ across = 900, y = 620, length = 150, speed = 0.9, phase = 0.72, stretched = 0.6 },
+			{ across = 1150, y = 680, length = 150, speed = 1.1, phase = 0.5, stretched = 0.5 },
+		}
+	do
+		table.insert(lanes, high)
+	end
+	castleEnvironment.clouds.drift.lanes = lanes
+end
+MapEnvironments.Maps.castle = {
+	name = "The King's Colosseum",
+	model = "Castle",
+	codeObstacles = false,
+	-- THE CIRCLE, Map 1's: radius 180 (castle_floor.py R, the floor's collider in the map model), the spawns at 0.9 of it
+	arena = {
+		semiX = 180,
+		semiZ = 180,
+		spawnShare = 0.9,
+	},
+	environment = castleEnvironment,
+	-- the phone path: the far ring (1,100 to 1,550 studs out, hazed) and the grain over the painted floor come out of a
+	-- phone's copy of the map
+	phoneHide = { "_Far_", "HT_StoneGrain" },
+}
+
 return MapEnvironments

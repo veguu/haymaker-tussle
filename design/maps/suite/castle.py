@@ -1053,7 +1053,7 @@ def _crag_paint(c):
 
 DETAILS += [("_Wall_Honey_Tiltyard", _wall_paint), ("_Wall_Tile_Tiltyard", _tile_paint), ("_Cloth_", _cloth_paint), ("_Yard_Timber", _timber_paint), ("_Yard_Dark", _timber_paint),
             ("_Island_Turf_Tiltyard", _turf_paint), ("_Yard_Lists", _sand_paint), ("_Island_Crag", _crag_paint), ("_Island_Deep", _crag_paint)]
-for _f in ("castle_parts.py", "castle_stands.py", "castle_isles.py"):  # map4-4: every other island and the four stands
+for _f in ("castle_parts.py", "castle_stands.py", "castle_isles.py", "castle_arena.py"):  # map4-4: every other island and the four stands; map4s-1: the arena's body
     _p = os.path.join(_d, _f)
     if os.path.exists(_p):
         exec(compile(open(_p, encoding="utf-8").read(), _p, "exec"))  # noqa: S102

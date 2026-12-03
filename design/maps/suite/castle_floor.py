@@ -15,7 +15,7 @@ into pieces on one plane, each its own mesh with one flat colour, studs over eve
                  spawn ring (0.9 of the radius: every fighter starts on the red line), the inner one half-way in
   Floor_Kerb     the dark kerb stones that hold each brick band, and the edge course round the floor's end
 
-No centre medallion (a lobby piece): the middle is five plain flags. Rings and brick are this map's own pattern (Map 1
+THE MIDDLE: the king's crown seen from above (castle_emblem.py), the owner's pick for this map; without EMBLEM it is five plain slabs. Rings and brick are this map's own pattern (Map 1
 turf and dirt paths, Map 2 irregular flags and sand, Map 3 snow and ice).
 
     import castle_floor; castle_floor.pieces()      # {piece: [polygon, ...]}, polygons as [(x, y), ...] counter-clockwise
@@ -41,7 +41,7 @@ EDGE = (176.2, 180.0)
 C = {  # Blender look values (the game's are chosen on the floor, in its light)
     "StoneA": (200, 172, 124), "StoneB": (180, 154, 116), "StoneC": (204, 164, 108), "StoneWorn": (216, 194, 152),
     "Joint": (140, 112, 82),
-    "BrickA": (160, 84, 66), "BrickB": (142, 72, 58), "Kerb": (128, 112, 96),
+    "BrickA": (160, 84, 66), "BrickB": (142, 72, 58), "Kerb": (128, 112, 96), "Gold": (206, 160, 82), "Blue": (78, 98, 136), "Steel": (160, 166, 172),
 }
 
 
@@ -81,6 +81,27 @@ def flag(r0, r1, a0, a1, chip=None):
     return _xy(outer + inner)
 
 
+def middle(i, r):
+    """The five stones of the middle, laid ACROSS it as plain slabs (map4s-1: cut as five slices they read as a cartwheel from a fighter's
+    eye, and no map has a centre medallion). Slab i of the disc of radius r, in a frame turned 25 degrees; joints JOINT wide."""
+    g = JOINT / 2
+    cuts = [((-99, -4.6), (-99, 99)), ((-4.6, 3.4), (-99, 1.6)), ((-4.6, 3.4), (1.6, 99)), ((3.4, 99), (-99, -2.4)), ((3.4, 99), (-2.4, 99))]
+    (v0, v1), (u0, u1) = cuts[i]
+    poly = [(math.cos(k / 36 * TAU) * r, math.sin(k / 36 * TAU) * r) for k in range(36)]
+    for ax, at, sg in ((1, v0 + g, 1), (1, v1 - g, -1), (0, u0 + g, 1), (0, u1 - g, -1)):
+        out = []
+        for a, b in zip(poly, poly[1:] + poly[:1]):
+            da, db = sg * (a[ax] - at), sg * (b[ax] - at)
+            if da >= 0:
+                out.append(a)
+            if da * db < 0:
+                t = da / (da - db)
+                out.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
+        poly = out
+    c, n = math.cos(math.radians(25)), math.sin(math.radians(25))
+    return [(x * c - y * n, x * n + y * c) for x, y in poly]
+
+
 def pieces(seed=41):
     rng = random.Random(seed)
     out = {k: [] for k in ("StoneA", "StoneB", "StoneC", "StoneWorn", "BrickA", "BrickB", "Kerb")}
@@ -101,7 +122,7 @@ def pieces(seed=41):
                 lens.append(rng.uniform(lo, hi))
         k = TAU / sum(lens)
         a = rng.random() * TAU
-        for ln in lens:
+        for nth, ln in enumerate(lens):
             a0, a1 = a, a + ln * k
             a = a1
             g = (JOINT / 2) / max(rm, 4.0)
@@ -113,7 +134,7 @@ def pieces(seed=41):
             if key == "StoneWorn" and r0 > 20 and rng.random() < 0.16:
                 chip = (rng.randrange(2), rng.uniform(1.6, 2.8))
                 chips += 1
-            out[key].append(flag(ra, rb, a0 + g, a1 - g, chip))
+            out[key].append(middle(nth, rb) if r0 < 0.01 else flag(ra, rb, a0 + g, a1 - g, chip))
 
     def band(r0, r1):
         for ka, kb in ((r0, r0 + 0.85), (r1 - 0.85, r1)):  # the kerbs: long stones with a hair of joint between
@@ -140,6 +161,68 @@ def pieces(seed=41):
     ring(EDGE[0] - JOINT / 2, EDGE[1] + JOINT / 2, 18.0, 28.0, tone="Kerb")  # the edge course: the floor's end reads
     pieces.chips = chips
     return out
+
+
+EMBLEM = "crown"  # THE CENTREPIECE, his pick B (2026-12-02, Map 4 sheets/19): castle_emblem.py DESIGNS, inside the first three rings; None = five plain slabs
+
+
+def ordered(emblem=None):
+    """Every piece of the floor as (key, polygon), in order: a later one lies over the earlier (the centrepiece's inlays)."""
+    emblem = emblem or EMBLEM
+    out = []
+    for key, polys in pieces().items():
+        for q in polys:
+            if not emblem or max(math.hypot(*p) for p in q) > 36.2:
+                out.append((key, q))
+    if emblem:
+        import castle_emblem
+
+        out += castle_emblem.DESIGNS[emblem]()
+    return out
+
+
+def arc_step(r, a0, a1, step=None):
+    """_arc with a longer step (half the triangles): 5 studs at the rim (0.02 off the circle), shorter on the small inner rings."""
+    n = max(1, math.ceil(abs(a1 - a0) * r / min(5.0, 1.1 + r * 0.045)))
+    return [(r, a0 + (a1 - a0) * i / n) for i in range(n + 1)]
+
+
+def cut(emblem=None):
+    """THE GAME's FLOOR (Blender's Python): every piece on ONE plane, sharing its outlines: {key: [three corners, ...]}, the joints too."""
+    global _arc
+    from collections import defaultdict
+
+    from mathutils import Vector
+    from mathutils.geometry import delaunay_2d_cdt
+
+    _arc = arc_step
+    P2, faces, keys = [], [], []
+
+    def poly(pts, key):
+        i0 = len(P2)
+        P2.extend(Vector(p) for p in pts)
+        faces.append(list(range(i0, i0 + len(pts))))
+        keys.append(key)
+
+    poly([(math.cos(i / 240 * TAU) * R, math.sin(i / 240 * TAU) * R) for i in range(240)], "Joint")
+    for key, q in ordered(emblem):
+        if key == "Kerb" and max(math.hypot(*p) for p in q) > R - 0.2:  # the edge course: its outer end runs to the rim itself
+            q = [(x * (R - 0.02) / math.hypot(x, y), y * (R - 0.02) / math.hypot(x, y)) if math.hypot(x, y) > R - 0.2 else (x, y) for x, y in q]
+        area = sum(q[i][0] * q[(i + 1) % len(q)][1] - q[(i + 1) % len(q)][0] * q[i][1] for i in range(len(q)))
+        poly(q if area > 0 else q[::-1], key)
+    V, _E, F, _ov, _oe, of = delaunay_2d_cdt(P2, [], faces, 1, 1e-4, True)
+    floor = defaultdict(list)
+    for f, orig in zip(F, of):
+        if not orig:
+            continue
+        t = [V[i] for i in f]
+        area = (t[1].x - t[0].x) * (t[2].y - t[0].y) - (t[1].y - t[0].y) * (t[2].x - t[0].x)
+        if abs(area) < 1e-5:
+            continue
+        if area < 0:
+            t.reverse()
+        floor[keys[max(orig)]].append([(v.x, v.y, 0.0) for v in t])
+    return floor
 
 
 def counts(p=None):

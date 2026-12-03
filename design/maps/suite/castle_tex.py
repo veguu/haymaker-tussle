@@ -30,7 +30,7 @@ import castle_sheets  # noqa: E402
 SHEETS = castle_sheets.SHEETS
 KEY = {k.split("_")[-1].capitalize(): k for k in SHEETS}  # Map_Castle_Wall_Honey_Keep -> "Honey" -> stone_honey
 STEP = {"stone": 8.0, "statue": 16.0, "roof": 8.0}  # slide up a piece only by whole courses
-STANDS = ("RoyalStand", "GreatStand", "OldStand", "FallenStand")
+STANDS = {"RoyalStand": 270.0, "GreatStand": 270.0, "OldStand": 270.0, "FallenStand": 270.0, "Arena": 181.0}  # swept round the middle: the radius their stones run along
 MATS = {}
 
 
@@ -112,14 +112,15 @@ def coords(key, reg, P, N, part):
             t[m] = np.where(end[:, None], ((P[m] - c) @ vt[2]), (P[m] - c) @ L)
         return s, t
     if reg in STANDS:
+        R = STANDS[reg]
         r = np.hypot(P[..., 0], P[..., 1])
         th = np.arctan2(P[..., 1], P[..., 0])
         c = P.mean(1)
         rad = np.abs(N[:, 0] * c[:, 0] + N[:, 1] * c[:, 1]) / np.maximum(np.hypot(c[:, 0], c[:, 1]), 1e-6)
         curved = (rad > 0.9 * h) & ~flat
-        s = np.where(curved[:, None], th * 270.0, s)
+        s = np.where(curved[:, None], th * R, s)
         top = flat
-        s = np.where(top[:, None], th * 270.0, s)
+        s = np.where(top[:, None], th * R, s)
         t = np.where(top[:, None], r, t)
         return s, t
     s = np.where(flat[:, None], P[..., 0], s)
