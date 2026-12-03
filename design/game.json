@@ -979,7 +979,9 @@
    "Enabled": true,
    "Rotation": [
     "meadow",
-    "quarry"
+    "quarry",
+    "harbour",
+    "castle"
    ],
    "Order": "random",
    "StartMap": "",
