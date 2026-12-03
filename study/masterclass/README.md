@@ -23,7 +23,8 @@ Run everything from this folder with Blender's Python. Outputs go to `out/` and 
 | `tools/layers.py <file> <path>` | One effect as a table of layers with drawing ids |
 | `tools/scenes.py` | Build `Favourites.rbxl`: the owner's three favourites as whole performances, and my versions (`fx_ink.py`, `fx_prism.py`, `fx_cube.py`) |
 | `tools/fx_bloom.py`, `tools/bloom_act.py`, `show/Flower.luau` | **Bloom**, an original skill: the effects and camera, the two bodies, and the flower |
-| `tools/bloom_sound.py`, `tools/bloomfilm.sh` | Bloom's music-like sound, and its film |
+| `tools/bloom_sound.py`, `tools/bloomfilm.sh` | Bloom's sound, and its film |
+| `tools/cues.py <wav>` | How busy a soundtrack is, and whether its sounds can be told apart |
 | `tools/hear.py <wav>` | What a sound is made of: bands, notes, how soft it starts |
 | `tools/rbx.py`, `tools/rbxw.py` | Read and write Studio files with every property kept |
 | `tools/anims.py` then `tools/unbake_all.py` | Rebuild `out/clips.json` and `out/unbaked.json` after new downloads |
