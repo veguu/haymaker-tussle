@@ -186,6 +186,7 @@ local VfxLibrary: { [string]: Texture } = {
 	-- Redo v2 (2026-12-03), picked by sight from a Studio board against the ground-slam references (HBG's crater,
 	-- the "Ground Slam" showcase jLa_4IxpUxc: puffy shaded smoke and glowing floor cracks).
 	VsCloudPuffs = t(1027, "vfxstudio", "Images/cloudsdust", 12447064407, 4, 4, 16), -- shaded cartoon cloud puffs
+	UniqueFire = t(1030, "blue", "Unique Fire Explosion", 86644934246125, 4, 4, 16), -- flames that break apart
 	VsCrackWeb = t(1029, "vfxstudio", "Images/Crack_16_Big_01", 93520831389146, 1, 1, 1), -- bright spider-web cracks
 }
 

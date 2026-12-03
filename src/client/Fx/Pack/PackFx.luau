@@ -25,12 +25,32 @@ type Swap = {
 	colour: Color3?, -- instead of the ramp's
 	single: boolean?, -- the new texture is one picture, not a flipbook
 }
+-- A solid piece that opens from one size to another while it turns: what carries the shape of most strong effects. Made
+-- from its mesh id when the game starts, because Rojo can't sync a MeshPart.
+type Solid = {
+	mesh: string,
+	from: Vector3,
+	to: Vector3,
+	colour: { Color3 }, -- at its start and its end
+	seconds: number,
+	delay: number,
+	y: number, -- studs above the effect's spot
+	rise: number, -- studs it climbs
+	turn: number, -- degrees it turns about its upright axis
+	tilt: number,
+	matte: boolean?, -- plain, not glowing: for the dark ones
+}
 type Effect = {
 	file: string,
 	scale: number, -- our size, as a share of the original's
 	ramp: { { any } }?, -- { how bright the original colour is, our colour }
 	swaps: { Swap }?, -- emitters whose name holds `name` get another texture
 	drop: { string }?, -- emitters whose name holds one of these are left out (colours painted in, or the wrong theme)
+	glow: number?, -- no layer glows more than this: glowing smoke disappears on a bright floor
+	lead: number?, -- seconds of the original's own wind-up to skip: our move has its own
+	solids: { Solid }?,
+	blend: boolean?, -- its flipbooks fade from frame to frame
+	follow: number?, -- seconds the effect moves with its target
 	solid: number?, -- slash layers glow no more than this, so they cover a bright floor instead of washing into it
 }
 
@@ -56,7 +76,116 @@ local GALE = {
 	{ 1, Color3.fromRGB(255, 255, 255) },
 }
 
+-- Kicked-up earth: brown enough to read on snow and on grass.
+local DUST = {
+	{ 0, Color3.fromRGB(40, 28, 20) },
+	{ 0.3, Color3.fromRGB(92, 66, 46) },
+	{ 0.6, Color3.fromRGB(150, 112, 78) },
+	{ 1, Color3.fromRGB(214, 180, 138) },
+}
+
 local EFFECTS: { [string]: Effect } = {
+	-- Mixed from 24 layers of the artists' originals (gold/tests/dragon_coil.json): a coil of fire winds up round whoever
+	-- the Dragon's breath has caught, then bursts. The owner, 2026-12-02: "Yes, put it in".
+	DragonCoil = {
+		file = "DragonCoil",
+		blend = true,
+		scale = 1,
+		follow = 0.31,
+		solids = {
+			{
+				mesh = "5922911496",
+				from = Vector3.new(12, 3, 12),
+				to = Vector3.new(8, 5, 8),
+				colour = { Color3.fromHex("ffd98a"), Color3.fromHex("ff6a1c") },
+				seconds = 0.4,
+				delay = 0,
+				y = 0.8,
+				rise = 2.5,
+				turn = -260,
+				tilt = -8,
+			},
+			{
+				mesh = "5922911391",
+				from = Vector3.new(10.5, 3, 10.5),
+				to = Vector3.new(7, 5, 7),
+				colour = { Color3.fromHex("ffffff"), Color3.fromHex("ff6a1c") },
+				seconds = 0.4,
+				delay = 0.053,
+				y = 2.8,
+				rise = 2.5,
+				turn = -260,
+				tilt = 8,
+			},
+			{
+				mesh = "5922911173",
+				from = Vector3.new(9, 3, 9),
+				to = Vector3.new(6, 5, 6),
+				colour = { Color3.fromHex("ffd98a"), Color3.fromHex("ff6a1c") },
+				seconds = 0.4,
+				delay = 0.105,
+				y = 4.8,
+				rise = 2.5,
+				turn = -260,
+				tilt = -8,
+			},
+			{
+				mesh = "5922911496",
+				from = Vector3.new(7.5, 3, 7.5),
+				to = Vector3.new(5, 5, 5),
+				colour = { Color3.fromHex("ffffff"), Color3.fromHex("ff6a1c") },
+				seconds = 0.4,
+				delay = 0.158,
+				y = 6.8,
+				rise = 2.5,
+				turn = -260,
+				tilt = 8,
+			},
+			{
+				mesh = "5922911496",
+				from = Vector3.new(6, 5, 6),
+				to = Vector3.new(21, 2.5, 21),
+				colour = { Color3.fromHex("fff0c0"), Color3.fromHex("ff6a1c") },
+				seconds = 0.42,
+				delay = 0.31,
+				y = 2,
+				rise = 0,
+				turn = -170,
+				tilt = 0,
+			},
+			{
+				mesh = "5922911391",
+				from = Vector3.new(5, 6, 5),
+				to = Vector3.new(17, 5, 17),
+				colour = { Color3.fromHex("ffffff"), Color3.fromHex("ffb030") },
+				seconds = 0.36,
+				delay = 0.31,
+				y = 4,
+				rise = 0,
+				turn = 190,
+				tilt = 20,
+			},
+			{
+				mesh = "5922911173",
+				from = Vector3.new(6, 6, 6),
+				to = Vector3.new(24, 3.5, 24),
+				colour = { Color3.fromHex("3a0d08"), Color3.fromHex("140404") },
+				seconds = 0.5,
+				delay = 0.33,
+				y = 1.6,
+				rise = 0,
+				turn = -150,
+				tilt = 0,
+				matte = true,
+			},
+		},
+	},
+	-- "flame spell os": a fire pillar, for the Inferno's leap (Combust).
+	FirePillar = { file = "FirePillar", scale = 0.8, lead = 1.1 },
+	-- "WindAndSmokeOS": dust thrown out over the floor with wind in it, for the Bruiser's Quake.
+	DustBlast = { file = "DustBlast", scale = 1, ramp = DUST, glow = 0 },
+	-- "clorinde skill remake": a violet shot's impact, for the Trickster's counter.
+	VioletHit = { file = "VioletHit", scale = 1.3, drop = { "circle with a chunky" } },
 	-- redcube's spinning fire slash as wind, about 9 studs to each side.
 	GaleSlash = {
 		file = "RedSlash",
@@ -160,6 +289,16 @@ local function make(effect: Effect): Model?
 	for _, item in model:GetDescendants() do
 		if item:IsA("ParticleEmitter") then
 			item.ZOffset *= effect.scale -- ScaleTo leaves it, and 35 studs toward the camera can pass behind it
+			if effect.blend then
+				(item :: any).FlipbookBlendFrames = true
+			end
+			if effect.lead then
+				local delay = tonumber(item:GetAttribute("EmitDelay")) or 0
+				item:SetAttribute("EmitDelay", math.max(delay - effect.lead, 0))
+			end
+			if effect.glow then
+				item.LightEmission = math.min(item.LightEmission, effect.glow)
+			end
 			local grid = item:GetAttribute("Grid")
 			local columns, rows = string.match(tostring(grid), "^(%d+)x(%d+)$")
 			if columns then
@@ -324,8 +463,87 @@ local function fly(list: { Flier })
 	end)
 end
 
---- Plays the effect `name` at `at`, facing `way`, `size` times as big as its usual size. False if its model isn't in the place.
-function PackFx.play(name: string, at: Vector3, size: number?, way: Vector3?): boolean
+local AssetService = game:GetService("AssetService")
+local meshes: { [string]: MeshPart } = {}
+
+local function loadSolids(effect: Effect)
+	for _, solid in effect.solids or {} do
+		if not meshes[solid.mesh] then
+			local ok, part = pcall(function()
+				return AssetService:CreateMeshPartAsync(
+					Content.fromUri("rbxassetid://" .. solid.mesh)
+				)
+			end)
+			if ok then
+				part.Anchored = true
+				part.CanCollide = false
+				part.CanQuery = false
+				part.CanTouch = false
+				part.CastShadow = false
+				meshes[solid.mesh] = part
+			end
+		end
+	end
+end
+
+local function open(solids: { Solid }, size: number, copy: Model, follow: number)
+	local started = os.clock()
+	local parts: { { part: MeshPart, solid: Solid, at: Vector3? } } = {}
+	local last = 0
+	for _, solid in solids do
+		local template = meshes[solid.mesh]
+		if template then
+			local part = template:Clone()
+			part.Material = if solid.matte then Enum.Material.SmoothPlastic else Enum.Material.Neon
+			part.Transparency = 1
+			part.Parent = copy
+			table.insert(parts, { part = part, solid = solid })
+			last = math.max(last, solid.delay + solid.seconds)
+		end
+	end
+	local connection: RBXScriptConnection
+	connection = RunService.PreRender:Connect(function()
+		local age = os.clock() - started
+		if age > last or not copy.Parent then
+			connection:Disconnect()
+			for _, p in parts do
+				p.part:Destroy()
+			end
+			return
+		end
+		for _, p in parts do
+			local solid = p.solid
+			local t = (age - solid.delay) / solid.seconds
+			if t < 0 or t > 1 then
+				p.part.Transparency = 1
+				continue
+			end
+			-- the ones that start with the coil stay with the target; the burst's stay where it happened
+			if not p.at or solid.delay < follow then
+				p.at = copy:GetPivot().Position
+			end
+			local out = 1 - (1 - t) ^ 5
+			local turned = 1 - (1 - t) ^ 3
+			p.part.Size = solid.from:Lerp(solid.to, out) * size
+			p.part.Color = solid.colour[1]:Lerp(solid.colour[2], out)
+			p.part.Transparency = t * t
+			p.part.CFrame = CFrame.new(p.at :: Vector3 + Vector3.new(0, solid.y * size, 0))
+				* CFrame.Angles(math.rad(solid.tilt), 0, 0)
+				* CFrame.new(0, solid.rise * turned * size, 0)
+				* CFrame.Angles(0, math.rad(solid.turn * turned), 0)
+		end
+	end)
+end
+
+--- Plays the effect `name` at `at`, facing `way`, `size` times as big as its usual size. An effect with a `follow` time
+--- moves with `on` for that long. False if its model isn't in the place.
+function PackFx.play(
+	name: string,
+	at: Vector3,
+	size: number?,
+	way: Vector3?,
+	on: BasePart?
+): boolean
 	local model = ready(name)
 	if not model then
 		return false
@@ -362,6 +580,22 @@ function PackFx.play(name: string, at: Vector3, size: number?, way: Vector3?): b
 	if #flying > 0 then
 		fly(flying)
 	end
+	local effect = EFFECTS[name]
+	local follow = effect.follow or 0
+	if on and follow > 0 then
+		local started, from = os.clock(), at - on.Position
+		local connection: RBXScriptConnection
+		connection = RunService.PreRender:Connect(function()
+			if os.clock() - started > follow or not on.Parent or not copy.Parent then
+				connection:Disconnect()
+				return
+			end
+			copy:PivotTo(copy:GetPivot().Rotation + on.Position + from)
+		end)
+	end
+	if effect.solids and near then
+		open(effect.solids, copy:GetScale(), copy, follow)
+	end
 	return true
 end
 
@@ -371,6 +605,7 @@ local function warm(name: string)
 	if not model then
 		return
 	end
+	loadSolids(EFFECTS[name])
 	ContentProvider:PreloadAsync({ model })
 	local camera = Workspace.CurrentCamera
 	if not camera then

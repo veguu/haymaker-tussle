@@ -42,7 +42,9 @@ local book: any = Abilities
 local specials: any = CombatConfig.Specials
 local CAST_ATTRIBUTE = "HT_Casting"
 local MIN_REQUEST_GAP = 0.05
+local GUT_RUN_SLACK = 0.2
 local MOVE_LATENCY = 0.12 -- how long after a client's own move this server sees the body arrive
+local BODY_LAG = 0.25 -- how much later still it can see that body on a slow frame rate or line (measured 2026-12-02: up to 0.3)
 local BLINK_ARRIVE_WAIT = 0.6 -- the longest the blink cut waits to see the body arrive
 local BLINK_SETTLE = 0.12 -- no new position for this long: the blink has arrived
 
@@ -73,6 +75,14 @@ local function flatVelocity(model: Model): Vector3
 	local root = Combatants.rootOf(model)
 	local v = if root then root.AssemblyLinearVelocity else Vector3.zero
 	return Vector3.new(v.X, 0, v.Z)
+end
+
+-- Is this fighter's dash still to be watched? Until `untilAt`, and a little longer while this server still sees the
+-- body rushing: it sees a player's body late, and stopping on the clock alone lost the end of the dash.
+local function rushing(model: Model, untilAt: number, speed: number): boolean
+	local now = os.clock()
+	return now < untilAt
+		or (now < untilAt + BODY_LAG and flatVelocity(model).Magnitude > speed * 0.5)
 end
 
 local casts: { [Model]: Cast } = {}
@@ -296,7 +306,9 @@ function SpecialService:KnitStart()
 			return
 		end
 		cast.armored = true -- the committed striking beat can't be flinched out of by a light hit
-		local untilAt = os.clock() + cfg.MaxSeconds + MOVE_LATENCY
+		-- (measured 2026-12-02: the run takes longer than MaxSeconds to get up to speed, and a long one was seen here
+		-- after the wait had ended, so the punch landed on screen and did nothing)
+		local untilAt = os.clock() + cfg.MaxSeconds + MOVE_LATENCY + GUT_RUN_SLACK
 		while os.clock() < untilAt and live(cast, character) do
 			local root = Combatants.rootOf(character)
 			if not root then
@@ -663,6 +675,43 @@ function SpecialService:KnitStart()
 		return list
 	end
 
+	-- Everyone a body passed within `radius` of on its way between two points. A fast dash is several studs on by the next
+	-- time its body is looked at (and already under way when its press arrives), so looking only at where it IS runs
+	-- through people: measured 2026-12-02, a skate froze nobody standing 10 studs ahead of it.
+	local function passed(
+		character: Model,
+		from: Vector3,
+		to: Vector3,
+		radius: number,
+		tall: number
+	): { { model: Model, at: Vector3, out: Vector3, gap: number } }
+		local line = Vector3.new(to.X - from.X, 0, to.Z - from.Z)
+		local length = line.Magnitude
+		if length < 0.5 then
+			return around(character, to, radius, tall)
+		end
+		local dir = line / length
+		local list = {}
+		for _, other in others(character) do
+			local along = math.clamp((other.at - from):Dot(dir), 0, length)
+			local nearest = from + (to - from) * (along / length)
+			local offset = other.at - nearest
+			local flat = Vector3.new(offset.X, 0, offset.Z)
+			if flat.Magnitude <= radius and math.abs(offset.Y) <= tall then
+				table.insert(list, {
+					model = other.model,
+					at = other.at,
+					out = if flat.Magnitude > 0.05 then flat.Unit else dir,
+					gap = along,
+				})
+			end
+		end
+		table.sort(list, function(a, b)
+			return a.gap < b.gap
+		end)
+		return list
+	end
+
 	-- A strike whose push is an arbitrary flat velocity (a pull, a drag, a carry): its direction and speed.
 	local function shove(
 		cast: Cast,
@@ -690,7 +739,8 @@ function SpecialService:KnitStart()
 		distance: number,
 		seconds: number
 	): boolean
-		local from = root.Position
+		-- (from the press: by the end of the startup a blink can already be over, and was then waited for half a second)
+		local from = cast.from or root.Position
 		local before = 0
 		local changedAt = os.clock()
 		local deadline = os.clock() + seconds + BLINK_ARRIVE_WAIT
@@ -853,13 +903,17 @@ function SpecialService:KnitStart()
 			return
 		end
 		local frozen: { [Model]: boolean } = {}
+		local last = cast.from or (Combatants.rootOf(character) :: BasePart).Position
 		local untilAt = os.clock() + cfg.Seconds + MOVE_LATENCY
-		while os.clock() < untilAt and live(cast, character) do
+		while rushing(character, untilAt, cfg.Speed) and live(cast, character) do
 			local root = Combatants.rootOf(character)
 			if not root then
 				return
 			end
-			for _, hit in around(character, root.Position, cfg.Radius, cfg.Tall) do
+			local here = root.Position
+			local path = passed(character, last, here, cfg.Radius, cfg.Tall)
+			last = here
+			for _, hit in path do
 				if not frozen[hit.model] and combat:CanFight(character, hit.model) then
 					frozen[hit.model] = true
 					local result = strike(cast, character, hit.model, hit.out, {
@@ -1032,6 +1086,7 @@ function SpecialService:KnitStart()
 		if not hold(cast, character, cfg.Startup) then
 			return
 		end
+		local lungedAt = os.clock()
 		for rake = 1, cfg.Rakes do
 			local root = Combatants.rootOf(character)
 			if not root or not canAct(character) then
@@ -1039,8 +1094,16 @@ function SpecialService:KnitStart()
 			end
 			local look = flatLook(character)
 			local last = rake == cfg.Rakes
+			-- The lunging body is really further on than this server sees it, while whoever it drags moves at once: the
+			-- gap looks longer than it is (measured 2026-12-02: one rake of four landed). So each rake reaches from anywhere
+			-- between where the body is seen and where its lunge has really taken it.
+			local lunged = cfg.LungeSpeed * 0.9 * (os.clock() - lungedAt)
+			local seen = (root.Position - (cast.from or root.Position)):Dot(look)
+			local lead = math.clamp(lunged - seen, 0, cfg.LungeSpeed * BODY_LAG)
 			for _, other in others(character) do
 				local offset = other.at - root.Position
+				-- (stopping short of them, as the lunge does)
+				offset -= look * math.clamp(offset:Dot(look) - cfg.Behind, 0, lead)
 				local reached = if last
 					then Vector3.new(offset.X, 0, offset.Z).Magnitude <= cfg.LastReach and math.abs(
 						offset.Y
@@ -1243,14 +1306,19 @@ function SpecialService:KnitStart()
 		local startedAt = os.clock()
 		local untilAt = startedAt + cfg.Seconds + MOVE_LATENCY
 		local carried: Model? = nil
-		while os.clock() < untilAt and live(cast, character) and not carried do
+		local last = cast.from or (Combatants.rootOf(character) :: BasePart).Position
+		while rushing(character, untilAt, cfg.Speed) and live(cast, character) and not carried do
 			local root = Combatants.rootOf(character)
 			if not root then
 				return
 			end
 			local look = flatLook(character)
-			for _, hit in around(character, root.Position, cfg.Contact, 6) do
-				if hit.out:Dot(look) > 0 and combat:CanFight(character, hit.model) then
+			local here = root.Position
+			local path = passed(character, last, here, cfg.Contact, 6)
+			local start = last
+			last = here
+			for _, hit in path do
+				if (hit.at - start):Dot(look) > 0 and combat:CanFight(character, hit.model) then
 					local result = shove(cast, character, hit.model, look * cfg.Speed, {
 						hitstun = cfg.Seconds + 0.2,
 						stagger = cfg.Stagger / 2,

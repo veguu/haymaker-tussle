@@ -260,7 +260,8 @@ local ARCHIVED_ORDER = {
 	"Bruiser",
 	"Trickster",
 	-- the weapon classes of the combat rework, archived 2026-12-02 (the owner: "we should probably drop the
-	-- seperate class ideas like sword arrow axe"): their clips, weapons, specials and M1 effects stay in the code
+	-- seperate class ideas like sword arrow axe"): their clips, weapons and M1 effects were taken out the same
+	-- day (project history, before "The weapon kits are gone"); what players owned is still kept
 	"Samurai",
 	"Archer",
 	"Greataxe",

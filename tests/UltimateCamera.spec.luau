@@ -130,9 +130,9 @@ local function check(): ({ Problem }, { [string]: string })
 							end
 						end
 					end
-					-- the side view from the first hook through the flurry (1.14-3.45): both whole, feet and the
+					-- the side view from the first hook through the flurry (0.96-2.53): both whole, feet and the
 					-- floor under them in frame
-					if t >= 1.14 and t < 3.72 then
+					if t >= 0.96 and t < 2.535 then
 						for who, root in { attacker = attackerAt, target = targetAt } do
 							local floorY = math.min(root.Y, 0) - ROOT_TO_FEET - FLOOR_BELOW_FEET
 							local x, y, depth = project(
@@ -177,7 +177,7 @@ local function check(): ({ Problem }, { [string]: string })
 					local tall = math.abs(top - bottom) / 2
 					-- the worm's-eye hang (4.2-4.5) shows them small against the sky on purpose (Azure 5.58-5.92),
 					-- but still readable
-					local needed = if t >= 4.6 and t < 4.95
+					local needed = if t >= 3.35 and t < 3.7
 						then HANG_TARGET_HEIGHT
 						else MIN_TARGET_HEIGHT
 					if tall < needed then

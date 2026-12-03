@@ -260,8 +260,6 @@ function CombatController:KnitStart()
 		lastPress = os.clock()
 		recovery = 0
 		endlag:Start("AirShot", CombatConfig.specialLead("AirShot"))
-		-- This client's own arrow leaves at once along that aim; the server's word comes a moment later.
-		Knit.GetController("WeaponController"):Aim(character, "AirShot", aim)
 		anim:PlaySwing(character, "Charged", 0.05)
 		fx:Swing(character)
 		if specialRequest then
@@ -298,6 +296,11 @@ function CombatController:KnitStart()
 	self._dropHold = function()
 		holdAt = nil
 		buffered = nil
+		if holdShown then
+			-- now, not next frame: what dropped it may be posing the arm itself (a dash punch's lean)
+			holdShown = false
+			anim:CancelSwing(player.Character)
+		end
 	end
 
 	-- M1 is one of the rework's four keys: MoveController (Core/ComboInput) sees every press and release
@@ -351,6 +354,7 @@ function CombatController:KnitStart()
 		recovery = 0
 		buffered = nil
 		holdAt = nil
+		holdShown = false -- this swing takes over the drawn-back arm; left on, the next frame would cancel it
 		anim:PlaySwing(character, side, windup)
 		fx:Swing(character)
 		self.PunchEvent:Fire("thrown")

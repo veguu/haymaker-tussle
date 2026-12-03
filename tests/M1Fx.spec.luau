@@ -37,7 +37,6 @@ local function load(path: string, extra: { [string]: any }?): any
 end
 
 local Lib = load("src/shared/Config/VfxLibrary.luau")
-local Arcs = load("src/shared/Config/M1Arcs.luau")
 local Styles = require("../src/shared/Config/AnimClipsKitStyles")
 local function service()
 	return { Shared = { Config = { VfxLibrary = Lib, AnimClipsKitStyles = Styles } } }
@@ -57,9 +56,6 @@ local function kit(name: string): any
 end
 local KITS = {
 	Boxer = kit("Boxer"),
-	Samurai = kit("Samurai"),
-	Greataxe = kit("Greataxe"),
-	Archer = kit("Archer"),
 }
 local M1Fx = load("src/client/Fx/M1/M1Fx.luau", {
 	game = fakeGame,
@@ -113,11 +109,6 @@ return {
 				entry.name
 			)
 		end)
-		for _, style in
-			{ KITS.Archer.flight.core, KITS.Archer.flight.body, KITS.Archer.flight.glint }
-		do
-			assert(byId[style.tex.id], "the arrow's streak is a library texture")
-		end
 	end,
 
 	["the library holds only what it says: catalogue numbers unique, ids well formed"] = function()
@@ -134,9 +125,6 @@ return {
 	["each kit's swing and hit has a dark layer and a hot layer, and enough of them"] = function()
 		local minimum = {
 			Boxer = { swing = 3, hit = 7 },
-			Samurai = { swing = 10, hit = 10 },
-			Greataxe = { swing = 9, hit = 11 },
-			Archer = { swing = 5, hit = 9 },
 		}
 		for kitName, k in KITS do
 			for _, beat in { "swing", "hit" } do
@@ -234,37 +222,20 @@ return {
 		end
 	end,
 
-	["every weapon M1 clip has a measured cut plane"] = function()
-		for clip, info in M1Fx.Clips do
-			if info.kit == "Samurai" or info.kit == "Greataxe" then
-				local arc = Arcs[info.arc or clip]
-				assert(arc, `{clip} has no arc in M1Arcs`)
-				assert(math.abs(arc.normal.Magnitude - 1) < 1e-2, `{clip}: normal not unit`)
-				assert(arc.radius >= 3 and arc.radius <= 7, `{clip}: radius {arc.radius}`)
-				-- the blade travels the positive way round the normal (the crescents' spin depends on it)
-				assert(
-					arc.strike:Cross(arc.tangent):Dot(arc.normal) > 0,
-					`{clip}: travel not signed`
-				)
-			end
-		end
-		-- the Run twins find their clip
-		local info, base = M1Fx.clipInfo("SamCut2Run")
-		assert(info and base == "SamCut2", "a Run twin is its clip")
-		assert(M1Fx.clipInfo("SamSlash") == nil, "a special is not an M1")
+	["a Run twin finds its clip, and a special is not an M1"] = function()
+		local info, base = M1Fx.clipInfo("FrsHit2Run")
+		assert(info and base == "FrsHit2", "a Run twin is its clip")
+		assert(M1Fx.clipInfo("FrsR") == nil, "a special is not an M1")
+		assert(M1Fx.clipInfo("FrsUp") == nil, "nor is an uppercut")
+		local dash = M1Fx.clipInfo("TmpDash")
+		assert(
+			dash and dash.kit == "Tempest" and dash.finisher,
+			"a dash punch lands like a finisher"
+		)
 	end,
 
-	["sizes are sized to their unit: a crescent spans its cut, a hit stays near the torso"] = function()
+	["sizes are sized to their unit: a hit stays near the torso"] = function()
 		for kitName, k in KITS do
-			for _, layer in k.swing do
-				if k.unitSwing == "arc" and layer.at == "arc" then
-					local drawn = peak(layer.size) * 2 -- a particle draws twice its Size
-					assert(
-						drawn >= 0.9 and drawn <= 1.7,
-						`{kitName} {layer.name}: a crescent {drawn} radii wide`
-					)
-				end
-			end
 			for _, layer in k.hit do
 				-- at most about 1.6 torso heights across before the finisher's 1.25 (blueprint: confined to the torso,
 				-- a burst may go a little bigger)

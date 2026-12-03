@@ -34,6 +34,14 @@ else
 	local beside = "../Config/CameraTracks"
 	CameraTracks = (require :: any)(beside)
 end
+-- the kits' own timelines, each in its own module
+local Flashover: any
+if script then
+	Flashover = require((script :: any).Parent.UltimateFlashover)
+else
+	local beside = "./UltimateFlashover"
+	Flashover = (require :: any)(beside)
+end
 
 export type Key = {
 	t: number,
@@ -198,16 +206,20 @@ export type Timeline = {
 -- kits-8n, the owner on kits-8m: the camera after the teleport should be "the same perspective before the tp", "zoomed in
 -- to match the current position", and "a short pause before the hit lands": the step comes 0.16 s sooner, the same
 -- shot snaps in on the attacker as they reappear, and the hook draws back through a 0.29 s pause before it lands.
-local DASH = 0.48 -- the cut over the target's shoulder, the attacker still crouched far off
-local VANISH = 0.68 -- the body is gone (and carried, hidden, to the hook)
-local APPEAR = 0.78 -- and back in front of the target
-local BLOW = 1.14 -- the right hook lands
+-- SHORTER (2026-12-02, the owner: "i want the ultimates to be a little shorter from now on, the current one is a little
+-- too long"): 6.25 s with the throw, it was 8.15. The opening 0.18 s quicker, 8 flurry punches instead of 16, the last
+-- punch's sink 0.9 s instead of 1.62. Every blow, pose and shot is the same; everything after the flurry moved up by EARLIER.
+local EARLIER = 1.18
+local DASH = 0.3 -- the cut over the target's shoulder, the attacker still crouched far off
+local VANISH = 0.5 -- the body is gone (and carried, hidden, to the hook)
+local APPEAR = 0.6 -- and back in front of the target
+local BLOW = 0.96 -- the right hook lands
 local BLOW_FREEZE = 0.2
-local FLURRY_FROM = 1.7 -- the first rising punch lands
+local FLURRY_FROM = 1.52 -- the first rising punch lands
 local FLURRY_STEP = 0.125 -- ~8 a second (BarrageUp lands right at 0.0625, left at 0.1875 of its 0.25 s loop)
-local FLURRY_HITS = 16 -- one unbroken flurry up to the uppercut's step in
+local FLURRY_HITS = 8 -- one unbroken flurry up to the uppercut's step in
 local BARRAGE_STRIKE = 0.03 -- AnimClipsUltimate BarrageUp `strike` (kits-7h: chamber to contact, 0.03 s)
-local UPPERCUT = 3.84
+local UPPERCUT = 3.84 - EARLIER
 local UPPER_FREEZE = 0.25
 -- THE ENDING (kits-7m, the owner: "from right after the uppercut to only show the player, showing him leap (give some
 -- vfx, like a dust cloud ring and wind) and then he should be charging his punch while the leap and then bring his
@@ -234,10 +246,10 @@ local UPPER_FREEZE = 0.25
 --   * the dash is 0.23 s at full speed and hits ON ARRIVAL, no slowing and no hold (Azure 5.07-5.30, TSB's lunge)
 --   * its camera stays put and pans from the first coil frame, leading toward the target, while the attacker RECEDES
 --     from 36 % to 10 % of the frame's height; it settles 1-2 frames before contact (Azure)
-local LAUNCHED = 4.26 -- the uppercut's launch is parked at its far, high point (up AND back), 0.17 s after the freeze
-local PLAYER_SHOT = 4.32 -- the cut to the dash shot
-local LOAD = 4.4 -- the haymaker swing starts (HaymakerUp 0): the coil, deepest at the take-off
-local TAKEOFF = 4.7 -- the body leaves the floor (HaymakerUp 0.30), 0.44 s after the launch parked
+local LAUNCHED = 4.26 - EARLIER -- the uppercut's launch is parked at its far, high point (up AND back), 0.17 s after the freeze
+local PLAYER_SHOT = 4.32 - EARLIER -- the cut to the dash shot
+local LOAD = 4.4 - EARLIER -- the haymaker swing starts (HaymakerUp 0): the coil, deepest at the take-off
+local TAKEOFF = 4.7 - EARLIER -- the body leaves the floor (HaymakerUp 0.30), 0.44 s after the launch parked
 local LOADED = TAKEOFF + 0.08 -- the dive pose (HaymakerUp's hold point, 0.38), the fist still cocked
 local HAYMAKER = TAKEOFF + 0.23 -- the contact, as the dash arrives
 local FACE = HAYMAKER - 0.11 -- the cut to both for the last of the dash, then the zoom onto the fist and torso
@@ -283,11 +295,13 @@ local HAY_FRAMES = HAYMAKER + 0.1
 -- the owner (kits-8e): "the last punch happens too fast", "the part where the fist sinks in should be longer". The slow
 -- part runs 1.62 s (it was 0.8): the same sink, stretched.
 local SOAK = HAYMAKER + 0.38 -- the fist sunk in, the fold deepest (a key only now; no cards)
-local SLOW_TO = HAYMAKER + 1.62 -- the slow part: the knockback in slow motion, the body MOVING away all through it
+local SLOW_TO = HAYMAKER + 0.9 -- the slow part: the knockback in slow motion, the body MOVING away all through it
 -- kits-8t: the release bass (Config/SoundCandidates ult_release, shaped like the owner's favourite, Benimaru's Crimson
 -- Moon: a swell, the boom 1.6 s in, a drone) starts this long before the release, so it swells through the slow sink
 -- and booms as the target is thrown
-local RELEASE_RISE = 1.6
+local RELEASE_RISE = 0.88
+-- (its boom is 1.6 s in, so it starts this far into the file)
+Ultimates.RELEASE_SKIP = 1.6 - RELEASE_RISE
 -- the drawn view's eye on the sunk fist, where the plunge frames flashed until kits-8h (its numbers are still that
 -- moment's; tests "the camera sees the haymaker as the drawn plunge does")
 local SINK_EYE = SLOW_TO - drawnLength("plunge")
@@ -333,7 +347,7 @@ local JUGGLE_LEAN = -60
 -- each punch knocks them up this much and they sink back into the next (kits-7k: Garou vs Stinger holds the one in the
 -- air at ONE height for the whole 1.5 s, measured; 0.45 read as twitching)
 local JUGGLE_BOB = 0.12
-local JUGGLE_BACK = 0.04 -- and drives them back this far
+local JUGGLE_BACK = 0.08 -- and drives them back this far
 local SWAY = 0.25 -- the attacker's root shifts this far sideways on alternate punches (B2: the body under the arms)
 local LURCH = 0.3 -- and lurches in this far on every fourth
 -- THE UPPERCUT (kits-8a). kits-7f measured the fist 0.8-1.3 studs off the torso at 2.2 root to root, and kits-7m's owner
@@ -678,6 +692,17 @@ local function rushBlows(): { Blow }
 	return blows
 end
 
+-- The baked camera move, on the shortened clock.
+local function earlier(track: any): any
+	local frames = {}
+	for index, row in track.frames do
+		local moved = table.clone(row)
+		moved[1] -= EARLIER
+		frames[index] = moved
+	end
+	return { from = track.from - EARLIER, to = track.to - EARLIER, frames = frames }
+end
+
 local HAYMAKER_RUSH: Timeline = {
 	name = "Haymaker Rush",
 	cinematic = THROWN,
@@ -776,7 +801,7 @@ local HAYMAKER_RUSH: Timeline = {
 			ease = "smooth",
 		},
 		{
-			t = 2.7,
+			t = 2.03,
 			cam = Vector3.new(8.94, -0.6, 0.86),
 			look = Vector3.new(0, 0.6, 0.2),
 			fov = 60,
@@ -788,7 +813,7 @@ local HAYMAKER_RUSH: Timeline = {
 			cam = Vector3.new(8.77, -0.8, 0.26),
 			look = Vector3.new(0, 0.4, -0.1),
 			-- cam-1: 60.4, not 60, so the floor under the attacker stays in the safe frame with the game's roll
-			fov = 60.4,
+			fov = 60.9,
 			roll = 8,
 			ease = "smooth",
 		},
@@ -920,7 +945,7 @@ local HAYMAKER_RUSH: Timeline = {
 	-- cam-1 (the owner's storyboard picks, 2026-11-21: "Stay put, then cut", "Low and close (Azure)", "Settle just
 	-- before", "Dutch from the start"): the leap-and-dash camera, PLAYER_SHOT to HAYMAKER, baked from Blender. The
 	-- shots above for that window stay as the record of what it replaced (and for anything that reads the table).
-	track = CameraTracks.HaymakerDash,
+	track = earlier(CameraTracks.HaymakerDash),
 	-- kits-8i/8j paused the clock under the drawn runs; kits-8k (the runs right after the hits) has no pauses
 	holds = {},
 	swings = rushSwings(),
@@ -959,6 +984,7 @@ Ultimates.FLASH_TO = Vector3.new(0, 0, HOOK_FROM)
 
 Ultimates.TIMELINES = {
 	Base = HAYMAKER_RUSH,
+	Inferno = Flashover,
 } :: { [string]: Timeline }
 
 --- The timeline for a kit: its own, or Base's "Haymaker Rush", the default ultimate, until it has one.

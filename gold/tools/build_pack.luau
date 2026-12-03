@@ -1,5 +1,6 @@
 -- Take pieces of an original effect out of its model, as a file Rojo can read.
--- lune run gold/tools/build_pack.luau <unpacked.rbxm> <out.rbxm> <piece path> [<piece path> ...]
+-- lune run gold/tools/build_pack.luau <unpacked.rbxm> <out.rbxm> "Model>Piece" ["!Name" ...]
+-- A name after "!" leaves that part of the piece out.
 -- The game plays the result with src/client/Fx/Pack/PackFx. Nothing about the look is changed here: sounds, camera shake
 -- and editor leftovers are dropped, and what Rojo's older format can't hold is kept as attributes for PackFx to restore.
 local fs = require("@lune/fs")
@@ -13,7 +14,6 @@ local KEEP =
 local DROP = {
 	Sound = true,
 	RayValue = true,
-	Folder = true,
 	LocalScript = true,
 	Model = true,
 	Beam = true,
@@ -22,7 +22,7 @@ local DROP = {
 local root = roblox.deserializeModel(fs.readFile(process.args[1]))
 local function find(path: string)
 	local node
-	for name in path:gmatch("[^/]+") do
+	for name in path:gmatch("[^>]+") do
 		local found
 		for _, child in if node then node:GetChildren() else root do
 			if child.Name == name then
@@ -45,8 +45,29 @@ end
 local out = Instance.new("Folder")
 out.Name = "Pack"
 local emitters, fliers = 0, 0
+local without, paths = {}, {}
 for i = 3, #process.args do
-	local piece = find(process.args[i]):Clone()
+	local arg = process.args[i]
+	if arg:sub(1, 1) == "!" then
+		without[arg:sub(2)] = true
+	else
+		table.insert(paths, arg)
+	end
+end
+for _, path in paths do
+	local piece = find(path):Clone()
+	for _, item in piece:GetDescendants() do
+		pcall(function()
+			if without[item.Name] then
+				item:Destroy()
+			elseif item.ClassName == "Folder" then
+				for _, child in item:GetChildren() do
+					child.Parent = item.Parent -- the game's player doesn't look inside folders
+				end
+				item:Destroy()
+			end
+		end)
+	end
 	for _, item in piece:GetDescendants() do
 		pcall(function() -- already gone if what held it was dropped
 			if DROP[item.ClassName] then

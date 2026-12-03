@@ -541,16 +541,21 @@ function UltimateController:KnitStart()
 	-- can run slow and stop at any moment, so a recording or a still lands on exact cutscene times whatever Studio's frame
 	-- rate (kits-8b: Studio rendered 7-10 fps and a recording at that rate can't show timing). Nothing goes to the
 	-- server: both bodies are posed here only, and the target is put back where it was at the end.
-	--   ReplicatedStorage.HT_UltReplay:Invoke(targetModel, scale?, hold?)
+	--   ReplicatedStorage.HT_UltReplay:Invoke(targetModel, scale?, hold?, kit?)
 	-- Its attributes steer it while it plays: Scale (1 = real time), Hold (a cutscene time to stop at; nil runs on);
 	-- it writes At (the cutscene time now).
 	if RunService:IsStudio() then
 		local replay = Instance.new("BindableFunction")
 		replay.Name = "HT_UltReplay"
-		replay.OnInvoke = function(target: Model, scale: number?, hold: number?): string
+		replay.OnInvoke = function(
+			target: Model,
+			scale: number?,
+			hold: number?,
+			kit: string?
+		): string
 			local me = player.Character
 			local myRoot, theirRoot = rootOf(me), rootOf(target)
-			local line = Ultimates.timeline("Base")
+			local line = Ultimates.timeline(kit or "Base")
 			if not me or not myRoot or not theirRoot or not line then
 				return "no bodies"
 			end
@@ -569,7 +574,7 @@ function UltimateController:KnitStart()
 			-- the movement controller stands aside, as in a live ultimate (set here only)
 			me:SetAttribute("HT_Ultimate", "attacker")
 			local t, last = 0, os.clock()
-			play(me, target, "Base", anchor, attackerStart, 0, flightEnd, function(): number
+			play(me, target, kit or "Base", anchor, attackerStart, 0, flightEnd, function(): number
 				local now = os.clock()
 				-- a slow frame moves the clock one frame's worth at most, so nothing is skipped
 				local step = math.min(now - last, 0.1)

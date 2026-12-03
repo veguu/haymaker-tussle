@@ -243,7 +243,7 @@ end
 
 local function fireBlast(at: Vector3, radius: number)
 	local cf = CFrame.new(at)
-	-- REDO v2: the fire references' explosion (Blox Fruits' Dragon explosion MGHU2mlclyA, the fire moveset wauPbM7qSWE;
+	-- REDO v2: the fire references' explosion (the fire moveset wauPbM7qSWE;
 	-- research v1 section 2): a big billowing cream-to-orange puff, long rays, then a DARK smoke puff rolling up after
 	-- the bright part is gone, and the screen warmed for a moment.
 	Crater.tint(at, Color3.fromRGB(255, 150, 70), 0.3, 0.25, 40)
@@ -519,39 +519,8 @@ local function combust(_character: Model, root: BasePart, _look: Vector3)
 		-- REDO v2: the launch cracks the floor under it (the references' ground hits: solid chunks, a warm tint)
 		Crater.ring(floor, 1.4, 4.5, 9, 1.2, 0.8)
 		Crater.tint(floor, Color3.fromRGB(255, 140, 60), 0.28, 0.25, 40)
-		burst("Combust", CFrame.new(floor + UP * 0.2), {
-			flash(6),
-			L({
-				name = "blast",
-				tex = Lib.VsFlameBurst,
-				size = { { 0, 3 }, { 0.3, 7 }, { 1, 8 } },
-				life = { 0.4 },
-				count = 2,
-				colour = "light",
-				bright = 3,
-				emit = 0.6,
-				rot = { 0, 360 },
-				z = 1,
-			}),
-			L({
-				name = "blast up",
-				tex = Lib.VsFlamePuffs,
-				size = { { 0, 2 }, { 1, 4 } },
-				life = { 0.35, 0.5 },
-				count = 6,
-				colour = "mid",
-				bright = 3,
-				emit = 0.5,
-				speed = { 14, 26 },
-				drag = 5,
-				spread = { 35, 35 },
-				rot = { 0, 360 },
-				z = 0.8,
-			}),
-			groundRing(Lib.RingBurstTwotone, 1, cfg.Radius * 2.2, "light", 0.4),
-			smoke(Lib.SmokePuffRing, 6, "smoke", 0.8, 3),
-			sparks(Lib.CapsuleStreak, 12, 40, "hot"),
-		}, 1, nil, 1)
+		-- an artist's original pillar of fire, not layers of ours
+		PackFx.play("FirePillar", floor + UP * 3.9)
 		sound("fire_launch", root)
 		-- a fire trail off the feet while rising
 		every(0.45, function(t)
@@ -983,33 +952,7 @@ local function feintEvade(character: Model, foeAt: Vector3)
 		sound("trick_whoosh", root)
 	end
 	later(specials.Feint.Punish, function()
-		burst("FeintEvade", CFrame.new(foeAt + UP * 1), {
-			flash(4),
-			L({
-				name = "gold star",
-				tex = Lib.VsLongStar,
-				size = { { 0, 5 }, { 1, 0 } },
-				life = { 0.2 },
-				colour = "hot",
-				bright = 7,
-				emit = 1,
-				spin = { 200, 260 },
-				z = 1.5,
-			}),
-			L({
-				name = "stars",
-				tex = Lib.Star149,
-				size = { { 0, 0.8 }, { 1, 0 } },
-				life = { 0.3 },
-				count = 6,
-				colour = "hot",
-				bright = 6,
-				emit = 1,
-				speed = { 10, 18 },
-				drag = 6,
-				spread = { 180, 180 },
-			}),
-		}, 1, nil, 0.5)
+		PackFx.play("VioletHit", foeAt)
 	end)
 end
 
@@ -1252,6 +1195,43 @@ end
 
 -- ---- DRAGON --------------------------------------------------------------------------------------------------------
 
+local DRAGON_FIRE = {
+	Color3.fromRGB(255, 246, 216),
+	Color3.fromRGB(255, 176, 48),
+	Color3.fromRGB(224, 64, 26),
+	Color3.fromRGB(122, 15, 12),
+}
+local COIL_BURST = 0.31 -- s from the coil's start to its burst
+
+-- Wraps each fighter the breath has really hit (the server has stunned them) in the fire coil, once a breath.
+local function coilCaught(root: BasePart, look: Vector3, caught: { [Instance]: boolean })
+	local cfg = specials.DragonBreath
+	for _, other in CollectionService:GetTagged(COMBATANT_TAG) do
+		local body = other:FindFirstChild("HumanoidRootPart")
+		if
+			caught[other]
+			or other == root.Parent
+			or not body
+			or not body:IsA("BasePart")
+			or other:GetAttribute("HT_Stunned") == nil
+		then
+			continue
+		end
+		local offset = body.Position - root.Position
+		local along = offset:Dot(look)
+		local side = (Vector3.new(offset.X, 0, offset.Z) - look * along).Magnitude
+		if along > 0 and along < cfg.Length + 3 and side < cfg.EndWidth / 2 + 1 then
+			caught[other] = true
+			PackFx.play("DragonCoil", body.Position - UP * 3, 1, nil, body)
+			later(COIL_BURST, function()
+				if body.Parent then
+					sound("fire_blast", body)
+				end
+			end)
+		end
+	end
+end
+
 local function dragonBreath(character: Model, root: BasePart, _look: Vector3)
 	local cfg = specials.DragonBreath
 	local head = character:FindFirstChild("Head")
@@ -1272,6 +1252,7 @@ local function dragonBreath(character: Model, root: BasePart, _look: Vector3)
 	later(cfg.Startup, function()
 		local nextAt = 0
 		sound("dragon_roar", root, { cut = cfg.Seconds })
+		local caught: { [Instance]: boolean } = {} -- who this breath has wrapped in fire
 		-- REDO v2: the screen warms as the fire pours (HBG's and JJS's big moves tint the screen)
 		Crater.tint(root.Position, Color3.fromRGB(255, 150, 70), 0.22, cfg.Seconds, 40)
 		every(cfg.Seconds, function(t)
@@ -1282,39 +1263,42 @@ local function dragonBreath(character: Model, root: BasePart, _look: Vector3)
 			local mouth = (
 				if head and head:IsA("BasePart") then head.Position else root.Position + UP * 1.5
 			) + look * 1.2
+			if t >= cfg.Seconds - COIL_BURST then
+				coilCaught(root, look, caught) -- so that its burst ends the breath
+			end
 			if t >= nextAt then
 				nextAt = t + 0.04
 				local frame = CFrame.lookAt(mouth, mouth + look) * CFrame.Angles(-math.pi / 2, 0, 0)
 				burst("DragonBreath", frame, {
 					L({
 						name = "flame",
-						tex = Lib.VsFlamePuffs,
-						size = { { 0, 1.2 }, { 0.6, 5 }, { 1, 7 } },
-						life = { 0.5, 0.6 },
-						count = 2,
-						colour = "light",
-						bright = 1.4, -- more burns the orange out to white
-						emit = 0.45,
-						speed = { 38, 46 },
+						tex = Lib.UniqueFire,
+						size = { { 0, 2 }, { 0.5, 6 }, { 1, 8 } },
+						life = { 0.4, 0.5 },
+						count = 1,
+						over = DRAGON_FIRE,
+						bright = 2.5,
+						emit = 0, -- solid: glow turned the overlapping puffs into one yellow blob
+						speed = { 44, 54 },
 						drag = 1.2,
-						spread = { 8, 8 },
+						spread = { 7, 7 },
 						rot = { 0, 360 },
 						spin = { -90, 90 },
-						z = 1,
 					}),
 					L({
 						name = "flame core",
-						tex = Lib.VsFlameWisps,
-						size = { { 0, 0.8 }, { 1, 3 } },
-						life = { 0.3 },
+						tex = Lib.UniqueFire,
+						size = { { 0, 1 }, { 1, 4 } },
+						life = { 0.28 },
 						count = 1,
-						colour = "hot",
+						colour = "white",
 						bright = 2.5,
-						emit = 0.8,
-						speed = { 45, 50 },
-						drag = 1.5,
-						spread = { 4, 4 },
-						z = 1.2,
+						emit = 0.2,
+						speed = { 50, 58 },
+						drag = 1.2,
+						spread = { 3, 3 },
+						rot = { 0, 360 },
+						z = 0.4,
 					}),
 					L({
 						name = "flame smoke",
@@ -1322,7 +1306,7 @@ local function dragonBreath(character: Model, root: BasePart, _look: Vector3)
 						size = { { 0, 1.5 }, { 1, 6 } },
 						life = { 0.55, 0.65 },
 						count = 1,
-						colour = "deep",
+						over = { Color3.fromRGB(96, 50, 34), Color3.fromRGB(40, 34, 34) },
 						bright = 0.9,
 						emit = 0,
 						speed = { 32, 38 },
@@ -1466,36 +1450,6 @@ local function quake(_character: Model, root: BasePart, _look: Vector3)
 				squash = { { 0, 3 }, { 1, 2.5 } }, -- POSITIVE stretches along the flight (measured in Studio 2026-12-03: -3 gave short blobs); range -3..3
 				z = 1.5,
 			}),
-			L({
-				name = "rolling puffs",
-				tex = Lib.VsCloudPuffs,
-				size = { { 0, 3 }, { 0.3, 5.5 }, { 1, 6.5 } },
-				life = { 1.1, 1.5 },
-				count = 16,
-				colour = "mid",
-				bright = 1.3,
-				emit = 0,
-				speed = { 18, 30 },
-				drag = 3,
-				spread = { 82, 180 },
-				rot = { 0, 360 },
-				transp = { { 0, 0 }, { 0.7, 0.2 }, { 1, 1 } },
-				z = 0.3,
-			}),
-			L({
-				name = "billow",
-				tex = Lib.VsCartoonSmoke,
-				size = { { 0, 5 }, { 1, 9 } },
-				life = { 0.7 },
-				count = 3,
-				colour = "light",
-				bright = 1.2,
-				emit = 0.2,
-				speed = { 4, 8 },
-				drag = 3,
-				spread = { 30, 30 },
-				z = 0.8,
-			}),
 			flash(7),
 			L({
 				name = "crater crack",
@@ -1509,28 +1463,6 @@ local function quake(_character: Model, root: BasePart, _look: Vector3)
 				static = true,
 				transp = { { 0, 0 }, { 0.7, 0.3 }, { 1, 1 } },
 				z = -0.6,
-			}),
-			L({
-				name = "shock ring",
-				tex = Lib.VsRingShock,
-				orient = "flat",
-				size = { { 0, 3 }, { 1, cfg.Radius * 2 } },
-				life = { cfg.Spread },
-				colour = "light",
-				bright = 2.5,
-				emit = 0.5,
-				z = 0.5,
-			}),
-			L({
-				name = "shock ring dark",
-				tex = Lib.RingBurstInk,
-				orient = "flat",
-				size = { { 0, 3 }, { 1, cfg.Radius * 2.05 } },
-				life = { cfg.Spread },
-				colour = "dark",
-				bright = 0,
-				emit = 0,
-				z = 0.2,
 			}),
 			L({
 				name = "rocks",
@@ -1564,8 +1496,8 @@ local function quake(_character: Model, root: BasePart, _look: Vector3)
 				accel = Vector3.new(0, -60, 0),
 				z = 1,
 			}),
-			smoke(Lib.VsDust, 8, "mid", 0.9, 4),
 		}, 1, nil, 1.2)
+		PackFx.play("DustBlast", floor + UP * 0.5, cfg.Radius / 16) -- an artist's original: dust and wind over the floor
 		sound("bruiser_quake", root)
 	end)
 end

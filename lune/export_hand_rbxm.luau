@@ -17,13 +17,7 @@ local Instance, CFrame, Enum = roblox.Instance, roblox.CFrame, roblox.Enum
 local MODULES = {
 	"AnimClipsHand",
 	"AnimClipsHandMirror",
-	"AnimClipsHandSamurai",
-	"AnimClipsHandSamuraiChain",
-	"AnimClipsHandSamuraiMoves",
-	"AnimClipsHandGreataxe",
-	"AnimClipsHandGreataxeMoves",
-	"AnimClipsHandArcher",
-	"AnimClipsHandArcherGuard",
+	"AnimClipsBoxer",
 }
 local LIMBS = { "Head", "Right Arm", "Left Arm", "Right Leg", "Left Leg" }
 local STRIKE_EVENT = "Hit"
@@ -119,48 +113,11 @@ local RUN_LIST = {
 	"JabLeft",
 	"StraightRight",
 	"BoxHookLeft",
-	"BoxHook",
 	"BoxUppercut",
 	"BoxCharged",
-	"BoxGut",
-	"BoxSlam",
 	"BlockHold",
 	"BlockRock",
-	"SamBlockRock",
-	"AxeBlockRock",
-	"BowBlockRock",
 	"GuardBreak",
-	"SamGuardBreak",
-	"AxeGuardBreak",
-	"BowGuardBreak",
-	"SamCut1",
-	"SamCut2",
-	"SamCut3",
-	"SamCut4",
-	"SamDash",
-	"AxeDash",
-	"SamRise",
-	"SamCharged",
-	"SamChargedFull",
-	"SamSlam",
-	"SamSlash",
-	"SamParry",
-	"SamBlock",
-	"AxeCut1",
-	"AxeCut2",
-	"AxeCut3",
-	"AxeCut4",
-	"AxeChop",
-	"AxeBlock",
-	"BowShot",
-	"BowShot2",
-	"BowShot3",
-	"BowShotFull",
-	"BowRain",
-	"BowSlam",
-	"BowRise",
-	"BowBlock",
-	"BowCheck",
 }
 for _, name in RUN_LIST do
 	if all[name] then
@@ -180,74 +137,9 @@ do
 	for name, keyed in require("../src/shared/Config/AnimClipsKitStyles") :: any do
 		local clip = KitClipBake.bake(keyed)
 		all[name] = clip
-		if not clip.loop then
+		if not clip.loop and not clip.whole then
 			all[name .. "Run"] = legless(clip)
 		end
-	end
-end
-for _, name in { "SamGuard", "AxeGuard", "BowGuard" } do
-	local keyed, guard = all[name], all.Guard
-	if keyed and guard then
-		local stance = table.clone(keyed)
-		stance.priority = guard.priority
-		stance.loop = true
-		stance.frames = {}
-		for index, frame in keyed.frames do
-			local pose = {}
-			for joint in guard.frames[1].pose do
-				pose[joint] = frame.pose[joint]
-			end
-			for joint, values in frame.pose do
-				if string.sub(joint, 1, 10) == "HT_Weapon_" then
-					pose[joint] = values
-				end
-			end
-			stance.frames[index] = { t = frame.t, pose = pose }
-		end
-		all[name .. "Stance"] = stance
-		-- the kit guard's own standing body (AnimController: `<name>StanceBody`; keep in step)
-		local body = table.clone(keyed)
-		body.priority = guard.priority
-		body.loop = true
-		body.frames = {}
-		for index, frame in keyed.frames do
-			local pose = {}
-			for joint, values in frame.pose do
-				if
-					joint ~= "Right Arm"
-					and joint ~= "Left Arm"
-					and string.sub(joint, 1, 10) ~= "HT_Weapon_"
-				then
-					pose[joint] = values
-				end
-			end
-			body.frames[index] = { t = frame.t, pose = pose }
-		end
-		all[name .. "StanceBody"] = body
-	end
-end
-if all.Stance then
-	local body = table.clone(all.Stance)
-	body.frames = {}
-	for index, frame in all.Stance.frames do
-		local pose = table.clone(frame.pose)
-		pose["Right Arm"], pose["Left Arm"] = nil, nil
-		body.frames[index] = { t = frame.t, pose = pose }
-	end
-	all.StanceBody = body
-end
--- The armless twins of the moving clips, played under a kit's stance (AnimController ARMLESS_TWINS; keep in step).
-for _, name in { "Sprint", "Brake", "BrakeSettle", "Land" } do
-	local clip = all[name]
-	if clip then
-		local body = table.clone(clip)
-		body.frames = {}
-		for index, frame in clip.frames do
-			local pose = table.clone(frame.pose)
-			pose["Right Arm"], pose["Left Arm"] = nil, nil
-			body.frames[index] = { t = frame.t, pose = pose }
-		end
-		all[`{name}Body`] = body
 	end
 end
 

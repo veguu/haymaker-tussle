@@ -387,8 +387,7 @@ function MoveController:KnitStart()
 				end
 			end,
 		})
-		-- PROVISIONAL: the punch swing stands in for a slam animation.
-		anim:PlaySwing(character, "Slam", 0.3)
+		anim:Slam(character)
 		send("move", "slam", Vector3.new(tx, floorY or at.Y, tz))
 	end
 
@@ -428,6 +427,9 @@ function MoveController:KnitStart()
 		end
 		distance = math.max(clip(root.Position, dir, distance), 0.5)
 		combat:DropHold()
+		if kind == "dashPunch" then
+			anim:DashLean(character)
+		end
 		movement:Fly({
 			dir = dir,
 			speed = speed,
@@ -436,6 +438,9 @@ function MoveController:KnitStart()
 			ground = true,
 			taper = cfg.Dash.Taper,
 			exitSpeed = math.min(speed * cfg.Dash.ExitSpeedShare, topSpeed()),
+			-- a dash punch stops AT whoever it meets: it used to glide on through them
+			behind = if kind == "dashPunch" then cfg.DashPunch.Behind else nil,
+			contactSpeed = if kind == "dashPunch" then cfg.DashPunch.ContactSpeed else nil,
 			stopWhen = if kind == "dashPunch"
 				then function(): boolean
 					return foeAhead(root, dir)
@@ -443,13 +448,16 @@ function MoveController:KnitStart()
 				else nil,
 			onEnd = function(reason: string)
 				if reason == "stunned" or reason == "knocked" then
+					anim:DropDashLean(character)
 					return
 				end
 				-- The dash punch strikes the moment it arrives or meets someone; the delayed strike's
 				-- swing is the beat before its impacts land.
 				if kind == "dashPunch" then
 					send("move", "dashEnd")
-					combat:MoveSwing("DashPunch", cfg.DashPunch.Windup, true)
+					if not combat:MoveSwing("DashPunch", cfg.DashPunch.Windup, true) then
+						anim:DropDashLean(character)
+					end
 				else
 					combat:MoveSwing("Left", cfg.DelayedStrike.Delay * 0.6, true)
 				end
@@ -468,8 +476,7 @@ function MoveController:KnitStart()
 	run.counter = function()
 		local character = body()
 		if character then
-			-- PROVISIONAL: a quick jab stands in for a counter animation.
-			anim:PlaySwing(character, "Counter", 0.06)
+			anim:Counter(character)
 		end
 		send("move", "counter")
 	end
@@ -793,6 +800,11 @@ function MoveController:KnitStart()
 					or move == "delayedStrike"
 				then
 					fx:PropelGust(character, cfg.Dash.BurstSeconds, math.clamp(size, 0, 1))
+					if move == "dashPunch" then
+						anim:DashLean(character)
+					end
+				elseif move == "slam" then
+					anim:Slam(character)
 				elseif
 					move == "slamLand"
 					and typeof(point) == "Vector3"
@@ -834,6 +846,7 @@ function MoveController:KnitStart()
 						note("THEY BLOCKED")
 					end
 				elseif result == "counter" then
+					anim:CounterEnd(defender, true, mine)
 					if theirs then
 						fx:ClashPulse(defender, attacker)
 					end
@@ -846,6 +859,7 @@ function MoveController:KnitStart()
 					end
 				elseif result == "counterMiss" and mine then
 					-- The server dropped the block: the counter met nothing.
+					anim:CounterEnd(defender, false, true)
 					note("COUNTER MISSED")
 					movement:SetBlocking(false)
 					state.blocking = false

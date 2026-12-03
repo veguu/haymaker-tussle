@@ -2,7 +2,7 @@
 -- M1Fx - the four kits' M1 effects (design/kits/m1_vfx_blueprint_v1.md): the swing of every M1 (hit or miss) and
 -- the hit on contact, each kit in its own look, built only from library textures (Config/VfxLibrary).
 --
--- Each kit's effects are DATA (Fx/M1/M1Boxer, M1Samurai, M1Greataxe, M1Archer): lists of layers. This module turns a
+-- Each kit's effects are DATA (Fx/M1/M1Boxer, Fx/Kits/KitM1Sets): lists of layers. This module turns a
 -- list into emitters on a small invisible carrier welded to the body it belongs to, places each layer at its anchor,
 -- emits each its count after its delay and removes the carrier when the longest layer is over. No code moves a
 -- particle once it is emitted: speed, drag, curves and flipbooks do (the vault method, 63 VFX Creation/How Roblox VFX
@@ -31,6 +31,7 @@ export type Layer = {
 	life: { number },
 	count: number,
 	colour: string, -- a palette role
+	over: { Color3 }?, -- instead: these colours in turn over its life
 	bright: number,
 	emit: number?, -- LightEmission
 	z: number?,
@@ -70,22 +71,7 @@ local CLIPS: { [string]: { kit: string, finisher: boolean?, charged: boolean?, a
 		HookRight = { kit = "Boxer" },
 		StraightRight = { kit = "Boxer", finisher = true },
 		BoxCharged = { kit = "Boxer", finisher = true, charged = true },
-		SamCut1 = { kit = "Samurai" },
-		SamCut2 = { kit = "Samurai" },
-		SamCut3 = { kit = "Samurai" },
-		SamCut4 = { kit = "Samurai", finisher = true },
-		SamCharged = { kit = "Samurai", charged = true },
-		SamChargedFull = { kit = "Samurai", charged = true },
-		SamDash = { kit = "Samurai", finisher = true, arc = "SamCut1" },
-		AxeCut1 = { kit = "Greataxe" },
-		AxeCut2 = { kit = "Greataxe" },
-		AxeCut3 = { kit = "Greataxe" },
-		AxeCut4 = { kit = "Greataxe", finisher = true },
-		AxeDash = { kit = "Greataxe", finisher = true, arc = "AxeCut4" },
-		BowShot = { kit = "Archer" },
-		BowShot2 = { kit = "Archer" },
-		BowShot3 = { kit = "Archer" },
-		BowShotFull = { kit = "Archer", finisher = true, charged = true },
+		BoxDash = { kit = "Boxer", finisher = true },
 	}
 -- The elemental kits' strings (Config/AnimClipsKitStyles): `arm` is whatever lands, a fist or a foot.
 do
@@ -101,11 +87,13 @@ do
 	for name, clip in
 		require(game:GetService("ReplicatedStorage").Shared.Config.AnimClipsKitStyles) :: any
 	do
-		if clip.limb then
+		-- the string, the counter and the dash punch; the uppercut and the slam have effects of their own (FxController)
+		local move = string.sub(name, 4)
+		if clip.limb and move ~= "Up" and move ~= "Slam" then
 			CLIPS[name] = {
 				kit = KITS[string.sub(name, 1, 3)],
 				arm = clip.limb,
-				finisher = if string.sub(name, -1) == "4" then true else nil,
+				finisher = if move == "Hit4" or move == "Dash" then true else nil,
 			}
 		end
 	end
@@ -213,7 +201,15 @@ function M1Fx.emitter(
 	e.Size = numberSeq(layer.size, unit)
 	e.Lifetime = NumberRange.new(layer.life[1], layer.life[2] or layer.life[1])
 	e.Transparency = plainSeq(layer.transp or { { 0, 0 }, { 0.7, 0 }, { 1, 1 } })
-	e.Color = ColorSequence.new(palette[layer.colour] or Color3.new(1, 1, 1))
+	if layer.over then
+		local keys = {}
+		for i, colour in layer.over do
+			table.insert(keys, ColorSequenceKeypoint.new((i - 1) / (#layer.over - 1), colour))
+		end
+		e.Color = ColorSequence.new(keys)
+	else
+		e.Color = ColorSequence.new(palette[layer.colour] or Color3.new(1, 1, 1))
+	end
 	e.Brightness = layer.bright * (if layer.hot then hot else 1)
 	e.LightEmission = layer.emit or 1
 	e.LightInfluence = 0

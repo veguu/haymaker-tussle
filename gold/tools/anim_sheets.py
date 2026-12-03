@@ -111,8 +111,12 @@ for group, ids in json.load(open(groups_path, encoding="utf-8")).items():
                 move[:3, 3] = (c * CELL_X + 3, 0, z)
                 base = move @ VIEW
                 place(floor_mesh, base, (0.72, 0.74, 0.78))
-                for part, matrix in clip.pose(t).items():
-                    place(meshes[part], base @ matrix, COLOURS[part])
+                pose = clip.pose(t)
+                home = np.eye(4)
+                if np.hypot(*pose["Torso"][[0, 2], 3]) > 2.5:  # a fight that travels: keep the figure in its square
+                    home[[0, 2], 3] = -pose["Torso"][[0, 2], 3]
+                for part, matrix in pose.items():
+                    place(meshes[part], base @ home @ matrix, COLOURS[part])
                 write(f"{t:.2f}", c * CELL_X + 1.8, z - 4.3, 0.8)
         width = LABEL + COLUMNS * CELL_X + 1
         height = len(rows) * CELL_Y + 1
