@@ -9,7 +9,8 @@
 local Admin = {
 	Enabled = true,
 	-- the owner's Roblox UserId (the account signed in to Studio on this place, read 2026-11-27). Never a username.
-	UserIds = { 190554622 },
+	-- 210649679 (spicycaik) added 2026-12-03, the owner's word, so the panel opens in private servers too.
+	UserIds = { 190554622, 210649679 },
 	-- anyone in a Studio play test of the place (RunService:IsStudio() on the server) may open it too
 	StudioAnyone = true,
 	Key = "P", -- an Enum.KeyCode name: opens and closes the panel (the sound picker's old key, 2026-11-27)
