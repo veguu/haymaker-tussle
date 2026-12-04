@@ -23,6 +23,24 @@ def V3(*c):
     return Vector(c)
 
 
+# THE PIECES THAT MOVE ON THE NEW ISLANDS (m1, 2026-12-03: the wheel turns, its cabins hang upright, the bear's hoist block swings).
+# mplace() places exactly as place() does (no geometry or rng changes) and remembers each face's middle in world axes; harbour.py's
+# game_swings() (`--game`) then moves those faces into a mesh of their own, Map_Harbour_Life_<Material>_<Piece>, pivoted at `m`.
+MOVERS = {}
+
+
+def mover(piece, kind, m, **kw):
+    MOVERS[piece] = {"kind": kind, "m": _j(m), "faces": {}, **kw}
+
+
+def mplace(piece, el, key, b, m, reg):
+    cs = MOVERS[piece]["faces"].setdefault((el, mat_name(key), reg), [])
+    for f in b.faces:
+        vs = [m @ v.co for v in f.verts]
+        cs.append(tuple(sum(c[i] for c in vs) / len(vs) for i in range(3)))
+    place(el, key, b, m, reg)
+
+
 def lantern(el, m, s, reg, rope=0.0):
     """A big lantern, its light `s` studs wide (neon in the game), a navy cap; hung on a rope if asked. In the game's haze these carry
     an island: pale bone and ice have the haze's own brightness, warm lights do not."""
@@ -269,31 +287,34 @@ def fair_isle():
     wu, wv = 4.0, 32.0
     y = I.surf(wu, wv)
     m = I.M @ T(wu, wv, y)
+    mover("Wheel", "wheel", m @ T(0, 0, hub), r=R, spokes=n)  # turns about its local y (the axle)
+    mover("WheelGlow", "wheel", m @ T(0, 0, hub), r=R, spokes=n)  # its 24 rim lanterns: neon in the game, so a mesh of their own
     for s in (-1, 1):
         for q in (-1, 1):  # two A-frames on stone feet
             place(el, "paint_navy", rod(V3(q * 27.0, s * 9.0, -2), V3(0, s * 5.4, hub), 1.35, 6), m, reg)
             place(el, "stone_wall", bbox((8.0, 8.0, 6.0), 0.4), m @ T(q * 27.0, s * 9.0, -2.5), reg)
         place(el, "paint_navy", rod(V3(-14.0, s * 7.3, hub * 0.48), V3(14.0, s * 7.3, hub * 0.48), 0.8, 5), m, reg)
         wm = m @ T(0, s * 3.2, hub)
-        place(el, "paint_red", hoop(R, 1.9, sides=4, n=36), wm, reg)
-        place(el, "paint_white", hoop(R * 0.7, 0.9, sides=4, n=24), wm, reg)
+        mplace("Wheel", el, "paint_red", hoop(R, 1.9, sides=4, n=36), wm, reg)
+        mplace("Wheel", el, "paint_white", hoop(R * 0.7, 0.9, sides=4, n=24), wm, reg)
         for k in range(n):
             a = (k + 0.5) / n * math.tau
-            place(el, "paint_white", rod(V3(math.cos(a) * 4.0, 0, math.sin(a) * 4.0), V3(math.cos(a) * R, 0, math.sin(a) * R), 0.85, 4), wm, reg)
+            mplace("Wheel", el, "paint_white", rod(V3(math.cos(a) * 4.0, 0, math.sin(a) * 4.0), V3(math.cos(a) * R, 0, math.sin(a) * R), 0.85, 4), wm, reg)
         for k in range(n * 2):  # lanterns round the rim
             a = k / (n * 2) * math.tau
-            place(el, "glass_lit", bbox((2.8, 1.4, 2.8), 0.0), wm @ T(math.cos(a) * R, s * 1.9, math.sin(a) * R - 1.4), reg)
+            mplace("WheelGlow", el, "glass_lit", bbox((2.8, 1.4, 2.8), 0.0), wm @ T(math.cos(a) * R, s * 1.9, math.sin(a) * R - 1.4), reg)
     place(el, "paint_mustard", rod(V3(0, -7.6, hub), V3(0, 7.6, hub), 4.4, 10), m, reg)
     place(el, "paint_red", rod(V3(0, -8.4, hub), V3(0, 8.4, hub), 2.0, 8), m, reg)
     cols = ("paint_red", "paint_mustard", "paint_teal", "paint_navy")
     for k in range(n):  # the cabins, hanging upright
         a = (k + 0.5) / n * math.tau
         c = m @ T(math.cos(a) * R, 0, hub + math.sin(a) * R) @ Matrix.Scale(1.25, 4)
-        place(el, "bark_tar", rod(V3(0, -3.4, 0), V3(0, 3.4, 0), 0.5, 4), c, reg)
-        place(el, cols[k % 4], bbox((8.6, 5.2, 4.2), 0.3, (1.0, 1.0)), c @ T(0, 0, -9.4), reg)
-        place(el, "glass_lit", bbox((7.6, 4.4, 3.0), 0.0), c @ T(0, 0, -5.4), reg)
-        place(el, "paint_white", bbox((9.4, 6.0, 1.0), 0.0), c @ T(0, 0, -2.5), reg)
-        place(el, "snow_top", bbox((9.0, 5.6, 1.1), 0.4), c @ T(0, 0, -1.6), reg)
+        mover(f"Cabin{k}", "cabin", m @ T(math.cos(a) * R, 0, hub + math.sin(a) * R), a=a, wheel="Wheel")  # hangs upright from its rim pin
+        mplace(f"Cabin{k}", el, "bark_tar", rod(V3(0, -3.4, 0), V3(0, 3.4, 0), 0.5, 4), c, reg)
+        mplace(f"Cabin{k}", el, cols[k % 4], bbox((8.6, 5.2, 4.2), 0.3, (1.0, 1.0)), c @ T(0, 0, -9.4), reg)
+        mplace(f"Cabin{k}", el, "glass_lit", bbox((7.6, 4.4, 3.0), 0.0), c @ T(0, 0, -5.4), reg)
+        mplace(f"Cabin{k}", el, "paint_white", bbox((9.4, 6.0, 1.0), 0.0), c @ T(0, 0, -2.5), reg)
+        mplace(f"Cabin{k}", el, "snow_top", bbox((9.0, 5.6, 1.1), 0.4), c @ T(0, 0, -1.6), reg)
     DATA["wheel"] = {"m": _j(m), "r": R, "axle": hub, "n": n}
     # the rink in front, its boards, the tents and booths round it
     ru, rv, rr = 2.0, -22.0, 27.0
@@ -674,8 +695,9 @@ def bear_isle():
             place(el, "bark", rod(V3(36.6, -31.4 + 0.36 * r_, h + 1.8 + r_ * 3.4), V3(39.4, -31.4 + 0.36 * r_, h + 1.8 + r_ * 3.4), 0.22, 3), m, reg)
     place(el, "bark_log", rod(V3(38, -1, 85), V3(38, -1, 116), 1.0, 5), m, reg)  # the hoist on top, a block on its rope
     place(el, "bark_log", rod(V3(38, -1, 113), V3(62, -14, 118), 0.8, 5), m, reg)
-    place(el, "bark_tar", rod(V3(61, -13.5, 117.6), V3(61, -13.5, 74.0), 0.18, 3), m, reg)
-    place(el, key, bbox((9.0, 9.0, 8.0), 0.4), m @ T(61, -13.5, 66.0), reg)
+    mover("BearBlock", "block", m @ T(61, -13.5, 117.6))  # the rope and its ice block swing from the jib's end
+    mplace("BearBlock", el, "bark_tar", rod(V3(61, -13.5, 117.6), V3(61, -13.5, 74.0), 0.18, 3), m, reg)
+    mplace("BearBlock", el, key, bbox((9.0, 9.0, 8.0), 0.4), m @ T(61, -13.5, 66.0), reg)
     DATA["bear_hoist"] = {"top": _j(m @ V3(61, -13.5, 117.6)), "drop": 43.6}
     # the yard: blocks waiting, a small fish and a penguin already done, the carvers' tent, a sled
     for u, v, n in ((-58, -18, 3), (-46, -44, 2), (40, -56, 3), (62, -22, 2)):

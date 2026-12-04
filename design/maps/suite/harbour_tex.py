@@ -93,7 +93,12 @@ def region(nm):
     return "Far" if r.startswith("Far") else r
 
 
-SWINGS = {"%s%d" % (a, i) for a, n in (("Flag", 7), ("Hoist", 7), ("Cod", 16), ("Tipup", 2)) for i in range(n)}  # harbour.py --game
+SWING = ("Flag", "Hoist", "Cod", "Tipup", "Wheel", "WheelGlow", "Cabin", "BearBlock")  # harbour.py --game: its own meshes (m1, 2026-12-03: by name, so the
+# fifteen new islands' flags Flag7 to Flag21 are cloth too; they had come out as boards), and the frost fair's wheel and cabins keep the fair's paint
+
+
+def swing(isle):
+    return isle.startswith(SWING) and isle.rstrip("0123456789") in SWING
 
 
 class Keys(dict):
@@ -102,7 +107,7 @@ class Keys(dict):
     isle = ""
 
     def get(self, k, d=None):
-        if self.isle in SWINGS and k in ("Red", "Teal", "Mustard", "Navy"):
+        if swing(self.isle) and k in ("Red", "Teal", "Mustard", "Navy"):
             return "paint_" + k.lower()  # a flag, a hoist: cloth and iron, never boards
         return PLACE.get((k, self.isle)) or KEY.get(k, d)
 

@@ -1942,6 +1942,21 @@ def game_swings():
         n = _move_faces("Town", KEYNAME[pen["key"]], pen["reg"], _pennant_pred(pen), f"Flag{nf}")
         keep(f"Flag{nf}", "flag", pm @ Matrix.Translation((0, 0, pen["h"] - 0.8 * pen["k"])), n, tall=pen["h"] > 10)
         nf += 1
+    # m1 (2026-12-03): the new islands' moving pieces (harbour_more.py's mplace: the wheel, its 12 cabins, the bear's hoist block), found by
+    # each placed face's middle, so nothing is guessed from where things stand
+    from mathutils.kdtree import KDTree
+
+    for piece, rec in globals().get("MOVERS", {}).items():
+        n = 0
+        for (el, mat, reg), cs in rec["faces"].items():
+            kd = KDTree(len(cs))
+            for i, c in enumerate(cs):
+                kd.insert(c, i)
+            kd.balance()
+            n += _move_faces(el, mat, reg, lambda c, kd=kd: kd.find(c)[2] < 0.005, piece)
+        want = sum(len(cs) for cs in rec["faces"].values())
+        assert n == want, f"mover {piece}: {n} faces found of {want}"
+        keep(piece, rec["kind"], Matrix(rec["m"]), n, **{k: v for k, v in rec.items() if k not in ("kind", "m", "faces")})
     print("SWINGS", len(swings), [(s["piece"], s["faces"]) for s in swings], flush=True)
 
 

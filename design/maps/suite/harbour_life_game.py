@@ -53,6 +53,13 @@ PIECES = {  # collection under Life -> the game's piece name (3a only; A-D, K, M
     "S_Puffins": "Puffins", "T_Reindeer": "Reindeer", "U_PolarBears": "PolarBears", "V_Townsfolk": "Townsfolk",
 }
 SWING_FROM = os.path.join(os.path.dirname(OUT), "harbour_g1", "landmarks.json")  # the map's game build: its swing pieces
+# m1 (2026-12-03): the NEW islands' life (harbour_life_next.py) is exported by this same file, run with these globals set
+# (work/m1/life_game.py): its own pieces, the swings of the build it runs on (only the ones its pivots carry), and the nodes whose
+# loop ENDS ON THE SAME PICTURE instead of where it started (the wheel turns a third of a turn a loop: 12 spokes, cabins in fours)
+PIECES = globals().get("LIFE_PIECES") or PIECES
+SWING_FROM = globals().get("LIFE_SWING_FROM") or SWING_FROM
+CONTINUE = tuple(globals().get("LIFE_CONTINUE") or ())
+NEXT = bool(globals().get("LIFE_PIECES"))
 REPORT = defaultdict(list)
 
 
@@ -175,7 +182,7 @@ def sines_of(fc):
     return out
 
 
-def encode(o, path, idx, kind, wrap_turn, far=0.0, quiet=None):
+def encode(o, path, idx, kind, wrap_turn, far=0.0, quiet=None, cont=False):
     """The channel (path, idx) of o as the game plays it, and the largest error against Blender's own evaluation.
     `far` (its rig's distance from the arena's centre) loosens the thinning: 0.02 studs is far below a pixel 400 studs
     off (LOOSE: about 0.015 degrees of view for a position, a quarter of a degree of turn per 400 studs)."""
@@ -197,6 +204,8 @@ def encode(o, path, idx, kind, wrap_turn, far=0.0, quiet=None):
     if wrap_turn:
         slope = base[LOOP - 1] + (base[LOOP - 1] - base[LOOP - 2])
         end = base[0] + round((slope - base[0]) / math.tau) * math.tau
+    if cont:  # the loop ends on the same picture, not where it began: the last frame's step simply continues
+        end = base[LOOP - 1] + (base[LOOP - 1] - base[LOOP - 2])
     base[LOOP] = end
     if quiet is not None and kind in SNAP:
         base, eased = desnap(base, kind, quiet)
@@ -254,19 +263,25 @@ def animated(o):
 COLOURS = []
 
 
+def _emission(m):
+    return next((n for n in m.node_tree.nodes if n.type == "EMISSION"), None) if m and m.use_nodes else None
+
+
 def colour_of(m):
     p = m.node_tree.nodes.get("Principled BSDF") if m and m.use_nodes else None
-    lin = p.inputs["Base Color"].default_value if p else (0.8, 0.8, 0.8, 1)
+    e = None if p else _emission(m)
+    lin = p.inputs["Base Color"].default_value if p else (e.inputs["Color"].default_value if e else (0.8, 0.8, 0.8, 1))
     return tuple(int(round(255 * max(0.0, min(1.0, c)) ** (1 / 2.2))) for c in lin[:3])
 
 
 def glow_of(m):
     p = m.node_tree.nodes.get("Principled BSDF") if m and m.use_nodes else None
-    return float(p.inputs["Emission Strength"].default_value) if p else 0.0
+    e = None if p else _emission(m)
+    return float(p.inputs["Emission Strength"].default_value) if p else (float(e.inputs["Strength"].default_value) if e else 0.0)
 
 
 def fades(m):
-    return bool(m and m.use_nodes and m.node_tree.nodes.get("ObjInfo"))
+    return bool(m and m.use_nodes and any(n.type == "OBJECT_INFO" for n in m.node_tree.nodes))
 
 
 def cell(rgb):
@@ -416,12 +431,17 @@ for name in ORDER:
         shown &= np.array([ac.evaluate(F0 + u) > 0.02 for u in range(LOOP)])
     # the tip-ups (G's pivots carrying the map's meshes) spring up in 3 frames on purpose: kept
     quiet = None if piece in NO_EASE or any(c.name.startswith("Map_Harbour_Life_") for c in o.children) else shown
+    cont = bool(CONTINUE) and name.startswith(CONTINUE)
+    if cont:
+        quiet = None
     for path, kind, n in (("location", "location", 3), ("rotation_euler", "rotation_euler", 3)):
         for i in range(n):
-            enc, err = encode(o, path, i, kind, wrap_turn=(kind == "rotation_euler"), far=far, quiet=quiet)
+            enc, err = encode(o, path, i, kind, wrap_turn=(kind == "rotation_euler"), far=far, quiet=quiet, cont=cont)
             ERR[kind] = max(ERR[kind], err / max(1.0, LOOSE.get(kind, 0) * far / TOL[kind]))
             ch.append(enc)
     node = {"name": name, "piece": piece, "parent": par.name if par else None, "pre": cf(pre), "c": ch}
+    if cont:
+        node["sym"] = True
     PRE[name] = pre
     # scale: still -> into the template; moving -> its own channels (Size in the game)
     scs = [channel(o, "scale", i) for i in range(3)]
@@ -488,6 +508,10 @@ for rig in RIGS:  # (a rig hidden at every sampled frame, the fox's dropped cod,
     c = (lo + hi) / 2
     pad = max((TEMPLATES[n["template"]]["size"][0] ** 2 + TEMPLATES[n["template"]]["size"][1] ** 2 + TEMPLATES[n["template"]]["size"][2] ** 2) ** 0.5 / 2
               for n in RIGS[rig] if n.get("template")) if any(n.get("template") for n in RIGS[rig]) else 4.0
+    if NEXT:
+        for n in RIGS[rig]:
+            for k in n.get("carries", ()):
+                pad = max(pad, bpy.data.objects[k].dimensions.length / 2 + 1.0)
     spheres[rig] = {"c": rb(c), "r": round(max((p - c).length for p in ps) + pad, 2),
                     "travels": any(isinstance(ch, dict) and "k" in ch for ch in by[rig]["c"][:3]) or by[rig].get("h") is not None}
 
@@ -505,18 +529,24 @@ for n in NODES:
             return c
         if "b" in c:
             return c["b"]
+        if n.get("sym"):  # a continuing node: where it is at frame 0 (the map's pose)
+            return c["k"][1]
         assert i in (3, 4), (n["name"], "a swing pivot with keys on channel", i)
         return 0.0
     vals = [at_rest(c, i) for i, c in enumerate(n["c"])]
     assert n["parent"] is None, (n["name"], "a swing pivot under a moving parent")
     rest = PRE[n["name"]] @ Matrix.Translation(Vector(vals[:3])) @ Euler(vals[3:6], "XYZ").to_matrix().to_4x4()
-    best = min(swings, key=lambda s: (Matrix(s["m"]).translation - rest.translation).length)
+    pieces_carried = {k.split(".")[0].split("_")[-1] for k in n["carries"]}
+    named = [s for s in swings if s["piece"] in pieces_carried] if NEXT else []
+    assert not NEXT or len(named) == 1, (n["name"], pieces_carried)
+    best = named[0] if named else min(swings, key=lambda s: (Matrix(s["m"]).translation - rest.translation).length)
     d = (Matrix(best["m"]).translation - rest.translation).length
     # the flags: harbour_life.py's first flutter sine was given base 0, which put each flag pivot's heading to 0 in the
     # preview (6 of 7 fluttered about the wrong heading); the game keeps the map's own heading under the same sines
     bm = Matrix(best["m"])
     m_yaw = math.atan2(bm[1][0], bm[0][0])
-    if abs(((m_yaw - vals[5] + math.pi) % math.tau) - math.pi) > 1e-3:
+    r_yaw = math.atan2(rest[1][0], rest[0][0]) if NEXT else vals[5]  # (m1: the new pivots hold their turn in a still frame, `pre`)
+    if abs(((m_yaw - r_yaw + math.pi) % math.tau) - math.pi) > 1e-3:
         assert best["kind"] == "flag", (n["name"], best["kind"], "a heading off the map's")
         rz = n["c"][5]
         if isinstance(rz, dict):
@@ -531,7 +561,10 @@ for n in NODES:
     n["rest"] = cf(rest)
     SWING_OF[best["mesh"]] = n["name"]
     REPORT["swing_match"].append(f"{n['name']} -> {best['mesh']} {d:.3f} studs, rot diff {max(abs(x) for r in rot for x in r):.4f}")
-assert len(SWING_OF) == len(swings), (len(SWING_OF), len(swings), sorted(set(s["mesh"] for s in swings) - set(SWING_OF)))
+if NEXT:
+    assert len(SWING_OF) == sum(1 for n in NODES if n.get("carries")), "two pivots on one mesh"
+else:
+    assert len(SWING_OF) == len(swings), (len(SWING_OF), len(swings), sorted(set(s["mesh"] for s in swings) - set(SWING_OF)))
 
 # the still pieces: one mesh per piece, in place
 for piece, objs in STILL.items():
