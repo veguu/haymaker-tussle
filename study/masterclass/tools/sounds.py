@@ -42,6 +42,7 @@ def punch(m,frame,old,fam="",up=0.):
     """the skill's punch: `old` is the generated one it had (-5 dB peak, by its loudest moment); a family punch goes in exactly as loud as that, plus `up` dB"""
     f=PUNCH or fam
     if not f: at(m,old,frame,-5); return
+    if f=="old": at(m,old,frame,-5); return
     x=P(f); x=x/np.abs(x).max(); hit(m,x,frame,-5+ladder.loud_hit(old/np.abs(old).max())-ladder.loud_hit(x)+up+UP)
 def cosmo():
     m=Mix(5); m.put(G("gather2",150),24,-17); m.hush(62,108); punch(m,110,G("punch1"),"family3/s5"); at(m,G("light2",95),122,-9); return m                    # a star gathers; the punch; the galaxy opens
@@ -53,8 +54,18 @@ def tidal():
     m=Mix(5); at(m,G("claw1",150,7000),44,-19); at(m,G("waveb1",60),61,-6); return m
 def inkrise():
     m=Mix(5); at(m,G("claw2",150,7000),41,-18); m.hush(45,46); punch(m,49,G("punch2"),"family1/n3",3); return m
+# Version 9 (2026-12-04), Dawn Cannon's beam, after the owner on the old one: "not fitting for a beam ... the release part sounds bad and muffled and nothing
+# like a laser shot ... the charge up sounds only like a glint ... look at any anime beam like cero or kamehameha". Measured: a charge holds or grows and the
+# release jumps about 8 dB and then HOLDS; the old charge fell 40 dB in a second and the old release was near its loudest for 0.45 s.
+# Charge: sfx-lab/beam/charge_growl.wav, the blend the owner picked from a seven-step ladder (best=2: nearly all deep growl, a little rising whine). Its last
+# 1.15 s, so it ends at its peak two frames before the beam fires. Release: sfx-lab/beam/fire_deep.wav, placed by where it starts, 7 dB over the charge's peak.
+# `old` as the punch word builds the mix as it was (python tools/sounds.py dawn 0 old -> out/sfx/dawn_old.wav).
+B=lambda n: L("../../../../sfx-lab/beam/"+n)
 def dawn():
-    m=Mix(5); m.put(G("gather1",150),12,-17); m.hush(76,80); at(m,M("light1"),84,-6); return m
+    m=Mix(5)
+    if PUNCH=="old": m.put(G("gather1",150),12,-17); m.hush(76,80); at(m,M("light1"),84,-6); return m
+    c=B("charge_growl"); c=c[-int(1.15*48000):].copy(); k=int(.06*48000); c[:k]*=np.linspace(0,1,k)[:,None]
+    m.put(c,13,-12); hit(m,B("fire_deep"),84,-5); return m
 def claw():
     m=Mix(5); at(m,G("claw1",150,7000),61,-18); at(m,G("clawb1",90,8500),75,-7); return m
 def moon():

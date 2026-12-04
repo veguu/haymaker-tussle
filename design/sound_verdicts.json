@@ -3873,6 +3873,47 @@
      "a drum 0.11"
     ]
    }
+  },
+  {
+   "id": "ladder-charge-blend",
+   "date": "2026-12-04",
+   "verdict": "picked",
+   "theme": "beam",
+   "rung": "skill charge",
+   "kind": "single",
+   "sure": true,
+   "what": "Blend ladder for a beam charge: 1 nearly all deep growl (beam2/growl2) to 7 nearly all rising whine (beam1/charge3), 6 dB a step, one loudness. Step 2 measures: centre 304 Hz, 95 % of its energy under 300 Hz, level fluttering 31 %, getting brighter by 1265 Hz as it builds",
+   "words": "best=2 ok=1-2",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/ladder/charge_blend_2.wav"
+   ],
+   "source": "chat 2026-12-04",
+   "numbers": {
+    "study/masterclass/out/ladder/charge_blend_2.wav": {
+     "sub": -1.0,
+     "body": -8.5,
+     "lowmid": -20.9,
+     "mid": -18.3,
+     "high": -13.5,
+     "sub_minus_body": 7.4,
+     "body_minus_mid": 9.9,
+     "over_2k_pct": 5.3,
+     "low_tone": -12.1,
+     "crest": 14.3,
+     "seconds": 1.4,
+     "attack_ms": 245,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 115
+    }
+   },
+   "heard": {
+    "study/masterclass/out/ladder/charge_blend_2.wav": [
+     "an electric zap 0.27",
+     "a punch 0.23",
+     "a fire explosion 0.20"
+    ]
+   }
   }
  ],
  "references": [
@@ -4028,6 +4069,15 @@
    "about": "blend ladder charge2: a beam charge in seven blends, 1 nearly all deep growl (beam2/growl2: 'Massive energy gathering, deep rumbling growl swelling louder, crackling electricity building on top, heavy and menacing') to 7 nearly all rising whine (beam1/charge3, called 'too high pitched and too smooth'), 6 dB a step, one loudness",
    "expect": "best=4 ok=3-5; closer to gathering power than either take alone, but may still be called cheap",
    "why": "The Cero's charge measures centre 1033 Hz, 46 % of its energy under 300 Hz, level fluttering 25 %. Step 4 measures 1192 Hz, 70 %, 20.5 %; step 5 2324 Hz, 39 %, 14 %; step 3 530 Hz, 88 %, 27.5 %. So the Cero lies between 4 and 5, nearer 4. The whine alone was 3645 Hz, 1 %, 14 %; the growl alone 259 Hz, 96 %, 36 %.",
+   "outcome": "best=2 ok=1-2 (headphones): nearly all growl. The owner wants the deep, rough growl I thought had overshot; the Cero's measured balance (between steps 4 and 5) was not their taste.",
+   "right": "wrong"
+  },
+  {
+   "n": 12,
+   "date": "2026-12-04",
+   "about": "pick round beamfire2, single sounds: does it sound like an anime beam firing (A beam3/roar2, B beam3/cannon4, C beam1/fire3, D the old light1, E beam3/cannon2). roar = 'Colossal energy beam erupting, an explosive blast followed by a deep thundering roar that holds at full force, rumbling and crackling'; cannon = 'Giant laser cannon firing, heavy bass blast then a continuous deep roaring beam with harsh crackling energy, sustained at full power', 3 s. This replaces round beamfire, which was never answered.",
+   "expect": "A=almost (fades) B=almost C=no or almost (too thin and high) D=no (muffled) E=yes, the best: deep and the most held",
+   "why": "The owner chose the deep growl end of the charge ladder (95 % lows), against my guess. The Cero's release measures centre 498 Hz, 78 % lows, flutter 35 %, held 2.15 of 2.2 s. The first batch sat at 1200 to 1700 Hz with 30 to 43 % lows; the new ones at 100 to 270 Hz with 83 to 97 %. cannon2 holds its level best (-6 dB from first third to last; the others -9 to -24).",
    "outcome": null,
    "right": null
   }
