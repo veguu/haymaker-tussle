@@ -2415,6 +2415,47 @@
      "a drum 0.33"
     ]
    }
+  },
+  {
+   "id": "ladder-hard-chest3",
+   "date": "2026-12-03",
+   "verdict": "rejected",
+   "theme": "fist",
+   "rung": "m1",
+   "kind": "single",
+   "sure": true,
+   "what": "Hardness ladder on the ElevenLabs take p2/chest3 ('Hard punch to the chest, heavy deep body thump, muffled, close-mic, dry'): seven steps of drive, 0 to 24 dB, against the yardstick m1_hit_2. Best was the hardest step, and still bad",
+   "words": "all of them are bad but 7 is probably the best from process of elimination. sounds like a thud instead of a punch impact. maybe it might be a realistic impact but i want it exaggerated like an anime you know?",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/ladder/chest3_hard_7.wav"
+   ],
+   "source": "chat 2026-12-03",
+   "numbers": {
+    "study/masterclass/out/ladder/chest3_hard_7.wav": {
+     "sub": -0.9,
+     "body": -8.8,
+     "lowmid": -15.3,
+     "mid": -17.8,
+     "high": -17.5,
+     "sub_minus_body": 7.8,
+     "body_minus_mid": 9.0,
+     "over_2k_pct": 2.1,
+     "low_tone": -11.9,
+     "crest": 9.4,
+     "seconds": 1.0,
+     "attack_ms": 15,
+     "lows_peak_after_ms": 30,
+     "lows_last_ms": 290
+    }
+   },
+   "heard": {
+    "study/masterclass/out/ladder/chest3_hard_7.wav": [
+     "a drum 0.41",
+     "a heavy body blow 0.41",
+     "a punch 0.35"
+    ]
+   }
   }
  ],
  "references": [
@@ -2486,6 +2527,15 @@
    "about": "hardness ladder hard1 on p2/chest3 (the take called 'soft'): seven steps of drive, 0 to 24 dB in 4 dB steps, all at the loudness of the yardstick m1_hit_2",
    "expect": "best=4 ok=3-5; closer to a punch than before but still short of the yardstick; 6 and 7 too crushed",
    "why": "The picked punches measure 9 to 10 dB peak-over-level in their loudest 0.15 s and stay within 10 dB of their loudest moment for 78 to 101 ms. Every take called soft, snap or ball measures 14 to 20 dB and 16 to 56 ms. Step 3 matches the yardstick's 10.1 dB, step 4 its 78 ms (73), so the best should be 3 or 4. The listening model still hears a drum in this take, so it may stay short of a yes.",
+   "outcome": "best=7 ok=7-7: all of them are bad but 7 is probably the best from process of elimination. sounds like a thud instead of a punch impact. maybe it might be a realistic impact but i want it exaggerated like an anime you know? (headphones)",
+   "right": "wrong"
+  },
+  {
+   "n": 4,
+   "date": "2026-12-03",
+   "about": "pick round punch3: does it sound like a punch (A p3/blow1, B m1_hit_3 picked in November, C p3/blow4, D p3/crack2, E p3/crack1, F p3/meaty2; new ElevenLabs takes with anime prompts, 0.6 s: crack = 'Anime punch impact sound effect, exaggerated heavy hit, deep bass thump with a sharp crack, hard-hitting', meaty = 'Fighting anime heavy punch landing, explosive meaty impact, thick low-end boom and crunchy smack, short', blow = 'Battle anime fist impact, powerful exaggerated blow, punchy compressed thud with a crack, no reverb, short')",
+   "expect": "A=no (a drum or a boom) B=yes C=almost (hard enough, but a sharp or wet edge) D=no (softer start, boomy) E=almost, the closest of the new ones F=no (bright, an explosion or snap). At least one of C and E gets almost or yes, and none of the five is called soft.",
+   "why": "These takes are as dense as the picks (8 to 10.5 dB peak-over-level against 9 to 10; the realistic takes were 14 to 20). E is the most like the picks to the listening model (0.60) with a dark top (3.7 %). C scores 'a punch' 0.59 with a fast start but lows gone in 35 ms and some 'wet' and 'zap'. A is sub-led and dark but the model hears a drum 0.61 and its lows last 285 ms. D takes 39 ms to rise. F has 8.6 % over 2 kHz.",
    "outcome": null,
    "right": null
   }
