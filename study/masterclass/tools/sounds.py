@@ -22,8 +22,11 @@ def tidal():
     m=Mix(5); at(m,N("breeze3",lo=150),46,-18); at(m,N("pse/splash_9119477742"),60,-6); return m
 def inkrise():
     m=Mix(5); at(m,T(N("FOLYClth_ClothMovement29",0,1.33,lo=150),.4,.1),40,-18); m.hush(45,47); at(m,N("ref/Combat_Impact_Impact13"),49,-5); return m      # cloth, then the punch
-def dawn():
+def dawn_old():
     m=Mix(5); m.put(L("b_magic2"),14,-18); m.hush(77,81); at(m,T(N("ref/Roblox_Fire_Fury_FireBurst"),.95,.2),83,-7); return m      # light gathers, then it roars like a flame
+def dawn():
+    """generated, one style (the owner, 2026-12-03: "a sorta consistent style of sfx")"""
+    m=Mix(5); m.put(L("st/gen_s_gather1"),12,-17); m.hush(76,80); at(m,L("st/gen_s_light1"),84,-6); return m
 def claw():
     m=Mix(5); at(m,N("b_wind1",lo=200),62,-18); at(m,N("st/gen_claw1"),75,-5); return m
 def mix():                                                                              # Bloom

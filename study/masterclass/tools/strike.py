@@ -1,12 +1,15 @@
 """A body made the pros' way: the chest throws the arms (joint turns, one continuous curve each), the legs come from footprints.  python tools/strike.py  -> a punch made only from the measured recipe"""
 import sys,os,numpy as np; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import fk,flowcopy as F,steps
-def make(tr,prints,end):
+def make(tr,prints,end,look=None):
     """tr = {Torso, Head, Right Arm, Left Arm: [(frame, numbers)]}; prints = {1: [(from, to, x, z, heading in degrees)], -1: ...}"""
-    J={p:F.joint([(f,v,p) for f,v in tr[p]],end) for p in fk.PARTS[:4]}; W=[]
+    J={p:F.joint([(f,v,p) for f,v in tr[p]],end) for p in fk.PARTS[:4]}; W=[]; lk=[F.curve([f for f,_ in look],np.array([v for _,v in look],float),t) for t in range(end+1)] if look else None
     for t in range(end+1):
         w={}
         for p in fk.PARTS[:4]:
-            M=fk.R.to_matrix(J[p][t][0],(0,0,0))[:3,:3]; a,b=fk.PIV[p]; m=np.eye(4); m[:3,:3]=M; m[:3,3]=np.array(a,float)+J[p][t][1]-M@np.array(b,float); w[p]=m if p=="Torso" else w["Torso"]@m
+            M=fk.R.to_matrix(J[p][t][0],(0,0,0))[:3,:3]
+            if p=="Head" and look:                                                              # the face keeps to where it looks while the chest turns under it: a neck goes 80 degrees
+                C=w["Torso"][:3,:3]; y,n,k=[float(v) for v in lk[t]]; c=np.degrees(np.arctan2(-(-C[0,2]),-(-C[2,2]))); c=np.degrees(np.arctan2(C[0,2],C[2,2])); d=(y-c+180)%360-180; M=C.T@fk.turn("Head",c+80*np.tanh(d/80) if abs(d)>60 else y,n,k)
+            a,b=fk.PIV[p]; m=np.eye(4); m[:3,:3]=M; m[:3,3]=np.array(a,float)+J[p][t][1]-M@np.array(b,float); w[p]=m if p=="Torso" else w["Torso"]@m
         W.append(w)
     P={s:[(a,b,x,z,np.radians(h)) for a,b,x,z,h in v] for s,v in prints.items()}
     for _ in range(2):                                                                         # the hips drop until both legs reach them

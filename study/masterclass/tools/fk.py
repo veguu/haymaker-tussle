@@ -81,3 +81,12 @@ def save(ws,out,label=None): np.savez(out,m=np.array([[w[p] for p in PARTS] for 
 def find(f,n,owner=None):
     D=json.load(open(os.path.join(HERE,"..","out","clips.json"))); return R.Clip(next(d for d in D if f in d["file"] and d["name"]==n and "Cam" not in d["owner"] and (not owner or owner in d["id"])))
 def still(w): t=np.eye(4); t[0,3],t[2,3]=-w["Torso"][0,3],-w["Torso"][2,3]; return {p:t@m for p,m in w.items()}
+
+def aim(part,hand,most=.6,twist=0.):
+    """the joint turn that brings a hand to a point of the chest's own space, and how far the arm has to slide off its joint for it (at most `most` studs)"""
+    P,q=PIV[part]; P=np.array(P,float); h=np.array(hand,float); tip=np.array([0,-1.,0])-np.array(q,float); s=1 if part[0]=="R" else -1; best=None
+    for a in range(-90,200,5):
+        for b in range(-60,95,5):
+            t=P+turn(part,a,b,0)@tip; d=h-t; n=np.linalg.norm(d)
+            if best is None or n<best[0]: best=(n,a,b,d)
+    n,a,b,d=best; d=d*min(1,most/max(n,1e-6)); return (a,b,twist,*np.round(d,2))
