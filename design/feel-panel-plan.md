@@ -1,7 +1,8 @@
 # The feel panel: design plan (2026-12-03)
 
-**Waiting for the owner's agreement. Nothing is built yet.** Every number below was read in the code on
-`combat-study` at `5e44132`. None of it has been measured in a play test yet.
+**Agreed by the owner and built the same day** (Config/Feel, Core/Feel, FeelController, Ui/FeelTab). To keep a copied set, write its
+numbers into CombatConfig under the names it gives. Every number below was read in the code on
+`combat-study` at `5e44132`; the fist landing late was then measured in play (0.17 to 0.20 s).
 
 ## What it is for
 
