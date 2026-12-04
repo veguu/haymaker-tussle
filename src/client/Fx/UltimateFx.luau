@@ -495,4 +495,19 @@ function UltimateFx.cue(name: string, ctx: Context)
 	end
 end
 
+--- The ultimate is over on this screen, or was cut short (a fighter left, a respawn): nothing of it stays. The
+--- cues that clean up after others may never have come.
+function UltimateFx.finish(ctx: Context)
+	local state = states[ctx]
+	if not state then
+		return
+	end
+	FlashoverFx.finish(state)
+	if state.bed and state.bed.Parent then
+		tween(state.bed, 0.3, { Volume = 0 })
+		Debris:AddItem(state.bed, 0.4)
+	end
+	state.bed = nil
+end
+
 return UltimateFx
