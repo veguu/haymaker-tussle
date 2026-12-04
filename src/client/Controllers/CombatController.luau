@@ -64,7 +64,11 @@ local function addStaggerLabel(model: Instance)
 	end
 	-- Only training dummies carry a permanent label. Opponents get the HUD's one target chip, and
 	-- your own stagger is on your panel.
-	if model:GetAttribute("HT_Dummy") ~= true or model:GetAttribute("HT_Bot") == true then
+	if
+		model:GetAttribute("HT_Dummy") ~= true
+		or model:GetAttribute("HT_Bot") == true
+		or model:GetAttribute("HT_FillBot") ~= nil -- a round's bots are opponents
+	then
 		return
 	end
 	local head = model:WaitForChild("Head", 5)

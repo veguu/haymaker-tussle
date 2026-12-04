@@ -117,6 +117,7 @@ function M1Play.swingStart(character: Model, anim: any): boolean
 	end
 	if body then
 		local o = opts(kit, 1, record.finisher, charge, 2, "HT_M1Windup")
+		o.pooled = true
 		record.windup = M1Fx.play(body, kit.windup, kit.palette, anchors, o)
 	end
 
