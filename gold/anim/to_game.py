@@ -126,7 +126,9 @@ for name, move in MOVES.items():
     lines = files.setdefault(file, [*HEAD])
     bake = f"{sys.argv[1]}/{name}.json"
     if move["script"] not in baked:  # a script bakes all its moves
-        subprocess.run([sys.executable, f"gold/anim/{move['script']}", bake], check=True)
+        # (the kits' strings: what they throw is in their own script, how it moves was keyed in Eclipse)
+        source = "eclipse_kits.py" if move["script"][:-3] in KITS else move["script"]
+        subprocess.run([sys.executable, f"gold/anim/{source}", bake], check=True)
         baked[move["script"]] = bake
     bake = baked[move["script"]]
     clips = R.load(bake)[0]
