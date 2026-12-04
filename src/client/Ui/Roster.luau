@@ -30,6 +30,7 @@ local RunService = game:GetService("RunService")
 local PosterEase = require(ReplicatedStorage.Shared.Core.PosterEase)
 local RosterFrames = require(ReplicatedStorage.Shared.Config.RosterFrames)
 local RosterLogic = require(ReplicatedStorage.Shared.Core.RosterLogic)
+local BotPortrait = require(script.Parent.BotPortrait)
 local Tokens = require(ReplicatedStorage.Shared.Tokens)
 local HudMotion = require(script.Parent.HudMotion)
 local Poster = require(script.Parent.Poster)
@@ -71,6 +72,7 @@ export type Entry = {
 	id: any, -- whatever names this fighter to the caller (their body)
 	name: string,
 	userId: number?, -- a real account: its head shot is shown
+	bot: Model?, -- one of a round's bots: its own head is drawn (Ui/BotPortrait)
 	frame: string?, -- the picture frame's style (Config/RosterFrames); nil is the default one
 	colour: Color3, -- the class colour
 	me: boolean,
@@ -301,8 +303,12 @@ function Roster.new(parent: Instance)
 		})
 		fades(portrait, "BackgroundTransparency")
 		fades(portrait, "ImageTransparency")
-		if portrait.Image == "" then
-			-- no account, no picture (a bot): a plain head and shoulders, a shade lighter than the backdrop
+		local drawn = if entry.bot then BotPortrait.make(portrait, entry.bot, 2) else nil
+		if drawn then
+			fades(drawn, "ImageTransparency")
+		end
+		if portrait.Image == "" and not drawn then
+			-- no account, no picture: a plain head and shoulders, a shade lighter than the backdrop
 			local figure = back:Lerp(colour("ivory.50"), 0.42)
 			for _, part in
 				{
@@ -547,6 +553,10 @@ function Roster.new(parent: Instance)
 				stroke(tile, 1, first)
 				stroke(tile, 2, second)
 				tile.portrait.ImageColor3 = Color3.new(1, 1, 1):Lerp(grey, first)
+				local drawn = tile.portrait:FindFirstChild("Bot")
+				if drawn and drawn:IsA("ViewportFrame") then
+					drawn.ImageColor3 = tile.portrait.ImageColor3
+				end
 				pop += 0.16 * math.sin(math.pi * math.clamp(at / MOVE.Kick, 0, 1))
 			end
 			local sink = PosterEase.easeIn(math.clamp((at - hold) / (whole - hold), 0, 1))

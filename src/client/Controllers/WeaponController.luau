@@ -1,6 +1,6 @@
 --!strict
 -- WeaponController - what each kit wears on its fighter's hands, on this screen only (Config/KitWeapons): today the
--- Boxer's gloves.
+-- Boxer's gloves. And a round's bots: the same gloves, and the pieces of their look (Config/BotLooks, BotDress).
 --
 -- LOOKS ONLY. Every piece is made here, on this client, welded to the arm, and can't collide, be touched or
 -- block a ray. The server never sees one, so reach, hitboxes, hits and move timing are exactly what they were.
@@ -14,6 +14,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local KitWeapons = require(ReplicatedStorage.Shared.Config.KitWeapons)
+local BotDress = require(script.Parent.Parent.BotDress)
 
 local COMBATANT_TAG = "HT_Combatant"
 local PIECE_PREFIX = "HT_Weapon_"
@@ -51,24 +52,9 @@ function WeaponController:KnitStart()
 	end
 
 	local function make(name: string): BasePart?
-		local kept = folder and folder:FindFirstChild(name)
-		local source = if kept and kept:IsA("MeshPart")
-			then kept
-			else kept and kept:FindFirstChildWhichIsA("MeshPart", true)
-		if not source then
-			return nil
-		end
-		local part = source:Clone()
-		part.Name = PIECE_PREFIX .. name
-		part.Anchored = false
-		part.CanCollide = false
-		part.CanQuery = false
-		part.CanTouch = false
-		part.Massless = true
-		for _, child in part:GetChildren() do
-			if child:IsA("JointInstance") or child:IsA("Constraint") then
-				child:Destroy()
-			end
+		local part = BotDress.copy(name)
+		if part then
+			part.Name = PIECE_PREFIX .. name
 		end
 		return part
 	end
@@ -105,6 +91,16 @@ function WeaponController:KnitStart()
 		local entry = kit and config.Kits[kit]
 		local now: Worn = { kit = kit, pieces = {} }
 		worn[character] = now
+		for _, piece in BotDress.worn(character) do
+			local body = armOf(character, piece.on)
+			if body then
+				piece.part.Name = PIECE_PREFIX .. piece.part.Name
+				attach(piece.part, body, piece.c0, character)
+				table.insert(now.pieces, piece.part)
+			else
+				piece.part:Destroy()
+			end
+		end
 		if not entry then
 			return
 		end
@@ -119,6 +115,9 @@ function WeaponController:KnitStart()
 	end
 
 	local function kitOf(character: Model): string?
+		if character:GetAttribute("HT_FillBot") ~= nil then
+			return "Boxer" -- what a bot fights like
+		end
 		local player = Players:GetPlayerFromCharacter(character)
 		local kit = player and player:GetAttribute("HT_Kit")
 		return if typeof(kit) == "string" then kit else nil
@@ -142,7 +141,10 @@ function WeaponController:KnitStart()
 		end
 		-- A body can be tagged before its arms have arrived.
 		if
-			not character:WaitForChild("Right Arm", 5) or not character:WaitForChild("Left Arm", 5)
+			not character:WaitForChild("Right Arm", 5)
+			or not character:WaitForChild("Left Arm", 5)
+			or not character:WaitForChild("Head", 5)
+			or not character:WaitForChild("Torso", 5)
 		then
 			return
 		end

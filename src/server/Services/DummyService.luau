@@ -35,6 +35,8 @@ local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local AirRecovery = require(ReplicatedStorage.Shared.Core.AirRecovery)
 local ActiveArena = require(ReplicatedStorage.Shared.ActiveArena)
 local BotBrain = require(ReplicatedStorage.Shared.Core.BotBrain)
+local BotLooks = require(ReplicatedStorage.Shared.Core.BotLooks)
+local BotLooksConfig = require(ReplicatedStorage.Shared.Config.BotLooks)
 local Clash = require(ReplicatedStorage.Shared.Core.Clash)
 local Combat = require(ReplicatedStorage.Shared.Core.Combat)
 local DiveKick = require(ReplicatedStorage.Shared.Core.DiveKick)
@@ -90,6 +92,7 @@ export type Spec = {
 	fights: boolean?, -- the test bot: chases and punches players
 	fill: boolean?, -- a fill bot: fights anyone in the round, removed when out
 	colour: Color3?,
+	look: BotLooks.Look?, -- one of a round's bots: the regular it is (Core/BotLooks)
 	fallY: number?, -- below this it goes home; the training fall line if left out
 	-- a training-section bot: its settings (Lobby.Training.Bots), the spot it guards and how far from it
 	trainer: { bot: any, x: number, z: number, radius: number }?,
@@ -324,8 +327,8 @@ local function sendHome(self: any, dummy: Dummy)
 	self.DummyReset:Fire(dummy.model)
 end
 
---- Builds a dummy where the spec says. This takes a moment, because Roblox builds the rig.
-function DummyService:Spawn(spec: Spec): Model
+-- A dummy's own rig, in its colour.
+local function rig(spec: Spec): Model
 	local description = Instance.new("HumanoidDescription")
 	local body = spec.colour or PHYSICS_COLOUR
 	description.HeadColor = if spec.colour then Color3.fromRGB(245, 205, 170) else PHYSICS_COLOUR
@@ -336,6 +339,48 @@ function DummyService:Spawn(spec: Spec): Model
 	description.RightLegColor = body:Lerp(Color3.new(0, 0, 0), 0.35)
 	local model = Players:CreateHumanoidModelFromDescription(description, Enum.HumanoidRigType.R6)
 	description:Destroy()
+	return model
+end
+
+-- A round's bots are copies of one blank body: Roblox takes a moment to build a rig, and a round can need 24.
+local blankBody: Model? = nil
+local function botBody(look: BotLooks.Look): Model
+	local blank = blankBody
+	if not blank then
+		local description = Instance.new("HumanoidDescription")
+		blank = Players:CreateHumanoidModelFromDescription(description, Enum.HumanoidRigType.R6)
+		description:Destroy()
+		blankBody = blank
+	end
+	local model = (blank :: Model):Clone()
+	local shirt, skin = Color3.fromRGB(unpack(look.colour)), Color3.fromRGB(unpack(look.skin))
+	local shorts = shirt:Lerp(Color3.new(0, 0, 0), BotLooksConfig.ShortsShade)
+	local colours = {
+		Head = skin,
+		["Left Arm"] = skin,
+		["Right Arm"] = skin,
+		Torso = shirt,
+		["Left Leg"] = shorts,
+		["Right Leg"] = shorts,
+	}
+	local body = model:FindFirstChildOfClass("BodyColors")
+	for name, colour in colours do
+		if body then
+			(body :: any)[string.gsub(name, " ", "") .. "Color3"] = colour
+		end
+		local part = model:FindFirstChild(name)
+		if part and part:IsA("BasePart") then
+			part.Color = colour
+		end
+	end
+	model:SetAttribute("HT_Look", look.id)
+	model:SetAttribute("HT_Shirt", look.shirt)
+	return model
+end
+
+--- Builds a dummy where the spec says. This takes a moment, because Roblox builds the rig.
+function DummyService:Spawn(spec: Spec): Model
+	local model = if spec.look then botBody(spec.look) else rig(spec)
 	model.Name = spec.name
 	model:SetAttribute(Combatants.DUMMY_ATTRIBUTE, true)
 	if spec.fights and not spec.fill then
@@ -1147,25 +1192,22 @@ local function stepDummy(
 end
 
 --- Builds fill bots at these spots (they wait there until a round places them). Yields while the rigs are
---- built. `colours` cycles.
-function DummyService:SpawnFill(
-	spots: { CFrame },
-	colours: { Color3 },
-	startIndex: number
-): { Model }
+--- built. Each is one of the regulars (Core/BotLooks).
+function DummyService:SpawnFill(spots: { CFrame }, startIndex: number): { Model }
 	local made: { Model } = {}
 	for i, spot in spots do
-		local n = startIndex + i - 1
+		local look = BotLooks.deal(BotLooksConfig, startIndex + i - 1)
 		table.insert(
 			made,
 			self:Spawn({
-				name = `Bot {n}`,
+				name = look.name,
+				look = look,
 				home = spot,
 				startStagger = 0,
 				resetSeconds = botCfg.ReturnSeconds,
 				fights = true,
 				fill = true,
-				colour = colours[(n - 1) % #colours + 1],
+				colour = Color3.fromRGB(unpack(look.colour)),
 				fallY = arena.CenterY - arena.EliminationDepth,
 			})
 		)

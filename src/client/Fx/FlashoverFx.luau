@@ -361,7 +361,14 @@ function FlashoverFx.cues(tools: Tools): { [string]: (any, any) -> () }
 		local worn: { BasePart } = {}
 		for _, fighter in { ctx.attacker, ctx.target } do
 			for _, item in fighter:GetDescendants() do
-				if item:IsA("BasePart") and item.Parent and item.Parent:IsA("Accessory") then
+				if
+					item:IsA("BasePart")
+					and item.Parent
+					and (
+						item.Parent:IsA("Accessory")
+						or string.sub(item.Name, 1, 14) == "HT_Weapon_Bot_" -- a bot's hair or hood
+					)
+				then
 					table.insert(worn, item)
 				end
 			end

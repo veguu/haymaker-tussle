@@ -1257,6 +1257,7 @@ function HudController:KnitStart()
 			id = model,
 			name = if who then who.DisplayName else model.Name,
 			userId = if who then who.UserId else nil,
+			bot = if who then nil else model,
 			colour = if hex then Color3.fromHex(hex) else colour("coral.500"),
 			me = who == player,
 		}, wait)
