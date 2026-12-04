@@ -1,6 +1,6 @@
 --!strict
 -- UltimateController - the ultimate on this client (2026-11-15; server UltimateService, choreography
--- Core/Ultimates, looks Fx/UltimateFx and Fx/DrawnImpact, notice and badge Ui/UltimateNotice).
+-- Core/Ultimates, looks Fx/UltimateFx and Fx/DrawnImpact; its notice and badge went with the old UI, 2026-12-04).
 --
 -- G (gamepad DPadUp, a touch button) inside the follow-up window asks for it; nothing else does.
 -- When one starts (UltimateStarted), every client plays its cues and the attacker's swings. If this client
@@ -18,7 +18,6 @@ local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Ultimates = require(ReplicatedStorage.Shared.Core.Ultimates)
 local Bloodlust = require(ReplicatedStorage.Shared.Core.Bloodlust)
-local UltimateNotice = require(script.Parent.Parent.Ui.UltimateNotice)
 local SoundPicker = require(script.Parent.Parent.Ui.SoundPicker)
 local CutsceneScreen = require(script.Parent.Parent.Fx.CutsceneScreen)
 local FxKit = require(script.Parent.Parent.Fx.FxKit)
@@ -102,7 +101,6 @@ function UltimateController:KnitStart()
 	local windowRemote = Net.client("UltimateWindow")
 	local startedRemote = Net.client("UltimateStarted")
 	local anim = Knit.GetController("AnimController")
-	UltimateNotice.start()
 	SoundPicker.start()
 
 	-- The finisher openings held right now (the rework: Bloodlust is per target, so there may be several):
@@ -112,7 +110,6 @@ function UltimateController:KnitStart()
 		windowRemote.OnClientEvent:Connect(function(target: Model, seconds: number)
 			if typeof(target) == "Instance" and type(seconds) == "number" then
 				openings[target] = os.clock() + seconds
-				UltimateNotice.prompt(seconds)
 			end
 		end)
 	end
@@ -141,7 +138,6 @@ function UltimateController:KnitStart()
 			local look = if camera then camera.CFrame.LookVector else Vector3.new(0, 0, -1)
 			local index = Bloodlust.aimed(look.X, look.Z, offsets)
 			table.clear(openings)
-			UltimateNotice.hidePrompt()
 			request:FireServer(if index then open[index] else nil)
 		end
 		return Enum.ContextActionResult.Pass
@@ -163,7 +159,6 @@ function UltimateController:KnitStart()
 		if not attacker or not target then
 			return
 		end
-		UltimateNotice.hidePrompt()
 		local line = Ultimates.timeline(kit)
 		if not line then
 			return
