@@ -7,7 +7,7 @@
 - The portraits in the top row are drawn by the game from each bot's own head, not rendered as pictures, so there is nothing to upload for them.
 - The pieces are put on by each player's own game, the way the Boxer gloves are, and not as Roblox accessories. Cutscenes that hide accessories hide them too.
 
-Still to do: upload the ten models and eight hood textures. Until then a bot has its colours, name and gloves, but nothing on its head and no white trim.
+Uploaded to the group the same day: ten models (in the place at `ReplicatedStorage.HT_KitModels`, not in Rojo) and seven hood textures (their ids are in `src/shared/Config/BotLooks.luau`; the orange one is on the hood model). Model ids: Trim 121955809076113, Rook 97424733389994, Spike 94487084138585, Dock 74898541992471, Granite 123384728637154, Cloud 91638889188470, Ace 105776578742193, Champ 73453009404675, Belt 103481288491869, Hush 101935682793433.
 
 The text below is the plan as it was agreed.
 
