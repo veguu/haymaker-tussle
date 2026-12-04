@@ -37,7 +37,11 @@ from mathutils.geometry import delaunay_2d_cdt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-OUT = os.path.abspath(sys.argv[sys.argv.index("--") + 1])
+ARGS = sys.argv[sys.argv.index("--") + 1:]
+OUT = os.path.abspath(ARGS[0])
+# map4s-5 (2026-12-03): with --delta-from=<an uploaded build> only the meshes that differ from it go into export/castle_delta.glb (delta.json
+# says which). The life parts already in the place stay as they are: castle_life_game.py keeps their frames from that build's life.json
+OLD = next((os.path.abspath(a.split("=", 1)[1]) for a in ARGS if a.startswith("--delta-from=")), None)
 SUITE = os.path.join(HERE, "..", "out", "suite")
 SHEETS = os.path.join(SUITE, "castle_sheets")
 ARENA = os.path.join(SUITE, "castle_g0_arena")
@@ -197,7 +201,8 @@ for o in sorted((o for o in bpy.data.objects if o.type == "MESH" and o.name.star
     nm = "Map_Castle_Life_" + o.name[5:].replace("_", "")
     sheets = np.unique(K)
     az = None
-    if o.name.startswith(("Life_crowd_", "Life_sail_", "Life_egg_")):  # (a sail's few degrees move its anchor a few studs, under the floor)
+    if o.name.startswith(("Life_crowd_", "Life_sail_", "Life_egg_", "Life_royal_")):  # (a sail's few degrees move its anchor a few studs, under the floor;
+        # the king and queen kept theirs: in the still yard they stood at every graphics level, map4s-5)
         c = P.reshape(-1, 3).mean(0)
         az = math.degrees(math.atan2(c[1], c[0]))
     if len(sheets) == 1:
@@ -369,3 +374,63 @@ for nm, m in man["meshes"].items():
     by[k][0] += 1
     by[k][1] += m["tris"]
 print("GAME from", src, "still meshes ->", len(man["meshes"]), "meshes", man["triangles"], "triangles", dict(by), "| life", dict(kinds), "| atlas", cells, "| sheets", len(used), flush=True)
+
+# --- map4s-5: THE DELTA against an uploaded build (harbour_sharp_game.py's way): which still meshes differ (bytes of raw.bin, then the
+# triangles as an order-free set), which are new or gone. A life part the place already has is never re-sent: its frame-1 pose may differ
+# (the cheering, map4s-3) and its node's frame absorbs that, so only its triangle count and paint are checked
+if OLD:
+    old_rows = {r["name"]: r for r in json.load(open(os.path.join(OLD, "raw.json")))}
+    old_raw = open(os.path.join(OLD, "raw.bin"), "rb").read()
+    old_atlas = json.load(open(os.path.join(OLD, "life.json")))["atlas"]
+    assert cells == old_atlas, ("the life atlas's cells moved", cells, old_atlas)
+    now = {r["name"]: (r, b) for r, b in zip(rows, raw)}
+
+    def canon(buf, at, nv, nt, with_pos=True):
+        """A mesh's triangles as sorted rows (position, uv, shade of each corner, starting at its smallest corner): order-free."""
+        co = np.frombuffer(buf, "<f4", nv * 3, at).reshape(-1, 3)
+        at += nv * 12
+        tri = np.frombuffer(buf, "<u4", nt * 3, at).reshape(-1, 3)
+        at += nt * 12
+        uv = np.frombuffer(buf, "<f4", nt * 6, at).reshape(-1, 3, 2)
+        at += nt * 24
+        sh = np.frombuffer(buf, np.uint8, nt * 9, at).reshape(-1, 3, 3).astype(np.float64)
+        parts = ([np.round(co[tri].astype(np.float64), 3)] if with_pos else []) + [np.round(uv.astype(np.float64), 4), sh]
+        key = np.concatenate(parts, -1).reshape(nt, 3, -1)
+        out = []
+        for t in key:
+            k = min(range(3), key=lambda i: tuple(t[i]))
+            out.append(np.concatenate([t[k], t[(k + 1) % 3], t[(k + 2) % 3]]))
+        out = np.array(out)
+        return out[np.lexsort(out.T[::-1])]
+
+    changed, new, same, life_kept, life_off = [], [], [], [], []
+    for nm, (r1, b) in sorted(now.items()):
+        r = old_rows.get(nm)
+        if r is None:
+            new.append(nm)
+        elif "_Life_" in nm:
+            ok = r["nv"] == r1["nv"] and r["nt"] == r1["nt"]
+            if ok:
+                x, y = canon(old_raw, r["at"], r["nv"], r["nt"], False), canon(b, 0, r1["nv"], r1["nt"], False)
+                ok = x.shape == y.shape and np.abs(x - y).max() <= 1e-3
+            (life_kept if ok else life_off).append(nm)
+        elif r["nv"] != r1["nv"] or r["nt"] != r1["nt"]:
+            changed.append(nm)
+        elif old_raw[r["at"]:r["at"] + len(b)] != b:
+            x, y = canon(old_raw, r["at"], r["nv"], r["nt"]), canon(b, 0, r1["nv"], r1["nt"])
+            (changed if x.shape != y.shape or np.abs(x - y).max() > 1e-3 else same).append(nm)
+        else:
+            same.append(nm)
+    gone = sorted(set(old_rows) - set(now))
+    a, b = os.path.join(OLD, "sheets", "life_atlas.png"), os.path.join(OUT, "sheets", "life_atlas.png")
+    atlas_same = open(a, "rb").read() == open(b, "rb").read()
+    for o in objs.values():
+        o.select_set(o.name in changed or o.name in new)
+    dp = os.path.join(OUT, "export", "castle_delta.glb")
+    bpy.ops.export_scene.gltf(filepath=dp, export_format="GLB", use_selection=True, export_yup=True, export_texcoords=True, export_normals=True, export_tangents=False, export_materials="NONE",
+                              export_skins=False, export_animations=False, export_vertex_color="NAME", export_vertex_color_name="Shade", export_all_vertex_colors=False)
+    delta = {"from": OLD, "changed": changed, "new": new, "gone": gone, "same": len(same), "life_kept": len(life_kept), "life_off": life_off, "atlas_same": atlas_same,
+             "glb_mb": round(os.path.getsize(dp) / 1e6, 3), "triangles": {n: len(objs[n].data.polygons) for n in changed + new}}
+    json.dump(delta, open(os.path.join(OUT, "delta.json"), "w", newline="\n"), indent=1)
+    print("DELTA changed", changed, "new", new, "gone", gone, "same", len(same), "life kept", len(life_kept), "life off", life_off, "atlas same", atlas_same,
+          "glb", delta["glb_mb"], "MB", flush=True)

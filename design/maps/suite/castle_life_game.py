@@ -196,7 +196,7 @@ def cycle(o):
 def piece_rec(o):
     tail = o.name.split("_")
     kind = tail[1]
-    if kind in ("crowd", "gallery", "rail", "dancer"):
+    if kind in ("crowd", "gallery", "rail", "dancer", "royal"):
         return None
     i = int(tail[3])
     return lf["REC"][i]

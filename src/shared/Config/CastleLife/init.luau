@@ -243,6 +243,8 @@ return {
 		["Map_Castle_Life_watchKeep648"] = { c = {-157,99.607,-757}, r = 21.2, travels = true, v = 14.51, m = 20.13 },
 		["Map_Castle_Life_watchKeep649"] = { c = {155,99.607,-755}, r = 21.2, travels = true, v = 14.94, m = 20.15 },
 		["Map_Castle_Life_wheelSmithy735"] = { c = {-555.5846,184.71,583.3624}, r = 24.4, travels = false, v = 50.74, m = 24.13 },
+		["Map_Castle_Life_royalking"] = { c = {733.5443,38.5511,-13.6179}, r = 9.3, travels = false, v = 7.87, m = 1.51 },
+		["Map_Castle_Life_royalqueen"] = { c = {733.6653,38.123,-5.5256}, r = 8.7, travels = false, v = 7.87, m = 1.62 },
 		["Dragon"] = { c = {-0.0353,172.9575,-18.4462}, r = 413.7, travels = true, v = 380.3, m = 412.82, f = 137.3 },
 	},
 }

@@ -8,7 +8,8 @@ UVs) and animates them. Nothing is baked again. Everything repeats a whole numbe
   A FLAGS       32 pennons and 3 great standards wave in hinged strips, each strip a little later than the last; 13 banners breathe
   B CROWD       everyone cheers, up and down, all the time (the owner, 2026-12-03: "make it so its like a cheering motion. Make it so they're
                 all cheering"): the stands, the joust's gallery and rail, and the folk on every island; higher as the dragon passes (a wave)
-  C JOUST       the two knights charge, pass before the king, turn, ride back; heralds raise their trumpets; the quintain spins
+  C JOUST       the two knights charge, pass before the king, turn, ride back; heralds raise their trumpets; the quintain spins; the king and
+                the queen cheer in turn with the gallery (map4s-5)
   D MAYPOLE     ten dancers go round with their ribbons; the garland turns; the clock's hand; washing on its lines; sheep; folk
   E CASTLE      the gate opens as the dragon passes the north; the watch walk the wall; folk cross the king's bridge
   F STANDS      the sails breathe, the bunting swings, the beast gates rattle, the eyes blink, the fire bowls burn
@@ -330,6 +331,8 @@ def dragon_time(az):
 
 CHEER = {}  # object -> (height, hops in the 24 s loop, phase): castle_life_game.py sends the cheering as two sines
 RNG2 = random.Random(4600)  # (its own: the other pieces' phases stay as they were approved)
+RNG3 = random.Random(4700)  # the king and the queen's own (map4s-5), for the same reason
+ROYAL = set()  # their record numbers once they move (the still pieces at the end leave them out)
 
 
 def cheer(t, H, n, ph):
@@ -414,6 +417,16 @@ def joust():
                 ph = RNG.uniform(0, TAU)
                 up = cheers(o, 2.4, RNG2.randint(20, 27), h * TAU / 3)  # the thirds in turn
                 play(o, lambda t, h=h, H=H, ph=ph, up=up: T(0, 0, up(t) + hop(t, 4.4 + h * 0.2, H * 0.6, ph, 0.0)), 24.0, 1, "l")
+    # the king and the queen cheer too (map4s-5, 2026-12-03, the owner's pick): the gallery's cheer and its hop as the knights pass the box,
+    # the king first, the queen half a beat after him. RNG3 is their own, so no phase he approved moves
+    beat, ph = RNG3.randint(20, 27), RNG3.uniform(0, TAU)
+    for q, (i, r) in enumerate(sorted(((i, r) for i, r in pieces("person") if r["seat"] == 1 and r["s"] >= 2.3), key=lambda x: -x[1]["s"])):
+        me = mesh_of("L_royal_%d" % i, [i], Matrix())
+        if me:
+            o = thing("royal_%s" % ("king", "queen")[q], me, "C joust")
+            ROYAL.add(i)
+            up = cheers(o, 2.4, beat, ph + q * math.pi)
+            play(o, lambda t, q=q, up=up: T(0, 0, up(t) + hop(t, 4.4 + q * 0.2, 1.7 * 0.6, 0.0, 0.0)), 24.0, 1, "l")
 
 
 # --- D. THE MAYPOLE, THE VILLAGE, THE FOLK -----------------------------------------------------------------------------------------------------
@@ -676,9 +689,9 @@ def air():
 for nm, fn in (("A", flags), ("B", crowd), ("C", joust), ("D", maypole), ("E", castle), ("F", stands), ("G", yards), ("H", air)):
     if not ONLY or nm in ONLY:
         fn()
-left = [(r["kind"], r["region"]) for i, r in enumerate(REC) if i in GOT and r["kind"] == "person" and r["s"] >= 2.3 or i in GOT and r["kind"] == "clock" and r["hand"] == 12]
-for i, r in enumerate(REC):  # what was taken out and does not move (the king, the queen, the hour hand) goes back as it was
-    if i in GOT and ((r["kind"] == "person" and r["s"] >= 2.3) or (r["kind"] == "clock" and r["hand"] == 12)):
+left = [(r["kind"], r["region"]) for i, r in enumerate(REC) if i in GOT and i not in ROYAL and r["kind"] == "person" and r["s"] >= 2.3 or i in GOT and r["kind"] == "clock" and r["hand"] == 12]
+for i, r in enumerate(REC):  # what was taken out and does not move (the hour hand; the king and queen when C is not built) goes back as it was
+    if i in GOT and i not in ROYAL and ((r["kind"] == "person" and r["s"] >= 2.3) or (r["kind"] == "clock" and r["hand"] == 12)):
         me = mesh_of("L_still_%d" % i, [i], Matrix())
         o = bpy.data.objects.new("Life_still_%s_%d" % (r["kind"], i), me)
         coll("still").objects.link(o)

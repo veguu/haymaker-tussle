@@ -292,9 +292,13 @@ return {
 		end
 		local p = LifeTracks.problems(all, Castle.loop)
 		assert(#p == 0, table.concat(p, "\n"))
-		-- 328 moving parts less the ten ribbons (beams), the dragon's 45 pieces and its root
+		-- 330 moving parts (the king and the queen since map4s-5) less the ten ribbons (beams), the dragon's 45 pieces and its root
 		assert(
-			#all == 364 and count.Dragon == 46 and count.Flags == 143 and count.Crowd == 46,
+			#all == 366
+				and count.Dragon == 46
+				and count.Flags == 143
+				and count.Crowd == 46
+				and count.Joust == 13,
 			`{#all}`
 		)
 		for _, nd in all do
