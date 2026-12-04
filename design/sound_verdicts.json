@@ -1828,13 +1828,341 @@
    "sure": true,
    "what": "The fire hit in 13 versions: low body from -9 to +9 dB and sub from -9 to +9 dB, all at one loudness",
    "words": "fire.body best=3 ok=2-5 | fire.sub best=3 ok=2-5 note=(same as the previous one) | on=?",
-   "note": "Best is one step (3 dB) LESS than the original on both dials; accepted from 6 dB less to 3 dB more. I read 'same as the previous one' as 'same answer as the row above'. What they listened on is not known yet: on speakers that cannot play under about 100 Hz the sub row mostly changes how loud the rest is.",
+   "note": "Best is one step (3 dB) LESS than the original on both rows; accepted from 6 dB less to 3 dB more. The owner then explained 'same as the previous one': the body row and the sub row sounded exactly the same to them, on headphones. So on this sound the two dials are one dial to the ear: how much low end against the top.",
    "reading": [
     "anchor",
     "limits"
    ],
    "files": [],
    "source": "chat 2026-12-03, ladder line"
+  },
+  {
+   "id": "picks-punch1-A",
+   "date": "2026-12-03",
+   "verdict": "liked",
+   "theme": "fist",
+   "rung": "m1",
+   "kind": "single",
+   "sure": true,
+   "what": "Pick round punch1, sound A: does it sound like a punch? Heard blind, on headphones, at matched loudness",
+   "words": "yes (heavy)",
+   "reading": [],
+   "files": [
+    "sfx-lab/final/m1_finish.wav"
+   ],
+   "source": "chat 2026-12-03, picks line",
+   "numbers": {
+    "sfx-lab/final/m1_finish.wav": {
+     "sub": -3.6,
+     "body": -4.4,
+     "lowmid": -8.5,
+     "mid": -14.5,
+     "high": -17.3,
+     "sub_minus_body": 0.8,
+     "body_minus_mid": 10.2,
+     "over_2k_pct": 2.6,
+     "low_tone": -4.7,
+     "crest": 14.0,
+     "seconds": 0.43,
+     "attack_ms": 10,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 185
+    }
+   },
+   "heard": {
+    "sfx-lab/final/m1_finish.wav": [
+     "a fire explosion 0.46",
+     "a heavy body blow 0.45",
+     "an explosion 0.41"
+    ]
+   }
+  },
+  {
+   "id": "picks-punch1-B",
+   "date": "2026-12-03",
+   "verdict": "rejected",
+   "theme": "fist",
+   "rung": "m1",
+   "kind": "single",
+   "sure": true,
+   "what": "Pick round punch1, sound B: does it sound like a punch? Heard blind, on headphones, at matched loudness",
+   "words": "no (sounds like a snap)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/st/gen_s_punch2.wav"
+   ],
+   "source": "chat 2026-12-03, picks line",
+   "numbers": {
+    "study/masterclass/out/sfx/st/gen_s_punch2.wav": {
+     "sub": -2.5,
+     "body": -6.3,
+     "lowmid": -10.8,
+     "mid": -12.0,
+     "high": -11.9,
+     "sub_minus_body": 3.8,
+     "body_minus_mid": 5.7,
+     "over_2k_pct": 9.8,
+     "low_tone": -9.7,
+     "crest": 20.9,
+     "seconds": 0.43,
+     "attack_ms": 145,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 125
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/st/gen_s_punch2.wav": [
+     "a punch 0.61",
+     "a heavy body blow 0.56",
+     "a wet splat 0.32"
+    ]
+   }
+  },
+  {
+   "id": "picks-punch1-C",
+   "date": "2026-12-03",
+   "verdict": "rejected",
+   "theme": "fist",
+   "rung": "m1",
+   "kind": "single",
+   "sure": true,
+   "what": "Pick round punch1, sound C: does it sound like a punch? Heard blind, on headphones, at matched loudness",
+   "words": "no (sounds like a basketball dribble)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/st/gen_s_csmack1.wav"
+   ],
+   "source": "chat 2026-12-03, picks line",
+   "numbers": {
+    "study/masterclass/out/sfx/st/gen_s_csmack1.wav": {
+     "sub": -7.6,
+     "body": -2.1,
+     "lowmid": -11.4,
+     "mid": -9.9,
+     "high": -15.0,
+     "sub_minus_body": -5.5,
+     "body_minus_mid": 7.9,
+     "over_2k_pct": 4.5,
+     "low_tone": -6.5,
+     "crest": 22.8,
+     "seconds": 0.4,
+     "attack_ms": 10,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 30
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/st/gen_s_csmack1.wav": [
+     "a drum 0.26",
+     "a punch 0.24",
+     "a heavy body blow 0.19"
+    ]
+   }
+  },
+  {
+   "id": "picks-punch1-D",
+   "date": "2026-12-03",
+   "verdict": "liked",
+   "theme": "fist",
+   "rung": "m1",
+   "kind": "single",
+   "sure": true,
+   "what": "Pick round punch1, sound D: does it sound like a punch? Heard blind, on headphones, at matched loudness",
+   "words": "yes (impactful)",
+   "reading": [],
+   "files": [
+    "sfx-lab/final/m1_hit_2.wav"
+   ],
+   "source": "chat 2026-12-03, picks line",
+   "numbers": {
+    "sfx-lab/final/m1_hit_2.wav": {
+     "sub": -1.6,
+     "body": -7.7,
+     "lowmid": -11.0,
+     "mid": -14.8,
+     "high": -17.1,
+     "sub_minus_body": 6.2,
+     "body_minus_mid": 7.1,
+     "over_2k_pct": 2.5,
+     "low_tone": -9.1,
+     "crest": 14.4,
+     "seconds": 0.41,
+     "attack_ms": 10,
+     "lows_peak_after_ms": 20,
+     "lows_last_ms": 125
+    }
+   },
+   "heard": {
+    "sfx-lab/final/m1_hit_2.wav": [
+     "a heavy body blow 0.56",
+     "a punch 0.56",
+     "a wet splat 0.35"
+    ]
+   }
+  },
+  {
+   "id": "picks-punch1-E",
+   "date": "2026-12-03",
+   "verdict": "mixed",
+   "theme": "fist",
+   "rung": "m1",
+   "kind": "single",
+   "sure": true,
+   "what": "Pick round punch1, sound E: does it sound like a punch? Heard blind, on headphones, at matched loudness",
+   "words": "almost (sorta like a punch, but soft and feels kinda weird)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact3.wav"
+   ],
+   "source": "chat 2026-12-03, picks line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact3.wav": {
+     "sub": -1.7,
+     "body": -7.3,
+     "lowmid": -13.4,
+     "mid": -14.3,
+     "high": -12.7,
+     "sub_minus_body": 5.6,
+     "body_minus_mid": 7.0,
+     "over_2k_pct": 7.0,
+     "low_tone": -11.0,
+     "crest": 13.0,
+     "seconds": 1.05,
+     "attack_ms": 130,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 125
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact3.wav": [
+     "a heavy body blow 0.56",
+     "a punch 0.54",
+     "a fire explosion 0.30"
+    ]
+   }
+  },
+  {
+   "id": "picks-punch1-F",
+   "date": "2026-12-03",
+   "verdict": "rejected",
+   "theme": "fist",
+   "rung": "m1",
+   "kind": "single",
+   "sure": true,
+   "what": "Pick round punch1, sound F: does it sound like a punch? Heard blind, on headphones, at matched loudness",
+   "words": "no (sounds like a bite)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact1.wav"
+   ],
+   "source": "chat 2026-12-03, picks line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact1.wav": {
+     "sub": -3.8,
+     "body": -11.6,
+     "lowmid": -10.4,
+     "mid": -6.9,
+     "high": -6.5,
+     "sub_minus_body": 7.8,
+     "body_minus_mid": -4.7,
+     "over_2k_pct": 28.6,
+     "low_tone": -9.5,
+     "crest": 15.8,
+     "seconds": 0.57,
+     "attack_ms": 70,
+     "lows_peak_after_ms": 475,
+     "lows_last_ms": 25
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact1.wav": [
+     "a punch 0.56",
+     "a wet splat 0.51",
+     "a heavy body blow 0.46"
+    ]
+   }
+  },
+  {
+   "id": "picks-punch1-G",
+   "date": "2026-12-03",
+   "verdict": "rejected",
+   "theme": "fist",
+   "rung": "m1",
+   "kind": "single",
+   "sure": true,
+   "what": "Pick round punch1, sound G: does it sound like a punch? Heard blind, on headphones, at matched loudness",
+   "words": "no (sounds like a baseball hit)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/st/gen_s_punch1.wav"
+   ],
+   "source": "chat 2026-12-03, picks line",
+   "numbers": {
+    "study/masterclass/out/sfx/st/gen_s_punch1.wav": {
+     "sub": -10.9,
+     "body": -1.9,
+     "lowmid": -8.8,
+     "mid": -10.6,
+     "high": -12.8,
+     "sub_minus_body": -8.9,
+     "body_minus_mid": 8.7,
+     "over_2k_pct": 9.8,
+     "low_tone": -3.9,
+     "crest": 22.0,
+     "seconds": 0.44,
+     "attack_ms": 0,
+     "lows_peak_after_ms": 15,
+     "lows_last_ms": 50
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/st/gen_s_punch1.wav": [
+     "a punch 0.44",
+     "a heavy body blow 0.36",
+     "a drum 0.26"
+    ]
+   }
+  },
+  {
+   "id": "picks-punch1-H",
+   "date": "2026-12-03",
+   "verdict": "rejected",
+   "theme": "fist",
+   "rung": "m1",
+   "kind": "single",
+   "sure": true,
+   "what": "Pick round punch1, sound H: does it sound like a punch? Heard blind, on headphones, at matched loudness",
+   "words": "no (sounds like someone getting stabbed)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact12.wav"
+   ],
+   "source": "chat 2026-12-03, picks line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact12.wav": {
+     "sub": -1.6,
+     "body": -9.5,
+     "lowmid": -13.1,
+     "mid": -10.3,
+     "high": -12.1,
+     "sub_minus_body": 7.8,
+     "body_minus_mid": 0.8,
+     "over_2k_pct": 10.4,
+     "low_tone": -10.3,
+     "crest": 15.9,
+     "seconds": 1.04,
+     "attack_ms": 25,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 45
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact12.wav": [
+     "a wet splat 0.55",
+     "a punch 0.53",
+     "a heavy body blow 0.50"
+    ]
+   }
   }
  ],
  "references": [
@@ -1888,6 +2216,15 @@
    "about": "pick round punch1: does it sound like a punch (A m1_finish, B gen_s_punch2, C gen_s_csmack1, D m1_hit_2, E Combat_Impact3, F Combat_Impact1, G gen_s_punch1, H Combat_Impact12)",
    "expect": "A=yes B=yes C=no D=yes E=yes F=no G=no H=almost or no (wet)",
    "why": "Yes where the sub is the loudest band, the lows last 65 to 185 ms, the top is dark and the listening model scores 'a heavy body blow' 0.44 or more (A, D, E, and B on the ear's score). No where the body outweighs the sub (C, G) or the lows are gone in 25 ms under a bright top (F). H is sub-led but the model hears 'a wet splat' 0.55.",
+   "outcome": "A=yes(heavy) B=no(snap) C=no(basketball dribble) D=yes(impactful) E=almost(soft, kinda weird) F=no(bite) G=no(baseball hit) H=no(stabbed). 6 of 8 right, E partly, B wrong. Three of the six were sounds they had judged before (A, D, G); of the five new ones: 3 right, 1 partly, 1 wrong.",
+   "right": "partly"
+  },
+  {
+   "n": 2,
+   "date": "2026-12-03",
+   "about": "pick round punch2: does it sound like a punch (A p2/chest3, B p2/bag2, C p2/chest2, D m1_hit_1 picked in November, E p2/hay4, F p2/hay2; A-C and E-F are new ElevenLabs takes: bag = 'Fist hitting a heavy punching bag hard, deep dull thud', chest = 'Hard punch to the chest, heavy deep body thump, muffled', hay = 'Heavy haymaker punch landing on a body, thick low thud, dark and weighty', all 'close-mic, dry', 1 s, influence 0.5)",
+   "expect": "A=almost (a bit like a drum) B=no (bright, a snap or a slap) C=no (a drum) D=yes E=no (dull, muffled thud) F=no (bright or light, though the listening model finds it closest to the picks)",
+   "why": "Rule after round 1: a yes is sub-led (sub 0 to 7 dB over body), lows lasting 65 to 185 ms, a dark top (under about 4.5 % over 2 kHz) and a fast start. A fits every number (sub-body +5.3, 4.3 %, lows 130 ms) but the listening model hears 'a drum' 0.47 and finds it only 0.40 to 0.46 like the picks, so almost. B and F are too bright (11 % and 7 %) and not sub-led. C: lows 8.5 dB over body and 'a drum' 0.43. E: almost no top at all (0.9 %) and lows gone in 40 ms. This round tests my numbers (which favour A) against the listening model (which favours F and B).",
    "outcome": null,
    "right": null
   }
@@ -1895,35 +2232,14 @@
  "limits": [
   {
    "sound": "fire hit",
-   "dial": "low body (bell at 165 Hz)",
+   "dial": "low end against the top (body and sub rows sounded the same)",
    "best_db": -3,
    "ok_db": [
     -6,
     3
    ],
-   "best_body_minus_mid": 5.7,
-   "ok_body_minus_mid": [
-    3.4,
-    10.5
-   ],
-   "certain": false,
-   "why_not": "listening device unknown"
-  },
-  {
-   "sound": "fire hit",
-   "dial": "sub (shelf under 75 Hz)",
-   "best_db": -3,
-   "ok_db": [
-    -6,
-    3
-   ],
-   "best_sub_minus_body": 2.1,
-   "ok_sub_minus_body": [
-    0.2,
-    5.9
-   ],
-   "certain": false,
-   "why_not": "listening device unknown"
+   "certain": true,
+   "heard_on": "headphones"
   }
  ]
 }
