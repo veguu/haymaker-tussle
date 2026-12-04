@@ -2163,6 +2163,258 @@
      "a heavy body blow 0.50"
     ]
    }
+  },
+  {
+   "id": "picks-punch2-A",
+   "date": "2026-12-03",
+   "verdict": "rejected",
+   "theme": "fist",
+   "rung": "m1",
+   "kind": "single",
+   "sure": true,
+   "what": "Pick round punch2, sound A: does it sound like a punch? Heard blind, on headphones, at matched loudness. ElevenLabs take, prompt: Hard punch to the chest, heavy deep body thump, muffled, close-mic, dry, single hit",
+   "words": "no (soft)",
+   "reading": [
+    "soft"
+   ],
+   "files": [
+    "study/masterclass/out/sfx/p2/chest3.wav"
+   ],
+   "source": "chat 2026-12-03, picks line",
+   "numbers": {
+    "study/masterclass/out/sfx/p2/chest3.wav": {
+     "sub": -1.6,
+     "body": -7.0,
+     "lowmid": -12.6,
+     "mid": -14.7,
+     "high": -16.6,
+     "sub_minus_body": 5.3,
+     "body_minus_mid": 7.8,
+     "over_2k_pct": 4.3,
+     "low_tone": -8.9,
+     "crest": 24.2,
+     "seconds": 1.0,
+     "attack_ms": 10,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 130
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/p2/chest3.wav": [
+     "a drum 0.47",
+     "a punch 0.39",
+     "a heavy body blow 0.37"
+    ]
+   }
+  },
+  {
+   "id": "picks-punch2-B",
+   "date": "2026-12-03",
+   "verdict": "rejected",
+   "theme": "fist",
+   "rung": "m1",
+   "kind": "single",
+   "sure": true,
+   "what": "Pick round punch2, sound B: does it sound like a punch? Heard blind, on headphones, at matched loudness. ElevenLabs take, prompt: Fist hitting a heavy punching bag hard, deep dull thud, close-mic, dry",
+   "words": "no (sounds like a soft explosion)",
+   "reading": [
+    "soft"
+   ],
+   "files": [
+    "study/masterclass/out/sfx/p2/bag2.wav"
+   ],
+   "source": "chat 2026-12-03, picks line",
+   "numbers": {
+    "study/masterclass/out/sfx/p2/bag2.wav": {
+     "sub": -4.1,
+     "body": -4.1,
+     "lowmid": -10.2,
+     "mid": -13.3,
+     "high": -10.9,
+     "sub_minus_body": 0.1,
+     "body_minus_mid": 9.1,
+     "over_2k_pct": 11.2,
+     "low_tone": -6.2,
+     "crest": 28.0,
+     "seconds": 0.93,
+     "attack_ms": 0,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 65
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/p2/bag2.wav": [
+     "a heavy body blow 0.47",
+     "a punch 0.45",
+     "a wet splat 0.29"
+    ]
+   }
+  },
+  {
+   "id": "picks-punch2-C",
+   "date": "2026-12-03",
+   "verdict": "rejected",
+   "theme": "fist",
+   "rung": "m1",
+   "kind": "single",
+   "sure": true,
+   "what": "Pick round punch2, sound C: does it sound like a punch? Heard blind, on headphones, at matched loudness. ElevenLabs take, prompt: Hard punch to the chest, heavy deep body thump, muffled, close-mic, dry, single hit",
+   "words": "no (like a soft thud)",
+   "reading": [
+    "soft"
+   ],
+   "files": [
+    "study/masterclass/out/sfx/p2/chest2.wav"
+   ],
+   "source": "chat 2026-12-03, picks line",
+   "numbers": {
+    "study/masterclass/out/sfx/p2/chest2.wav": {
+     "sub": -1.1,
+     "body": -9.7,
+     "lowmid": -12.0,
+     "mid": -14.2,
+     "high": -16.6,
+     "sub_minus_body": 8.5,
+     "body_minus_mid": 4.5,
+     "over_2k_pct": 3.2,
+     "low_tone": -12.9,
+     "crest": 22.1,
+     "seconds": 1.0,
+     "attack_ms": 15,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 145
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/p2/chest2.wav": [
+     "a drum 0.43",
+     "a heavy body blow 0.28",
+     "a punch 0.27"
+    ]
+   }
+  },
+  {
+   "id": "picks-punch2-D",
+   "date": "2026-12-03",
+   "verdict": "liked",
+   "theme": "fist",
+   "rung": "m1",
+   "kind": "single",
+   "sure": true,
+   "what": "Pick round punch2, sound D: does it sound like a punch? Heard blind, on headphones, at matched loudness",
+   "words": "yes",
+   "reading": [],
+   "files": [
+    "sfx-lab/final/m1_hit_1.wav"
+   ],
+   "source": "chat 2026-12-03, picks line",
+   "numbers": {
+    "sfx-lab/final/m1_hit_1.wav": {
+     "sub": -2.0,
+     "body": -7.1,
+     "lowmid": -9.3,
+     "mid": -13.3,
+     "high": -17.9,
+     "sub_minus_body": 5.1,
+     "body_minus_mid": 6.2,
+     "over_2k_pct": 2.5,
+     "low_tone": -9.1,
+     "crest": 14.4,
+     "seconds": 0.41,
+     "attack_ms": 90,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 65
+    }
+   },
+   "heard": {
+    "sfx-lab/final/m1_hit_1.wav": [
+     "a heavy body blow 0.52",
+     "a punch 0.51",
+     "a drum 0.25"
+    ]
+   }
+  },
+  {
+   "id": "picks-punch2-E",
+   "date": "2026-12-03",
+   "verdict": "rejected",
+   "theme": "fist",
+   "rung": "m1",
+   "kind": "single",
+   "sure": true,
+   "what": "Pick round punch2, sound E: does it sound like a punch? Heard blind, on headphones, at matched loudness. ElevenLabs take, prompt: Heavy haymaker punch landing on a body, thick low thud, dark and weighty, close-mic, dry",
+   "words": "no (i dont even know what this is)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/p2/hay4.wav"
+   ],
+   "source": "chat 2026-12-03, picks line",
+   "numbers": {
+    "study/masterclass/out/sfx/p2/hay4.wav": {
+     "sub": -1.2,
+     "body": -8.8,
+     "lowmid": -10.0,
+     "mid": -19.0,
+     "high": -24.4,
+     "sub_minus_body": 7.5,
+     "body_minus_mid": 10.3,
+     "over_2k_pct": 0.9,
+     "low_tone": -17.3,
+     "crest": 22.4,
+     "seconds": 0.8,
+     "attack_ms": 15,
+     "lows_peak_after_ms": 45,
+     "lows_last_ms": 40
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/p2/hay4.wav": [
+     "a punch 0.43",
+     "a heavy body blow 0.42",
+     "a drum 0.32"
+    ]
+   }
+  },
+  {
+   "id": "picks-punch2-F",
+   "date": "2026-12-03",
+   "verdict": "rejected",
+   "theme": "fist",
+   "rung": "m1",
+   "kind": "single",
+   "sure": true,
+   "what": "Pick round punch2, sound F: does it sound like a punch? Heard blind, on headphones, at matched loudness. ElevenLabs take, prompt: Heavy haymaker punch landing on a body, thick low thud, dark and weighty, close-mic, dry",
+   "words": "no",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/p2/hay2.wav"
+   ],
+   "source": "chat 2026-12-03, picks line",
+   "numbers": {
+    "study/masterclass/out/sfx/p2/hay2.wav": {
+     "sub": -6.2,
+     "body": -4.4,
+     "lowmid": -5.3,
+     "mid": -12.2,
+     "high": -13.9,
+     "sub_minus_body": -1.7,
+     "body_minus_mid": 7.8,
+     "over_2k_pct": 7.0,
+     "low_tone": -6.4,
+     "crest": 23.4,
+     "seconds": 0.87,
+     "attack_ms": 20,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 100
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/p2/hay2.wav": [
+     "a punch 0.46",
+     "a heavy body blow 0.43",
+     "a drum 0.33"
+    ]
+   }
   }
  ],
  "references": [
@@ -2225,6 +2477,15 @@
    "about": "pick round punch2: does it sound like a punch (A p2/chest3, B p2/bag2, C p2/chest2, D m1_hit_1 picked in November, E p2/hay4, F p2/hay2; A-C and E-F are new ElevenLabs takes: bag = 'Fist hitting a heavy punching bag hard, deep dull thud', chest = 'Hard punch to the chest, heavy deep body thump, muffled', hay = 'Heavy haymaker punch landing on a body, thick low thud, dark and weighty', all 'close-mic, dry', 1 s, influence 0.5)",
    "expect": "A=almost (a bit like a drum) B=no (bright, a snap or a slap) C=no (a drum) D=yes E=no (dull, muffled thud) F=no (bright or light, though the listening model finds it closest to the picks)",
    "why": "Rule after round 1: a yes is sub-led (sub 0 to 7 dB over body), lows lasting 65 to 185 ms, a dark top (under about 4.5 % over 2 kHz) and a fast start. A fits every number (sub-body +5.3, 4.3 %, lows 130 ms) but the listening model hears 'a drum' 0.47 and finds it only 0.40 to 0.46 like the picks, so almost. B and F are too bright (11 % and 7 %) and not sub-led. C: lows 8.5 dB over body and 'a drum' 0.43. E: almost no top at all (0.9 %) and lows gone in 40 ms. This round tests my numbers (which favour A) against the listening model (which favours F and B).",
+   "outcome": "A=no(soft) B=no(soft explosion) C=no(soft thud) D=yes E=no(dont even know what this is) F=no. 5 of 6 verdicts right, A partly (I said almost). But my reasons were wrong: I expected 'drum' and 'bright'; the owner's word for three of them was 'soft'.",
+   "right": "partly"
+  },
+  {
+   "n": 3,
+   "date": "2026-12-03",
+   "about": "hardness ladder hard1 on p2/chest3 (the take called 'soft'): seven steps of drive, 0 to 24 dB in 4 dB steps, all at the loudness of the yardstick m1_hit_2",
+   "expect": "best=4 ok=3-5; closer to a punch than before but still short of the yardstick; 6 and 7 too crushed",
+   "why": "The picked punches measure 9 to 10 dB peak-over-level in their loudest 0.15 s and stay within 10 dB of their loudest moment for 78 to 101 ms. Every take called soft, snap or ball measures 14 to 20 dB and 16 to 56 ms. Step 3 matches the yardstick's 10.1 dB, step 4 its 78 ms (73), so the best should be 3 or 4. The listening model still hears a drum in this take, so it may stay short of a yes.",
    "outcome": null,
    "right": null
   }

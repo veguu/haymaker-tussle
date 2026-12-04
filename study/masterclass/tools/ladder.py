@@ -97,6 +97,32 @@ def apply(x, dial, db):
     return np.fft.irfft(X * H[:, None], n, axis=0)[: len(x) + SR // 4]
 
 
+def loud_hit(x, window=0.4):
+    """loudness of the loudest 0.4 s, so a long tail or a short file does not change the answer. dB"""
+    X, f, n = spectrum(x)
+    k = shelf(f, 1681, 4, high=True) * highpass(f + 1e-9, 38, 0.5)
+    y = (np.fft.irfft(X * k[:, None], n, axis=0)[: len(x)] ** 2).sum(1)
+    w = min(len(y), int(window * SR)); c = np.cumsum(np.concatenate([[0], y]))
+    return 10 * np.log10((c[w:] - c[:-w]).max() / w + 1e-20)
+
+
+def hardness(x):
+    """How hard a hit lands: ms to rise, peak over level in its loudest 0.15 s (low = dense), ms it stays within 10 dB of its loudest moment.
+    The owner's picked punches: rise 9 to 66 ms, 9 to 10 dB, 78 to 101 ms. Takes they called 'soft': 14 to 20 dB and 17 to 50 ms."""
+    k = SR // 1000
+    e = np.sqrt((x[: len(x) // k * k] ** 2).reshape(-1, k, 2).mean((1, 2))); top = int(e.argmax())
+    lo = np.nonzero(e[: top + 1] < 0.1 * e[top])[0]
+    w = int(0.15 * SR); c = np.cumsum(np.concatenate([[0], (x ** 2).sum(1)])); i = int((c[w:] - c[:-w]).argmax()) if len(x) > w else 0
+    seg = x[i : i + w]
+    return dict(rise_ms=int(top - (lo[-1] if len(lo) else 0)), crest_hit=round(float(20 * np.log10(np.abs(seg).max() / np.sqrt((seg ** 2).mean()))), 1), dense_ms=int((e > e[top] * 10 ** -0.5).sum()))
+
+
+def drive(x, db):
+    """push the sound into a soft ceiling: the peaks stop growing and the body comes up under them, as on a mastered game hit"""
+    if db <= 0: return x.copy()
+    g = 10 ** (db / 20); return np.tanh(g * x / np.abs(x).max()) / np.tanh(g)
+
+
 def save(path, x):
     w = wave.open(path, "wb"); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
     w.writeframes((np.clip(x, -1, 1) * 32767).astype("<i2").tobytes()); w.close()
@@ -113,6 +139,21 @@ if __name__ == "__main__":
     if mode == "measure":
         for a in args:
             show(os.path.basename(a), load(a))
+    if mode == "hard":                                                    # python tools/ladder.py hard <label=name> <yardstick name> [step dB]
+        os.makedirs("out/ladder", exist_ok=True)
+        label, name = args[0].split("="); x = load(name); ref = load(args[1]); step = float(args[2]) if len(args) > 2 else 4.0
+        ys = [drive(x, i * step) for i in range(7)]; target = loud_hit(ref)
+        ys = [y * 10 ** ((target - loud_hit(y)) / 20) for y in ys] + [ref]
+        room = 0.89 / max(np.abs(y).max() for y in ys); rows = []
+        for i, y in enumerate(ys[:7], 1):
+            f = "out/ladder/%s_hard_%d.wav" % (label, i); save(f, y * room); b = bands(y); h = hardness(y)
+            print("%s hard %d (drive %+.0f dB)  sub %5.1f body %5.1f mid %5.1f high %5.1f | sub-body %+5.1f | %s" % (label, i, (i - 1) * step, b[0], b[1], b[3], b[4], b[0] - b[1], h))
+            rows.append(dict(step=i, change_db=(i - 1) * step, file=f, bands=[round(float(v), 1) for v in b], **h))
+        save("out/ladder/%s_yardstick.wav" % label, ref * room); print("yardstick", hardness(ref))
+        json.dump(dict(ladders={label + ".hard": rows}, yardstick="out/ladder/%s_yardstick.wav" % label, orig=1,
+                       titles={label + ".hard": ["A new take: how hard it hits", "1 is the take as it was made; each step up packs the hit denser"]},
+                       intro="One sound in seven versions, all at the same loudness. Number 1 (dashed) is the take as it was made; each higher number hits harder. The yardstick button plays the punch you called impactful, at the same loudness, to compare against."),
+                  open("out/ladder/%s_hard.json" % label, "w"), indent=1)
     if mode == "build":
         os.makedirs("out/ladder", exist_ok=True)
         book = {}
