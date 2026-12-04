@@ -180,17 +180,12 @@ function Feel.apply(cfg: any, combat: any, game: any, defaults: Set, set: Set)
 	end
 end
 
---- Does a four-hit combo still hold together at these numbers, for this class profile? "ok", "escape" (they are free
---- before the last hit lands) or "fast" (mashing is faster than the server reads), and the number behind it: seconds
---- to spare before they get free, or seconds between punches.
+--- Does a four-hit combo still hold together at these numbers, for this class profile? "ok" or "escape" (they are free
+--- before the last hit lands), and the seconds to spare before they get free.
 function Feel.combo(cfg: any, combat: any, class: any): (string, number)
 	local light, finisher = combat.Timing.Light, combat.Timing.Finisher
 	local windup = class.ChainWindup or class.Windup
 	local cooldown = class.ChainCooldown or class.Cooldown
-	local between = light.Startup * windup + light.Active + light.Recovery * cooldown
-	if between < cfg.FastestPunch then
-		return "fast", between
-	end
 	local last = light.Active
 		+ light.Recovery * cooldown
 		+ finisher.Startup * windup

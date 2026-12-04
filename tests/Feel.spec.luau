@@ -187,14 +187,6 @@ return {
 		end
 		Feel.apply(CFG, combat, game_, DEFAULTS, { ["Timing.Light.Recovery"] = 0.3 })
 		assert(Feel.combo(CFG, combat, brawler) == "escape")
-		Feel.apply(
-			CFG,
-			combat,
-			game_,
-			DEFAULTS,
-			{ ["Timing.Light.Recovery"] = 0.06, ["Timing.Light.Startup"] = 0.06 }
-		)
-		assert(Feel.combo(CFG, combat, brawler) == "fast")
 		back()
 	end,
 

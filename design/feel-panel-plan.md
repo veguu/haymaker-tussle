@@ -13,6 +13,9 @@ numbers into the game for good.
 
 ## What I found while checking the numbers
 
+*(Later the same day other work made the hit's flash and sound play the moment your own fist connects, so the warning
+below about a faster fist and lag matters much less.)*
+
 Some of these may be part of the wall you're hitting, and two of them would have made the obvious sliders do nothing.
 
 **Your fist arrives after the hit.** A light punch counts as a hit 0.10 seconds after you let go of the mouse, but the
@@ -68,8 +71,7 @@ compare.
 
 The sliders affect each other, so one line under the punch sliders says whether a combo still holds together. If punches
 get too slow, the person you're hitting escapes before the last hit. Right now there is only about 0.09 seconds to spare.
-If they get faster than four a second, the server starts dropping some of them when you mash. The line turns red and says
-which problem it is. It doesn't stop you from trying it.
+The line turns red when that happens. It doesn't stop you from trying it.
 
 ## Comparing two versions
 

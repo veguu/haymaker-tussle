@@ -136,10 +136,6 @@ function FeelTab.build(ui: any)
 						"Too slow: they get free %.2f s before your last hit lands.",
 						-value
 					)
-					elseif state == "fast" then string.format(
-						"Too fast: a punch every %.2f s. Mashing for long, the server drops some.",
-						value
-					)
 					else string.format("The combo holds, with %.2f s to spare.", value)
 			end)
 		end

@@ -11,9 +11,6 @@ local Feel = {
 	-- Seconds a string loses on top of its own timing (measured on one real four-hit string, 2026-12-03: 0.46 s from
 	-- hit 3 to hit 4 at the numbers of that day; CombatConfig.Punch.ChainHitstun).
 	StringSlack = 0.07,
-	-- A punch costs two messages (press, release) and the server reads 8 a second: faster than this for long and it
-	-- drops some (GameConfig.Punch.RequestsPerSecondLimit).
-	FastestPunch = 0.25,
 
 	Groups = {
 		{
