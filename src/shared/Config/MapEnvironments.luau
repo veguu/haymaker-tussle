@@ -1344,6 +1344,52 @@ MapEnvironments.Maps.harbour = {
 	-- design/maps/suite/harbour_life_game.py + harbour_life_luau.py), Shared/MapLifeTracks in Shared/MapLife's loop. Its
 	-- snaps (turnarounds in 2 frames, a cub jumping 10 studs) are eased over 0.67 s: his ruling, steady and smooth.
 	life = {
+		-- THE ARENA SNOWMEN (owner 2026-11-28 and 2026-12-04, m2; Core/Snowmen has his words): hero snowmen at random
+		-- spots on the snow, EACH CLIENT ITS OWN set, new each map load; a fighter who runs into one smashes it (chunks,
+		-- powder, sparkles, a snow ring, the hat, arms and scarf thrown, the carrot spinning up and sticking point-first
+		-- at a random tilt), and a new one rises elsewhere a few seconds later. Shared/MapSnowmen, in MapLife's loop.
+		snowmen = {
+			count = 5,
+			phone = 3,
+			ice = "HarbourIce", -- the module in Config: the floor's ice cells to keep off
+			within = { 24, 150 }, -- studs from the arena's centre (spawns are at about 162: never on a spawn)
+			gap = 32,
+			iceClear = 3,
+			reach = 3,
+			height = 4,
+			rebuild = { 4, 8 },
+			rise = 1.1,
+			depth = 6.5, -- a snowman is 5.8 studs tall: it starts wholly under the floor
+			wrecks = 6,
+			melt = 2.5,
+			carrot = {
+				up = { 15, 20 },
+				out = { 5, 10 },
+				spread = 40,
+				gravity = 48,
+				turns = { 1, 3 },
+				tilt = { 10, 32 }, -- his rule: always a random lean, never dead straight
+				bury = 0.35,
+				wobble = { 14, 5, 2.6 }, -- degrees at first, decay a second, swings a second
+			},
+			chunks = {
+				count = 8,
+				phone = 5,
+				up = { 7, 15 },
+				out = { 6, 14 },
+				size = { 0.45, 0.9 },
+				gravity = 60,
+				bounce = 0.28,
+				poof = 0.45, -- his rule (2026-12-04): "there shouldn't be any white stuff left, it should just poof"
+			},
+			moundPoof = 0.35, -- the mound goes too: only the carrot, hat, arms, scarf and coal stay
+			toss = { up = { 9, 14 }, out = { 4, 9 } },
+			coal = 5,
+			ring = { grow = 0.5, size = { 1.5, 8 } },
+			powder = 56, -- the poof carries the whole snowman's snow now
+			sparkles = 18,
+			see = 300,
+		},
 		tracks = {
 			data = "HarbourLife", -- the module in Config
 			-- a rig moves every Nth frame by its distance from the camera ({ up to studs, every }): all of the life is

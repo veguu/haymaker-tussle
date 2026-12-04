@@ -10,15 +10,18 @@ pieces on one plane that share their outlines, each its own mesh with one flat c
   Floor_Frost   frost creeping in from the banks: a band of round fingers inside the ice's edge, in stretches
   Floor_Ice     the stream and the patches, WHERE harbour_floor.layout() HAS THEM, their 2-stud stair-steps made smooth
                 curves; the patches under ICE_MIN_AREA are dropped (flecks from fighter height); its own image (pale at
-                the banks to deeper in the middle, slush in soft clouds); the one surface with a shine
+                the banks to deeper in the middle) and over it the ICE TILE (m2, 2026-12-04, his C: the marbled slush
+                at real size, 512 px over 24 studs, crisp swirls and small frozen bubbles, NO LINE); the one surface
+                with a shine
 
     python harbour_floor_cut.py images [<out>]   # ground.png, ground_ice.png (1024 over 368 studs), grain_snow.png (512,
-                                                 # 16 studs), grain_trod.png, packed_tile.png (256, 8 studs), tiles_look.jpg
+                                                 # 16 studs), grain_trod.png, packed_tile.png (256, 8 studs), ice_tile.png
+                                                 # (512, 24 studs), tiles_look.jpg
     python harbour_floor_cut.py shapes [<out>]   # shapes.json + pieces.json: the cut pieces, with the counts. RUN THIS
                                                  # BEFORE harbour.py: Blender's Python has no scipy, so the build reads
                                                  # the two files from the default <out> (and refuses stale ones)
     python harbour_floor_cut.py over [<out>]     # over.jpg: straight down, flat (roads and rings only)
-    python harbour_floor_cut.py studio <out> ground=<id> ground_ice=<id> grain_snow=<id> grain_trod=<id> packed_tile=<id>
+    python harbour_floor_cut.py studio <out> ground=<id> ground_ice=<id> grain_snow=<id> grain_trod=<id> packed_tile=<id> ice_tile=<id>
                                                  # floor_setup.luau: colours, Materials and Textures once the meshes are in
     <out> defaults to design/maps/out/suite/harbour_floor_cut
 
@@ -68,7 +71,7 @@ C = {
     "G_TROD_UP": (182, 190, 202),
     "G_PACK_UP": (166, 180, 201),
     "G_PACK_DARK": (136, 152, 178),
-    "ICE_MARBLE": 0.4,
+    "ICE_MARBLE": 0.12,  # m2 C: was 0.4; the slush lives in the ice tile now
     "ICE_MIN_AREA": 180.0,
     "ICE_STEP": 1.3,
     "ICE_GAP": 1.4,
@@ -90,10 +93,12 @@ C = {
     "WEAR_SCUFFS": [(-92, 48, 19, 10, 30), (98, -70, 18, 10, 50), (88, 44, 17, 9, -25), (-84, -70, 18, 10, 40), (24, -104, 15, 9, 10), (-20, 112, 15, 8, 80)],
     "WEAR_WARP": 18.0,
     "ICE_EDGE": (132, 168, 192),
-    "ICE_DEEP": (88, 130, 164),
+    "ICE_DEEP": (74, 118, 158),  # m2 C: was 88, 130, 164
     "ICE_SLUSH": (150, 182, 202),
     "ICE_DEPTH": 9.0,
     "ICE_GAP_VARY": 5.0,
+    "GRAIN_SHARP": 0.45,  # m2 (his C): every fine tile's blur times this (the grains were soft, not small)
+    "ICE_TILE": {"studs": 24.0, "strength": 1.0, "bubbles": 60, "at": 0.47, "seed": 31},
 }
 
 # layer -> (mesh, Material, Reflectance, fine tile, its studs, ground image)
@@ -103,7 +108,7 @@ PIECES = {
     "lip": ('Floor_Lip', 'Plastic', 0.0, None, 0, None),
     "packed": ('Floor_Packed', 'SmoothPlastic', 0.04, 'packed_tile', 8, None),
     "frost": ('Floor_Frost', 'Plastic', 0.0, 'grain_snow', 16, None),
-    "ice": ('Floor_Ice', 'SmoothPlastic', 0.15, None, 0, 'ground_ice'),
+    "ice": ('Floor_Ice', 'SmoothPlastic', 0.15, 'ice_tile', 24, 'ground_ice'),
 }
 ORDER = ("snow", "trod", "lip", "packed", "frost", "ice")
 
@@ -518,6 +523,7 @@ def _oval(x, y, a, b, ang, n=14):
 
 def _tile(size, marks, blur):
     im = MF._wrap_draw(size, 4, marks)
+    blur = blur * C["GRAIN_SHARP"]
     if blur:
         a = np.asarray(im).astype(float)
         a = np.stack([ndi.gaussian_filter(a[..., k], blur, mode="wrap") for k in range(4)], -1)
@@ -579,6 +585,61 @@ def packed_tile(size=256, studs=8.0, seed=7):
     return _tile(size, marks, 0.8)
 
 
+def _pnoise(size, scale_px, seed):
+    """Periodic smooth noise 0..1 (wraps at the tile's edge)."""
+    rng = np.random.default_rng(seed)
+    a = ndi.gaussian_filter(rng.standard_normal((size, size)), scale_px, mode="wrap")
+    a = (a - a.mean()) / (a.std() + 1e-9)
+    return np.clip(0.5 + a * 0.18, 0, 1)
+
+
+def _pfbm(size, scale_px, seed, oct=3):
+    v, amp, tot = 0.0, 1.0, 0.0
+    for k in range(oct):
+        v = v + _pnoise(size, scale_px / (2 ** k), seed + k) * amp
+        tot += amp
+        amp *= 0.5
+    return v / tot
+
+
+def _ss(a, b, x):
+    t = np.clip((x - a) / (b - a), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def ice_tile(size=512):
+    """The ICE TILE (m2, his C): his marbled slush at real size over ground_ice. Swirls of white slush frozen in the ice,
+    BLOBS with a crisp edge (a threshold on the value, never on |v - 0.5|, so nothing thin forms: NO LINE), bluer pockets
+    between, small frozen air bubbles. RGBA, drawn over HT_GroundMap (ZIndex 2)."""
+    k = C["ICE_TILE"]
+    px, seed, at, strength = size / k["studs"], k["seed"], k["at"], k["strength"]
+    yy, xx = np.mgrid[0:size, 0:size].astype(float)
+    swirl = _pfbm(size, 1.5 * px, seed + 3)
+    for j, (sc, amp) in enumerate(((4.0, 9.0), (1.8, 4.0))):  # two warps: the stretched, folded look of marble
+        wx = (_pfbm(size, sc * px, seed + 11 + 2 * j) - 0.5) * amp * px
+        wy = (_pfbm(size, sc * px, seed + 12 + 2 * j) - 0.5) * amp * px
+        swirl = ndi.map_coordinates(swirl, [(yy + wy) % size, (xx + wx) % size], order=1, mode="grid-wrap")
+    slush = _ss(at, at + 0.05, swirl)
+    inner = _ss(at + 0.03, at + 0.17, swirl)
+    deep = _ss(0.40, 0.30, swirl) * 0.5
+    rgba = np.zeros((size, size, 4))
+    rgba[..., :3] = np.array(C["ICE_SLUSH"], float) + np.array([22, 16, 12]) * inner[..., None]
+    a = slush * (0.55 + 0.45 * inner) * strength
+    dk = np.array((70, 110, 150), float)
+    rgba[..., :3] = rgba[..., :3] * (a[..., None] > 0.02) + dk * (a[..., None] <= 0.02)
+    a = np.maximum(a, deep * strength * 0.6)
+    rng = np.random.default_rng(seed + 9)
+    for _ in range(k["bubbles"]):
+        cx, cy = rng.uniform(0, size, 2)
+        r = rng.uniform(0.06, 0.16) * px
+        d = np.hypot(((xx - cx + size / 2) % size) - size / 2, ((yy - cy + size / 2) % size) - size / 2)
+        m = _ss(r, r * 0.6, d)
+        rgba[..., :3] = rgba[..., :3] * (1 - m[..., None]) + np.array((196, 216, 230)) * m[..., None]
+        a = np.maximum(a, m * 0.7)
+    rgba[..., 3] = np.clip(a, 0, 1) * 255
+    return Image.fromarray(np.clip(rgba, 0, 255).astype(np.uint8), "RGBA")
+
+
 def ice_cells():
     """The ice on harbour_floor's 2-stud grid, [j, i] as its arrays (for Config/HarbourIce): a cell is ice when most of
     it lies inside the smooth outlines."""
@@ -601,7 +662,7 @@ def over(S, px=3):
     return im
 
 
-IMAGES = {"ground": ground, "ground_ice": ground_ice, "grain_snow": grain_snow, "grain_trod": grain_trod, "packed_tile": packed_tile}
+IMAGES = {"ground": ground, "ground_ice": ground_ice, "grain_snow": grain_snow, "grain_trod": grain_trod, "packed_tile": packed_tile, "ice_tile": ice_tile}
 
 
 def write_studio(out, ids):
@@ -616,11 +677,11 @@ def write_studio(out, ids):
             mesh, *C["PART"][key], material, refl, ('"%s"' % tile) if tile else "nil", size, ('"%s"' % ground_) if ground_ else "nil"))
     lua = """-- GENERATED by design/maps/suite/harbour_floor_cut.py (studio): the cut floor's colours, Materials and Textures on
 -- ServerStorage.HT_Maps.Harbour, after studio_art_harbour_art_floor.luau put the meshes in. Run in EDIT.
-local IDS = { ground = %(ground)s, ground_ice = %(ground_ice)s, grain_snow = %(grain_snow)s, grain_trod = %(grain_trod)s, packed_tile = %(packed_tile)s }
+local IDS = { ground = %(ground)s, ground_ice = %(ground_ice)s, grain_snow = %(grain_snow)s, grain_trod = %(grain_trod)s, packed_tile = %(packed_tile)s, ice_tile = %(ice_tile)s }
 local PIECES = {
 %(rows)s
 }
-local TILE_NAME = { grain_snow = "HT_SnowGrain", grain_trod = "HT_SnowGrain", packed_tile = "HT_PackedTile" }
+local TILE_NAME = { grain_snow = "HT_SnowGrain", grain_trod = "HT_SnowGrain", packed_tile = "HT_PackedTile", ice_tile = "HT_IceTile" }
 local GONE = { "Floor_Stream", "Floor_Patch", "Floor_Edge" }
 assert(not game:GetService("RunService"):IsRunning(), "playing")
 for k, v in IDS do assert(v ~= 0, "no id for " .. k) end
@@ -671,7 +732,7 @@ for _, e in PIECES do
 	elseif g then
 		g:Destroy()
 	end
-	for _, name in { "HT_SnowGrain", "HT_PackedTile" } do
+	for _, name in { "HT_SnowGrain", "HT_PackedTile", "HT_IceTile" } do
 		local old = p:FindFirstChild(name)
 		if old and not (e.tile and TILE_NAME[e.tile] == name) then old:Destroy() end
 	end
