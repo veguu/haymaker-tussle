@@ -12,7 +12,7 @@
 --   Ranked    PLANNED. No ranks, seasons or rewards are invented.
 --   Moves     the controls for the device in your hands.
 --   More      Settings, AFK, Spectate, and the planned rest (Cosmetics, Profile, Leaderboards, Emotes, Codes).
---   Settings  the three switches the old panel had. They still change nothing, and say so.
+--   Settings  the switches for what you see and feel in a fight, saved with your profile.
 -- In a round only More, Moves and Settings open; the match never pauses.
 --
 -- Everything shown comes from AbilityController (the server's attributes); this only asks it to buy or equip.
@@ -30,6 +30,8 @@ local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
 local Knit = require(ReplicatedStorage.Packages.Knit)
+local PlayerSettings = require(ReplicatedStorage.Shared.Core.PlayerSettings)
+local Net = require(ReplicatedStorage.Shared.Net)
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Abilities = require(ReplicatedStorage.Shared.Config.Abilities)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
@@ -108,7 +110,8 @@ local IN_ROUND_OK = { settings = true }
 local OLD_NAMES = { Shop = "shop", Abilities = "classes", Cosmetics = "more" }
 -- `help` is what the "?" beside the name shows under the pointer
 local SETTINGS = {
-	-- (the one switch that DOES something so far: HudController hears it and shows the old count instead)
+	-- (who hears each: HudController the row; FxController and StaggerFeelController the shake; CombatController the
+	-- flash; FxController the effects. They are saved with the profile: Core/PlayerSettings)
 	{
 		id = "roster",
 		name = "Fighter row",
@@ -116,7 +119,7 @@ local SETTINGS = {
 	},
 	{ id = "shake", name = "Camera shake", help = "Shakes your camera on big hits." },
 	{ id = "flash", name = "Hit flash", help = "Flashes the fighter you hit." },
-	{ id = "music", name = "Music", help = "Plays the game's music." },
+	{ id = "effects", name = "Full effects", help = "Off: fewer particles, for a slower phone." },
 }
 -- the Settings page's own plain rows: one column, a flat cream card each
 local SROW = {
@@ -515,9 +518,25 @@ function MenuController:KnitStart()
 	local lastEntry = "classes"
 	local pick: string = ability:GetKitId()
 	local confirming: string? = nil
-	local settingsState: { [string]: boolean } =
-		{ roster = true, shake = true, flash = true, music = true }
+	local settingsState: { [string]: boolean } = {}
+	for _, setting in SETTINGS do
+		settingsState[setting.id] = true
+	end
 	MenuController._settings = settingsState
+	-- The saved ones, once the profile is in.
+	local settingRemote = Net.client("SettingSet")
+	local function readSettings()
+		local off = PlayerSettings.decode(player:GetAttribute("HT_SettingsOff"))
+		for _, setting in SETTINGS do
+			local on = not off[setting.id]
+			if settingsState[setting.id] ~= on then
+				settingsState[setting.id] = on
+				MenuController.SettingChanged:Fire(setting.id, on)
+			end
+		end
+	end
+	player:GetAttributeChangedSignal("HT_SettingsOff"):Connect(readSettings)
+	task.defer(readSettings)
 	local fieldColour = colour("coral.500")
 	local driftSince = os.clock()
 	local driftConn: RBXScriptConnection? = nil
@@ -1460,6 +1479,9 @@ function MenuController:KnitStart()
 			settingsState[setting.id] = not settingsState[setting.id]
 			paint(true)
 			MenuController.SettingChanged:Fire(setting.id, settingsState[setting.id])
+			if settingRemote then
+				settingRemote:FireServer(setting.id, settingsState[setting.id])
+			end
 		end)
 		-- the "?": what the setting does, while the pointer is on it; a tap shows it for a few seconds
 		local shownAt = 0
@@ -1495,7 +1517,7 @@ function MenuController:KnitStart()
 		tint(colour("ivory.50"):Lerp(colour("stone.300"), 0.45))
 		setWord("") -- no repeated word behind this page
 		setTitle("Settings")
-		sub.Text = "Fighter row works  ·  the other three don't change anything yet"
+		sub.Text = "What you see and feel in a fight"
 		local y = 128 - PAGE_TOP
 		for _, setting in SETTINGS do
 			settingRow(setting, y)
@@ -1873,7 +1895,7 @@ function MenuController:OpenSettings()
 end
 
 --- Whether a Settings switch is on (nil before the menu has started, or for a switch that does not exist).
---- Nothing here is saved: every switch is back on in a new session.
+--- They are saved with the player's profile.
 function MenuController:GetSetting(id: string): boolean?
 	local state = self._settings
 	return if state then state[id] else nil

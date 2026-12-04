@@ -36,6 +36,9 @@ export type Profile = {
 	-- What this player had of kits that are not active now (archived ones): which they owned, and the one
 	-- they wore. Never played from, never lost: a kit that is restored comes back owned from here.
 	archived: Archived?,
+	-- the Settings switches this player turned off, or nil for none. Kept as it came here; PlayerDataService checks
+	-- it with PlayerSettings.sanitize when it reads it.
+	off: { [string]: boolean }?,
 }
 export type Archived = { owned: { [string]: boolean }, equipped: string? }
 
@@ -144,6 +147,7 @@ function AbilityKit.sanitize(book: Book, raw: any): Profile
 		reset = reset,
 		quests = if typeof(raw.quests) == "table" then raw.quests else nil,
 		archived = archived,
+		off = if typeof(raw.off) == "table" then raw.off else nil,
 	}
 end
 
@@ -156,6 +160,7 @@ local function copy(profile: Profile): Profile
 		reset = profile.reset,
 		quests = profile.quests,
 		archived = profile.archived,
+		off = profile.off,
 	}
 end
 

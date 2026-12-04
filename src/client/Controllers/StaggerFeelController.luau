@@ -55,7 +55,11 @@ function StaggerFeelController:KnitStart()
 			blur.Enabled = true
 			blur.Size = feel.BlurMax * shown
 			local camera = workspace.CurrentCamera
-			if camera and not HudMotion.reduced() then
+			if
+				camera
+				and not HudMotion.reduced()
+				and Knit.GetController("MenuController"):GetSetting("shake") ~= false
+			then
 				-- Sideways and up only. Turning the camera here moved the player's real aim: the stock camera reads the
 				-- way it looks back next frame, so every turn stuck and the view wandered off.
 				local t = os.clock() * feel.ShakeHz

@@ -374,9 +374,18 @@ end
 -- thing that moves the camera for effect, and it only adds to what's there.
 function FxController:CameraKick(size: number)
 	local camera = workspace.CurrentCamera
-	if not camera then
+	if not camera or Knit.GetController("MenuController"):GetSetting("shake") == false then
 		return
 	end
+	-- A smaller hit never cuts a bigger one's kick short (a heavy punch felt weak whenever anything else landed).
+	local last = self._kick
+	if last then
+		local share = math.clamp((os.clock() - last.at) / cfg.KickShakeSeconds, 0, 1)
+		if size < last.size * (1 - share) * (1 - share) then
+			return
+		end
+	end
+	self._kick = { size = size, at = os.clock() }
 	local name = "HT_CameraKick"
 	RunService:UnbindFromRenderStep(name)
 	local baseFov = self._baseFov or (camera.FieldOfView - kickFov - dashFov - speedFov)
@@ -1061,9 +1070,7 @@ function FxController:KnitInit()
 	task.spawn(InfernoFx.preload)
 	task.spawn(FrostFx.preload)
 	task.spawn(BeastFx.preload)
-	task.spawn(DragonFx.preload, (Abilities.KitSwings :: any).Breath.Range)
-	task.spawn(BruiserFx.preload)
-	task.spawn(TricksterFx.preload)
+	-- (the archived Dragon, Bruiser and Trickster effects are made if they are ever needed)
 	task.spawn(SkillFx.preload, Abilities.Cyclone.Range)
 	local made = Instance.new("Folder")
 	made.Name = "HT_Fx"
@@ -1108,6 +1115,15 @@ local function driftSmoke(character: Model)
 end
 
 function FxController:KnitStart()
+	do
+		local menu = Knit.GetController("MenuController")
+		FxKit.setFull(menu:GetSetting("effects") ~= false)
+		menu.SettingChanged:Connect(function(id: string, on: boolean)
+			if id == "effects" then
+				FxKit.setFull(on)
+			end
+		end)
+	end
 	-- STUDIO ONLY: the M1 effects' review (design/kits/m1_vfx_blueprint_v1.md section 9.2). Setting the local
 	-- player's attribute HT_M1Preview to "side|step|charge|target|nonce" plays that M1 on our own character exactly as a
 	-- real one goes (the clip, the swing at its strike, the hit on the named model at the strike) without the server.

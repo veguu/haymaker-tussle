@@ -43,6 +43,9 @@ local CombatController = Knit.CreateController({
 })
 
 local function flash(target: Model)
+	if Knit.GetController("MenuController"):GetSetting("flash") == false then
+		return
+	end
 	local highlight = Instance.new("Highlight")
 	highlight.FillColor = Color3.new(1, 1, 1)
 	highlight.FillTransparency = 0.3
