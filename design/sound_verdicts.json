@@ -4186,9 +4186,9 @@
   {
    "n": 13,
    "date": "2026-12-04",
-   "about": "pick round light1, single sounds: does it sound like the Pika light sounds you picked (A lib3 = a slash charge from the owner's downloads, B the old glint gen_s_gather2, C burst4, D lib1 = Epic Stock Media Anime Game 'Light Saturation Crash Shimmer 05', E burst3, F lib2 = Anime Game 'Enemy Death Crunchy Boom'; bursts are ElevenLabs: 'Anime light power quickly charging then bursting in a bright shining explosion, sparkling and punchy with a solid body', 1 s)",
-   "expect": "A=no B=no C=almost D=almost (the closest) E=almost F=almost; no clean yes",
-   "why": "The four GPO moments the owner said yes to are 0.62 to 0.79 alike to the listening model; the closest things I have are the two designed anime-game sounds from the library (0.63, 0.64) and the bursts (0.46 to 0.51); the old glint is 0.36. In numbers the bursts sit where the yes moments do (centre 1.4 to 2.2 kHz, 44 to 58 % lows, held 0.6 s); the old glint is a thin pure ping (0 % lows). The model cannot tell the owner's yes moments from their no moments, so this is a weak guess.",
+   "about": "pick round light1, single sounds: does it sound like the Pika light sounds you picked (A lib1 = Epic Stock Media Anime Game 'Light Saturation Crash Shimmer 05', B lib3 = a slash charge from the owner's downloads, C burst3, D the old glint gen_s_gather2, E lib2 = Anime Game 'Enemy Death Crunchy Boom', F burst4; bursts are ElevenLabs: 'Anime light power quickly charging then bursting in a bright shining explosion, sparkling and punchy with a solid body', 1 s)",
+   "expect": "A=almost (the closest) B=no C=almost D=no E=almost F=almost; no clean yes",
+   "why": "The four GPO moments the owner said yes to are 0.62 to 0.79 alike to the listening model; the closest things I have are the two designed anime-game sounds from the library (0.63, 0.64) and the bursts (0.46 to 0.51); the old glint is 0.36. In numbers the bursts sit where the yes moments do (centre 1.4 to 2.2 kHz, 44 to 58 % lows, held 0.6 s); the old glint is a thin pure ping (0 % lows). The model cannot tell the owner's yes moments from their no moments, so this is a weak guess. (Letters corrected to the page's real order a minute after logging, before the owner answered; the guess per sound is unchanged.)",
    "outcome": null,
    "right": null
   }
