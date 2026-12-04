@@ -2456,6 +2456,252 @@
      "a punch 0.35"
     ]
    }
+  },
+  {
+   "id": "picks-punch3-A",
+   "date": "2026-12-03",
+   "verdict": "rejected",
+   "theme": "fist",
+   "rung": "m1",
+   "kind": "single",
+   "sure": true,
+   "what": "Pick round punch3, sound A: does it sound like a punch? Heard blind, on headphones, at matched loudness. ElevenLabs take, 0.6 s, prompt: Battle anime fist impact, powerful exaggerated blow, punchy compressed thud with a crack, no reverb, short",
+   "words": "no (muffled and soft, also too swift)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/p3/blow1.wav"
+   ],
+   "source": "chat 2026-12-03, picks line",
+   "numbers": {
+    "study/masterclass/out/sfx/p3/blow1.wav": {
+     "sub": -1.2,
+     "body": -6.7,
+     "lowmid": -22.7,
+     "mid": -20.4,
+     "high": -17.3,
+     "sub_minus_body": 5.5,
+     "body_minus_mid": 13.7,
+     "over_2k_pct": 2.5,
+     "low_tone": -18.1,
+     "crest": 11.9,
+     "seconds": 0.6,
+     "attack_ms": 20,
+     "lows_peak_after_ms": 105,
+     "lows_last_ms": 285
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/p3/blow1.wav": [
+     "a drum 0.61",
+     "a punch 0.52",
+     "a musical note 0.30"
+    ]
+   }
+  },
+  {
+   "id": "picks-punch3-B",
+   "date": "2026-12-03",
+   "verdict": "liked",
+   "theme": "fist",
+   "rung": "m1",
+   "kind": "single",
+   "sure": true,
+   "what": "Pick round punch3, sound B: does it sound like a punch? Heard blind, on headphones, at matched loudness",
+   "words": "yes (impactful)",
+   "reading": [],
+   "files": [
+    "sfx-lab/final/m1_hit_3.wav"
+   ],
+   "source": "chat 2026-12-03, picks line",
+   "numbers": {
+    "sfx-lab/final/m1_hit_3.wav": {
+     "sub": -1.8,
+     "body": -7.0,
+     "lowmid": -9.8,
+     "mid": -15.5,
+     "high": -18.2,
+     "sub_minus_body": 5.2,
+     "body_minus_mid": 8.5,
+     "over_2k_pct": 2.2,
+     "low_tone": -8.9,
+     "crest": 12.9,
+     "seconds": 0.4,
+     "attack_ms": 60,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 135
+    }
+   },
+   "heard": {
+    "sfx-lab/final/m1_hit_3.wav": [
+     "a heavy body blow 0.59",
+     "a punch 0.57",
+     "a wet splat 0.36"
+    ]
+   }
+  },
+  {
+   "id": "picks-punch3-C",
+   "date": "2026-12-03",
+   "verdict": "rejected",
+   "theme": "fist",
+   "rung": "m1",
+   "kind": "single",
+   "sure": true,
+   "what": "Pick round punch3, sound C: does it sound like a punch? Heard blind, on headphones, at matched loudness. ElevenLabs take, 0.6 s, prompt: Battle anime fist impact, powerful exaggerated blow, punchy compressed thud with a crack, no reverb, short",
+   "words": "no (sounds like something weird and strange)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/p3/blow4.wav"
+   ],
+   "source": "chat 2026-12-03, picks line",
+   "numbers": {
+    "study/masterclass/out/sfx/p3/blow4.wav": {
+     "sub": -2.3,
+     "body": -5.0,
+     "lowmid": -15.8,
+     "mid": -14.9,
+     "high": -14.7,
+     "sub_minus_body": 2.8,
+     "body_minus_mid": 9.8,
+     "over_2k_pct": 4.9,
+     "low_tone": -15.6,
+     "crest": 10.3,
+     "seconds": 0.36,
+     "attack_ms": 290,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 35
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/p3/blow4.wav": [
+     "a punch 0.59",
+     "a heavy body blow 0.46",
+     "a wet splat 0.43"
+    ]
+   }
+  },
+  {
+   "id": "picks-punch3-D",
+   "date": "2026-12-03",
+   "verdict": "rejected",
+   "theme": "fist",
+   "rung": "m1",
+   "kind": "single",
+   "sure": true,
+   "what": "Pick round punch3, sound D: does it sound like a punch? Heard blind, on headphones, at matched loudness. ElevenLabs take, 0.6 s, prompt: Anime punch impact sound effect, exaggerated heavy hit, deep bass thump with a sharp crack, hard-hitting",
+   "words": "no (sharp, has a weird charge)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/p3/crack2.wav"
+   ],
+   "source": "chat 2026-12-03, picks line",
+   "numbers": {
+    "study/masterclass/out/sfx/p3/crack2.wav": {
+     "sub": -4.6,
+     "body": -2.5,
+     "lowmid": -14.0,
+     "mid": -16.5,
+     "high": -16.2,
+     "sub_minus_body": -2.1,
+     "body_minus_mid": 14.0,
+     "over_2k_pct": 3.3,
+     "low_tone": -11.3,
+     "crest": 11.9,
+     "seconds": 0.6,
+     "attack_ms": 155,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 160
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/p3/crack2.wav": [
+     "a drum 0.53",
+     "a punch 0.50",
+     "a fire explosion 0.37"
+    ]
+   }
+  },
+  {
+   "id": "picks-punch3-E",
+   "date": "2026-12-03",
+   "verdict": "mixed",
+   "theme": "fist",
+   "rung": "m1",
+   "kind": "single",
+   "sure": true,
+   "what": "Pick round punch3, sound E: does it sound like a punch? Heard blind, on headphones, at matched loudness. ElevenLabs take, 0.6 s, prompt: Anime punch impact sound effect, exaggerated heavy hit, deep bass thump with a sharp crack, hard-hitting",
+   "words": "almost (impactful but doesnt sound anything like a punch)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/p3/crack1.wav"
+   ],
+   "source": "chat 2026-12-03, picks line",
+   "numbers": {
+    "study/masterclass/out/sfx/p3/crack1.wav": {
+     "sub": -4.5,
+     "body": -2.6,
+     "lowmid": -14.1,
+     "mid": -15.6,
+     "high": -15.8,
+     "sub_minus_body": -1.8,
+     "body_minus_mid": 13.0,
+     "over_2k_pct": 3.7,
+     "low_tone": -11.3,
+     "crest": 12.4,
+     "seconds": 0.6,
+     "attack_ms": 310,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 155
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/p3/crack1.wav": [
+     "a punch 0.53",
+     "a drum 0.52",
+     "a fire explosion 0.46"
+    ]
+   }
+  },
+  {
+   "id": "picks-punch3-F",
+   "date": "2026-12-03",
+   "verdict": "rejected",
+   "theme": "fist",
+   "rung": "m1",
+   "kind": "single",
+   "sure": true,
+   "what": "Pick round punch3, sound F: does it sound like a punch? Heard blind, on headphones, at matched loudness. ElevenLabs take, 0.6 s, prompt: Fighting anime heavy punch landing, explosive meaty impact, thick low-end boom and crunchy smack, short",
+   "words": "no (laser beam? weird sound at the end sounds popping)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/p3/meaty2.wav"
+   ],
+   "source": "chat 2026-12-03, picks line",
+   "numbers": {
+    "study/masterclass/out/sfx/p3/meaty2.wav": {
+     "sub": -4.5,
+     "body": -3.1,
+     "lowmid": -13.5,
+     "mid": -13.2,
+     "high": -12.4,
+     "sub_minus_body": -1.4,
+     "body_minus_mid": 10.1,
+     "over_2k_pct": 8.6,
+     "low_tone": -9.0,
+     "crest": 16.1,
+     "seconds": 0.6,
+     "attack_ms": 595,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 5
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/p3/meaty2.wav": [
+     "a punch 0.49",
+     "a fire explosion 0.47",
+     "an explosion 0.45"
+    ]
+   }
   }
  ],
  "references": [
@@ -2536,8 +2782,8 @@
    "about": "pick round punch3: does it sound like a punch (A p3/blow1, B m1_hit_3 picked in November, C p3/blow4, D p3/crack2, E p3/crack1, F p3/meaty2; new ElevenLabs takes with anime prompts, 0.6 s: crack = 'Anime punch impact sound effect, exaggerated heavy hit, deep bass thump with a sharp crack, hard-hitting', meaty = 'Fighting anime heavy punch landing, explosive meaty impact, thick low-end boom and crunchy smack, short', blow = 'Battle anime fist impact, powerful exaggerated blow, punchy compressed thud with a crack, no reverb, short')",
    "expect": "A=no (a drum or a boom) B=yes C=almost (hard enough, but a sharp or wet edge) D=no (softer start, boomy) E=almost, the closest of the new ones F=no (bright, an explosion or snap). At least one of C and E gets almost or yes, and none of the five is called soft.",
    "why": "These takes are as dense as the picks (8 to 10.5 dB peak-over-level against 9 to 10; the realistic takes were 14 to 20). E is the most like the picks to the listening model (0.60) with a dark top (3.7 %). C scores 'a punch' 0.59 with a fast start but lows gone in 35 ms and some 'wet' and 'zap'. A is sub-led and dark but the model hears a drum 0.61 and its lows last 285 ms. D takes 39 ms to rise. F has 8.6 % over 2 kHz.",
-   "outcome": null,
-   "right": null
+   "outcome": "A=no(muffled and soft, also too swift) B=yes(impactful) C=no(weird and strange) D=no(sharp, has a weird charge) E=almost(impactful but doesnt sound anything like a punch) F=no(laser beam? popping at the end). 5 of 6 verdicts right (C: I said almost). 'At least one of C and E almost or yes': right. 'None called soft': wrong, A was.",
+   "right": "partly"
   }
  ],
  "limits": [
