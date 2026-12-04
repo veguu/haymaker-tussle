@@ -125,9 +125,9 @@ return {
 
 	["each kit's swing and hit has a dark layer and a hot layer, and enough of them"] = function()
 		local minimum = {
-			-- a simple hit (the owner, 2026-12-04: like the battlegrounds games and Frigid Rush): a spiky burst, needles,
-			-- specks
-			Boxer = { swing = 3, hit = 5 },
+			-- a simple hit (the owner, 2026-12-04: like the battlegrounds games and Frigid Rush): a haze, a pop, dashes,
+			-- dots
+			Boxer = { swing = 3, hit = 4 },
 		}
 		for kitName, k in KITS do
 			for _, beat in { "swing", "hit" } do
@@ -211,34 +211,25 @@ return {
 		end)
 	end,
 
-	-- The owner, 2026-12-04, on a hit whose layers each had their own lifetime, speed range, gravity and delay: "the
-	-- particles are not coordinated whatsoever and seem to emit/disappear on their own without consideration of the
-	-- other particles that are meant to all act as a group to make a clean impact".
-	["the Boxer's hit is one group on one clock"] = function()
-		local life, drag
+	-- The owner, 2026-12-04, on a hit whose layers each had their own lifetime range, speed range, gravity and delay:
+	-- "the particles are not coordinated whatsoever and seem to emit/disappear on their own without consideration of
+	-- the other particles that are meant to all act as a group to make a clean impact". The references (Frigid Rush,
+	-- Heroes Battlegrounds M1s) run in beats (pop, dashes, dots) and each beat's pieces come and go together.
+	["each beat of the Boxer's hit comes and goes as one group"] = function()
 		for _, layer in KITS.Boxer.hit do
 			assert((layer.delay or 0) == 0, `{layer.name} arrives late`)
 			assert(not layer.accel, `{layer.name} falls on its own`)
-			if not string.find(layer.name, "flash") then
+			assert(
+				(layer.life[2] or layer.life[1]) == layer.life[1],
+				`{layer.name}: a range of lifetimes ends piece by piece`
+			)
+			if layer.speed then
 				assert(
-					(layer.life[2] or layer.life[1]) == layer.life[1],
-					`{layer.name}: a range of lifetimes ends piece by piece`
+					layer.speed[2] <= layer.speed[1] * 1.5,
+					`{layer.name}: speeds this far apart are not one front`
 				)
-				life = life or layer.life[1]
-				assert(
-					layer.life[1] == life,
-					`{layer.name} ends at {layer.life[1]}, the group at {life}`
-				)
-				if layer.speed then
-					drag = drag or layer.drag
-					assert(layer.drag == drag, `{layer.name} slows at its own rate`)
-					assert(
-						layer.speed[2] <= layer.speed[1] * 1.25,
-						`{layer.name}: speeds this far apart are not one front`
-					)
-					local last = layer.size[#layer.size]
-					assert(last[2] == 0, `{layer.name} must shrink to nothing as the group ends`)
-				end
+				local last = layer.size[#layer.size]
+				assert(last[2] == 0, `{layer.name} must shrink to nothing as its beat ends`)
 			end
 		end
 	end,
