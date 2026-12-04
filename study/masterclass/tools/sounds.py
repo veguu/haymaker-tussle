@@ -1,37 +1,28 @@
-"""The sound of each skill: one sound per event, each its own kind, quiet in between.  python tools/sounds.py <skill>
-The b_* takes are from the project's own bank (sfx-lab); out/sfx/bank.txt says what each is made of."""
+"""The sound of each skill (version 3, stereo): one sound per moment, quiet in between.  python tools/sounds.py <skill>
+The owner, 2026-12-03: "a lot of them sound kinda low quality, like youd hear in an old anime ... not very crisp", with King Crimson's sound collection as the target and the fire hit as the best of mine.
+Each hit = one body with the first instant of a bright designed sound on its front (crispmix.hit), chosen by tools/crisprank.py against that collection. No pitching, no muffling, no mono."""
 import sys, os
-import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from stage import Mix, SR
-L,B,K,T=Mix.load,Mix.band,Mix.pitch,Mix.tail
-# Version 2 (2026-12-03). The owner: "the sfx choice for all of them is quite bad". The ear (tools/pick.py) heard why: pitched down and muffled, every sound had become
-# the same "fire explosion" or "deep boom". Now each moment uses one sound that is recognised as what it is, as recorded: no pitching, no muffling, only a trim.
-# pse/ = Roblox's own licensed library ("Pro Sound Effects"): the number is the asset id, free in any Roblox game. ref/ = sounds inside the owner's downloads. gen_ = ElevenLabs
-SOFT=lambda x,k=.35: x-k*B(x,lo=2200,hi=9000)                                            # take the edge off without muffling it
+from crispmix import Mix, load as L, fade as T, hit as H, top, band
+def at(m,x,frame,db): m.put(x,frame,db,at=top(x))                                        # the loudest instant lands on that frame
 def cosmo():
-    m=Mix(5); s=L("b_magic3"); m.put(T(s,1.0,.08),40,-18)                              # a star gathers. It is cut off when the fist closes
-    m.x[int(63/60*SR):]=0; m.put(L("ref/Combat_Impact_Impact12"),111,-7)              # the punch, out of the quiet
-    m.put(L("pse/boom_9125484367"),120,-11,silent_before=116); return m                # the galaxy opens
+    m=Mix(5); m.put(L("b_magic3"),24,-17); m.hush(63,108)                                  # a star gathers; cut dead when the fist closes
+    at(m,T(H("st/gen_jpunch1","punch",.45),.5,.06),111,-5); at(m,H("st/gen_galaxy2","slice",.6),121,-9); return m
 def cross():
-    m=Mix(5); m.put(L("ref/Roblox_Fire_Fury_Wind"),61,-14)                            # through them. Then nothing for most of a second
-    m.put(L("ref/Roblox_Fire_Fury_FireHit"),116,-7,silent_before=112); return m        # the burning X
+    m=Mix(5); at(m,T(L("DSGNStngr_Action Deploy Units Sword",.1,1.2),.5,.1),61,-14); m.hush(90,112)
+    x=L("ref/Roblox_Fire_Fury_FireHit"); at(m,x,116,-6); return m                          # the one the owner likes best: untouched
 def thunder():
-    m=Mix(5); m.put(L("pse/slash_9126013644"),28,-19)                                  # up
-    m.put(SOFT(T(L("pse/zap_9120985853"),.32,.18),.5),66,-13,start=True)               # struck: electricity on the fist
-    m.put(L("pse/thunder_9126068434"),90,-6,start=True,silent_before=88); return m     # down: the lightning itself
+    m=Mix(5); at(m,T(L("WINDDsgn_Wind, Rush, Whoosh",0,1.),.35,.1),30,-19)
+    at(m,T(H("st/gen_zap2","punch",.45),.34,.08),67,-9); m.hush(84,89); at(m,H("st/gen_thunder1","punch",.8,bass=1.3),91,-5); return m
 def tidal():
-    m=Mix(5); m.put(L("ref/Roblox_Fire_Fury_sledgehammer_swing"),46,-18)              # the turn
-    m.put(L("pse/splash_9119477742"),59,-6,start=True,silent_before=57); return m      # the wave
+    m=Mix(5); at(m,T(L("WINDDsgn_Wind, Rush, Whoosh",0,1.),.5,.1),46,-17); m.hush(56,58); at(m,H("st/gen_jwave3","punch",.8),60,-6); return m
 def inkrise():
-    m=Mix(5); m.put(T(L("ref/Combat_Impact_Impact13"),.3,.15),48,-7,start=True)       # the uppercut
-    m.put(L("pse/splat_9120589933"),74,-11,silent_before=66); return m                 # the ink comes down
+    m=Mix(5); at(m,T(H("st/gen_jpunch2","punch",.6),.55,.08),49,-5); at(m,T(H("st/gen_jslash2","slice",.45),.8,.1),66,-12); return m
 def dawn():
-    m=Mix(5); m.put(SOFT(L("gen_charge1")),74,-17); m.x[int(77/60*SR):]=0              # power gathers, and stops
-    m.put(SOFT(T(L("gen_beam2"),.8,.35),.45),82,-8,start=True); return m               # the beam, as long as the beam
+    m=Mix(5); m.put(L("st/gen_charge1"),8,-17); m.hush(77,81); at(m,T(H("st/gen_beam4","slice",.45,bass=1.6),.85,.06),82,-6); return m
 def claw():
-    m=Mix(5); m.put(L("ref/Roblox_Fire_Fury_SFX_Axe_Swing_03"),61,-17); m.put(SOFT(L("gen_claw1"),.2),75,-7,silent_before=70); return m
-def mix():                                                                              # Bloom (its film reads out/sfx/mix.wav): a chime, petals, the bloom, the chime again
-    m=Mix(7); m.put(L("lib_twinkle"),25,-20); m.put(SOFT(L("leaf2")),104,-20); m.put(L("b_magic3"),181,-8,start=True); m.put(L("lib_twinkle"),283,-21); return m
+    m=Mix(5); at(m,T(L("DSGNStngr_Action Deploy Units Sword",.1,1.2),.3,.1),62,-17); m.hush(69,70); at(m,H("st/gen_jslash2","punch",.8),75,-5); return m
+def mix():                                                                              # Bloom
+    m=Mix(7); m.put(L("Button Arp Twinkle"),22,-20); m.put(L("leaf2"),98,-21); m.hush(150,180); m.put(L("b_magic3"),180,-8); m.put(L("Button Arp Twinkle"),280,-21); return m
 if __name__=="__main__":
-    n=sys.argv[1]; globals()[n]().save(n,dict(cross=.62,thunder=.62,tidal=.75,inkrise=.62,dawn=.6).get(n,.8))
+    n=sys.argv[1]; globals()[n]().save(n,.85)

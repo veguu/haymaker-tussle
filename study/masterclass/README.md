@@ -34,6 +34,7 @@ Run everything from this folder with Blender's Python. Outputs go to `out/` and 
 | `tools/pick.py "words"` | Which sound fits a moment: ranks the downloads' sounds, our takes and the library with the AI ear |
 | `tools/heard.py <mix>` | What a finished soundtrack sounds like, event by event |
 | `tools/sounds_in.py`, `cut_refs.py`, `cut_pse.py` | List the sounds inside the downloads; cut Studio recordings into files |
+| `tools/crisp.py`, `crisprank.py`, `crispmix.py` | How crisp a sound is, how close it is to the owner's references, and the stereo mix |
 | `tools/hear.py <wav>` | What a sound is made of: bands, notes, how soft it starts |
 | `tools/rbx.py`, `tools/rbxw.py` | Read and write Studio files with every property kept |
 | `tools/anims.py` then `tools/unbake_all.py` | Rebuild `out/clips.json` and `out/unbaked.json` after new downloads |
