@@ -3914,6 +3914,104 @@
      "a fire explosion 0.20"
     ]
    }
+  },
+  {
+   "id": "ref-gpo-pika-A",
+   "date": "2026-12-04",
+   "verdict": "liked",
+   "theme": "light",
+   "rung": "reference",
+   "kind": "words only",
+   "sure": true,
+   "what": "A moment cut from the owner's reference '[GPO] PIKA V2' (YouTube Id2g8uuzRNE) at 3.26 s, 0.78 s long, asked: is this the glint sound you mean?",
+   "words": "yes (charge + explosion)",
+   "note": "The owner's 'glint' is GPO's Pika light sound: a quick charge and a bright explosion, not a bare ping.",
+   "reading": [
+    "anchor"
+   ],
+   "files": [],
+   "source": "chat 2026-12-04, picks line"
+  },
+  {
+   "id": "ref-gpo-pika-B",
+   "date": "2026-12-04",
+   "verdict": "liked",
+   "theme": "light",
+   "rung": "reference",
+   "kind": "words only",
+   "sure": true,
+   "what": "A moment cut from the owner's reference '[GPO] PIKA V2' (YouTube Id2g8uuzRNE) at 126.33 s, 0.65 s long, asked: is this the glint sound you mean?",
+   "words": "yes (explosion)",
+   "note": "The owner's 'glint' is GPO's Pika light sound: a quick charge and a bright explosion, not a bare ping.",
+   "reading": [
+    "anchor"
+   ],
+   "files": [],
+   "source": "chat 2026-12-04, picks line"
+  },
+  {
+   "id": "ref-gpo-pika-C",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "light",
+   "rung": "reference",
+   "kind": "words only",
+   "sure": true,
+   "what": "A moment cut from the owner's reference '[GPO] PIKA V2' (YouTube Id2g8uuzRNE) at 10.53 s, 0.49 s long, asked: is this the glint sound you mean?",
+   "words": "no",
+   "note": "The owner's 'glint' is GPO's Pika light sound: a quick charge and a bright explosion, not a bare ping.",
+   "reading": [],
+   "files": [],
+   "source": "chat 2026-12-04, picks line"
+  },
+  {
+   "id": "ref-gpo-pika-D",
+   "date": "2026-12-04",
+   "verdict": "liked",
+   "theme": "light",
+   "rung": "reference",
+   "kind": "words only",
+   "sure": true,
+   "what": "A moment cut from the owner's reference '[GPO] PIKA V2' (YouTube Id2g8uuzRNE) at 36.74 s, 0.43 s long, asked: is this the glint sound you mean?",
+   "words": "yes",
+   "note": "The owner's 'glint' is GPO's Pika light sound: a quick charge and a bright explosion, not a bare ping.",
+   "reading": [
+    "anchor"
+   ],
+   "files": [],
+   "source": "chat 2026-12-04, picks line"
+  },
+  {
+   "id": "ref-gpo-pika-E",
+   "date": "2026-12-04",
+   "verdict": "liked",
+   "theme": "light",
+   "rung": "reference",
+   "kind": "words only",
+   "sure": true,
+   "what": "A moment cut from the owner's reference '[GPO] PIKA V2' (YouTube Id2g8uuzRNE) at 41.16 s, 0.53 s long, asked: is this the glint sound you mean?",
+   "words": "yes",
+   "note": "The owner's 'glint' is GPO's Pika light sound: a quick charge and a bright explosion, not a bare ping.",
+   "reading": [
+    "anchor"
+   ],
+   "files": [],
+   "source": "chat 2026-12-04, picks line"
+  },
+  {
+   "id": "ref-gpo-pika-F",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "light",
+   "rung": "reference",
+   "kind": "words only",
+   "sure": true,
+   "what": "A moment cut from the owner's reference '[GPO] PIKA V2' (YouTube Id2g8uuzRNE) at 195.50 s, 0.68 s long, asked: is this the glint sound you mean?",
+   "words": "no",
+   "note": "The owner's 'glint' is GPO's Pika light sound: a quick charge and a bright explosion, not a bare ping.",
+   "reading": [],
+   "files": [],
+   "source": "chat 2026-12-04, picks line"
   }
  ],
  "references": [
@@ -3967,9 +4065,13 @@
   },
   {
    "name": "Kizaru's Pika Pika (One Piece)",
-   "good_for": "a glint that sounds nice",
+   "good_for": "the light sounds of GPO's Pika (sent as links 2026-12-04): a quick charge and a bright explosion; in Id2g8uuzRNE the moments at 3.3, 36.7, 41.2 and 126.3 s are yes, 10.5 and 195.5 s are no",
    "words": "listen to one piece pika pika for a better glint sound",
-   "ids": []
+   "ids": [
+    "Id2g8uuzRNE",
+    "NlyN8f7cALg",
+    "_zYOsPJYDe8"
+   ]
   }
  ],
  "predictions": [
@@ -4078,6 +4180,15 @@
    "about": "pick round beamfire2, single sounds: does it sound like an anime beam firing (A beam3/roar2, B beam3/cannon4, C beam1/fire3, D the old light1, E beam3/cannon2). roar = 'Colossal energy beam erupting, an explosive blast followed by a deep thundering roar that holds at full force, rumbling and crackling'; cannon = 'Giant laser cannon firing, heavy bass blast then a continuous deep roaring beam with harsh crackling energy, sustained at full power', 3 s. This replaces round beamfire, which was never answered.",
    "expect": "A=almost (fades) B=almost C=no or almost (too thin and high) D=no (muffled) E=yes, the best: deep and the most held",
    "why": "The owner chose the deep growl end of the charge ladder (95 % lows), against my guess. The Cero's release measures centre 498 Hz, 78 % lows, flutter 35 %, held 2.15 of 2.2 s. The first batch sat at 1200 to 1700 Hz with 30 to 43 % lows; the new ones at 100 to 270 Hz with 83 to 97 %. cannon2 holds its level best (-6 dB from first third to last; the others -9 to -24).",
+   "outcome": null,
+   "right": null
+  },
+  {
+   "n": 13,
+   "date": "2026-12-04",
+   "about": "pick round light1, single sounds: does it sound like the Pika light sounds you picked (A lib3 = a slash charge from the owner's downloads, B the old glint gen_s_gather2, C burst4, D lib1 = Epic Stock Media Anime Game 'Light Saturation Crash Shimmer 05', E burst3, F lib2 = Anime Game 'Enemy Death Crunchy Boom'; bursts are ElevenLabs: 'Anime light power quickly charging then bursting in a bright shining explosion, sparkling and punchy with a solid body', 1 s)",
+   "expect": "A=no B=no C=almost D=almost (the closest) E=almost F=almost; no clean yes",
+   "why": "The four GPO moments the owner said yes to are 0.62 to 0.79 alike to the listening model; the closest things I have are the two designed anime-game sounds from the library (0.63, 0.64) and the bursts (0.46 to 0.51); the old glint is 0.36. In numbers the bursts sit where the yes moments do (centre 1.4 to 2.2 kHz, 44 to 58 % lows, held 0.6 s); the old glint is a thin pure ping (0 % lows). The model cannot tell the owner's yes moments from their no moments, so this is a weak guess.",
    "outcome": null,
    "right": null
   }
