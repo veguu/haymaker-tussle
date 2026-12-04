@@ -188,6 +188,16 @@ local VfxLibrary: { [string]: Texture } = {
 	VsCloudPuffs = t(1027, "vfxstudio", "Images/cloudsdust", 12447064407, 4, 4, 16), -- shaded cartoon cloud puffs
 	UniqueFire = t(1030, "blue", "Unique Fire Explosion", 86644934246125, 4, 4, 16), -- flames that break apart
 	VsCrackWeb = t(1029, "vfxstudio", "Images/Crack_16_Big_01", 93520831389146, 1, 1, 1), -- bright spider-web cracks
+	-- The drawings of the practice impact (study/masterclass/tools/fx_impact.py, after the Jaxelos hit in the owner's
+	-- downloads), used by the Boxer's M1 hit. Numbered from 1101.
+	MxGlow = t(1101, "masterclass", "soft glow", 284205403, 1, 1, 1),
+	MxBurstA = t(1102, "masterclass", "impact burst A", 115257157082446, 4, 4, 16),
+	MxBurstB = t(1103, "masterclass", "impact burst B", 13736993818, 4, 4, 16),
+	MxBurstC = t(1104, "masterclass", "impact burst C", 12385813444, 1, 1, 1),
+	MxSpikes = t(1105, "masterclass", "thrown spikes", 129378836572027, 4, 4, 16),
+	MxSpeck = t(1106, "masterclass", "speck", 13047163430, 1, 1, 1),
+	MxSmokeRollA = t(1107, "masterclass", "rolling smoke A", 16867375106, 4, 4, 16),
+	MxSmokeRollB = t(1108, "masterclass", "rolling smoke B", 135225004857852, 4, 4, 16),
 }
 
 return VfxLibrary

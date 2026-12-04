@@ -18,6 +18,7 @@ local function load(path: string, extra: { [string]: any }?): any
 		NumberSequenceKeypoint = roblox.NumberSequenceKeypoint,
 		NumberRange = roblox.NumberRange,
 		ColorSequence = roblox.ColorSequence,
+		ColorSequenceKeypoint = roblox.ColorSequenceKeypoint, -- a layer whose colour changes over its life (`over`)
 		Enum = roblox.Enum,
 		math = math,
 		string = string,

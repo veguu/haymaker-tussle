@@ -189,10 +189,22 @@ function M1Play.hit(target: Model, attacker: Model?, strength: number): boolean
 	end
 	-- The contact point: the front of the torso, toward the attacker, clear of a guard held in front of the chest
 	-- (seen in Studio 2026-12-02: centred in the torso, the hit was hidden behind the body and its arms).
-	local at = torso.Position - away * (torso.Size.Z / 2 + HIT_STANDOFF * tall)
+	-- A kit may lift its hit (`hitLift`, torso heights): the attacker's own camera looks down over their shoulder, and a
+	-- hit at chest height is hidden behind their head and glove (seen in Studio 2026-12-03).
+	local at = torso.Position
+		- away * (torso.Size.Z / 2 + HIT_STANDOFF * tall)
+		+ Vector3.yAxis * (kit.hitLift or 0) * tall
 	local anchors = {
 		torso = { cframe = M1Fx.frame(at, away, Vector3.yAxis) },
 		behind = { cframe = M1Fx.frame(at + away * 0.15 * tall, away, Vector3.yAxis) },
+		-- past the body, on the side the blow leaves by
+		through = {
+			cframe = M1Fx.frame(
+				at + away * (torso.Size.Z + (HIT_STANDOFF + 0.3) * tall),
+				away,
+				Vector3.yAxis
+			),
+		},
 	}
 	local floor = FxKit.floorUnder(at, 6)
 	if floor then

@@ -51,6 +51,7 @@ export type Layer = {
 	finisher: boolean?, -- only on the finisher, dash and charged swings
 	points: number?, -- arc anchors: this many points along the arc
 	studs: boolean?, -- sizes and speeds in studs, not in the effect's unit (the arc's radius, the torso)
+	world: boolean?, -- stays where it was emitted and does not ride the body (a hit marks the place it landed)
 }
 export type Kit = {
 	palette: { [string]: Color3 },
@@ -229,7 +230,9 @@ function M1Fx.emitter(
 	if layer.squash then
 		e.Squash = plainSeq(layer.squash)
 	end
-	e.LockedToPart = true
+	-- A launched body flies off at once (seen in Studio 2026-12-03: the whole hit rode away on the victim's chest), so a
+	-- `world` layer is left behind at the contact.
+	e.LockedToPart = not layer.world
 	e:SetAttribute("EmitCount", layer.count)
 	return e
 end
