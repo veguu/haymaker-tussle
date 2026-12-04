@@ -31,30 +31,37 @@ UP=float(sys.argv[2]) if len(sys.argv)>2 else 0.
 # A third word tries another family punch in a skill at the old punch's loudness: python tools/sounds.py cosmo 0 family1/n4 -> out/sfx/cosmo_n4.wav
 import ladder
 PUNCH=sys.argv[3] if len(sys.argv)>3 else ""
+# Version 8 (2026-12-04). Star Crusher: the skill punch s5 (deep body, bright crack) beat the old mix; the two sharp M1s lost to it. Ink Rise: +3 stays,
+# +6 is "too loud, could be fine for a huge hit but not a regular one".
+# Measured the same day: every generated main hit plays with almost nothing under 90 Hz, because G() cuts its lows at 60 to 300 Hz (the old "little bass" rule),
+# while every hit the owner likes is sub-led. M() is a skill's main hit; the word `lows` in place of a punch name builds the mix with those cuts off
+# (python tools/sounds.py moon 0 lows -> out/sfx/moon_lows.wav), to be judged against the mix as it is. Nothing else changes.
+LOWS=PUNCH=="lows"; PUNCH="" if LOWS else PUNCH
+M=lambda n,lo=70,hi=0: G(n,0 if LOWS else lo,hi)
 def punch(m,frame,old,fam="",up=0.):
     """the skill's punch: `old` is the generated one it had (-5 dB peak, by its loudest moment); a family punch goes in exactly as loud as that, plus `up` dB"""
     f=PUNCH or fam
     if not f: at(m,old,frame,-5); return
     x=P(f); x=x/np.abs(x).max(); hit(m,x,frame,-5+ladder.loud_hit(old/np.abs(old).max())-ladder.loud_hit(x)+up+UP)
 def cosmo():
-    m=Mix(5); m.put(G("gather2",150),24,-17); m.hush(62,108); punch(m,110,G("punch1")); at(m,G("light2",95),122,-9); return m                    # a star gathers; the punch; the galaxy opens
+    m=Mix(5); m.put(G("gather2",150),24,-17); m.hush(62,108); punch(m,110,G("punch1"),"family3/s5"); at(m,G("light2",95),122,-9); return m                    # a star gathers; the punch; the galaxy opens
 def cross():
     m=Mix(5); at(m,G("claw2",150,9000),60,-15); m.hush(95,112); at(m,L("ref/Roblox_Fire_Fury_FireHit"),116,-6); return m                            # the run; the fire hit the owner likes best
 def thunder():
-    m=Mix(5); at(m,G("claw1",150,7000),29,-20); at(m,T(G("thunder1",120),.4,.15),67,-12); m.hush(84,88); at(m,G("thunder2",60),91,-5); return m      # off the ground; the bolt; the landing
+    m=Mix(5); at(m,G("claw1",150,7000),29,-20); at(m,T(G("thunder1",120),.4,.15),67,-12); m.hush(84,88); at(m,M("thunder2",60),91,-5); return m      # off the ground; the bolt; the landing
 def tidal():
     m=Mix(5); at(m,G("claw1",150,7000),44,-19); at(m,G("waveb1",60),61,-6); return m
 def inkrise():
     m=Mix(5); at(m,G("claw2",150,7000),41,-18); m.hush(45,46); punch(m,49,G("punch2"),"family1/n3",3); return m
 def dawn():
-    m=Mix(5); m.put(G("gather1",150),12,-17); m.hush(76,80); at(m,G("light1"),84,-6); return m
+    m=Mix(5); m.put(G("gather1",150),12,-17); m.hush(76,80); at(m,M("light1"),84,-6); return m
 def claw():
     m=Mix(5); at(m,G("claw1",150,7000),61,-18); at(m,G("clawb1",90,8500),75,-7); return m
 def moon():
-    m=Mix(5); at(m,G("moonthrow3",150,9000),55,-17); at(m,G("mblock1",140),75,-15); m.hush(101,106); at(m,G("mburst1",110),107,-5); return m
+    m=Mix(5); at(m,G("moonthrow3",150,9000),55,-17); at(m,G("mblock1",140),75,-15); m.hush(101,106); at(m,M("mburst1",110),107,-5); return m
 def spike():
-    m=Mix(5); at(m,G("csmack2",260),75,-12); at(m,G("cslam2",190),100,-6); m.hush(112,117); at(m,G("starb3",300),118,-9); at(m,G("ccatch2",150,8000),165,-19); return m
+    m=Mix(5); at(m,G("csmack2",260),75,-12); at(m,M("cslam2",190),100,-6); m.hush(112,117); at(m,G("starb3",300),118,-9); at(m,G("ccatch2",150,8000),165,-19); return m
 def mix():                                                                              # Bloom
     m=Mix(7); m.put(L("Button Arp Twinkle"),22,-20); m.put(L("leaf2"),98,-21); m.hush(150,180); m.put(L("b_magic3"),180,-8); m.put(L("Button Arp Twinkle"),280,-21); return m
 if __name__=="__main__":
-    n=sys.argv[1]; globals()[n]().save(n+("_"+os.path.basename(PUNCH) if PUNCH else "")+("_up%g"%UP if UP else ""),dict(thunder=.62,tidal=.8,dawn=.8).get(n,.85))
+    n=sys.argv[1]; globals()[n]().save(n+("_"+os.path.basename(PUNCH) if PUNCH else "")+("_up%g"%UP if UP else "")+("_lows" if LOWS else ""),dict(thunder=.62,tidal=.8,dawn=.8).get(n,.85))

@@ -41,16 +41,21 @@ Sub-led (under 90 Hz louder than 90-300 Hz by 1 to 7 dB), 2 to 3 % of the energy
 | family1/s2.wav | skill punch | yes alone: "the cutoff drops too quickly, like high to low" = the bright part vanishes and only the low thump is left (confirmed). Less limiting and a longer tail: both "same". In Star Crusher's mix it LOST to the old generated punch, and lost again 3 dB louder |
 | family2/s3.wav | skill punch | better than s1; not judged alone |
 | family1/f1.wav, s1.wav | - | almost: "a muffled explosion". Both use the take at 30.2 s: do not use that take |
-| family3/s4.wav, s5.wav | skill punch | not judged: only the body goes down 12 %, the crack keeps 5 % (build_family3.sh). s5 is in pair round mix2; s4 came out as dark as s2 |
+| family3/s5.wav | skill punch | WON in Star Crusher's mix against the old generated punch. Only the body goes down 12 %; the crack keeps the M1's 5 % (build_family3.sh). This is the skill punch recipe |
+| family3/s4.wav | - | not judged; the same recipe on the dark take, came out as dark as s2 |
 
 The swing take at 27.2 s is the dark one: n2 ("a little muffled"), s2 and s4 all use it (1.3 to 1.5 % of their energy over 2 kHz; the picks have 2.2 to 2.6).
 
-## In the practice skills (`study/masterclass/tools/sounds.py`, version 7)
+## In the practice skills (`study/masterclass/tools/sounds.py`, version 8)
 
-- Ink Rise: n3, 3 dB louder than the generated punch it replaced. The owner's blind pairs: n3 beat the old punch, and 3 dB louder beat that.
-- Star Crusher: still the old generated punch. The owner preferred the old mix to s2. A punch there is followed 12 frames later by the
-  galaxy sound, so long lows pile up; n4, n1 and s5 are being tried against the old mix (pair round mix2).
+- Ink Rise: n3, 3 dB louder than the generated punch it replaced. Blind pairs: n3 beat the old punch, +3 beat that, and +6 lost:
+  "too loud, could be fine for a huge hit but not a regular one". So +3 is a regular skill punch and +6 is the level of a huge hit.
+- Star Crusher: s5 at the old punch's loudness. Blind pairs: the old mix beat s2 (dark, "the bright part vanishes"), n4 and n1 (the sharp
+  M1s); s5 beat the old mix. A skill punch needs the deep body AND a bright crack. My own theory (long lows pile up before the next
+  sound, so short sharp punches fit) was wrong in every row: when the owner gives a reason, test that reason first.
 - A replacement goes in at the old punch's LOUDNESS, not its peak (a family punch is about 7 dB louder at the same peak), and is placed
   by where it starts. `python tools/sounds.py <skill> <dB up> <family file>` builds a trial mix.
+- The other skills' main hits are generated and were playing with their lows cut at 60 to 300 Hz; `python tools/sounds.py <skill> 0 lows`
+  builds the mix with the cut off (pair round mix3 asks which the owner prefers).
 
 Nothing here is uploaded to Roblox or in the game.
