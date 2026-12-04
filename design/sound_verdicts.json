@@ -2702,6 +2702,334 @@
      "an explosion 0.45"
     ]
    }
+  },
+  {
+   "id": "picks-punch4-A",
+   "date": "2026-12-04",
+   "verdict": "liked",
+   "theme": "fist",
+   "rung": "m1",
+   "kind": "single",
+   "sure": true,
+   "what": "Pick round punch4, sound A (n4.wav): does it sound like a punch? Heard blind, on headphones, at matched loudness. Built by sfx-lab/build_family1.sh, M1 recipe: a swing-to-thud on a body punch, pitched down 5 %",
+   "words": "yes (sounds impactful. its a little sharp rather than heavy regarding impact but its not bad at all)",
+   "reading": [],
+   "files": [
+    "sfx-lab/family1/n4.wav"
+   ],
+   "source": "chat 2026-12-04, picks line",
+   "numbers": {
+    "sfx-lab/family1/n4.wav": {
+     "sub": -2.0,
+     "body": -6.2,
+     "lowmid": -11.0,
+     "mid": -13.8,
+     "high": -18.1,
+     "sub_minus_body": 4.2,
+     "body_minus_mid": 7.6,
+     "over_2k_pct": 2.5,
+     "low_tone": -7.7,
+     "crest": 14.7,
+     "seconds": 0.4,
+     "attack_ms": 35,
+     "lows_peak_after_ms": 20,
+     "lows_last_ms": 85
+    }
+   },
+   "heard": {
+    "sfx-lab/family1/n4.wav": [
+     "a heavy body blow 0.53",
+     "a punch 0.50",
+     "a drum 0.23"
+    ]
+   }
+  },
+  {
+   "id": "picks-punch4-B",
+   "date": "2026-12-04",
+   "verdict": "liked",
+   "theme": "fist",
+   "rung": "m1",
+   "kind": "single",
+   "sure": true,
+   "what": "Pick round punch4, sound B (n2.wav): does it sound like a punch? Heard blind, on headphones, at matched loudness. Built by sfx-lab/build_family1.sh, M1 recipe: a swing-to-thud on a body punch, pitched down 5 %",
+   "words": "yes (sounds impactful but seems a little muffled)",
+   "reading": [],
+   "files": [
+    "sfx-lab/family1/n2.wav"
+   ],
+   "source": "chat 2026-12-04, picks line",
+   "numbers": {
+    "sfx-lab/family1/n2.wav": {
+     "sub": -1.4,
+     "body": -8.1,
+     "lowmid": -10.2,
+     "mid": -16.7,
+     "high": -20.2,
+     "sub_minus_body": 6.6,
+     "body_minus_mid": 8.6,
+     "over_2k_pct": 1.5,
+     "low_tone": -10.2,
+     "crest": 13.1,
+     "seconds": 0.42,
+     "attack_ms": 65,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 135
+    }
+   },
+   "heard": {
+    "sfx-lab/family1/n2.wav": [
+     "a punch 0.57",
+     "a heavy body blow 0.57",
+     "a wet splat 0.33"
+    ]
+   }
+  },
+  {
+   "id": "picks-punch4-C",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "fist",
+   "rung": "m1 finisher",
+   "kind": "single",
+   "sure": true,
+   "what": "Pick round punch4, sound C (f1.wav): does it sound like a punch? Heard blind, on headphones, at matched loudness. Built by sfx-lab/build_family1.sh, finisher recipe: one heavy swing-to-thud alone, pitched down 8 %",
+   "words": "almost (sounds like a muffled explosion)",
+   "reading": [],
+   "files": [
+    "sfx-lab/family1/f1.wav"
+   ],
+   "source": "chat 2026-12-04, picks line",
+   "numbers": {
+    "sfx-lab/family1/f1.wav": {
+     "sub": -2.0,
+     "body": -5.7,
+     "lowmid": -11.1,
+     "mid": -16.7,
+     "high": -21.1,
+     "sub_minus_body": 3.7,
+     "body_minus_mid": 10.9,
+     "over_2k_pct": 1.3,
+     "low_tone": -6.4,
+     "crest": 11.4,
+     "seconds": 0.43,
+     "attack_ms": 5,
+     "lows_peak_after_ms": 20,
+     "lows_last_ms": 200
+    }
+   },
+   "heard": {
+    "sfx-lab/family1/f1.wav": [
+     "a fire explosion 0.49",
+     "an explosion 0.46",
+     "a heavy body blow 0.45"
+    ]
+   }
+  },
+  {
+   "id": "picks-punch4-D",
+   "date": "2026-12-04",
+   "verdict": "liked",
+   "theme": "fist",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Pick round punch4, sound D (s2.wav): does it sound like a punch? Heard blind, on headphones, at matched loudness. Built by sfx-lab/build_family1.sh, new skill rung: thud pitched down 12 % on a body punch, 0.6 s",
+   "words": "yes (the cutoff drops too quickly, like high to low)",
+   "reading": [],
+   "files": [
+    "sfx-lab/family1/s2.wav"
+   ],
+   "source": "chat 2026-12-04, picks line",
+   "numbers": {
+    "sfx-lab/family1/s2.wav": {
+     "sub": -1.5,
+     "body": -7.0,
+     "lowmid": -11.8,
+     "mid": -17.4,
+     "high": -20.8,
+     "sub_minus_body": 5.5,
+     "body_minus_mid": 10.4,
+     "over_2k_pct": 1.3,
+     "low_tone": -8.7,
+     "crest": 13.7,
+     "seconds": 0.55,
+     "attack_ms": 15,
+     "lows_peak_after_ms": 95,
+     "lows_last_ms": 60
+    }
+   },
+   "heard": {
+    "sfx-lab/family1/s2.wav": [
+     "a heavy body blow 0.55",
+     "a punch 0.54",
+     "a drum 0.38"
+    ]
+   }
+  },
+  {
+   "id": "picks-punch4-E",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "fist",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Pick round punch4, sound E (s1.wav): does it sound like a punch? Heard blind, on headphones, at matched loudness. Built by sfx-lab/build_family1.sh, new skill rung: thud pitched down 12 % on a body punch, 0.6 s",
+   "words": "almost (a little better cutoff than C but still like an explosion)",
+   "reading": [],
+   "files": [
+    "sfx-lab/family1/s1.wav"
+   ],
+   "source": "chat 2026-12-04, picks line",
+   "numbers": {
+    "sfx-lab/family1/s1.wav": {
+     "sub": -1.6,
+     "body": -6.4,
+     "lowmid": -11.9,
+     "mid": -17.7,
+     "high": -22.5,
+     "sub_minus_body": 4.8,
+     "body_minus_mid": 11.2,
+     "over_2k_pct": 0.9,
+     "low_tone": -6.9,
+     "crest": 12.3,
+     "seconds": 0.56,
+     "attack_ms": 30,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 200
+    }
+   },
+   "heard": {
+    "sfx-lab/family1/s1.wav": [
+     "a fire explosion 0.45",
+     "a heavy body blow 0.44",
+     "an explosion 0.41"
+    ]
+   }
+  },
+  {
+   "id": "picks-punch4-F",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "fist",
+   "rung": "m1",
+   "kind": "single",
+   "sure": true,
+   "what": "Pick round punch4, sound F (n1.wav): does it sound like a punch? Heard blind, on headphones, at matched loudness. Built by sfx-lab/build_family1.sh, M1 recipe: a swing-to-thud on a body punch, pitched down 5 %",
+   "words": "almost (too sharp)",
+   "reading": [],
+   "files": [
+    "sfx-lab/family1/n1.wav"
+   ],
+   "source": "chat 2026-12-04, picks line",
+   "numbers": {
+    "sfx-lab/family1/n1.wav": {
+     "sub": -2.4,
+     "body": -6.1,
+     "lowmid": -9.2,
+     "mid": -13.9,
+     "high": -17.2,
+     "sub_minus_body": 3.6,
+     "body_minus_mid": 7.9,
+     "over_2k_pct": 3.0,
+     "low_tone": -8.1,
+     "crest": 14.4,
+     "seconds": 0.42,
+     "attack_ms": 95,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 65
+    }
+   },
+   "heard": {
+    "sfx-lab/family1/n1.wav": [
+     "a heavy body blow 0.57",
+     "a punch 0.51",
+     "a drum 0.29"
+    ]
+   }
+  },
+  {
+   "id": "picks-punch4-G",
+   "date": "2026-12-04",
+   "verdict": "liked",
+   "theme": "fist",
+   "rung": "m1",
+   "kind": "single",
+   "sure": true,
+   "what": "Pick round punch4, sound G (n3.wav): does it sound like a punch? Heard blind, on headphones, at matched loudness. Built by sfx-lab/build_family1.sh, M1 recipe: a swing-to-thud on a body punch, pitched down 5 %",
+   "words": "yes (sounds heavy, like a last hit or something)",
+   "reading": [],
+   "files": [
+    "sfx-lab/family1/n3.wav"
+   ],
+   "source": "chat 2026-12-04, picks line",
+   "numbers": {
+    "sfx-lab/family1/n3.wav": {
+     "sub": -2.3,
+     "body": -6.9,
+     "lowmid": -8.6,
+     "mid": -12.5,
+     "high": -19.5,
+     "sub_minus_body": 4.6,
+     "body_minus_mid": 5.6,
+     "over_2k_pct": 2.3,
+     "low_tone": -6.3,
+     "crest": 13.8,
+     "seconds": 0.42,
+     "attack_ms": 65,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 80
+    }
+   },
+   "heard": {
+    "sfx-lab/family1/n3.wav": [
+     "a heavy body blow 0.52",
+     "a punch 0.40",
+     "a fire explosion 0.32"
+    ]
+   }
+  },
+  {
+   "id": "picks-punch4-H",
+   "date": "2026-12-04",
+   "verdict": "liked",
+   "theme": "fist",
+   "rung": "m1 finisher",
+   "kind": "single",
+   "sure": true,
+   "what": "Pick round punch4, sound H (f3.wav): does it sound like a punch? Heard blind, on headphones, at matched loudness. Built by sfx-lab/build_family1.sh, finisher recipe: one heavy swing-to-thud alone, pitched down 8 %",
+   "words": "yes (maybe a little too cut-off on the drop off point)",
+   "reading": [],
+   "files": [
+    "sfx-lab/family1/f3.wav"
+   ],
+   "source": "chat 2026-12-04, picks line",
+   "numbers": {
+    "sfx-lab/family1/f3.wav": {
+     "sub": -3.1,
+     "body": -4.7,
+     "lowmid": -9.7,
+     "mid": -14.0,
+     "high": -16.8,
+     "sub_minus_body": 1.6,
+     "body_minus_mid": 9.3,
+     "over_2k_pct": 3.3,
+     "low_tone": -6.0,
+     "crest": 13.6,
+     "seconds": 0.43,
+     "attack_ms": 50,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 120
+    }
+   },
+   "heard": {
+    "sfx-lab/family1/f3.wav": [
+     "a heavy body blow 0.55",
+     "a punch 0.50",
+     "a drum 0.36"
+    ]
+   }
   }
  ],
  "references": [
@@ -2791,6 +3119,15 @@
    "about": "pick round punch4: does it sound like a punch (A family1/n4, B n2, C f1, D s2, E s1, F n1, G n3, H f3). All eight are NEW punches built the November way (sfx-lab/build_family1.sh) from unused takes of the same two recordings: n = swing-thud on a body punch (M1 recipe), f = one heavy swing-thud alone (finisher recipe), s = a new rung for skills, pitched down 12 %, 0.6 s. No November pick is in the round.",
    "expect": "A=yes B=yes C=yes (heavy) D=yes E=almost (muffled or dull) F=yes G=yes H=yes",
    "why": "Every one sits inside the picks' ranges: sub-led by 1.6 to 6.6 dB, 0.9 to 3.3 % over 2 kHz, peak-over-level 7.4 to 10.5 dB, within 10 dB of the loudest moment for 67 to 148 ms, and the listening model finds them 0.64 to 0.95 like the picks (the picks among themselves 0.63 to 0.94; generated takes 0.3 to 0.6). E is the darkest (0.9 % over 2 kHz, highs at -22.5) with a 43 ms rise, the two things called muffled or soft before.",
+   "outcome": "A=yes(a little sharp rather than heavy) B=yes(a little muffled) C=almost(a muffled explosion) D=yes(cutoff drops too quickly) E=almost(still like an explosion) F=almost(too sharp) G=yes(heavy, like a last hit) H=yes(a little too cut-off). 6 of 8 right; C and F were almost where I said yes. 5 yes, 3 almost, 0 no, against 0 yes from 22 generated takes.",
+   "right": "partly"
+  },
+  {
+   "n": 6,
+   "date": "2026-12-04",
+   "about": "pair round fix1: which version is the better punch (a n1 vs n1_a swing layer 2 dB quieter; b n2 vs n2_a swing layer 2 dB louder; c f3 vs f3_t 0.6 s instead of 0.45; d s2 vs s2_a 3 dB less into the limiter; e s2 vs s2_b 0.85 s instead of 0.6; f s1 vs s3 another take; g f1 vs f2 another take). The fixed version plays as: a=2 b=2 c=1 d=2 e=2 f=1 g=2",
+   "expect": "a=2 b=2 c=1 d=same e=2 f=1 g=2: the fixed version wins everywhere except d, where I expect no audible difference",
+   "why": "Each fix answers one note by one step. n1_a's top fell from 3.0 to 2.2 % over 2 kHz (the picks: 2.2 to 2.6); n2_a's rose from 1.5 to 2.0 %. f3_t keeps the take's own ring. For s2 I am unsure what 'the cutoff drops too quickly, like high to low' means, so d and e test two readings: ducking by the limiter (d) and length (e); the numbers of d barely moved, so I expect e. f and g drop the take that both 'explosion' verdicts shared.",
    "outcome": null,
    "right": null
   }
