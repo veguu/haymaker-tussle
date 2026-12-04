@@ -33,6 +33,9 @@ function ReworkPlaceholderController:KnitStart()
 		return
 	end
 	local player = Players.LocalPlayer
+	-- The developer's lines (numbers, states, Bloodlust counts): Studio and the place's admins. Players only see
+	-- the bar.
+	local developer = RunService:IsStudio() or player:GetAttribute("HT_Admin") == true
 	local hud = (Knit.GetController("MovementController") :: any).Hud
 	local meterCfg = CombatConfig.Meter
 
@@ -79,7 +82,8 @@ function ReworkPlaceholderController:KnitStart()
 	label.TextSize = 12
 	label.TextColor3 = FILL
 	label.TextStrokeTransparency = 0.4
-	label.Text = "METER (placeholder)"
+	label.Text = ""
+	label.Visible = developer
 	label.Parent = bar
 
 	gui.Parent = player:WaitForChild("PlayerGui")
@@ -112,7 +116,9 @@ function ReworkPlaceholderController:KnitStart()
 		fill.Size = UDim2.fromScale(math.clamp(set / topSpeed, 0, 1), 1)
 		fill.BackgroundColor3 = if meter >= meterCfg.Max then FILL_FULL else FILL
 		tick.Position = UDim2.fromScale(math.clamp(speed / topSpeed, 0, 1), 0.5)
-		label.Text = `METER {math.floor(meter + 0.5)}   set {set}   speed {speed} (placeholder)`
+		if developer then
+			label.Text = `METER {math.floor(meter + 0.5)}   set {set}   speed {speed}`
+		end
 	end)
 
 	local placeholders: any = CombatConfig.Placeholders
@@ -120,7 +126,7 @@ function ReworkPlaceholderController:KnitStart()
 
 	-- THE MOVE LINE, above the gear bar: what is charging and how far, blocking, your own airtime (M1 slams),
 	-- and for a moment the last block, counter or miss.
-	if placeholders.MoveState then
+	if placeholders.MoveState and developer then
 		local status = Instance.new("TextLabel")
 		status.Name = "MoveState"
 		status.AnchorPoint = Vector2.new(0.5, 1)
@@ -182,9 +188,7 @@ function ReworkPlaceholderController:KnitStart()
 					)
 				end
 			end
-			local all = if #lines > 0
-				then "BLOODLUST (placeholder)\n" .. table.concat(lines, "\n")
-				else ""
+			local all = if #lines > 0 then "BLOODLUST\n" .. table.concat(lines, "\n") else ""
 			if all ~= shownLust then
 				shownLust = all
 				lust.Text = all
@@ -195,10 +199,7 @@ function ReworkPlaceholderController:KnitStart()
 	-- THE KIT BUTTONS, left edge: a developer's test setting (Studio, or the place's admins) that wears one
 	-- of the four active kits at once, even mid-round. Ordinary players pick their kit on the existing
 	-- Classes page between rounds; this only saves a trip there while testing. The server checks who may use it.
-	if
-		placeholders.ClassButtons
-		and (RunService:IsStudio() or player:GetAttribute("HT_Admin") == true)
-	then
+	if placeholders.ClassButtons and developer then
 		local remote = require(ReplicatedStorage.Shared.Net).client("ClassSelect")
 		local book: any = require(ReplicatedStorage.Shared.Config.Abilities)
 		local buttons: { [string]: TextButton } = {}

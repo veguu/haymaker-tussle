@@ -238,8 +238,32 @@ local function kitOf(character: Model?): string?
 	return if typeof(kit) == "string" then kit else nil
 end
 
---- A landed hit on the target, sending them away from the attacker.
-function FxController:HitBurst(target: Model, attacker: Model?, strength: number, tip: Vector3?)
+-- The sound of an M1 landing: m1_hit, and for a strong hit (the launch) the finisher, with its long tail. One sound.
+local function hitSound(root: BasePart, strength: number)
+	Sfx.playLayered(
+		if strength >= cfg.StrongHitSpeed then "m1_finish" else "m1_hit",
+		root,
+		M1_PITCH_VARY
+	)
+end
+
+--- This player's own punch has just met `target` on their own screen: the hit's sound, now. HitBurst is told it was
+--- heard, so the server's word doesn't play it again.
+function FxController:ContactSound(target: Model, strength: number)
+	local root = target:FindFirstChild("HumanoidRootPart")
+	if root and root:IsA("BasePart") then
+		hitSound(root, strength)
+	end
+end
+
+--- A landed hit on the target, sending them away from the attacker. `heard`: its sound has already played.
+function FxController:HitBurst(
+	target: Model,
+	attacker: Model?,
+	strength: number,
+	tip: Vector3?,
+	heard: boolean?
+)
 	local root = target:FindFirstChild("HumanoidRootPart") :: BasePart? -- lihfolk-ignore: findfirstchild-chain (a type cast, nil-checked just below)
 	if not root then
 		return
@@ -271,9 +295,10 @@ function FxController:HitBurst(target: Model, attacker: Model?, strength: number
 		end
 	end
 
-	-- The punch (m1_hit); a strong hit (the launch) is the finisher (m1_finish, with its long tail) and the
-	-- launch's whoosh.
-	Sfx.playLayered(if strong then "m1_finish" else "m1_hit", root, M1_PITCH_VARY)
+	if not heard then
+		hitSound(root, strength)
+	end
+	-- a strong hit's launch has its whoosh as well
 	if strong then
 		Sfx.play("launch", root, PITCH_VARY)
 		-- Smoke left along the flight path, so a big launch is readable across the arena (Fx/AirFx).
@@ -349,9 +374,18 @@ end
 -- thing that moves the camera for effect, and it only adds to what's there.
 function FxController:CameraKick(size: number)
 	local camera = workspace.CurrentCamera
-	if not camera then
+	if not camera or Knit.GetController("MenuController"):GetSetting("shake") == false then
 		return
 	end
+	-- A smaller hit never cuts a bigger one's kick short (a heavy punch felt weak whenever anything else landed).
+	local last = self._kick
+	if last then
+		local share = math.clamp((os.clock() - last.at) / cfg.KickShakeSeconds, 0, 1)
+		if size < last.size * (1 - share) * (1 - share) then
+			return
+		end
+	end
+	self._kick = { size = size, at = os.clock() }
 	local name = "HT_CameraKick"
 	RunService:UnbindFromRenderStep(name)
 	local baseFov = self._baseFov or (camera.FieldOfView - kickFov - dashFov - speedFov)
@@ -1036,9 +1070,7 @@ function FxController:KnitInit()
 	task.spawn(InfernoFx.preload)
 	task.spawn(FrostFx.preload)
 	task.spawn(BeastFx.preload)
-	task.spawn(DragonFx.preload, (Abilities.KitSwings :: any).Breath.Range)
-	task.spawn(BruiserFx.preload)
-	task.spawn(TricksterFx.preload)
+	-- (the archived Dragon, Bruiser and Trickster effects are made if they are ever needed)
 	task.spawn(SkillFx.preload, Abilities.Cyclone.Range)
 	local made = Instance.new("Folder")
 	made.Name = "HT_Fx"
@@ -1083,6 +1115,15 @@ local function driftSmoke(character: Model)
 end
 
 function FxController:KnitStart()
+	do
+		local menu = Knit.GetController("MenuController")
+		FxKit.setFull(menu:GetSetting("effects") ~= false)
+		menu.SettingChanged:Connect(function(id: string, on: boolean)
+			if id == "effects" then
+				FxKit.setFull(on)
+			end
+		end)
+	end
 	-- STUDIO ONLY: the M1 effects' review (design/kits/m1_vfx_blueprint_v1.md section 9.2). Setting the local
 	-- player's attribute HT_M1Preview to "side|step|charge|target|nonce" plays that M1 on our own character exactly as a
 	-- real one goes (the clip, the swing at its strike, the hit on the named model at the strike) without the server.

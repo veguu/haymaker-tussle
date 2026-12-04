@@ -28,6 +28,7 @@ local HitRules = require(ReplicatedStorage.Shared.Core.HitRules)
 local Moves = require(ReplicatedStorage.Shared.Core.Moves)
 local VelocityMeter = require(ReplicatedStorage.Shared.Core.VelocityMeter)
 local Net = require(ReplicatedStorage.Shared.Net)
+local DashPath = require(script.Parent.Parent.DashPath)
 
 local cfg: any = CombatConfig
 local inputCfg: ComboInput.Settings = CombatConfig.Input
@@ -78,6 +79,7 @@ function MoveController:KnitStart()
 	local selfAir = false
 	local selfAirAt = 0
 	local pendingStrength = 0 -- the takeoff strength of the jump just asked for
+	local spaceAt: number? = nil -- Space pressed in the air, kept a moment in case the floor is about to be there
 	local dashReadyAt = 0
 	local dashUntil = 0 -- a dash is flying until then (for the camera)
 	local chargeFxOn = false
@@ -141,22 +143,10 @@ function MoveController:KnitStart()
 		return params
 	end
 
-	-- A dash's length once walls are counted. The whole path is swept with the body's width before it moves
-	-- (and its centre line too, for anything it already overlaps at the start), so even a near-instant dash
-	-- stops at a thin wall.
+	-- A dash's length once walls are counted (DashPath).
 	local function clip(from: Vector3, dir: Vector3, distance: number): number
-		local params = solidParams()
-		local reach = distance + cfg.Dash.WallMargin
-		local wall: number? = nil
-		local swept = workspace:Spherecast(from, 1.4, dir * reach, params)
-		if swept then
-			wall = swept.Distance
-		end
-		local line = workspace:Raycast(from, dir * reach, params)
-		if line and (wall == nil or line.Distance < wall) then
-			wall = line.Distance
-		end
-		return Moves.clipDash(distance, wall, cfg.Dash.WallMargin)
+		local margin = cfg.Dash.WallMargin
+		return Moves.clipDash(distance, DashPath.wall(from, dir, distance + margin), margin)
 	end
 
 	-- The floor's height under a flat point, looking down from well above it; nil over the void.
@@ -492,11 +482,48 @@ function MoveController:KnitStart()
 		state.blocking = false
 	end
 
-	local function perform(action: ComboInput.Action, ctx: ComboInput.Context, now: number)
-		local handler = run[action.move]
-		if handler then
-			handler(action, ctx, now)
+	-- THE QUEUE: a dash, propulsion or uppercut asked for inside the last moment of a recovery (or of the dash's own
+	-- wait) is remembered and goes the first frame it can, like an M1. The server needs its keys still down when the
+	-- move arrives, so their releases wait with it.
+	local QUEUED = { dash = true, propulsion = true, uppercut = true }
+	local queued: { action: ComboInput.Action, at: number }? = nil
+	local heldUps: { string } = {}
+
+	local function waitFor(move: string, now: number): number
+		if move == "uppercut" then
+			return combat:ReadyAt() - now
 		end
+		local ready = if player:GetAttribute("HT_TrainingFree") == true then now else dashReadyAt
+		return math.max(ready, endlag:BusyUntil()) - now
+	end
+
+	local function perform(
+		action: ComboInput.Action,
+		ctx: ComboInput.Context,
+		now: number,
+		last: boolean? -- it has waited already: now or never
+	)
+		local handler = run[action.move]
+		if not handler then
+			return
+		end
+		if QUEUED[action.move] and not last then
+			local wait = waitFor(action.move, now)
+			if wait > 0 and wait <= cfg.Timing.QueueSeconds then
+				queued = { action = action, at = now + wait }
+				return
+			end
+		end
+		handler(action, ctx, now)
+	end
+
+	-- The queued move is done with, gone off or not: the key releases that waited for it go now.
+	local function endQueue()
+		queued = nil
+		for _, name in heldUps do
+			send("up", name)
+		end
+		table.clear(heldUps)
 	end
 
 	-- One key edge. The key's move (if it made one) is told to the server BEFORE the edge that ends its
@@ -505,10 +532,19 @@ function MoveController:KnitStart()
 		local now = os.clock()
 		local ctx = context()
 		if down then
+			if queued then
+				endQueue() -- a new press: what was waiting is off
+			end
 			send("down", name)
+			local inAir = not ctx.grounded
+			if name == "Space" and movement.Hud.coyote then
+				ctx.grounded = true -- just off an edge: the jump still goes
+			end
 			local action = ComboInput.press(machine, inputCfg, name, now, ctx)
 			if action then
 				perform(action, ctx, now)
+			elseif name == "Space" then
+				spaceAt = if inAir and ctx.canAct and machine.used.Space then now else nil
 			end
 			return action
 		end
@@ -516,7 +552,11 @@ function MoveController:KnitStart()
 		if action and action.move ~= "punch" then
 			perform(action, ctx, now)
 		end
-		send("up", name)
+		if queued and (name == "Q" or name == "Space") then
+			table.insert(heldUps, name)
+		else
+			send("up", name)
+		end
 		return action
 	end
 
@@ -574,6 +614,7 @@ function MoveController:KnitStart()
 	end)
 	-- Hit: whatever airtime this was, it is not yours any more, and its slam is gone with it.
 	movement.Knocked:Connect(function()
+		spaceAt = nil
 		takeoff = nil
 		selfAir = false
 	end)
@@ -596,6 +637,7 @@ function MoveController:KnitStart()
 	end)
 
 	local function reset()
+		endQueue()
 		ComboInput.clear(machine)
 		takeoff, selfAir = nil, false
 		dashReadyAt, dashUntil = 0, 0
@@ -613,6 +655,9 @@ function MoveController:KnitStart()
 	local function followGuard(character: Model)
 		character:GetAttributeChangedSignal("HT_Blocking"):Connect(function()
 			local on = character:GetAttribute("HT_Blocking") ~= nil
+			if on and not physical.F then
+				return -- a quick tap: the guard is down again here, and the server's is on its way down
+			end
 			if on ~= state.blocking and character == player.Character then
 				if on then
 					combat:DropHold()
@@ -662,6 +707,22 @@ function MoveController:KnitStart()
 		local now = os.clock()
 		local ctx = context()
 		local character = body()
+
+		-- Pressed just before landing: the jump goes as the feet touch down.
+		if spaceAt then
+			if now - spaceAt > cfg.Timing.QueueSeconds or not ctx.canAct or machine.blocking then
+				spaceAt = nil
+			elseif ctx.grounded and not movement:IsFlying() and not movement:IsDiving() then
+				spaceAt = nil
+				perform({ move = "jump", holds = { Space = 0 } }, ctx, now)
+			end
+		end
+		if queued and (not ctx.canAct or machine.blocking) then
+			endQueue()
+		elseif queued and now >= queued.at then
+			perform(queued.action, ctx, now, true)
+			endQueue()
+		end
 
 		-- A hold that ran to its longest goes off by itself; a lock throws away whatever was pending.
 		local action = ComboInput.tick(machine, inputCfg, now, ctx)

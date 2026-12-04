@@ -54,8 +54,12 @@ function EndlagController:Landed()
 	end
 end
 
---- The server refused the last move, so it never happened: the lock goes back to what it was.
-function EndlagController:Undo()
+--- The server refused the last move, so it never happened: the lock goes back to what it was. With `move`, only if
+--- that is still the last one.
+function EndlagController:Undo(move: string?)
+	if move and lastMove ~= move then
+		return
+	end
 	busyUntil = before
 	lastMove = nil
 end

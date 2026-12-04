@@ -300,6 +300,22 @@ return {
 		)
 	end,
 
+	["a tap that waited in the queue is still a tap"] = function()
+		local keep = GameConfig.Punch.ReleaseKeepSeconds
+		-- Held 0.09 s, let go at 10.09, thrown 0.12 s later: the server must see a 0.09 s hold, not 0.21.
+		local held, fromRelease = HitRules.held(nil, { held = 0.09, at = 10.09 }, 10.21, keep)
+		assert(held == 0.09 and fromRelease)
+		assert(HitRules.charge(RULES, held) == 0, "so it comes out as a tap")
+		assert(HitRules.charge(RULES, 0.21) > 0, "(it used to be a charged punch)")
+		-- A new press held past an old release is its own hold.
+		local charged, old = HitRules.held(10.3, { held = 0.09, at = 10.09 }, 11.3, keep)
+		assert(not old and math.abs((charged :: number) - 1) < 1e-9)
+		-- Still down (a hold that ran to its longest): timed to now.
+		local full = HitRules.held(10, nil, 12, keep)
+		assert(full == 2)
+		assert((HitRules.held(nil, nil, 12, keep)) == nil, "nothing was held")
+	end,
+
 	["the old game's numbers are overridden in place, and the clash is retired"] = function()
 		local config: any = { Clash = { Enabled = true, Seconds = 2.5 }, Stagger = { Max = 100 } }
 		CombatConfig.applyOverrides(config)

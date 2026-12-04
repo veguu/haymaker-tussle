@@ -297,6 +297,85 @@ local function carrierOn(body: BasePart, name: string): Part
 	return part
 end
 
+-- ---- reusing ----------------------------------------------------------------------------------------------------
+
+-- The swing and the hit of an M1 are played more than anything else in a fight, always from the same few layer lists, so
+-- their carriers are kept and used again (opts.pooled). A carrier is one use's until its longest layer is over; a busy one
+-- is never taken, another is made. The same emitters, set the same way: only the making is saved.
+type Slot = { attachment: Attachment, emitter: ParticleEmitter }
+type Rig = {
+	carrier: Part,
+	weld: WeldConstraint,
+	slots: { [number]: Slot },
+	busy: boolean,
+	use: number,
+}
+local rigs: { [any]: { Rig } } = {}
+local PARK = CFrame.new(0, -400, 0)
+local FAR = 220 -- studs from the camera: past this an M1's effects are a speck
+
+local function takeRig(layers: { Layer }, body: BasePart, name: string): Rig
+	local list = rigs[layers]
+	if not list then
+		list = {}
+		rigs[layers] = list
+	end
+	for index = #list, 1, -1 do
+		local rig = list[index]
+		if not rig.carrier.Parent then
+			table.remove(list, index) -- it went with the body it was on
+		elseif not rig.busy then
+			rig.busy = true
+			rig.use += 1
+			rig.weld.Enabled = false
+			rig.carrier.CFrame = body.CFrame
+			rig.carrier.Anchored = false
+			rig.weld.Part0 = body
+			rig.weld.Enabled = true
+			return rig
+		end
+	end
+	local carrier = carrierOn(body, name)
+	local rig: Rig = {
+		carrier = carrier,
+		weld = carrier:FindFirstChildOfClass("WeldConstraint") :: WeldConstraint,
+		slots = {},
+		busy = true,
+		use = 1,
+	}
+	table.insert(list, rig)
+	return rig
+end
+
+local function freeRig(rig: Rig, after: number)
+	local use = rig.use
+	task.delay(after, function()
+		if rig.use == use and rig.carrier.Parent then
+			rig.carrier.Anchored = true
+			rig.weld.Enabled = false
+			rig.weld.Part0 = nil
+			rig.carrier.CFrame = PARK
+			rig.busy = false
+		end
+	end)
+end
+
+-- Everything about a layer's emitter that changes from one play to the next (M1Fx.emitter sets the same).
+local function dress(e: ParticleEmitter, layer: Layer, unit: number, hot: number)
+	e:Clear()
+	e.TimeScale = 1
+	e.Size = numberSeq(layer.size, unit)
+	e.Lifetime = NumberRange.new(layer.life[1], layer.life[2] or layer.life[1])
+	e.Brightness = layer.bright * (if layer.hot then hot else 1)
+	local speed = layer.speed or (if layer.orient == "flat" then { 0.001 } else { 0 })
+	e.Speed = NumberRange.new(speed[1] * unit, (speed[2] or speed[1]) * unit)
+	e.Acceleration = (layer.accel or Vector3.zero) * unit
+	local rot = layer.rot or { 0 }
+	e.Rotation = NumberRange.new(rot[1], rot[2] or rot[1])
+	local spin = layer.spin or { 0 }
+	e.RotSpeed = NumberRange.new(spin[1], spin[2] or spin[1])
+end
+
 export type Anchor = { cframe: CFrame, ways: { CFrame }? } -- world frames; `ways` for multi-point anchors
 
 --- Plays `layers` on a carrier welded to `body`. `anchors` maps each layer's `at` to world frames (layers whose
@@ -316,12 +395,22 @@ function M1Fx.play(
 		screenWays: { [string]: Vector3 }?,
 		ending: number,
 		name: string,
+		quality: number?, -- FxKit.QUALITY: the share of the bigger counts this screen plays
+		pooled: boolean?, -- `layers` is one of the kits' own lists, with nothing looping: its carrier is used again
 	}
 ): { ParticleEmitter }
-	local carrier = carrierOn(body, opts.name)
+	if opts.pooled then
+		local camera = Workspace.CurrentCamera
+		if camera and (camera.CFrame.Position - body.Position).Magnitude > FAR then
+			return {}
+		end
+	end
+	local rig = if opts.pooled then takeRig(layers, body, opts.name) else nil
+	local use = if rig then rig.use else 0
+	local carrier = if rig then rig.carrier else carrierOn(body, opts.name)
 	local emitters: { ParticleEmitter } = {}
 	local longest = 0
-	for _, layer in layers do
+	for order, layer in layers do
 		if layer.finisher and not opts.finisher then
 			continue
 		end
@@ -331,22 +420,33 @@ function M1Fx.play(
 		end
 		local frames = anchor.ways or { anchor.cframe }
 		local count = math.max(1, math.floor(layer.count * opts.countScale / #frames + 0.5))
-		for _, world in frames do
+		if count > 3 then
+			count = math.max(3, math.floor(count * (opts.quality or 1) + 0.5)) -- fewer on a phone, as every effect
+		end
+		for point, world in frames do
 			local turn = layer.turn or 0
 			local placed = world
 			if turn ~= 0 then
 				-- clockwise seen from the up axis = a negative turn about it
 				placed = world * CFrame.Angles(0, -math.rad(turn), 0)
 			end
-			local attachment = Instance.new("Attachment")
-			attachment.CFrame = body.CFrame:ToObjectSpace(placed)
-			attachment.Parent = carrier
-			local e = M1Fx.emitter(
-				layer,
-				palette,
-				(if layer.studs then 1 else opts.unit) * opts.scale,
-				opts.hot
-			)
+			local unit = (if layer.studs then 1 else opts.unit) * opts.scale
+			local slot = if rig then rig.slots[order * 64 + point] else nil
+			local attachment: Attachment
+			local e: ParticleEmitter
+			if slot then
+				attachment, e = slot.attachment, slot.emitter
+				attachment.CFrame = body.CFrame:ToObjectSpace(placed)
+				dress(e, layer, unit, opts.hot)
+			else
+				attachment = Instance.new("Attachment")
+				attachment.CFrame = body.CFrame:ToObjectSpace(placed)
+				attachment.Parent = carrier
+				e = M1Fx.emitter(layer, palette, unit, opts.hot)
+				if rig then
+					rig.slots[order * 64 + point] = { attachment = attachment, emitter = e }
+				end
+			end
 			if layer.spin and opts.spinSign and layer.orient == "flat" then
 				e.RotSpeed = NumberRange.new(
 					layer.spin[1] * opts.spinSign,
@@ -373,7 +473,7 @@ function M1Fx.play(
 				e.Enabled = true
 			elseif delay > 0 then
 				task.delay(delay, function()
-					if e.Parent then
+					if e.Parent and (not rig or rig.use == use) then
 						e:Emit(count)
 					end
 				end)
@@ -384,7 +484,11 @@ function M1Fx.play(
 	end
 	-- STUDIO ONLY: the review (blueprint 9.2) holds the effect on screen while it is photographed frozen.
 	if not (RunService:IsStudio() and Workspace:GetAttribute("HT_FxHold") == true) then
-		Debris:AddItem(carrier, longest + 0.15)
+		if rig then
+			freeRig(rig, longest + 0.15)
+		else
+			Debris:AddItem(carrier, longest + 0.15)
+		end
 	end
 	return emitters
 end

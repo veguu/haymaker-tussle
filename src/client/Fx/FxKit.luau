@@ -70,9 +70,16 @@ FxKit.PLAIN = Color3.new(1, 1, 1) -- what a tinted layer is when no colour is pa
 FxKit.FRAME = 1 / 60
 FxKit.H = 5 -- one character height, in studs
 FxKit.BLADE_SIZE = 1.2 -- the Size that draws a blade one stud long
-FxKit.QUALITY = if UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+local DEVICE_QUALITY = if UserInputService.TouchEnabled
+		and not UserInputService.KeyboardEnabled
 	then 0.6
 	else 1
+FxKit.QUALITY = DEVICE_QUALITY
+
+--- The Settings page's Full effects switch: off, every effect plays half its particles.
+function FxKit.setFull(on: boolean)
+	FxKit.QUALITY = if on then DEVICE_QUALITY else DEVICE_QUALITY * 0.5
+end
 
 local PARK = CFrame.new(0, -1000, 0)
 local STILL = NumberRange.new(0)

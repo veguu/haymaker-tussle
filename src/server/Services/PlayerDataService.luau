@@ -16,7 +16,7 @@
 --
 -- WHAT CLIENTS SEE: player attributes, written only here: HT_Coins, HT_OwnedKits ("Base,Tempest"),
 -- HT_Kit (the equipped kit), HT_DataReady (true once the profile is in), HT_DataTemp (true when it
--- won't be saved).
+-- won't be saved), HT_SettingsOff (the Settings switches they turned off).
 
 local DataStoreService = game:GetService("DataStoreService")
 local HttpService = game:GetService("HttpService")
@@ -28,6 +28,8 @@ local Knit = require(ReplicatedStorage.Packages.Knit)
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Abilities = require(ReplicatedStorage.Shared.Config.Abilities)
 local AbilityKit = require(ReplicatedStorage.Shared.Core.AbilityKit)
+local PlayerSettings = require(ReplicatedStorage.Shared.Core.PlayerSettings)
+local Net = require(ReplicatedStorage.Shared.Net)
 
 local STORE_NAME = "HT_PlayerData_v1"
 local LEASE = 90 -- seconds a lock holds without being renewed
@@ -98,6 +100,10 @@ local function publish(self: any, player: Player, entry: Entry)
 	player:SetAttribute("HT_Coins", profile.coins)
 	player:SetAttribute("HT_OwnedKits", AbilityKit.encodeOwned(book, profile.owned))
 	player:SetAttribute("HT_Kit", profile.equipped)
+	player:SetAttribute(
+		"HT_SettingsOff",
+		PlayerSettings.encode(PlayerSettings.sanitize(profile.off))
+	)
 	player:SetAttribute("HT_DataTemp", entry.temp)
 	player:SetAttribute("HT_DataReady", true)
 	self.Changed:Fire(player, profile)
@@ -219,6 +225,7 @@ function PlayerDataService:Update(
 end
 
 function PlayerDataService:KnitInit()
+	self._setting = Net.server("SettingSet")
 	local ok, result = pcall(function()
 		return DataStoreService:GetDataStore(STORE_NAME)
 	end)
@@ -230,6 +237,25 @@ function PlayerDataService:KnitInit()
 end
 
 function PlayerDataService:KnitStart()
+	-- A Settings switch. It only ever changes what its own player sees; it is here to be saved. Two a second is plenty.
+	local lastSet: { [Player]: number } = setmetatable({}, { __mode = "k" }) :: any
+	self._setting.OnServerEvent:Connect(function(player: Player, id: any, on: any, ...)
+		local now = os.clock()
+		if select("#", ...) ~= 0 or now - (lastSet[player] or -math.huge) < 0.1 then
+			return
+		end
+		lastSet[player] = now
+		self:Update(player, function(profile)
+			local changed, off = PlayerSettings.set(PlayerSettings.sanitize(profile.off), id, on)
+			if not changed then
+				return nil
+			end
+			local nextProfile = table.clone(profile)
+			nextProfile.off = off
+			return nextProfile
+		end)
+	end)
+
 	local function join(player: Player)
 		local profile = load(player)
 		if not player.Parent then

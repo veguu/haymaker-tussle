@@ -2,28 +2,17 @@
 import os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import act, stage, posed as B
+import act, stage, bodies as BD
 UP,REL,HIT,END=52,65,75,220
 X,Z,D=-620.,500.,21.
-P_,H_,E_=B.P,B.hands,B.edit; R0=B.rest()
-# low as an animal: chest over the front knee, the claw hand dragged far behind, the other one on its fingers in front
-LOW=H_(E_(B.mix(P_(58),P_(74,mirror=True)),yaw=-46,up=(.2,1,-.62),pos=(0,-.95,.2),face=(0,24),tilt=-8),R=(1.8,-.6,1.5),RE=(1.3,.7,.5),L=(-1.5,-.9,-1.9),LE=(-1.45,.5,-.5))
-LOW2=E_(LOW,yaw=-58,up=(.26,1,-.7),pos=LOW["pos"]+B.A([.05,-.12,.2]))
-HOP=H_(E_(LOW,yaw=-34,up=(0,1,-.2),pos=(0,-.4,0),face=(20,6),tilt=0),R=(2.1,-.5,1.0),L=(-1.5,-.1,-1.5)); HOP.update(RH=B.A([.5,-2.6,.8]),RK=B.A([.5,-.9,-.1]),LH=B.A([-.5,-2.0,.0]),LK=B.A([-.5,-.4,-1.05]))
-# the swing is over: the arm has gone right across, the whole body is one line from the back foot to the hand
-RAKE=E_(B.mix(P_(94),P_(50)),yaw=46,up=(-.22,1,-.6),pos=(0,-.75,-.25),face=(0,10),tilt=8); RAKE=H_(RAKE,L=(-1.9,-.2,1.2),LE=(-1.4,.7,.3)); RAKE.update(R=B.A([-.75,1.3,-2.2]),RE=B.A([1.35,.75,-.3]))
-KEEP=E_(RAKE,up=(-.28,1,-.56),pos=RAKE["pos"]+B.A([0,-.1,0])); KEEP["R"]=B.A([-.95,1.0,-2.15])
-MOVES=[
- dict(at=28,s=1.7,pose=LOW,lag=dict(R=3,L=-2)),dict(at=48,s=2.2,pose=LOW2,feet=False),dict(at=60,s=.8,pose=HOP,fly=True),
- dict(at=REL-1,s=.62,hard=1.15,tail=.12,pose=RAKE,plant=1,via=dict(R=(2.2,-.6,-2.0)),lag=dict(R=2.5,L=3.5,pos=-1)),dict(at=104,s=2.4,pose=KEEP,feet=False),dict(at=160,s=2.7,pose=B.rest(),via=dict(R=(1.5,.2,-2.0)),lag=dict(R=5,L=3)),
-]
 def path(t):
     if t<UP: return None
     u=min((t-UP)/(REL+1-UP),1.); a=2*np.pi*(.2*u+.8*act.smooth(u)) if u<1 else 0.; c,s=np.cos(a),np.sin(a)
     m=np.eye(4); m[0,0],m[0,2],m[2,0],m[2,2]=c,s,-s,c; m[1,3],m[2,3]=1.5*4*u*(1-u),-4.4*u**.9; return m
-THEM=[dict(at=40,s=1.5,pose=dict(up=(0,1,.04),R=(1.6,-.9,-.7),L=(-1.6,-.9,-.7),face=(0,-6))),dict(at=70,s=.9,pose=dict(up=(0,1,.12),pos=(0,-.2,.15),R=(.9,.3,-1.7),L=(-.8,.6,-1.6),face=(0,-14))),dict(at=HIT+7,s=.5,pose=dict(up=(0,1,.55),R=(2.1,1.7,.2),L=(-2.2,1.4,.3),face=(0,30)))]
 def actors():
-    a=B.body(R0,MOVES,END,air=(UP+1,REL),root=path); fly=act.thrown(HIT,(-6,9),up=11,fall=52,spin=88); b=B.dummy(THEM,END,fly); return a,b,fly.land
+    fly=act.thrown(HIT,(-6,9),up=11,fall=52,spin=88)
+    a=BD.put(BD.claw(END),path); b=BD.victim("brace",HIT,END,fly,40,0)
+    return a,b,fly.land
 CAM=[(0,(3.4,1.5,-8.0),(.1,2.3,0),2),(50,(2.6,1.0,-6.4),(.1,1.9,.2),4),(51,(4.4,5.2,6.4),(-.4,1.8,-12),-2),(HIT-1,(4.2,4.8,5.0),(-.4,2.2,-13),-2),(HIT+6,(4.8,4.2,7.2),(-.2,5.0,-16),3),(116,(6.4,3.4,4.6),(-.2,3.4,-12),2),(END,(7.6,2.0,-.6),(-.2,2.9,-5.4),0)]
 def add(S):
     fx,P,A=S.fx,S.P,S.A; E,Gr=fx.E,fx.grow; x=X; gone=(0,1,fx.EVEN); I=S.I
@@ -65,4 +54,4 @@ def add(S):
     p=at("Land",(6,.15,-D-9)); E(p,"Dust",SMOKE,(.5,1.0),Gr(.8,4,.2,.6),["9a9090","4a4444"],B=1,tr=(.35,1,fx.EVEN),rot=(0,360),ori="FC",disc=True,dir="Front",spd=(8,26),spread=(14,180),drag=4,flip="4x4",n=14,env=1)
     S.shift(s,(0.,0.,Z))
 if __name__=="__main__":
-    a,b,land=actors(); act.check(a,"fighter"); act.check(b[:40],"other"); B.wall(a,[0,16,28,48,55,60,64,67,75,100,125,145,165,200])
+    a,b,land=actors(); act.check(a,"fighter"); act.check(b[:60],"other")

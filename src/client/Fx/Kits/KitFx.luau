@@ -105,6 +105,7 @@ local function burst(
 		spinSign = 1,
 		ending = finish,
 		name = "HT_KitFx",
+		quality = FxKit.QUALITY,
 	})
 end
 

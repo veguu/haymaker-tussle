@@ -316,6 +316,14 @@ function Momentum.applyKnock(
 	return nextState
 end
 
+--- A share of the knockback only, its direction kept (an air punch softening a launch).
+function Momentum.scaleKnock(state: State, share: number): State
+	local nextState = table.clone(state)
+	nextState.knockX = (state.knockX or 0) * share
+	nextState.knockZ = (state.knockZ or 0) * share
+	return nextState
+end
+
 --- Adds a push to the knockback without counting as being hit: running speed, steering and any propel
 --- carry on. For a push the body gave itself in the air, or kept when it landed.
 function Momentum.addPush(state: State, cfg: Settings, x: number, z: number): State

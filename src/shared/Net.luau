@@ -67,6 +67,7 @@ export type EventName =
 	| "MoveStarted" -- server to all: this character began this rework move (a name), with one number (its charge, strength or radius) and a point or direction
 	| "DefenceResult" -- server to all: this defender met this attacker's hit with "block", "counter" or "counterMiss"
 	| "BloodlustState" -- server to one client: your Bloodlust toward each fighter: a list of { target, value 0 to 100, open seconds left }
+	| "SettingSet" -- client to server: this Settings switch (its id) is now on or off; saved with the profile
 	| "ClassSelect" -- client to server: wear this ACTIVE KIT now, even mid-round (a kit id); a developer's test setting, Studio and admins only
 	| "SpecialRequest" -- client to server: I pressed my kit's special ("attack" = R, "mobility" = T), with an aim (a Vector3 or nil). The server knows the kit.
 	| "SpecialStarted" -- server to all: this character began this special (a skill id), aimed this way (a Vector3)

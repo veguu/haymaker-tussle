@@ -12,6 +12,9 @@ local LiveLegs = {}
 
 local FADE_IN, FADE_OUT = 0.05, 0.15 -- seconds the walking feet take over in, and hand back in
 local FAR = 110 -- studs from the camera: past this nobody sees a foot
+-- Nor behind the camera or well off the side of the screen (the share of the way it looks), unless right beside it.
+local NEAR, ASIDE = 14, 0.3
+local CHECK_SECONDS = 0.5 -- how often a known body's joints are looked at again
 
 -- `own`: 1 while a kick has the leg (it keeps the clip's motion), 0 otherwise
 type Leg = { joint: Motor6D, side: number, written: CFrame?, animated: CFrame, own: number }
@@ -23,6 +26,7 @@ type Body = {
 	weight: number,
 	written: CFrame?, -- the root joint as this module last left it, and the animation's own
 	animated: CFrame,
+	checkedAt: number,
 }
 local bodies: { [Model]: Body } = setmetatable({}, { __mode = "k" }) :: any
 
@@ -33,8 +37,14 @@ end
 
 local function bodyOf(model: Model): Body?
 	local known = bodies[model]
-	if known and known.rootJoint.Parent and known.legs[1].joint.Parent then
-		return known
+	local now = os.clock()
+	if known then
+		if now - known.checkedAt < CHECK_SECONDS then
+			return known
+		elseif known.rootJoint.Parent and known.legs[1].joint.Parent then
+			known.checkedAt = now
+			return known
+		end
 	end
 	local root = model:FindFirstChild("HumanoidRootPart")
 	local torso = model:FindFirstChild("Torso")
@@ -52,6 +62,7 @@ local function bodyOf(model: Model): Body?
 		},
 		weight = 0,
 		animated = CFrame.identity,
+		checkedAt = now,
 	}
 	bodies[model] = body
 	return body
@@ -104,8 +115,15 @@ end
 function LiveLegs.update(model: Model, dt: number, stepping: boolean, kicking: string?)
 	local body = bodyOf(model)
 	local camera = workspace.CurrentCamera
-	if not body or (camera and (camera.CFrame.Position - body.root.Position).Magnitude > FAR) then
+	if not body then
 		return
+	end
+	if camera then
+		local to = body.root.Position - camera.CFrame.Position
+		local away = to.Magnitude
+		if away > FAR or (away > NEAR and to:Dot(camera.CFrame.LookVector) < away * ASIDE) then
+			return
+		end
 	end
 	local rootJoint, root = body.rootJoint, body.root
 	if stepping and not body.walker then

@@ -274,6 +274,24 @@ function AbilityController:Use(slot: string): boolean
 	-- Still recovering from the last move (Core/Endlag): a mobility skill doesn't start. (Attack
 	-- skills are swings, and CombatController holds those back itself.)
 	local endlag = Knit.GetController("EndlagController")
+	-- Pressed inside the last moment of a recovery, a special is remembered and goes the first frame it can, like
+	-- an M1 (CombatConfig.Timing.QueueSeconds). The last press wins.
+	local wait = endlag:BusyUntil() - os.clock()
+	if
+		(CombatConfig.Specials :: any)[skill.id]
+		and wait > 0
+		and wait <= CombatConfig.Timing.QueueSeconds
+	then
+		self._queue = (self._queue or 0) + 1
+		local mine = self._queue
+		task.delay(wait, function()
+			if self._queue == mine then
+				self:Use(slot)
+			end
+		end)
+		return true
+	end
+	self._queue = (self._queue or 0) + 1
 	if slot == "mobility" and endlag:IsBusy() then
 		self.SkillBlocked:Fire(slot)
 		return false

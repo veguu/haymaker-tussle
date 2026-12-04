@@ -99,6 +99,7 @@ end
 -- move, punch, dash or use a skill (Q included). Each punch of the string starts it over. A freeze
 -- already holding them is left alone, and ice that ends doesn't end a stun.
 local stuns: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
+local stunEnds: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any -- when that stun ends
 -- While a string's stun lasts, an ObjectValue of this name in the target points at the puncher: whoever
 -- moves the target's body (its own client, or DummyService) locks it in front of them (Combat.lockSpot).
 local DRAG_NAME = "HT_DraggedBy"
@@ -126,7 +127,8 @@ local function setDrag(target: Model, by: Model?, spot: Vector3?)
 end
 
 --- Stuns `target` for `seconds` (a punch of a string), held by `by` at `spot` (world) while it lasts. False
---- when it can't be (not alive, pinned).
+--- when it can't be (not alive, pinned). A punch of a string starts the stun over; any other hit only ever makes it
+--- longer (a light tick from someone else used to free a fighter from a string).
 function StatusService:Stun(target: Model, seconds: number, by: Model?, spot: Vector3?): boolean
 	if
 		typeof(seconds) ~= "number"
@@ -137,12 +139,18 @@ function StatusService:Stun(target: Model, seconds: number, by: Model?, spot: Ve
 	then
 		return false
 	end
+	local length = math.min(seconds, MAX_SECONDS)
+	local ends = os.clock() + length
+	if by == nil and stuns[target] and ends <= (stunEnds[target] or -math.huge) then
+		return true
+	end
 	nextToken += 1
 	local token = nextToken
 	stuns[target] = token
+	stunEnds[target] = ends
 	target:SetAttribute(STUN_ATTRIBUTE, true)
 	setDrag(target, by, spot)
-	task.delay(math.min(seconds, MAX_SECONDS), function()
+	task.delay(length, function()
 		if stuns[target] == token then
 			stuns[target] = nil
 			if target.Parent then

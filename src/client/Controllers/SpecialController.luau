@@ -114,6 +114,8 @@ local function moveOf(skillId: string, cfg: any): any?
 	return nil
 end
 
+local DashPath = require(script.Parent.Parent.DashPath)
+
 local SpecialController = Knit.CreateController({
 	Name = "SpecialController",
 })
@@ -129,6 +131,7 @@ function SpecialController:KnitStart()
 	local endlag = Knit.GetController("EndlagController")
 
 	local lastUse: { [string]: number } = {}
+	local undo: { id: string, lastUse: number? }? = nil -- what the last press changed, should the server refuse it
 	local casting: string? = nil -- the special running on this body, by this client's own clock
 	local castToken = 0
 
@@ -148,33 +151,13 @@ function SpecialController:KnitStart()
 			and character:GetAttribute("HT_Spectating") == nil
 			and character:GetAttribute("HT_Ultimate") == nil
 			and character:GetAttribute("HT_Frozen") == nil
-			and character:GetAttribute("HT_Blocking") == nil
+			and not Knit.GetController("MoveController").State.blocking
 	end
 
-	local function solidParams(): RaycastParams
-		local params = RaycastParams.new()
-		params.FilterType = Enum.RaycastFilterType.Exclude
-		params.FilterDescendantsInstances = CollectionService:GetTagged(COMBATANT_TAG)
-		params.RespectCanCollide = true
-		params.IgnoreWater = true
-		return params
-	end
-
-	-- A travelling special's length once walls are counted: its whole path is swept with the body's width
-	-- before the body moves, so a fast blink stops at a thin wall.
+	-- A travelling special's length once walls are counted (DashPath).
 	local function clip(from: Vector3, dir: Vector3, distance: number): number
-		local params = solidParams()
-		local reach = distance + CombatConfig.Dash.WallMargin
-		local wall: number? = nil
-		local swept = workspace:Spherecast(from, 1.4, dir * reach, params)
-		if swept then
-			wall = swept.Distance
-		end
-		local line = workspace:Raycast(from, dir * reach, params)
-		if line and (wall == nil or line.Distance < wall) then
-			wall = line.Distance
-		end
-		return Moves.clipDash(distance, wall, CombatConfig.Dash.WallMargin)
+		local margin = CombatConfig.Dash.WallMargin
+		return Moves.clipDash(distance, DashPath.wall(from, dir, distance + margin), margin)
 	end
 
 	local function facing(root: BasePart): Vector3
@@ -594,6 +577,7 @@ function SpecialController:KnitStart()
 		then
 			return false
 		end
+		undo = { id = skillId, lastUse = lastUse[skillId] }
 		lastUse[skillId] = now
 		castToken += 1
 		local token = castToken
@@ -668,6 +652,13 @@ function SpecialController:KnitStart()
 			end
 			if character ~= player.Character or type(skillId) ~= "string" then
 				return
+			end
+			-- The server turned the press down (a hit got there first): it never happened, so its cooldown and its
+			-- recovery come back.
+			if why == "refused" and undo and undo.id == skillId then
+				lastUse[skillId] = undo.lastUse :: any
+				undo = nil
+				endlag:Undo(skillId)
 			end
 			if casting == skillId then
 				casting = nil

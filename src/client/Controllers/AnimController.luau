@@ -392,12 +392,32 @@ type Fighter = {
 	-- (AirTumble, Slammed, HitSkid) stay off and the flinches show (the gap study: AirTumble averaged them away)
 	cutscene: boolean,
 	clipName: string?, -- the whole-body pose clip the ultimate's timeline is driving (SyncClip)
+	kit: string?, -- whose kit's clips are loaded on top of the shared ones (wearKit)
+	weights: { [AnimationTrack]: number }, -- the weight each always-running loop was last given (setWeight)
+	owed: number, -- seconds of update a far fighter is behind by (FAR_STEPS)
 	stretched: { part: BasePart, size: Vector3, joint: Motor6D?, c1: CFrame }?, -- an arm mid-smear (StretchArm)
 }
 
 local animations: { [string]: Animation } = {}
 local fighters: { [Model]: Fighter } = {}
 local baseC1s: { [Motor6D]: CFrame } = {}
+-- Past FAR_STUDS from the camera a fighter's animation is worked out every FAR_STEPS frames.
+local FAR_STUDS, FAR_STEPS = 90, 3
+
+-- Which remade kit's clip this is, by its prefix; nil for the shared ones. A fighter only loads the shared clips and its
+-- own kit's (a full round is 25 fighters, and every kit's clips on every one of them was 4000 tracks).
+local clipKits: { [string]: string } = {}
+local function kitOfClip(name: string): string?
+	if not clipKits[name] then
+		clipKits[name] = "" -- shared, unless one of these matches
+		for kitId, prefix in ELEMENTAL_PREFIX do
+			if string.sub(name, 1, #prefix) == prefix and animations[name] then
+				clipKits[name] = kitId
+			end
+		end
+	end
+	return if clipKits[name] ~= "" then clipKits[name] else nil
+end
 
 local function clamp01(value: number): number
 	return math.clamp(value, 0, 1)
@@ -443,10 +463,17 @@ local function setUpFighter(model: Model): Fighter?
 		spinSeconds = 1,
 		dashing = false,
 		cutscene = false,
+		weights = {},
+		owed = 0,
 	}
-	for name, animation in animations do
+	-- One clip's track, with its strike's callbacks. Loaded when first asked for, if it wasn't with the rest.
+	local function load(name: string): AnimationTrack?
+		local animation = animations[name]
+		if not animation then
+			return nil
+		end
 		local track = (animator :: Animator):LoadAnimation(animation)
-		fighter.tracks[name] = track
+		rawset(fighter.tracks, name, track)
 		if Clips[name].strike then
 			track:GetMarkerReachedSignal(STRIKE_EVENT):Connect(function()
 				-- The lead-in was slowed to the windup. From the strike on, the swing plays at its own pace.
@@ -469,6 +496,17 @@ local function setUpFighter(model: Model): Fighter?
 				end
 			end)
 		end
+		return track
+	end
+	setmetatable(fighter.tracks :: any, {
+		__index = function(_, name: string): AnimationTrack?
+			return load(name)
+		end,
+	})
+	for name in animations do
+		if not kitOfClip(name) then
+			load(name)
+		end
 	end
 	-- These run the whole time and are only ever faded, so they never restart mid-stride.
 	for _, name in
@@ -488,22 +526,49 @@ local function setUpFighter(model: Model): Fighter?
 			track:Play(0, OFF_WEIGHT)
 		end
 	end
-	for kitId, name in ELEMENTAL_STANCES do
-		for _, looped in { name, KIT_BLOCKS[kitId] } do
-			local track = fighter.tracks[looped]
-			if track then
-				track:Play(0, OFF_WEIGHT)
-			end
-		end
-	end
 	fighters[model] = fighter
 	return fighter
 end
 
-local function setWeight(track: AnimationTrack?, weight: number, fade: number?)
-	if track then
-		track:AdjustWeight(math.max(weight, OFF_WEIGHT), fade or cfg.FadeSeconds)
+-- The fighter has put on another kit: its clips are loaded now (so its first swing is ready), its stance and block run
+-- like the shared loops, and the last kit's are let go.
+local function wearKit(fighter: Fighter, kit: string?)
+	for _, name in { ELEMENTAL_STANCES[fighter.kit or ""], KIT_BLOCKS[fighter.kit or ""] } do
+		local track = name and rawget(fighter.tracks, name)
+		if track then
+			track:Stop(cfg.FadeSeconds)
+			fighter.weights[track] = nil
+		end
 	end
+	fighter.kit = kit
+	if not kit then
+		return
+	end
+	for name in animations do
+		if kitOfClip(name) == kit then
+			local _ = fighter.tracks[name]
+		end
+	end
+	for _, name in { ELEMENTAL_STANCES[kit], KIT_BLOCKS[kit] } do
+		local track = name and fighter.tracks[name]
+		if track then
+			track:Play(0, OFF_WEIGHT)
+		end
+	end
+end
+
+-- The weight of one of the loops that are only ever faded. Given only when it changes.
+local function setWeight(fighter: Fighter, track: AnimationTrack?, weight: number, fade: number?)
+	if not track then
+		return
+	end
+	weight = math.max(weight, OFF_WEIGHT)
+	local last = fighter.weights[track]
+	if last and math.abs(last - weight) < 0.01 and (weight > OFF_WEIGHT or last <= OFF_WEIGHT) then
+		return
+	end
+	fighter.weights[track] = weight
+	track:AdjustWeight(weight, fade or cfg.FadeSeconds)
 end
 
 -- A running swing's body turn, at this moment in its clip. It's in degrees toward the punch.
@@ -677,6 +742,10 @@ local function updateFighter(model: Model, dt: number)
 	-- The stock Animate script clears every track on a character when it starts, which can be
 	-- after we set up. If the always-on guard has stopped, load them all again.
 	if fighter and fighter.tracks.Guard and not fighter.tracks.Guard.IsPlaying then
+		-- (and let the cleared ones go: an Animator only takes 256)
+		for _, old in fighter.tracks do
+			old:Destroy()
+		end
 		fighter = nil
 	end
 	fighter = fighter or setUpFighter(model)
@@ -809,6 +878,9 @@ local function updateFighter(model: Model, dt: number)
 	applyBodyOffset(fighter, now, airborne, dt)
 
 	local kit = kitOf(model)
+	if kit ~= fighter.kit then
+		wearKit(fighter, kit)
+	end
 
 	-- Being knocked about in the air: stretched while launched, trailing when driven down.
 	local air = model:GetAttribute("HT_Air")
@@ -819,11 +891,12 @@ local function updateFighter(model: Model, dt: number)
 	local slammed = knocked and air == nil and velocity.Y < -cfg.SlammedFallSpeed
 	local onFloorHit = now - fighter.floorHitAt < 0.26
 	setWeight(
+		fighter,
 		fighter.tracks.AirTumble,
 		if knocked and airborne and not slammed and not onFloorHit then 1 else 0,
 		FAST_FADE
 	)
-	setWeight(fighter.tracks.Slammed, if slammed then 1 else 0, FAST_FADE)
+	setWeight(fighter, fighter.tracks.Slammed, if slammed then 1 else 0, FAST_FADE)
 
 	-- Knocked backward along the floor: heels dug in. When the slide ends, the weight rocks forward.
 	local look = root.CFrame.LookVector
@@ -831,7 +904,12 @@ local function updateFighter(model: Model, dt: number)
 	local skidding = not airborne
 		and now - fighter.hitAt < cfg.SkidHoldSeconds
 		and sliding < -cfg.SkidMinSpeed
-	setWeight(fighter.tracks.HitSkid, if skidding and not fighter.cutscene then 1 else 0, FAST_FADE)
+	setWeight(
+		fighter,
+		fighter.tracks.HitSkid,
+		if skidding and not fighter.cutscene then 1 else 0,
+		FAST_FADE
+	)
 	local settleAfterSkid = fighter.tracks.BrakeSettle
 	if fighter.skidding and not skidding and not airborne and settleAfterSkid then
 		settleAfterSkid:Play(FAST_FADE, 0.8, 1)
@@ -900,15 +978,17 @@ local function updateFighter(model: Model, dt: number)
 		local stride
 		if fighter.dashing then
 			-- a scripted dash (the ultimate's rush): full sprint at the top stride, whatever the body's velocity says
-			setWeight(sprint, 1, FAST_FADE)
+			setWeight(fighter, sprint, 1, FAST_FADE)
 			stride = cfg.RunRampEnd * cfg.RunPaceMax
 		else
 			local blend =
 				clamp01((speed - cfg.SprintBlendLow) / (cfg.SprintBlendHigh - cfg.SprintBlendLow))
-			setWeight(sprint, if grounded and not braking then blend else 0)
+			setWeight(fighter, sprint, if grounded and not braking then blend else 0)
 			stride = ramp * pace
 		end
-		sprint:AdjustSpeed(stride)
+		if math.abs(sprint.Speed - stride) > 0.01 then
+			sprint:AdjustSpeed(stride)
+		end
 	end
 	-- Standing: an elemental kit stands in its own stance, arms included; everyone else boxes (Stance and Guard).
 	local standing = if grounded
@@ -918,26 +998,24 @@ local function updateFighter(model: Model, dt: number)
 		else 0
 	local ownName = kit and ELEMENTAL_STANCES[kit]
 	local ownStance = if ownName then fighter.tracks[ownName] else nil
-	for _, name in ELEMENTAL_STANCES do
-		local track = fighter.tracks[name]
-		if track then
-			setWeight(track, if track == ownStance then standing else 0)
-		end
-	end
-	setWeight(fighter.tracks.Stance, if ownStance then 0 else standing)
-	setWeight(fighter.tracks.Guard, if ownStance then 1 - standing else 1, 0.15)
+	setWeight(fighter, ownStance, standing)
+	setWeight(fighter, fighter.tracks.Stance, if ownStance then 0 else standing)
+	setWeight(fighter, fighter.tracks.Guard, if ownStance then 1 - standing else 1, 0.15)
 	-- Blocking (F held; the server's HT_Blocking): the high guard, over everything but a swing.
 	-- A kit with its own block (KIT_BLOCKS) holds that; the rest hold the boxing one.
-	local blocking = model:GetAttribute("HT_Blocking") == true
+	-- Your own shows the moment you press or let go (MoveController), not a round trip later.
+	local blocking = if model == game:GetService("Players").LocalPlayer.Character
+		then Knit.GetController("MoveController").State.blocking
+		else model:GetAttribute("HT_Blocking") == true
 	local blockName = kit and KIT_BLOCKS[kit]
 	local kitBlock = blockName and fighter.tracks[blockName]
-	setWeight(fighter.tracks.BlockHoldRun, if blocking and not kitBlock then 1 else 0, 0.08)
-	for _, name in KIT_BLOCKS do
-		local track = fighter.tracks[name]
-		if track then
-			setWeight(track, if blocking and track == kitBlock then 1 else 0, 0.08)
-		end
-	end
+	setWeight(
+		fighter,
+		fighter.tracks.BlockHoldRun,
+		if blocking and not kitBlock then 1 else 0,
+		0.08
+	)
+	setWeight(fighter, kitBlock or nil, if blocking then 1 else 0, 0.08)
 
 	-- The skid shows at once, as strongly as how fast you were going. When it ends the momentum rocks
 	-- you forward over your feet, unless you're running again, which simply takes over.
@@ -947,9 +1025,9 @@ local function updateFighter(model: Model, dt: number)
 	local brakeShare = clamp01(fighter.brakeSpeed / maxSpeed)
 	local brake = fighter.tracks.Brake
 	if braking then
-		setWeight(brake, math.max(cfg.BrakeWeightMin, brakeShare), cfg.BrakeFadeIn)
+		setWeight(fighter, brake, math.max(cfg.BrakeWeightMin, brakeShare), cfg.BrakeFadeIn)
 	else
-		setWeight(brake, 0, cfg.BrakeFadeOut)
+		setWeight(fighter, brake, 0, cfg.BrakeFadeOut)
 	end
 	local settle = fighter.tracks.BrakeSettle
 	if settle then
@@ -1520,6 +1598,16 @@ function AnimController:StrikeTip(model: Model?): Vector3?
 	return nil
 end
 
+--- This player's own fist has just met someone on their own screen, before the server has said so (CombatController):
+--- a short freeze of the punch at its contact, lighter than a confirmed hit's. `strength` is the launch it would have.
+function AnimController:ContactStop(attacker: Model, strength: number)
+	local fighter = fighters[attacker]
+	if fighter then
+		local share = clamp01(strength / cfg.HitStopFullStrength) * 0.5
+		freezePose(fighter, cfg.HitStopMin + (cfg.HitStopMax - cfg.HitStopMin) * share)
+	end
+end
+
 --- A hit has landed: the puncher's pose freezes for a moment sized to the hit. The one hit takes a
 --- pained pose that says how hard and from where, frozen on its first frame through the stop while
 --- they shake, and their whole body is thrown over away from the hit and springs back. All of it is
@@ -1529,12 +1617,13 @@ function AnimController:HitLanded(
 	target: Model,
 	strength: number,
 	step: number?,
-	stopSeconds: number? -- a cutscene's freeze (Ultimates Blow.freeze): the hit-stop holds this long instead
+	stopSeconds: number?, -- a cutscene's freeze (Ultimates Blow.freeze): the hit-stop holds this long instead
+	felt: boolean? -- the attacker's own screen already froze the punch at its contact (ContactStop)
 )
 	local share = clamp01(strength / cfg.HitStopFullStrength)
 	local stop = stopSeconds or (cfg.HitStopMin + (cfg.HitStopMax - cfg.HitStopMin) * share)
 	local attackerFighter = attacker and fighters[attacker]
-	if attackerFighter then
+	if attackerFighter and not felt then
 		if attackerFighter.lastSide == "Uppercut" then
 			stop += cfg.UppercutHitStopExtra
 		end
@@ -1682,16 +1771,41 @@ function AnimController:KnitStart()
 		)
 	end
 
+	local frame = 0
 	RunService.RenderStepped:Connect(function(dt: number)
 		local seen: { [Model]: boolean } = {}
-		for _, instance in CollectionService:GetTagged(COMBATANT_TAG) do
+		local camera = workspace.CurrentCamera
+		local from = if camera then camera.CFrame.Position else Vector3.zero
+		for index, instance in CollectionService:GetTagged(COMBATANT_TAG) do
 			if instance:IsA("Model") then
 				seen[instance] = true
-				updateFighter(instance, dt)
+				local fighter = fighters[instance]
+				local root = fighter and instance.PrimaryPart
+				if fighter then
+					fighter.owed += dt
+				end
+				if
+					fighter
+					and root
+					and not fighter.cutscene
+					and (index + frame) % FAR_STEPS ~= 0
+					and (root.Position - from).Magnitude > FAR_STUDS
+				then
+					continue -- its turn comes, with the time it missed
+				end
+				updateFighter(instance, if fighter then fighter.owed else dt)
+				if fighter then
+					fighter.owed = 0
+				end
 			end
 		end
+		frame += 1
 		for model in fighters do
 			if not seen[model] then
+				local joint = fighters[model].rootJoint
+				if joint and not model.Parent then
+					baseC1s[joint] = nil -- gone for good: nothing keeps the body it was part of
+				end
 				fighters[model] = nil
 			end
 		end

@@ -192,6 +192,14 @@ local function clearWhite(state: any)
 	end
 end
 
+--- The ultimate is over, or was cut short: whatever is still up comes down (the white world, the burning fist).
+function FlashoverFx.finish(state: any)
+	clearWhite(state)
+	for _, burning in state.fist or {} do
+		burning.Enabled = false
+	end
+end
+
 --- The cues, given UltimateFx's own sound and impact-frame tools.
 function FlashoverFx.cues(tools: Tools): { [string]: (any, any) -> () }
 	local cues: { [string]: (any, any) -> () } = {}

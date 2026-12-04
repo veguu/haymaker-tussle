@@ -357,14 +357,19 @@ function Moves.defend(
 	stagger: number,
 	hitstun: number,
 	breaksGuard: boolean?,
-	fromCounter: boolean?
+	fromCounter: boolean?,
+	credit: number? -- seconds the counter's press spent on its way here: they count toward its startup
 ): Defence
 	if fromCounter or not blocking then
 		return { result = "none", launch = launch, stagger = stagger, hitstun = hitstun, shove = 0 }
 	end
 	-- The counter has its own startup: it catches a hit from CounterStartup after its M1 to CounterWindow.
 	local since = if counterAt then now - counterAt else -1
-	if since >= (cfg.CounterStartup or 0) and since <= cfg.CounterWindow then
+	if
+		counterAt
+		and since + math.max(credit or 0, 0) >= (cfg.CounterStartup or 0)
+		and since <= cfg.CounterWindow
+	then
 		return { result = "counter", launch = 0, stagger = 0, hitstun = 0, shove = cfg.CounterShove }
 	end
 	if breaksGuard then
