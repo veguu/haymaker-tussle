@@ -10,6 +10,7 @@
 -- heavy punch): see FxController.
 
 local ContentProvider = game:GetService("ContentProvider")
+local RunService = game:GetService("RunService")
 local Debris = game:GetService("Debris")
 local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
@@ -38,6 +39,10 @@ export type Options = {
 local TEMPLATES = "SfxTemplates"
 local TAIL = 0.5 -- grace after the sound ends before the clone is destroyed
 local FADE_SECONDS = 0.15
+-- A sound this far from the camera can't be heard under a fight (they fade with distance), so it isn't played. Swings
+-- are the most common and the quietest.
+local HEARD_STUDS = 260
+local HEARD_BY_ROLE = { swing_heavy = 130, punch_swing = 130 }
 
 local lastTake: { [string]: number } = {}
 
@@ -120,6 +125,20 @@ function Sfx.play(
 		local entry = SoundBank[role]
 		if not entry or #entry.takes == 0 then
 			warn(`[Sfx] no such role: {role}`)
+			return nil
+		end
+		local camera = workspace.CurrentCamera
+		local at = if parent and parent:IsA("BasePart")
+			then parent.Position
+			elseif parent and parent:IsA("Attachment") then parent.WorldPosition
+			else nil
+		if
+			at
+			and camera
+			and (at - camera.CFrame.Position).Magnitude > ((HEARD_BY_ROLE :: any)[role] or HEARD_STUDS)
+			and RunService:IsClient()
+			and not entry.looped
+		then
 			return nil
 		end
 		-- The role's own way of playing (entry.play) under the caller's: the caller wins, except that pitch

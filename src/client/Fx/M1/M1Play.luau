@@ -71,6 +71,7 @@ local function opts(
 		spinSign = 1,
 		ending = ending,
 		name = name,
+		quality = FxKit.QUALITY,
 	}
 end
 
@@ -156,13 +157,9 @@ function M1Play.strike(character: Model, record: Record)
 		else root.Position + look * 2
 	anchors.fist = { cframe = M1Fx.frame(fist, look, Vector3.yAxis) }
 	anchors.ahead = { cframe = M1Fx.frame(fist + look * 0.5, look, Vector3.yAxis) }
-	M1Fx.play(
-		root,
-		kit.swing,
-		kit.palette,
-		anchors,
-		opts(kit, 1, record.finisher, record.charge, M1Fx.SWING_END, "HT_M1Swing")
-	)
+	local o = opts(kit, 1, record.finisher, record.charge, M1Fx.SWING_END, "HT_M1Swing")
+	o.pooled = true
+	M1Fx.play(root, kit.swing, kit.palette, anchors, o)
 end
 
 --- An M1 landing on `target` (FxController:HitBurst). False when `attacker` threw no M1 lately (the caller keeps its
@@ -202,6 +199,7 @@ function M1Play.hit(target: Model, attacker: Model?, strength: number): boolean
 	end
 	local o = opts(kit, tall, record.finisher, record.charge, M1Fx.HIT_END, "HT_M1Hit")
 	o.screenWays = { default = away }
+	o.pooled = true
 	local emitters = M1Fx.play(torso, kit.hit, kit.palette, anchors, o)
 	-- the particles stop with the body through the hit-stop (AnimController:HitLanded's own sizing)
 	local cfg: any = GameConfig.Animation
