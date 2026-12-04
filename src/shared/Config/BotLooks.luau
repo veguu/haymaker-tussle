@@ -39,8 +39,16 @@ return {
 		},
 	} :: { { Id: string, Pieces: { Piece } } },
 
-	-- A hood is the colour of its shirt: one texture for each (asset ids; none yet means the one on the model).
-	HoodTextures = {} :: { [string]: string },
+	-- A hood is the colour of its shirt: one texture for each (an orange one is already on the model).
+	HoodTextures = {
+		Crimson = "rbxassetid://112619514536455",
+		Cobalt = "rbxassetid://91949481312696",
+		Violet = "rbxassetid://137294378594898",
+		Pink = "rbxassetid://87587820429141",
+		Lemon = "rbxassetid://111697960698411",
+		Charcoal = "rbxassetid://77351673521565",
+		Turquoise = "rbxassetid://102430919940747",
+	} :: { [string]: string },
 
 	-- Every one of these stands out on all four maps' floors (measured: design/bots/cast_board.py).
 	Shirts = {
