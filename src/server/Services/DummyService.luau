@@ -275,9 +275,15 @@ end
 
 local function applyStationary(dummy: Dummy, on: boolean)
 	local root = Combatants.rootOf(dummy.model)
+	local was = dummy.stationary
 	dummy.stationary = on
 	dummy.model:SetAttribute(Combatants.STATIONARY_ATTRIBUTE, if on then true else nil)
-	paint(dummy.model, if on then STATIONARY_COLOUR else PHYSICS_COLOUR)
+	-- (a dummy made with a colour of its own keeps it: a round's bots were all painted the training orange here)
+	if on then
+		paint(dummy.model, STATIONARY_COLOUR)
+	elseif was or not dummy.spec.colour then
+		paint(dummy.model, dummy.spec.colour or PHYSICS_COLOUR)
+	end
 	if dummy.label then
 		dummy.label.Text = labelText(dummy)
 	end
