@@ -1,0 +1,1929 @@
+{
+ "about": "Every verdict the owner has given on a sound, in their own words, with the files where they still exist. tools: study/masterclass/tools/verdicts.py. 'verdict' is one of liked, picked, kept, mixed, rejected, wanted (the owner describing what they want), unjudged. 'sure' = false means I am not certain these files are the ones the words were about. 'reading' is MY reading of what the words were about, not the owner's.",
+ "entries": [
+  {
+   "id": "fire-hit",
+   "date": "2026-12-03",
+   "verdict": "liked",
+   "theme": "fire",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "The fire hit from a Roblox fire kit (Fire Fury), used as recorded",
+   "words": null,
+   "note": "No exact quote in my notes: recorded as the one they like best of everything in the practice skills.",
+   "reading": [
+    "anchor"
+   ],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_FireHit.wav"
+   ],
+   "source": "memory sfx-crisp-like-jojo, sfx-generate-one-style",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_FireHit.wav": {
+     "sub": -2.0,
+     "body": -6.0,
+     "lowmid": -12.4,
+     "mid": -14.1,
+     "high": -16.0,
+     "sub_minus_body": 4.0,
+     "body_minus_mid": 8.1,
+     "over_2k_pct": 4.0,
+     "low_tone": -7.9,
+     "crest": 14.5,
+     "seconds": 2.05,
+     "attack_ms": 85,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 260
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_FireHit.wav": [
+     "a fire explosion 0.67",
+     "an explosion 0.58",
+     "a deep boom 0.41"
+    ]
+   }
+  },
+  {
+   "id": "m1-picks",
+   "date": "2026-11-16",
+   "verdict": "picked",
+   "theme": "fist",
+   "rung": "m1",
+   "kind": "single",
+   "sure": true,
+   "what": "M1 hits 1 to 3: swing-to-thud recordings with body punches, pitched down 4 to 5 %",
+   "words": null,
+   "note": "Picked by ear from a reel after six rounds.",
+   "reading": [
+    "anchor"
+   ],
+   "files": [
+    "sfx-lab/final/m1_hit_1.wav",
+    "sfx-lab/final/m1_hit_2.wav",
+    "sfx-lab/final/m1_hit_3.wav"
+   ],
+   "source": "sfx-lab/final/PICKS.md",
+   "numbers": {
+    "sfx-lab/final/m1_hit_1.wav": {
+     "sub": -2.0,
+     "body": -7.1,
+     "lowmid": -9.3,
+     "mid": -13.3,
+     "high": -17.9,
+     "sub_minus_body": 5.1,
+     "body_minus_mid": 6.2,
+     "over_2k_pct": 2.5,
+     "low_tone": -9.1,
+     "crest": 14.4,
+     "seconds": 0.41,
+     "attack_ms": 90,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 65
+    },
+    "sfx-lab/final/m1_hit_2.wav": {
+     "sub": -1.6,
+     "body": -7.7,
+     "lowmid": -11.0,
+     "mid": -14.8,
+     "high": -17.1,
+     "sub_minus_body": 6.2,
+     "body_minus_mid": 7.1,
+     "over_2k_pct": 2.5,
+     "low_tone": -9.1,
+     "crest": 14.4,
+     "seconds": 0.41,
+     "attack_ms": 10,
+     "lows_peak_after_ms": 20,
+     "lows_last_ms": 125
+    },
+    "sfx-lab/final/m1_hit_3.wav": {
+     "sub": -1.8,
+     "body": -7.0,
+     "lowmid": -9.8,
+     "mid": -15.5,
+     "high": -18.2,
+     "sub_minus_body": 5.2,
+     "body_minus_mid": 8.5,
+     "over_2k_pct": 2.2,
+     "low_tone": -8.9,
+     "crest": 12.9,
+     "seconds": 0.4,
+     "attack_ms": 60,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 135
+    }
+   },
+   "heard": {
+    "sfx-lab/final/m1_hit_1.wav": [
+     "a heavy body blow 0.52",
+     "a punch 0.51",
+     "a drum 0.25"
+    ],
+    "sfx-lab/final/m1_hit_2.wav": [
+     "a heavy body blow 0.56",
+     "a punch 0.56",
+     "a wet splat 0.35"
+    ],
+    "sfx-lab/final/m1_hit_3.wav": [
+     "a heavy body blow 0.59",
+     "a punch 0.57",
+     "a wet splat 0.36"
+    ]
+   }
+  },
+  {
+   "id": "m1-finish-pick",
+   "date": "2026-11-16",
+   "verdict": "picked",
+   "theme": "fist",
+   "rung": "m1 finisher",
+   "kind": "single",
+   "sure": true,
+   "what": "The fourth M1 (knockback): one swing-thud recording pitched down 8 %",
+   "words": null,
+   "reading": [
+    "anchor"
+   ],
+   "files": [
+    "sfx-lab/final/m1_finish.wav"
+   ],
+   "source": "sfx-lab/final/PICKS.md",
+   "numbers": {
+    "sfx-lab/final/m1_finish.wav": {
+     "sub": -3.6,
+     "body": -4.4,
+     "lowmid": -8.5,
+     "mid": -14.5,
+     "high": -17.3,
+     "sub_minus_body": 0.8,
+     "body_minus_mid": 10.2,
+     "over_2k_pct": 2.6,
+     "low_tone": -4.7,
+     "crest": 14.0,
+     "seconds": 0.43,
+     "attack_ms": 10,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 185
+    }
+   },
+   "heard": {
+    "sfx-lab/final/m1_finish.wav": [
+     "a fire explosion 0.46",
+     "a heavy body blow 0.45",
+     "an explosion 0.41"
+    ]
+   }
+  },
+  {
+   "id": "heavy-pick",
+   "date": "2026-11-16",
+   "verdict": "picked",
+   "theme": "fist",
+   "rung": "heavy",
+   "kind": "single",
+   "sure": true,
+   "what": "The heavy hit (K1 'blast'): a dry snap, a thud, a swept explosion and a trailer boom",
+   "words": null,
+   "reading": [
+    "anchor"
+   ],
+   "files": [
+    "sfx-lab/final/heavy_hit.wav"
+   ],
+   "source": "sfx-lab/final/PICKS.md",
+   "numbers": {
+    "sfx-lab/final/heavy_hit.wav": {
+     "sub": -0.9,
+     "body": -8.0,
+     "lowmid": -18.1,
+     "mid": -19.0,
+     "high": -20.9,
+     "sub_minus_body": 7.1,
+     "body_minus_mid": 11.0,
+     "over_2k_pct": 1.1,
+     "low_tone": -14.2,
+     "crest": 10.2,
+     "seconds": 1.97,
+     "attack_ms": 65,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 625
+    }
+   },
+   "heard": {
+    "sfx-lab/final/heavy_hit.wav": [
+     "a fire explosion 0.53",
+     "an explosion 0.47",
+     "a deep boom 0.43"
+    ]
+   }
+  },
+  {
+   "id": "heavy-spare",
+   "date": "2026-11-16",
+   "verdict": "kept",
+   "theme": "fist",
+   "rung": "heavy",
+   "kind": "single",
+   "sure": true,
+   "what": "K2 'crunch', kept as a spare for something else",
+   "words": null,
+   "reading": [],
+   "files": [
+    "sfx-lab/final/spare_heavy_crunch.wav"
+   ],
+   "source": "sfx-lab/final/PICKS.md",
+   "numbers": {
+    "sfx-lab/final/spare_heavy_crunch.wav": {
+     "sub": -1.8,
+     "body": -7.5,
+     "lowmid": -11.8,
+     "mid": -13.1,
+     "high": -13.5,
+     "sub_minus_body": 5.7,
+     "body_minus_mid": 5.7,
+     "over_2k_pct": 6.5,
+     "low_tone": -11.3,
+     "crest": 13.0,
+     "seconds": 1.97,
+     "attack_ms": 65,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 295
+    }
+   },
+   "heard": {
+    "sfx-lab/final/spare_heavy_crunch.wav": [
+     "a fire explosion 0.52",
+     "an explosion 0.48",
+     "a deep boom 0.39"
+    ]
+   }
+  },
+  {
+   "id": "heavy-not-picked",
+   "date": "2026-11-16",
+   "verdict": "rejected",
+   "theme": "fist",
+   "rung": "heavy",
+   "kind": "single",
+   "sure": true,
+   "what": "K3 'colossal', offered beside K1 and K2 and not chosen",
+   "words": null,
+   "reading": [],
+   "files": [
+    "sfx-lab/round7/heavy_K3_colossal.wav"
+   ],
+   "source": "sfx-lab/final/PICKS.md",
+   "numbers": {
+    "sfx-lab/round7/heavy_K3_colossal.wav": {
+     "sub": -0.8,
+     "body": -8.8,
+     "lowmid": -17.8,
+     "mid": -19.3,
+     "high": -20.2,
+     "sub_minus_body": 8.0,
+     "body_minus_mid": 10.6,
+     "over_2k_pct": 1.4,
+     "low_tone": -16.0,
+     "crest": 8.1,
+     "seconds": 2.07,
+     "attack_ms": 1230,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 635
+    }
+   },
+   "heard": {
+    "sfx-lab/round7/heavy_K3_colossal.wav": [
+     "a fire explosion 0.49",
+     "an explosion 0.45",
+     "a deep boom 0.41"
+    ]
+   }
+  },
+  {
+   "id": "round6-heavies",
+   "date": "2026-11-16",
+   "verdict": "rejected",
+   "theme": "fist",
+   "rung": "heavy",
+   "kind": "single",
+   "sure": true,
+   "what": "Round 6 heavies: a thud with a boom under it",
+   "words": null,
+   "reading": [
+    "bass",
+    "drum"
+   ],
+   "files": [
+    "sfx-lab/round6/heavy_H1_thud_boom214.wav",
+    "sfx-lab/round6/heavy_H2_snap_thud_boom075.wav",
+    "sfx-lab/round6/heavy_H3_body_thud_boom011.wav"
+   ],
+   "source": "sfx-lab/final/PICKS.md",
+   "numbers": {
+    "sfx-lab/round6/heavy_H1_thud_boom214.wav": {
+     "sub": -1.1,
+     "body": -7.1,
+     "lowmid": -17.7,
+     "mid": -24.2,
+     "high": -27.0,
+     "sub_minus_body": 6.0,
+     "body_minus_mid": 17.2,
+     "over_2k_pct": 0.3,
+     "low_tone": -13.5,
+     "crest": 10.4,
+     "seconds": 1.15,
+     "attack_ms": 65,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 660
+    },
+    "sfx-lab/round6/heavy_H2_snap_thud_boom075.wav": {
+     "sub": -0.8,
+     "body": -9.4,
+     "lowmid": -17.1,
+     "mid": -17.4,
+     "high": -18.2,
+     "sub_minus_body": 8.6,
+     "body_minus_mid": 8.0,
+     "over_2k_pct": 1.9,
+     "low_tone": -14.6,
+     "crest": 13.4,
+     "seconds": 1.15,
+     "attack_ms": 50,
+     "lows_peak_after_ms": 15,
+     "lows_last_ms": 195
+    },
+    "sfx-lab/round6/heavy_H3_body_thud_boom011.wav": {
+     "sub": -0.8,
+     "body": -8.2,
+     "lowmid": -18.6,
+     "mid": -23.0,
+     "high": -28.4,
+     "sub_minus_body": 7.4,
+     "body_minus_mid": 14.8,
+     "over_2k_pct": 0.2,
+     "low_tone": -14.9,
+     "crest": 9.9,
+     "seconds": 1.16,
+     "attack_ms": 80,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 100
+    }
+   },
+   "heard": {
+    "sfx-lab/round6/heavy_H1_thud_boom214.wav": [
+     "a fire explosion 0.50",
+     "a drum 0.44",
+     "a heavy body blow 0.40"
+    ],
+    "sfx-lab/round6/heavy_H2_snap_thud_boom075.wav": [
+     "a punch 0.52",
+     "a drum 0.43",
+     "a heavy body blow 0.43"
+    ],
+    "sfx-lab/round6/heavy_H3_body_thud_boom011.wav": [
+     "a drum 0.52",
+     "a punch 0.49",
+     "a deep boom 0.46"
+    ]
+   }
+  },
+  {
+   "id": "round6-m1-4",
+   "date": "2026-11-16",
+   "verdict": "rejected",
+   "theme": "fist",
+   "rung": "m1",
+   "kind": "single",
+   "sure": true,
+   "what": "Round 6's fourth M1 take, dropped when the other three were picked",
+   "words": null,
+   "reading": [],
+   "files": [
+    "sfx-lab/round6/m1_hit_4.wav"
+   ],
+   "source": "sfx-lab/final/PICKS.md",
+   "numbers": {
+    "sfx-lab/round6/m1_hit_4.wav": {
+     "sub": -0.8,
+     "body": -9.2,
+     "lowmid": -15.2,
+     "mid": -18.1,
+     "high": -29.8,
+     "sub_minus_body": 8.4,
+     "body_minus_mid": 8.9,
+     "over_2k_pct": 0.4,
+     "low_tone": -13.4,
+     "crest": 13.8,
+     "seconds": 0.41,
+     "attack_ms": 35,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 85
+    }
+   },
+   "heard": {
+    "sfx-lab/round6/m1_hit_4.wav": [
+     "a heavy body blow 0.38",
+     "a punch 0.38",
+     "a drum 0.22"
+    ]
+   }
+  },
+  {
+   "id": "gore-punches",
+   "date": "2026-11-16",
+   "verdict": "rejected",
+   "theme": "fist",
+   "rung": "m1",
+   "kind": "single",
+   "sure": true,
+   "what": "Punches with a 'gore designed transient' crack layer",
+   "words": "too wet, i just want impact/blow sounds thats it",
+   "reading": [
+    "wet"
+   ],
+   "files": [
+    "sfx-lab/round4/punch_A_gore_cf.wav",
+    "sfx-lab/round4/punch_B_gore_cf2.wav",
+    "sfx-lab/round4/punch_C_gore_thud.wav"
+   ],
+   "source": "memory sfx-dry-impacts-no-gore",
+   "numbers": {
+    "sfx-lab/round4/punch_A_gore_cf.wav": {
+     "sub": -1.3,
+     "body": -9.0,
+     "lowmid": -13.5,
+     "mid": -13.4,
+     "high": -13.1,
+     "sub_minus_body": 7.7,
+     "body_minus_mid": 4.4,
+     "over_2k_pct": 7.0,
+     "low_tone": -12.6,
+     "crest": 14.2,
+     "seconds": 0.39,
+     "attack_ms": 15,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 130
+    },
+    "sfx-lab/round4/punch_B_gore_cf2.wav": {
+     "sub": -1.1,
+     "body": -12.1,
+     "lowmid": -12.5,
+     "mid": -12.6,
+     "high": -13.2,
+     "sub_minus_body": 11.0,
+     "body_minus_mid": 0.5,
+     "over_2k_pct": 7.6,
+     "low_tone": -13.8,
+     "crest": 11.7,
+     "seconds": 0.41,
+     "attack_ms": 80,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 155
+    },
+    "sfx-lab/round4/punch_C_gore_thud.wav": {
+     "sub": -4.2,
+     "body": -4.4,
+     "lowmid": -8.4,
+     "mid": -11.1,
+     "high": -14.4,
+     "sub_minus_body": 0.2,
+     "body_minus_mid": 6.7,
+     "over_2k_pct": 6.1,
+     "low_tone": -6.2,
+     "crest": 13.8,
+     "seconds": 0.45,
+     "attack_ms": 30,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 175
+    }
+   },
+   "heard": {
+    "sfx-lab/round4/punch_A_gore_cf.wav": [
+     "a punch 0.53",
+     "a wet splat 0.52",
+     "a heavy body blow 0.48"
+    ],
+    "sfx-lab/round4/punch_B_gore_cf2.wav": [
+     "a punch 0.52",
+     "a wet splat 0.47",
+     "a heavy body blow 0.46"
+    ],
+    "sfx-lab/round4/punch_C_gore_thud.wav": [
+     "a punch 0.53",
+     "a heavy body blow 0.47",
+     "a wet splat 0.44"
+    ]
+   }
+  },
+  {
+   "id": "rebuilt-roblox-punches",
+   "date": "2026-11-16",
+   "verdict": "mixed",
+   "theme": "fist",
+   "rung": "m1",
+   "kind": "single",
+   "sure": true,
+   "what": "Noise rebuilds of two clean Roblox game punches (Jujutsu Shenanigans)",
+   "words": "pretty good ... lots of room for improvement / kinda ok, not where I want them",
+   "reading": [
+    "quality"
+   ],
+   "files": [
+    "sfx-lab/rebuilt/punch_jjs1_noise.wav",
+    "sfx-lab/rebuilt/punch_jjs1_growl.wav",
+    "sfx-lab/rebuilt/punch_jjs2_noise.wav",
+    "sfx-lab/rebuilt/punch_jjs2_growl.wav"
+   ],
+   "source": "vault Sound Design Pitfalls section 12",
+   "numbers": {
+    "sfx-lab/rebuilt/punch_jjs1_noise.wav": {
+     "sub": -1.1,
+     "body": -7.9,
+     "lowmid": -19.7,
+     "mid": -17.7,
+     "high": -15.1,
+     "sub_minus_body": 6.9,
+     "body_minus_mid": 9.8,
+     "over_2k_pct": 3.9,
+     "low_tone": -16.5,
+     "crest": 9.6,
+     "seconds": 0.49,
+     "attack_ms": 170,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 55
+    },
+    "sfx-lab/rebuilt/punch_jjs1_growl.wav": {
+     "sub": -1.1,
+     "body": -8.6,
+     "lowmid": -17.2,
+     "mid": -17.4,
+     "high": -13.2,
+     "sub_minus_body": 7.5,
+     "body_minus_mid": 8.7,
+     "over_2k_pct": 5.8,
+     "low_tone": -10.9,
+     "crest": 9.6,
+     "seconds": 0.49,
+     "attack_ms": 155,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 145
+    },
+    "sfx-lab/rebuilt/punch_jjs2_noise.wav": {
+     "sub": -2.7,
+     "body": -6.1,
+     "lowmid": -10.6,
+     "mid": -12.0,
+     "high": -11.8,
+     "sub_minus_body": 3.4,
+     "body_minus_mid": 5.9,
+     "over_2k_pct": 10.0,
+     "low_tone": -11.9,
+     "crest": 12.5,
+     "seconds": 0.49,
+     "attack_ms": 190,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 40
+    },
+    "sfx-lab/rebuilt/punch_jjs2_growl.wav": {
+     "sub": -4.2,
+     "body": -4.5,
+     "lowmid": -9.0,
+     "mid": -12.8,
+     "high": -10.5,
+     "sub_minus_body": 0.2,
+     "body_minus_mid": 8.3,
+     "over_2k_pct": 11.8,
+     "low_tone": -7.8,
+     "crest": 12.5,
+     "seconds": 0.49,
+     "attack_ms": 35,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 130
+    }
+   },
+   "heard": {
+    "sfx-lab/rebuilt/punch_jjs1_noise.wav": [
+     "a heavy body blow 0.42",
+     "a punch 0.30",
+     "a fire explosion 0.24"
+    ],
+    "sfx-lab/rebuilt/punch_jjs1_growl.wav": [
+     "a heavy body blow 0.37",
+     "a punch 0.32",
+     "a drum 0.23"
+    ],
+    "sfx-lab/rebuilt/punch_jjs2_noise.wav": [
+     "a heavy body blow 0.49",
+     "a punch 0.45",
+     "a wet splat 0.30"
+    ],
+    "sfx-lab/rebuilt/punch_jjs2_growl.wav": [
+     "a heavy body blow 0.46",
+     "a punch 0.46",
+     "a wet splat 0.31"
+    ]
+   }
+  },
+  {
+   "id": "rebuilt-anime-punches",
+   "date": "2026-11-16",
+   "verdict": "rejected",
+   "theme": "fist",
+   "rung": "m1",
+   "kind": "single",
+   "sure": true,
+   "what": "Noise rebuilds of punches cut out of anime scenes (Itadori, Garou, Jotaro)",
+   "words": "cut too short, too muffled, or nothing like a punch ... like a pool of water",
+   "note": "I do not know which file was the pool of water.",
+   "reading": [
+    "muffled",
+    "length",
+    "identity"
+   ],
+   "files": [
+    "sfx-lab/rebuilt/punch_itadori_noise.wav",
+    "sfx-lab/rebuilt/punch_itadori_growl.wav",
+    "sfx-lab/rebuilt/punch_garou_noise.wav",
+    "sfx-lab/rebuilt/punch_garou_growl.wav",
+    "sfx-lab/rebuilt/punch_jotaro1_noise.wav",
+    "sfx-lab/rebuilt/punch_jotaro1_growl.wav",
+    "sfx-lab/rebuilt/punch_jotaro2_noise.wav",
+    "sfx-lab/rebuilt/punch_jotaro2_growl.wav"
+   ],
+   "source": "vault Sound Design Pitfalls section 12",
+   "numbers": {
+    "sfx-lab/rebuilt/punch_itadori_noise.wav": {
+     "sub": -1.0,
+     "body": -7.4,
+     "lowmid": -22.2,
+     "mid": -19.6,
+     "high": -37.6,
+     "sub_minus_body": 6.4,
+     "body_minus_mid": 12.3,
+     "over_2k_pct": 0.1,
+     "low_tone": -14.5,
+     "crest": 6.8,
+     "seconds": 0.27,
+     "attack_ms": 190,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 70
+    },
+    "sfx-lab/rebuilt/punch_itadori_growl.wav": {
+     "sub": -1.0,
+     "body": -7.2,
+     "lowmid": -20.5,
+     "mid": -21.0,
+     "high": -33.5,
+     "sub_minus_body": 6.2,
+     "body_minus_mid": 13.8,
+     "over_2k_pct": 0.3,
+     "low_tone": -13.8,
+     "crest": 6.7,
+     "seconds": 0.27,
+     "attack_ms": 110,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 150
+    },
+    "sfx-lab/rebuilt/punch_garou_noise.wav": {
+     "sub": -9.5,
+     "body": -6.3,
+     "lowmid": -3.0,
+     "mid": -9.6,
+     "high": -13.2,
+     "sub_minus_body": -3.2,
+     "body_minus_mid": 3.3,
+     "over_2k_pct": 7.8,
+     "low_tone": -3.1,
+     "crest": 12.0,
+     "seconds": 0.5,
+     "attack_ms": 460,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 35
+    },
+    "sfx-lab/rebuilt/punch_garou_growl.wav": {
+     "sub": -14.0,
+     "body": -6.4,
+     "lowmid": -2.6,
+     "mid": -9.0,
+     "high": -12.5,
+     "sub_minus_body": -7.6,
+     "body_minus_mid": 2.5,
+     "over_2k_pct": 9.3,
+     "low_tone": -3.5,
+     "crest": 11.9,
+     "seconds": 0.5,
+     "attack_ms": 375,
+     "lows_peak_after_ms": 85,
+     "lows_last_ms": 35
+    },
+    "sfx-lab/rebuilt/punch_jotaro1_noise.wav": {
+     "sub": -6.3,
+     "body": -4.0,
+     "lowmid": -7.0,
+     "mid": -10.5,
+     "high": -11.2,
+     "sub_minus_body": -2.3,
+     "body_minus_mid": 6.6,
+     "over_2k_pct": 10.3,
+     "low_tone": -6.0,
+     "crest": 7.5,
+     "seconds": 0.39,
+     "attack_ms": 70,
+     "lows_peak_after_ms": 45,
+     "lows_last_ms": 30
+    },
+    "sfx-lab/rebuilt/punch_jotaro1_growl.wav": {
+     "sub": -9.8,
+     "body": -4.7,
+     "lowmid": -5.3,
+     "mid": -8.4,
+     "high": -9.3,
+     "sub_minus_body": -5.1,
+     "body_minus_mid": 3.7,
+     "over_2k_pct": 16.3,
+     "low_tone": -5.6,
+     "crest": 7.5,
+     "seconds": 0.39,
+     "attack_ms": 100,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 275
+    },
+    "sfx-lab/rebuilt/punch_jotaro2_noise.wav": {
+     "sub": -3.2,
+     "body": -5.0,
+     "lowmid": -8.6,
+     "mid": -13.9,
+     "high": -14.9,
+     "sub_minus_body": 1.8,
+     "body_minus_mid": 8.9,
+     "over_2k_pct": 4.5,
+     "low_tone": -4.9,
+     "crest": 13.4,
+     "seconds": 0.4,
+     "attack_ms": 55,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 70
+    },
+    "sfx-lab/rebuilt/punch_jotaro2_growl.wav": {
+     "sub": -3.8,
+     "body": -5.6,
+     "lowmid": -7.3,
+     "mid": -11.4,
+     "high": -12.5,
+     "sub_minus_body": 1.8,
+     "body_minus_mid": 5.8,
+     "over_2k_pct": 8.0,
+     "low_tone": -4.3,
+     "crest": 12.9,
+     "seconds": 0.4,
+     "attack_ms": 55,
+     "lows_peak_after_ms": 45,
+     "lows_last_ms": 215
+    }
+   },
+   "heard": {
+    "sfx-lab/rebuilt/punch_itadori_noise.wav": [
+     "a drum 0.32",
+     "a punch 0.31",
+     "a heavy body blow 0.20"
+    ],
+    "sfx-lab/rebuilt/punch_itadori_growl.wav": [
+     "a drum 0.29",
+     "a punch 0.27",
+     "a heavy body blow 0.20"
+    ],
+    "sfx-lab/rebuilt/punch_garou_noise.wav": [
+     "a fire explosion 0.36",
+     "an explosion 0.26",
+     "an electric zap 0.24"
+    ],
+    "sfx-lab/rebuilt/punch_garou_growl.wav": [
+     "a fire explosion 0.45",
+     "an explosion 0.35",
+     "a heavy body blow 0.35"
+    ],
+    "sfx-lab/rebuilt/punch_jotaro1_noise.wav": [
+     "a drum 0.34",
+     "a punch 0.32",
+     "a fire explosion 0.30"
+    ],
+    "sfx-lab/rebuilt/punch_jotaro1_growl.wav": [
+     "a punch 0.35",
+     "an electric zap 0.33",
+     "a heavy body blow 0.31"
+    ],
+    "sfx-lab/rebuilt/punch_jotaro2_noise.wav": [
+     "a drum 0.46",
+     "a fire explosion 0.37",
+     "a heavy body blow 0.35"
+    ],
+    "sfx-lab/rebuilt/punch_jotaro2_growl.wav": [
+     "a fire explosion 0.44",
+     "an explosion 0.38",
+     "a heavy body blow 0.38"
+    ]
+   }
+  },
+  {
+   "id": "synth-punches",
+   "date": "2026-11-16",
+   "verdict": "rejected",
+   "theme": "fist",
+   "rung": "m1",
+   "kind": "single",
+   "sure": false,
+   "what": "Punches synthesized from a falling sine body and a noise crack",
+   "words": "a slap ... they all sound like drums",
+   "note": "These are the synthesized files left on disk; I am not certain which round each phrase was about.",
+   "reading": [
+    "drum",
+    "identity"
+   ],
+   "files": [
+    "sfx-lab/test_punch_synth.wav",
+    "sfx-lab/punch_A_dull.wav",
+    "sfx-lab/punch_B_heavy.wav",
+    "sfx-lab/punch_C_whoosh.wav",
+    "sfx-lab/round2/01_base.wav",
+    "sfx-lab/round2/04_heavier.wav",
+    "sfx-lab/round2/06_darker.wav"
+   ],
+   "source": "vault Sound Design Pitfalls section 11",
+   "numbers": {
+    "sfx-lab/test_punch_synth.wav": {
+     "sub": -1.1,
+     "body": -6.9,
+     "lowmid": -26.4,
+     "mid": -26.4,
+     "high": -20.5,
+     "sub_minus_body": 5.8,
+     "body_minus_mid": 19.5,
+     "over_2k_pct": 1.0,
+     "low_tone": -31.7,
+     "crest": 11.1,
+     "seconds": 0.49,
+     "attack_ms": 95,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 290
+    },
+    "sfx-lab/punch_A_dull.wav": {
+     "sub": -0.6,
+     "body": -9.1,
+     "lowmid": -23.5,
+     "mid": -31.0,
+     "high": -52.9,
+     "sub_minus_body": 8.5,
+     "body_minus_mid": 21.9,
+     "over_2k_pct": 0.0,
+     "low_tone": -27.6,
+     "crest": 8.7,
+     "seconds": 0.59,
+     "attack_ms": 75,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 345
+    },
+    "sfx-lab/punch_B_heavy.wav": {
+     "sub": -0.4,
+     "body": -11.1,
+     "lowmid": -24.2,
+     "mid": -32.1,
+     "high": -31.6,
+     "sub_minus_body": 10.8,
+     "body_minus_mid": 21.0,
+     "over_2k_pct": 0.1,
+     "low_tone": -27.1,
+     "crest": 9.1,
+     "seconds": 0.6,
+     "attack_ms": 50,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 60
+    },
+    "sfx-lab/punch_C_whoosh.wav": {
+     "sub": -0.4,
+     "body": -11.0,
+     "lowmid": -23.6,
+     "mid": -28.2,
+     "high": -30.4,
+     "sub_minus_body": 10.6,
+     "body_minus_mid": 17.2,
+     "over_2k_pct": 0.2,
+     "low_tone": -25.4,
+     "crest": 9.1,
+     "seconds": 0.57,
+     "attack_ms": 50,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 60
+    },
+    "sfx-lab/round2/01_base.wav": {
+     "sub": -1.1,
+     "body": -8.6,
+     "lowmid": -17.2,
+     "mid": -17.3,
+     "high": -13.4,
+     "sub_minus_body": 7.5,
+     "body_minus_mid": 8.7,
+     "over_2k_pct": 5.6,
+     "low_tone": -10.9,
+     "crest": 9.6,
+     "seconds": 0.49,
+     "attack_ms": 155,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 145
+    },
+    "sfx-lab/round2/04_heavier.wav": {
+     "sub": -0.9,
+     "body": -8.6,
+     "lowmid": -18.8,
+     "mid": -19.3,
+     "high": -15.9,
+     "sub_minus_body": 7.7,
+     "body_minus_mid": 10.7,
+     "over_2k_pct": 3.1,
+     "low_tone": -12.6,
+     "crest": 8.5,
+     "seconds": 0.63,
+     "attack_ms": 155,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 140
+    },
+    "sfx-lab/round2/06_darker.wav": {
+     "sub": -0.6,
+     "body": -9.5,
+     "lowmid": -20.3,
+     "mid": -23.6,
+     "high": -21.7,
+     "sub_minus_body": 8.8,
+     "body_minus_mid": 14.1,
+     "over_2k_pct": 0.9,
+     "low_tone": -12.7,
+     "crest": 7.3,
+     "seconds": 0.49,
+     "attack_ms": 160,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 210
+    }
+   },
+   "heard": {
+    "sfx-lab/test_punch_synth.wav": [
+     "a drum 0.37",
+     "a punch 0.16",
+     "a heavy body blow 0.13"
+    ],
+    "sfx-lab/punch_A_dull.wav": [
+     "a drum 0.34",
+     "a punch 0.22",
+     "a heavy body blow 0.15"
+    ],
+    "sfx-lab/punch_B_heavy.wav": [
+     "a drum 0.31",
+     "a punch 0.25",
+     "a heavy body blow 0.15"
+    ],
+    "sfx-lab/punch_C_whoosh.wav": [
+     "a drum 0.44",
+     "a punch 0.35",
+     "a heavy body blow 0.26"
+    ],
+    "sfx-lab/round2/01_base.wav": [
+     "a heavy body blow 0.42",
+     "a punch 0.35",
+     "a drum 0.30"
+    ],
+    "sfx-lab/round2/04_heavier.wav": [
+     "a punch 0.48",
+     "a heavy body blow 0.43",
+     "a drum 0.34"
+    ],
+    "sfx-lab/round2/06_darker.wav": [
+     "a drum 0.43",
+     "a heavy body blow 0.38",
+     "a punch 0.34"
+    ]
+   }
+  },
+  {
+   "id": "ultimate-booms",
+   "date": "2026-11-20",
+   "verdict": "rejected",
+   "theme": "fist",
+   "rung": "ultimate",
+   "kind": "single",
+   "sure": false,
+   "what": "Quick boom builds for the ultimate's release, aimed at one anime hit",
+   "words": "none really sound like the references",
+   "note": "Same day the owner asked for 'something bassy' here and named Benimaru's Crimson Moon (a swell, a boom 1.66 s in, a full drone) as their favourite. I am not certain these two rounds are the rejected ones.",
+   "reading": [
+    "identity",
+    "length"
+   ],
+   "files": [
+    "sfx-lab/round8/bass_A_thump_roar.wav",
+    "sfx-lab/round8/bass_B_deep_body.wav",
+    "sfx-lab/round8/bass_C_sinking.wav",
+    "sfx-lab/round9/bass_D_cinematic_hit.wav",
+    "sfx-lab/round9/bass_E_riser_planet.wav",
+    "sfx-lab/round9/bass_F_braam_swell.wav"
+   ],
+   "source": "memory sfx-self-made-measure-first",
+   "numbers": {
+    "sfx-lab/round8/bass_A_thump_roar.wav": {
+     "sub": -1.4,
+     "body": -8.5,
+     "lowmid": -10.4,
+     "mid": -14.5,
+     "high": -32.5,
+     "sub_minus_body": 7.2,
+     "body_minus_mid": 6.0,
+     "over_2k_pct": 0.1,
+     "low_tone": -10.2,
+     "crest": 12.5,
+     "seconds": 2.0,
+     "attack_ms": 60,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 205
+    },
+    "sfx-lab/round8/bass_B_deep_body.wav": {
+     "sub": -1.1,
+     "body": -7.4,
+     "lowmid": -14.7,
+     "mid": -33.8,
+     "high": -34.9,
+     "sub_minus_body": 6.3,
+     "body_minus_mid": 26.4,
+     "over_2k_pct": 0.1,
+     "low_tone": -17.7,
+     "crest": 12.2,
+     "seconds": 2.0,
+     "attack_ms": 55,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 1645
+    },
+    "sfx-lab/round8/bass_C_sinking.wav": {
+     "sub": -0.7,
+     "body": -10.1,
+     "lowmid": -13.3,
+     "mid": -33.1,
+     "high": -40.3,
+     "sub_minus_body": 9.5,
+     "body_minus_mid": 22.9,
+     "over_2k_pct": 0.0,
+     "low_tone": -13.7,
+     "crest": 11.0,
+     "seconds": 2.0,
+     "attack_ms": 145,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 470
+    },
+    "sfx-lab/round9/bass_D_cinematic_hit.wav": {
+     "sub": -0.4,
+     "body": -14.2,
+     "lowmid": -18.2,
+     "mid": -22.9,
+     "high": -16.8,
+     "sub_minus_body": 13.8,
+     "body_minus_mid": 8.7,
+     "over_2k_pct": 2.5,
+     "low_tone": -16.9,
+     "crest": 11.0,
+     "seconds": 3.93,
+     "attack_ms": 1570,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 805
+    },
+    "sfx-lab/round9/bass_E_riser_planet.wav": {
+     "sub": -1.1,
+     "body": -9.0,
+     "lowmid": -15.0,
+     "mid": -20.3,
+     "high": -12.7,
+     "sub_minus_body": 7.9,
+     "body_minus_mid": 11.3,
+     "over_2k_pct": 5.6,
+     "low_tone": -12.5,
+     "crest": 8.9,
+     "seconds": 3.99,
+     "attack_ms": 1910,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 1570
+    },
+    "sfx-lab/round9/bass_F_braam_swell.wav": {
+     "sub": -0.7,
+     "body": -9.4,
+     "lowmid": -15.6,
+     "mid": -23.5,
+     "high": -44.7,
+     "sub_minus_body": 8.7,
+     "body_minus_mid": 14.1,
+     "over_2k_pct": 0.0,
+     "low_tone": -12.0,
+     "crest": 9.2,
+     "seconds": 3.99,
+     "attack_ms": 1550,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 2095
+    }
+   },
+   "heard": {
+    "sfx-lab/round8/bass_A_thump_roar.wav": [
+     "a drum 0.28",
+     "a bell or chime 0.19",
+     "a deep boom 0.18"
+    ],
+    "sfx-lab/round8/bass_B_deep_body.wav": [
+     "a deep boom 0.37",
+     "a drum 0.30",
+     "a heavy body blow 0.19"
+    ],
+    "sfx-lab/round8/bass_C_sinking.wav": [
+     "a drum 0.43",
+     "a deep boom 0.41",
+     "a fire explosion 0.36"
+    ],
+    "sfx-lab/round9/bass_D_cinematic_hit.wav": [
+     "an electric zap 0.33",
+     "a whoosh 0.11",
+     "a deep boom 0.11"
+    ],
+    "sfx-lab/round9/bass_E_riser_planet.wav": [
+     "a fire explosion 0.41",
+     "an electric zap 0.38",
+     "an explosion 0.37"
+    ],
+    "sfx-lab/round9/bass_F_braam_swell.wav": [
+     "a deep boom 0.42",
+     "a drum 0.41",
+     "a fire explosion 0.35"
+    ]
+   }
+  },
+  {
+   "id": "frost-dash-crackle",
+   "date": "2026-12-02",
+   "verdict": "rejected",
+   "theme": "ice",
+   "rung": "dash",
+   "kind": "single",
+   "sure": true,
+   "what": "An ice crackle as the Frostbite's dash sound (80 % of its energy over 2 kHz)",
+   "words": "like nails scratching chalkboard ... something more pleasant",
+   "reading": [
+    "scratchy"
+   ],
+   "files": [
+    "sfx-lab/firefly/picks/ice_freeze.ogg"
+   ],
+   "source": "memory sfx-no-scratchy-highs; SoundBank.luau",
+   "numbers": {
+    "sfx-lab/firefly/picks/ice_freeze.ogg": {
+     "sub": -34.9,
+     "body": -12.3,
+     "lowmid": -6.5,
+     "mid": -6.3,
+     "high": -3.2,
+     "sub_minus_body": -22.6,
+     "body_minus_mid": -6.0,
+     "over_2k_pct": 57.9,
+     "low_tone": -5.0,
+     "crest": 23.0,
+     "seconds": 1.19,
+     "attack_ms": 5,
+     "lows_peak_after_ms": 5,
+     "lows_last_ms": 20
+    }
+   },
+   "heard": {
+    "sfx-lab/firefly/picks/ice_freeze.ogg": [
+     "a wet splat 0.29",
+     "an electric zap 0.27",
+     "ice or glass cracking 0.19"
+    ]
+   }
+  },
+  {
+   "id": "bloom-first",
+   "date": "2026-12-03",
+   "verdict": "mixed",
+   "theme": "flower",
+   "rung": "skill",
+   "kind": "mix",
+   "sure": false,
+   "what": "Bloom, first sound mix: a creak, a thud and a boom for a giant flower",
+   "words": "not bad for the first attempt, but i think the sound design sounds a little weird, very rough i expected something soft and flowery like valorant mystbloom or something",
+   "note": "mix1.wav is an earlier Bloom mix that is 80 % low rumble at its peak, so probably this one.",
+   "reading": [
+    "theme"
+   ],
+   "files": [
+    "study/masterclass/out/sfx/mix1.wav"
+   ],
+   "source": "memory sfx-match-the-theme",
+   "numbers": {
+    "study/masterclass/out/sfx/mix1.wav": {
+     "sub": -6.6,
+     "body": -7.6,
+     "lowmid": -3.7,
+     "mid": -8.3,
+     "high": -14.7,
+     "sub_minus_body": 1.0,
+     "body_minus_mid": 0.7,
+     "over_2k_pct": 5.2,
+     "low_tone": -7.1,
+     "crest": 22.1,
+     "seconds": 5.14,
+     "attack_ms": 2645,
+     "lows_peak_after_ms": 60,
+     "lows_last_ms": 415
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/mix1.wav": [
+     "a punch 0.32",
+     "a drum 0.30",
+     "an electric zap 0.30"
+    ]
+   }
+  },
+  {
+   "id": "bloom-latest",
+   "date": "2026-12-03",
+   "verdict": "unjudged",
+   "theme": "flower",
+   "rung": "skill",
+   "kind": "mix",
+   "sure": true,
+   "what": "Bloom, third sound mix: a chime, a heartbeat, leaves, a soft clap, an airy burst, the chime again",
+   "words": null,
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/mix.wav"
+   ],
+   "source": "vault Sound Design Pitfalls section 15",
+   "numbers": {
+    "study/masterclass/out/sfx/mix.wav": {
+     "sub": -33.0,
+     "body": -31.4,
+     "lowmid": -27.7,
+     "mid": -4.8,
+     "high": -1.8,
+     "sub_minus_body": -1.5,
+     "body_minus_mid": -26.6,
+     "over_2k_pct": 89.0,
+     "low_tone": -2.4,
+     "crest": 27.0,
+     "seconds": 5.66,
+     "attack_ms": 2885,
+     "lows_peak_after_ms": -1400,
+     "lows_last_ms": 100
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/mix.wav": [
+     "an electric zap 0.26",
+     "a bell or chime 0.26",
+     "a punch 0.20"
+    ]
+   }
+  },
+  {
+   "id": "practice-skills-v5",
+   "date": "2026-12-03",
+   "verdict": "rejected",
+   "theme": "mixed",
+   "rung": "skill",
+   "kind": "mix",
+   "sure": false,
+   "what": "The practice skills' current sound: ElevenLabs takes in one style, lows cut at 60 to 150 Hz",
+   "words": "almost everything we made as practice feels super light and not very imapctful",
+   "note": "Said of the set, not of each file: 'almost everything'. cross.wav ends on the fire hit they like.",
+   "reading": [
+    "weight"
+   ],
+   "files": [
+    "study/masterclass/out/sfx/cosmo.wav",
+    "study/masterclass/out/sfx/cross.wav",
+    "study/masterclass/out/sfx/thunder.wav",
+    "study/masterclass/out/sfx/tidal.wav",
+    "study/masterclass/out/sfx/inkrise.wav",
+    "study/masterclass/out/sfx/dawn.wav",
+    "study/masterclass/out/sfx/claw.wav",
+    "study/masterclass/out/sfx/moon.wav",
+    "study/masterclass/out/sfx/spike.wav"
+   ],
+   "source": "chat 2026-12-03",
+   "numbers": {
+    "study/masterclass/out/sfx/cosmo.wav": {
+     "sub": -16.5,
+     "body": -3.3,
+     "lowmid": -5.8,
+     "mid": -8.3,
+     "high": -10.1,
+     "sub_minus_body": -13.2,
+     "body_minus_mid": 5.0,
+     "over_2k_pct": 16.6,
+     "low_tone": -3.8,
+     "crest": 24.6,
+     "seconds": 2.83,
+     "attack_ms": 1360,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 35
+    },
+    "study/masterclass/out/sfx/cross.wav": {
+     "sub": -2.1,
+     "body": -6.1,
+     "lowmid": -12.0,
+     "mid": -13.7,
+     "high": -15.7,
+     "sub_minus_body": 4.0,
+     "body_minus_mid": 7.6,
+     "over_2k_pct": 4.3,
+     "low_tone": -7.9,
+     "crest": 16.1,
+     "seconds": 3.01,
+     "attack_ms": 980,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 300
+    },
+    "study/masterclass/out/sfx/thunder.wav": {
+     "sub": -15.7,
+     "body": -5.9,
+     "lowmid": -4.5,
+     "mid": -6.4,
+     "high": -8.8,
+     "sub_minus_body": -9.8,
+     "body_minus_mid": 0.5,
+     "over_2k_pct": 20.8,
+     "low_tone": -2.8,
+     "crest": 20.9,
+     "seconds": 2.89,
+     "attack_ms": 1105,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 925
+    },
+    "study/masterclass/out/sfx/tidal.wav": {
+     "sub": -21.8,
+     "body": -5.2,
+     "lowmid": -3.8,
+     "mid": -7.9,
+     "high": -9.3,
+     "sub_minus_body": -16.6,
+     "body_minus_mid": 2.7,
+     "over_2k_pct": 16.7,
+     "low_tone": -3.7,
+     "crest": 16.6,
+     "seconds": 1.91,
+     "attack_ms": 700,
+     "lows_peak_after_ms": -170,
+     "lows_last_ms": 35
+    },
+    "study/masterclass/out/sfx/inkrise.wav": {
+     "sub": -9.8,
+     "body": -4.3,
+     "lowmid": -6.4,
+     "mid": -7.9,
+     "high": -8.8,
+     "sub_minus_body": -5.5,
+     "body_minus_mid": 3.6,
+     "over_2k_pct": 21.8,
+     "low_tone": -3.7,
+     "crest": 24.1,
+     "seconds": 0.45,
+     "attack_ms": 135,
+     "lows_peak_after_ms": 20,
+     "lows_last_ms": 105
+    },
+    "study/masterclass/out/sfx/dawn.wav": {
+     "sub": -15.0,
+     "body": -5.1,
+     "lowmid": -5.0,
+     "mid": -6.3,
+     "high": -9.8,
+     "sub_minus_body": -9.9,
+     "body_minus_mid": 1.2,
+     "over_2k_pct": 19.7,
+     "low_tone": -2.4,
+     "crest": 20.3,
+     "seconds": 2.39,
+     "attack_ms": 1255,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 405
+    },
+    "study/masterclass/out/sfx/claw.wav": {
+     "sub": -46.0,
+     "body": -17.6,
+     "lowmid": -12.2,
+     "mid": -7.6,
+     "high": -1.3,
+     "sub_minus_body": -28.4,
+     "body_minus_mid": -9.9,
+     "over_2k_pct": 86.2,
+     "low_tone": -8.8,
+     "crest": 20.7,
+     "seconds": 1.0,
+     "attack_ms": 345,
+     "lows_peak_after_ms": -240,
+     "lows_last_ms": 140
+    },
+    "study/masterclass/out/sfx/moon.wav": {
+     "sub": -19.8,
+     "body": -4.3,
+     "lowmid": -4.1,
+     "mid": -8.5,
+     "high": -10.6,
+     "sub_minus_body": -15.5,
+     "body_minus_mid": 4.2,
+     "over_2k_pct": 13.9,
+     "low_tone": -3.9,
+     "crest": 23.4,
+     "seconds": 3.0,
+     "attack_ms": 920,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 660
+    },
+    "study/masterclass/out/sfx/spike.wav": {
+     "sub": -29.4,
+     "body": -8.0,
+     "lowmid": -3.4,
+     "mid": -5.2,
+     "high": -10.8,
+     "sub_minus_body": -21.4,
+     "body_minus_mid": -2.8,
+     "over_2k_pct": 15.3,
+     "low_tone": -5.3,
+     "crest": 30.8,
+     "seconds": 2.74,
+     "attack_ms": 420,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 60
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/cosmo.wav": [
+     "a punch 0.39",
+     "an electric zap 0.31",
+     "an explosion 0.29"
+    ],
+    "study/masterclass/out/sfx/cross.wav": [
+     "a fire explosion 0.53",
+     "a heavy body blow 0.49",
+     "a punch 0.46"
+    ],
+    "study/masterclass/out/sfx/thunder.wav": [
+     "a punch 0.40",
+     "an explosion 0.39",
+     "a fire explosion 0.36"
+    ],
+    "study/masterclass/out/sfx/tidal.wav": [
+     "a punch 0.43",
+     "a heavy body blow 0.37",
+     "a whoosh 0.37"
+    ],
+    "study/masterclass/out/sfx/inkrise.wav": [
+     "a punch 0.69",
+     "a heavy body blow 0.50",
+     "a slap 0.39"
+    ],
+    "study/masterclass/out/sfx/dawn.wav": [
+     "a punch 0.37",
+     "an explosion 0.34",
+     "a fire explosion 0.24"
+    ],
+    "study/masterclass/out/sfx/claw.wav": [
+     "a punch 0.51",
+     "an electric zap 0.36",
+     "a wet splat 0.29"
+    ],
+    "study/masterclass/out/sfx/moon.wav": [
+     "an explosion 0.31",
+     "a punch 0.31",
+     "a fire explosion 0.30"
+    ],
+    "study/masterclass/out/sfx/spike.wav": [
+     "a punch 0.31",
+     "a drum 0.23",
+     "a heavy body blow 0.19"
+    ]
+   }
+  },
+  {
+   "id": "practice-punch-takes",
+   "date": "2026-12-03",
+   "verdict": "rejected",
+   "theme": "fist",
+   "rung": "skill",
+   "kind": "single",
+   "sure": false,
+   "what": "A raw generated punch inside those practice skills, before any filtering",
+   "words": "almost everything we made as practice feels super light and not very imapctful",
+   "note": "The owner heard these only inside the mixes, with their lows cut at 70 Hz.",
+   "reading": [
+    "weight"
+   ],
+   "files": [
+    "study/masterclass/out/sfx/st/gen_s_punch2.wav"
+   ],
+   "source": "chat 2026-12-03",
+   "numbers": {
+    "study/masterclass/out/sfx/st/gen_s_punch2.wav": {
+     "sub": -2.5,
+     "body": -6.3,
+     "lowmid": -10.8,
+     "mid": -12.0,
+     "high": -11.9,
+     "sub_minus_body": 3.8,
+     "body_minus_mid": 5.7,
+     "over_2k_pct": 9.8,
+     "low_tone": -9.7,
+     "crest": 20.9,
+     "seconds": 0.43,
+     "attack_ms": 145,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 125
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/st/gen_s_punch2.wav": [
+     "a punch 0.61",
+     "a heavy body blow 0.56",
+     "a wet splat 0.32"
+    ]
+   }
+  },
+  {
+   "id": "slowed-slams",
+   "date": "2026-11-15",
+   "verdict": "rejected",
+   "theme": "fist",
+   "rung": "m1",
+   "kind": "words only",
+   "sure": true,
+   "what": "Car-door body slams slowed to 0.78 with the highs cut 12 dB, after a request for 'lower pitched, flat and bassy' punches",
+   "words": "sound like a burp",
+   "reading": [
+    "identity",
+    "muffled"
+   ],
+   "files": [],
+   "source": "vault Sound Design Pitfalls section 7"
+  },
+  {
+   "id": "gentle-eq-punches",
+   "date": "2026-11-16",
+   "verdict": "rejected",
+   "theme": "fist",
+   "rung": "m1",
+   "kind": "words only",
+   "sure": true,
+   "what": "Real punch recordings with gentle EQ, the fix after the burp",
+   "words": "weak ... like taps ... high pitched smacks",
+   "reading": [
+    "weight"
+   ],
+   "files": [],
+   "source": "vault Sound Design Pitfalls section 7"
+  },
+  {
+   "id": "crack-body-boom",
+   "date": "2026-11-16",
+   "verdict": "rejected",
+   "theme": "fist",
+   "rung": "m1",
+   "kind": "words only",
+   "sure": true,
+   "what": "Three layers: a crack, a heavy-bag body and a dull boom that was the loudest layer and held 0.5 s",
+   "words": "nothing like a punch and a bassy drum",
+   "reading": [
+    "drum",
+    "bass",
+    "length"
+   ],
+   "files": [],
+   "source": "vault Sound Design Pitfalls section 8"
+  },
+  {
+   "id": "short-layers",
+   "date": "2026-11-16",
+   "verdict": "rejected",
+   "theme": "fist",
+   "rung": "m1",
+   "kind": "words only",
+   "sure": true,
+   "what": "The same stack with the boom removed and every layer short",
+   "words": "low sounding drums",
+   "reading": [
+    "drum"
+   ],
+   "files": [],
+   "source": "vault Sound Design Pitfalls section 8"
+  },
+  {
+   "id": "the-punch-they-want",
+   "date": "2026-11-16",
+   "verdict": "wanted",
+   "theme": "fist",
+   "rung": "m1",
+   "kind": "words only",
+   "sure": true,
+   "what": "The owner describing the punch they want, with seven references",
+   "words": "mostly a huge, deep sub-bass thump (the loudest part), with a sharp crack on top ... a crunchy meaty layer in the middle ... short (0.2-0.5 s)",
+   "note": "Measured in the closest reference (a Roblox game's melee hits): every band jumps together on the hit, the sub is loudest from about 40 ms and sweeps down, gone by 0.35 s; mids and highs gone after 0.12 s.",
+   "reading": [
+    "bass wanted",
+    "short"
+   ],
+   "files": [],
+   "source": "vault Sound Design Pitfalls section 8"
+  },
+  {
+   "id": "stacked-punches",
+   "date": "2026-11-16",
+   "verdict": "rejected",
+   "theme": "fist",
+   "rung": "m1",
+   "kind": "words only",
+   "sure": true,
+   "what": "Three more rounds of punches stacked from a crack, a smack and a thump",
+   "words": "too bassy ... sounds like a drum hit and not an actual heavy blow / you shouldnt combine a bunch of different sounds to mimick a punch sound but instead jusst have an audio that matches what we actually want ... not like a musical instrumental",
+   "reading": [
+    "drum",
+    "bass",
+    "identity"
+   ],
+   "files": [],
+   "source": "memory sfx-one-complete-sound-per-event"
+  },
+  {
+   "id": "serious-punch-start",
+   "date": "2026-11-16",
+   "verdict": "rejected",
+   "theme": "fist",
+   "rung": "ultimate",
+   "kind": "words only",
+   "sure": true,
+   "what": "A designed 'Serious Punch' started at its loudest moment, which swelled over 0.3 s instead of hitting",
+   "words": "doesnt sound",
+   "note": "The ones that read as a hit reached their peak in 0.02 to 0.06 s.",
+   "reading": [
+    "attack"
+   ],
+   "files": [],
+   "source": "vault Sound Design Pitfalls section 9"
+  },
+  {
+   "id": "ultimate-wants-bass",
+   "date": "2026-11-20",
+   "verdict": "wanted",
+   "theme": "fist",
+   "rung": "ultimate",
+   "kind": "words only",
+   "sure": true,
+   "what": "The ultimate's release",
+   "words": "something bassy",
+   "note": "Favourite reference: Benimaru's Crimson Moon.",
+   "reading": [
+    "bass wanted"
+   ],
+   "files": [],
+   "source": "memory sfx-self-made-measure-first"
+  },
+  {
+   "id": "bloom-second",
+   "date": "2026-12-03",
+   "verdict": "rejected",
+   "theme": "flower",
+   "rung": "skill",
+   "kind": "words only",
+   "sure": true,
+   "what": "Bloom, second sound mix: about 30 notes from one kalimba in 5 seconds, at -17 LUFS",
+   "words": "wayyy to much going on and its too loud / all the sounds are way to similar so you cant really differentiate whats happenning based on sound",
+   "reading": [
+    "busy",
+    "loud",
+    "same"
+   ],
+   "files": [],
+   "source": "memory sfx-few-and-different"
+  },
+  {
+   "id": "practice-skills-v1",
+   "date": "2026-12-03",
+   "verdict": "rejected",
+   "theme": "mixed",
+   "rung": "skill",
+   "kind": "words only",
+   "sure": true,
+   "what": "Seven practice skills: sounds chosen by frequency bands, then pitched down and muffled",
+   "words": "the sfx choice for all of them is quite bad",
+   "note": "The listening model heard nearly all of them as a fire explosion or a drum.",
+   "reading": [
+    "identity",
+    "muffled"
+   ],
+   "files": [],
+   "source": "memory sfx-ear-and-roblox-library"
+  },
+  {
+   "id": "practice-skills-v2",
+   "date": "2026-12-03",
+   "verdict": "rejected",
+   "theme": "mixed",
+   "rung": "skill",
+   "kind": "words only",
+   "sure": true,
+   "what": "The same skills with premade library sounds, as recorded",
+   "words": "a lot of them sound kinda low quality, like youd hear in an old anime or something. not very crisp sfx",
+   "note": "One premade pick was also called a 'crushed tomato'; I do not know which.",
+   "reading": [
+    "quality"
+   ],
+   "files": [],
+   "source": "memory sfx-crisp-like-jojo, sfx-generate-one-style"
+  },
+  {
+   "id": "practice-skills-v3",
+   "date": "2026-12-03",
+   "verdict": "rejected",
+   "theme": "mixed",
+   "rung": "skill",
+   "kind": "words only",
+   "sure": true,
+   "what": "The same skills ranked by likeness to a JoJo sound collection, with a crack and a sub added to each hit",
+   "words": "the sfx are not good sorry idk why they are all so bassy and electric sounding, i just gave the jojo stuff as an example for crispness not for like what i want them to sound like",
+   "reading": [
+    "bass",
+    "electric",
+    "identity"
+   ],
+   "files": [],
+   "source": "memory sfx-crisp-like-jojo"
+  },
+  {
+   "id": "swings-in-general",
+   "date": "2026-12-03",
+   "verdict": "wanted",
+   "theme": "any",
+   "rung": "any",
+   "kind": "words only",
+   "sure": true,
+   "what": "How corrections have been landing",
+   "words": "giving suggestions sends claude into one extreme or the other; its either too soft or too loud",
+   "reading": [
+    "step size"
+   ],
+   "files": [],
+   "source": "chat 2026-12-03"
+  },
+  {
+   "id": "ladder-generated-punch",
+   "date": "2026-12-03",
+   "verdict": "rejected",
+   "theme": "fist",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "The generated punch gen_s_punch1 in 13 versions: low body from -9 to +9 dB and sub from -9 to +9 dB, all at one loudness",
+   "words": "all of them dont sound like punches",
+   "note": "So this take is wrong as a sound, and no amount of body or sub fixes it. The listening model had scored it 'a punch' 0.44 to 0.51 on every step: its punch score alone does not predict the owner.",
+   "reading": [
+    "identity"
+   ],
+   "files": [
+    "study/masterclass/out/sfx/st/gen_s_punch1.wav"
+   ],
+   "source": "chat 2026-12-03, ladder line",
+   "numbers": {
+    "study/masterclass/out/sfx/st/gen_s_punch1.wav": {
+     "sub": -10.9,
+     "body": -1.9,
+     "lowmid": -8.8,
+     "mid": -10.6,
+     "high": -12.8,
+     "sub_minus_body": -8.9,
+     "body_minus_mid": 8.7,
+     "over_2k_pct": 9.8,
+     "low_tone": -3.9,
+     "crest": 22.0,
+     "seconds": 0.44,
+     "attack_ms": 0,
+     "lows_peak_after_ms": 15,
+     "lows_last_ms": 50
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/st/gen_s_punch1.wav": [
+     "a punch 0.44",
+     "a heavy body blow 0.36",
+     "a drum 0.26"
+    ]
+   }
+  },
+  {
+   "id": "ladder-fire-hit",
+   "date": "2026-12-03",
+   "verdict": "picked",
+   "theme": "fire",
+   "rung": "skill",
+   "kind": "ladder",
+   "sure": true,
+   "what": "The fire hit in 13 versions: low body from -9 to +9 dB and sub from -9 to +9 dB, all at one loudness",
+   "words": "fire.body best=3 ok=2-5 | fire.sub best=3 ok=2-5 note=(same as the previous one) | on=?",
+   "note": "Best is one step (3 dB) LESS than the original on both dials; accepted from 6 dB less to 3 dB more. I read 'same as the previous one' as 'same answer as the row above'. What they listened on is not known yet: on speakers that cannot play under about 100 Hz the sub row mostly changes how loud the rest is.",
+   "reading": [
+    "anchor",
+    "limits"
+   ],
+   "files": [],
+   "source": "chat 2026-12-03, ladder line"
+  }
+ ],
+ "references": [
+  {
+   "name": "Valorant Mystbloom",
+   "good_for": "soft, flowery magic",
+   "words": "something soft and flowery like valorant mystbloom",
+   "ids": [
+    "ZVyBkJ6bYrE",
+    "Dqz3AVtkeds",
+    "hS9416TvPBc"
+   ]
+  },
+  {
+   "name": "King Crimson SFX Collection (JoJo)",
+   "good_for": "crispness ONLY, not character",
+   "words": "i just gave the jojo stuff as an example for crispness",
+   "ids": [
+    "soVZaff_5JQ"
+   ]
+  },
+  {
+   "name": "Benimaru's Crimson Moon",
+   "good_for": "a bassy ultimate release: swell, boom, drone",
+   "words": "favourite reference",
+   "ids": []
+  },
+  {
+   "name": "Itadori punches, Jotaro vs DIO, Garou punches, Saitama's Serious Punch",
+   "good_for": "what a punch should sound like, each one designed sound",
+   "words": null,
+   "ids": []
+  },
+  {
+   "name": "Roblox cutscenes (TSB, Type Soul, Heroes Battlegrounds)",
+   "good_for": "how many sounds a cutscene has: 0.9 to 1.4 a second",
+   "words": "you should watch some clips of roblox cutscenes so you may know how much sfx is in there",
+   "ids": [
+    "5Etuc-64Cv8",
+    "O_x9k2vtnWc",
+    "fi1R04_DLKg",
+    "QlvfbPbCYCM",
+    "C2vCVdNRLms"
+   ]
+  }
+ ],
+ "predictions": [
+  {
+   "n": 1,
+   "date": "2026-12-03",
+   "about": "pick round punch1: does it sound like a punch (A m1_finish, B gen_s_punch2, C gen_s_csmack1, D m1_hit_2, E Combat_Impact3, F Combat_Impact1, G gen_s_punch1, H Combat_Impact12)",
+   "expect": "A=yes B=yes C=no D=yes E=yes F=no G=no H=almost or no (wet)",
+   "why": "Yes where the sub is the loudest band, the lows last 65 to 185 ms, the top is dark and the listening model scores 'a heavy body blow' 0.44 or more (A, D, E, and B on the ear's score). No where the body outweighs the sub (C, G) or the lows are gone in 25 ms under a bright top (F). H is sub-led but the model hears 'a wet splat' 0.55.",
+   "outcome": null,
+   "right": null
+  }
+ ],
+ "limits": [
+  {
+   "sound": "fire hit",
+   "dial": "low body (bell at 165 Hz)",
+   "best_db": -3,
+   "ok_db": [
+    -6,
+    3
+   ],
+   "best_body_minus_mid": 5.7,
+   "ok_body_minus_mid": [
+    3.4,
+    10.5
+   ],
+   "certain": false,
+   "why_not": "listening device unknown"
+  },
+  {
+   "sound": "fire hit",
+   "dial": "sub (shelf under 75 Hz)",
+   "best_db": -3,
+   "ok_db": [
+    -6,
+    3
+   ],
+   "best_sub_minus_body": 2.1,
+   "ok_sub_minus_body": [
+    0.2,
+    5.9
+   ],
+   "certain": false,
+   "why_not": "listening device unknown"
+  }
+ ]
+}
