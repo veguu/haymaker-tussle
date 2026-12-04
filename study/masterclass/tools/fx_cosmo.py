@@ -23,7 +23,7 @@ THEM=[dict(at=40,s=2,pose=dict(face=(0,-14))),dict(at=74,s=1.6,pose=dict(yaw=10,
  dict(at=HIT,s=.45,hard=1.3,pose=dict(yaw=-6,up=(0,1,-.2),pos=(0,-.05,.45),face=(0,24),R=(1.5,-.2,-1.35),L=(-1.5,-.3,-1.3)),lag=dict(R=2,L=2.5,face=1.5)),
  dict(at=132,s=1.6,pose=dict(up=(0,1,.02),pos=(0,0,.2),face=(0,-20),R=(2.1,.8,-.2),L=(-2.1,.6,-.1)))]
 def actors():
-    a=act.body(G,MOVES,END,FALLS,turn=.45)
+    a=act.body(G,MOVES,END,FALLS,lean=3.2,turn=.45)
     fly=act.thrown(OUT,(2.5,34),up=6,fall=95,spin=88)
     b=act.body({},THEM,END,{1:[(.5,.25,0)],-1:[(-.5,.1,0)]},root=fly)
     return a,b,fly.land

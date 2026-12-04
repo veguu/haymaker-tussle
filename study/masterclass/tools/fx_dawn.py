@@ -22,7 +22,7 @@ def push(t):
     u=min((t-HIT)/(OFF-HIT),1.); m=np.eye(4); m[2,3]=3.4*(1-(1-u)**1.7)+.05*np.sin(t*2.1)*(t<OFF); m[0,3]=.04*np.sin(t*2.7)*(t<OFF); m[1,3]=0.; return m
 THEM=[dict(at=44,s=1.6,pose=dict(up=(0,1,.04),R=(1.7,-.8,-.5),L=(-1.7,-.8,-.5),face=(0,2))),dict(at=HIT-4,s=.9,pose=dict(up=(0,1,.08),pos=(0,-.2,.1),R=(.8,.9,-1.5),L=(-.8,.8,-1.5),face=(0,12))),dict(at=HIT+6,s=.6,pose=dict(up=(0,1,-.25),R=(1.9,.6,-1.5),L=(-1.9,.5,-1.5),face=(0,20)))]
 def actors():
-    a=act.body(G,MOVES,END,FALLS,turn=.35,root=push); fly=act.thrown(HIT+5,(0,105),up=2.2,fall=26,spin=88); b=act.body({},THEM,END,{1:[(.55,.35,0)],-1:[(-.55,0,0)]},root=fly); return a,b,fly.land
+    a=act.body(G,MOVES,END,FALLS,lean=1.1,turn=.35,root=push); fly=act.thrown(HIT+5,(0,105),up=2.2,fall=26,spin=88); b=act.body({},THEM,END,{1:[(.55,.35,0)],-1:[(-.55,0,0)]},root=fly); return a,b,fly.land
 CUT=72                                                                                   # cut to both of them before the shot, so it is clear who is being shot
 CAM=[(0,(8.0,1.7,-3.4),(.4,2.7,.1),-2),(CUT-1,(6.4,1.5,-2.2),(.8,2.5,.2),-4),(CUT,(14.5,1.5,-.6),(0,3.6,-6.8),-2),(HIT-1,(14.2,1.5,-.6),(0,3.6,-6.8),-2),(HIT+6,(15.5,1.8,.6),(0,4.0,-5.6),3),(OFF,(10.6,1.4,2.2),(0,3.4,-1.6),4),(156,(8.4,1.7,3.6),(0,3.0,1.0),1),(END,(6.4,2.2,-3.0),(0,3.1,1.8),0)]
 def add(S):

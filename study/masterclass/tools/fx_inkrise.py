@@ -21,7 +21,7 @@ def lift(t):
     u=min((t-HIT)/(DOWN-HIT),1.); m=np.eye(4); m[1,3]=5.6*4*u*(1-u)*(1.25-.5*u) if u<1 else 0.; return m
 THEM=[dict(at=30,s=1.6,pose=dict(up=(0,1,-.05),face=(0,24),R=(1.6,-.8,-.7),L=(-1.6,-.8,-.7))),dict(at=HIT+1,s=.42,hard=1.3,pose=dict(up=(0,1,.36),pos=(0,.3,.2),R=(1.9,-1.0,.6),L=(-1.9,-1.0,.6),face=(0,-56)),lag=dict(R=2,L=2.5)),dict(at=72,s=1.6,pose=dict(up=(0,1,.1),R=(2.3,.8,.2),L=(-2.3,.6,.3),face=(0,-20)))]
 def actors():
-    yaw=np.array([0.]*(END+1)); a=act.body(G,MOVES,END,FALLS,turn=.0,heading=[-18*act.smooth(t/16)*(1-act.smooth((t-30)/14))+186*act.smooth((t-HIT-2)/34) for t in range(END+1)],air={1:(HIT+2,DOWN),-1:(HIT+3,DOWN-1)},root=lift)
+    yaw=np.array([0.]*(END+1)); a=act.body(G,MOVES,END,FALLS,lean=3.2,turn=.0,heading=[-18*act.smooth(t/16)*(1-act.smooth((t-30)/14))+186*act.smooth((t-HIT-2)/34) for t in range(END+1)],air={1:(HIT+2,DOWN),-1:(HIT+3,DOWN-1)},root=lift)
     fly=act.thrown(HIT+3,(-1.5,9),up=17,fall=95,spin=92); b=act.body({},THEM,END,{1:[(.55,.35,0)],-1:[(-.55,0,0)]},root=fly); return a,b,fly.land
 CAM=[(0,(8.6,1.2,1.4),(.6,2.3,-.6),-2),(30,(7.2,.9,1.2),(.6,1.6,0),-4),(44,(7.8,1.1,-.8),(.2,2.6,-2.4),-4),(HIT+2,(8.4,1.2,-2.6),(0,4.8,-3.4),4),(62,(12.4,1.0,-4.2),(0,8.4,-3.2),7),(DOWN,(12.8,1.1,-5.0),(0,6.4,-3.2),4),(END,(8.6,1.8,-8.6),(0,3.6,-2.8),0)]
 def add(S):

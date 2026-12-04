@@ -32,8 +32,9 @@ def legs(torsos, heading, falls, end, air=None):
             k = max(i for i, f in enumerate(mine) if f[2] <= t)
             foot = np.array([mine[k][0], 0, mine[k][1]])
             rel = foot - np.array([hip[0], 0, hip[2]])
-            d, lat = rel @ fwd, np.clip(rel @ rgt, -0.6, 0.6)
-            top = max(d + 0.14, min(0.0, d + 1.15))
+            d, lat = rel @ fwd, np.clip(rel @ rgt, -0.8, 0.8)
+            d = max(d, -1.95)  # a foot left that far behind drags
+            top = max(d + 0.14, min(0.0, d + 1.45))
             bend, rise, swing = top - d, 0.0, False
             if k + 1 < len(mine):
                 x, z, land = mine[k + 1][:3]
@@ -42,14 +43,14 @@ def legs(torsos, heading, falls, end, air=None):
                     swing = True
                     u = (t - lift) / max(land - lift, 1)
                     r2 = np.array([x, 0, z]) - np.array([hip[0], 0, hip[2]])
-                    d2, lat2 = r2 @ fwd, np.clip(r2 @ rgt, -0.6, 0.6)
+                    d2, lat2 = r2 @ fwd, np.clip(r2 @ rgt, -0.8, 0.8)
                     w, e = np.sin(np.pi * u), smooth(u)
                     m = np.sin(np.pi * u / 2) ** 2 * 0.4 + e * 0.6
                     top = min(top + (d2 + 0.14 - top) * m + 0.22 * w, 1.35)
                     lat = lat + (lat2 - lat) * m
                     bend = bend + (0.14 - bend) * e + 0.7 * w
                     rise = min(0.6, 0.25 + 0.12 * abs(d2 - d)) * w
-            bend = min(bend, 1.45)
+            bend = min(bend, 1.55)
             stand = np.sqrt(4 - bend**2)
             y = max(min(hip[1] + 0.02, FLOOR + 2.03), FLOOR + stand) + rise  # a low hip slides the leg up into the body, never the foot into the floor
             T = np.array([hip[0], 0, hip[2]]) + fwd * top + rgt * lat
@@ -70,10 +71,95 @@ def legs(torsos, heading, falls, end, air=None):
     return out
 
 
-def body(start, moves, end, falls, turn=0.5, heading=None, air=None, breath=0.03, root=None):
+def within(tr, old):
+    """a hand never goes further from its shoulder than it was designed to, so an arm doesn't leave the body"""
+    for k, S in (("R", np.array(SR, float)), ("L", np.array(SL, float))):
+        a, b = np.array(old[k], float) - S, np.array(tr[k], float) - S
+        most = np.maximum(np.linalg.norm(a, axis=1), 2.1)
+        far = np.linalg.norm(b, axis=1)
+        tr[k] = S + b * np.minimum(1, most / np.maximum(far, 1e-6))[:, None]
+
+
+def carry_on(x, gain, w=0.27, z=0.3):
+    """follow-through: what the body still does after a move stops. Only slowing down feeds it, so a blow lands exactly where it was put"""
+    x = np.array(x, float).reshape(len(x), -1)
+    v = np.gradient(x, axis=0)
+    a = np.gradient(v, axis=0)
+    slow = ((v * a).sum(1) < 0)[:, None]
+    r, q, out = np.zeros(x.shape[1]), np.zeros(x.shape[1]), []
+    for f in -a * slow * gain:
+        q = q + f * 1.0 - 2 * z * w * q - w * w * r
+        r = r + q
+        out.append(r.copy())
+    return np.array(out)
+
+
+def alive(tr, end, lean):
+    """what the pros' bodies do and mine did not (bodystats.py, 48 clips): lean into it, keep moving after a move, and never stand frozen"""
+    t = np.arange(end + 1)
+    old = {k: np.array(tr[k], float) for k in ("yaw", "up", "pos", "R", "L")}
+    n = {k: v.copy() for k, v in old.items()}
+    u = old["up"] / np.maximum(old["up"][:, 1:2], 0.2)
+    h = np.linalg.norm(u[:, [0, 2]], axis=1)
+    more = np.minimum(h * lean, np.maximum(h, 0.95)) / np.maximum(h, 1e-6)
+    n["up"] = np.stack([u[:, 0] * more, np.ones(end + 1), u[:, 2] * more], 1)
+    n["up"] += np.clip(carry_on(n["up"], 0.5), -0.22, 0.22) * [1, 0, 1]
+    n["yaw"] = old["yaw"] + np.clip(carry_on(old["yaw"], 0.45)[:, 0], -16, 16) + 3.2 * np.sin(t * 0.071 + 1) * smooth(t / 20)
+    n["pos"] = old["pos"] + np.clip(carry_on(old["pos"], 0.45), -0.3, 0.3)
+    n["pos"][:, 0] += 0.07 * np.sin(t * 0.047)
+    n["pos"][:, 1] += 0.06 * np.sin(t * 0.118) - 0.06
+    for k, phase in (("R", 0.0), ("L", 2.1)):
+        world = np.array([(flow.torso(old["yaw"][i], old["up"][i], old["pos"][i]) @ [*old[k][i], 1])[:3] for i in range(end + 1)])
+        kept = np.array([(np.linalg.inv(flow.torso(n["yaw"][i], n["up"][i], n["pos"][i])) @ [*world[i], 1])[:3] for i in range(end + 1)])
+        spin = np.clip(carry_on(old["yaw"], 0.030)[:, 0], -0.8, 0.8)
+        n[k] = old[k] * 0.35 + kept * 0.65 + np.clip(carry_on(old[k], 0.55), -0.6, 0.6)
+        n[k][:, 2] += (-1 if k == "R" else 1) * spin
+        n[k] += np.stack([0.07 * np.sin(t * 0.083 + phase), 0.10 * np.sin(t * 0.118 + phase - 0.7), 0.10 * np.sin(t * 0.064 + phase)], 1) * smooth(t / 20)[:, None]
+    within(n, old)
+    for k, v in n.items():
+        tr[k] = v
+    return tr
+
+
+def body(start, moves, end, falls, turn=0.5, heading=None, air=None, breath=0.03, root=None, lean=None, wide=1.35, still=False):
     """every part on every frame, as matrices. root = a function of the frame that carries the whole body (a throw, a fall)"""
+    lean = (1.7 if start else 1.0) if lean is None else lean
     start = {**NEUTRAL, **start}
     tr = flow.tracks(start, moves, end)
+    keep = None
+    if not still:
+        drawn = build(tr, end, falls, turn, heading, air, breath, None)
+        keep = {a: np.array([np.linalg.norm((np.linalg.inv(w["Torso"]) @ w[a] @ [0, 1, 0, 1])[:3] - [x * 1.5, 0.9, 0]) for w in drawn]) for a, x in (("Right Arm", 1), ("Left Arm", -1))}
+        plan = {k: np.array(tr[k], float) for k in ("R", "L")}
+        tr = alive(tr, end, lean)
+        falls = {s: [(f[0] * wide, *f[1:]) for f in v] for s, v in falls.items()}
+        k = np.exp(-((np.arange(-9, 10) / 3.6) ** 2))
+        even = lambda v: np.convolve(np.pad(v, 9, mode="edge"), k / k.sum(), "valid")  # noqa: E731
+        for _ in range(2):  # the hips go where the legs are: over the front foot, and down into a wide stance
+            first = build(tr, end, falls, turn, heading, air, breath, None)
+            high, fx_, fz_ = np.zeros(end + 1), np.zeros(end + 1), np.zeros(end + 1)
+            for i, w in enumerate(first):
+                for sd, part in ((1, "Right Leg"), (-1, "Left Leg")):
+                    if air and sd in air and air[sd][0] - 2 <= i <= air[sd][1]:
+                        continue
+                    hip, top = (w["Torso"] @ [sd * 0.5, -1, 0, 1])[:3], (w[part] @ [0, 1, 0, 1])[:3]
+                    high[i] = max(high[i], hip[1] - top[1] - 0.1)
+                    g = (top - hip)[[0, 2]]
+                    far = np.linalg.norm(g)
+                    if far > 0.45:
+                        fx_[i] += g[0] * (1 - 0.45 / far) * 0.8
+                        fz_[i] += g[1] * (1 - 0.45 / far) * 0.8
+            was = [flow.torso(tr["yaw"][i], tr["up"][i], tr["pos"][i]) for i in range(end + 1)]
+            tr["pos"] = tr["pos"] + np.stack([even(fx_), -np.minimum(even(high), 0.9), even(fz_)], 1)
+            for h in ("R", "L"):
+                hand = [(was[i] @ [*tr[h][i], 1])[:3] for i in range(end + 1)]
+                tr[h] = tr[h] * 0.45 + 0.55 * np.array([(np.linalg.inv(flow.torso(tr["yaw"][i], tr["up"][i], tr["pos"][i])) @ [*hand[i], 1])[:3] for i in range(end + 1)])
+        within(tr, plan)
+    return build(tr, end, falls, turn, heading, air, breath, root, keep)
+
+
+def build(tr, end, falls, turn, heading, air, breath, root, keep=None):
+    tr = {k: np.array(v, float).copy() for k, v in tr.items()}
     b = np.array([breath * np.sin(t * 0.075) + breath * 0.4 * np.sin(t * 0.19) for t in range(end + 1)])
     for k in ("pos", "R", "L"):
         tr[k] = np.array(tr[k], float)
@@ -82,6 +168,14 @@ def body(start, moves, end, falls, turn=0.5, heading=None, air=None, breath=0.03
     frames = [dict(w) for w in worlds]
     for part in ("Right Arm", "Left Arm"):
         for i, m in enumerate(PL.carry(part, [tips[part] for tips in limbs])):
+            sd = 1 if part[0] == "R" else -1  # the arm stays on its shoulder: never further away than the pose itself had it
+            T = frames[i]["Torso"]
+            off = (np.linalg.inv(T) @ m @ [0, 1, 0, 1])[:3] - np.array([sd * 1.5, 0.9, 0])
+            far = np.linalg.norm(off)
+            most = (max(0.4, keep[part][i]) if sd == 1 else min(max(0.4, keep[part][i]), 0.55)) if keep else 9.0
+            if far > most:
+                m = m.copy()
+                m[:3, 3] -= T[:3, :3] @ (off / far * (far - most))
             frames[i][part] = m
     yaw = np.array([float(np.atleast_1d(v)[0]) for v in tr["yaw"]])
     k = np.exp(-((np.arange(-6, 7) / 2.6) ** 2))
