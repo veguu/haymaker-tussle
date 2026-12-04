@@ -125,7 +125,8 @@ return {
 
 	["each kit's swing and hit has a dark layer and a hot layer, and enough of them"] = function()
 		local minimum = {
-			Boxer = { swing = 3, hit = 7 },
+			-- a simple hit (the owner, 2026-12-04: like the battlegrounds games and Frigid Rush): a star, needles, sparkles
+			Boxer = { swing = 3, hit = 6 },
 		}
 		for kitName, k in KITS do
 			for _, beat in { "swing", "hit" } do
@@ -138,7 +139,8 @@ return {
 					end
 				end
 				-- the Boxer's swing is a glint and a crack of air: its dark is the hit's, by design (blueprint 5)
-				if not (kitName == "Boxer" and beat == "swing") then
+				-- nor has its simple hit one since 2026-12-04: the references' plain hits are a bright spark and nothing dark
+				if kitName ~= "Boxer" then
 					assert(dark, `{kitName} {beat}: no dark layer`)
 				end
 				assert(hot, `{kitName} {beat}: no hot layer`)

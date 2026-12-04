@@ -1,309 +1,311 @@
 --!strict
--- M1Boxer - the Boxer's M1 effects (design/kits/m1_vfx_blueprint_v1.md section 5). The starter: modest and well made,
--- clearly plainer than the three weapon kits. A glint and a crack of air on the swing (never a burst: a miss must look
--- like a miss), a compact warm spark on contact. Swing sizes are in studs (the palm is the unit), hit sizes in the
--- victim's torso heights. Library textures only (Config/VfxLibrary).
+-- M1Boxer - the Boxer's M1 effects, third version (2026-12-04; design/vfx/remake_all_v1.md, the first example of the
+-- effect remake). A SIMPLE HIT, as the owner asked for after two tries:
+--   v1  a few glowing layers that came out as one white ball hiding the victim;
+--   v2  a rich impact (a set of burst drawings in four tones, spikes, specks, smoke): "the vfx itself isnt bad but i
+--       dont really think its fitting for a simple hit vfx. you can look at our references ... like the battlegrounds
+--       game or the frigid rush". It is in Git (commit b293c13) for a heavier hit.
+-- WHAT A SIMPLE HIT IS IN THOSE REFERENCES:
+--   GPO Iron Fist's M1 (study/refs/combat_games/sheets/gpo_ironfist_m1_12fps.jpg): one small pale-yellow spark star on
+--     the victim per hit and a few tiny sparks, gone in a frame or two at 12 a second.
+--   Frigid Rush's rush hits (vault: 63 VFX Creation/Reference Study/VFX Ref V02, E7 and E1): a spiky star of ten or
+--     twelve thin uneven spikes, at full size on its first frame and gone in two or three; three to six thin needle
+--     sparks on straight paths, shrinking; a few tiny four-point sparkles a frame or two later that twinkle and drift.
+-- So here: a small white star as the heart, wedges flying out (a flipbook), rays, specks and sparkles. No stacked
+-- drawings, no black, no smoke; it reads as a BURST, not a star (see the hit). The swing is as light: a glint, a
+-- short streak along the punch and a faint ring.
+-- The hit stays where it landed (`world`) and sits above the chest so the attacker's own camera sees it over their
+-- glove (`hitLift`). Swing sizes are in studs, hit sizes in the victim's torso heights; a particle draws about twice
+-- its Size across. Textures: Config/VfxLibrary only.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Lib = require(ReplicatedStorage.Shared.Config.VfxLibrary)
 
--- THE HIT (second version, 2026-12-03). The first was a few glowing layers that came out as one white ball; a flat
--- comic burst tried in its place was turned down ("solid colors and no transparency, no glow, no sparks"). This one is
--- built the way the practice impact was (study/masterclass/tools/fx_impact.py, beats 4 and 5, after the Jaxelos hit):
--- ONE set of drawings laid down in white, orange, gold and black, spikes thrown out and stopped, specks that hang, and
--- see-through smoke left behind. Sized for a basic punch: about a torso across.
 local C = Color3.fromRGB
-
--- size from a to b, most of the way early (the pros' soft curve), with a spread so no two are alike
-local function soft(a: number, b: number, spread: number): { { number } }
-	local d = b - a
-	return {
-		{ 0, a, spread },
-		{ 0.2, a + 0.55 * d, spread },
-		{ 0.5, a + 0.88 * d, spread },
-		{ 1, b, spread },
-	}
-end
-local DROP = { { 0, 0 }, { 0.85, 0 }, { 1, 1 } } -- solid, then gone: a burst does not fade
-
-local hit: { any } = {
-	{
-		name = "flash",
-		tex = Lib.MxGlow,
-		at = "torso",
-		size = { { 0, 0.5 }, { 1, 1.05 } },
-		life = { 0.06 },
-		count = 1,
-		colour = "hot",
-		bright = 3,
-		emit = 1,
-		z = 1.9,
-		transp = { { 0, 0 }, { 0.4, 0.3 }, { 1, 1 } },
-		world = true,
-	},
-}
-
--- each drawing in four tones: a small white heart in front, orange, gold, and black copies between them
-local BURSTS = {
-	{ tex = Lib.MxBurstA, life = { 0.1, 0.16 }, k = 1 },
-	{ tex = Lib.MxBurstB, life = { 0.1, 0.15 }, k = 0.93 },
-	{ tex = Lib.MxBurstC, life = { 0.08 }, k = 0.87 },
-}
-local TONES = {
-	{ colour = "white", bright = 6, emit = 1, z = 2, k = 0.42, count = 1 },
-	{ colour = "orange", bright = 7, emit = 1, z = 1, k = 1, count = 2 },
-	{ colour = "gold", bright = 6, emit = 1, z = 1.1, k = 0.9, count = 1 },
-	{ colour = "black", bright = 0, emit = 0, z = 1.5, k = 0.95, count = 2 },
-}
-for index, burst in BURSTS do
-	for _, tone in TONES do
-		local k = tone.k * burst.k
-		table.insert(hit, {
-			name = `burst {index} {tone.colour}`,
-			tex = burst.tex,
-			at = "torso",
-			orient = "flat",
-			size = soft(0.3 * k, 1.08 * k, 0.2 * k),
-			life = burst.life,
-			count = tone.count,
-			colour = tone.colour,
-			bright = tone.bright,
-			emit = tone.emit,
-			z = tone.z,
-			rot = { -360, 360 },
-			spread = { 180, 180 },
-			transp = DROP,
-			world = true,
-			hot = tone.bright >= 5,
-		})
-	end
-end
-
--- thrown fast and stopped by drag: the speed is kept from the big original, so it bursts and does not drift
-local function thrown(
-	name: string,
-	colour: string,
-	bright: number,
-	count: number,
-	finisher: boolean?
-): any
-	return {
-		name = name,
-		tex = Lib.MxSpikes,
-		at = "torso",
-		orient = "along",
-		size = { { 0, 0.34, 0.08 }, { 1, 0.34, 0.08 } },
-		life = { 0.12, 0.36 },
-		count = count,
-		colour = colour,
-		bright = bright,
-		emit = if bright == 0 then 0 else 1,
-		speed = { 4, 22 },
-		drag = 13,
-		spread = { 180, 180 },
-		squash = { { 0, 0.6 }, { 1, 0.6 } },
-		z = 1.2,
-		world = true,
-		finisher = finisher,
-	}
-end
-table.insert(hit, thrown("spikes orange", "orange", 4, 3))
-table.insert(hit, thrown("spikes gold", "gold", 3, 2))
-table.insert(hit, thrown("spikes black", "black", 0, 2))
-
-local function specks(
-	name: string,
-	colour: string,
-	bright: number,
-	count: number,
-	finisher: boolean?
-): any
-	return {
-		name = name,
-		tex = Lib.MxSpeck,
-		at = "torso",
-		size = { { 0, 0.42, 0.06 }, { 0.6, 0.38, 0.06 }, { 1, 0 } },
-		life = { 0.3, 0.46 },
-		count = count,
-		colour = colour,
-		bright = bright,
-		emit = if bright == 0 then 0 else 1,
-		speed = { 3, 20 },
-		drag = 11,
-		spread = { 90, 90 },
-		rot = { -360, 360 },
-		spin = { -250, 250 },
-		accel = Vector3.new(0, -1, 0),
-		z = 1,
-		delay = 0.03,
-		world = true,
-		finisher = finisher,
-	}
-end
-table.insert(hit, specks("specks orange", "orange", 10, 5))
-table.insert(hit, specks("specks gold", "gold", 10, 5))
-table.insert(hit, specks("specks black", "black", 0, 2))
-
-for index, tex in { Lib.MxSmokeRollA, Lib.MxSmokeRollB } do
-	table.insert(hit, {
-		name = `smoke {index}`,
-		tex = tex,
-		at = "torso",
-		size = soft(0.12, 0.6, 0.12),
-		life = { 0.35, 0.46 },
-		count = 2,
-		colour = "smoke",
-		over = { C(142, 90, 60), C(60, 32, 16) },
-		bright = 0.8,
-		emit = 0.3,
-		speed = { 1.5, 9 },
-		drag = 6,
-		spread = { 80, 80 },
-		rot = { -360, 360 },
-		spin = { -20, 20 },
-		transp = { { 0, 0.35 }, { 0.6, 0.5 }, { 1, 1 } },
-		z = 0.4,
-		delay = 0.03,
-		world = true,
-	})
-end
-
--- the finisher, dash and charged punch: more thrown out
-table.insert(hit, thrown("more spikes", "orange", 4, 3, true))
-table.insert(hit, specks("more specks", "gold", 10, 5, true))
+local DROP = { { 0, 0 }, { 0.8, 0 }, { 1, 1 } } -- solid, then gone: a spark does not fade slowly
 
 return {
 	unitSwing = "palm",
-	-- lifted so the attacker's own camera sees the hit over their glove (Fx/M1/M1Play)
 	hitLift = 0.3,
 	palette = {
-		white = Color3.fromRGB(255, 255, 255),
-		hot = Color3.fromRGB(255, 244, 214), -- cream
-		light = Color3.fromRGB(255, 214, 140), -- pale gold
-		mid = Color3.fromRGB(240, 160, 70), -- amber
-		deep = Color3.fromRGB(120, 70, 30),
-		dark = Color3.fromRGB(40, 26, 18), -- deep brown
-		-- the hit's four tones and its smoke
-		orange = C(255, 96, 0),
+		white = C(255, 255, 255),
+		hot = C(255, 240, 190), -- cream
 		gold = C(255, 190, 30),
-		black = C(0, 0, 0),
-		smoke = C(142, 90, 60),
 	},
 
 	-- From the swing's start to its strike, on the punching hand.
 	windup = {
 		{
 			name = "fist glint",
-			tex = Lib.SparkleBold,
+			tex = Lib.Star149,
 			at = "hand",
-			size = { { 0, 0.35 }, { 0.8, 0.45 }, { 1, 0 } },
-			life = { 0.14 },
+			size = { { 0, 0.2 }, { 0.6, 0.34 }, { 1, 0 } },
+			life = { 0.12 },
 			count = 1,
 			colour = "hot",
-			bright = 6,
+			bright = 4,
+			emit = 0.8,
 			z = 1,
-			spin = { 90, 140 },
-			rot = { 0, 90 },
+			rot = { 20 },
+			spin = { 120 },
 		},
 	},
 
-	-- At the strike, in the body's space where the fist reached.
+	-- At the strike, in the body's space where the fist reached. Never a burst: a miss must look like a miss.
 	swing = {
 		{
-			-- camera-facing, so the swing reads from any angle; one point of light, never a burst (a miss stays a miss)
 			name = "strike glint",
-			tex = Lib.LensGlint,
+			tex = Lib.Star149,
 			at = "fist",
-			size = { { 0, 0.55 }, { 1, 0 } },
-			life = { 0.07 },
+			size = { { 0, 0.5 }, { 1, 0 } },
+			life = { 0.08 },
 			count = 1,
-			colour = "hot",
-			bright = 8,
-			z = 0.8,
+			colour = "white",
+			bright = 5,
+			emit = 0.8,
+			z = 1.6,
 			hot = true,
 		},
 		{
-			name = "air-crack streaks",
+			name = "punch streak",
 			tex = Lib.LibLight,
 			at = "fist",
 			orient = "along",
-			size = { { 0, 0.35 }, { 1, 0 } },
-			life = { 0.12 },
-			count = 3,
-			colour = "mid",
+			size = { { 0, 0.5 }, { 1, 0.1 } },
+			life = { 0.07, 0.1 },
+			count = 2,
+			colour = "white",
 			bright = 4,
-			speed = { 8, 12 },
-			drag = 12,
-			spread = { 6, 6 },
-			squash = { { 0, -1.5 }, { 1, -1 } },
-			z = 0.6,
+			emit = 0.6,
+			speed = { 6, 10 },
+			drag = 10,
+			spread = { 5, 5 },
+			squash = { { 0, 2.5 }, { 1, 1.5 } },
+			z = 1,
+		},
+		{
+			name = "air ring",
+			tex = Lib.LibRing,
+			at = "ahead",
+			orient = "flat",
+			size = { { 0, 0.25 }, { 0.3, 0.6 }, { 1, 0.75 } },
+			life = { 0.14 },
+			count = 1,
+			colour = "white",
+			bright = 2,
 			emit = 0.5,
-		},
-		{
-			name = "pressure ring",
-			tex = Lib.LibWindC,
-			at = "ahead",
-			orient = "flat",
-			size = { { 0, 0.4 }, { 0.3, 0.95 }, { 1, 1.2 } },
-			life = { 0.18 },
-			count = 1,
-			colour = "mid",
-			bright = 2.5,
-			transp = { { 0, 0.25 }, { 0.4, 0.25 }, { 1, 1 } },
-			z = 0.5,
-			emit = 0.2,
-		},
-		{
-			name = "wind halo",
-			tex = Lib.LibWindTorn,
-			at = "ahead",
-			orient = "flat",
-			size = { { 0, 0.5 }, { 0.3, 1.0 }, { 1, 1.25 } },
-			life = { 0.22 },
-			count = 1,
-			colour = "light",
-			bright = 1.5,
-			emit = 0.2,
-			transp = { { 0, 0.55 }, { 0.4, 0.55 }, { 1, 1 } },
-			delay = 0.02,
-			z = 0.4,
+			transp = { { 0, 0.3 }, { 1, 1 } },
+			z = 0.8,
 		},
 		-- the finisher, dash and charged punch: one notch up
 		{
-			name = "extra streaks",
+			name = "second ring",
+			tex = Lib.LibRing,
+			at = "ahead",
+			orient = "flat",
+			size = { { 0, 0.35 }, { 0.3, 0.9 }, { 1, 1.1 } },
+			life = { 0.18 },
+			count = 1,
+			colour = "hot",
+			bright = 2,
+			emit = 0.5,
+			transp = { { 0, 0.35 }, { 1, 1 } },
+			delay = 0.03,
+			z = 0.7,
+			finisher = true,
+		},
+		{
+			name = "more streaks",
 			tex = Lib.LibLight,
 			at = "fist",
 			orient = "along",
-			size = { { 0, 0.4 }, { 1, 0 } },
-			life = { 0.14 },
+			size = { { 0, 0.55 }, { 1, 0.1 } },
+			life = { 0.08, 0.12 },
 			count = 2,
-			colour = "mid",
-			bright = 6,
-			speed = { 10, 14 },
-			drag = 12,
-			spread = { 10, 10 },
-			squash = { { 0, -2 }, { 1, -1.2 } },
-			z = 0.6,
+			colour = "gold",
+			bright = 5,
+			emit = 0.8,
+			speed = { 8, 13 },
+			drag = 10,
+			spread = { 12, 12 },
+			squash = { { 0, 2.5 }, { 1, 1.5 } },
+			z = 1,
 			finisher = true,
 			hot = true,
-			emit = 0.5,
-		},
-		{
-			name = "air burst",
-			tex = Lib.SmokePuffRing,
-			at = "ahead",
-			size = 0.8,
-			life = { 0.3 },
-			count = 1,
-			colour = "light",
-			bright = 1,
-			emit = 0,
-			transp = { { 0, 0.15 }, { 0.5, 0.15 }, { 1, 1 } },
-			z = 0.3,
-			finisher = true,
 		},
 	},
 
-	-- At the contact, turned along the hit. Sizes x the torso height (R6: 2 studs). Built above.
-	hit = hit,
+	-- At the contact, turned along the hit. Sizes x the torso height (R6: 2 studs).
+	-- IT MUST READ AS A BURST (the owner, 2026-12-04: "hit vfx needs to read as a burst not just a shining lump or
+	-- star"): what the eye follows is pieces going OUTWARD. The star is only a small heart that is gone first; the
+	-- body is a flipbook of wedges flying out and breaking up, and rays and specks thrown fast and stopped by drag.
+	hit = {
+		{
+			name = "flash",
+			tex = Lib.MxGlow,
+			at = "torso",
+			size = { { 0, 0.25 }, { 1, 0.4 } },
+			life = { 0.04 },
+			count = 1,
+			colour = "hot",
+			bright = 2,
+			emit = 1,
+			transp = { { 0, 0.45 }, { 1, 1 } },
+			z = 1.6,
+			world = true,
+		},
+		{
+			-- a small white heart: it snaps open and is gone before the pieces have stopped
+			name = "core",
+			tex = Lib.VsPureBlast,
+			at = "torso",
+			size = { { 0, 0.2 }, { 0.2, 0.5 }, { 1, 0.12 } },
+			life = { 0.08 },
+			count = 1,
+			colour = "white",
+			bright = 6,
+			emit = 0.5,
+			rot = { -40, 40 },
+			transp = DROP,
+			z = 2,
+			world = true,
+			hot = true,
+		},
+		{
+			-- the burst itself: wedges that fly outward frame by frame and break up, white over gold
+			name = "wedges",
+			tex = Lib.VsHitWedges,
+			at = "torso",
+			size = { { 0, 0.42 }, { 0.2, 0.75 }, { 1, 0.85 } },
+			life = { 0.16 },
+			count = 1,
+			colour = "white",
+			bright = 2.5,
+			emit = 0.5,
+			rot = { -180, 180 },
+			z = 1.9,
+			world = true,
+		},
+		{
+			name = "wedges gold",
+			tex = Lib.VsHitWedges,
+			at = "torso",
+			size = { { 0, 0.47 }, { 0.2, 0.83 }, { 1, 0.94 } },
+			life = { 0.18 },
+			count = 1,
+			colour = "gold",
+			bright = 2.5,
+			emit = 0.8,
+			rot = { -180, 180 },
+			z = 1.7,
+			world = true,
+		},
+		{
+			-- thrown out fast and stopped, each its own length
+			name = "rays",
+			tex = Lib.LibLight,
+			at = "torso",
+			orient = "along",
+			size = { { 0, 0.24, 0.08 }, { 1, 0.04 } },
+			life = { 0.1, 0.2 },
+			count = 9,
+			colour = "white",
+			bright = 5,
+			emit = 0.6,
+			speed = { 16, 34 },
+			drag = 8,
+			spread = { 85, 85 },
+			squash = { { 0, 2.4 }, { 1, 1 } },
+			z = 1.4,
+			world = true,
+		},
+		{
+			name = "rays gold",
+			tex = Lib.LibLight,
+			at = "torso",
+			orient = "along",
+			size = { { 0, 0.3, 0.1 }, { 1, 0.05 } },
+			life = { 0.12, 0.22 },
+			count = 5,
+			colour = "gold",
+			bright = 5,
+			emit = 1,
+			speed = { 10, 26 },
+			drag = 8,
+			spread = { 110, 110 },
+			squash = { { 0, 2 }, { 1, 1 } },
+			z = 1.3,
+			world = true,
+		},
+		{
+			name = "specks",
+			tex = Lib.MxSpeck,
+			at = "torso",
+			size = { { 0, 0.14, 0.04 }, { 1, 0 } },
+			life = { 0.2, 0.36 },
+			count = 8,
+			colour = "gold",
+			bright = 8,
+			emit = 1,
+			speed = { 6, 18 },
+			drag = 9,
+			spread = { 100, 100 },
+			z = 1.3,
+			world = true,
+		},
+		{
+			-- a moment after: they swell, dim, swell again and go (a twinkle), drifting up a little
+			name = "sparkles",
+			tex = Lib.Star149,
+			at = "torso",
+			size = { { 0, 0 }, { 0.15, 0.2 }, { 0.5, 0.1 }, { 0.7, 0.18 }, { 1, 0 } },
+			life = { 0.22, 0.34 },
+			count = 3,
+			colour = "hot",
+			bright = 4,
+			emit = 0.8,
+			speed = { 2, 6 },
+			drag = 5,
+			spread = { 180, 180 },
+			accel = Vector3.new(0, 1, 0),
+			delay = 0.05,
+			z = 1.5,
+			world = true,
+		},
+		-- the finisher, dash and charged punch
+		{
+			name = "ring",
+			tex = Lib.LibRing,
+			at = "torso",
+			size = { { 0, 0.3 }, { 0.3, 0.9 }, { 1, 1.1 } },
+			life = { 0.2 },
+			count = 1,
+			colour = "white",
+			bright = 3,
+			emit = 0.6,
+			transp = { { 0, 0 }, { 0.5, 0.3 }, { 1, 1 } },
+			z = 1.2,
+			finisher = true,
+			world = true,
+		},
+		{
+			name = "more rays",
+			tex = Lib.LibLight,
+			at = "torso",
+			orient = "along",
+			size = { { 0, 0.3, 0.1 }, { 1, 0.05 } },
+			life = { 0.14, 0.24 },
+			count = 6,
+			colour = "gold",
+			bright = 5,
+			emit = 0.8,
+			speed = { 18, 38 },
+			drag = 8,
+			spread = { 100, 100 },
+			squash = { { 0, 2.4 }, { 1, 1 } },
+			z = 1.4,
+			finisher = true,
+			world = true,
+		},
+	},
 }
