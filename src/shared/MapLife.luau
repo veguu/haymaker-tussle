@@ -28,6 +28,7 @@ local Pond = require(script.Parent.Core.Pond)
 local MapLifeKinds = require(script.Parent.MapLifeKinds)
 local MapLifeTracks = require(script.Parent.MapLifeTracks)
 local MapParticles = require(script.Parent.MapParticles)
+local MapSnowmen = require(script.Parent.MapSnowmen)
 
 local MapLife = {}
 
@@ -360,6 +361,8 @@ function MapLife.new(model: Model, entry: any, touch: boolean): Life?
 	local tracks = MapLifeTracks.new(model, entry, touch, root)
 	-- Map 3's particles (snow, spindrift, cornice puffs, the fall's sparkles, breath; Shared/MapParticles), here too
 	local particles = MapParticles.new(model, entry, touch, root)
+	-- Map 3's arena snowmen (Shared/MapSnowmen: each client its own, smashed by a fighter), here too
+	local snowmen = MapSnowmen.new(model, entry, touch, root)
 
 	-- ---- the loop ---------------------------------------------------------------------------------------------------
 	local near, far = cfg.near or 260, cfg.far or 1600
@@ -751,6 +754,15 @@ function MapLife.new(model: Model, entry: any, touch: boolean): Life?
 			})
 		end
 
+		if snowmen then
+			snowmen:step({
+				clock = clock,
+				fighters = fighters :: any, -- MapLife's fighters carry a few more fields than MapSnowmen reads
+				parts = parts,
+				frames = frames,
+			})
+		end
+
 		if #parts > 0 then
 			workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
 		end
@@ -777,6 +789,9 @@ function MapLife.new(model: Model, entry: any, touch: boolean): Life?
 		end
 		if particles then
 			particles:destroy()
+		end
+		if snowmen then
+			snowmen:destroy()
 		end
 		for i, p in moved do
 			if p.Parent then
