@@ -1116,15 +1116,16 @@ function MovementController:_bind(
 		end
 
 		-- COYOTE TIME: a jump pressed just after running off an edge still goes. Never out of a jump, a dash or a launch.
+		-- (a press at its very end is still waiting here a frame or two later)
 		local coyote = not grounded
-			and airSeconds <= COYOTE_SECONDS
+			and airSeconds <= COYOTE_SECONDS + 0.05
 			and not airRun
 			and not jumping
 			and not glide
 			and not flight
 			and not dive
 			and now - thrownAt > airSeconds + 0.1
-		hud.coyote = coyote
+		hud.coyote = coyote and airSeconds <= COYOTE_SECONDS
 		local pressed = jumpRequest
 		jumpRequest = nil
 		if
