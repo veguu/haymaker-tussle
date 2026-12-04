@@ -1,7 +1,8 @@
 """A body made the pros' way: the chest throws the arms (joint turns, one continuous curve each), the legs come from footprints.  python tools/strike.py  -> a punch made only from the measured recipe"""
 import sys,os,numpy as np; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import fk,flowcopy as F,steps
-def make(tr,prints,end,look=None):
-    """tr = {Torso, Head, Right Arm, Left Arm: [(frame, numbers)]}; prints = {1: [(from, to, x, z, heading in degrees)], -1: ...}"""
+def make(tr,prints,end,look=None,air=()):
+    """tr = {Torso, Head, Right Arm, Left Arm: [(frame, numbers)]}; prints = {1: [(from, to, x, z, heading in degrees)], -1: ...}
+    look = [(frame, (turn, nod, tilt))] the face in the world. air = [(left the ground, lands)]: between them the legs follow their own joint turns, tr["Right Leg"] and tr["Left Leg"]"""
     J={p:F.joint([(f,v,p) for f,v in tr[p]],end) for p in fk.PARTS[:4]}; W=[]; lk=[F.curve([f for f,_ in look],np.array([v for _,v in look],float),t) for t in range(end+1)] if look else None
     for t in range(end+1):
         w={}
@@ -12,11 +13,18 @@ def make(tr,prints,end,look=None):
             a,b=fk.PIV[p]; m=np.eye(4); m[:3,:3]=M; m[:3,3]=np.array(a,float)+J[p][t][1]-M@np.array(b,float); w[p]=m if p=="Torso" else w["Torso"]@m
         W.append(w)
     P={s:[(a,b,x,z,np.radians(h)) for a,b,x,z,h in v] for s,v in prints.items()}
+    fly=np.zeros(end+1)
+    for a,b in air: n=max(2.,min(7.,(b-a)/3)); t=np.arange(end+1.); fly=np.maximum(fly,steps.SM((t-a)/n)*(1-steps.SM((t-b+n)/n)))
     for _ in range(2):                                                                         # the hips drop until both legs reach them
-        L=steps.legs([w["Torso"] for w in W],P); gap=np.array([max(max((w["Torso"]@[s*.5,-1,0,1])[1]-(L[n][i]@[0,1,0,1])[1] for s,n in((1,"Right Leg"),(-1,"Left Leg"))),0) for i,w in enumerate(W)]); g=np.exp(-((np.arange(-8,9)/3.)**2)); g/=g.sum(); gap=np.convolve(np.pad(gap,8,mode="edge"),g,"valid")
+        L=steps.legs([w["Torso"] for w in W],P); gap=np.array([max(max((w["Torso"]@[s*.5,-1,0,1])[1]-(L[n][i]@[0,1,0,1])[1] for s,n in((1,"Right Leg"),(-1,"Left Leg"))),0) for i,w in enumerate(W)])*(1-fly); g=np.exp(-((np.arange(-8,9)/3.)**2)); g/=g.sum(); gap=np.convolve(np.pad(gap,8,mode="edge"),g,"valid")
         for i,w in enumerate(W): d=np.eye(4); d[1,3]=-min(gap[i],.5); W[i]={p:d@m for p,m in w.items()}
     L=steps.legs([w["Torso"] for w in W],P)
-    for i,w in enumerate(W): w["Right Leg"],w["Left Leg"]=L["Right Leg"][i],L["Left Leg"][i]
+    K={p:F.joint([(f,v,p) for f,v in tr[p]],end) for p in("Right Leg","Left Leg")} if air else {}
+    for i,w in enumerate(W):
+        for p in("Right Leg","Left Leg"):
+            w[p]=L[p][i]
+            if fly[i]>0:
+                M=fk.R.to_matrix(K[p][i][0],(0,0,0))[:3,:3]; a,b=fk.PIV[p]; m=np.eye(4); m[:3,:3]=M; m[:3,3]=np.array(a,float)+K[p][i][1]-M@np.array(b,float); m=w["Torso"]@m; q=fk.R.slerp(fk.R.to_quat(w[p][:3,:3]),fk.R.to_quat(m[:3,:3]),fly[i]); w[p]=fk.R.to_matrix(q,w[p][:3,3]*(1-fly[i])+m[:3,3]*fly[i])
     return W
 def punch(h=34):
     """median pro straight, hit on frame h"""

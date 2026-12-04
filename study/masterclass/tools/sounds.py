@@ -10,25 +10,23 @@ def at(m,x,frame,db): m.put(x,frame,db,at=top(x))                               
 # out in the open: recordings in one channel get a light outdoor tail (the Mushoku Tensei lightning spell the owner sent is wide, natural and rings on)
 O=lambda x: finish(x,crack=0,sub=0,room=.13,tail=1.0,glue=0)
 N=lambda name,a=0.,b=None,lo=75: O(band(L(name,a,b),lo=lo))
+# Version 5. The owner: "using the sfx generator will be more reliable ... i want like a sorta consistent style of sfx". All made by ElevenLabs with the same style sentence
+# ("clean, crisp, natural fighting game sound effect"); only the fire hit is the premade one the owner likes best, and the others are judged beside it.
+G=lambda n,lo=70,hi=0: band(L("st/gen_s_"+n),lo=lo,hi=hi)
 def cosmo():
-    m=Mix(5); m.put(L("b_magic3"),24,-17); m.hush(63,108)                                  # a star gathers; gone when the fist closes
-    at(m,N("ref/Sword_SFX_HitSound"),111,-5); at(m,N("GAMEMisc_Magic Creation 23",.2,2.45),124,-11); return m          # a clean punch, then the galaxy opens
+    m=Mix(5); m.put(G("gather2",150),24,-17); m.hush(62,108); at(m,G("punch1"),110,-5); at(m,G("light2",95),122,-9); return m                    # a star gathers; the punch; the galaxy opens
 def cross():
-    m=Mix(5); at(m,N("b_wind1",lo=150),61,-16); m.hush(95,112); at(m,L("ref/Roblox_Fire_Fury_FireHit"),116,-6); return m  # the fire hit the owner likes best, untouched
+    m=Mix(5); at(m,G("claw2",150,9000),60,-15); m.hush(95,112); at(m,L("ref/Roblox_Fire_Fury_FireHit"),116,-6); return m                            # the run; the fire hit the owner likes best
 def thunder():
-    m=Mix(5); at(m,N("breeze1",lo=150),30,-20); at(m,T(band(L("STORM_Texas Rain Thunder Initial",53.13,54.37),lo=110),.4,.1),67,-12); m.hush(84,88)
-    at(m,band(L("STORM_Texas Rain Thunder Initial",50.71,53.1),lo=60),91,-5); return m                  # real thunder, close
+    m=Mix(5); at(m,G("claw1",150,7000),29,-20); at(m,T(G("thunder1",120),.4,.15),67,-12); m.hush(84,88); at(m,G("thunder2",60),91,-5); return m      # off the ground; the bolt; the landing
 def tidal():
-    m=Mix(5); at(m,N("breeze3",lo=150),46,-18); at(m,N("pse/splash_9119477742"),60,-6); return m
+    m=Mix(5); at(m,G("claw1",150,7000),44,-19); at(m,G("waveb1",60),61,-6); return m
 def inkrise():
-    m=Mix(5); at(m,T(N("FOLYClth_ClothMovement29",0,1.33,lo=150),.4,.1),40,-18); m.hush(45,47); at(m,N("ref/Combat_Impact_Impact13"),49,-5); return m      # cloth, then the punch
-def dawn_old():
-    m=Mix(5); m.put(L("b_magic2"),14,-18); m.hush(77,81); at(m,T(N("ref/Roblox_Fire_Fury_FireBurst"),.95,.2),83,-7); return m      # light gathers, then it roars like a flame
+    m=Mix(5); at(m,G("claw2",150,7000),41,-18); m.hush(45,46); at(m,G("punch2"),49,-5); return m
 def dawn():
-    """generated, one style (the owner, 2026-12-03: "a sorta consistent style of sfx")"""
-    m=Mix(5); m.put(L("st/gen_s_gather1"),12,-17); m.hush(76,80); at(m,L("st/gen_s_light1"),84,-6); return m
+    m=Mix(5); m.put(G("gather1",150),12,-17); m.hush(76,80); at(m,G("light1"),84,-6); return m
 def claw():
-    m=Mix(5); at(m,N("b_wind1",lo=200),62,-18); at(m,N("st/gen_claw1"),75,-5); return m
+    m=Mix(5); at(m,G("claw1",150,7000),61,-18); at(m,G("clawb1",90,8500),75,-7); return m
 def mix():                                                                              # Bloom
     m=Mix(7); m.put(L("Button Arp Twinkle"),22,-20); m.put(L("leaf2"),98,-21); m.hush(150,180); m.put(L("b_magic3"),180,-8); m.put(L("Button Arp Twinkle"),280,-21); return m
 if __name__=="__main__":

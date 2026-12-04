@@ -2,40 +2,20 @@
 import os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import act, stage, posed as B
+import act, stage, bodies as BD
 GO,STOP,SNAP,END=56,66,114,250
 X,D=-800.,9.
-P_,H_,E_=B.P,B.hands,B.edit; R0=B.rest()
-# coiled: forearms crossed and burning, chest over the front knee, the back leg already pushing
-COIL=E_(B.mix(P_(177),P_(50)),yaw=12,up=(.02,1,-.2),face=(0,4),tilt=0); COIL=H_(COIL,R=(-.45,.45,-1.85),L=(.5,-.6,-1.75),RE=(1.35,.78,-1.1),LE=(-1.4,-.4,-1.1))
-PRESS=E_(COIL,yaw=16,up=(.04,1,-.42),pos=COIL["pos"]+B.A([0,-.3,.15]),face=(0,6))
-# the run: nearly flat, the arms open as they pass
-DASH=H_(E_(COIL,yaw=6,up=(0,1,-.95),pos=(0,-.7,-.2),face=(0,-4)),R=(2.2,.2,1.35),L=(-2.2,.2,1.35),RE=(1.3,.7,.2),LE=(-1.3,.7,.2)); DASH.update(RH=B.A([.5,-2.7,1.0]),RK=B.A([.5,-.95,0.]),LH=B.A([-.5,-2.2,-.1]),LK=B.A([-.5,-.6,-1.0]))
-# the skid: one knee deep in front, the other leg drawn out behind, arms still thrown back, head down
-SKID=E_(B.mix(P_(74),P_(183)),yaw=-40,up=(.22,1,-.5),pos=(0,-.8,0),face=(0,22),tilt=-12); SKID=H_(SKID,R=(2.0,-.6,1.3),L=(-2.15,-.45,.9))
-UP_=E_(B.mix(B.rest(mirror=True),P_(174)),yaw=-10,up=(0,1,-.07),face=(0,12),tilt=-4)
-FIST=E_(UP_,pos=UP_["pos"]+B.A([0,-.12,0]),face=(0,10)); FIST=H_(FIST,R=(1.55,-.55,-.85)); END_=B.rest(mirror=True)
-MOVES=[
- dict(at=20,s=1.9,pose=COIL,via=dict(R=(1.6,.1,-1.9),L=(-1.6,-.2,-1.8)),lag=dict(L=3)),dict(at=45,s=1.5,pose=PRESS),
- dict(at=GO+3,s=.55,hard=1.1,pose=DASH,fly=True,via=dict(R=(2.3,.4,-1.5),L=(-2.3,.4,-1.5)),lag=dict(R=1,L=1.6)),
- dict(at=STOP+2,s=.9,pose=SKID,plant=-2,lag=dict(R=3,L=4)),
- # up again, slowly. Nothing has happened yet
- dict(at=97,s=2.2,pose=UP_),dict(at=SNAP-9,s=.42,hard=1.2,pose=FIST,feet=False),dict(at=152,s=2.4,pose=END_),
-]
 def run(t):
     """how far down the road: nothing, then everything, then a skid"""
     if t<GO: return None
     u=min((t-GO)/(STOP-GO),1.); far=-16.8*(u*u*(3-2*u)*.55+u*.45)
     if t>STOP: far-=2.0*(1-np.exp(-(t-STOP)/7))
     m=np.eye(4); m[0,3]=-2.6*u; m[2,3]=far; return m
-THEM=[dict(at=30,s=1.6,pose=dict(yaw=12,up=(0,1,.03),R=(1.2,.2,-1.7),L=(-1.0,.35,-1.9),face=(0,4))),dict(at=GO+5,s=.8,pose=dict(yaw=16,up=(0,1,.1),pos=(0,-.1,.15))),
- dict(at=92,s=2.0,pose=dict(yaw=4,up=(0,1,-.02),pos=(0,-.05,.1),R=(1.5,-.9,-.5),L=(-1.5,-.9,-.6),face=(0,30))),
- dict(at=SNAP+2,s=.5,pose=dict(up=(0,1,.18),R=(2.6,.1,.0),L=(-2.6,.2,.1),face=(0,-24)),lag=dict(R=1.5,L=2))]
 def actors():
-    a=B.body(R0,MOVES,END,air=(GO,STOP-1),root=run)
-    fly=act.thrown(SNAP+2,(2.5,-6),up=13,fall=110,spin=-95); b=B.dummy(THEM,END,fly)
+    fly=act.thrown(SNAP+2,(2.5,-6),up=13,fall=110,spin=-95)
+    a=BD.put(BD.cross(END),run); b=BD.victim("late",SNAP+2,END,fly)
     return a,b,fly.land
-CAM=[(0,(9.5,2.0,-25.5),(1.2,2.9,-4),2),(52,(8.8,1.8,-24.8),(1.2,2.7,-4),3),(64,(5.0,1.6,-26.0),(-1.0,3.2,-14),4),(80,(3.6,1.5,-26.0),(-.9,3.9,-13),3),(SNAP-1,(3.2,1.5,-25.2),(-.8,4.0,-13),2),
+CAM=[(0,(15.5,2.2,-23.5),(1.0,2.9,-4.2),2),(52,(14.0,1.9,-23.0),(.9,2.7,-4.0),3),(64,(5.0,1.6,-26.0),(-1.0,3.2,-14),4),(80,(3.6,1.5,-26.0),(-.9,3.9,-13),3),(SNAP-1,(3.2,1.5,-25.2),(-.8,4.0,-13),2),
      (SNAP+6,(4.0,1.6,-27.4),(-.6,5.6,-13),-3),(150,(3.8,1.7,-27.0),(-.8,5.0,-13),-2),(END,(2.4,2.0,-24.8),(-1.8,4.0,-15),0)]
 def add(S):
     fx,P,A=S.fx,S.P,S.A; E,Gr=fx.E,fx.grow; x=X; gone=(0,1,fx.EVEN); I=S.I
@@ -90,4 +70,4 @@ def add(S):
     g=A(t,"Fly"); E(g,"Fire",FIRE[0],(.25,.5),Gr(1,3.4,.25,.6),HOT,B=4,tr=(0,1,fx.LATE),rot=(0,360),ori="FC",flip="4x4",n=0,dur=.6,rate=40,env=.8,z=-.6); E(g,"Smoke",SMOKE,(.6,1.2),Gr(1,4,.2,.6),["3a1008","0a0202"],B=1,tr=(.2,1,fx.EVEN),rot=(0,360),ori="FC",flip="4x4",n=0,dur=.9,rate=36,env=1,z=-1)
     p=at("Land",(2.5,.2,-D-6)); E(p,"Dust",SMOKE,(.5,1.1),Gr(.8,4,.2,.6),ASH,B=1,tr=(.35,1,fx.EVEN),rot=(0,360),ori="FC",disc=True,dir="Front",spd=(8,28),spread=(14,180),drag=4,flip="4x4",n=12,env=1)
 if __name__=="__main__":
-    a,b,land=actors(); act.check(a,"fighter"); act.check(b[:40],"other"); B.wall(a,[0,20,45,54,59,63,67,74,84,98,108,114,140,180])
+    a,b,land=actors(); act.check(a,"fighter"); act.check(b[:60],"other")
