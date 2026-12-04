@@ -25,8 +25,19 @@ P=lambda n: L("../../../../sfx-lab/"+n)
 def hit(m,x,frame,db):
     e=np.sqrt((x[:len(x)//48*48]**2).reshape(-1,48,2).mean((1,2))); m.put(x,frame,db,at=float((e>.25*e.max()).argmax())/1000)
 UP=float(sys.argv[2]) if len(sys.argv)>2 else 0.
+# Version 7 (2026-12-04), from the owner's blind pairs of whole mixes. Ink Rise: the family punch n3 beat the generated one, and 3 dB louder beat that, so it
+# is n3 at +3. Star Crusher: the OLD mix beat the skill punch s2, and s2 3 dB louder was worse still, so the generated punch is back until a family punch
+# beats it there (s2's "bright part vanishes too fast", and its lows run 245 ms into the galaxy sound that follows 12 frames later).
+# A third word tries another family punch in a skill at the old punch's loudness: python tools/sounds.py cosmo 0 family1/n4 -> out/sfx/cosmo_n4.wav
+import ladder
+PUNCH=sys.argv[3] if len(sys.argv)>3 else ""
+def punch(m,frame,old,fam="",up=0.):
+    """the skill's punch: `old` is the generated one it had (-5 dB peak, by its loudest moment); a family punch goes in exactly as loud as that, plus `up` dB"""
+    f=PUNCH or fam
+    if not f: at(m,old,frame,-5); return
+    x=P(f); x=x/np.abs(x).max(); hit(m,x,frame,-5+ladder.loud_hit(old/np.abs(old).max())-ladder.loud_hit(x)+up+UP)
 def cosmo():
-    m=Mix(5); m.put(G("gather2",150),24,-17); m.hush(62,108); hit(m,P("family1/s2"),110,-12.3+UP); at(m,G("light2",95),122,-9); return m                    # a star gathers; the punch; the galaxy opens
+    m=Mix(5); m.put(G("gather2",150),24,-17); m.hush(62,108); punch(m,110,G("punch1")); at(m,G("light2",95),122,-9); return m                    # a star gathers; the punch; the galaxy opens
 def cross():
     m=Mix(5); at(m,G("claw2",150,9000),60,-15); m.hush(95,112); at(m,L("ref/Roblox_Fire_Fury_FireHit"),116,-6); return m                            # the run; the fire hit the owner likes best
 def thunder():
@@ -34,7 +45,7 @@ def thunder():
 def tidal():
     m=Mix(5); at(m,G("claw1",150,7000),44,-19); at(m,G("waveb1",60),61,-6); return m
 def inkrise():
-    m=Mix(5); at(m,G("claw2",150,7000),41,-18); m.hush(45,46); hit(m,P("family1/n3"),49,-12.7+UP); return m
+    m=Mix(5); at(m,G("claw2",150,7000),41,-18); m.hush(45,46); punch(m,49,G("punch2"),"family1/n3",3); return m
 def dawn():
     m=Mix(5); m.put(G("gather1",150),12,-17); m.hush(76,80); at(m,G("light1"),84,-6); return m
 def claw():
@@ -46,4 +57,4 @@ def spike():
 def mix():                                                                              # Bloom
     m=Mix(7); m.put(L("Button Arp Twinkle"),22,-20); m.put(L("leaf2"),98,-21); m.hush(150,180); m.put(L("b_magic3"),180,-8); m.put(L("Button Arp Twinkle"),280,-21); return m
 if __name__=="__main__":
-    n=sys.argv[1]; globals()[n]().save(n+("_up%g"%UP if UP else ""),dict(thunder=.62,tidal=.8,dawn=.8).get(n,.85))
+    n=sys.argv[1]; globals()[n]().save(n+("_"+os.path.basename(PUNCH) if PUNCH else "")+("_up%g"%UP if UP else ""),dict(thunder=.62,tidal=.8,dawn=.8).get(n,.85))

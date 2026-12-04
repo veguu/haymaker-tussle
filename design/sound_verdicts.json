@@ -2865,7 +2865,8 @@
      "a punch 0.54",
      "a drum 0.38"
     ]
-   }
+   },
+   "note": "Asked what 'the cutoff drops too quickly, like high to low' meant: the bright part of the sound vanishes too fast and leaves only the low thump. The owner: yes. In Star Crusher's mix this punch then lost to the old generated one, and lost again 3 dB louder."
   },
   {
    "id": "picks-punch4-E",
@@ -3317,6 +3318,62 @@
      "a fire explosion 0.41"
     ]
    }
+  },
+  {
+   "id": "pairs-mix1-a",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "fist",
+   "rung": "skill",
+   "kind": "pair",
+   "sure": true,
+   "what": "Pair round mix1, row a: Star Crusher's whole mix: the old generated punch (gen_s_punch1) against the family skill punch s2 at the same loudness. Heard blind, by sound alone, at real levels, on headphones",
+   "words": "the OLD mix is better",
+   "reading": [],
+   "files": [],
+   "source": "chat 2026-12-04, pairs line"
+  },
+  {
+   "id": "pairs-mix1-b",
+   "date": "2026-12-04",
+   "verdict": "liked",
+   "theme": "fist",
+   "rung": "skill",
+   "kind": "pair",
+   "sure": true,
+   "what": "Pair round mix1, row b: Ink Rise's whole mix: the old generated punch (gen_s_punch2) against the family punch n3 at the same loudness. Heard blind, by sound alone, at real levels, on headphones",
+   "words": "the family punch is better",
+   "reading": [],
+   "files": [],
+   "source": "chat 2026-12-04, pairs line"
+  },
+  {
+   "id": "pairs-mix1-c",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "fist",
+   "rung": "skill",
+   "kind": "pair",
+   "sure": true,
+   "what": "Pair round mix1, row c: Star Crusher with s2 against the same with s2 3 dB louder. Heard blind, by sound alone, at real levels, on headphones",
+   "words": "3 dB louder is worse",
+   "reading": [],
+   "files": [],
+   "source": "chat 2026-12-04, pairs line"
+  },
+  {
+   "id": "pairs-mix1-d",
+   "date": "2026-12-04",
+   "verdict": "liked",
+   "theme": "fist",
+   "rung": "skill",
+   "kind": "pair",
+   "sure": true,
+   "what": "Pair round mix1, row d: Ink Rise with n3 against the same with n3 3 dB louder. Heard blind, by sound alone, at real levels, on headphones",
+   "words": "3 dB louder is better",
+   "reading": [],
+   "files": [],
+   "source": "chat 2026-12-04, pairs line"
   }
  ],
  "references": [
@@ -3424,6 +3481,15 @@
    "about": "pair round mix1: which version of the skill sounds better, by sound alone at real levels (a Star Crusher old mix vs family punch s2 at the same loudness; b Ink Rise old mix vs family punch n3 at the same loudness; c Star Crusher family punch vs the same punch 3 dB louder; d Ink Rise family punch vs 3 dB louder). The changed version plays as: a=2 b=2 c=1 d=2",
    "expect": "a=2 b=2 c=1 d=2: the family punch wins both, and 3 dB louder wins both",
    "why": "At matched loudness the family punches were 'impactful' and the generated ones 'a baseball hit' and 'a snap', so a and b should go to the family punch. The complaint was 'light', and the old punch was about 7 dB under what its peak suggested, so I expect one more step up to be welcome; less sure of c, where a second sound follows the punch at once.",
+   "outcome": "a=1 b=2 c=2 d=2: the family punch won in Ink Rise and 3 dB louder won there; in Star Crusher the OLD mix won and 3 dB louder lost. 2 of 4 right. The punch in Star Crusher (s2) is the one whose bright part vanishes too fast.",
+   "right": "partly"
+  },
+  {
+   "n": 8,
+   "date": "2026-12-04",
+   "about": "pair round mix2: which version of the skill sounds better, by sound alone at real levels (a Star Crusher old mix vs the M1 n4 in its place; b old mix vs n1; c old mix vs the new skill punch s5; all three at the old punch's loudness, starting on the same frame; d Ink Rise with n3 at +3 dB vs +6 dB). The changed version plays as: a=1 b=2 c=1 d=2",
+   "expect": "a=1 (n4 beats the old mix) b=2 (n1 beats the old mix) c=2 (the old mix beats s5) d=1 (+3 stays; +6 is too much)",
+   "why": "Star Crusher's punch is followed 12 frames later by the galaxy sound. The old punch that won there is short and bright (lows gone in 56 ms, 10 % over 2 kHz); s2, which lost, has lows lasting 245 ms. n4 and n1 are the family's shortest and sharpest (lows 139 and 161 ms; the owner called them 'a little sharp' and 'too sharp' alone), so I expect them to sit well there; s5's lows last 173 ms under a heavier body, so I expect it to lose like s2. I am not confident about a and b: the owner may simply like the old crack in that spot. Ink Rise: 3 dB up won, but the punch is already 4 dB over the old one where it lands.",
    "outcome": null,
    "right": null
   }
