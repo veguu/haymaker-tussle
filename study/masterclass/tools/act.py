@@ -71,13 +71,21 @@ def legs(torsos, heading, falls, end, air=None):
     return out
 
 
-def within(tr, old):
-    """a hand never goes further from its shoulder than it was designed to, so an arm doesn't leave the body"""
-    for k, S in (("R", np.array(SR, float)), ("L", np.array(SL, float))):
-        a, b = np.array(old[k], float) - S, np.array(tr[k], float) - S
-        most = np.maximum(np.linalg.norm(a, axis=1), 2.1)
-        far = np.linalg.norm(b, axis=1)
-        tr[k] = S + b * np.minimum(1, most / np.maximum(far, 1e-6))[:, None]
+def torsos(tr):
+    return [flow.torso(float(np.ravel(tr["yaw"][i])[0]), tr["up"][i], tr["pos"][i]) for i in range(len(tr["pos"]))]
+
+
+def within(tr, old, was):
+    """a hand never goes further from its shoulder than it was designed to, so an arm doesn't leave the body. Hands are in root space"""
+    now = torsos(tr)
+    for k, S in (("R", SR), ("L", SL)):
+        S4 = np.array([*np.array(S, float), 1])
+        for i in range(len(now)):
+            a, c = (was[i] @ S4)[:3], (now[i] @ S4)[:3]
+            most, d = max(np.linalg.norm(old[k][i] - a), 2.0), tr[k][i] - c
+            far = np.linalg.norm(d)
+            if far > most:
+                tr[k][i] = c + d * most / far
 
 
 def carry_on(x, gain, w=0.27, z=0.3):
@@ -98,24 +106,27 @@ def alive(tr, end, lean):
     """what the pros' bodies do and mine did not (bodystats.py, 48 clips): lean into it, keep moving after a move, and never stand frozen"""
     t = np.arange(end + 1)
     old = {k: np.array(tr[k], float) for k in ("yaw", "up", "pos", "R", "L")}
+    old["yaw"] = old["yaw"].reshape(-1, 1)
     n = {k: v.copy() for k, v in old.items()}
     u = old["up"] / np.maximum(old["up"][:, 1:2], 0.2)
     h = np.linalg.norm(u[:, [0, 2]], axis=1)
-    more = np.minimum(h * lean, np.maximum(h, 0.95)) / np.maximum(h, 1e-6)
+    more = np.minimum(h * lean, np.maximum(h, 0.85)) / np.maximum(h, 1e-6)
     n["up"] = np.stack([u[:, 0] * more, np.ones(end + 1), u[:, 2] * more], 1)
-    n["up"] += np.clip(carry_on(n["up"], 0.5), -0.22, 0.22) * [1, 0, 1]
-    n["yaw"] = old["yaw"] + np.clip(carry_on(old["yaw"], 0.45)[:, 0], -16, 16) + 3.2 * np.sin(t * 0.071 + 1) * smooth(t / 20)
-    n["pos"] = old["pos"] + np.clip(carry_on(old["pos"], 0.45), -0.3, 0.3)
+    n["up"] += np.clip(carry_on(n["up"], 0.5), -0.2, 0.2) * [1, 0, 1]
+    n["yaw"][:, 0] += np.clip(carry_on(old["yaw"], 0.45)[:, 0], -14, 14) + 3.0 * np.sin(t * 0.071 + 1) * smooth(t / 20)
+    n["pos"] += np.clip(carry_on(old["pos"], 0.45), -0.25, 0.25)
     n["pos"][:, 0] += 0.07 * np.sin(t * 0.047)
     n["pos"][:, 1] += 0.06 * np.sin(t * 0.118) - 0.06
-    for k, phase in (("R", 0.0), ("L", 2.1)):
-        world = np.array([(flow.torso(old["yaw"][i], old["up"][i], old["pos"][i]) @ [*old[k][i], 1])[:3] for i in range(end + 1)])
-        kept = np.array([(np.linalg.inv(flow.torso(n["yaw"][i], n["up"][i], n["pos"][i])) @ [*world[i], 1])[:3] for i in range(end + 1)])
-        spin = np.clip(carry_on(old["yaw"], 0.030)[:, 0], -0.8, 0.8)
-        n[k] = old[k] * 0.35 + kept * 0.65 + np.clip(carry_on(old[k], 0.55), -0.6, 0.6)
-        n[k][:, 2] += (-1 if k == "R" else 1) * spin
-        n[k] += np.stack([0.07 * np.sin(t * 0.083 + phase), 0.10 * np.sin(t * 0.118 + phase - 0.7), 0.10 * np.sin(t * 0.064 + phase)], 1) * smooth(t / 20)[:, None]
-    within(n, old)
+    was, now = torsos(old), torsos(n)
+    turn = np.radians(np.clip(carry_on(old["yaw"], 1.7)[:, 0], -40, 40))
+    for k, phase in (("R", 0.0), ("L", 2.1)):  # a hand goes partly with the body, swings on after a stop, and is never quite still
+        with_body = np.array([(now[i] @ np.linalg.inv(was[i]) @ [*old[k][i], 1])[:3] for i in range(end + 1)])
+        b = 0.4 if k == "R" else 0.6
+        n[k] = old[k] * (1 - b) + with_body * b + np.clip(carry_on(old[k], 0.8), -0.6, 0.6)
+        r = n[k] - n["pos"]
+        n[k] += np.stack([np.sin(turn) * r[:, 2], 0 * turn, -np.sin(turn) * r[:, 0]], 1) * 0.5
+        n[k] += np.stack([0.06 * np.sin(t * 0.083 + phase), 0.09 * np.sin(t * 0.118 + phase - 0.7), 0.08 * np.sin(t * 0.064 + phase)], 1) * smooth(t / 20)[:, None]
+    within(n, old, was)
     for k, v in n.items():
         tr[k] = v
     return tr
@@ -131,6 +142,7 @@ def body(start, moves, end, falls, turn=0.5, heading=None, air=None, breath=0.03
         drawn = build(tr, end, falls, turn, heading, air, breath, None)
         keep = {a: np.array([np.linalg.norm((np.linalg.inv(w["Torso"]) @ w[a] @ [0, 1, 0, 1])[:3] - [x * 1.5, 0.9, 0]) for w in drawn]) for a, x in (("Right Arm", 1), ("Left Arm", -1))}
         plan = {k: np.array(tr[k], float) for k in ("R", "L")}
+        start_ = torsos({k: np.array(tr[k], float) for k in ("yaw", "up", "pos")})
         tr = alive(tr, end, lean)
         falls = {s: [(f[0] * wide, *f[1:]) for f in v] for s, v in falls.items()}
         k = np.exp(-((np.arange(-9, 10) / 3.6) ** 2))
@@ -149,12 +161,10 @@ def body(start, moves, end, falls, turn=0.5, heading=None, air=None, breath=0.03
                     if far > 0.45:
                         fx_[i] += g[0] * (1 - 0.45 / far) * 0.8
                         fz_[i] += g[1] * (1 - 0.45 / far) * 0.8
-            was = [flow.torso(tr["yaw"][i], tr["up"][i], tr["pos"][i]) for i in range(end + 1)]
-            tr["pos"] = tr["pos"] + np.stack([even(fx_), -np.minimum(even(high), 0.9), even(fz_)], 1)
-            for h in ("R", "L"):
-                hand = [(was[i] @ [*tr[h][i], 1])[:3] for i in range(end + 1)]
-                tr[h] = tr[h] * 0.45 + 0.55 * np.array([(np.linalg.inv(flow.torso(tr["yaw"][i], tr["up"][i], tr["pos"][i])) @ [*hand[i], 1])[:3] for i in range(end + 1)])
-        within(tr, plan)
+            shift = np.stack([even(fx_), -np.minimum(even(high), 0.9), even(fz_)], 1)
+            tr["pos"] = tr["pos"] + shift
+            tr["R"], tr["L"] = tr["R"] + shift * 0.85, tr["L"] + shift * 0.85
+        within(tr, plan, start_)
     return build(tr, end, falls, turn, heading, air, breath, root, keep)
 
 

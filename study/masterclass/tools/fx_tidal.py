@@ -2,19 +2,20 @@
 import os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import act, stage
+import act, stage, posed as B
 UP,HIT,END=26,60,235
 X,D=-960.,9.0
-G=dict(yaw=-8,up=(0,1,0),pos=(0,-.04,0),face=(0,3))
+P_,H_,E_=B.P,B.hands,B.edit; R0=B.rest()
+DIP=H_(E_(P_(113),yaw=-12,up=(0,1,-.72),pos=(0,-1.05,.15),face=(0,-4),tilt=0),R=(1.9,-1.0,1.35),L=(-1.9,-.9,1.35),RE=(1.45,.6,.2),LE=(-1.45,.6,.2))
+LEAP=E_(R0,yaw=0,up=(0,1,.12),pos=(0,.05,0),face=(0,-10),tilt=0,R=(1.5,2.0,-.9),L=(-1.6,1.7,-1.1),RE=act.SR,LE=act.SL); SPIN=H_(E_(LEAP,up=(0,1,-.3),face=(0,24)),R=(2.1,-.6,.9),L=(-2.15,-.2,.75),RE=(1.4,.7,.1),LE=(-1.4,.7,.1))
+for q_ in(LEAP,SPIN): q_.update(RH=B.A([.5,-2.95,-.3]),RK=B.A([.5,-1.0,-.35]),LH=B.A([-.5,-2.2,.4]),LK=B.A([-.5,-.6,-.75]))
+# the heel is down: deep over the front knee, the arms still up behind from the turn
+SLAM=H_(E_(P_(183),yaw=-30,up=(.12,1,-.46),pos=(0,-.75,0),face=(4,20),tilt=-6),R=(1.9,.35,1.35),L=(-2.0,.0,1.0),RE=(1.4,.75,.3),LE=(-1.4,.75,.3))
+SINK=H_(E_(SLAM,up=(.1,1,-.36),pos=SLAM["pos"]+B.A([0,-.12,0])),R=(1.75,-.8,.75),L=(-1.85,-.9,.5))
 MOVES=[
- dict(at=16,s=1.3,pose=dict(yaw=-14,up=(0,1,-.36),pos=(0,-.9,.15),R=(1.95,-1.35,1.4),L=(-1.95,-1.35,1.4),face=(0,-10))),
- dict(at=UP+1,s=.7,pose=dict(yaw=0,up=(0,1,.1),pos=(0,.05,0),R=(1.9,1.9,-.9),L=(-1.9,1.9,-.9),face=(0,-10)),via=dict(R=(2.4,.2,-1.2),L=(-2.4,.2,-1.2))),
- dict(at=44,s=1.2,pose=dict(up=(0,1,-.22),R=(2.55,-.35,.7),L=(-2.55,-.35,.7),face=(0,24)),lag=dict(R=3,L=4)),
- dict(at=HIT+1,s=.55,hard=1.2,pose=dict(yaw=16,up=(0,1,-.2),pos=(0,-.95,.0),R=(2.5,.25,1.0),L=(-2.45,-.05,1.2),face=(4,14)),lag=dict(R=2.5,L=3.5,pos=1)),
- dict(at=96,s=1.8,pose=dict(up=(0,1,-.14),pos=(0,-.8,0),R=(2.15,-.75,.6),L=(-2.15,-.85,.7))),
- dict(at=150,s=2.7,pose=dict(yaw=4,up=(0,1,0),pos=(0,-.04,0),R=(1.65,-1.2,0),L=(-1.65,-1.2,.05),face=(0,-10)),lag=dict(R=5)),
+ dict(at=13,s=1.05,pose=DIP),dict(at=UP+1,s=.7,pose=LEAP,fly=True,via=dict(R=(2.2,.2,-1.2),L=(-2.2,.2,-1.2))),dict(at=44,s=1.2,pose=SPIN,fly=True,lag=dict(R=3,L=4)),
+ dict(at=HIT+1,s=.55,hard=1.2,pose=SLAM,plant=-2,lag=dict(R=2.5,L=3.5,pos=1)),dict(at=96,s=1.8,pose=SINK,feet=False),dict(at=152,s=2.6,pose=B.rest(),lag=dict(R=5)),
 ]
-FALLS={1:[(.5,.1,0),(.45,-1.15,HIT,UP),(.5,-.2,164,146)],-1:[(-.5,-.2,0),(-.6,1.15,HIT,UP),(-.5,.25,146,128)]}
 def path(t):
     if t<UP: return None
     u=min((t-UP)/(HIT-UP),1.); y=8.2*4*u*(1-u)*(1-.12*u); z=-6.6*(u**.92); a=-2*np.pi*(.28*u+.72*act.smooth(u)**1.15)
@@ -22,13 +23,13 @@ def path(t):
 THEM=[dict(at=24,s=1.5,pose=dict(up=(0,1,.04),face=(0,-12),R=(1.5,-.2,-1.4),L=(-1.4,.0,-1.6))),dict(at=48,s=1.2,pose=dict(up=(0,1,.1),pos=(0,-.15,.1),R=(1.0,1.5,-1.1),L=(-1.0,1.6,-1.0),face=(0,-30))),
  dict(at=HIT,s=.4,hard=1.3,pose=dict(up=(0,1,-.5),pos=(0,-1.3,-.2),R=(1.9,-.9,-1.4),L=(-1.9,-.9,-1.4),face=(0,40))),dict(at=HIT+10,s=.7,pose=dict(up=(0,1,.1),pos=(0,0,0),R=(2.4,.6,.2),L=(-2.4,.4,.2),face=(0,-20)))]
 def actors():
-    a=act.body(G,MOVES,END,FALLS,turn=.3,air={1:(UP+1,HIT),-1:(UP+1,HIT)},root=path)
+    a=B.body(R0,MOVES,END,air=(UP+1,HIT-1),root=path)
     for t in range(UP,HIT+1):                                                              # the kicking leg is held out straight, the other one is tucked
         q=act.smooth((t-UP)/8)*(1-act.smooth((t-HIT+3)/4)); w=a[t]; T=w["Torso"]
         for part,side,way,lift in(("Right Leg",1,(.05,-1,-.34),.1),("Left Leg",-1,(-.05,-.55,.6),.55)):
             up=-np.array(way,float); up/=np.linalg.norm(up); xx=np.array([1.,0,0]); xx=xx-up*(up@xx); xx/=np.linalg.norm(xx); m=np.eye(4); m[:3,0],m[:3,1],m[:3,2]=xx,up,np.cross(xx,up); m[:3,3]=np.array([side*.5,-1+lift,-.1 if side==1 else -.35])-up
             g=T@m; o=w[part]; M=o*(1-q)+g*q; u_=M[:3,1]/np.linalg.norm(M[:3,1]); x_=M[:3,0]-u_*(u_@M[:3,0]); x_/=np.linalg.norm(x_); M[:3,0],M[:3,1],M[:3,2]=x_,u_,np.cross(x_,u_); w[part]=M
-    fly=act.thrown(HIT+9,(9,8),up=7,fall=100,spin=92); b=act.body({},THEM,END,{1:[(.55,.35,0)],-1:[(-.55,0,0)]},root=fly)
+    fly=act.thrown(HIT+9,(9,8),up=7,fall=100,spin=92); b=B.dummy(THEM,END,fly)
     return a,b,fly.land
 CAM=[(0,(11.0,1.8,-3.4),(0,3.1,-3.8),-2),(22,(10.4,1.5,-3.2),(0,2.9,-3.4),-3),(44,(11.6,4.4,-4.6),(0,7.4,-4.4),-5),(HIT-2,(11.0,1.6,-7.0),(0,4.4,-7.0),-3),
      (HIT+6,(14.6,1.0,-9.2),(0,5.4,-7.6),5),(110,(10.4,1.2,-9.0),(0,4.0,-7.2),3),(END,(7.0,1.7,-9.4),(0,3.3,-6.6),0)]
@@ -71,4 +72,4 @@ def add(S):
     p=at("Rain",(0,.12,-7),(30,.1,30)); p.name="RainFloor"; p.props["Name"]="RainFloor"; E(p,"Tick",RING,(.2,.32),Gr(.2,1.8,.2,.6),FOAM,B=2,tr=(.2,1,fx.EVEN),n=0,dur=1.7,rate=120,env=.3)
     p=at("Land",(-9,.2,-D-8)); E(p,"Splash",DOT,(.4,.8),[(0,0),(.1,.4),(1,0)],FOAM,B=2,ori="FC",disc=True,dir="Top",spd=(16,40),spread=(50,50),acc=(0,-90,0),n=36,env=.2); E(p,"Ring",RING,.5,Gr(2,12,.16,.5),FOAM,B=1.2,tr=(.2,1,fx.EVEN),rot=(0,360))
 if __name__=="__main__":
-    a,b,land=actors(); act.check(a,"fighter"); print("lands",round(land)); print([(t,(a[t]["Head"][:3,3]).round(1).tolist(),(a[t]["Right Leg"]@[0,-1,0,1])[:3].round(1).tolist()) for t in(30,38,46,52,56,60,62)])
+    a,b,land=actors(); act.check(a,"fighter"); act.check(b[:40],"other"); B.wall(a,[0,15,25,30,38,46,54,58,61,70,90,130,160,200])

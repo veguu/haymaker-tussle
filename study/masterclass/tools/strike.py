@@ -1,0 +1,27 @@
+"""A body made the pros' way: the chest throws the arms (joint turns, one continuous curve each), the legs come from footprints.  python tools/strike.py  -> a punch made only from the measured recipe"""
+import sys,os,numpy as np; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import fk,flowcopy as F,steps
+def make(tr,prints,end):
+    """tr = {Torso, Head, Right Arm, Left Arm: [(frame, numbers)]}; prints = {1: [(from, to, x, z, heading in degrees)], -1: ...}"""
+    J={p:F.joint([(f,v,p) for f,v in tr[p]],end) for p in fk.PARTS[:4]}; W=[]
+    for t in range(end+1):
+        w={}
+        for p in fk.PARTS[:4]:
+            M=fk.R.to_matrix(J[p][t][0],(0,0,0))[:3,:3]; a,b=fk.PIV[p]; m=np.eye(4); m[:3,:3]=M; m[:3,3]=np.array(a,float)+J[p][t][1]-M@np.array(b,float); w[p]=m if p=="Torso" else w["Torso"]@m
+        W.append(w)
+    P={s:[(a,b,x,z,np.radians(h)) for a,b,x,z,h in v] for s,v in prints.items()}
+    for _ in range(2):                                                                         # the hips drop until both legs reach them
+        L=steps.legs([w["Torso"] for w in W],P); gap=np.array([max(max((w["Torso"]@[s*.5,-1,0,1])[1]-(L[n][i]@[0,1,0,1])[1] for s,n in((1,"Right Leg"),(-1,"Left Leg"))),0) for i,w in enumerate(W)]); g=np.exp(-((np.arange(-8,9)/3.)**2)); g/=g.sum(); gap=np.convolve(np.pad(gap,8,mode="edge"),g,"valid")
+        for i,w in enumerate(W): d=np.eye(4); d[1,3]=-min(gap[i],.5); W[i]={p:d@m for p,m in w.items()}
+    L=steps.legs([w["Torso"] for w in W],P)
+    for i,w in enumerate(W): w["Right Leg"],w["Left Leg"]=L["Right Leg"][i],L["Left Leg"][i]
+    return W
+def punch(h=34):
+    """median pro straight, hit on frame h"""
+    T=[(0,(-15,4,0,0,-.05,0)),(h-13,(-103,4,0,.05,-.2,.15)),(h-5,(-76,6,0,0,-.22,-.15)),(h,(4,16,0,-.05,-.2,-.85)),(h+7,(44,18,0,0,-.22,-1.2)),(h+20,(22,12,0,0,-.15,-1.2)),(h+50,(-10,4,0,0,-.05,-1.15))]
+    H=[(0,(10,3,0)),(h-12,(58,4,0)),(h-5,(40,3,0)),(h,(-14,-6,0)),(h+7,(-42,-8,0)),(h+20,(-20,-4,0)),(h+50,(8,2,0))]
+    R=[(0,(45,12,0,0,-.1,0)),(h-13,(80,37,20,0,0,.3)),(h-5,(106,26,10,0,0,.1)),(h,(94,15,0,-.1,0,-.45)),(h+7,(80,6,-10,-.2,0,-.5)),(h+20,(66,4,0,0,0,-.2)),(h+50,(45,12,0,0,-.1,0))]
+    L=[(0,(60,12,0)),(h-13,(82,14,0,0,0,-.2)),(h-5,(62,17,0)),(h+1,(38,14,0,0,0,.3)),(h+7,(40,22,0,0,0,.3)),(h+20,(55,20,0)),(h+50,(60,12,0))]
+    return make({"Torso":T,"Head":H,"Right Arm":R,"Left Arm":L},{1:[(0,h-9,.55,.6,-25),(h+1,h+34,.5,-1.65,0),(h+46,999,.55,-.75,-20)],-1:[(0,h+36,-.5,-.65,0),(h+999,h+999,-.5,-.65,0)]},h+55)
+if __name__=="__main__":
+    import act; W=punch(); act.check(W,"punch"); fk.save(W,"out/pair_recipe_b.npz")
+    D=__import__("json").load(open("out/clips.json")); c=fk.find("TSBG","Imported Animation Clip") if 0 else fk.find("barrages","Meteor Crash Start"); n=len(W); A=[c.pose(min(i/60,c.length)) for i in range(n)]; fk.save(A,"out/pair_recipe_a.npz"); fk.save([fk.still(W[f]) for f in(0,10,18,24,29,32,34,36,41,48,60,84)],"out/w.npz")

@@ -2,30 +2,34 @@
 import os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import act, stage, flow
+import act, stage, posed as B, flow
 CRUSH,HIT,OUT,END=62,110,116,250
 X=-620.; D=5.1                                                                             # the other fighter stands this far in front
-G=dict(yaw=-16,up=(0,1,.01),pos=(0,-.06,0),R=(1.6,-1.2,.1),L=(-1.55,-1.15,-.35),face=(0,3))
+P_,H_,E_=B.P,B.hands,B.edit; R0=B.rest()
+LIFT=E_(R0,yaw=-24,up=(.07,1,.12),pos=(.05,.0,.05),R=(1.25,2.5,-.55),face=(-10,-30),tilt=-5)
+SHUT=E_(LIFT,pos=(.05,-.16,.05),R=(1.2,2.2,-.5),face=(-10,-24))
+# the fist is pulled back past the hip, the other arm aims; left leg in front, right leg long behind
+COCK=H_(E_(B.mix(P_(58),P_(50,mirror=True)),yaw=-66,up=(.18,1,-.26),face=(0,8),tilt=-6),R=(1.95,-.35,1.2),RE=(1.15,.55,.75),L=(-1.3,.3,-2.35),LE=(-1.4,.75,-.5))
+MORE=E_(COCK,yaw=-76,up=(.22,1,-.3),pos=COCK["pos"]+B.A([.05,-.15,.18]))
+BLOW=B.moved(E_(P_(44),yaw=80,up=(-.3,1,-.3),face=(0,12),tilt=8),0,0,-2.35,feet=True); LEG_=B.moved(P_(94,mirror=True),0,0,-2.35,feet=True); BLOW=B.mix(BLOW,B.moved(P_(50,mirror=True),0,0,-2.5,feet=True)); BLOW.update(R=B.A([0,.42,-D-.1]),RE=act.SR)
+THRU=E_(BLOW,yaw=70,up=(-.36,1,-.36),pos=BLOW["pos"]+B.A([0,-.12,-.1])); THRU["R"]=B.A([.15,.1,-D])
 MOVES=[
  # reaching up for it: shoulder first, hand last, the chest opens after
- dict(at=32,s=2.5,pose=dict(yaw=-26,up=(.06,1,.12),pos=(.05,.04,.05),R=(1.25,2.5,-.55),L=(-1.7,-1.1,.15),face=(-10,-30)),via=dict(R=(1.75,.6,-1.5)),lag=dict(R=4,face=2)),
+ dict(at=32,s=2.5,pose=LIFT,via=dict(R=(1.75,.6,-1.5)),lag=dict(R=4,face=2)),
  # got it: everything gets smaller at once
- dict(at=CRUSH,s=.5,hard=1.2,pose=dict(pos=(.05,-.16,.05),R=(1.2,2.2,-.5),face=(-10,-24))),
- dict(at=76,s=1.15,pose=dict(yaw=-66,up=(.05,1,-.10),pos=(.1,-.55,.35),R=(1.3,-.75,1.9),L=(-.55,.35,-2.75),RE=(1.45,.45,.1),face=(0,8)),via=dict(R=(2.5,.9,.3),L=(-1.9,.2,-.9)),lag=dict(L=3,face=-6,R=1)),
- dict(at=95,s=1.3,pose=dict(yaw=-72,pos=(.12,-.64,.5),R=(1.3,-.8,2.0))),
+ dict(at=CRUSH,s=.5,hard=1.2,pose=SHUT),
+ dict(at=78,s=1.15,pose=COCK,via=dict(R=(2.4,.6,.2),L=(-1.6,.0,-1.2)),lag=dict(L=3,face=-6,R=1)),dict(at=96,s=1.3,pose=MORE),
  # one straight, the hips first and the fist last
- dict(at=HIT-2,tail=.1,s=dict([("*",.75),("pos",1.1)]),hard=1.3,pose=dict(yaw=80,up=(-.06,1,-.15),pos=(-.1,-.45,-2.35),R=(.0,.42,-D-.1),L=(-1.0,-.55,.45),RE=act.SR,face=(6,6)),via=dict(R=(1.45,.25,-.7)),lag=dict(pos=-3.5,yaw=-1,R=.8,L=2)),
- dict(at=138,s=1.9,pose=dict(yaw=70,pos=(-.08,-.38,-2.3),R=(.15,.1,-D),L=(-1.2,-.9,.1),face=(4,4))),
- dict(at=184,s=2.6,pose=dict(yaw=14,up=(0,1,0),pos=(0,-.05,-2.3),R=(1.65,-1.2,-2.6),L=(-1.6,-1.2,-2.4),face=(-4,-4)),lag=dict(R=6)),
+ dict(at=HIT-2,tail=.1,s=dict([("*",.75),("pos",1.1)]),hard=1.3,pose=BLOW,via=dict(R=(1.45,.25,-.7)),lag=dict(pos=-3.5,yaw=-1,R=.8,L=2)),
+ dict(at=138,s=1.9,pose=THRU),dict(at=164,s=1.6,pose=B.moved(B.hands(E_(B.mix(P_(174,mirror=True),P_(174,mirror=True)),yaw=30),R=(1.5,-.7,-1.2),RE=act.SR,L=(-1.5,-.9,-.9),LE=act.SL),0,0,-2.35,feet=True),feet=False),dict(at=196,s=2.2,pose=B.moved(R0,0,0,-2.4,feet=True),lag=dict(R=4)),
 ]
-FALLS={1:[(.6,.7,0),(.55,-1.15,115,102),(.5,-2.2,190,174)],-1:[(-.5,-.5,0),(-.35,-3.15,108,94)]}
 THEM=[dict(at=40,s=2,pose=dict(face=(0,-14))),dict(at=74,s=1.6,pose=dict(yaw=10,up=(0,1,.05),pos=(0,-.06,.1),face=(0,4),R=(1.75,-.9,-.35),L=(-1.75,-.9,-.3))),
  dict(at=HIT,s=.45,hard=1.3,pose=dict(yaw=-6,up=(0,1,-.2),pos=(0,-.05,.45),face=(0,24),R=(1.5,-.2,-1.35),L=(-1.5,-.3,-1.3)),lag=dict(R=2,L=2.5,face=1.5)),
  dict(at=132,s=1.6,pose=dict(up=(0,1,.02),pos=(0,0,.2),face=(0,-20),R=(2.1,.8,-.2),L=(-2.1,.6,-.1)))]
 def actors():
-    a=act.body(G,MOVES,END,FALLS,lean=3.2,turn=.45)
+    a=B.body(R0,MOVES,END)
     fly=act.thrown(OUT,(2.5,34),up=6,fall=95,spin=88)
-    b=act.body({},THEM,END,{1:[(.5,.25,0)],-1:[(-.5,.1,0)]},root=fly)
+    b=B.dummy(THEM,END,fly)
     return a,b,fly.land
 CAM=[(0,(4.6,1.4,-4.6),(.8,4.2,-.2),-3),(60,(4.2,1.7,-4.2),(1.1,4.6,-.4),-5),
      (72,(6.4,2.2,-1.6),(.5,3.1,-.2),2),(98,(5.3,2.1,-1.5),(.5,2.9,.2),4),
@@ -76,4 +80,4 @@ def add(S):
     p=at("Land",(2.5,.2,-D-34)); E(p,"Dust",SMOKE,(.6,1.2),Gr(1,6,.2,.6),["9a9aa4","5a5c66"],B=1,tr=(.35,1,fx.EVEN),rot=(0,360),ori="FC",disc=True,dir="Front",spd=(10,36),spread=(16,180),drag=4,flip="4x4",n=12,env=1.5)
     m=palm("Smoke",-1.0); E(m,"Smoke",SMOKE,(.6,1.2),Gr(.3,1.6,.2,.6),["8a90a8","3a4058"],B=1,tr=[(0,1),(.2,.55),(1,1)],rot=(0,360),ori="FC",acc=(0,5,0),spd=(0,1),flip="4x4",n=0,dur=1.1,rate=12); E(m,"Dot",DOT,(.5,1.0),[(0,0),(.2,.18),(1,0)],GOLD,B=6,LE=.5,ori="FC",acc=(0,4,0),spd=(0,2),spread=(180,180),n=0,dur=1.1,rate=10,env=.08)
 if __name__=="__main__":
-    a,b,land=actors(); act.check(a,"fighter"); print("lands",round(land)); i=HIT; print("fist at the hit",(a[i]["Right Arm"]@[0,-1,0,1])[:3].round(2))
+    a,b,land=actors(); act.check(a,"fighter"); act.check(b[:40],"other"); B.wall(a,[0,24,45,62,70,84,98,106,110,116,138,160,185,220])

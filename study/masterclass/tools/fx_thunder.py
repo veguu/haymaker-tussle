@@ -2,23 +2,26 @@
 import os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import act, stage
+import act, stage, posed as B
 UP,ZAP,DROP,HIT,END=27,66,84,90,240
 X,D,TOP=-460.,9.6,15.
-G=dict(yaw=0,up=(0,1,0),pos=(0,-.03,0),face=(0,2))
+P_,H_,E_=B.P,B.hands,B.edit; R0=B.rest()
+DIP=E_(P_(113),aim=0) if False else E_(P_(113),yaw=10,up=(0,1,-.72),pos=(0,-1.05,.15),face=(0,-6),tilt=0); DIP=H_(DIP,R=(1.9,-1.0,1.35),L=(-1.9,-1.0,1.2),RE=(1.45,.6,.2),LE=(-1.45,.6,.2))
+# off the ground: the fist pulls the body after it, one knee up, the other leg trailing
+LEAP=E_(R0,yaw=14,up=(-.08,1,.06),pos=(0,.05,0),face=(0,-28),tilt=4,R=(1.15,2.5,-.35),L=(-1.6,-.9,-.5),RE=act.SR,LE=act.SL); LEAP.update(RH=B.A([.5,-2.95,.6]),RK=B.A([.5,-1.0,.05]),LH=B.A([-.55,-2.2,-.45]),LK=B.A([-.55,-.55,-1.3]))
+HANG=E_(LEAP,yaw=22,up=(.1,1,.16),face=(0,-26),tilt=8); HANG.update(R=B.A([.95,2.55,-.25]),L=B.A([-2.05,-.35,.75]),RH=B.A([.55,-2.7,1.05]),RK=B.A([.5,-.95,.1]),LH=B.A([-.5,-2.35,-.2]),LK=B.A([-.5,-.65,-1.15]))
+ARCH=E_(HANG,up=(.08,1,.34),face=(0,-36)); ARCH.update(R=B.A([.95,2.55,-.25]),L=B.A([-2.3,.1,1.0]))
+# curls the other way: this is the still moment. Fist behind the head, knees up, eyes on the one below
+CURL=H_(E_(HANG,yaw=-50,up=(.15,1,-.34),face=(0,28),tilt=-8),R=(1.75,1.55,1.5),RE=(1.2,1.0,.5),L=(-1.0,.1,-2.2),LE=(-1.4,.7,-.5)); CURL.update(RH=B.A([.6,-1.95,.15]),RK=B.A([.55,-.35,-1.0]),LH=B.A([-.5,-1.75,.0]),LK=B.A([-.5,-.2,-1.15]))
+FALL_=H_(E_(CURL,yaw=20,up=(0,1,-.8),face=(0,6),tilt=0),R=(1.2,-.3,-2.5),RE=act.SR,L=(-2.0,.5,1.1),LE=(-1.3,.7,.4)); FALL_.update(RH=B.A([.5,-2.7,.7]),RK=B.A([.5,-.95,-.1]),LH=B.A([-.5,-2.5,.5]),LK=B.A([-.5,-.8,-.4]))
+# fist in the floor, back leg thrown out, the other arm left behind
+SMASH=E_(P_(104),yaw=44,up=(-.35,1,-.62),pos=(0,-1.2,-.1),face=(6,26),tilt=14); SMASH.update(R=B.A([.35,-2.85,-1.65]),RE=B.A([1.45,.55,-.2])); SMASH=H_(SMASH,L=(-2.0,.2,1.25),LE=(-1.35,.7,.4))
+STAY=E_(SMASH,up=(-.3,1,-.55)); STAY["R"]=SMASH["R"]; STAY=H_(STAY,L=(-2.05,-.25,1.05))
 MOVES=[
- dict(at=16,s=1.35,pose=dict(up=(0,1,-.34),pos=(0,-.95,.1),R=(1.95,-1.5,1.35),L=(-1.95,-1.5,1.35),face=(0,-14))),
- dict(at=UP+1,s=.7,pose=dict(up=(0,1,.04),pos=(0,.05,0),R=(1.15,2.5,-.35),L=(-1.75,-.9,-.55),face=(0,-28)),via=dict(R=(1.7,.4,-1.5)),lag=dict(R=-1.5,L=2)),
- dict(at=52,s=2.1,pose=dict(up=(.05,1,.1),R=(.95,2.55,-.25),L=(-2.25,.05,.3),face=(0,-26))),
- dict(at=ZAP+1,s=.42,pose=dict(up=(.05,1,.26),L=(-2.5,.5,.55),face=(0,-34))),
- # curls the other way: this is the still moment
- dict(at=76,s=1.2,pose=dict(yaw=-34,up=(0,1,-.12),R=(1.5,2.1,1.35),L=(-.75,.1,-2.25),face=(0,26)),via=dict(R=(1.6,2.5,.4),L=(-2.3,.0,-1.2))),
- dict(at=DROP+2,s=.5,pose=dict(yaw=20,up=(0,1,-.75),R=(.7,-1.0,-2.6),L=(-2.2,.9,.9),face=(0,10)),via=dict(R=(1.5,1.6,-1.6))),
- dict(at=HIT+1,s=.5,hard=1.2,pose=dict(yaw=38,up=(0,1,-.42),pos=(0,-1.45,-.1),R=(.35,-2.85,-1.65),L=(-2.05,.0,1.35),face=(8,26)),lag=dict(R=-1,L=2.5,face=2)),
- dict(at=122,s=1.8,pose=dict(up=(0,1,-.36),L=(-2.1,-.45,1.1))),
- dict(at=166,s=2.6,pose=dict(yaw=6,up=(0,1,0),pos=(0,-.05,0),R=(1.62,-1.2,-.1),L=(-1.65,-1.2,0),face=(-6,2)),lag=dict(R=5)),
+ dict(at=13,s=1.05,pose=DIP),dict(at=UP+1,s=.7,pose=LEAP,fly=True,via=dict(R=(1.7,.4,-1.5)),lag=dict(R=-1.5,L=2)),dict(at=52,s=2.1,pose=HANG,fly=True),dict(at=ZAP+1,s=.42,pose=ARCH,fly=True),
+ dict(at=76,s=1.2,pose=CURL,fly=True,via=dict(R=(1.6,2.5,.4),L=(-2.0,.0,-1.2))),dict(at=DROP+2,s=.5,pose=FALL_,fly=True,via=dict(R=(1.5,1.6,-1.6))),
+ dict(at=HIT+1,s=.5,hard=1.2,pose=SMASH,plant=-2,lag=dict(R=-1,L=2.5,face=2)),dict(at=122,s=1.8,pose=STAY,feet=False),dict(at=168,s=2.5,pose=B.rest(),lag=dict(R=5)),
 ]
-FALLS={1:[(.5,.15,0),(.85,1.25,HIT,UP),(.55,.3,172,154)],-1:[(-.5,-.1,0),(-.75,-1.05,HIT,UP),(-.5,-.35,186,170)]}
 def path(t):
     if t<UP: return None
     m=np.eye(4)
@@ -28,8 +31,8 @@ def path(t):
 THEM=[dict(at=34,s=1.6,pose=dict(up=(0,1,.06),face=(0,-34),R=(1.75,-1.0,-.3),L=(-1.75,-1.0,-.35))),dict(at=72,s=1.6,pose=dict(up=(0,1,.1),pos=(0,-.1,.15),face=(0,-42))),
  dict(at=HIT-1,s=.7,pose=dict(up=(0,1,-.05),pos=(0,-.3,.1),R=(1.3,1.0,-1.5),L=(-1.2,1.1,-1.5),face=(0,6))),dict(at=HIT+5,s=.6,pose=dict(up=(0,1,.2),pos=(0,0,0),R=(2.5,.6,-.2),L=(-2.5,.4,0),face=(0,-24)),lag=dict(R=2,L=2.5))]
 def actors():
-    a=act.body(G,MOVES,END,FALLS,turn=.35,air={1:(UP+1,HIT),-1:(UP+1,HIT)},root=path)
-    fly=act.thrown(HIT+2,(3,17),up=8,fall=105,spin=90); b=act.body({},THEM,END,{1:[(.55,.35,0)],-1:[(-.55,0,0)]},root=fly)
+    a=B.body(R0,MOVES,END,air=(UP+1,HIT-1),root=path)
+    fly=act.thrown(HIT+2,(3,17),up=8,fall=105,spin=90); b=B.dummy(THEM,END,fly)
     return a,b,fly.land
 CAM=[(0,(9.0,1.6,-4.6),(0,3.1,-3.6),-2),(22,(8.4,1.4,-4.6),(0,2.8,-3.0),-3),(42,(7.6,5.0,-8.0),(.1,11.6,-2.4),-5),(58,(6.6,12.6,-9.2),(.2,17.9,-3.5),-8),(ZAP,(6.3,13.0,-8.8),(.3,18.6,-3.7),-9),(DROP,(5.2,13.4,-7.8),(.3,18.2,-3.6),-11),
      (DROP+1,(6.4,1.7,-17.0),(0,4.4,-6.6),4),(HIT,(6.3,1.6,-16.8),(0,3.4,-6.6),4),(HIT+7,(8.2,2.0,-20.6),(-.2,5.0,-6.4),-5),(128,(5.8,1.5,-16.4),(0,3.6,-6.6),-3),(END,(4.0,1.8,-13.6),(0,3.0,-6.4),0)]
@@ -80,4 +83,4 @@ def add(S):
     E(q,"After","13780092154",(.1,.25),(2,4,fx.EVEN),VI,B=7,LE=.3,ori="FC",rot=(0,360),flip="4x4",n=0,dur=1.1,rate=13,env=1,spd=(6,26),spread=(90,90),disc=True,z=.4)
     p=at("Land",(3,.2,-D-17)); E(p,"Dust",SMOKE,(.5,1.1),Gr(.8,4.5,.2,.6),ASH,B=1,tr=(.35,1,fx.EVEN),rot=(0,360),ori="FC",disc=True,dir="Front",spd=(8,30),spread=(14,180),drag=4,flip="4x4",n=12,env=1)
 if __name__=="__main__":
-    a,b,land=actors(); act.check(a,"fighter"); act.check(b,"other"); print("lands",round(land)); print((a[94]["Right Arm"]@[0,-1,0,1])[:3].round(2))
+    a,b,land=actors(); act.check(a,"fighter"); act.check(b[:40],"other"); B.wall(a,[0,15,25,30,40,55,67,78,83,87,91,120,150,190])
