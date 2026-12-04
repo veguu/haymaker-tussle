@@ -20,6 +20,7 @@ local function screen(class)
 	return x
 end
 local blur, grade, bloom = screen("BlurEffect"), screen("ColorCorrectionEffect"), screen("BloomEffect")
+local day = { Lighting.ClockTime, Lighting.Ambient, Lighting.OutdoorAmbient, Lighting.ExposureCompensation }
 local made -- everything the running scene put in the world
 
 local function eased(name, k)
@@ -120,6 +121,75 @@ function special.blocks(scene, colour) -- long blocks shoot backwards out of a j
 	end
 end
 
+-- solid glowing pieces: place, size and see-through value written down for every frame
+local baked = {}
+local function solids(scene)
+	local out, box = {}, scene:FindFirstChild("Solids")
+	for _, p in box and box:GetChildren() or {} do
+		local key = scene.Name .. "/" .. p.Name
+		if not baked[key] then
+			for name, clip in data.clips do
+				if string.find(name, scene.Name .. "Solids", 1, true) == 1 and clip[p.Name] then
+					local rows = {}
+					for i, v in clip[p.Name].rows do
+						rows[i] = {
+							CFrame.new(table.unpack(v, 1, 12)),
+							Vector3.new(v[13], v[14], v[15]),
+							v[16],
+						}
+					end
+					baked[key] = { from = clip[p.Name].from, rows = rows }
+				end
+			end
+		end
+		p.Transparency = 1
+		local light = p:FindFirstChildOfClass("PointLight")
+		if light then
+			light:SetAttribute("Own", light:GetAttribute("Own") or light.Brightness)
+			light.Brightness = 0
+		end
+		local marks, full = {}, p:GetAttribute("FullX") -- what hangs on it keeps its place when the piece grows or shrinks
+		if full then
+			full = Vector3.new(full, p:GetAttribute("FullY"), p:GetAttribute("FullZ"))
+			for _, a in p:GetDescendants() do
+				if a:IsA("Attachment") and a.Parent == p or a:IsA("Attachment") and a.Parent.Parent == p then
+					a:SetAttribute("At", a:GetAttribute("At") or a.Position)
+					table.insert(marks, { a, a:GetAttribute("At") / full })
+				end
+			end
+		end
+		table.insert(out, { part = p, marks = marks, light = light, from = baked[key].from, rows = baked[key].rows })
+	end
+	return out
+end
+local function moveSolids(list, clock)
+	for _, s in list do
+		local f = clock - s.from
+		local i = math.floor(f)
+		local a, b = s.rows[i + 1], s.rows[i + 2]
+		if f < 0 or not a then
+			if s.part.Transparency < 1 then
+				s.part.Transparency = 1
+			end
+			if s.light then
+				s.light.Brightness = 0
+			end
+		else
+			b = b or a
+			local k = f - i
+			s.part.CFrame = a[1]:Lerp(b[1], k)
+			s.part.Size = a[2]:Lerp(b[2], k)
+			for _, m in s.marks do
+				m[1].Position = m[2] * s.part.Size
+			end
+			local t = a[3] + (b[3] - a[3]) * k
+			if s.light then
+				s.light.Brightness = s.light:GetAttribute("Own") * math.max(1 - t, 0)
+			end
+			s.part.Transparency = if s.part:GetAttribute("Unseen") then 1 else t
+		end
+	end
+end
 local now -- the scene being played
 local clock = 0
 local function fire(scene, name)
@@ -189,6 +259,7 @@ local function start(name)
 		scene = scene,
 		cues = cues,
 		joints = joints,
+		solids = solids(scene),
 		ribbons = ribbons,
 		cam = data.clips[scene:GetAttribute("CamClip") or ""],
 		look = data.looks[scene:GetAttribute("Look") or ""] or {},
@@ -198,6 +269,11 @@ local function start(name)
 			then Flower.new(made, scene.FlowerAt.Position, scene.FlowerAt:GetAttributes())
 			else nil,
 	}
+	local hour = scene:GetAttribute("Clock") -- some scenes play at night
+	Lighting.ClockTime = hour or day[1]
+	Lighting.Ambient = if hour then Color3.fromRGB(74, 84, 120) else day[2]
+	Lighting.OutdoorAmbient = if hour then Color3.fromRGB(120, 134, 185) else day[3]
+	Lighting.ExposureCompensation = if hour then 0.35 else day[4]
 	clock = 0
 	bloom.Size, bloom.Intensity = scene:GetAttribute("BloomSize") or 24, scene:GetAttribute("Bloom") or 1
 end
@@ -215,6 +291,7 @@ RunService.PreSimulation:Connect(function()
 	for _, j in now.joints do
 		j[1].Transform = frame(j[2], j[1].Part1.Name, clock)
 	end
+	moveSolids(now.solids, clock)
 	for _, m in now.ribbons do
 		m.Enabled = clock >= m:GetAttribute("From") and clock <= m:GetAttribute("To")
 	end

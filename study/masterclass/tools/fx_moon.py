@@ -1,97 +1,125 @@
-"""Moonburst (plans/08): a crescent moon is thrown, caught, and turns into a star. From the owner's SlashboomOSjax download. Both bodies are animated in Eclipse Animator ("Crescent in Eclipse.rbxl")."""
+"""Moonburst, second version (plans/08): a solid glowing crescent is thrown, held back, and punched to pieces. The owner on the first: "overuse of flat 2d effects ... extremely static ... a glowing mesh core surrounded by particles".
+Both bodies are animated in Eclipse Animator ("Crescent in Eclipse.rbxl"). Everything that flies glows."""
 import os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import act, stage, eclipse
-THROW,CATCH,FOLD,STAR,END=54,74,100,108,215
+import act, stage, eclipse, solid
+from solid import rot, slerp
+THROW,CATCH,HIT,END=54,74,107,182
 X,Z,D=-800.,500.,17.
 PLACE="Crescent in Eclipse.rbxl"
+ease=lambda u: (lambda u:u*u*(3-2*u))(float(np.clip(u,0,1)))
+out_=lambda u,p=3: 1-(1-float(np.clip(u,0,1)))**p
 def actors():
-    a,b=eclipse.clip(PLACE,"Fighter")[:END+1],eclipse.clip(PLACE,"Target")[:END+1]; fly=act.thrown(STAR+2,(-13,9),up=17,fall=66,spin=88)
+    a,b=eclipse.clip(PLACE,"Fighter")[:END+1],eclipse.clip(PLACE,"Target")[:END+1]; fly=act.thrown(HIT+1,(-7,21),up=13,fall=70,spin=88)
     b=[w if fly(t) is None else {p:fly(t)@m for p,m in w.items()} for t,w in enumerate(b)]; return a,b,fly.land
-def hands(w): return np.mean([(w[k]@[0,-1.1,0,1])[:3] for k in("Right Arm","Left Arm")],axis=0)
-def moonpath(b):
-    """where the moon is, seen from the scene's middle (the fighter's feet are at 0,0,0). It leaves the hand lying flat and stands up on the way"""
-    held=lambda t: np.array([0,3.,-D])+hands(b[min(t,FOLD+6)])*[-1,1,-1]*[1,1,1]+[0,.1,.55]
-    out=[]
-    for t in range(END+1):
-        if t<THROW: p=np.array([.4,3.3,-2.2]); r=80.
-        elif t<CATCH: u=(t-THROW)/(CATCH-THROW); p=np.array([.4,3.3,-2.2])*(1-u)+held(CATCH)*u; r=80.*(1-min(1,u*1.4))**2
-        else: p=held(min(t,STAR)); r=0.
-        a=np.radians(r); c,s=np.cos(a),np.sin(a); m=np.eye(4); m[:3,:3]=[[c,-s,0],[s,c,0],[0,0,1]]; m[:3,3]=p-[0,3,0]; out.append(m)
+FOOT=np.array([0,3.,0])
+BORN=THROW-5
+def keyed(keys,t):
+    """(frame, value, how it gets there): out = fast then settles, in = slow then fast, io = both ends soft"""
+    for (t0,v0,_),(t1,v1,e) in zip(keys,keys[1:]):
+        if t<=t1: u=max(0,(t-t0)/(t1-t0)); return np.array(v0,float)+(np.array(v1,float)-np.array(v0,float))*{"out":out_(u),"in":u**2.2,"io":ease(u)}[e]
+    return np.array(keys[-1][1],float)
+# thickness, length, depth. A sliver at first; it snaps open past its size, stretches as it flies, squashes on the guard, and is squeezed smaller and brighter until it breaks
+SIZE=[(BORN,(.05,.12,.1),0),(THROW,(.3,.75,.5),"in"),(THROW+5,(.9,1.5,1.45),"out"),(THROW+11,(1.0,1.12,1.3),"io"),(CATCH-1,(1.05,1.2,1.35),"io"),(CATCH+2,(1.7,1.42,.62),"out"),(CATCH+8,(1.0,.98,1.12),"io"),(CATCH+13,(1.25,1.02,.92),"io"),(HIT-5,(1.35,.66,.74),"io"),(HIT-2,(1.6,.5,.5),"io"),(HIT,(2.4,.78,.8),"out")]
+def blade(a,b):
+    """where the blade is on every frame from its birth to the hit: drawn by the swing, thrown, stands up, and is held back. (place, turn, (thickness, length, depth))"""
+    grip=np.array([[1.,0,0],[0,0,-1],[0,1,0]]); up=rot("y",180); out={}
+    hands=lambda t: np.array([0,3.,-D])+np.mean([(b[t][k]@[0,-1.1,0,1])[:3] for k in("Right Arm","Left Arm")],axis=0)*[-1,1,-1]
+    arm=lambda t: (a[t]["Right Arm"][:3,:3]@grip,FOOT+(a[t]["Right Arm"]@[0,-1.7,0,1])[:3])
+    R0,p0=arm(THROW)
+    for t in range(BORN,HIT+2):
+        k=keyed(SIZE,t)*(1+.03*np.sin(t*1.9))
+        if t<=THROW: R,p=arm(t)
+        else:
+            u=(t-THROW)/(CATCH-THROW); h=hands(min(max(t,CATCH),HIT)); tall=4*k[1]; goal=np.array([h[0],max(3.3,tall-.5),h[2]+2.33*k[2]])
+            p=p0*(1-u)+goal*u if u<1 else goal; lean=8*ease((t-CATCH)/6)+14*ease((t-CATCH-6)/24); R=slerp(R0,up@rot("x",lean),out_((t-THROW)/11,2))
+        out[t]=(p,R,k)
     return out
-CAM=[(0,(-4.6,1.5,-9.6),(.2,2.9,-.2),-3),(44,(-3.4,1.3,-8.0),(.3,2.8,-.2),-5),(THROW+1,(-3.2,1.3,-7.8),(.3,2.9,-.4),-5),
-     (THROW+2,(12.5,2.6,-5.2),(0,3.3,-6.0),3),(CATCH,(12.0,2.4,-12.6),(0,3.4,-14.6),2),(FOLD-1,(10.4,2.2,-15.4),(0,3.5,-18.0),-2),
-     (FOLD,(6.2,1.0,7.2),(1.4,4.6,-16.0),-3),(STAR-1,(6.0,1.0,6.8),(1.4,5.0,-16.0),-3),(STAR+5,(6.9,.9,9.2),(2.4,10.6,-16.0),-1),(150,(6.5,1.0,8.6),(2.4,10.0,-16.0),-1),(END,(5.4,1.6,7.4),(1.0,5.6,-14.0),0)]
+CAM=[(0,(-6.4,1.7,-8.6),(.1,2.9,-.2),-3),(44,(-.6,1.0,-8.4),(.2,2.8,-.2),-6),(THROW+1,(1.4,.9,-8.8),(.2,3.0,-.6),-7),
+     (THROW+2,(13.5,2.0,-3.6),(0,3.8,-5.0),4),(CATCH,(12.8,1.6,-10.2),(0,4.0,-11.4),2),(94,(11.6,1.2,-13.0),(0,4.0,-13.8),-2),(HIT-1,(9.8,1.0,-14.6),(0,4.1,-15.2),-7),
+     (HIT+2,(11.6,1.8,-14.0),(0,4.4,-16.4),-9),(HIT+16,(18.5,2.6,-10.0),(0,6.4,-17.4),-4),(142,(15.5,1.8,-8.6),(0,5.8,-16.6),-2),(END,(7.6,1.8,-9.4),(0,3.9,-15.2),0)]
 def add(S):
-    fx,P,A=S.fx,S.P,S.A; E,Gr=fx.E,fx.grow; x=X; gone=(0,1,fx.EVEN); I=S.I
-    a,b,land=actors(); M=moonpath(b); S.clips["MoonFighter"],S.clips["MoonOther"]=act.rows(a),act.rows(b)
-    rest=dict(zip(act.R.JOINTS,[None]*6)); still={p:m for p,m in a[0].items()}; inv=np.linalg.inv(still["Torso"]); S.clips["MoonPath"]=act.rows([{p:m@inv@q for p,q in still.items()} for m in M])
-    S.clips["MoonCam"]=stage.camera(CAM,END+1,shake=[(THROW,.12,4),(CATCH,.35,6),(STAR,.7,9)])
-    S.looks["Moon"]=dict(Fov=stage.LOOK((0,52,"Sine InOut"),(THROW-4,46,"Quad Out"),(THROW+1,60),(THROW+2,56,"Sine Out"),(CATCH,50,"Sine InOut"),(FOLD-1,42),(FOLD,60),(STAR-1,56,"Quad Out"),(STAR+6,74,"Sine InOut"),(END,58)),
-        Saturation=stage.LOOK((0,0),(20,0,"Sine InOut"),(50,-.2),(THROW,-.2,"Quad Out"),(THROW+4,.05),(FOLD-4,.05,"Sine InOut"),(STAR-2,-.6),(STAR-1,-.6,"Quad Out"),(STAR+3,.15,"Sine Out"),(160,0)),
-        Brightness=stage.LOOK((0,0),(20,0,"Sine InOut"),(50,-.12),(THROW+6,-.06),(FOLD-4,-.06,"Sine InOut"),(STAR-2,-.24),(STAR-1,-.24,"Quad Out"),(STAR+2,.1,"Sine Out"),(STAR+24,0,"Sine InOut"),(190,0)),
-        Contrast=stage.LOOK((0,0),(20,0,"Sine InOut"),(50,.12),(FOLD,.12,"Sine InOut"),(STAR-2,.22),(STAR+3,.2,"Sine Out"),(170,0)),
-        Tint=stage.LOOK((0,(1,1,1)),(50,(.94,1,.95)),(STAR-1,(.9,1,.92),"Quad Out"),(STAR+3,(1,.98,.86),"Sine Out"),(180,(1,1,1))),Blur=stage.LOOK((0,0),(STAR,0),(STAR+2,9,"Sine Out"),(STAR+13,0)))
-    cues={"18":["@Fighter/Right Arm/Rise"],"20":["@Fighter/Right Arm/Moonrise"],str(THROW-2):["@Fighter/Right Arm/Swipe"],str(THROW):["@Moon/Torso/Moon","Cut"],str(CATCH):["@Moon/Torso/Caught","Heels"],str(FOLD):["@Moon/Torso/Fold"],str(STAR):["Star"],str(STAR+3):["@Other/Torso/Fly"],str(int(land)):["Land"]}
-    s=S.scene("Moon",88,END,cues,CamClip="MoonCam",Look="Moon",BloomSize=36,Bloom=.9); f=S.rbxw.new("Folder","Fx",s); P(s,"Cam",(x,0.,0.)+I)
-    me=stage.person(S,s,"Fighter","MoonFighter",(x,3.,0.)); them=stage.person(S,s,"Other","MoonOther",(x,3.,-D),"toward",grey=True); moon=stage.person(S,s,"Moon","MoonPath",(x,3.,0.),grey=True)
-    for q in moon.walk():
-        if q.cls in("Part","MeshPart"): q.props["Transparency"]=1.; q.props["CastShadow"]=False
-        q.children=[c for c in q.children if c.cls not in("Decal","SpecialMesh","Texture")]
+    fx,P,A=S.fx,S.P,S.A; E,Gr=fx.E,fx.grow; x=X; I=S.I
+    a,b,land=actors(); M=blade(a,b); S.clips["MoonFighter"],S.clips["MoonOther"]=act.rows(a),act.rows(b)
+    S.clips["MoonCam"]=stage.camera(CAM,END+1,shake=[(THROW,.2,5),(CATCH,.5,8),(HIT,.75,14)])
+    L=stage.LOOK; S.looks["Moon"]=dict(Fov=L((0,50,"Sine InOut"),(THROW-4,44,"Quad Out"),(THROW+1,62),(THROW+2,64,"Sine Out"),(CATCH,54,"Sine InOut"),(HIT-1,46),(HIT,50,"Quad Out"),(HIT+12,76,"Sine InOut"),(END,56)),
+        Saturation=L((0,.05),(HIT,.05),(HIT+1,-.6),(HIT+2,-.5,"Sine Out"),(HIT+4,.15),(END,.1)),
+        Brightness=L((0,.02),(HIT,0),(HIT+1,.08),(HIT+3,.04,"Quad Out"),(HIT+9,0),(END,.02)),
+        Contrast=L((0,.1),(46,.18),(HIT,.2),(END,.12)),Tint=L((0,(1,1,1)),(END,(1,1,1))),Blur=L((0,0),(HIT,0),(HIT+2,8,"Sine Out"),(HIT+10,0)))
+    cues={"16":["@Fighter/Right Arm/Rise"],str(THROW-2):["@Fighter/Right Arm/Swipe"],str(BORN+1):["@Solids/Core/Aura%d"%j for j in range(13)],str(THROW):["@Solids/Core/Stream","Cut"],str(CATCH):["@Solids/Core/Grind","Heels"],"74.5":["@Fighter/Right Leg/Step"],"81":["@Fighter/Left Leg/Step"],"87":["@Fighter/Right Leg/Step"],"95":["@Fighter/Left Leg/Step","@Fighter/Right Arm/Charge"],
+        str(HIT):["Blast"],str(HIT+2):["@Other/Torso/Fly"],"117":["@Fighter/Right Leg/Step","@Fighter/Left Leg/Step"],str(int(land)):["Land"]}
+    s=S.scene("Moon",88,END,cues,CamClip="MoonCam",Look="Moon",BloomSize=44,Bloom=1.1,Clock=5.35); f=S.rbxw.new("Folder","Fx",s); P(s,"Cam",(x,0.,0.)+I)
+    me=stage.person(S,s,"Fighter","MoonFighter",(x,3.,0.)); them=stage.person(S,s,"Other","MoonOther",(x,3.,-D),"toward",grey=True); arm=me.find("Right Arm")
     at=lambda n,o,size=(1,1,1),R=I: P(f,n,(x+o[0],o[1],o[2])+tuple(R),size)
-    GLOW,DOT,RAY="284205403","13887114225","14128173698"; SLASH="132896267631926"; FIVE,LINE5,CUT5="12362728616","12362727262","12362726009"; GLINT,BURST,BEAMS="11037778608","11815755770","13427689179"
-    GR,GO,DK=["b6f08a","47da4f","1c8a34"],["fff0b0","ffb822","e08a10"],"06140a"; on=dict(locked=True,ori="FC")
-    src=next(n for r in S.rbx.load(os.path.expanduser("~/Downloads/SlashboomOSjax.rbxl"))[0] for n in r.walk() if n.cls=="Part" and n.name=="Slash"); sub=lambda n: next(k for k in src.walk() if k.cls=="Attachment" and k.name==n and any(c.cls=="ParticleEmitter" for c in k.children))
-    sparks=lambda d,e: e.props["Texture"].split("/")[-1] not in("14152113700","14005262616")
-    arm=me.find("Right Arm"); t=moon.find("Torso")
-    # ---- 18: the arm begins to shine; specks drift into it
-    g=A(arm,"Rise",(0,-.9,0)); E(g,"Glow",GLOW,.62,[(0,0),(.6,1.5),(1,2.2)],["47da4f"],B=1.2,LE=.9,tr=[(0,.6),(1,.2)],z=.3,**on); e=E(g,"In",DOT,(.3,.5),[(0,0),(.4,.28),(1,0)],GO+["80da44"],B=6,LE=.6,n=0,dur=.5,rate=56,spd=(-8,-4),spread=(180,180),env=.12,ori="FC")
-    # ---- 52: one wide sweep from the hand
-    stage.ribbon(S,arm,(0,-.2,0),(0,-1.5,0),"13821091893",["d8ffb0","47da4f","0e5a22"],.22,(THROW-7,THROW+6),B=4,LE=.3); stage.ribbon(S,arm,(0,-.9,0),(0,-1.7,0),"13821091893",[DK],.26,(THROW-7,THROW+6),B=0)
-    w=A(arm,"Swipe",(0,-1.2,0)); E(w,"Speck",DOT,(.3,.7),[(0,0),(.1,.3),(1,0)],GO+GR[:2],B=7,LE=.5,ori="FC",spd=(6,26),spread=(60,60),drag=3,n=14,dur=.12,rate=120,env=.15)
-    # ---- 54: the moon. The download's own two bent beams, upright, with a dark edge and a gold inner line
-    def crescent(parent,name,k,life,w0=1.,w1=1.,at=(0,0,0),turn=None,ease=(.3,.0,.4,1.),**kw):
-        """one bent beam from tip to tip, so there is no seam. Its back points along -z (turned by `turn`)"""
-        m=A(parent,name); W=np.eye(3) if turn is None else np.array(turn,float); pt=lambda q: tuple(float(v) for v in W@np.array(q)+at)
-        def o(x): x=np.array(x)/np.linalg.norm(x); n=np.array([1.,0,0]); return tuple(float(v) for v in (W@np.stack([x,n,np.cross(x,n)],1)).flatten())
-        up,dn=A(m,"Up",pt((0,5*k,2.2*k)),o((0,-.5,-.87))),A(m,"Down",pt((0,-5*k,2.2*k)),o((0,-.5,.87)))
-        for nm,wd,col,B,LE,z in(("Edge",4.3,[DK],0,0,-.3),("Body",3.6,["47da4f","80da44"],5,.1,0),("Heart",1.5,["fff0b0","ffb822"],5,.4,.3)):
-            q=fx.beam(m,nm,SLASH,up,dn,((wd*k*w0,wd*k*w1),(wd*k*w0,wd*k*w1)),life,col,S.tbeam,B=B,LE=LE,z=z*min(1,k*2),texlen=1.,speed=0.,tr=[(0,0,0),(1,0,0)],fade=1.,ease=ease,**kw); q.props.update(CurveSize0=3.8*k,CurveSize1=3.8*k,TextureMode=0,Segments=40)
+    GLOW,DOT,RAY,GLINT="284205403","13887114225","14128173698","11037778608"; PLASMA,ENERGY,MOON,ARC="70702055722501","12830011666","1266209505","138790489396431"
+    G1,G2,GO=["f4ffe0","8cf06a","1fae3c"],["d8ffb8","47da4f","0e7a2a"],["fff6c8","ffc83a","d88a10"]; hot=dict(LE=1,ori="FC")
+    # ---- the blade: a white-hot solid core, a green shell, a wide faint one, and four ghosts behind it
+    B=solid.Solids(S,s,"Moon",(x,0,Z)); t0=BORN; ts=range(t0,HIT+1)
+    core=B.add("Core",196,t0,[(M[t][0],M[t][1],M[t][2]*np.array([1.1,.98,.92]),0) for t in ts],"c8ffb4",light=("a8ffa0",1.1,20),grow=True)
+    back=lambda t,d: M[t][0]-M[t][1][:,2]*d*M[t][2][2]
+    B.add("Shell",196,t0,[(back(t,.1),M[t][1],M[t][2]*np.array([1.3,1.05,1.1])*(1+.03*np.sin(t*2.7)),0) for t in ts],"5aff78",mat=1584)
+    def mid(t): i=int(np.floor(t)); k=t-i; A_,B_=M[max(i,t0)],M[min(max(i+1,t0),HIT+1)]; return A_[0]*(1-k)+B_[0]*k,slerp(A_[1],B_[1],k),A_[2]*(1-k)+B_[2]*k
+    for g in range(1,4):                                                                   # faint copies: the eye reads them as speed
+        rows=[]
+        for t in range(THROW+1,CATCH+3): p,R,k=mid(max(t-1.1*g,BORN)); rows.append((p,R,k*np.array([.6,1-.04*g,.9]),min(1,.62+.1*g+.4*ease((t-CATCH+2)/4))))
+        B.add("Ghost%d"%g,196,THROW+1,rows,"8cf06a")
+    # a soft light that follows the curve, and streaks drawn by the whole edge
+    curve=lambda y: (0.,float(y),float(1.6-.245*y*y)); edge=lambda y: (0.,float(y),float(2.3-.29*y*y)); full=(HIT-BORN)/60
+    for j,y in enumerate(np.linspace(-3.7,3.7,13)):
+        q=A(core,"Aura%d"%j,curve(y)); w_=1-.5*abs(y)/4
+        E(q,"Soft",GLOW,full,[(0,.3*w_),(.05,.8*w_),(.13,3.6*w_),(.8,3.2*w_),(1,4*w_)],["2fd048"],B=1.2,LE=1,tr=[(0,.8),(.1,.66),(.8,.62),(1,.4)],z=-.6,locked=True,ori="FC")
+        if j%3==0: E(q,"Wide",GLOW,full,[(0,0),(.05,.5),(.14,8*w_),(1,6*w_)],["12a838"],B=.8,LE=1,tr=.86,z=-1.6,locked=True,ori="FC")
+    for j,(y0,y1) in enumerate(((-3.9,-2.7),(-2.5,-1.0),(-.8,.8),(1.0,2.5),(2.7,3.9))):
+        t_=fx.trail(core,A(core,"W%da"%j,curve(y0)),A(core,"W%db"%j,curve(y1)),"13821091893",["e8ffd0","47da4f","0e5a22"],.17+.03*(j%2),S.ttrail,B=2.4,LE=1,tr=[(0,.35),(.5,.7),(1,1)]); t_.props["AttributesSerialize"]=S.rbxw.attrs(From=THROW-1,To=CATCH+2)
+    # what streams off it. The core's own -z is behind it
+    def stream(name,dur,ys,rate,fast):
+        m=A(core,name)
+        for j,y in enumerate(ys):
+            q=A(m,"E%d"%j,edge(y))
+            E(q,"Streak",RAY,(.16,.38),[(0,0),(.2,2.2),(1,0)],G1,B=4.5,LE=1,ori="PAR",rot=90,sq=2.4,dir="Front",spd=fast,spread=(26,26),drag=2,n=0,dur=dur,rate=rate,env=.8)
+            E(q,"Ember",DOT,(.4,1.1),[(0,0),(.08,.34),(1,0)],G1 if j%2 else GO,B=6,n=0,dur=dur,rate=rate*.8,dir="Front",spd=(2,fast[1]*.5),spread=(60,60),drag=2,acc=(0,5,0),env=.16,**hot)
+            E(q,"Wisp",PLASMA if j%2 else ENERGY,(.22,.46),[(0,1.4),(.4,3.4),(1,4.4)],G2,B=2.2,tr=[(0,.5),(.25,.25),(1,1)],rot=(0,360),spin=(-120,120),dir="Front",spd=(3,9),spread=(30,30),n=0,dur=dur,rate=rate*.42,flip=8,z=-.6,env=.6,**hot)
+        E(m,"Glow",GLOW,dur,[(0,3),(.15,11),(1,13)],["2fd048"],B=.5,LE=1,tr=[(0,.75),(1,.7)],z=-1.5,locked=True,ori="FC")
         return m
-    crescent(arm,"Moonrise",.42,(THROW-20)/60,.02,1.,at=(0,-1.9,0),turn=[[1,0,0],[0,0,1],[0,-1,0]],ease=(.3,0,.5,1))      # held like a blade, its back away from the hand
-    m=crescent(t,"Moon",.84,(FOLD-THROW+4)/60); crescent(t,"Fold",.84,9/60,1.,.02,ease=(.5,0,.8,.6))
-    E(m,"Halo",GLOW,(FOLD-THROW)/60,[(0,0),(.05,5),(.8,5),(1,2)],["2c9a3c"],B=.6,LE=.6,tr=[(0,.65),(1,.6)],z=-1.2,**on)
-    stage.adapt(S,[(d,q,e) for d,q,e in stage.layers(S,sub("Specs")) if "Spec" in e.name or "dot" in e.name][:4],m,size=.5,life=.8)
-    for q in m.children[-4:]:
-        if q.cls=="ParticleEmitter": q.props["AttributesSerialize"]=S.rbxw.attrs(EmitCount=0,EmitDelay=0.,EmitDuration=.36)
-    c=at("Cut",(0,.14,-8.4),(.5,.2,12)); E(c,"Line",RAY,(.5,.9),[(0,0),(.1,2.6),(1,0)],["d8ffb0","47da4f"],B=4,LE=.5,ori="PERP",n=16,env=.5,tr=gone); E(c,"Leaf",DOT,(.5,1.3),[(0,0),(.1,.26),(1,0)],GR,B=5,LE=.4,ori="FC",acc=(0,6,0),spd=(1,8),spread=(50,50),n=34,env=.1)
-    # ---- 74: caught. Sparks past both arms, dust off the heels
-    h=A(t,"Caught",(0,0,-.4)); E(h,"Flash",GLOW,.1,Gr(2,8,.2,.6),["f4ffe0","47da4f"],B=1.8,LE=1,tr=gone,ori="FC",z=1); E(h,"Spark",RAY,(.12,.3),[(0,0),(.25,1.9),(1,0)],GO+GR[:1],B=6,LE=.5,ori="PAR",rot=90,sq=2.4,dir="Front",spd=(26,64),spread=(70,50),drag=3,n=16,dur=.42,rate=76,env=.6,z=.6)
-    p=at("Heels",(0,.15,-D-1.6),(2.2,.2,4.6)); E(p,"Dust","135225004857852",(.4,.9),Gr(.8,3.2,.2,.6),["c8ccb8","5c604e"],B=1,tr=(.35,1,fx.EVEN),rot=(0,360),ori="FC",spd=(1,6),spread=(80,80),acc=(0,5,0),drag=2,flip="4x4",n=6,dur=.45,rate=34)
-    # ---- 98: it folds up into one point
-    q=next(c for c in t.children if c.name=="Fold"); E(q,"Shrink",GLOW,.18,[(0,9),(1,1)],["ffb822","47da4f"],B=1.6,LE=.9,tr=[(0,.8),(1,.1)],z=.8,**on); E(q,"Point",CUT5,.15,[(0,0),(.4,2.2),(1,4.4)],["fff8dc","ffd860"],B=5,LE=.5,rot=0,spin=260,z=4,**on)
-    e=E(q,"In",RAY,(.14,.2),[(0,0),(.4,1.8),(1,0)],GO,B=5,LE=.6,ori="PAR",rot=90,sq=2.6,spd=(-46,-30),spread=(180,180),n=0,dur=.1,rate=240,env=.4)
-    # ---- 108: the star, flat and five-pointed, with the download's rings and sparks behind it
-    v=np.array(M[STAR][:3,3])+[0,3,0]; st=at("Star",(v[0],13.0,v[2]-.4)); big=A(st,"Big"); back=A(st,"Back"); fl=A(st,"Floor",(0,-12.8,0))
-    up5=[(0,1.5),(.05,14),(.13,19.5),(.22,18.0),(.8,19),(.87,20.5),(1,.5)]; out5=[(0,0),(1,0)]
-    for nm,tx,sz,col,B,LE,z in(("Dark",FIVE,1.16,[DK],0,0,2.0),("Green",FIVE,1.07,["47da4f"],2.4,.2,2.2),("Gold",FIVE,.94,["ffae10"],1.9,.1,2.4),("Facets",CUT5,.94,["ffe04a"],2.3,.15,2.6)): E(big,nm,tx,.72,[(u_,v_*sz) for u_,v_ in up5],col,B=B,LE=LE,tr=out5,rot=-26,spin=46,ori="FC",z=z)
-    # the shine: rays turning behind it, gleams that jump from tip to tip, a flash when it breaks, and glitter that blinks
-    E(back,"Rays",BEAMS,.74,[(0,14),(.15,44),(1,50)],["ffe07a","ffb822"],B=1.6,LE=1,tr=[(0,.1),(.75,.25),(1,1)],ori="FC",rot=0,spin=40,z=-1.5)
-    for i in range(5):
-        wait=.1+.1*i; q=np.radians(72*((i*2)%5)-(-14+42*(wait+.12))); R_=11.0
-        e=E(A(st,"Tip%d"%i,(float(-np.sin(q)*R_),float(np.cos(q)*R_),0)),"Gleam",GLINT,.26,[(0,0),(.3,9.5),(1,0)],["ffffff","fff0a0"],B=4,LE=1,tr=[(0,0),(1,.2)],ori="FC",rot=0,spin=90,z=4.5,delay=wait)
-    E(big,"Pop",BURST,.17,[(0,4),(.25,34),(1,8)],["ffffff","ffd84a"],B=3.5,LE=1,tr=[(0,0),(.5,.2),(1,1)],ori="FC",z=4,delay=.64)
-    blink=[(0,0),(.12,.9),(.24,0),(.4,.95),(.52,0),(.68,.9),(.8,.1),(1,1)]
-    for nm,w_,n in(("Glitter",.1,22),("GlitterB",.66,20)): E(big,nm,GLINT,(1.2,2.4),[(0,0),(.05,2.6),(.8,2.0),(1,0)],["ffe27a","ffc83a"],B=2.4,LE=.8,tr=blink,ori="FC",rot=0,spd=(12,70),spread=(180,180),drag=3,acc=(0,-5,0),n=n,env=.7,delay=w_,z=1.6)
-    E(big,"Shine",GLOW,.5,[(0,16),(.4,11),(1,6)],["ffe89a","ffb822"],B=.8,LE=1,tr=[(0,.3),(.4,.7),(1,1)],ori="FC",z=3.2)
-    E(big,"White",GLOW,.05,Gr(8,30,.2,.6),["ffffff","fff0b0"],B=2,LE=1,tr=gone,ori="FC",z=3); E(back,"Halo",GLOW,.9,Gr(18,44,.15,.5),["ffb822","1c8a34"],B=.9,LE=.6,tr=(.45,1,fx.EVEN),ori="FC",z=-3)
-    stage.adapt(S,[l for l in stage.layers(S,sub("Spikes"))+stage.layers(S,next(k_ for k_ in src.walk() if k_.name=="Impact" and k_.cls=="Attachment" and any(c_.name=="YellowImpact" for c_ in k_.children))) if sparks(*l[::2])],back,at0=.22,size=1.5,life=1.3,z=-2)
-    for nm,n,col in(("Little",26,GO[1:]),("LittleG",20,GR[1:])): E(big,nm,FIVE,(1.2,2.6),[(0,0),(.06,1.5),(.7,1.1),(1,0)],col,B=3.2,LE=.35,ori="FC",rot=(0,360),spin=(-160,160),spd=(20,78),spread=(180,180),drag=2.8,acc=(0,-7,0),n=n,env=.6,delay=.64 if n==26 else .05,z=1)
-    E(big,"Outline",LINE5,.5,Gr(16,50,.15,.5),["80da44","1c8a34"],B=1.6,LE=.3,tr=(.1,1,fx.EVEN),rot=-14,spin=16,ori="FC",z=-1.5)
-    E(fl,"Light",GLOW,.7,Gr(12,50,.15,.5),["ffb822","1c8a34"],B=1.1,LE=.7,tr=(.3,1,fx.EVEN))
-    g=A(them.find("Torso"),"Fly"); E(g,"Trail",FIVE,(.5,1.0),[(0,0),(.15,.9),(1,0)],GO+GR[:2],B=3,LE=.3,ori="FC",rot=(0,360),spin=(-200,200),n=0,dur=.8,rate=30,env=.3,spd=(0,3),spread=(180,180))
-    p=at("Land",(13,.2,-D-13.5)); E(p,"Dust","94299836143369",(.5,1.0),Gr(.8,4,.2,.6),["c8ccb8","5c604e"],B=1,tr=(.35,1,fx.EVEN),rot=(0,360),ori="FC",disc=True,dir="Front",spd=(8,28),spread=(14,180),drag=4,flip="4x4",n=10,env=1)
-    S.shift(s,(0.,0.,Z))
+    stream("Stream",.34,(-3.6,-1.8,0,1.8,3.6),52,(16,40))
+    m=stream("Grind",.54,(-3.0,0,3.0),44,(14,34)); q=A(m,"Jet",(0,-.4,3.0)); E(q,"Spark",RAY,(.12,.34),[(0,0),(.2,2.6),(1,0)],GO+G1[:1],B=6,LE=1,ori="PAR",rot=90,sq=2.6,spd=(26,70),spread=(180,180),drag=3,n=20,dur=.54,rate=110,env=.9,z=.6); E(q,"Flash",GLOW,.1,Gr(3,12,.2,.6),["f4ffe0","47da4f"],B=2,LE=1,tr=(0,1,fx.EVEN),ori="FC",z=1)
+    for nm,dur in(("Stream",.34),("Grind",.54)):                         # its surface is never still
+        m=next(c for c in core.children if c.name==nm); sc=.85 if nm=="Stream" else .6
+        for j,y in enumerate((-3.9,-2.6,-1.3,0,1.3,2.6,3.9)):
+            q=A(m,"S%d"%j,curve(y*.92)); E(q,"Skin",ENERGY,(.12,.22),[(0,1.2*sc),(.5,2.7*sc),(1,2.2*sc)],G2 if j%2 else GO,B=1.3,LE=1,ori="FC",tr=[(0,.5),(.4,.35),(1,1)],rot=(0,360),spin=(-200,200),n=1,dur=dur,rate=16,flip=8,z=1.5,locked=True)
+    # ---- the arm and the feet
+    g=A(arm,"Rise",(0,-.9,0)); E(g,"Glow",GLOW,.66,[(0,0),(.6,1.8),(1,2.6)],["47da4f"],B=1.4,LE=1,tr=[(0,.6),(1,.2)],z=.3,locked=True,ori="FC"); E(g,"In",DOT,(.3,.5),[(0,0),(.4,.3),(1,0)],G1+GO,B=6,n=0,dur=.6,rate=80,spd=(-12,-5),spread=(180,180),env=.12,**hot); E(g,"Pull",RAY,(.14,.26),[(0,0),(.5,1.7),(1,0)],G1,B=4,LE=1,ori="PAR",rot=90,sq=2.4,spd=(-26,-14),spread=(180,180),n=0,dur=.56,rate=44,env=.5); E(g,"Core",ENERGY,(.16,.26),[(0,.6),(.5,2.2),(1,1.4)],G2,B=2,LE=1,tr=[(0,.6),(.4,.1),(1,1)],rot=(0,360),spin=(-300,300),n=0,dur=.58,rate=22,flip=8,z=.7,locked=True,ori="FC"); E(g,"White",GLOW,.6,[(0,0),(.7,.9),(.9,1.5),(1,.3)],["f4ffe0"],B=2.4,LE=1,tr=[(0,.3),(1,0)],z=.8,locked=True,ori="FC")
+    stage.ribbon(S,arm,(0,-.2,0),(0,-1.6,0),"13821091893",["f4ffe0","47da4f","0e5a22"],.2,(THROW-7,THROW+10),B=4,LE=1); stage.ribbon(S,arm,(0,-.7,0),(0,-1.3,0),"13821091893",["fff6c8","ffc83a","d88a10"],.16,(100,114),B=5,LE=1)
+    w=A(arm,"Swipe",(0,-1.2,0)); E(w,"Speck",DOT,(.3,.7),[(0,0),(.1,.34),(1,0)],GO+G1,B=7,spd=(6,28),spread=(60,60),drag=3,n=16,dur=.14,rate=150,env=.15,**hot)
+    c=A(arm,"Charge",(0,-1.1,0)); E(c,"Glow",GLOW,.22,[(0,1),(1,3)],["ffc83a"],B=1.4,LE=1,tr=[(0,.5),(1,.1)],z=.5,locked=True,ori="FC"); E(c,"Glint",GLINT,.16,[(0,0),(.4,3),(1,0)],["ffffff","fff0a0"],B=4,LE=1,spin=200,z=1,delay=.05,locked=True,ori="FC"); E(c,"In",RAY,(.1,.18),[(0,0),(.4,1.8),(1,0)],GO,B=5,LE=1,ori="PAR",rot=90,sq=2.4,spd=(-34,-20),spread=(180,180),n=0,dur=.16,rate=160,env=.4)
+    for leg in("Right Leg","Left Leg"):
+        q=A(me.find(leg),"Step",(0,-1,0)); E(q,"Spark",RAY,(.14,.3),[(0,0),(.2,1.4),(1,0)],G1,B=4,LE=1,ori="PAR",rot=90,sq=2.2,dir="Back",spd=(12,30),spread=(50,30),drag=3,n=9,env=.5); E(q,"Ring",GLOW,.22,Gr(.5,5,.2,.6),["47da4f"],B=1,LE=1,tr=(.3,1,fx.EVEN))
+    # ---- the floor it passes over and the heels it pushes
+    c=at("Cut",(0,.14,-8.4),(.6,.2,12)); E(c,"Line",RAY,(.5,1.0),[(0,0),(.1,3.0),(1,0)],G1,B=4,LE=1,ori="PERP",n=20,env=.5,tr=(0,1,fx.EVEN)); E(c,"Up",DOT,(.5,1.4),[(0,0),(.1,.3),(1,0)],G1+GO,B=6,acc=(0,7,0),spd=(3,14),spread=(40,40),drag=1,n=46,env=.14,**hot); E(c,"Wisp",PLASMA,(.4,.8),[(0,1),(.4,3),(1,4)],G2,B=1.6,tr=[(0,.4),(1,1)],rot=(0,360),n=14,flip=8,acc=(0,6,0),**hot)
+    p=at("Heels",(0,.2,-D-1.6),(2.4,.2,4.6)); E(p,"Spark",RAY,(.2,.45),[(0,0),(.2,1.8),(1,0)],GO+G1[:1],B=5,LE=1,ori="PAR",rot=90,sq=2.4,spd=(10,34),spread=(80,80),acc=(0,-50,0),drag=1,n=6,dur=.5,rate=70,env=.6)
+    # ---- 107: the fist goes through it
+    C=M[HIT][0]+[0,.2,-1.0]; K=lambda num,frm,rows,col,name,**k_: B.add(name,num,frm,rows,col,**k_)
+    K(59,HIT,[(C,np.eye(3),.2+.7*out_(u/4),min(1,max(0,(u-1)/4))) for u in range(6)],"ffffff","Ball")
+    K(59,HIT,[(C,np.eye(3),.4+2.3*out_(u/16),.1+.9*(u/16)) for u in range(17)],"49e85a","Dome",mat=1584)
+    # shockwaves are thick solid rings. Their tube gets thinner as they open; whatever is flat is made of particles
+    def ring(a0,a1,n_,tall): return lambda u: (a0+(a1-a0)*out_(u/n_))*np.array([1,tall*(1-.6*u/n_),1])
+    r1,r2,r3=ring(.25,1.45,14,1.0),ring(.4,3.0,22,1.25),ring(.3,2.1,18,1.9)
+    K(343,HIT,[((C[0],C[1],C[2]+.3),rot("x",90)@rot("y",5*u),r1(u),max(0,(u-6)/9)) for u in range(16)],"c8ff9a","RingFist")
+    K(394,HIT+1,[((C[0],1.0+.05*u,C[2]),rot("x",9)@rot("z",-7)@rot("y",4*u),r2(u),max(.12,(u-8)/15)) for u in range(24)],"9dff8a","RingFloor")
+    K(394,HIT+3,[((C[0],C[1]+.5,C[2]),rot("z",26)@rot("y",4*u),r3(u),max(.2,(u-5)/14)) for u in range(20)],"ffdc8c","RingTilt")
+    K(59,HIT,[(C+[0,2,0],np.eye(3),.01,u/44) for u in range(45)],"ffffff","Lamp",unseen=True,light=("b8ff90",3.5,45))
+    B.done()
+    st=at("Blast",tuple(C)); big=A(st,"Big"); fl=A(st,"Floor",(0,.25-C[1],0))
+    E(big,"White",GLOW,.05,Gr(4,11,.2,.6),["ffffff","c8ff9a"],B=1.2,LE=1,tr=(0,1,fx.EVEN),ori="FC",z=3); E(big,"Halo",GLOW,.8,Gr(16,46,.15,.5),["49e85a","0e7a2a"],B=.6,LE=1,tr=(.5,1,fx.EVEN),ori="FC",z=-3); E(big,"Rain",DOT,(1.6,2.8),[(0,0),(.1,.3),(.8,.22),(1,0)],G1+GO,B=6,spd=(10,34),spread=(180,180),drag=2,acc=(0,-6,0),n=0,dur=.5,rate=90,env=.14,delay=.3,**hot)
+    E(big,"Ray",RAY,(.2,.5),[(0,0),(.15,7),(1,0)],G1+GO,B=5,LE=1,ori="PAR",rot=90,sq=2.7,spd=(50,150),spread=(180,180),drag=4,n=34,env=2.4); E(big,"Ember",DOT,(1.0,2.6),[(0,0),(.05,.44),(.7,.3),(1,0)],G1+GO,B=6,spd=(14,80),spread=(180,180),drag=3,acc=(0,-5,0),n=190,env=.2,**hot)
+    E(big,"Plasma",PLASMA,(.45,.9),Gr(4,11,.2,.6),G2,B=1.2,tr=[(0,.2),(.3,.5),(1,1)],rot=(0,360),spin=(-60,60),spd=(8,34),spread=(180,180),drag=4,n=10,flip=8,env=3,z=-1,**hot)
+    # the blade breaks into many small ones: glowing pictures, thrown out fast, snapping open and thinning away
+    for nm,tx,num,sz,spd_,lf,hue in(("Big",MOON,12,2.5,(34,74),(.8,1.6),G2),("Gold",MOON,14,2.0,(30,70),(.8,1.7),GO),("Small",MOON,44,1.15,(40,120),(.8,1.9),G2),("Thin",ARC,16,1.8,(50,120),(.5,1.1),G1)):
+        E(big,nm,tx,lf,[(0,0),(.05,sz*1.45),(.13,sz),(.6,sz*.75),(1,0)],hue,B=2.8,LE=.85,ori="FC",rot=(0,360),spin=(-260,260),spd=spd_,spread=(180,180),drag=3.6,acc=(0,-8,0),n=num,env=sz*.35,z=.6)
+    E(fl,"Light",GLOW,.8,Gr(14,60,.15,.5),["8cf06a","0e7a2a"],B=.7,LE=1,tr=(.4,1,fx.EVEN)); E(fl,"Flat","100035775651006",.5,Gr(4,34,.15,.5),["f4ffe0","47da4f"],B=2.6,LE=1,tr=(.05,1,fx.EVEN),rot=(0,360)); E(fl,"Flat2","12329133324",.7,Gr(3,26,.15,.5),["8cf06a","0e7a2a"],B=2.2,LE=1,tr=(.1,1,fx.EVEN),rot=(0,360),spin=60,delay=.05,n=2); E(fl,"Line",RAY,(.4,.9),[(0,0),(.12,9),(1,0)],G1+GO,B=4,LE=1,ori="PAR",rot=90,sq=2.6,spd=(40,90),spread=(4,180),dir="Front",drag=4,n=24,env=2.4)
+    g=A(them.find("Torso"),"Fly"); E(g,"Trail",DOT,(.4,1.0),[(0,0),(.1,.5),(1,0)],G1+GO,B=6,n=0,dur=.9,rate=70,env=.2,spd=(0,5),spread=(180,180),**hot); E(g,"Wisp",PLASMA,(.3,.6),[(0,2),(1,4)],G2,B=2,tr=[(0,.3),(1,1)],rot=(0,360),n=0,dur=.7,rate=16,flip=8,**hot)
+    p=at("Land",(7,.2,-D-25.5)); E(p,"Ring",GLOW,.4,Gr(2,16,.2,.6),["47da4f"],B=1.2,LE=1,tr=(.2,1,fx.EVEN)); E(p,"Spark",RAY,(.2,.5),[(0,0),(.2,2),(1,0)],G1,B=4,LE=1,ori="PAR",rot=90,sq=2.2,spd=(12,40),spread=(80,80),drag=3,n=24,env=.5)
+    S.shift(f,(0.,0.,Z)); [S.shift(k,(0.,0.,Z)) for k in s.children if k.name in("Cam","Fighter","Other")]
 if __name__=="__main__":
-    a,b,land=actors(); act.check(a,"fighter"); act.check(b[:100],"other"); M=moonpath(b); print([(t,M[t][:3,3].round(1).tolist()) for t in(54,60,74,90,100,108)],"lands",land)
+    a,b,land=actors(); M=blade(a,b); print([(t,M[t][0].round(1).tolist(),M[t][2].round(2).tolist()) for t in(50,54,58,64,74,76,82,90,102,107)],"lands",land)
