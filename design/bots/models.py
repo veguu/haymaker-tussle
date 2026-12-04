@@ -108,7 +108,7 @@ def cone(at, lean, tall, hexa, radius=0.42, sides=18):
 # ---- the pieces. The R6 head is about 1.24 wide and 1.2 tall, its centre at 0; the torso is 2 x 1 x 2 (z up).
 
 def rook():
-    white = WHITE
+    white = "D8202C"  # red like his gloves: white melted into the snow map (seen in the game)
     return [
         box((1.62, 1.42, 0.34), (0, 0.06, 0.66), white, 0.12),  # the crown
         box((1.62, 0.3, 1.2), (0, 0.66, 0.12), white, 0.12),  # the back
@@ -154,12 +154,12 @@ def cloud():
 
 
 def ace():
-    hair = "2A1B14"
+    hair, band = "2A1B14", "2F5FE0"  # a blue band: a white one was lost on the snow map
     return [ring([(0.66, 0.3), (0.68, 0.42), (0.6, 0.66), (0.4, 0.8), (0.1, 0.85)], hair),
-            ring([(0.66, 0.14), (0.72, 0.18), (0.72, 0.36), (0.66, 0.4)], WHITE),
+            ring([(0.66, 0.14), (0.72, 0.18), (0.72, 0.36), (0.66, 0.4)], band),
             # the tails blow up over his shoulder: seen from the front, and clear of a raised arm
-            box((0.3, 0.1, 1.75), (0.3, 0.72, 1.02), WHITE, 0.03, (-12, 20, 0), 1),
-            box((0.27, 0.1, 1.25), (0.02, 0.74, 0.9), WHITE, 0.03, (-12, -16, 0), 1)]
+            box((0.3, 0.1, 1.75), (0.3, 0.72, 1.02), band, 0.03, (-12, 20, 0), 1),
+            box((0.27, 0.1, 1.25), (0.02, 0.74, 0.9), band, 0.03, (-12, -16, 0), 1)]
 
 
 def champ():

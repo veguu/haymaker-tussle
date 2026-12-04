@@ -1,4 +1,15 @@
-# Bot looks: design plan for your review (nothing built yet)
+# Bot looks: the agreed plan
+
+**Agreed and built 2026-12-03.** The final models are in [the line-up](line_up.png); `models.py` makes them. Changed while building, after looking at them in the real game:
+
+- Rook's headguard is red and Ace's headband is blue. Both were white, and white disappeared on the snow map.
+- Ace's headband tails blow up over the shoulder, so they read from the front too. They stay still.
+- The portraits in the top row are drawn by the game from each bot's own head, not rendered as pictures, so there is nothing to upload for them.
+- The pieces are put on by each player's own game, the way the Boxer gloves are, and not as Roblox accessories. Cutscenes that hide accessories hide them too.
+
+Still to do: upload the ten models and eight hood textures. Until then a bot has its colours, name and gloves, but nothing on its head and no white trim.
+
+The text below is the plan as it was agreed.
 
 Pictures: [the cast](cast.png) and [the cast on every map's floor](floors.png). They are quick concept figures made in Blender to choose a direction from, not the final models.
 

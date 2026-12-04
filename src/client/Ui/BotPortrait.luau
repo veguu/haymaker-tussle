@@ -53,9 +53,9 @@ function BotPortrait.make(parent: GuiObject, model: Model, zIndex: number): View
 	end
 
 	local camera = Instance.new("Camera")
-	camera.FieldOfView = 30
+	camera.FieldOfView = 20
 	-- in front of the face (it looks along -Z), a little to one side, the head and its shape filling the tile
-	camera.CFrame = CFrame.lookAt(Vector3.new(1.6, 2.4, -7.4), Vector3.new(0, 1.85, 0))
+	camera.CFrame = CFrame.lookAt(Vector3.new(1.6, 2.2, -7.4), Vector3.new(0, 1.72, 0))
 	camera.Parent = frame
 	frame.CurrentCamera = camera
 	frame.Parent = parent
