@@ -259,6 +259,25 @@ return {
 		assert(open.result == "none" and open.launch == 70 and open.stagger == 25)
 	end,
 
+	["a counter pressed in time isn't lost to its trip to the server"] = function()
+		local startup = C.Block.CounterStartup
+		-- The press got here 0.02 s before the hit; it left its player 0.1 s earlier.
+		local late = Moves.defend(C.Block, true, 10 - 0.02, 10, 90, 40, 0.2, false, nil, 0)
+		assert(late.result == "block", "without the trip it has not started up yet")
+		local credited = Moves.defend(C.Block, true, 10 - 0.02, 10, 90, 40, 0.2, false, nil, 0.1)
+		assert(credited.result == "counter", "with it, the startup is already behind it")
+		local early = 10 - (C.Block.CounterWindow + 0.02)
+		assert(
+			Moves.defend(C.Block, true, early, 10, 90, 40, 0.2, false, nil, 0.15).result == "block",
+			"it never makes the window longer at its end"
+		)
+		assert(
+			Moves.defend(C.Block, true, nil, 10, 90, 40, 0.2, false, nil, 0.15).result == "block",
+			"and no press is no counter"
+		)
+		assert(startup > 0.02)
+	end,
+
 	["a guard-breaking hit beats a held block: it lands, with a break stagger on top"] = function()
 		local broken = Moves.defend(C.Block, true, nil, 10, 90, 40, 0.2, true)
 		assert(

@@ -513,9 +513,20 @@ function Combat.comboSwing(
 	return nextSide
 end
 
---- Was this punch beaten to it? True if its thrower got hit after pressing it.
-function Combat.punchCancelled(cfg: PunchSettings, pressedAt: number?, lastHitAt: number?): boolean
-	return cfg.HitCancelsPunch and pressedAt ~= nil and lastHitAt ~= nil and lastHitAt >= pressedAt
+--- Was this punch beaten to it? True if its thrower got hit after pressing it, while still winding it up. Once thrown
+--- it can't be taken back, so two punches that meet BOTH land (a trade; the owner, 2026-11-23). `activeFrom` is when
+--- it can first hit, and the last TradeGrace seconds before that already count as thrown. Without `activeFrom` any hit
+--- since the press beats it.
+function Combat.punchCancelled(
+	cfg: PunchSettings,
+	pressedAt: number?,
+	lastHitAt: number?,
+	activeFrom: number?
+): boolean
+	if not cfg.HitCancelsPunch or pressedAt == nil or lastHitAt == nil or lastHitAt < pressedAt then
+		return false
+	end
+	return activeFrom == nil or lastHitAt < activeFrom - ((cfg :: any).TradeGrace or 0)
 end
 
 --- A swing's edge, for drawing it: a ring of points around someone at the origin facing

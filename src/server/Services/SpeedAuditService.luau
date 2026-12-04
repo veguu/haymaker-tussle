@@ -14,7 +14,9 @@ local Combatants = require(script.Parent.Parent.Combatants)
 
 local cfg = GameConfig.Security
 
-type Sample = { t: number, pos: Vector3 }
+-- `jumped`: it got here faster than any run or knockback (a big charged dash). Where it has been still counts for
+-- looking back; only its speed is measured from here on.
+type Sample = { t: number, pos: Vector3, jumped: boolean? }
 
 local SpeedAuditService = Knit.CreateService({
 	Name = "SpeedAuditService",
@@ -35,16 +37,19 @@ local function sampleAll()
 				histories[model] = history
 			end
 			local last = history[#history]
-			-- A jump too fast to be running or knockback is a teleport (ours), so the
-			-- old samples describe somewhere else and must not count as speed.
-			if
-				last
-				and (root.Position - last.pos).Magnitude / math.max(now - last.t, 0.001)
-					> cfg.TeleportSpeed
-			then
+			-- Too fast to be running or knockback: it doesn't count as speed. And this far in one sample is a teleport
+			-- (ours, a round's start or end), so the old samples describe somewhere else altogether. A full dash used to
+			-- count as one, and punches at whoever had just dashed missed.
+			local moved = if last then (root.Position - last.pos).Magnitude else 0
+			if moved > cfg.TeleportStuds then
 				table.clear(history)
+				last = nil
 			end
-			table.insert(history, { t = now, pos = root.Position })
+			table.insert(history, {
+				t = now,
+				pos = root.Position,
+				jumped = last ~= nil and moved / math.max(now - last.t, 0.001) > cfg.TeleportSpeed,
+			})
 			while #history > 1 and now - history[1].t > cfg.HistorySeconds do
 				table.remove(history, 1)
 			end
@@ -64,7 +69,14 @@ function SpeedAuditService:GetVelocity(model: Model): (number, number)
 		return 0, 0
 	end
 	local last = history[#history]
-	local first = history[math.max(#history - cfg.SpeedSampleWindow, 1)]
+	local index = math.max(#history - cfg.SpeedSampleWindow, 1)
+	for later = #history, index + 1, -1 do
+		if history[later].jumped then
+			index = later
+			break
+		end
+	end
+	local first = history[index]
 	local dt = last.t - first.t
 	if dt <= 0 then
 		return 0, 0

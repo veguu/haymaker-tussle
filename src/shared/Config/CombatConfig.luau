@@ -129,8 +129,9 @@ local CombatConfig = {
 	-- Stagger is the aftereffect of a hit once control returns: it slows you, and blurs and shakes your
 	-- view, by how much of it you carry. It never makes you fly further.
 	StaggerFeel = {
+		From = 0.25, -- share of full stagger the blur and shake start at: a light hit leaves the fight readable
 		BlurMax = 14, -- blur size at full stagger
-		ShakeMax = 0.9, -- camera shake at full stagger, degrees
+		ShakeStuds = 0.25, -- camera shake at full stagger, studs (it only ever moves the camera: your aim is yours)
 		ShakeHz = 11, -- how fast the shake wobbles
 	},
 

@@ -437,6 +437,22 @@ return {
 		assert(not Combat.punchCancelled(off, 10, 10.05), "the setting turns it off")
 	end,
 
+	["a punch already thrown can't be taken back: two that meet both land (a trade)"] = function()
+		local cfg = table.clone(PUNCH) :: any
+		cfg.TradeGrace = 0.04
+		-- pressed at 10, live from 10.1
+		assert(Combat.punchCancelled(cfg, 10, 10.02, 10.1), "hit early in the windup: beaten")
+		assert(
+			not Combat.punchCancelled(cfg, 10, 10.12, 10.1),
+			"hit while it is live: it still lands"
+		)
+		assert(not Combat.punchCancelled(cfg, 10, 10.08, 10.1), "nearly thrown counts as thrown")
+		assert(
+			not Combat.punchCancelled(cfg, 10, 9.9, 10.1),
+			"hit before the press: nothing to beat"
+		)
+	end,
+
 	["the drawn outline matches what really hits, for every swing"] = function()
 		for _, side in { "Left", "Right", "Uppercut" } do
 			local outline = Combat.hitboxOutline(PUNCH, 64, side)

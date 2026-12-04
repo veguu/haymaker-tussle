@@ -32,6 +32,8 @@ local COMBATANT_TAG = "HT_Combatant"
 local FLASH_SECONDS = 0.12
 -- How big a stunning punch's burst is drawn (it carries no knockback to size it by).
 local STUN_HIT_SIZE = 40
+-- A contact this player's screen already showed: the server's word on that target within this long is the same hit.
+local ECHO_SECONDS = 0.6
 
 local CombatController = Knit.CreateController({
 	Name = "CombatController",
@@ -133,6 +135,10 @@ function CombatController:KnitStart()
 	local nextStep = 1
 	local undoStep = 1
 	local lastLanded = -math.huge
+	-- How many punches this client has asked for. The server counts them too and says which one each answer is for:
+	-- at a medium ping the answer to one punch comes after the next has been thrown, and must not be taken for its.
+	local sent = 0
+	local shownAt: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any -- contacts already shown here
 
 	-- The class profile worn (Config/CombatConfig.Classes, the HT_Class attribute): it paces the M1.
 	local function profile(): any
@@ -150,7 +156,96 @@ function CombatController:KnitStart()
 			and character:GetAttribute("HT_RoundHold") == nil
 			and character:GetAttribute("HT_Spectating") == nil
 			and character:GetAttribute("HT_Clash") == nil
-			and character:GetAttribute("HT_Blocking") == nil
+			-- (this player's own keys: the server's mark is a round trip behind, and ate the punch after a block)
+			and not Knit.GetController("MoveController").State.blocking
+	end
+
+	-- Could this punch land on `target`, as far as this screen can tell? The server has the real rules; a fighter it
+	-- is unsure of simply shows nothing until the server says so.
+	local function foe(target: Instance): Model?
+		if
+			not target:IsA("Model")
+			or target == player.Character
+			or target:GetAttribute("HT_Spectating") ~= nil
+			or target:GetAttribute("HT_RoundHold") ~= nil
+			or target:GetAttribute("HT_Ultimate") ~= nil
+			or target:GetAttribute("HT_Blocking") ~= nil
+		then
+			return nil
+		end
+		local inRound = player:GetAttribute("HT_InRound") == true
+		local other = Players:GetPlayerFromCharacter(target)
+		local theirs = if other
+			then other:GetAttribute("HT_InRound") == true
+			else target:GetAttribute("HT_FillBot") ~= nil
+		if inRound ~= theirs or (other and not inRound) then
+			return nil
+		end
+		return target
+	end
+
+	-- THE CONTACT (the owner, 2026-12-03): the moment the fist meets someone ON THIS SCREEN, a flash, a light freeze
+	-- and the hit's sound. The burst, the flinch, the stagger and the launch still wait for the server, so a contact it
+	-- turns down looks like a graze. The same hit area and strength as the server's (Core/HitRules).
+	local function showContact(
+		character: Model,
+		side: string,
+		hitbox: any,
+		strength: number,
+		windup: number
+	)
+		local asked = os.clock()
+		anim:AtStrike(character, function()
+			-- Not a swing that was dropped, or one with no strike of its own.
+			if os.clock() - asked < windup * 0.5 or not anim:StrikeTip(character) then
+				return
+			end
+			local root = character:FindFirstChild("HumanoidRootPart")
+			if not root or not root:IsA("BasePart") then
+				return
+			end
+			local at = root.Position
+			local look = Vector3.new(root.CFrame.LookVector.X, 0, root.CFrame.LookVector.Z)
+			if look.Magnitude < 0.01 then
+				return
+			end
+			look = look.Unit
+			local params = RaycastParams.new()
+			params.FilterType = Enum.RaycastFilterType.Exclude
+			params.FilterDescendantsInstances = CollectionService:GetTagged(COMBATANT_TAG)
+			params.IgnoreWater = true
+			local any = false
+			for _, other in CollectionService:GetTagged(COMBATANT_TAG) do
+				local target = foe(other)
+				local theirs = target and target:FindFirstChild("HumanoidRootPart")
+				if not target or not theirs or not theirs:IsA("BasePart") then
+					continue
+				end
+				local to = theirs.Position
+				if
+					Combat.inHitbox(
+						hitbox,
+						at.X,
+						at.Y,
+						at.Z,
+						look.X,
+						look.Z,
+						to.X,
+						to.Y,
+						to.Z,
+						side
+					) and workspace:Raycast(at, to - at, params) == nil
+				then
+					any = true
+					shownAt[target] = os.clock()
+					flash(target)
+					fx:ContactSound(target, if strength > 0 then strength else STUN_HIT_SIZE)
+				end
+			end
+			if any then
+				anim:ContactStop(character, strength)
+			end
+		end)
 	end
 
 	-- When the next swing can start: the punch's cooldown (at the class's pace), or the endlag of whatever
@@ -220,8 +315,21 @@ function CombatController:KnitStart()
 		-- Punch.MoveSpeed. So a missed running punch carries them on past whoever they swung at.
 		-- A class that shoots (the Sniper) does not glide at its target in the air: it shoots while it falls.
 		movement:PunchThrown(swing, kind ~= "chain", class.AirShot == true)
+		sent += 1
 		request:FireServer()
 		self.PunchEvent:Fire("thrown")
+		local outcome = Moves.classOutcome(
+			class,
+			HitRules.outcome(rules, kind, step, punchCfg.ComboHits, held01, movement.Hud.speed),
+			kind == "charged"
+		)
+		showContact(
+			character,
+			swing,
+			HitRules.hitArea(punchCfg :: any, outcome),
+			outcome.launch,
+			windup
+		)
 	end
 
 	-- Pressing M1 down starts the hold; letting go throws the punch. Released a moment too early, the
@@ -360,6 +468,7 @@ function CombatController:KnitStart()
 		self.PunchEvent:Fire("thrown")
 		return true
 	end
+	self._readyAt = readyAt
 	self._canSwing = function(): boolean
 		local character = player.Character
 		return character ~= nil and canPunch(character) and os.clock() >= readyAt()
@@ -616,10 +725,17 @@ function CombatController:KnitStart()
 	end)
 
 	if result then
-		result.OnClientEvent:Connect(function(attacker: Model, kind: string)
+		result.OnClientEvent:Connect(function(attacker: Model, kind: string, serial: any)
 			if attacker == player.Character then
 				if kind == "hit" or kind == "miss" or kind == "refused" or kind == "cancelled" then
 					self.PunchEvent:Fire(kind)
+				end
+				-- The answer to an earlier punch: the one out now is not it, and keeps its timing and its swing.
+				if type(serial) == "number" and serial ~= sent then
+					if kind == "hit" then
+						lastLanded = os.clock()
+					end
+					return
 				end
 				if kind == "miss" then
 					recovery = punchCfg.MissRecovery
@@ -690,16 +806,29 @@ function CombatController:KnitStart()
 				dropCharge(target, true)
 			end
 			if target and target.Parent then
+				-- What this screen already showed at the contact isn't shown again.
+				local shown = if attacker == player.Character then shownAt[target] else nil
+				local felt = shown ~= nil and os.clock() - shown <= ECHO_SECONDS
+				if felt then
+					shownAt[target] = nil
+				end
 				-- Shown the moment this client's swing reaches its Hit event, at the fist.
 				anim:AtStrike(attacker, function()
 					if target.Parent then
+						if not felt and attacker == player.Character and shownAt[target] then
+							-- (the server was quicker than the fist: the contact has only just been shown)
+							felt = true
+							shownAt[target] = nil
+						end
 						-- An uppercut's arc leaves a trail behind the body it threw.
 						if anim:LastSwing(attacker) == "Uppercut" then
 							fx:LaunchTrail(target)
 							fx:UppercutHit(target)
 						end
-						flash(target)
-						anim:HitLanded(attacker, target, strength, step)
+						if not felt then
+							flash(target)
+						end
+						anim:HitLanded(attacker, target, strength, step, nil, felt)
 						-- A kit's attack skill lands with its own hit, in its kit's look.
 						local swing = anim:LastSwing(attacker)
 						if swing and (Abilities.KitSwings :: any)[swing] then
@@ -710,7 +839,8 @@ function CombatController:KnitStart()
 								target,
 								attacker,
 								if strength > 0 then strength else STUN_HIT_SIZE,
-								anim:StrikeTip(attacker)
+								anim:StrikeTip(attacker),
+								felt
 							)
 						end
 					end
@@ -753,6 +883,11 @@ end
 --- A rework move's swing, shown at once (MoveController). False when the body can't swing now.
 function CombatController:MoveSwing(side: string, windup: number, force: boolean?): boolean
 	return self._moveSwing ~= nil and self._moveSwing(side, windup, force)
+end
+
+--- When the next swing could start (os.clock()), whatever else the body is doing.
+function CombatController:ReadyAt(): number
+	return if self._readyAt then self._readyAt() else -math.huge
 end
 
 --- Could a swing start right now?

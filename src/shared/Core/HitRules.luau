@@ -74,6 +74,25 @@ function HitRules.charge(cfg: Settings, heldSeconds: number?): number
 	return math.clamp((heldSeconds - cfg.TapSeconds) / cfg.ChargeSeconds, 0, 1)
 end
 
+-- An M1 let go: how long it had been held, and when that was (the server's clock).
+export type Released = { held: number, at: number }
+
+--- How long the M1 behind a punch request was held, and whether it was that release's (so a newer press, still
+--- down, keeps its own hold). `holdAt` is when M1 last went down and `released` its last release. A punch let go a
+--- moment early waits in the queue before it is asked for, and that wait is not part of the hold: counted in, a quick
+--- tap came out as a charged punch. A release older than `keep` seconds is some other punch's.
+function HitRules.held(
+	holdAt: number?,
+	released: Released?,
+	now: number,
+	keep: number
+): (number?, boolean)
+	if released and now - released.at <= keep then
+		return released.held, true
+	end
+	return if holdAt then now - holdAt else nil, false
+end
+
 --- The attacker speed a hit is credited with: what the server measured, never above the trust cap.
 function HitRules.creditedSpeed(cfg: Settings, measured: number): number
 	if not isFinite(measured) then

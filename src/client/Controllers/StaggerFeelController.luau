@@ -15,6 +15,7 @@ local RunService = game:GetService("RunService")
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
+local HudMotion = require(script.Parent.Parent.Ui.HudMotion)
 
 local STEP_NAME = "HaymakerStaggerFeel"
 local EASE = 10 -- how fast the view follows the stagger value, per second
@@ -44,7 +45,7 @@ function StaggerFeelController:KnitStart()
 			local stagger = if character
 				then (character:GetAttribute("HT_Stagger") or 0) :: number
 				else 0
-			local want = math.clamp(stagger / max, 0, 1)
+			local want = math.clamp((stagger / max - feel.From) / (1 - feel.From), 0, 1)
 			shown += (want - shown) * math.min(EASE * dt, 1)
 			if shown < 0.005 then
 				shown = 0
@@ -54,13 +55,15 @@ function StaggerFeelController:KnitStart()
 			blur.Enabled = true
 			blur.Size = feel.BlurMax * shown
 			local camera = workspace.CurrentCamera
-			if camera then
+			if camera and not HudMotion.reduced() then
+				-- Sideways and up only. Turning the camera here moved the player's real aim: the stock camera reads the
+				-- way it looks back next frame, so every turn stuck and the view wandered off.
 				local t = os.clock() * feel.ShakeHz
-				local angle = math.rad(feel.ShakeMax) * shown
-				camera.CFrame *= CFrame.Angles(
-					math.noise(t, 0.3) * 2 * angle,
-					math.noise(0.7, t) * 2 * angle,
-					math.noise(t, t * 0.5) * angle
+				local size = feel.ShakeStuds * shown
+				camera.CFrame *= CFrame.new(
+					math.noise(t, 0.3) * 2 * size,
+					math.noise(0.7, t) * 2 * size,
+					0
 				)
 			end
 		end

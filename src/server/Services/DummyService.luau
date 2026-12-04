@@ -543,23 +543,6 @@ local function nearestFighter(root: BasePart, self: Model): BasePart?
 	return best
 end
 
--- The nearest player anywhere, at any height: who to get away from when launched.
-local function nearestInAir(root: BasePart): BasePart?
-	local best: BasePart? = nil
-	local bestDistance = math.huge
-	for _, player in Players:GetPlayers() do
-		local character = player.Character
-		local other = character and Combatants.isAlive(character) and Combatants.rootOf(character)
-		if other then
-			local distance = (other.Position - root.Position).Magnitude
-			if distance < bestDistance then
-				best, bestDistance = other, distance
-			end
-		end
-	end
-	return best
-end
-
 -- One moment of thought: returns the stick direction, and presses punch if it's time.
 --
 -- It's beatable the way a person is. It sees where the target was a moment ago, so moving
@@ -1009,19 +992,14 @@ local function stepDummy(
 	elseif fighting and not air and not stunned then
 		inputX, inputZ = think(dummy, root, now)
 	end
-	if air ~= "float" then
+	-- Off the floor and free to act, it fights where it is being thrown, as a player would.
+	if grounded or stunned or dummy.spec.trainer then
 		dummy.steerX, dummy.steerZ = 0, 0
 	elseif fighting and botCfg.AirSteers then
-		-- Launched, it tries to get away from whoever is nearest, like a person would.
-		local nearest = if dummy.spec.fill
-			then nearestFighter(root, dummy.model)
-			else nearestInAir(root)
-		if nearest then
-			local away = Vector3.new(
-				root.Position.X - nearest.Position.X,
-				0,
-				root.Position.Z - nearest.Position.Z
-			)
+		-- Launched, it makes for the middle of the arena: away from the edge, like a person would.
+		do
+			local away =
+				Vector3.new(ARENA_CENTER.X - root.Position.X, 0, ARENA_CENTER.Z - root.Position.Z)
 			if away.Magnitude > 0.01 then
 				local share = DiveKick.launchSteerShare(
 					kickCfg,
@@ -1040,8 +1018,17 @@ local function stepDummy(
 			end
 		end
 	end
-	dummy.state =
-		Momentum.step(dummy.state, moveCfg, inputX, inputZ, grounded or air == "float", dt)
+	dummy.state = Momentum.step(
+		dummy.state,
+		moveCfg,
+		inputX,
+		inputZ,
+		grounded or air == "float",
+		dt,
+		nil,
+		nil,
+		(botCfg :: any).TopSpeed
+	)
 	-- Throwing M1s: running, no faster than Punch.MoveSpeed (Combat.stringSpeed).
 	if grounded and (dummy.state.propelLeft or 0) <= 0 then
 		local capped = Combat.stringSpeed(punchCfg, dummy.state.speed, dummy.punchedAt, now)
@@ -1117,6 +1104,9 @@ local function stepDummy(
 	)
 	if grounded then
 		dummy.slammed = false
+	elseif air == nil then
+		x += dummy.steerX
+		z += dummy.steerZ
 	end
 	if air == "float" then
 		root.AssemblyLinearVelocity = Vector3.new(

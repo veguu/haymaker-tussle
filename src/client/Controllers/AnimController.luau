@@ -926,7 +926,10 @@ local function updateFighter(model: Model, dt: number)
 	setWeight(fighter.tracks.Guard, if ownStance then 1 - standing else 1, 0.15)
 	-- Blocking (F held; the server's HT_Blocking): the high guard, over everything but a swing.
 	-- A kit with its own block (KIT_BLOCKS) holds that; the rest hold the boxing one.
-	local blocking = model:GetAttribute("HT_Blocking") == true
+	-- Your own shows the moment you press or let go (MoveController), not a round trip later.
+	local blocking = if model == game:GetService("Players").LocalPlayer.Character
+		then Knit.GetController("MoveController").State.blocking
+		else model:GetAttribute("HT_Blocking") == true
 	local blockName = kit and KIT_BLOCKS[kit]
 	local kitBlock = blockName and fighter.tracks[blockName]
 	setWeight(fighter.tracks.BlockHoldRun, if blocking and not kitBlock then 1 else 0, 0.08)
@@ -1514,6 +1517,16 @@ function AnimController:StrikeTip(model: Model?): Vector3?
 	return nil
 end
 
+--- This player's own fist has just met someone on their own screen, before the server has said so (CombatController):
+--- a short freeze of the punch at its contact, lighter than a confirmed hit's. `strength` is the launch it would have.
+function AnimController:ContactStop(attacker: Model, strength: number)
+	local fighter = fighters[attacker]
+	if fighter then
+		local share = clamp01(strength / cfg.HitStopFullStrength) * 0.5
+		freezePose(fighter, cfg.HitStopMin + (cfg.HitStopMax - cfg.HitStopMin) * share)
+	end
+end
+
 --- A hit has landed: the puncher's pose freezes for a moment sized to the hit. The one hit takes a
 --- pained pose that says how hard and from where, frozen on its first frame through the stop while
 --- they shake, and their whole body is thrown over away from the hit and springs back. All of it is
@@ -1523,12 +1536,13 @@ function AnimController:HitLanded(
 	target: Model,
 	strength: number,
 	step: number?,
-	stopSeconds: number? -- a cutscene's freeze (Ultimates Blow.freeze): the hit-stop holds this long instead
+	stopSeconds: number?, -- a cutscene's freeze (Ultimates Blow.freeze): the hit-stop holds this long instead
+	felt: boolean? -- the attacker's own screen already froze the punch at its contact (ContactStop)
 )
 	local share = clamp01(strength / cfg.HitStopFullStrength)
 	local stop = stopSeconds or (cfg.HitStopMin + (cfg.HitStopMax - cfg.HitStopMin) * share)
 	local attackerFighter = attacker and fighters[attacker]
-	if attackerFighter then
+	if attackerFighter and not felt then
 		if attackerFighter.lastSide == "Uppercut" then
 			stop += cfg.UppercutHitStopExtra
 		end

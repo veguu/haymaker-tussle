@@ -50,6 +50,7 @@ local INPUT_STALE_SECONDS = 0.25
 local MIN_LIFT = 1 -- below this a knock isn't a lift, just the floor's own tiny motion
 local LAND_CHECK_SECONDS = 0.25 -- a jump can't count as landed this soon
 local PUSH_GRACE_SECONDS = 0.05 -- a body gets this long to catch up with its own push
+local COYOTE_SECONDS = 0.1 -- a jump pressed this soon after running off an edge still goes
 local SKILL_MOVE_WAIT = 0.15 -- a kit move the step can't start within this long is dropped
 local UNDO_SECONDS = 1 -- a refused punch's push is taken back only if the answer comes this soon
 
@@ -88,6 +89,7 @@ local MovementController = Knit.CreateController({
 		jumpReadyAt = 0, -- when Space can jump again
 		meter = 0, -- the velocity meter, 0 to 100: the gear read against top gear (Core/VelocityMeter)
 		gear = 0, -- the same meter (kept under its old name for the readers that still use it)
+		coyote = false, -- just off an edge: a jump pressed now still goes (COYOTE_SECONDS)
 	},
 })
 
@@ -307,7 +309,9 @@ function MovementController:_bind(
 	-- the punch lands as it arrives (CombatService gives it the longer AirWindup). A plain hitbox: no slam.
 	local jumping = false
 	local jumpReadyAt = 0
-	local glide: { dir: Vector3, speed: number, t: number }? = nil
+	local glide: { dir: Vector3, speed: number, t: number, rise: number? }? = nil -- `rise`: thrown in a launch
+	local launchPunched = false -- this launch has had its one softening air punch
+	local leftFloorAt = 0 -- flat speed the body left the floor with
 	local steerX, steerZ = 0, 0 -- a launched body's own steering, on top of its push
 	local speedShare = 1 -- how much of running speed stagger leaves
 	local pondShare = 1 -- how much of it wading in a pond leaves (Core/Pond), eased on its own
@@ -432,7 +436,15 @@ function MovementController:_bind(
 			end
 			return
 		end
+		-- On the floor, what your own punch costs you is speed, and nothing else: it is not a hit, so it can't end a dash
+		-- or a jump you have since started, or stop a combo's hold on you.
+		if selfRecoil then
+			state = Momentum.applyKnock(state, cfg, velocity.X, velocity.Z, speedKeep or 1)
+			pushGraceUntil = os.clock() + PUSH_GRACE_SECONDS
+			return
+		end
 		endJump()
+		launchPunched = false
 		self.Knocked:Fire()
 		-- A hit's own lift and fall take over from any recovery lift still running.
 		liftUntil, liftSet = 0, false
@@ -524,12 +536,18 @@ function MovementController:_bind(
 			local distance = offset.Magnitude
 			-- Stop a little short of whatever it is, so the fist meets them instead of the body.
 			local travel = math.clamp(distance - 2.5, 0, punchCfg.AirReach)
+			local launched = AirRecovery.isLaunched(airCfg, state.knockX, state.knockZ)
+			if launched and launchPunched then
+				return -- this launch has been softened once: it carries on, and the punch is thrown out of it
+			end
 			if travel > 0.5 and not noGlide then
 				glide = {
 					dir = offset.Unit,
 					speed = travel / punchCfg.AirGlideSeconds,
 					t = 0,
+					rise = if launched then root.AssemblyLinearVelocity.Y else nil,
 				}
+				launchPunched = launchPunched or launched
 				airRun = nil
 			end
 			return
@@ -881,6 +899,8 @@ function MovementController:_bind(
 		local air = character:GetAttribute("HT_Air")
 		airSeconds = if grounded then 0 else airSeconds + dt
 		if grounded then
+			leftFloorAt = hud.speed
+			launchPunched = false
 			slammed = false
 			lifts, liftUntil, liftSet = AirRecovery.newLifts(), 0, false
 		end
@@ -975,9 +995,14 @@ function MovementController:_bind(
 		then
 			endDive()
 		end
+		-- A stun ends a jump's hold on its speed: it used to be given back when the stun let go, and shot the body off.
+		if stunned and airRun then
+			airRun.keep = nil
+		end
 		-- Frozen in ice (the Frost kit's Frostbite; StatusService): held where they are. Nothing they
 		-- were doing carries on: no travel, no push, no steering. They still fall.
 		if character:GetAttribute("HT_Frozen") ~= nil then
+			endJump()
 			state = Momentum.stopped(state)
 			pushX, pushZ, steerX, steerZ = 0, 0, 0, 0
 			skillMove = nil
@@ -988,7 +1013,7 @@ function MovementController:_bind(
 			state = Momentum.stopped(state)
 			pushX, pushZ, steerX, steerZ = 0, 0, 0, 0
 			skillMove = nil
-			glide = nil
+			endJump()
 			humanoid.WalkSpeed = 0
 			humanoid:Move(Vector3.zero, false)
 			return
@@ -1057,7 +1082,7 @@ function MovementController:_bind(
 				state = Momentum.stopped(state)
 				pushX, pushZ, steerX, steerZ = 0, 0, 0, 0
 				skillMove = nil
-				glide = nil
+				endJump()
 				humanoid.WalkSpeed = 0
 				humanoid:Move(Vector3.zero, false)
 				local facing = Vector3.new(from.X - spot.X, 0, from.Z - spot.Z)
@@ -1077,6 +1102,10 @@ function MovementController:_bind(
 		end
 		-- Anywhere in the air without something else moving the body, the keys steer it.
 		local freeAir = not grounded and not floating and not airRun and not stunned
+		-- Steering still going on landing carries on along the floor too, and fades there, instead of stopping dead.
+		if grounded and not stunned and (steerX ~= 0 or steerZ ~= 0) then
+			state = Momentum.addPush(state, cfg, steerX, steerZ)
+		end
 		if not floating and not freeAir then
 			steerX, steerZ = 0, 0
 		end
@@ -1086,12 +1115,22 @@ function MovementController:_bind(
 			pushX, pushZ = 0, 0
 		end
 
+		-- COYOTE TIME: a jump pressed just after running off an edge still goes. Never out of a jump, a dash or a launch.
+		local coyote = not grounded
+			and airSeconds <= COYOTE_SECONDS
+			and not airRun
+			and not jumping
+			and not glide
+			and not flight
+			and not dive
+			and now - thrownAt > airSeconds + 0.1
+		hud.coyote = coyote
 		local pressed = jumpRequest
 		jumpRequest = nil
 		if
 			pressed
 			and not flight
-			and grounded
+			and (grounded or coyote)
 			and not floating
 			and not stunned
 			and not rooted
@@ -1157,7 +1196,23 @@ function MovementController:_bind(
 			local done = (grounded and glide.t >= GLIDE_LAND_SECONDS)
 				or stunned
 				or glide.t >= punchCfg.AirGlideSeconds
-			if done then
+			if done and glide.rise then
+				-- Out of a launch: most of it carries on from here (AirRecovery.isLaunched).
+				state = Momentum.scaleKnock(state, airCfg.LaunchKeep)
+				local vx, vz = Momentum.velocity(state, speedShare * pondShare)
+				root.AssemblyLinearVelocity = Vector3.new(
+					vx,
+					AirRecovery.afterGlide(
+						airCfg,
+						glide.rise :: number,
+						workspace.Gravity,
+						punchCfg.AirGlideSeconds
+					),
+					vz
+				)
+				knockGraceUntil = now + cfg.KnockbackGraceSeconds
+				glide = nil
+			elseif done then
 				-- Arrived: it carries on with a little of the glide's speed, as an ordinary fall.
 				state = if level.Magnitude > 0.05
 					then Momentum.moving(
@@ -1616,6 +1671,20 @@ function MovementController:_bind(
 					kickCfg.LaunchSteerAcceleration * share,
 					dt
 				)
+				-- Simply off an edge, not launched: steering bends the fall, it never speeds it up.
+				if
+					not AirRecovery.isLaunched(airCfg, state.knockX, state.knockZ)
+					and now - thrownAt > airSeconds
+				then
+					local baseX, baseZ = Momentum.velocity(state, speedShare * pondShare)
+					steerX, steerZ = AirRecovery.capSteer(
+						baseX,
+						baseZ,
+						steerX,
+						steerZ,
+						math.max(leftFloorAt, airCfg.LedgeSteerSpeed)
+					)
+				end
 			end
 		end
 
@@ -1638,11 +1707,9 @@ function MovementController:_bind(
 		local chargeShare = if character:GetAttribute("HT_Charging") ~= nil
 			then GameConfig.SkillHold.MoveShare
 			else 1
-		-- Blocking (F held; MoveController says so at once, the server's mark follows): slow.
-		local blockShare = if self._blocking
-				or character:GetAttribute("HT_Blocking") ~= nil
-			then CombatConfig.Block.MoveShare
-			else 1
+		-- Blocking (F held): slow. MoveController says so the moment it starts and ends, and follows the server when
+		-- that opens or drops the guard itself.
+		local blockShare = if self._blocking then CombatConfig.Block.MoveShare else 1
 		local travelShare = if airRun and airRun.keep
 			then 1
 			else speedShare * pondShare * chargeShare * blockShare

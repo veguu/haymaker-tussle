@@ -238,8 +238,32 @@ local function kitOf(character: Model?): string?
 	return if typeof(kit) == "string" then kit else nil
 end
 
---- A landed hit on the target, sending them away from the attacker.
-function FxController:HitBurst(target: Model, attacker: Model?, strength: number, tip: Vector3?)
+-- The sound of an M1 landing: m1_hit, and for a strong hit (the launch) the finisher, with its long tail. One sound.
+local function hitSound(root: BasePart, strength: number)
+	Sfx.playLayered(
+		if strength >= cfg.StrongHitSpeed then "m1_finish" else "m1_hit",
+		root,
+		M1_PITCH_VARY
+	)
+end
+
+--- This player's own punch has just met `target` on their own screen: the hit's sound, now. HitBurst is told it was
+--- heard, so the server's word doesn't play it again.
+function FxController:ContactSound(target: Model, strength: number)
+	local root = target:FindFirstChild("HumanoidRootPart")
+	if root and root:IsA("BasePart") then
+		hitSound(root, strength)
+	end
+end
+
+--- A landed hit on the target, sending them away from the attacker. `heard`: its sound has already played.
+function FxController:HitBurst(
+	target: Model,
+	attacker: Model?,
+	strength: number,
+	tip: Vector3?,
+	heard: boolean?
+)
 	local root = target:FindFirstChild("HumanoidRootPart") :: BasePart? -- lihfolk-ignore: findfirstchild-chain (a type cast, nil-checked just below)
 	if not root then
 		return
@@ -271,9 +295,10 @@ function FxController:HitBurst(target: Model, attacker: Model?, strength: number
 		end
 	end
 
-	-- The punch (m1_hit); a strong hit (the launch) is the finisher (m1_finish, with its long tail) and the
-	-- launch's whoosh.
-	Sfx.playLayered(if strong then "m1_finish" else "m1_hit", root, M1_PITCH_VARY)
+	if not heard then
+		hitSound(root, strength)
+	end
+	-- a strong hit's launch has its whoosh as well
 	if strong then
 		Sfx.play("launch", root, PITCH_VARY)
 		-- Smoke left along the flight path, so a big launch is readable across the arena (Fx/AirFx).

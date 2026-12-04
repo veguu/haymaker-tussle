@@ -128,13 +128,25 @@ local function covered(from: Vector3, to: Vector3): boolean
 	return workspace:Raycast(from, to - from, solidParams()) ~= nil
 end
 
--- Every other fighter with a body, and where it is.
-local function others(character: Model): { { model: Model, at: Vector3 } }
+-- Every other fighter with a body, and where it is. `asSeen`: where `character`'s player SAW them when they struck,
+-- the same capped look back an M1 gets. For strikes from the body; a projectile, a trap or a wave is dodged where it is.
+local function others(character: Model, asSeen: boolean?): { { model: Model, at: Vector3 } }
 	local list = {}
+	local punchCfg = GameConfig.Punch
+	local player = if asSeen then Combatants.playerOf(character) else nil
+	local rewind = if player
+		then math.clamp(
+			player:GetNetworkPing() + punchCfg.InterpolationSeconds,
+			0,
+			punchCfg.MaxRewindSeconds
+		)
+		else 0
+	local audit = if rewind > 0 then Knit.GetService("SpeedAuditService") else nil
 	for _, model in Combatants.all() do
 		local root = model ~= character and Combatants.rootOf(model)
 		if root then
-			table.insert(list, { model = model, at = root.Position })
+			local at = if audit then audit:PositionAt(model, rewind) else nil
+			table.insert(list, { model = model, at = at or root.Position })
 		end
 	end
 	return list
@@ -273,7 +285,7 @@ function SpecialService:KnitStart()
 			cast.beatsOpen = false
 			local look = flatLook(character)
 			local last = beat == cfg.Beats
-			for _, other in others(character) do
+			for _, other in others(character, true) do
 				local offset = other.at - root.Position
 				local along = offset.X * look.X + offset.Z * look.Z
 				local side = math.abs(offset.X * -look.Z + offset.Z * look.X)
@@ -315,7 +327,7 @@ function SpecialService:KnitStart()
 				return
 			end
 			local look = flatLook(character)
-			for _, other in others(character) do
+			for _, other in others(character, true) do
 				local offset = other.at - root.Position
 				local flat = Vector3.new(offset.X, 0, offset.Z)
 				if
@@ -422,7 +434,7 @@ function SpecialService:KnitStart()
 			return
 		end
 		local look = flatLook(character)
-		for _, other in others(character) do
+		for _, other in others(character, true) do
 			local offset = other.at - root.Position
 			if
 				SkillMove.inFan(
@@ -571,7 +583,7 @@ function SpecialService:KnitStart()
 				return
 			end
 			local look = flatLook(character)
-			for _, other in others(character) do
+			for _, other in others(character, true) do
 				local offset = other.at - root.Position
 				if
 					not struck[other.model]
@@ -615,7 +627,7 @@ function SpecialService:KnitStart()
 			if not root then
 				return
 			end
-			for _, other in others(character) do
+			for _, other in others(character, true) do
 				local offset = other.at - root.Position
 				local flat = Vector3.new(offset.X, 0, offset.Z)
 				if
@@ -1188,7 +1200,7 @@ function SpecialService:KnitStart()
 				return
 			end
 			local look = flatLook(character)
-			for _, other in others(character) do
+			for _, other in others(character, true) do
 				local offset = other.at - root.Position
 				local along = offset.X * look.X + offset.Z * look.Z
 				local side = math.abs(offset.X * -look.Z + offset.Z * look.X)
@@ -1401,11 +1413,13 @@ function SpecialService:KnitStart()
 			end
 			return
 		end
+		-- Turned down: their client already started it and its cooldown, so it is told to take both back.
 		if
 			not canAct(character)
 			or character:GetAttribute("HT_Blocking") ~= nil
 			or endlag:IsBusy(character, now)
 		then
+			self._ended:FireClient(player, character, id, "refused")
 			return
 		end
 		local used = lastUse[player]
@@ -1418,6 +1432,7 @@ function SpecialService:KnitStart()
 			and now - (used[id] or -math.huge)
 				< cfg.Cooldown - GameConfig.Punch.CooldownTolerance
 		then
+			self._ended:FireClient(player, character, id, "refused")
 			return
 		end
 		used[id] = now

@@ -220,6 +220,38 @@ function AirRecovery.liftVelocity(
 	return vy + gravity * (1 - cfg.LiftGravityScale) * dt
 end
 
+--- AN AIR PUNCH IN A LAUNCH (the owner, 2026-12-03): it softens the launch, it doesn't end it. Is this body being
+--- launched, going by its knockback? Its first air punch glides at the aim and takes off what `LaunchKeep` leaves;
+--- any later one of the same launch strikes where the body is, and the launch carries on untouched.
+function AirRecovery.isLaunched(cfg: any, knockX: number?, knockZ: number?): boolean
+	local x, z = knockX or 0, knockZ or 0
+	return x * x + z * z >= cfg.LaunchMinSpeed * cfg.LaunchMinSpeed
+end
+
+--- The vertical speed a launch carries on with after that glide: what it had, as if the glide's `seconds` had been
+--- flown, and no more than its kept share of a rise.
+function AirRecovery.afterGlide(cfg: any, vy: number, gravity: number, seconds: number): number
+	local later = vy - gravity * seconds
+	return if later > 0 then later * cfg.LaunchKeep else later
+end
+
+--- Air steering never makes a body that simply left the floor faster than it left it at (walking off a ledge used to
+--- add up to 26 studs/s). `baseX`, `baseZ` is its travel without the steering; returns the steering it may have.
+function AirRecovery.capSteer(
+	baseX: number,
+	baseZ: number,
+	steerX: number,
+	steerZ: number,
+	most: number
+): (number, number)
+	local x, z = baseX + steerX, baseZ + steerZ
+	local size = math.sqrt(x * x + z * z)
+	if size <= most or size <= 0 then
+		return steerX, steerZ
+	end
+	return x / size * most - baseX, z / size * most - baseZ
+end
+
 --- A push fades on its own in the air, at a steady rate.
 function AirRecovery.fade(cfg: Settings, x: number, z: number, dt: number): (number, number)
 	local size = math.sqrt(x * x + z * z)

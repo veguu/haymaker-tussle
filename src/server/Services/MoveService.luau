@@ -68,6 +68,7 @@ type Record = {
 	bucket: Combat.Bucket,
 	blocking: boolean,
 	counterAt: number?, -- when the counter's M1 came, until it meets a hit or runs out
+	counterCredit: number?, -- how long that press took to get here (capped)
 	lastCounter: number,
 	blockLockedUntil: number, -- a missed counter leaves the block down until then
 	selfAir: Takeoff?, -- a jump or propulsion of their own, not yet landed or used
@@ -236,7 +237,9 @@ function MoveService:Defend(
 		launch,
 		stagger,
 		hitstun,
-		breaksGuard
+		breaksGuard,
+		nil,
+		record and record.counterCredit
 	)
 	if defence.result == "none" then
 		return defence
@@ -478,6 +481,8 @@ function MoveService:KnitStart()
 		end
 		record.lastCounter = now
 		record.counterAt = now
+		record.counterCredit =
+			math.min(player:GetNetworkPing() / 2, GameConfig.Punch.MaxRewindSeconds)
 		trace(`{player.Name} counter attempt`)
 		task.delay(cfg.Block.CounterWindow + 0.03, function() -- past the end of its catch
 			if record.counterAt == now then
@@ -623,6 +628,8 @@ function MoveService:KnitStart()
 			record.down[a] = nil
 			if a == "F" then
 				setBlocking(record, character, false)
+			elseif a == "M1" then
+				combat:M1Released(player)
 			end
 		elseif kind == "move" then
 			if type(a) ~= "string" or (b ~= nil and typeof(b) ~= "Vector3") then
