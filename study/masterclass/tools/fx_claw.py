@@ -33,7 +33,7 @@ def add(S):
     s=S.scene("Claw",68,END,cues,CamClip="ClawCam",Look="Claw",BloomSize=26,Bloom=.5); f=S.rbxw.new("Folder","Fx",s); P(s,"Cam",(x,0.,0.)+I)
     me=stage.person(S,s,"Fighter","ClawFighter",(x,3.,0.)); them=stage.person(S,s,"Other","ClawOther",(x,3.,-D),"toward",grey=True)
     at=lambda n,o,size=(1,1,1),R=I: P(f,n,(x+o[0],o[1],o[2])+tuple(R),size)
-    GLOW,RING,SMOKE,DOT="284205403","92824085650493","87435985713613","13887114225"; RED,HOT,PINK,BK="b00c2c","ff2c50","ffc8d2","0a0204"; WISP="18227093452"
+    GLOW,RING,SMOKE,DOT="284205403","92824085650493","14394427356","13887114225"; RED,HOT,PINK,BK="b00c2c","ff2c50","ffc8d2","0a0204"; WISP="18227093452"
     day=S.rbx.load(os.path.expanduser("~/Downloads/day3.rbxm"))[0]; slash=next(n for r in day for n in r.walk() if n.name=="slash" and n.find("Right")); cut,burst=slash.find("Right"),slash.find("MainBlood")
     # ---- the hand's own streak, only while the body turns
     arm=me.find("Right Arm")

@@ -42,7 +42,7 @@ def add(S):
     s=S.scene("Tidal",65,END,cues,CamClip="TidalCam",Look="Tidal",BloomSize=36,Bloom=.6); f=S.rbxw.new("Folder","Fx",s); P(s,"Cam",(x,0.,0.)+I)
     me=stage.person(S,s,"Fighter","TidalFighter",(x,3.,0.)); them=stage.person(S,s,"Other","TidalOther",(x,3.,-D),"toward",grey=True)
     at=lambda n,o,size=(1,1,1),R=I: P(f,n,(x+o[0],o[1],o[2])+tuple(R),size)
-    GLOW,RING,RING2,SMOKE,DOT,RAY="284205403","92824085650493","122484551759506","87435985713613","13887114225","14128173698"; SEA=["ffffff","6ba4ff","2a5ad8"]; FOAM=["ffffff","c8dcff"]
+    GLOW,RING,RING2,SMOKE,DOT,RAY="284205403","92824085650493","122484551759506","16924846577","13887114225","14128173698"; SEA=["ffffff","6ba4ff","2a5ad8"]; FOAM=["ffffff","c8dcff"]
     src=next(r for r in S.rbx.load(os.path.expanduser("~/Downloads/water wheel os.rbxm"))[0]); cool=lambda r,g_,b_: (b_,g_*.85+.1*b_,r) if r>b_+.05 else (r,g_,b_)      # its orange sparks become water too
     # ---- 5: water runs in over the floor
     p=at("Pull",(0,.15,0),(13,.2,13)); e=E(p,"In",RAY,(.3,.5),[(0,0),(.5,1.8),(1,0)],SEA,B=3,LE=.3,ori="PAR",rot=90,sq=2.4,spd=(12,18),n=0,dur=.3,rate=80,env=.6); e.props.update(ShapeInOut=1,ShapeStyle=1,Shape=2)
@@ -60,10 +60,11 @@ def add(S):
     for tx,life,size,n in(("76109550912270",.5,14,2),(RING2,.55,30,2),(RING,.75,44,2)): E(p,"Ring",tx,life,Gr(3,size,.14,.5),FOAM,B=1.8,tr=(.05,1,fx.EVEN),rot=(0,360),spin=(-160,160),n=n,env=2)
     for k,(v,n,sz) in enumerate((((55,95),46,1.5),((30,70),60,1.0))):                        # a ring of water that stands up and falls back
         E(p,"Crown",RAY,(.5,1.0),[(0,0),(.12,sz*2.2),(.7,sz*1.4),(1,0)],SEA,B=2.6,LE=.1,ori="PAR",rot=90,sq=1.7,disc=True,dir="Top",spd=v,spread=(24+14*k,24+14*k),acc=(0,-125,0),drag=.8,n=n,env=.6,z=.4)
-    UPS=("14944433028","11794599322","15484052560")                                        # drawn water shooting up, from VFX Studio's library: dark copy, blue, white on top
-    for k,tex in enumerate(UPS):
-        E(h,"Edge",tex,(.55,.8),Gr(9,21-2*k,.2,.55),["0a2050","081232"],B=1,tr=0,ori="FC",flip="4x4",n=1,env=3,z=-1.5,spd=(2,8),spread=(50,50),rot=(-14,14)); E(h,"Blue",tex,(.5,.75),Gr(8,18-2*k,.2,.55),["6ba4ff","2a5ad8"],B=2.2,tr=0,ori="FC",flip="4x4",n=2,env=3,z=.2,spd=(2,12),spread=(60,60),rot=(-18,18)); E(h,"White",tex,(.45,.7),Gr(6,14-2*k,.2,.55),["ffffff","c8e0ff"],B=1.8,tr=0,ori="FC",flip="4x4",n=2,env=3,z=1,spd=(2,12),spread=(60,60),rot=(-22,22))
-    E(h,"Mist",SMOKE,(.5,1.0),Gr(2,8,.18,.5),["ffffff","9cc4ff"],B=1,tr=(.6,1,fx.EVEN),rot=(0,360),ori="FC",dir="Top",spd=(10,44),spread=(60,60),acc=(0,-30,0),drag=3,flip="4x4",n=9,env=2,z=-2)
+    for dx,dz,size,d in((0,-2.5,15.5,0),(-6,-1.,8.5,.05),(6.2,-2.,8,.09)):                         # real splash drawings (VFX Studio): a column with its own base, navy behind, blue, white on top
+        u=A(p,"Column",(dx,size*.40,dz))
+        for nm,k,col,B,z in(("Edge",1.1,["0c2c6a","081a44"],1,-1.6),("Blue",1.03,["4a9cff","2060d8"],1.2,-1),("White",.74,["f4faff","b8dcff"],1.0,-.4)): E(u,nm,"17612099597",.72,[(0,size*k*.8),(.15,size*k),(1,size*k*1.04)],col,B=B,tr=[(0,0),(.75,0),(1,1)],ori="FC",flip="2x2",delay=d,z=z)
+    u=A(p,"Bowl",(0,2.6,0)); E(u,"Bowl","74130415768897",.5,Gr(7,15,.2,.6),["ffffff","a8d0ff"],B=1,tr=(0,.5,fx.EVEN),ori="FC",flip="4x4",n=1,z=2)
+    E(h,"Mist",SMOKE,(.5,1.0),Gr(2,8,.18,.5),["ffffff","9cc4ff"],B=1,tr=(.5,1,fx.EVEN),rot=(0,360),ori="FC",dir="Top",spd=(10,44),spread=(60,60),acc=(0,-30,0),drag=3,flip="4x4",n=6,env=2,z=-2)
     E(h,"Drop",DOT,(.7,1.6),[(0,0),(.05,.6),(1,.1)],FOAM,B=2.4,ori="FC",dir="Top",spd=(30,95),spread=(62,62),acc=(0,-85,0),drag=.9,n=150,env=.35,z=.6); E(p,"Wet",GLOW,2.6,Gr(8,30,.08,.3),["0a1830"],B=1,tr=[(0,.15),(.7,.4),(1,1)]); E(h,"Flash",GLOW,.1,Gr(3,12,.2,.6),["ffffff","8ab8ff"],B=1.5,LE=.8,tr=gone,ori="FC",z=2)
     # ---- 74: it all comes back down
     p=at("Rain",(0,19,-7),(34,1,34)); E(p,"Rain",RAY,(.5,.6),[(0,2.4),(1,2.4)],["ffffff","c0dcff"],B=3,LE=.5,tr=.1,ori="PAR",rot=90,sq=2.6,dir="Bottom",spd=(36,42),n=0,dur=1.7,rate=330,env=.4)

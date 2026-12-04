@@ -31,6 +31,9 @@ Run everything from this folder with Blender's Python. Outputs go to `out/` and 
 | `tools/sheet.sh <recording> <start> <frames> <columns>` | Stills of a recording at chosen frames of the scene |
 | `tools/scenefilm.sh` | A film: real speed with sound, then slow |
 | `tools/parts.py <file>` | What an effect file contains |
+| `tools/pick.py "words"` | Which sound fits a moment: ranks the downloads' sounds, our takes and the library with the AI ear |
+| `tools/heard.py <mix>` | What a finished soundtrack sounds like, event by event |
+| `tools/sounds_in.py`, `cut_refs.py`, `cut_pse.py` | List the sounds inside the downloads; cut Studio recordings into files |
 | `tools/hear.py <wav>` | What a sound is made of: bands, notes, how soft it starts |
 | `tools/rbx.py`, `tools/rbxw.py` | Read and write Studio files with every property kept |
 | `tools/anims.py` then `tools/unbake_all.py` | Rebuild `out/clips.json` and `out/unbaked.json` after new downloads |

@@ -5,45 +5,33 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from stage import Mix, SR
 L,B,K,T=Mix.load,Mix.band,Mix.pitch,Mix.tail
+# Version 2 (2026-12-03). The owner: "the sfx choice for all of them is quite bad". The ear (tools/pick.py) heard why: pitched down and muffled, every sound had become
+# the same "fire explosion" or "deep boom". Now each moment uses one sound that is recognised as what it is, as recorded: no pitching, no muffling, only a trim.
+# pse/ = Roblox's own licensed library ("Pro Sound Effects"): the number is the asset id, free in any Roblox game. ref/ = sounds inside the owner's downloads. gen_ = ElevenLabs
+SOFT=lambda x,k=.35: x-k*B(x,lo=2200,hi=9000)                                            # take the edge off without muffling it
 def cosmo():
-    m=Mix(5.2)
-    m.put(B(K(L("b_magic3"),.62),lo=300,hi=4200),34,-21)                       # a star gathers: the only shimmer
-    m.put(B(T(L("b_ice2"),.07,.06),lo=250,hi=3600),62,-15)                      # crushed: one dry crunch, then nothing
-    m.put(B(K(L("b_finish"),.85),hi=6000),111,-6)   # the punch
-    m.put(T(B(K(L("b_blast3"),.8),lo=45,hi=1600),.9,1.0),122,-12,silent_before=115)           # the galaxy rolls away
-    return m
+    m=Mix(5); s=L("b_magic3"); m.put(T(s,1.0,.08),40,-18)                              # a star gathers. It is cut off when the fist closes
+    m.x[int(63/60*SR):]=0; m.put(L("ref/Combat_Impact_Impact12"),111,-7)              # the punch, out of the quiet
+    m.put(L("pse/boom_9125484367"),120,-11,silent_before=116); return m                # the galaxy opens
 def cross():
-    m=Mix(5.2)
-    m.put(B(L("b_suck3")[int(1.5*SR):int(1.95*SR)],lo=180,hi=5000),61,-14)                        # through them: one whip of air. Then nothing for most of a second
-    m.put(T(B(L("b_pop1"),lo=300,hi=4500),.05,.05),105,-17)                      # the fist closes
-    m.put(T(B(K(L("b_fire2"),.9),lo=40,hi=3200),1.1,.8),121,-9,silent_before=114)   # the X
-    return m
+    m=Mix(5); m.put(L("ref/Roblox_Fire_Fury_Wind"),61,-14)                            # through them. Then nothing for most of a second
+    m.put(L("ref/Roblox_Fire_Fury_FireHit"),116,-7,silent_before=112); return m        # the burning X
 def thunder():
-    m=Mix(5.2)
-    m.put(B(L("b_flap2")[int(.6*SR):int(1.25*SR)],lo=70,hi=2200),31,-17)                                  # up: one heavy flap of air
-    m.put(T(B(L("bolt1"),lo=200,hi=7000),.35,.5),66,-11)                          # struck: the only sharp sound
-    m.put(T(B(K(L("b_thud2"),.9),lo=35,hi=2600),.36,.3),91,-7,silent_before=88)    # down: the ground
-    return m
+    m=Mix(5); m.put(L("pse/slash_9126013644"),28,-19)                                  # up
+    m.put(SOFT(T(L("pse/zap_9120985853"),.32,.18),.5),66,-13,start=True)               # struck: electricity on the fist
+    m.put(L("pse/thunder_9126068434"),90,-6,start=True,silent_before=88); return m     # down: the lightning itself
 def tidal():
-    m=Mix(5.2)
-    m.put(B(L("b_flap2")[int(.6*SR):int(1.25*SR)],lo=70,hi=2200),31,-18)         # up: one flap of air
-    m.put(B(L("wave1"),lo=40,hi=7000),63,-6,silent_before=58)                     # the wave. Its own tail is the rain
-    return m
+    m=Mix(5); m.put(L("ref/Roblox_Fire_Fury_sledgehammer_swing"),46,-18)              # the turn
+    m.put(L("pse/splash_9119477742"),59,-6,start=True,silent_before=57); return m      # the wave
 def inkrise():
-    m=Mix(5.2)
-    m.put(B(K(L("leaf2"),.42),lo=120,hi=1800),36,-19,silent_before=14)            # the fist drags through the ink
-    m.put(B(K(L("b_finish"),.95),hi=6000),49,-6)                                  # the punch
-    m.put(T(B(K(L("wave2"),.72),lo=60,hi=1500),.7,.6),76,-15,silent_before=62)    # ink comes down
-    return m
+    m=Mix(5); m.put(T(L("ref/Combat_Impact_Impact13"),.3,.15),48,-7,start=True)       # the uppercut
+    m.put(L("pse/splat_9120589933"),74,-11,silent_before=66); return m                 # the ink comes down
 def dawn():
-    m=Mix(5.2); h=B(K(L("glow1"),.5),lo=150,hi=1600)[:int(1.1*SR)]; h=h*np.linspace(0,1,len(h))**1.6; h[-900:]*=np.linspace(1,0,900)
-    m.put(h,76,-17)                                                                 # gather: one low hum that swells and cuts out
-    r=L("b_dragon1"); r=T(B(K(r,1.15),lo=90,hi=4200),.62,.35); r[:1500]*=np.linspace(0,1,1500)
-    m.put(r*np.concatenate([np.linspace(1.5,1,int(.15*SR)),np.ones(len(r)-int(.15*SR))]),82,-9,start=True)     # the beam: one roar, as long as the beam
-    return m
+    m=Mix(5); m.put(SOFT(L("gen_charge1")),74,-17); m.x[int(77/60*SR):]=0              # power gathers, and stops
+    m.put(SOFT(T(L("gen_beam2"),.8,.35),.45),82,-8,start=True); return m               # the beam, as long as the beam
 def claw():
-    m=Mix(4.6); m.put(B(L("b_flap2"),lo=90,hi=2600),60,-21)                         # the turn: one soft flap
-    c=B(L("b_claw1"),lo=70,hi=3800); m.put(c,75,-9,silent_before=66)                 # the swipe that ends in the hit
-    m.put(T(B(L("b_blast1"),lo=50,hi=900),.28,.3),76,-14,silent_before=74); return m
+    m=Mix(5); m.put(L("ref/Roblox_Fire_Fury_SFX_Axe_Swing_03"),61,-17); m.put(SOFT(L("gen_claw1"),.2),75,-7,silent_before=70); return m
+def mix():                                                                              # Bloom (its film reads out/sfx/mix.wav): a chime, petals, the bloom, the chime again
+    m=Mix(7); m.put(L("lib_twinkle"),25,-20); m.put(SOFT(L("leaf2")),104,-20); m.put(L("b_magic3"),181,-8,start=True); m.put(L("lib_twinkle"),283,-21); return m
 if __name__=="__main__":
-    n=sys.argv[1]; globals()[n]().save(n,.8)
+    n=sys.argv[1]; globals()[n]().save(n,dict(cross=.62,thunder=.62,tidal=.75,inkrise=.62,dawn=.6).get(n,.8))

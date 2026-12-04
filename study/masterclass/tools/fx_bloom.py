@@ -63,7 +63,7 @@ def add(S):
     P(s,"Cam",(x,0.,0.)+I)
     at=lambda n,o,size=(1,1,1),R=I: P(f,n,(x+o[0],o[1],o[2])+tuple(R),size)
     GLOW,STAR,FLARE,RING,RING2="284205403","14221498728","90246218106752","92824085650493","122484551759506"
-    SMOKE,BLACK,BLACK2,DOT,RAY="87435985713613","88067521974782","11822996479","13887114225","14128173698"
+    SMOKE,BLACK,BLACK2,DOT,RAY="72664396360724","88067521974782","11822996479","13887114225","14128173698"
     ROSE,PETAL,PETAL2,CRACK,PATCH="18765222068","6602413638","6602421253","119458597983431","107821950776778"
     HOT=["fff0e0","ff5a4a","c8001c"]; RED=["ff3048","a80018"]; DUST=["b8a8a6","6a5a5a"]
     def petals(p,n,v,size,life=(1.2,2.6),spread=(180,180),acc=-14,drag=2.4,round_ones=True,**q):
@@ -112,7 +112,8 @@ def add(S):
     E(g,"Crack",CRACK,1.1,G(12,21,.05,.18),["ff3a30","a00014","200006"],B=2,LE=.2,tr=[(0,0),(.4,.3),(1,1)],flip="4x4",rot=(0,360),z=.2)
     for tex,size,life,col,w in((RING,84,.6,["ffe0d8","d89a94"],200),(RING2,66,.8,["ff6a60","5a0010"],-160)): E(g,"Ring",tex,life,G(12,size,.14,.5),col,B=1.6,tr=(.15,1,fx.EVEN),rot=(0,360),spin=w,n=2,env=5,z=.3)
     E(g,"Dust",SMOKE,(.7,1.7),G(2,8,.18,.55),["e0cccb","8a6a6a"],B=1,tr=(.5,1,fx.EVEN),rot=(0,360),spin=(-40,40),ori="FC",disc=True,dir="Front",spd=(50,125),spread=(9,180),drag=4.2,flip="4x4",n=26,env=2)
-    for tex,n,v,size in((SMOKE,26,(15,70),14),(BLACK,9,(20,75),12)): E(up,"Black",tex,(.8,1.8),G(4,size,.14,.45),["3a0810","1a0306","0a0102"],B=1,tr=[(0,0),(.45,.2),(1,1)],rot=(0,360),spin=(-40,40),ori="FC",spd=v,spread=(58,58),drag=3.4,flip="4x4",n=n,env=4,z=-9)
+    E(up,"Dark",GLOW,1.5,G(22,74,.08,.3),["14020a"],B=0,tr=[(0,.1),(.5,.3),(1,1)],ori="FC",z=-10)                  # a wall of dark petals behind the flower (it was the smoke burst every other piece had)
+    for n,size,v,col in((54,4.6,(18,78),["8a0018","3c0008"]),(40,3.2,(30,100),["c80a26","5a0010"])): E(up,"Wall",ROSE,(.8,1.45),[(0,size*.5),(.1,size),(1,size*.8)],col,B=1,tr=[(0,0),(.7,.05),(1,1)],rot=(0,360),spin=(-160,160),ori="FC",spd=v,spread=(64,64),drag=3.2,acc=(0,-6,0),flip="2x2",n=n,env=1.2,z=-7)
     petals(up,66,(40,120),1.5,(1.4,3.2),(75,75),drag=2.6); petals(up,9,(50,100),2.3,(1.1,1.9),(60,60),drag=2.6)
     E(up,"Ember",DOT,(.6,1.9),[(0,0),(.08,.6),(1,0)],["ffe0b0","ff5a3a","c0001c"],B=6,LE=.6,ori="FC",spd=(40,150),spread=(80,80),drag=3.2,acc=(0,-10,0),n=70,env=.35,z=1)
     E(up,"Streak",RAY,(.2,.5),[(0,0),(.2,1.6),(1,0)],HOT,B=4,LE=.8,sq=3,rot=90,ori="PAR",spd=(90,190),spread=(65,65),drag=3,n=22,env=.6)

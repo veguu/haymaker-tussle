@@ -46,12 +46,13 @@ def add(S):
     s=S.scene("Thunder",0,END,cues,CamClip="ThunderCam",Look="Thunder",BloomSize=40,Bloom=.8); f=S.rbxw.new("Folder","Fx",s); P(s,"Cam",(x,0.,0.)+I)
     me=stage.person(S,s,"Fighter","ThunderFighter",(x,3.,0.)); stage.person(S,s,"Other","ThunderOther",(x,3.,-D),"toward",grey=True)
     at=lambda n,o,size=(1,1,1),R=I: P(f,n,(x+o[0],o[1],o[2])+tuple(R),size)
-    GLOW,STAR,RING,SMOKE,DOT,RAY="284205403","14221498728","92824085650493","87435985713613","13887114225","14128173698"; VI=["e8d8ff","9a5cff","3a10b0"]; ASH=["8c8896","4a4656"]
+    GLOW,STAR,RING,SMOKE,DOT,RAY="284205403","14221498728","92824085650493","106849384492572","13887114225","14128173698"; VI=["e8d8ff","9a5cff","3a10b0"]; ASH=["8c8896","4a4656"]
     violet=lambda r,g,b:(min(1.,.25*r+.5*b),.38*g+.05*b,b); on=dict(locked=True,ori="FC")
     src=next(r for r in S.rbx.load(os.path.expanduser("~/Downloads/lightningblasts.rbxm"))[0] if r.name=="Thunder"); shock=src.find("ShockImpact"); elec=lambda d,e:"ightning" in e.name or e.name in("Charge1","Electric")
     p=at("Leap",(0,.12,0)); E(p,"Dust",SMOKE,(.5,1.1),Gr(.8,4.5,.2,.6),ASH,B=1,tr=(.3,1,fx.EVEN),rot=(0,360),ori="FC",disc=True,dir="Front",spd=(12,42),spread=(12,180),drag=4,flip="4x4",n=16,env=1); E(p,"Ring",RING,.45,Gr(2,18,.16,.5),["d0ccdc"],B=1,tr=(.25,1,fx.EVEN),rot=(0,360),n=2)
     # ---- 34: a dark lid over them
-    p=at("Cloud",(0,31,-4)); E(p,"Dark",SMOKE,(1.5,2.4),Gr(5,19,.3,.75),["8f88b4","5a5478"],B=1,tr=[(0,1),(.2,.1),(.7,.25),(1,1)],rot=(0,360),spin=(-14,14),ori="FC",disc=True,dir="Front",spd=(6,34),spread=(8,180),drag=2,flip="4x4",n=34,env=5,dur=.35,rate=40)
+    p=at("Cloud",(0,31,-4)); E(p,"Storm","11355845008",(1.6,2.4),Gr(6,20,.3,.75),["9a96b4","5c587c"],B=1,tr=[(0,1),(.2,.05),(.7,.2),(1,1)],rot=(0,360),spin=(-10,10),ori="FC",disc=True,dir="Front",spd=(6,34),spread=(8,180),drag=2,flip="8x8",n=26,env=5,dur=.35,rate=30)
+    E(p,"Inside","11381706270",(.18,.4),(13,17,fx.EVEN),["d8b8ff","8a40ff"],B=2.4,LE=1,tr=[(0,.1),(1,.9)],rot=(0,360),ori="FC",disc=True,dir="Front",spd=(4,26),spread=(8,180),flip="4x4",n=3,dur=.95,rate=15,env=4,z=2)
     stage.adapt(S,[q for q in stage.layers(S,src.find("Clouds")) if q[2].name.startswith("Lightning")],p,size=1.3,hue=violet); 
     for q in p.children[-2:]: q.props["AttributesSerialize"]=S.rbxw.attrs(EmitCount=1,EmitDelay=.1,EmitDuration=.8); q.props["Rate"]=6.
     def bolt(c,a,b_,w,life,k=1.):
@@ -69,8 +70,8 @@ def add(S):
     p=at("Smash",(.3,.2,-7.3)); q=A(p,"Shock"); stage.adapt(S,[l for l in stage.layers(S,shock) if l[2].name not in("Smoke2","Ground3","Specs1","Specs2","Specs")],q,size=.95,hue=lambda r,g_,b_:violet(r,g_,b_) if b_>r+.05 else (r,g_,b_))
     u=A(p,"Up",(0,2.4,0)); E(u,"White",GLOW,.1,Gr(4,14,.2,.6),["f4ecff","8a40ff"],B=1.6,LE=1,tr=[(0,0),(.4,.35),(1,1)],ori="FC",z=2)
     E(q,"Light",GLOW,.5,Gr(12,44,.15,.5),["8040ff","2a0890"],B=1,LE=.5,tr=(.45,1,fx.EVEN)); E(q,"Ring",RING,.5,Gr(4,56,.14,.5),["e8d8ff","7a30ff"],B=2,LE=.3,tr=(.1,1,fx.EVEN),rot=(0,360),spin=170,n=2,env=3)
-    for tx,sz,li in(("13782885260",34,.5),("11492870634",24,.4),("13393405731",28,.45)): E(q,"Floor",tx,li,Gr(sz*.3,sz,.14,.5),VI[1:],B=6,LE=0,tr=[(0,0),(.6,.1),(1,1)],rot=(0,360),flip="4x4",n=2,env=3,z=.3)
-    E(u,"Dark",SMOKE,(.8,1.7),Gr(3,12,.16,.5),["2a1e44","0e0818"],B=1,tr=[(0,0),(.5,.3),(1,1)],rot=(0,360),spin=(-30,30),ori="FC",spd=(14,60),spread=(75,75),drag=3.6,flip="4x4",n=18,env=3,z=-7); E(u,"Streak",RAY,(.15,.35),[(0,0),(.2,1.8),(1,0)],VI,B=6,LE=.6,ori="PAR",rot=90,sq=3,spd=(90,190),spread=(80,80),drag=3,n=26,env=.7)
+    for tx,sz,li in(("13782885260",34,.5),("11492870634",24,.4),("13393405731",28,.45)): E(q,"Floor",tx,li,Gr(sz*.3,sz,.14,.5),VI[1:],B=2.6,LE=0,tr=[(0,0),(.6,.1),(1,1)],rot=(0,360),flip="4x4",n=1,env=3,z=.3)
+    E(q,"Ground","109477912447315",2.4,Gr(9,27,.07,.2),["8a86a0","4a4658"],B=1,tr=[(0,0),(.8,.1),(1,1)],rot=(0,360),z=.1); E(q,"Branches","332491482",(.22,.42),Gr(14,46,.12,.4),["f0e4ff","a060ff"],B=1.6,LE=.6,tr=(.1,1,fx.EVEN),rot=(0,360),n=2,env=5,z=.4); E(u,"Storm","11355845008",(.9,1.5),Gr(4,13,.16,.5),["8a84ac","4c4668"],B=1,tr=[(0,.1),(.5,.35),(1,1)],rot=(0,360),ori="FC",spd=(14,50),spread=(80,80),drag=3.6,flip="8x8",n=7,env=3,z=-8); E(u,"Streak",RAY,(.15,.35),[(0,0),(.2,1.8),(1,0)],VI,B=6,LE=.6,ori="PAR",rot=90,sq=3,spd=(90,190),spread=(80,80),drag=3,n=26,env=.7)
     E(q,"Dust",SMOKE,(.6,1.4),Gr(1.4,7,.18,.55),ASH,B=1,tr=(.35,1,fx.EVEN),rot=(0,360),ori="FC",disc=True,dir="Front",spd=(36,96),spread=(10,180),drag=4.2,flip="4x4",n=24,env=1.6)
     rng=np.random.RandomState(7)
     for j in range(16):
