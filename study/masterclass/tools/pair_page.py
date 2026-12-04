@@ -8,13 +8,15 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ladder
 
 SR = ladder.SR
+RAW = "--raw" in sys.argv                                                  # --raw: play both at their real levels (for whole mixes, where the level IS the change)
+if RAW: sys.argv.remove("--raw")
 name, question, pairs = sys.argv[1], sys.argv[2], [a.split("=") for a in sys.argv[3:]]
 os.makedirs("out/picks", exist_ok=True)
 rng = random.Random(name); key, sounds, rows = {}, {}, []
 for i, (before, after) in enumerate(pairs):
     row = "abcdefghijkl"[i]; flip = rng.random() < 0.5
     xs = [ladder.load(before), ladder.load(after)]; ls = [ladder.loud_hit(x) for x in xs]
-    xs = [x * 10 ** ((min(ls) - l) / 20) for x, l in zip(xs, ls)]; room = 0.89 / max(np.abs(x).max() for x in xs)
+    xs = xs if RAW else [x * 10 ** ((min(ls) - l) / 20) for x, l in zip(xs, ls)]; room = 1.0 if RAW else 0.89 / max(np.abs(x).max() for x in xs)
     order = [1, 0] if flip else [0, 1]                                      # which of (before, after) plays as 1 and as 2
     for n, which in enumerate(order, 1):
         ladder.save("out/picks/_t.wav", np.pad(xs[which] * room, ((0, SR // 10), (0, 0))))

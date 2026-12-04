@@ -3030,6 +3030,293 @@
      "a drum 0.36"
     ]
    }
+  },
+  {
+   "id": "pairs-fix1-a",
+   "date": "2026-12-04",
+   "verdict": "liked",
+   "theme": "fist",
+   "rung": "m1",
+   "kind": "pair",
+   "sure": true,
+   "what": "Pair round fix1, row a: n1.wav against n1_a.wav, heard blind on headphones at matched loudness. The one change: swing-thud layer 2 dB quieter (n1 was 'too sharp')",
+   "words": "the changed version is better",
+   "reading": [],
+   "files": [
+    "sfx-lab/family2/n1_a.wav"
+   ],
+   "source": "chat 2026-12-04, pairs line",
+   "numbers": {
+    "sfx-lab/family2/n1_a.wav": {
+     "sub": -1.9,
+     "body": -6.8,
+     "lowmid": -10.2,
+     "mid": -15.2,
+     "high": -18.6,
+     "sub_minus_body": 5.0,
+     "body_minus_mid": 8.4,
+     "over_2k_pct": 2.2,
+     "low_tone": -9.4,
+     "crest": 14.2,
+     "seconds": 0.42,
+     "attack_ms": 95,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 65
+    }
+   },
+   "heard": {
+    "sfx-lab/family2/n1_a.wav": [
+     "a heavy body blow 0.58",
+     "a punch 0.52",
+     "a drum 0.30"
+    ]
+   }
+  },
+  {
+   "id": "pairs-fix1-b",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "fist",
+   "rung": "m1",
+   "kind": "pair",
+   "sure": true,
+   "what": "Pair round fix1, row b: n2.wav against n2_a.wav, heard blind on headphones at matched loudness. The one change: swing-thud layer 2 dB louder (n2 'seems a little muffled')",
+   "words": "same: no real difference",
+   "reading": [],
+   "files": [
+    "sfx-lab/family2/n2_a.wav"
+   ],
+   "source": "chat 2026-12-04, pairs line",
+   "numbers": {
+    "sfx-lab/family2/n2_a.wav": {
+     "sub": -1.9,
+     "body": -7.1,
+     "lowmid": -9.4,
+     "mid": -15.7,
+     "high": -19.0,
+     "sub_minus_body": 5.3,
+     "body_minus_mid": 8.6,
+     "over_2k_pct": 2.0,
+     "low_tone": -9.1,
+     "crest": 13.7,
+     "seconds": 0.42,
+     "attack_ms": 65,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 135
+    }
+   },
+   "heard": {
+    "sfx-lab/family2/n2_a.wav": [
+     "a heavy body blow 0.57",
+     "a punch 0.57",
+     "a wet splat 0.33"
+    ]
+   }
+  },
+  {
+   "id": "pairs-fix1-c",
+   "date": "2026-12-04",
+   "verdict": "liked",
+   "theme": "fist",
+   "rung": "m1",
+   "kind": "pair",
+   "sure": true,
+   "what": "Pair round fix1, row c: f3.wav against f3_t.wav, heard blind on headphones at matched loudness. The one change: 0.6 s long instead of 0.45 (f3 'a little too cut-off')",
+   "words": "the changed version is better",
+   "reading": [],
+   "files": [
+    "sfx-lab/family2/f3_t.wav"
+   ],
+   "source": "chat 2026-12-04, pairs line",
+   "numbers": {
+    "sfx-lab/family2/f3_t.wav": {
+     "sub": -3.1,
+     "body": -4.7,
+     "lowmid": -9.7,
+     "mid": -14.0,
+     "high": -16.9,
+     "sub_minus_body": 1.6,
+     "body_minus_mid": 9.3,
+     "over_2k_pct": 3.3,
+     "low_tone": -6.0,
+     "crest": 14.7,
+     "seconds": 0.55,
+     "attack_ms": 50,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 120
+    }
+   },
+   "heard": {
+    "sfx-lab/family2/f3_t.wav": [
+     "a heavy body blow 0.54",
+     "a punch 0.44",
+     "a drum 0.29"
+    ]
+   }
+  },
+  {
+   "id": "pairs-fix1-d",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "fist",
+   "rung": "m1",
+   "kind": "pair",
+   "sure": true,
+   "what": "Pair round fix1, row d: s2.wav against s2_a.wav, heard blind on headphones at matched loudness. The one change: 3 dB less level into the clip and limiter (s2 'the cutoff drops too quickly, like high to low')",
+   "words": "same: no real difference",
+   "reading": [],
+   "files": [
+    "sfx-lab/family2/s2_a.wav"
+   ],
+   "source": "chat 2026-12-04, pairs line",
+   "numbers": {
+    "sfx-lab/family2/s2_a.wav": {
+     "sub": -1.5,
+     "body": -7.0,
+     "lowmid": -11.7,
+     "mid": -17.3,
+     "high": -20.7,
+     "sub_minus_body": 5.5,
+     "body_minus_mid": 10.3,
+     "over_2k_pct": 1.4,
+     "low_tone": -8.7,
+     "crest": 14.6,
+     "seconds": 0.54,
+     "attack_ms": 15,
+     "lows_peak_after_ms": 90,
+     "lows_last_ms": 65
+    }
+   },
+   "heard": {
+    "sfx-lab/family2/s2_a.wav": [
+     "a heavy body blow 0.55",
+     "a punch 0.53",
+     "a drum 0.37"
+    ]
+   }
+  },
+  {
+   "id": "pairs-fix1-e",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "fist",
+   "rung": "m1",
+   "kind": "pair",
+   "sure": true,
+   "what": "Pair round fix1, row e: s2.wav against s2_b.wav, heard blind on headphones at matched loudness. The one change: 0.85 s long instead of 0.6 (the same note on s2)",
+   "words": "same: no real difference",
+   "reading": [],
+   "files": [
+    "sfx-lab/family2/s2_b.wav"
+   ],
+   "source": "chat 2026-12-04, pairs line",
+   "numbers": {
+    "sfx-lab/family2/s2_b.wav": {
+     "sub": -1.5,
+     "body": -7.0,
+     "lowmid": -11.8,
+     "mid": -17.4,
+     "high": -20.9,
+     "sub_minus_body": 5.5,
+     "body_minus_mid": 10.4,
+     "over_2k_pct": 1.3,
+     "low_tone": -8.7,
+     "crest": 15.0,
+     "seconds": 0.76,
+     "attack_ms": 15,
+     "lows_peak_after_ms": 95,
+     "lows_last_ms": 60
+    }
+   },
+   "heard": {
+    "sfx-lab/family2/s2_b.wav": [
+     "a heavy body blow 0.49",
+     "a punch 0.49",
+     "a fire explosion 0.36"
+    ]
+   }
+  },
+  {
+   "id": "pairs-fix1-f",
+   "date": "2026-12-04",
+   "verdict": "liked",
+   "theme": "fist",
+   "rung": "m1",
+   "kind": "pair",
+   "sure": true,
+   "what": "Pair round fix1, row f: s1.wav against s3.wav, heard blind on headphones at matched loudness. The one change: rebuilt from the take called 'heavy, like a last hit' (s1 was 'still like an explosion')",
+   "words": "the changed version is better",
+   "reading": [],
+   "files": [
+    "sfx-lab/family2/s3.wav"
+   ],
+   "source": "chat 2026-12-04, pairs line",
+   "numbers": {
+    "sfx-lab/family2/s3.wav": {
+     "sub": -1.4,
+     "body": -8.4,
+     "lowmid": -10.4,
+     "mid": -14.9,
+     "high": -21.5,
+     "sub_minus_body": 7.0,
+     "body_minus_mid": 6.6,
+     "over_2k_pct": 1.5,
+     "low_tone": -8.3,
+     "crest": 12.3,
+     "seconds": 0.55,
+     "attack_ms": 55,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 170
+    }
+   },
+   "heard": {
+    "sfx-lab/family2/s3.wav": [
+     "a heavy body blow 0.47",
+     "a punch 0.41",
+     "a fire explosion 0.36"
+    ]
+   }
+  },
+  {
+   "id": "pairs-fix1-g",
+   "date": "2026-12-04",
+   "verdict": "liked",
+   "theme": "fist",
+   "rung": "m1",
+   "kind": "pair",
+   "sure": true,
+   "what": "Pair round fix1, row g: f1.wav against f2.wav, heard blind on headphones at matched loudness. The one change: rebuilt from another take (f1 was 'a muffled explosion')",
+   "words": "the changed version is better",
+   "reading": [],
+   "files": [
+    "sfx-lab/family1/f2.wav"
+   ],
+   "source": "chat 2026-12-04, pairs line",
+   "numbers": {
+    "sfx-lab/family1/f2.wav": {
+     "sub": -2.8,
+     "body": -5.0,
+     "lowmid": -10.0,
+     "mid": -14.5,
+     "high": -17.6,
+     "sub_minus_body": 2.2,
+     "body_minus_mid": 9.5,
+     "over_2k_pct": 2.7,
+     "low_tone": -7.5,
+     "crest": 13.5,
+     "seconds": 0.43,
+     "attack_ms": 25,
+     "lows_peak_after_ms": 70,
+     "lows_last_ms": 95
+    }
+   },
+   "heard": {
+    "sfx-lab/family1/f2.wav": [
+     "a heavy body blow 0.52",
+     "a punch 0.47",
+     "a fire explosion 0.41"
+    ]
+   }
   }
  ],
  "references": [
@@ -3128,6 +3415,15 @@
    "about": "pair round fix1: which version is the better punch (a n1 vs n1_a swing layer 2 dB quieter; b n2 vs n2_a swing layer 2 dB louder; c f3 vs f3_t 0.6 s instead of 0.45; d s2 vs s2_a 3 dB less into the limiter; e s2 vs s2_b 0.85 s instead of 0.6; f s1 vs s3 another take; g f1 vs f2 another take). The fixed version plays as: a=2 b=2 c=1 d=2 e=2 f=1 g=2",
    "expect": "a=2 b=2 c=1 d=same e=2 f=1 g=2: the fixed version wins everywhere except d, where I expect no audible difference",
    "why": "Each fix answers one note by one step. n1_a's top fell from 3.0 to 2.2 % over 2 kHz (the picks: 2.2 to 2.6); n2_a's rose from 1.5 to 2.0 %. f3_t keeps the take's own ring. For s2 I am unsure what 'the cutoff drops too quickly, like high to low' means, so d and e test two readings: ducking by the limiter (d) and length (e); the numbers of d barely moved, so I expect e. f and g drop the take that both 'explosion' verdicts shared.",
+   "outcome": "a=2 b=same c=1 d=same e=same f=1 g=2. 5 of 7 right. Wrong on b (2 dB more of the swing layer was not heard) and e (a longer s2 was not heard as better), so the note on s2's 'cutoff' is still not understood.",
+   "right": "partly"
+  },
+  {
+   "n": 7,
+   "date": "2026-12-04",
+   "about": "pair round mix1: which version of the skill sounds better, by sound alone at real levels (a Star Crusher old mix vs family punch s2 at the same loudness; b Ink Rise old mix vs family punch n3 at the same loudness; c Star Crusher family punch vs the same punch 3 dB louder; d Ink Rise family punch vs 3 dB louder). The changed version plays as: a=2 b=2 c=1 d=2",
+   "expect": "a=2 b=2 c=1 d=2: the family punch wins both, and 3 dB louder wins both",
+   "why": "At matched loudness the family punches were 'impactful' and the generated ones 'a baseball hit' and 'a snap', so a and b should go to the family punch. The complaint was 'light', and the old punch was about 7 dB under what its peak suggested, so I expect one more step up to be welcome; less sure of c, where a second sound follows the punch at once.",
    "outcome": null,
    "right": null
   }

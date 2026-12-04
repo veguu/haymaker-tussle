@@ -2,6 +2,7 @@
 The owner, 2026-12-03: "a lot of them sound kinda low quality, like youd hear in an old anime ... not very crisp", with King Crimson's sound collection as the target and the fire hit as the best of mine.
 Each hit = one body with the first instant of a bright designed sound on its front (crispmix.hit), chosen by tools/crisprank.py against that collection. No pitching, no muffling, no mono."""
 import sys, os
+import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from crispmix import Mix, load as L, fade as T, hit as H, top, band, finish
 def at(m,x,frame,db): m.put(x,frame,db,at=top(x))                                        # the loudest instant lands on that frame
@@ -13,8 +14,19 @@ N=lambda name,a=0.,b=None,lo=75: O(band(L(name,a,b),lo=lo))
 # Version 5. The owner: "using the sfx generator will be more reliable ... i want like a sorta consistent style of sfx". All made by ElevenLabs with the same style sentence
 # ("clean, crisp, natural fighting game sound effect"); only the fire hit is the premade one the owner likes best, and the others are judged beside it.
 G=lambda n,lo=70,hi=0: band(L("st/gen_s_"+n),lo=lo,hi=hi)
+# Version 6 (2026-12-04). The owner: "almost everything we made as practice feels super light and not very imapctful". Three pick rounds showed no generated
+# punch passes ("a snap", "a thud", "impactful but doesnt sound anything like a punch"), and punches built the way their November picks were do ("impactful",
+# "heavy, like a last hit"): sfx-lab/build_family1.sh. So the punch in a skill is a FIST FAMILY punch. At the same peak a family punch is about 7 dB louder
+# than the generated one was (it stays loud for 80 ms, not 20), so it goes in at the peak where it is exactly as loud as the old one: only the sound changes.
+# A second number on the command line raises the punch by that many dB (python tools/sounds.py cosmo 3 -> out/sfx/cosmo_up3.wav), one step at a time.
+# A family punch is put by where it STARTS (its level first passes a quarter of its peak), not by its loudest moment: the skill punch's body peaks
+# 86 ms after its crack, and at() had the whole punch land 5 frames before the fist did.
+P=lambda n: L("../../../../sfx-lab/"+n)
+def hit(m,x,frame,db):
+    e=np.sqrt((x[:len(x)//48*48]**2).reshape(-1,48,2).mean((1,2))); m.put(x,frame,db,at=float((e>.25*e.max()).argmax())/1000)
+UP=float(sys.argv[2]) if len(sys.argv)>2 else 0.
 def cosmo():
-    m=Mix(5); m.put(G("gather2",150),24,-17); m.hush(62,108); at(m,G("punch1"),110,-5); at(m,G("light2",95),122,-9); return m                    # a star gathers; the punch; the galaxy opens
+    m=Mix(5); m.put(G("gather2",150),24,-17); m.hush(62,108); hit(m,P("family1/s2"),110,-12.3+UP); at(m,G("light2",95),122,-9); return m                    # a star gathers; the punch; the galaxy opens
 def cross():
     m=Mix(5); at(m,G("claw2",150,9000),60,-15); m.hush(95,112); at(m,L("ref/Roblox_Fire_Fury_FireHit"),116,-6); return m                            # the run; the fire hit the owner likes best
 def thunder():
@@ -22,7 +34,7 @@ def thunder():
 def tidal():
     m=Mix(5); at(m,G("claw1",150,7000),44,-19); at(m,G("waveb1",60),61,-6); return m
 def inkrise():
-    m=Mix(5); at(m,G("claw2",150,7000),41,-18); m.hush(45,46); at(m,G("punch2"),49,-5); return m
+    m=Mix(5); at(m,G("claw2",150,7000),41,-18); m.hush(45,46); hit(m,P("family1/n3"),49,-12.7+UP); return m
 def dawn():
     m=Mix(5); m.put(G("gather1",150),12,-17); m.hush(76,80); at(m,G("light1"),84,-6); return m
 def claw():
@@ -34,4 +46,4 @@ def spike():
 def mix():                                                                              # Bloom
     m=Mix(7); m.put(L("Button Arp Twinkle"),22,-20); m.put(L("leaf2"),98,-21); m.hush(150,180); m.put(L("b_magic3"),180,-8); m.put(L("Button Arp Twinkle"),280,-21); return m
 if __name__=="__main__":
-    n=sys.argv[1]; globals()[n]().save(n,dict(thunder=.62,tidal=.8,dawn=.8).get(n,.85))
+    n=sys.argv[1]; globals()[n]().save(n+("_up%g"%UP if UP else ""),dict(thunder=.62,tidal=.8,dawn=.8).get(n,.85))
