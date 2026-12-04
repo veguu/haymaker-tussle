@@ -14,6 +14,7 @@ local Admin = {
 	StudioAnyone = true,
 	Key = "P", -- an Enum.KeyCode name: opens and closes the panel (the sound picker's old key, 2026-11-27)
 	RateSeconds = 0.08, -- at most one request this often per player; faster ones are dropped
+	MaxText = 1000, -- the longest text one request may carry (a Feel tab set)
 	MaxSpawn = 25, -- the most NPCs one "Spawn" makes
 	MaxBots = 50, -- never more fill bots than this in the server (a spawn is cut to fit)
 	-- the fight's time limit the panel can set, in seconds; 0 = no limit (the game's own rule: last one standing)

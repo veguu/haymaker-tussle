@@ -27,6 +27,9 @@
 --   self.ignore    HT_AdminIgnored on the asking player: bots leave them alone (DummyService)
 --   self.teleport  to a spot of the live map (Core/Admin.spots: centre, edges, a spawn, the map's landmarks from
 --                  MapEnvironments, parts or attachments in the map named HT_Spot_<name>) or "lobby"
+--   feel.set       the Feel tab's numbers (Core/Feel, Config/Feel), as one text: what it leaves out is the game's own.
+--                  They change for everyone in the server, so only in Studio and in private servers. Clients read
+--                  them from workspace HT_Feel (FeelController).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -35,8 +38,11 @@ local RunService = game:GetService("RunService")
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local AdminConfig = require(ReplicatedStorage.Shared.Config.Admin)
+local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
+local FeelConfig = require(ReplicatedStorage.Shared.Config.Feel)
 local Envs = require(ReplicatedStorage.Shared.Config.MapEnvironments)
 local Admin = require(ReplicatedStorage.Shared.Core.Admin)
+local Feel = require(ReplicatedStorage.Shared.Core.Feel)
 local ActiveArena = require(ReplicatedStorage.Shared.ActiveArena)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Combatants = require(script.Parent.Parent.Combatants)
@@ -49,6 +55,8 @@ local GUARD = "HT_AdminGuard"
 local IGNORED = "HT_AdminIgnored"
 local PASSIVE = "HT_BotsPassive"
 local FROZEN = "HT_BotsFrozen"
+local FEEL = "HT_Feel" -- on workspace: the Feel tab's set in force, as text; none is the game's own numbers
+local feelDefaults = Feel.read(FeelConfig, CombatConfig)
 local SPOT_PREFIX = "HT_Spot_" -- a part or attachment in the map's model named this marks a teleport spot
 
 local AdminService = Knit.CreateService({
@@ -296,6 +304,19 @@ local HANDLERS: { [string]: (Player, any) -> string } = {
 		end
 		return "that spot isn't on this map (it may have changed)"
 	end,
+	["feel.set"] = function(_, text)
+		if not Feel.placeAllowed(RunService:IsStudio(), game.PrivateServerOwnerId) then
+			return "refused: the Feel tab works in Studio and private servers only"
+		end
+		local set, why = Feel.parse(FeelConfig, feelDefaults, text)
+		if not set then
+			return `refused: {why}`
+		end
+		Feel.apply(FeelConfig, CombatConfig, GameConfig, feelDefaults, set)
+		local short = Feel.format(FeelConfig, set)
+		workspace:SetAttribute(FEEL, if short ~= "" then short else nil)
+		return "feel numbers changed: the next punch or dash uses them"
+	end,
 }
 
 function AdminService:KnitInit()
@@ -341,6 +362,7 @@ function AdminService:KnitStart()
 		if name ~= "state" then
 			print(
 				`[Admin] {player.Name} ({player.UserId}): {name}{if value ~= nil
+						and name ~= "feel.set" -- a blind test
 					then " " .. tostring(value)
 					else ""}`
 			)

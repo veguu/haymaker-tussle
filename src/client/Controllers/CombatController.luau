@@ -712,6 +712,16 @@ function CombatController:KnitStart()
 								if strength > 0 then strength else STUN_HIT_SIZE,
 								anim:StrikeTip(attacker)
 							)
+							local shake = CombatConfig.Punch.HitShake
+							local mine = player.Character
+							if
+								shake > 0
+								and swing ~= "Uppercut" -- it has its own
+								and mine
+								and (attacker == mine or target == mine)
+							then
+								fx:CameraKick(shake)
+							end
 						end
 					end
 				end)

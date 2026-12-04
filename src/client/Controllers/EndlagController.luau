@@ -13,11 +13,13 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local Abilities = require(ReplicatedStorage.Shared.Config.Abilities)
+local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local Endlag = require(ReplicatedStorage.Shared.Core.Endlag)
 
 -- GameConfig's numbers, with the kits' skills' laid over them (Config/Abilities.Endlag).
 local cfg: any = Endlag.with(GameConfig.Endlag :: any, Abilities.Endlag)
+CombatConfig.Copies.Endlag[cfg] = true -- the admin panel's Feel tab can change a recovery
 
 local EndlagController = Knit.CreateController({
 	Name = "EndlagController",

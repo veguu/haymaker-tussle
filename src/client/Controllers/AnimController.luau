@@ -350,6 +350,7 @@ type Fighter = {
 	lastSpeed: number,
 	brakingFor: number,
 	strikePending: { () -> () }?,
+	hurried: AnimationTrack?, -- an M1 whose lead-in is sped up (CombatConfig.Punch.FistSpeedMax)
 	strikeArm: string?,
 	strikeTip: Vector3?,
 	strikeAt: number,
@@ -449,9 +450,10 @@ local function setUpFighter(model: Model): Fighter?
 		if Clips[name].strike then
 			track:GetMarkerReachedSignal(STRIKE_EVENT):Connect(function()
 				-- The lead-in was slowed to the windup. From the strike on, the swing plays at its own pace.
-				if track.Speed > 0 and track.Speed < 1 then
+				if track.Speed > 0 and (track.Speed < 1 or fighter.hurried == track) then
 					track:AdjustSpeed(1)
 				end
+				fighter.hurried = nil
 				local arm = fighter.strikeArm
 					and model:FindFirstChild(fighter.strikeArm) :: BasePart?
 				if arm then
@@ -1091,7 +1093,11 @@ function AnimController:PlaySwing(
 					else 1
 			)
 		else
-			track:Play(SWING_FADE, 1, if strike > 0 then math.min(strike / windup, 1) else 1)
+			-- Only an M1 (it has a place in the chain) may be played faster than drawn.
+			local most = if step then CombatConfig.Punch.FistSpeedMax else 1
+			local speedUp = if strike > 0 then math.min(strike / windup, most) else 1
+			fighter.hurried = if speedUp > 1 then track else nil
+			track:Play(SWING_FADE, 1, speedUp)
 			if FREE_AFTER[chosen] then
 				track.TimePosition = Clips[chosen].hold -- what comes before never showed: straight to the punch
 			end

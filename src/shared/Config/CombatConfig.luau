@@ -92,6 +92,11 @@ local CombatConfig = {
 		-- What a LANDED momentum or charged punch leaves of the puncher's own running speed: the rest went
 		-- into the hit, so they follow the fighter they launched instead of running through them. 1 = keep all.
 		LandedSpeedKeep = 0.55,
+		-- How much faster than drawn an M1's clip may play so its fist lands when the hit does: 1 is never (the fist
+		-- of a 0.1 s startup then lands about 0.07 s after the hit). The admin panel's "Fist speed".
+		FistSpeedMax = 1,
+		-- The camera kick an ordinary M1 gives its puncher and its victim: 0 is none (an uppercut's is 0.4).
+		HitShake = 0,
 		MomentumHitstun = 0.3,
 		MomentumStaggerBase = 15,
 		MomentumStaggerPerSpeed = 0.2,
@@ -883,6 +888,11 @@ local CombatConfig = {
 			VerticalLimit = 6.5, -- was 4.5: a hop or a low ledge dodged a swing that visibly touched
 			LockMaxDistance = 5.2, -- was 4; + Push = 8.7, inside the 9 studs a punch reaches
 		},
+		-- How long both poses freeze when a hit lands, in seconds: a light one, and the strongest.
+		Animation = {
+			HitStopMin = 0.05,
+			HitStopMax = 0.09,
+		},
 		Jump = {
 			Cooldown = 0.35, -- the jump is a core move now: no long wait between jumps
 			UpBase = 50, -- a running jump's upward speed at no speed ...
@@ -916,6 +926,20 @@ local CombatConfig = {
 			MaxFallSpeed = 600,
 		},
 	},
+
+	-- Not numbers. EndlagNames: what each basic attack's recovery is kept under in GameConfig.Endlag. Copies: the tables
+	-- made from these numbers at boot, so the admin panel's Feel tab can change them too (Core/Feel).
+	EndlagNames = {
+		Light = "PunchLight",
+		Finisher = "PunchFinisher",
+		Charged = "PunchCharged",
+		Momentum = "PunchMomentum",
+		Uppercut = "Uppercut",
+	},
+	Copies = {
+		Movement = setmetatable({}, { __mode = "k" }) :: any,
+		Endlag = setmetatable({}, { __mode = "k" }) :: any,
+	},
 }
 
 --- Writes Overrides over the generated GameConfig, once, before anything else reads it (the two boot
@@ -932,14 +956,7 @@ function CombatConfig.applyOverrides(gameConfig: { [string]: any })
 	-- Each basic attack's Recovery is its endlag, under its own name (Core/Endlag reads a move's recovery
 	-- by name: `<name>Hit` and `<name>Miss`).
 	if type(gameConfig.Endlag) == "table" then
-		local names = {
-			Light = "PunchLight",
-			Finisher = "PunchFinisher",
-			Charged = "PunchCharged",
-			Momentum = "PunchMomentum",
-			Uppercut = "Uppercut",
-		}
-		for key, name in names do
+		for key, name in CombatConfig.EndlagNames do
 			local timing = (CombatConfig.Timing :: any)[key]
 			gameConfig.Endlag[name .. "Hit"] = timing.Recovery
 			gameConfig.Endlag[name .. "Miss"] = timing.RecoveryMiss or timing.Recovery
@@ -1002,6 +1019,7 @@ function CombatConfig.movementSettings(base: { [string]: any }): any
 	for key, value in CombatConfig.Movement :: any do
 		settings[key] = value
 	end
+	CombatConfig.Copies.Movement[settings] = true
 	return settings
 end
 
