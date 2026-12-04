@@ -2784,6 +2784,15 @@
    "why": "These takes are as dense as the picks (8 to 10.5 dB peak-over-level against 9 to 10; the realistic takes were 14 to 20). E is the most like the picks to the listening model (0.60) with a dark top (3.7 %). C scores 'a punch' 0.59 with a fast start but lows gone in 35 ms and some 'wet' and 'zap'. A is sub-led and dark but the model hears a drum 0.61 and its lows last 285 ms. D takes 39 ms to rise. F has 8.6 % over 2 kHz.",
    "outcome": "A=no(muffled and soft, also too swift) B=yes(impactful) C=no(weird and strange) D=no(sharp, has a weird charge) E=almost(impactful but doesnt sound anything like a punch) F=no(laser beam? popping at the end). 5 of 6 verdicts right (C: I said almost). 'At least one of C and E almost or yes': right. 'None called soft': wrong, A was.",
    "right": "partly"
+  },
+  {
+   "n": 5,
+   "date": "2026-12-04",
+   "about": "pick round punch4: does it sound like a punch (A family1/n4, B n2, C f1, D s2, E s1, F n1, G n3, H f3). All eight are NEW punches built the November way (sfx-lab/build_family1.sh) from unused takes of the same two recordings: n = swing-thud on a body punch (M1 recipe), f = one heavy swing-thud alone (finisher recipe), s = a new rung for skills, pitched down 12 %, 0.6 s. No November pick is in the round.",
+   "expect": "A=yes B=yes C=yes (heavy) D=yes E=almost (muffled or dull) F=yes G=yes H=yes",
+   "why": "Every one sits inside the picks' ranges: sub-led by 1.6 to 6.6 dB, 0.9 to 3.3 % over 2 kHz, peak-over-level 7.4 to 10.5 dB, within 10 dB of the loudest moment for 67 to 148 ms, and the listening model finds them 0.64 to 0.95 like the picks (the picks among themselves 0.63 to 0.94; generated takes 0.3 to 0.6). E is the darkest (0.9 % over 2 kHz, highs at -22.5) with a 43 ms rise, the two things called muffled or soft before.",
+   "outcome": null,
+   "right": null
   }
  ],
  "limits": [
