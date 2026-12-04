@@ -20,6 +20,7 @@ local C = HudTheme.Colour
 local GOOD = C.Muted
 local BAD = Color3.fromRGB(255, 110, 100)
 local SMALL = 16
+local BADGE = 30 -- read at a glance in a fight
 
 local FeelTab = {}
 
@@ -57,10 +58,10 @@ function FeelTab.build(ui: any)
 	end
 
 	-- which saved set is playing, on the ADMIN button's right, so it can be read in a fight
-	local badge = ui.text(ui.opener, "", SMALL, true) :: TextLabel
+	local badge = ui.text(ui.opener, "", BADGE, true) :: TextLabel
 	badge.Name = "FeelPlaying"
 	badge.Position = UDim2.new(1, 10, 0, 0)
-	badge.Size = UDim2.new(0, 90, 1, 0)
+	badge.Size = UDim2.new(0, 190, 1, 0)
 	badge.TextStrokeTransparency = 0.4
 	badge.Visible = false
 	local function showBadge()
