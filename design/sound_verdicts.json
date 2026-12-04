@@ -4012,6 +4012,264 @@
    "reading": [],
    "files": [],
    "source": "chat 2026-12-04, picks line"
+  },
+  {
+   "id": "picks-light1-A",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "light",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Pick round light1, sound A: does it sound like the Pika light sounds you picked? Epic Stock Media Anime Game 'Light Saturation Crash Shimmer 05' (library)",
+   "words": "no (interesting sfx but not what im looking for in regards to light)",
+   "reading": [
+    "identity"
+   ],
+   "files": [
+    "study/masterclass/out/sfx/light_lib/lib1.wav"
+   ],
+   "source": "chat 2026-12-04, picks line",
+   "numbers": {
+    "study/masterclass/out/sfx/light_lib/lib1.wav": {
+     "sub": -8.8,
+     "body": -6.6,
+     "lowmid": -12.7,
+     "mid": -8.5,
+     "high": -3.4,
+     "sub_minus_body": -2.2,
+     "body_minus_mid": 1.8,
+     "over_2k_pct": 52.3,
+     "low_tone": -5.7,
+     "crest": 19.8,
+     "seconds": 1.09,
+     "attack_ms": 265,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 295
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/light_lib/lib1.wav": [
+     "a punch 0.48",
+     "an electric zap 0.37",
+     "a heavy body blow 0.29"
+    ]
+   }
+  },
+  {
+   "id": "picks-light1-B",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "light",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Pick round light1, sound B: does it sound like the Pika light sounds you picked? ref/slash_slash_charge, a slash charge recorded from one of the owner's downloads",
+   "words": "almost (sounds muffled and low quality)",
+   "reading": [
+    "identity"
+   ],
+   "files": [
+    "study/masterclass/out/sfx/light_lib/lib3.wav"
+   ],
+   "source": "chat 2026-12-04, picks line",
+   "numbers": {
+    "study/masterclass/out/sfx/light_lib/lib3.wav": {
+     "sub": -8.0,
+     "body": -7.7,
+     "lowmid": -6.4,
+     "mid": -4.0,
+     "high": -13.3,
+     "sub_minus_body": -0.3,
+     "body_minus_mid": -3.7,
+     "over_2k_pct": 18.7,
+     "low_tone": -4.9,
+     "crest": 14.1,
+     "seconds": 0.89,
+     "attack_ms": 480,
+     "lows_peak_after_ms": -145,
+     "lows_last_ms": 495
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/light_lib/lib3.wav": [
+     "a punch 0.29",
+     "an electric zap 0.29",
+     "an explosion 0.17"
+    ]
+   }
+  },
+  {
+   "id": "picks-light1-C",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "light",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Pick round light1, sound C: does it sound like the Pika light sounds you picked? ElevenLabs: 'Anime light power quickly charging then bursting in a bright shining explosion, sparkling and punchy with a solid body'",
+   "words": "no (doesnt sound like light)",
+   "reading": [
+    "identity"
+   ],
+   "files": [
+    "study/masterclass/out/sfx/light1/burst3.wav"
+   ],
+   "source": "chat 2026-12-04, picks line",
+   "numbers": {
+    "study/masterclass/out/sfx/light1/burst3.wav": {
+     "sub": -5.8,
+     "body": -7.4,
+     "lowmid": -11.2,
+     "mid": -7.2,
+     "high": -5.4,
+     "sub_minus_body": 1.6,
+     "body_minus_mid": -0.3,
+     "over_2k_pct": 39.6,
+     "low_tone": -6.9,
+     "crest": 15.7,
+     "seconds": 0.8,
+     "attack_ms": 60,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 480
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/light1/burst3.wav": [
+     "an explosion 0.49",
+     "a fire explosion 0.48",
+     "a punch 0.36"
+    ]
+   }
+  },
+  {
+   "id": "picks-light1-D",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "light",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Pick round light1, sound D: does it sound like the Pika light sounds you picked? the old glint of Star Crusher (generated)",
+   "words": "no (bad)",
+   "reading": [
+    "identity"
+   ],
+   "files": [
+    "study/masterclass/out/sfx/st/gen_s_gather2.wav"
+   ],
+   "source": "chat 2026-12-04, picks line",
+   "numbers": {
+    "study/masterclass/out/sfx/st/gen_s_gather2.wav": {
+     "sub": -39.1,
+     "body": -36.5,
+     "lowmid": -31.3,
+     "mid": -2.4,
+     "high": -3.7,
+     "sub_minus_body": -2.5,
+     "body_minus_mid": -34.1,
+     "over_2k_pct": 87.6,
+     "low_tone": -2.7,
+     "crest": 19.8,
+     "seconds": 1.19,
+     "attack_ms": 70,
+     "lows_peak_after_ms": -10,
+     "lows_last_ms": 195
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/st/gen_s_gather2.wav": [
+     "a musical note 0.32",
+     "an electric zap 0.28",
+     "a punch 0.23"
+    ]
+   }
+  },
+  {
+   "id": "picks-light1-E",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "light",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Pick round light1, sound E: does it sound like the Pika light sounds you picked? Epic Stock Media Anime Game 'Enemy Death Crunchy Boom' (library)",
+   "words": "no (sounds weird and like some alien laser beam or something)",
+   "reading": [
+    "identity"
+   ],
+   "files": [
+    "study/masterclass/out/sfx/light_lib/lib2.wav"
+   ],
+   "source": "chat 2026-12-04, picks line",
+   "numbers": {
+    "study/masterclass/out/sfx/light_lib/lib2.wav": {
+     "sub": -4.4,
+     "body": -5.5,
+     "lowmid": -8.3,
+     "mid": -11.0,
+     "high": -9.0,
+     "sub_minus_body": 1.2,
+     "body_minus_mid": 5.5,
+     "over_2k_pct": 15.9,
+     "low_tone": -4.4,
+     "crest": 17.7,
+     "seconds": 1.01,
+     "attack_ms": 85,
+     "lows_peak_after_ms": 30,
+     "lows_last_ms": 275
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/light_lib/lib2.wav": [
+     "a punch 0.51",
+     "an explosion 0.41",
+     "a heavy body blow 0.38"
+    ]
+   }
+  },
+  {
+   "id": "picks-light1-F",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "light",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Pick round light1, sound F: does it sound like the Pika light sounds you picked? the same ElevenLabs prompt, another take",
+   "words": "no (doesnt sound like light)",
+   "reading": [
+    "identity"
+   ],
+   "files": [
+    "study/masterclass/out/sfx/light1/burst4.wav"
+   ],
+   "source": "chat 2026-12-04, picks line",
+   "numbers": {
+    "study/masterclass/out/sfx/light1/burst4.wav": {
+     "sub": -7.9,
+     "body": -6.2,
+     "lowmid": -10.7,
+     "mid": -6.6,
+     "high": -5.3,
+     "sub_minus_body": -1.7,
+     "body_minus_mid": 0.4,
+     "over_2k_pct": 42.4,
+     "low_tone": -6.4,
+     "crest": 16.2,
+     "seconds": 0.86,
+     "attack_ms": 110,
+     "lows_peak_after_ms": -45,
+     "lows_last_ms": 550
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/light1/burst4.wav": [
+     "an explosion 0.47",
+     "a fire explosion 0.43",
+     "a drum 0.30"
+    ]
+   }
   }
  ],
  "references": [
@@ -4189,6 +4447,15 @@
    "about": "pick round light1, single sounds: does it sound like the Pika light sounds you picked (A lib1 = Epic Stock Media Anime Game 'Light Saturation Crash Shimmer 05', B lib3 = a slash charge from the owner's downloads, C burst3, D the old glint gen_s_gather2, E lib2 = Anime Game 'Enemy Death Crunchy Boom', F burst4; bursts are ElevenLabs: 'Anime light power quickly charging then bursting in a bright shining explosion, sparkling and punchy with a solid body', 1 s)",
    "expect": "A=almost (the closest) B=no C=almost D=no E=almost F=almost; no clean yes",
    "why": "The four GPO moments the owner said yes to are 0.62 to 0.79 alike to the listening model; the closest things I have are the two designed anime-game sounds from the library (0.63, 0.64) and the bursts (0.46 to 0.51); the old glint is 0.36. In numbers the bursts sit where the yes moments do (centre 1.4 to 2.2 kHz, 44 to 58 % lows, held 0.6 s); the old glint is a thin pure ping (0 % lows). The model cannot tell the owner's yes moments from their no moments, so this is a weak guess. (Letters corrected to the page's real order a minute after logging, before the owner answered; the guess per sound is unchanged.)",
+   "outcome": "A=no(interesting but not light) B=almost(muffled and low quality) C=no(doesnt sound like light) D=no(bad) E=no(alien laser beam) F=no(doesnt sound like light). 1 of 6 right. The only almost was the sound from the owner's own downloads, which I had guessed no. Neither the listening model's likeness to the GPO moments nor my numbers predict what 'sounds like light' to the owner.",
+   "right": "wrong"
+  },
+  {
+   "n": 14,
+   "date": "2026-12-04",
+   "about": "sorting round pool1: 70 sounds recorded from the effect files the owner downloaded, shuffled, marked good / ok / bad (key in out/picks/pool1.json)",
+   "expect": "good: 6 15 20 26 35 37 38 48 55 58 60 67 (12 of 70); of the sounds the owner marks, at least 8 of these 12 are good, and fewer than a third of the others are",
+   "why": "The rule from the fist family, the only one that has predicted the owner so far: lows lead (sub at least as loud as the body), under 6 % of the energy over 2 kHz, dense (loudest 0.15 s within 11 dB of its peak, 60 ms or more near its loudest). It picks the fire hit they already like (35). It is a rule for HITS; it says nothing about light, charges or whooshes, where every guess of mine today has failed, so those are simply not guessed.",
    "outcome": null,
    "right": null
   }
