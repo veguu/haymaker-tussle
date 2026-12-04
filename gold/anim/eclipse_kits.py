@@ -38,6 +38,7 @@ sys.path[:0] = ["gold/anim", "gold/tools", "study/masterclass/tools", "tools"]
 mod = importlib.import_module(KIT)
 import flow  # noqa: E402
 import sync_guard  # noqa: E402
+import unspin  # noqa: E402
 
 R, GAP = mod.m1.R, mod.m1.GAP
 V = lambda *v: np.array(v, float)  # noqa: E731
@@ -102,7 +103,7 @@ def build(name, start):
     C = {}
     if main:
         s = strokes[main - 1]
-        f = max(2, round(s["at"] + 1))
+        f = max(round(h * 0.42), round(s["at"] + 1.5))
         now = [s["pose"]["yaw"], V(*s["pose"]["up"]), V(*s["pose"]["pos"])]
         C[f] = now
     else:
@@ -162,7 +163,7 @@ def build(name, start):
         if side != hand:
             if main and side in strokes[main - 1]["pose"]:
                 q = strokes[main - 1]["pose"]
-                guard(side, max(3, round(strokes[main - 1]["at"] + 2)), {**pose, **q}, now)
+                guard(side, max(round(h * 0.42) + 1, round(strokes[main - 1]["at"] + 2)), {**pose, **q}, now)
             guard(side, h + (0 if kick else 2), pose, body)
             K[("Right" if side == "R" else "Left") + " Arm"][home] = K[("Right" if side == "R" else "Left") + " Arm"][h + (0 if kick else 2)]
             continue
@@ -171,7 +172,11 @@ def build(name, start):
         way = unit(fist - (t @ [*pose[side + "E"], 1])[:3])
         hook = tune.get("hook", bool(via) and abs(via[0]) > 2)
         if main and side in strokes[main - 1]["pose"]:
-            guard(side, max(3, round(strokes[main - 1]["at"] + 1)), {**pose, **strokes[main - 1]["pose"]}, now)
+            f = max(round(h * 0.42), round(strokes[main - 1]["at"] + 1.5))
+            guard(side, f, {**pose, **strokes[main - 1]["pose"]}, now)
+            if "wind" in tune:  # its own wind-up: the hand and the elbow end, on the body
+                part, (tip, elbow) = ("Right" if side == "R" else "Left") + " Arm", tune["wind"]
+                K[part][f] = delta(part, np.eye(4), limb(tip, V(*tip) - V(*elbow), V(1, 0, 0)))
         if hook:
             p = V(*via) * 0.62 + fist * 0.38
             p[0], p[1] = max(abs(p[0]), 1.5) * s, via[1] * 0.5 + fist[1] * 0.5
@@ -283,7 +288,7 @@ if __name__ == "__main__":
         K, hit, end = build(name, start)
         if n in wanted:
             K_json = json.dumps(dict(name=name, x=600 + 12 * n, z=540 + 14 * list(PREFIX).index(KIT), end=end, hit=hit, settle=TUNE.get(name, {}).get("settle", 1.3 if n == 4 else 0.9), keys=eased(K)))
-            for attempt in range(6):  # Studio's connection drops now and then
+            for attempt in range(12):  # Studio's connection drops now and then
                 try:
                     studio = sync_guard.Studio()
                     place = next(s for s in json.loads(studio.tool("list_roblox_studios", {}))["studios"] if s.get("file") == PLACE)
@@ -298,7 +303,7 @@ if __name__ == "__main__":
                 sys.exit(name + ": " + got[:600])
             got = got[got.index("BAKE") + 4 :].strip().strip('"').replace('\\"', '"')
             rows = json.JSONDecoder().raw_decode(got)[0]
-            data[name] = [[v for p in PARTS for v in rows[str(f)][p]] for f in range(end + 1)]
+            data[name] = unspin.clean([[v for p in PARTS for v in rows[str(f)][p]] for f in range(end + 1)])
             print(name, "frames", len(data[name]))
             json.dump(data, open(DATA, "w"), separators=(",", ":"))
         row = data[name][GAP] if name in data else None

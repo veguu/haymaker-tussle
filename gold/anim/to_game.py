@@ -77,6 +77,8 @@ for kit, (prefix, moves) in KITS.items():
         times = TIMES[name] if name in TIMES else dict(strike=what) if what else {}  # a cutscene's clip has no hit of its own
         limb = dict(limb=what) if name in TIMES else {}
         MOVES[prefix + name] = dict(script=f"{kit}_moves.py", whole=True, **times, **limb)
+if "--strings" in sys.argv:  # only the basic strings (fast)
+    MOVES = {n: m for n, m in MOVES.items() if m["script"][:-3] in (*KITS, "eclipse_m1", "charged")}
 JOINTS = ["Torso", "Head", "Right Arm", "Left Arm", "Right Leg", "Left Leg"]
 
 

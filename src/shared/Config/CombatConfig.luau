@@ -67,7 +67,8 @@ local CombatConfig = {
 		-- toward them at StepSpeed and coasts off, so a chain thrown standing still keeps up with its own knock.
 		-- 2026-12-03 redo v2: 18 -> 26, so the puncher walks INTO every hit like GPO's strings (research v1 sect. 1).
 		StepSpeed = 26, -- studs/s (about 5 studs of travel)
-		StepRange = 13, -- studs
+		-- 13 -> 9 (2026-12-03): only toward someone the punch can reach
+		StepRange = 9, -- studs
 		-- How near a puncher throwing a chain comes to whoever is in front: fist's reach, so a jab or straight
 		-- (3.3 to 3.9 studs) lands ON the body, not inside it. Keep it equal to Overrides.Punch.LockMinDistance,
 		-- and keep LockMaxDistance + Push inside the punch's reach (Range 7 + TargetRadius 2), or the next punch
@@ -883,7 +884,9 @@ local CombatConfig = {
 			BufferSeconds = 0.12, -- = Timing.QueueSeconds
 			-- The chain's knock and hold (owner, 2026-11-29: retuned so fists land on the target). Each setup
 			-- hit knocks its target Push studs on, and the puncher follows to LockMinDistance (= Punch.StepStop).
-			Push = 3.5, -- was 6.5: a chain's three setup hits carry about 10 studs, not 20
+			-- 3.5 -> 1 (2026-12-03, the owner: "the m1 string steps forwards way to much. after all, the m1 string is only supposed
+			-- to be possible when standing still otherwise itll just knock them away"): the three setup hits carry about 3 studs
+			Push = 1, -- was 3.5, and 6.5 before that
 			LockMinDistance = 4.2, -- was 2.4
 			LockDistance = 4, -- was 2.8
 			VerticalLimit = 6.5, -- was 4.5: a hop or a low ledge dodged a swing that visibly touched
