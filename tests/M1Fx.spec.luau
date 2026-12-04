@@ -191,6 +191,25 @@ return {
 		end)
 	end,
 
+	-- Lib.LibLight's line runs ACROSS a particle. A VelocityParallel layer of it with no turn slides sideways like a shard
+	-- (the owner, 2026-12-04: "why are there sparks flying sideways?"; measured in Studio the same day).
+	["a streak points the way it flies"] = function()
+		eachLayer(function(kitName, _beat, layer)
+			if layer.orient == "along" and layer.tex.id == Lib.LibLight.id then
+				assert(
+					layer.rot and layer.rot[1] == 90 and (layer.rot[2] or 90) == 90,
+					`{kitName} {layer.name}: a streak needs rot = \{ 90 \} to lie along its flight`
+				)
+				for _, key in layer.squash or {} do
+					assert(
+						key[2] >= 0,
+						`{kitName} {layer.name}: a negative squash widens it across its flight`
+					)
+				end
+			end
+		end)
+	end,
+
 	["colours come from the kit's palette"] = function()
 		eachLayer(function(kitName, _beat, layer)
 			assert(

@@ -190,9 +190,8 @@ local VfxLibrary: { [string]: Texture } = {
 	VsCrackWeb = t(1029, "vfxstudio", "Images/Crack_16_Big_01", 93520831389146, 1, 1, 1), -- bright spider-web cracks
 	-- The drawings of the practice impact (study/masterclass/tools/fx_impact.py, after the Jaxelos hit in the owner's
 	-- downloads), used by the Boxer's M1 hit. Numbered from 1101.
-	-- The Boxer's simple hit (2026-12-04), from VFX Studio's catalogue: numbers 3825 and 63 on the vault's sheets.
-	VsPureBlast = t(1031, "vfxstudio", "pureblast", 2512988643, 1, 1, 1), -- a star of thin uneven spikes
-	VsHitWedges = t(1032, "vfxstudio", "Images/HIT (1)", 104479959935534, 4, 4, 16), -- wedges thrown out from a hit (catalogue 63)
+	-- The Boxer's simple hit (2026-12-04), from VFX Studio's catalogue: number 2445 on the vault's sheets.
+	VsShardStar = t(1031, "vfxstudio", "44", 12402875536, 1, 1, 1), -- a burst of sharp uneven shards
 	MxGlow = t(1101, "masterclass", "soft glow", 284205403, 1, 1, 1),
 	MxBurstA = t(1102, "masterclass", "impact burst A", 115257157082446, 4, 4, 16),
 	MxBurstB = t(1103, "masterclass", "impact burst B", 13736993818, 4, 4, 16),

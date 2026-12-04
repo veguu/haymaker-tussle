@@ -13,7 +13,11 @@
 --     attachment's up axis; the texture's image-up points along the attachment's LookVector at Rotation 0, and a
 --     positive Rotation turns it clockwise as seen from the tip of the up axis;
 --   * a camera-facing particle's positive Rotation turns it counter-clockwise on screen;
---   * a particle draws about twice its Size across.
+--   * a particle draws about twice its Size across;
+--   * a VelocityParallel ("along") particle keeps the texture's sideways axis ACROSS its flight at Rotation 0: a
+--     texture whose line runs across the image (Lib.LibLight) needs `rot = { 90 }` to lie along the flight, and then a
+--     POSITIVE squash lengthens it. Without the turn it slides sideways like a shard (measured 2026-12-04). Each
+--     streak texture has its own direction: test a new one with one particle before using it.
 
 local Debris = game:GetService("Debris")
 local RunService = game:GetService("RunService")
