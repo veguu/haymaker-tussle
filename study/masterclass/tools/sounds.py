@@ -29,6 +29,8 @@ def claw():
     m=Mix(5); at(m,G("claw1",150,7000),61,-18); at(m,G("clawb1",90,8500),75,-7); return m
 def moon():
     m=Mix(5); at(m,G("moonthrow3",150,9000),55,-17); at(m,G("mblock1",140),75,-15); m.hush(101,106); at(m,G("mburst1",110),107,-5); return m
+def spike():
+    m=Mix(5); at(m,G("csmack2",260),75,-12); at(m,G("cslam2",190),100,-6); m.hush(112,117); at(m,G("starb3",300),118,-9); at(m,G("ccatch2",150,8000),165,-19); return m
 def mix():                                                                              # Bloom
     m=Mix(7); m.put(L("Button Arp Twinkle"),22,-20); m.put(L("leaf2"),98,-21); m.hush(150,180); m.put(L("b_magic3"),180,-8); m.put(L("Button Arp Twinkle"),280,-21); return m
 if __name__=="__main__":
