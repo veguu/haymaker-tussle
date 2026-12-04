@@ -3645,6 +3645,234 @@
      "a fire explosion 0.33"
     ]
    }
+  },
+  {
+   "id": "picks-beamcharge-A",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "beam",
+   "rung": "skill charge",
+   "kind": "single",
+   "sure": true,
+   "what": "Pick round beamcharge, sound A: does it sound like an anime beam charging up? ElevenLabs take, 1.5 s: 'Anime energy beam charging up, a rising whine that keeps building in pitch and loudness as power gathers, ends at its peak'",
+   "words": "almost (they sound like a charge but they dont sound good)",
+   "note": "Of all four new takes: \"the sfx sounds cheap and not quite impactful, too high pitched and too smooth unlike an actual gathering of powerful energy\".",
+   "reading": [
+    "cheap",
+    "too high",
+    "too smooth"
+   ],
+   "files": [
+    "study/masterclass/out/sfx/beam1/charge1.wav"
+   ],
+   "source": "chat 2026-12-04, picks line",
+   "numbers": {
+    "study/masterclass/out/sfx/beam1/charge1.wav": {
+     "sub": -12.6,
+     "body": -5.4,
+     "lowmid": -7.5,
+     "mid": -8.5,
+     "high": -4.7,
+     "sub_minus_body": -7.1,
+     "body_minus_mid": 3.1,
+     "over_2k_pct": 43.7,
+     "low_tone": -7.3,
+     "crest": 29.2,
+     "seconds": 1.48,
+     "attack_ms": 1470,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 5
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/beam1/charge1.wav": [
+     "an electric zap 0.34",
+     "a punch 0.32",
+     "a fire explosion 0.18"
+    ]
+   }
+  },
+  {
+   "id": "picks-beamcharge-B",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "beam",
+   "rung": "skill charge",
+   "kind": "single",
+   "sure": true,
+   "what": "Pick round beamcharge, sound B: does it sound like an anime beam charging up? ElevenLabs take, 1.5 s: 'Anime energy beam charging up, a rising whine that keeps building in pitch and loudness as power gathers, ends at its peak'",
+   "words": "almost (they sound like a charge but they dont sound good)",
+   "note": "Of all four new takes: \"the sfx sounds cheap and not quite impactful, too high pitched and too smooth unlike an actual gathering of powerful energy\".",
+   "reading": [
+    "cheap",
+    "too high",
+    "too smooth"
+   ],
+   "files": [
+    "study/masterclass/out/sfx/beam1/charge2.wav"
+   ],
+   "source": "chat 2026-12-04, picks line",
+   "numbers": {
+    "study/masterclass/out/sfx/beam1/charge2.wav": {
+     "sub": -29.3,
+     "body": -18.0,
+     "lowmid": -9.6,
+     "mid": -5.3,
+     "high": -2.4,
+     "sub_minus_body": -11.3,
+     "body_minus_mid": -12.7,
+     "over_2k_pct": 68.3,
+     "low_tone": -3.2,
+     "crest": 16.0,
+     "seconds": 1.48,
+     "attack_ms": 800,
+     "lows_peak_after_ms": -485,
+     "lows_last_ms": 510
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/beam1/charge2.wav": [
+     "a musical note 0.16",
+     "a punch 0.15",
+     "an electric zap 0.13"
+    ]
+   }
+  },
+  {
+   "id": "picks-beamcharge-C",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "beam",
+   "rung": "skill charge",
+   "kind": "single",
+   "sure": true,
+   "what": "Pick round beamcharge, sound C: does it sound like an anime beam charging up? ElevenLabs take, 1.5 s: 'Anime energy beam charging up, a rising whine that keeps building in pitch and loudness as power gathers, ends at its peak'",
+   "words": "almost (they sound like a charge but they dont sound good)",
+   "note": "Of all four new takes: \"the sfx sounds cheap and not quite impactful, too high pitched and too smooth unlike an actual gathering of powerful energy\".",
+   "reading": [
+    "cheap",
+    "too high",
+    "too smooth"
+   ],
+   "files": [
+    "study/masterclass/out/sfx/beam1/charge3.wav"
+   ],
+   "source": "chat 2026-12-04, picks line",
+   "numbers": {
+    "study/masterclass/out/sfx/beam1/charge3.wav": {
+     "sub": -25.1,
+     "body": -14.5,
+     "lowmid": -13.6,
+     "mid": -4.9,
+     "high": -2.3,
+     "sub_minus_body": -10.6,
+     "body_minus_mid": -9.6,
+     "over_2k_pct": 81.8,
+     "low_tone": -7.3,
+     "crest": 13.0,
+     "seconds": 1.45,
+     "attack_ms": 505,
+     "lows_peak_after_ms": 790,
+     "lows_last_ms": 140
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/beam1/charge3.wav": [
+     "an electric zap 0.30",
+     "a punch 0.21",
+     "an explosion 0.13"
+    ]
+   }
+  },
+  {
+   "id": "picks-beamcharge-D",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "beam",
+   "rung": "skill charge",
+   "kind": "single",
+   "sure": true,
+   "what": "Pick round beamcharge, sound D: does it sound like an anime beam charging up? The old charge of Dawn Cannon (gen_s_gather1), a one-second glint that dies away",
+   "words": "no",
+   "note": "",
+   "reading": [
+    "identity"
+   ],
+   "files": [
+    "study/masterclass/out/sfx/st/gen_s_gather1.wav"
+   ],
+   "source": "chat 2026-12-04, picks line",
+   "numbers": {
+    "study/masterclass/out/sfx/st/gen_s_gather1.wav": {
+     "sub": -29.6,
+     "body": -25.9,
+     "lowmid": -24.4,
+     "mid": -3.1,
+     "high": -3.0,
+     "sub_minus_body": -3.7,
+     "body_minus_mid": -22.8,
+     "over_2k_pct": 94.5,
+     "low_tone": -2.7,
+     "crest": 18.6,
+     "seconds": 1.19,
+     "attack_ms": 70,
+     "lows_peak_after_ms": 40,
+     "lows_last_ms": 195
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/st/gen_s_gather1.wav": [
+     "a punch 0.25",
+     "an electric zap 0.25",
+     "a musical note 0.20"
+    ]
+   }
+  },
+  {
+   "id": "picks-beamcharge-E",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "beam",
+   "rung": "skill charge",
+   "kind": "single",
+   "sure": true,
+   "what": "Pick round beamcharge, sound E: does it sound like an anime beam charging up? ElevenLabs take, 1.5 s: 'Anime energy beam charging up, a rising whine that keeps building in pitch and loudness as power gathers, ends at its peak'",
+   "words": "almost (they sound like a charge but they dont sound good)",
+   "note": "Of all four new takes: \"the sfx sounds cheap and not quite impactful, too high pitched and too smooth unlike an actual gathering of powerful energy\".",
+   "reading": [
+    "cheap",
+    "too high",
+    "too smooth"
+   ],
+   "files": [
+    "study/masterclass/out/sfx/beam1/charge4.wav"
+   ],
+   "source": "chat 2026-12-04, picks line",
+   "numbers": {
+    "study/masterclass/out/sfx/beam1/charge4.wav": {
+     "sub": -23.7,
+     "body": -14.9,
+     "lowmid": -12.9,
+     "mid": -5.1,
+     "high": -2.2,
+     "sub_minus_body": -8.8,
+     "body_minus_mid": -9.7,
+     "over_2k_pct": 78.1,
+     "low_tone": -4.6,
+     "crest": 18.1,
+     "seconds": 1.48,
+     "attack_ms": 1475,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 5
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/beam1/charge4.wav": [
+     "an electric zap 0.19",
+     "a punch 0.13",
+     "a drum 0.11"
+    ]
+   }
   }
  ],
  "references": [
@@ -3791,6 +4019,15 @@
    "about": "pick rounds beamcharge and beamfire, single sounds: does it sound like an anime beam charging up (A charge1, B charge2, C charge3, D the old gather1, E charge4) / firing (A fire3, B fire4, C fire1, D the old light1, E fire2). New ElevenLabs takes: 'Anime energy beam charging up, a rising whine that keeps building in pitch and loudness as power gathers, ends at its peak' 1.5 s; 'Anime energy beam firing, a sudden explosive blast then a sustained roaring laser beam held at full power, deep and intense' 2.5 s",
    "expect": "charge: A=yes B=almost C=yes D=no (a glint) E=almost. fire: A=almost (the best) B=no (an explosion, not a beam) C=almost D=no (muffled) E=almost; no fire take is a clean yes because they fade after about 1.2 s",
    "why": "Shape against the Cero and Kamehameha: the references' charge holds its level and gets brighter over 3 s; the old charge fell 40 dB in a second, the new ones hold (-2 to +1 dB) and brighten by about 2 kHz; charge1 peaks last and the listening model hears 'energy charging up' most in charge3 (0.51). The references' release holds 2 to 3.5 s; the old one was near its loudest for 0.45 s, the new ones 1.1 to 1.4 s (fire3 longest), so better but not held.",
+   "outcome": "charge half answered: A=almost B=almost C=almost D=no E=almost (I said yes for A and C): 3 of 5. The shape now reads as a charge, but all four are 'cheap ... too high pitched and too smooth unlike an actual gathering of powerful energy'. Fire half not answered yet.",
+   "right": null
+  },
+  {
+   "n": 11,
+   "date": "2026-12-04",
+   "about": "blend ladder charge2: a beam charge in seven blends, 1 nearly all deep growl (beam2/growl2: 'Massive energy gathering, deep rumbling growl swelling louder, crackling electricity building on top, heavy and menacing') to 7 nearly all rising whine (beam1/charge3, called 'too high pitched and too smooth'), 6 dB a step, one loudness",
+   "expect": "best=4 ok=3-5; closer to gathering power than either take alone, but may still be called cheap",
+   "why": "The Cero's charge measures centre 1033 Hz, 46 % of its energy under 300 Hz, level fluttering 25 %. Step 4 measures 1192 Hz, 70 %, 20.5 %; step 5 2324 Hz, 39 %, 14 %; step 3 530 Hz, 88 %, 27.5 %. So the Cero lies between 4 and 5, nearer 4. The whine alone was 3645 Hz, 1 %, 14 %; the growl alone 259 Hz, 96 %, 36 %.",
    "outcome": null,
    "right": null
   }
