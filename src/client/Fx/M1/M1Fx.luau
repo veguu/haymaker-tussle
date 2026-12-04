@@ -311,6 +311,18 @@ type Rig = {
 	use: number,
 }
 local rigs: { [any]: { Rig } } = {}
+local loops: { [any]: boolean } = {} -- whether a layer list has a looping emitter: its caller switches it off, so it is never reused
+local function hasLoop(layers: { Layer }): boolean
+	if loops[layers] == nil then
+		loops[layers] = false
+		for _, layer in layers do
+			if layer.loop then
+				loops[layers] = true
+			end
+		end
+	end
+	return loops[layers]
+end
 local PARK = CFrame.new(0, -400, 0)
 local FAR = 220 -- studs from the camera: past this an M1's effects are a speck
 
@@ -405,7 +417,9 @@ function M1Fx.play(
 			return {}
 		end
 	end
-	local rig = if opts.pooled then takeRig(layers, body, opts.name) else nil
+	local rig = if opts.pooled and not hasLoop(layers)
+		then takeRig(layers, body, opts.name)
+		else nil
 	local use = if rig then rig.use else 0
 	local carrier = if rig then rig.carrier else carrierOn(body, opts.name)
 	local emitters: { ParticleEmitter } = {}

@@ -7,7 +7,8 @@
 -- a server decision here: two characters closing fast both get a shove, well under a propel,
 -- along the line they collided on. The faster one has a small edge. Core/Combat.bumpOutcome decides it.
 --
--- KNOWN GAP: a cheating client could ignore a knockback sent to it. Not handled yet.
+-- KNOWN GAP: a cheating client could ignore a knockback sent to it, or fly. Both are WATCHED (below), never acted on: a
+-- line in the server's log for someone who keeps doing it. Snapping players back would punish bad connections first.
 
 local Players = game:GetService("Players")
 local PhysicsService = game:GetService("PhysicsService")
@@ -79,6 +80,78 @@ function KnockbackService:RegisterBody(model: Model)
 	model.DescendantAdded:Connect(setGroup)
 end
 
+-- Of a player's last WATCH_LAUNCHES strong launches, how many barely moved them.
+local WATCH_SPEED = 60
+local WATCH_SECONDS = 0.5
+local WATCH_LAUNCHES, WATCH_IGNORED = 8, 7
+local watched: { [Player]: { launches: number, ignored: number } } = setmetatable(
+	{},
+	{ __mode = "k" }
+) :: any
+local function watchLaunch(player: Player, target: Model, x: number, z: number)
+	local speed = math.sqrt(x * x + z * z)
+	local root = Combatants.rootOf(target)
+	if speed < WATCH_SPEED or not root then
+		return
+	end
+	local from = root.Position
+	task.delay(WATCH_SECONDS + player:GetNetworkPing(), function()
+		if not root.Parent or player.Character ~= target then
+			return
+		end
+		local moved = root.Position - from
+		local along = (moved.X * x + moved.Z * z) / speed
+		local seen = watched[player] or { launches = 0, ignored = 0 }
+		watched[player] = seen
+		seen.launches += 1
+		if along < speed * WATCH_SECONDS * 0.1 then
+			seen.ignored += 1
+		end
+		if seen.launches >= WATCH_LAUNCHES then
+			if seen.ignored >= WATCH_IGNORED then
+				warn(
+					`[Watch] {player.Name} ({player.UserId}) hardly moved in {seen.ignored} of {seen.launches} launches`
+				)
+			end
+			seen.launches, seen.ignored = 0, 0
+		end
+	end)
+end
+
+-- Up in the air over nothing and not coming down, for FLY_SECONDS in a row.
+local FLY_SECONDS = 6
+local aloft: { [Player]: { y: number, seconds: number } } = setmetatable({}, { __mode = "k" }) :: any
+local function watchFlying()
+	for _, player in Players:GetPlayers() do
+		local character = player.Character
+		local root = character and Combatants.rootOf(character)
+		local last = aloft[player]
+		if
+			not character
+			or not root
+			or player:GetAttribute("HT_InRound") ~= true
+			or player:GetAttribute("HT_AdminGuard") == true
+			or character:GetAttribute("HT_Ultimate") ~= nil
+			or character:GetAttribute("HT_Spectating") ~= nil
+		then
+			aloft[player] = nil
+			continue
+		end
+		local params = RaycastParams.new()
+		params.FilterType = Enum.RaycastFilterType.Exclude
+		params.FilterDescendantsInstances = { character }
+		local y = root.Position.Y
+		local held = last ~= nil
+			and y > last.y - 3
+			and workspace:Raycast(root.Position, Vector3.new(0, -25, 0), params) == nil
+		local seconds = if held and last then last.seconds + 1 else 0
+		if seconds == FLY_SECONDS then
+			warn(`[Watch] {player.Name} ({player.UserId}) has been up in the air for {seconds} s`)
+		end
+		aloft[player] = { y = y, seconds = seconds }
+	end
+end
+
 --- Launches a target. `up` applies if it's on the ground, `airUp` if it's in the air.
 --- `speedKeep` is the share of running speed it keeps; left out, the normal hit rule applies.
 --- `selfRecoil` marks what a punch costs its own thrower, which isn't a hit and works differently in
@@ -98,6 +171,9 @@ function KnockbackService:Launch(
 	end
 	if player then
 		self._remote:FireClient(player, Vector3.new(x, up, z), airUp, speedKeep, selfRecoil)
+		if not selfRecoil then
+			watchLaunch(player, target, x, z)
+		end
 	else
 		Knit.GetService("DummyService"):ApplyKnockback(target, x, z, up, airUp, speedKeep)
 	end
@@ -307,6 +383,12 @@ function KnockbackService:KnitInit()
 end
 
 function KnockbackService:KnitStart()
+	task.spawn(function()
+		while true do
+			task.wait(1)
+			watchFlying()
+		end
+	end)
 	local function onCharacter(character: Model)
 		self:RegisterBody(character)
 	end

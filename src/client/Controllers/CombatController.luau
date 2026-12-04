@@ -64,7 +64,11 @@ local function addStaggerLabel(model: Instance)
 	end
 	-- Only training dummies carry a permanent label. Opponents get the HUD's one target chip, and
 	-- your own stagger is on your panel.
-	if model:GetAttribute("HT_Dummy") ~= true or model:GetAttribute("HT_Bot") == true then
+	if
+		model:GetAttribute("HT_Dummy") ~= true
+		or model:GetAttribute("HT_Bot") == true
+		or model:GetAttribute("HT_FillBot") ~= nil -- a round's bots are opponents
+	then
 		return
 	end
 	local head = model:WaitForChild("Head", 5)
@@ -141,6 +145,7 @@ function CombatController:KnitStart()
 	-- How many punches this client has asked for. The server counts them too and says which one each answer is for:
 	-- at a medium ping the answer to one punch comes after the next has been thrown, and must not be taken for its.
 	local sent = 0
+	local latest: number? = nil -- the swing out now: which punch, or nil for another move (its answers have no number)
 	local shownAt: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any -- contacts already shown here
 
 	-- The class profile worn (Config/CombatConfig.Classes, the HT_Class attribute): it paces the M1.
@@ -319,6 +324,7 @@ function CombatController:KnitStart()
 		-- A class that shoots (the Sniper) does not glide at its target in the air: it shoots while it falls.
 		movement:PunchThrown(swing, kind ~= "chain", class.AirShot == true)
 		sent += 1
+		latest = sent
 		request:FireServer()
 		self.PunchEvent:Fire("thrown")
 		local outcome = Moves.classOutcome(
@@ -459,6 +465,7 @@ function CombatController:KnitStart()
 		if not character or not canPunch(character) or (not force and now < readyAt()) then
 			return false
 		end
+		latest = nil
 		endlag:Start(if side == "Uppercut" then side else "Punch", windup + punchCfg.ActiveSeconds)
 		undoPress, undoSide = lastPress, nextSide
 		lastPress = now
@@ -530,6 +537,7 @@ function CombatController:KnitStart()
 			return false
 		end
 		buffered = nil
+		latest = nil
 		move.last = now
 		undoPress, undoSide = lastPress, nextSide
 		lastPress = now
@@ -733,8 +741,8 @@ function CombatController:KnitStart()
 				if kind == "hit" or kind == "miss" or kind == "refused" or kind == "cancelled" then
 					self.PunchEvent:Fire(kind)
 				end
-				-- The answer to an earlier punch: the one out now is not it, and keeps its timing and its swing.
-				if type(serial) == "number" and serial ~= sent then
+				-- The answer to an earlier swing: the one out now is not it, and keeps its timing and its swing.
+				if serial ~= latest then
 					if kind == "hit" then
 						lastLanded = os.clock()
 					end

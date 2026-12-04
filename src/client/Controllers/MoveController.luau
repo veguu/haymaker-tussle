@@ -544,7 +544,12 @@ function MoveController:KnitStart()
 			if action then
 				perform(action, ctx, now)
 			elseif name == "Space" then
-				spaceAt = if inAir and ctx.canAct and machine.used.Space then now else nil
+				spaceAt = if inAir
+						and ctx.canAct
+						and machine.used.Space
+						and not machine.combo
+					then now
+					else nil
 			end
 			return action
 		end
