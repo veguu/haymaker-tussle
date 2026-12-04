@@ -27,6 +27,8 @@ def dawn():
     m=Mix(5); m.put(G("gather1",150),12,-17); m.hush(76,80); at(m,G("light1"),84,-6); return m
 def claw():
     m=Mix(5); at(m,G("claw1",150,7000),61,-18); at(m,G("clawb1",90,8500),75,-7); return m
+def moon():
+    m=Mix(5); at(m,G("moonthrow3",150,9000),55,-17); at(m,G("starb2",200),108,-6); return m
 def mix():                                                                              # Bloom
     m=Mix(7); m.put(L("Button Arp Twinkle"),22,-20); m.put(L("leaf2"),98,-21); m.hush(150,180); m.put(L("b_magic3"),180,-8); m.put(L("Button Arp Twinkle"),280,-21); return m
 if __name__=="__main__":
