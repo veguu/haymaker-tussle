@@ -1314,20 +1314,20 @@
    "source": "chat 2026-12-03",
    "numbers": {
     "study/masterclass/out/sfx/cosmo.wav": {
-     "sub": -16.5,
-     "body": -3.3,
-     "lowmid": -5.8,
-     "mid": -8.3,
-     "high": -10.1,
-     "sub_minus_body": -13.2,
-     "body_minus_mid": 5.0,
-     "over_2k_pct": 16.6,
-     "low_tone": -3.8,
-     "crest": 24.6,
-     "seconds": 2.83,
-     "attack_ms": 1360,
+     "sub": -6.3,
+     "body": -4.8,
+     "lowmid": -6.3,
+     "mid": -9.1,
+     "high": -11.3,
+     "sub_minus_body": -1.5,
+     "body_minus_mid": 4.3,
+     "over_2k_pct": 12.5,
+     "low_tone": -4.9,
+     "crest": 20.0,
+     "seconds": 2.86,
+     "attack_ms": 1385,
      "lows_peak_after_ms": 0,
-     "lows_last_ms": 35
+     "lows_last_ms": 155
     },
     "study/masterclass/out/sfx/cross.wav": {
      "sub": -2.1,
@@ -1460,9 +1460,9 @@
    },
    "heard": {
     "study/masterclass/out/sfx/cosmo.wav": [
-     "a punch 0.39",
-     "an electric zap 0.31",
-     "an explosion 0.29"
+     "an explosion 0.39",
+     "a punch 0.35",
+     "a fire explosion 0.33"
     ],
     "study/masterclass/out/sfx/cross.wav": [
      "a fire explosion 0.53",
@@ -3430,6 +3430,221 @@
    "reading": [],
    "files": [],
    "source": "chat 2026-12-04, pairs line"
+  },
+  {
+   "id": "pairs-mix3-a",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "moon",
+   "rung": "skill",
+   "kind": "mix",
+   "sure": true,
+   "what": "Pair round mix3, row a: Moonburst's whole mix as it is against the same with its burst's 110 Hz low cut off. Heard blind, by sound alone, at real levels, on headphones",
+   "words": "same (both are good, they have different loudness fitting for the intensity of the hit. however theres this weird bassy rattle in the explosion that sounds odd.)",
+   "reading": [
+    "identity"
+   ],
+   "files": [
+    "study/masterclass/out/sfx/moon.wav"
+   ],
+   "source": "chat 2026-12-04, pairs line",
+   "numbers": {
+    "study/masterclass/out/sfx/moon.wav": {
+     "sub": -19.8,
+     "body": -4.3,
+     "lowmid": -4.1,
+     "mid": -8.5,
+     "high": -10.6,
+     "sub_minus_body": -15.5,
+     "body_minus_mid": 4.2,
+     "over_2k_pct": 13.9,
+     "low_tone": -3.9,
+     "crest": 23.4,
+     "seconds": 3.0,
+     "attack_ms": 920,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 660
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/moon.wav": [
+     "an explosion 0.31",
+     "a punch 0.31",
+     "a fire explosion 0.30"
+    ]
+   }
+  },
+  {
+   "id": "pairs-mix3-b",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "cube",
+   "rung": "skill",
+   "kind": "mix",
+   "sure": true,
+   "what": "Pair round mix3, row b: Cube Spike's whole mix against the same with its slam's 190 Hz low cut off. Heard blind, by sound alone, at real levels, on headphones",
+   "words": "same (both are pretty bad, sounds like ping pong hits and none of them sound impactful at all.)",
+   "reading": [
+    "identity"
+   ],
+   "files": [
+    "study/masterclass/out/sfx/spike.wav"
+   ],
+   "source": "chat 2026-12-04, pairs line",
+   "numbers": {
+    "study/masterclass/out/sfx/spike.wav": {
+     "sub": -29.4,
+     "body": -8.0,
+     "lowmid": -3.4,
+     "mid": -5.2,
+     "high": -10.8,
+     "sub_minus_body": -21.4,
+     "body_minus_mid": -2.8,
+     "over_2k_pct": 15.3,
+     "low_tone": -5.3,
+     "crest": 30.8,
+     "seconds": 2.74,
+     "attack_ms": 420,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 60
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/spike.wav": [
+     "a punch 0.31",
+     "a drum 0.23",
+     "a heavy body blow 0.19"
+    ]
+   }
+  },
+  {
+   "id": "pairs-mix3-c",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "lightning",
+   "rung": "skill",
+   "kind": "mix",
+   "sure": true,
+   "what": "Pair round mix3, row c: Thunder Fall's whole mix against the same with its landing's 60 Hz low cut off. Heard blind, by sound alone, at real levels, on headphones",
+   "words": "same (both sound very low quality and cannot be comprehended. i know its the lightning strike, but it sounds nothing like one and is very muffled. it may sound like a real strike if you are indoors maybe, but i want the anime feel.)",
+   "reading": [
+    "identity"
+   ],
+   "files": [
+    "study/masterclass/out/sfx/thunder.wav"
+   ],
+   "source": "chat 2026-12-04, pairs line",
+   "numbers": {
+    "study/masterclass/out/sfx/thunder.wav": {
+     "sub": -15.7,
+     "body": -5.9,
+     "lowmid": -4.5,
+     "mid": -6.4,
+     "high": -8.8,
+     "sub_minus_body": -9.8,
+     "body_minus_mid": 0.5,
+     "over_2k_pct": 20.8,
+     "low_tone": -2.8,
+     "crest": 20.9,
+     "seconds": 2.89,
+     "attack_ms": 1105,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 925
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/thunder.wav": [
+     "a punch 0.40",
+     "an explosion 0.39",
+     "a fire explosion 0.36"
+    ]
+   }
+  },
+  {
+   "id": "pairs-mix3-d",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "beam",
+   "rung": "skill",
+   "kind": "mix",
+   "sure": true,
+   "what": "Pair round mix3, row d: Dawn Cannon's whole mix against the same with its blast's 70 Hz low cut off. Heard blind, by sound alone, at real levels, on headphones",
+   "words": "same (both sound similar, i dont think these sounds are fitting for a beam. the release part sounds bad and muffled and nothing like a laser shot. and the charge up sounds only like a glint and nothing like an actual charge. look at any anime beam like cero or kamehameha for how stuff like this should work. also the glint part doesnt really sound very nice i probably shouldve mentioned this earlier. listen to one piece pika pika for a better glint sound.)",
+   "reading": [
+    "identity"
+   ],
+   "files": [
+    "study/masterclass/out/sfx/dawn.wav"
+   ],
+   "source": "chat 2026-12-04, pairs line",
+   "numbers": {
+    "study/masterclass/out/sfx/dawn.wav": {
+     "sub": -15.0,
+     "body": -5.1,
+     "lowmid": -5.0,
+     "mid": -6.3,
+     "high": -9.8,
+     "sub_minus_body": -9.9,
+     "body_minus_mid": 1.2,
+     "over_2k_pct": 19.7,
+     "low_tone": -2.4,
+     "crest": 20.3,
+     "seconds": 2.39,
+     "attack_ms": 1255,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 405
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/dawn.wav": [
+     "a punch 0.37",
+     "an explosion 0.34",
+     "a fire explosion 0.24"
+    ]
+   }
+  },
+  {
+   "id": "pairs-mix3-e",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "fist",
+   "rung": "skill",
+   "kind": "mix",
+   "sure": true,
+   "what": "Pair round mix3, row e: Star Crusher with the skill punch s5 against the same punch 3 dB louder. Heard blind, by sound alone, at real levels, on headphones",
+   "words": "the quieter one (id rather you not play multiple sounds at the same time especially when they play quite far away from each other, i pressed the 2nd sound before the 1st even finished because i didnt know there was more. either way neither really sounds impactful or good like an anime. i think we might need more references, i can compare these glint sound all i want but the sound itself just isnt good.)",
+   "reading": [
+    "identity"
+   ],
+   "files": [
+    "study/masterclass/out/sfx/cosmo.wav"
+   ],
+   "source": "chat 2026-12-04, pairs line",
+   "numbers": {
+    "study/masterclass/out/sfx/cosmo.wav": {
+     "sub": -6.3,
+     "body": -4.8,
+     "lowmid": -6.3,
+     "mid": -9.1,
+     "high": -11.3,
+     "sub_minus_body": -1.5,
+     "body_minus_mid": 4.3,
+     "over_2k_pct": 12.5,
+     "low_tone": -4.9,
+     "crest": 20.0,
+     "seconds": 2.86,
+     "attack_ms": 1385,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 155
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/cosmo.wav": [
+     "an explosion 0.39",
+     "a punch 0.35",
+     "a fire explosion 0.33"
+    ]
+   }
   }
  ],
  "references": [
@@ -3474,6 +3689,18 @@
     "QlvfbPbCYCM",
     "C2vCVdNRLms"
    ]
+  },
+  {
+   "name": "Cero (Bleach), Kamehameha (Dragon Ball)",
+   "good_for": "how a beam works: a real charge-up, then a release like a laser shot",
+   "words": "look at any anime beam like cero or kamehameha for how stuff like this should work",
+   "ids": []
+  },
+  {
+   "name": "Kizaru's Pika Pika (One Piece)",
+   "good_for": "a glint that sounds nice",
+   "words": "listen to one piece pika pika for a better glint sound",
+   "ids": []
   }
  ],
  "predictions": [
@@ -3555,6 +3782,15 @@
    "about": "pair round mix3: which version of the skill sounds better, by sound alone at real levels (a Moonburst as it is vs its burst with the 110 Hz low cut off; b Cube Spike vs its slam with the 190 Hz cut off; c Thunder Fall vs its landing with the 60 Hz cut off; d Dawn Cannon vs its blast with the 70 Hz cut off; all at the same peak; e Star Crusher with s5 vs s5 3 dB louder). The changed version plays as: a=2 b=2 c=2 d=1 e=2",
    "expect": "a=2 b=2 c=same d=same e=2: lows back wins clearly on Moonburst and Cube Spike, is hard to hear on Thunder Fall and Dawn Cannon, and Star Crusher's punch is better 3 dB up",
    "why": "Every hit the owner has liked is sub-led. With the cut off, Moonburst goes from sub 15.5 dB under its body to 2.2 over, and Cube Spike's slam from 21 under to 4 over: large changes toward the fire hit they like. Thunder Fall and Dawn Cannon only move from about 10 under to 3 under, and neither gets louder, so those may be 'same'. Ink Rise liked +3; the risk on e is that Star Crusher's punch is followed at once by the galaxy sound. Risk on a and b: 'too bassy' was a complaint before, for pitched or long lows.",
+   "outcome": "a=same b=same c=same d=same e=1 (the quieter one). 2 of 5 right (c, d). The lows did not matter anywhere: the owner's notes are about what the sounds ARE (ping pong hits, a muffled strike with no anime feel, nothing like a beam or a charge, a glint that is not nice) and about the test page (a whole mix with gaps under one button).",
+   "right": "wrong"
+  },
+  {
+   "n": 10,
+   "date": "2026-12-04",
+   "about": "pick rounds beamcharge and beamfire, single sounds: does it sound like an anime beam charging up (A charge1, B charge2, C charge3, D the old gather1, E charge4) / firing (A fire3, B fire4, C fire1, D the old light1, E fire2). New ElevenLabs takes: 'Anime energy beam charging up, a rising whine that keeps building in pitch and loudness as power gathers, ends at its peak' 1.5 s; 'Anime energy beam firing, a sudden explosive blast then a sustained roaring laser beam held at full power, deep and intense' 2.5 s",
+   "expect": "charge: A=yes B=almost C=yes D=no (a glint) E=almost. fire: A=almost (the best) B=no (an explosion, not a beam) C=almost D=no (muffled) E=almost; no fire take is a clean yes because they fade after about 1.2 s",
+   "why": "Shape against the Cero and Kamehameha: the references' charge holds its level and gets brighter over 3 s; the old charge fell 40 dB in a second, the new ones hold (-2 to +1 dB) and brighten by about 2 kHz; charge1 peaks last and the listening model hears 'energy charging up' most in charge3 (0.51). The references' release holds 2 to 3.5 s; the old one was near its loudest for 0.45 s, the new ones 1.1 to 1.4 s (fire3 longest), so better but not held.",
    "outcome": null,
    "right": null
   }
