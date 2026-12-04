@@ -23,7 +23,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
-G = os.path.join(HERE, "..", "out", "suite", "castle_game")
+G = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--game=")), os.path.join(HERE, "..", "out", "suite", "castle_game"))  # (map4s-5: a delta build's folder)
 OUT = os.path.join(ROOT, "src", "shared", "Config", "CastleLife")
 LIMIT = 40000
 SPLIT = {"Crowd": 20000}  # a piece that keeps its two modules (Crowd_1, Crowd_2 are in the place) though it would fit in one
