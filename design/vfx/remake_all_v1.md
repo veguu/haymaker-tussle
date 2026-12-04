@@ -87,13 +87,23 @@ That is about forty-five effects. It is several sessions of work, not one.
   source, and report at the end of each pass.
 - Sounds are not part of this. An effect keeps the sound it has.
 
-## Open questions
+## Scope, settled by the owner (2026-12-03)
 
-1. **Does "all" include what you approved?** The dash dust puff ("Looks right"), the Frost ice eruption (17 rounds
-   with you), the fireball blast ("that was pretty good"), the dragon coil ("Yes, put it in"), the footsteps and
-   the two drawn impact frames. My suggestion: keep those six as they are and rebuild round them.
-2. **Is the Boxer's M1 the right first example**, or would you rather judge the standard on a special?
-3. **Are the ultimates in this job**, or left for later?
+"the remake will involve everything vfx, dont worry about animations though right now."
+
+- **Everything is remade**, including the six pieces approved before: the dash dust puff, the Frost ice eruption,
+  the fireball blast, the dragon coil, the footsteps and the two drawn impact frames. The approved versions are
+  the bar to beat: each new one is filmed beside the old one, and the old one stays in Git.
+- **The ultimates are in.** They are still done last. My reading of "everything vfx": their impact frames and
+  screen tints count as effects; their camera moves do not.
+- **No animation work.** Every effect is fitted to the clips as they are now: their strike frames, reach and
+  poses. Where a clip makes an effect look wrong (a fist that stops short, a hit hidden by the body), I note it
+  for later and do not touch the clip.
+
+## Still open
+
+- **The first example.** Unanswered, so I take my own pick: the Boxer's M1. Say if you would rather judge the
+  standard on a special.
 
 ## What I am unsure of
 
