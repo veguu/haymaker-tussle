@@ -21,10 +21,10 @@ MOVES = {  # the clip's name in the game: its script, the hit frame and the fram
     "BoxGut": dict(script="gut.py", strike=43, hold=39),
     "BoxHook": dict(script="counter.py", strike=18, hold=12),  # the counter's name in the game
     # the basic punches, one string (their feet are Core/Legs': these legs only show where it hands over)
-    "JabLeft": dict(script="m1.py", strike=10),
-    "JabRight": dict(script="m1.py", strike=10),
-    "BoxHookLeft": dict(script="m1.py", strike=10),
-    "StraightRight": dict(script="m1.py", strike=14),
+    "JabLeft": dict(script="eclipse_m1.py", strike=10),
+    "JabRight": dict(script="eclipse_m1.py", strike=10),
+    "BoxHookLeft": dict(script="eclipse_m1.py", strike=10),
+    "StraightRight": dict(script="eclipse_m1.py", strike=14),
     "BoxCharged": dict(script="charged.py", strike=21, hold=12),
     # the other kits', a file each (KitMoves): `limb` is what lands
     "BrzHit1": dict(script="bruiser.py", strike=12, limb="Left Arm"),
@@ -120,7 +120,7 @@ HEAD = [
 files = {}
 baked = {}
 for name, move in MOVES.items():
-    punch = move["script"] in ("m1.py", "charged.py")
+    punch = move["script"] in ("eclipse_m1.py", "charged.py")
     module = "".join(word.capitalize() for word in move["script"][:-3].split("_"))
     file = f"KitMoves/{module}" if "limb" in move or "whole" in move else "AnimClipsBoxerPunches" if punch else "AnimClipsBoxer"
     lines = files.setdefault(file, [*HEAD])

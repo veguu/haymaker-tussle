@@ -68,4 +68,36 @@ return {
 			end
 		end
 	end,
+	["after a punch he walks through it: no foot is pulled back, and none snaps into place"] = function()
+		for _, side in { 1, -1 } do
+			local w = Legs.new(0, 0, 0)
+			Legs.punch(w, 0, -0.8, side, 0)
+			local at, speed = 0, 26
+			local last = {} :: { [string]: { number } }
+			for frame = 1, 90 do
+				-- into range, then after whoever he knocked back, then to a stop
+				if frame > 2 and frame < 10 then
+					speed = 0
+				elseif frame < 27 then
+					speed = if frame < 10 then speed else speed + 0.75
+				else
+					speed = math.max(speed - 0.67, 0)
+				end
+				at += speed / 60
+				Legs.watch(w, 1 / 60, CFrame.Angles(0, if frame < 26 then 1 else 0.2, 0))
+				Legs.update(w, 1 / 60, 0, -at, 0, -speed, 0)
+				for name, foot in { right = w.right, left = w.left } do
+					local before = last[name] or { -foot.z, 0 }
+					local step = -foot.z - before[1]
+					if frame > 13 then
+						assert(step > -0.02, `the {name} foot was pulled back`)
+						assert(math.abs(step - before[2]) < 0.25, `the {name} foot jumped`)
+					end
+					last[name] = { -foot.z, step }
+				end
+			end
+			assert(math.abs(-w.left.z - (at + Legs.STANCE)) < 0.25, "the left foot ends in front")
+			assert(math.abs(-w.right.z - (at - Legs.STANCE)) < 0.25, "and the right one behind")
+		end
+	end,
 }

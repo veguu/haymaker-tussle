@@ -35,6 +35,8 @@ export type Foot = {
 	seconds: number,
 	out: number, -- where a punch's step lands, from where the punch ends
 	drag: number, -- 0 to 1: how much the toes are being pulled along behind him
+	fromUp: number, -- how high the foot already was as this step began
+	through: number, -- 1 while it walks through after a punch, to its place in the stance; 0 for a walking step
 }
 export type Walker = {
 	right: Foot,
@@ -42,6 +44,7 @@ export type Walker = {
 	goal: { number }?, -- where a punch is taking the body
 	home: boolean, -- the punch is over: back to the stance
 	since: number, -- seconds since the last punch
+	follow: boolean, -- a punch was thrown, and he has not walked off since
 	turn: number, -- how far the torso has turned in it
 	lag: { number }, -- what the body still has to travel to the eye, in two soft stages (x, z, x, z)
 	bob: number,
@@ -63,6 +66,16 @@ Legs.TRAIL = 1.15 -- the other foot is left this far behind him, and from there 
 Legs.HIGH = 0.8 -- how far a long step lifts the foot
 Legs.BEHIND = 0.5 -- walking, the foot further behind than this is the next to step
 Legs.MOVING = 3 -- studs/s: slower than this is standing
+-- AFTER A PUNCH he follows whoever he knocked back. The foot that stepped stays, the body carries on over it and the other foot
+-- walks through to its place in the stance, in one arc: never a rushed walking step that overshoots and is pulled back (the owner,
+-- 2026-12-03: "it would probably be more natural if the rest of the body followed the step forward rather than suddenly bringing
+-- the leg back"; then "snaps into place sorta. not smooth like actual step").
+Legs.THROUGH = 0.32 -- seconds that takes
+Legs.THROUGH_FROM = 0.26 -- it sets off this long after the punch was thrown, once the body moves on past where that took it
+Legs.THROUGH_HIGH = 0.55 -- and how far it lifts the foot
+Legs.FOLLOW_SECONDS = 1 -- this long after a punch, moving slower than FOLLOW_SPEED (studs/s), he is still following
+Legs.FOLLOW_SPEED = 15
+Legs.COAST = 0.6 -- he is slowing down: the share of his speed he will keep, on the way to where he stops
 
 local function turned(x: number, z: number, heading: number): (number, number)
 	local c, s = math.cos(heading), math.sin(heading)
@@ -90,6 +103,8 @@ local function foot(side: number, x: number, z: number, heading: number): Foot
 		seconds = 0.15,
 		out = 0,
 		drag = 0,
+		fromUp = 0,
+		through = 0,
 	}
 end
 
@@ -100,6 +115,7 @@ function Legs.new(x: number, z: number, heading: number): Walker
 		left = foot(-1, x, z, heading),
 		home = false,
 		since = 9,
+		follow = false,
 		turn = 0,
 		lag = { 0, 0, 0, 0 },
 		bob = 0,
@@ -107,7 +123,7 @@ function Legs.new(x: number, z: number, heading: number): Walker
 end
 
 local function lift(f: Foot, seconds: number)
-	f.swing, f.fromX, f.fromZ, f.seconds = 0, f.x, f.z, seconds
+	f.swing, f.fromX, f.fromZ, f.fromUp, f.seconds, f.through = 0, f.x, f.z, f.up, seconds, 0
 end
 
 --- A punch was thrown that will carry the body to x, z, with the right hand (side 1) or the left (-1): that leg comes through.
@@ -118,8 +134,9 @@ function Legs.punch(w: Walker, x: number, z: number, side: number, heading: numb
 		f, other = other, f
 	end
 	other.swing, other.step = nil, 0 -- wherever it was going, it is the one being left behind now
+	other.drag = math.max(other.drag, math.min(other.up / 0.3, 1)) -- and comes down softly
 	lift(f, Legs.STEP)
-	w.goal, w.home, w.since, w.turn = { x, z }, false, 0, 0
+	w.goal, w.home, w.since, w.turn, w.follow = { x, z }, false, 0, 0, true
 	-- the body ends up between its feet, so with the other foot still in front this one steps on the spot
 	local fx, fz = turned(0, -1, heading)
 	f.out = if kick
@@ -181,11 +198,30 @@ function Legs.update(
 	local function behind(f: Foot): number
 		return -((f.x - x) * dx + (f.z - z) * dz)
 	end
-	if w.goal and (w.home or (x - w.goal[1]) * dx + (z - w.goal[2]) * dz > 0.5) then
+	local past = if w.goal then (x - w.goal[1]) * dx + (z - w.goal[2]) * dz else 0
+	if w.goal and (w.home or past > if w.since > Legs.THROUGH_FROM then 0.1 else 0.5) then
 		w.goal = nil -- over, or carried on past where the punch was taking him: he is walking now
 	end
 	local pace = math.clamp(2.2 * Legs.REACH / math.max(speed, 0.1), 0.1, 0.34) -- a walking step, at this speed
-	if moving and not w.goal then
+	if speed >= Legs.FOLLOW_SPEED and not w.goal or w.since > Legs.FOLLOW_SECONDS then
+		w.follow = false -- he is off somewhere: walking, or running
+	end
+	if moving and not w.goal and w.follow then
+		w.home = false
+		for _, f in { right, left } do
+			local other = if f == right then left else right
+			-- how far it is from its place in the stance; the second foot sets off while the first is still on its way
+			local short = behind(f) - f.side * Legs.STANCE
+			if
+				short > 0.4
+				and not f.swing
+				and (if other.swing then other.swing > 0.5 else behind(f) >= behind(other))
+			then
+				lift(f, Legs.THROUGH)
+				f.through = 1
+			end
+		end
+	elseif moving and not w.goal then
 		w.home = false
 		local last = if behind(right) > behind(left) then right else left
 		for _, f in { right, left } do
@@ -218,6 +254,15 @@ function Legs.update(
 			local hx, hz =
 				turned(f.side * Legs.WIDTH, if moving then 0 else f.side * Legs.STANCE, heading)
 			local tx, tz = x + hx + dx * ahead + vx * left_, z + hz + dz * ahead + vz * left_
+			if not w.follow then
+				f.through = math.max(f.through - dt * 6, 0) -- he didn't stop after all: it becomes a walking step
+			end
+			if f.through > 0 and not w.goal then
+				local px, pz = turned(f.side * Legs.WIDTH, f.side * Legs.STANCE, heading)
+				local rest = left_ * Legs.COAST
+				tx += (x + px + vx * rest - tx) * f.through
+				tz += (z + pz + vz * rest - tz) * f.through
+			end
 			if w.goal then
 				local sx, sz = turned(f.side * Legs.WIDTH, 0, heading)
 				-- how far ahead of the hips that spot will be as the foot lands
@@ -236,7 +281,12 @@ function Legs.update(
 			local onward = (tx - f.fromX) * fx + (tz - f.fromZ) * fz
 			-- up first, then forward and down
 			f.up = bump(if w.goal then u ^ 0.85 else u)
-				* math.clamp(0.12 + far * 0.25, 0.15, Legs.HIGH)
+				* math.clamp(
+					0.12 + far * 0.25,
+					0.15,
+					if f.through > 0 then Legs.THROUGH_HIGH else Legs.HIGH
+				)
+			f.up += f.fromUp * (1 - ease(u))
 			f.step = bump(u) * math.clamp(onward, 0, 1)
 			f.swing = u
 			if u >= 1 then
