@@ -58,6 +58,7 @@ Legs.REACH = 0.95 -- a walking step lands this far ahead of the hips
 -- (0.94 of 1), follow the torso's own curve (0.97) and take 13 frames. Taking turns, one leg after the other, was what made it
 -- look "like a robot shifting between legs".
 Legs.LEAD = 1.1 -- where the foot that comes through lands, from the spot the punch carries him to
+Legs.SPOT = 0.75 -- or, with nobody to step to: a short step, which it can stay in
 Legs.BACK = -0.7 -- or, stepping on the spot, where it goes back to
 Legs.UNDER = 0 -- or the standing foot of a kick
 Legs.STEP = 0.2 -- seconds that takes
@@ -65,6 +66,7 @@ Legs.STRIDE = 1.5 -- a foot never lands further ahead of the hips than this
 Legs.TRAIL = 1.15 -- the other foot is left this far behind him, and from there its toes come along
 Legs.HIGH = 0.8 -- how far a long step lifts the foot
 Legs.BEHIND = 0.5 -- walking, the foot further behind than this is the next to step
+Legs.LOOSE = 0.3 -- standing, a foot this near its place in the stance is left where it is
 Legs.MOVING = 3 -- studs/s: slower than this is standing
 -- AFTER A PUNCH he follows whoever he knocked back. The foot that stepped stays, the body carries on over it and the other foot
 -- walks through to its place in the stance, in one arc: never a rushed walking step that overshoots and is pulled back (the owner,
@@ -141,7 +143,9 @@ function Legs.punch(w: Walker, x: number, z: number, side: number, heading: numb
 	local fx, fz = turned(0, -1, heading)
 	f.out = if kick
 		then Legs.UNDER
-		elseif (other.x - x) * fx + (other.z - z) * fz < -0.1 then Legs.LEAD
+		elseif (other.x - x) * fx + (other.z - z) * fz < -0.1 then Legs.SPOT
+			+ (Legs.LEAD - Legs.SPOT)
+				* math.clamp((x - f.fromX) * fx + (z - f.fromZ) * fz, 0, 1)
 		else Legs.BACK
 end
 
@@ -240,7 +244,7 @@ function Legs.update(
 			local hx, hz = turned(f.side * Legs.WIDTH, f.side * Legs.STANCE, heading)
 			local other = if f == right then left else right
 			local far = math.abs(x + hx - f.x) + math.abs(z + hz - f.z)
-			if not f.swing and far > 0.2 and (not other.swing or other.swing > 0.45) then
+			if not f.swing and far > Legs.LOOSE and (not other.swing or other.swing > 0.45) then
 				lift(f, 0.26)
 			end
 		end

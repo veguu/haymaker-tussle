@@ -100,4 +100,16 @@ return {
 			assert(math.abs(-w.right.z - (at - Legs.STANCE)) < 0.25, "and the right one behind")
 		end
 	end,
+	["a punch that hits nothing doesn't pull his front foot back"] = function()
+		local w = Legs.new(0, 0, 0)
+		Legs.punch(w, 0, 0, -1, 0)
+		local furthest = 0
+		for frame = 1, 90 do
+			Legs.watch(w, 1 / 60, CFrame.Angles(0, if frame < 26 then 1 else 0.2, 0))
+			Legs.update(w, 1 / 60, 0, 0, 0, 0, 0)
+			furthest = math.max(furthest, -w.left.z)
+		end
+		assert(furthest > Legs.STANCE + 0.1, "it still steps")
+		assert(furthest + w.left.z < 0.05, "and the foot stays where it landed")
+	end,
 }
