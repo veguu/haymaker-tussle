@@ -50,11 +50,11 @@ function BotDress.worn(character: Instance): { Worn }
 			end
 			part.Name = piece.Model
 			local at = piece.At
-			-- (the models face the other way: their front is the back of the part they are worn on)
+
 			table.insert(list, {
 				part = part,
 				on = piece.On,
-				c0 = CFrame.new(at[1], at[2], at[3]) * CFrame.Angles(0, math.pi, 0),
+				c0 = CFrame.new(at[1], at[2], at[3]),
 			})
 		end
 	end
