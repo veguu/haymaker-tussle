@@ -125,9 +125,9 @@ return {
 
 	["each kit's swing and hit has a dark layer and a hot layer, and enough of them"] = function()
 		local minimum = {
-			-- a simple hit (the owner, 2026-12-04: like the battlegrounds games and Frigid Rush): a haze, a pop, dashes,
-			-- dots
-			Boxer = { swing = 3, hit = 4 },
+			-- a simple hit and a near-empty swing (the owner, 2026-12-04; the newer battlegrounds M1s and Frigid Rush):
+			-- a haze, a pop and a crown of dashes on the hit; two hairlines on the swing
+			Boxer = { swing = 1, hit = 4 },
 		}
 		for kitName, k in KITS do
 			for _, beat in { "swing", "hit" } do
@@ -283,11 +283,11 @@ return {
 	["sizes are sized to their unit: a hit stays near the torso"] = function()
 		for kitName, k in KITS do
 			for _, layer in k.hit do
-				-- at most about 1.6 torso heights across before the finisher's 1.25 (blueprint: confined to the torso,
-				-- a burst may go a little bigger)
+				-- at most about 1.7 torso heights across before the finisher's 1.25 (the references' one-frame peak is
+				-- about a body width)
 				if not layer.finisher and layer.orient ~= "screen" then
 					assert(
-						peak(layer.size) * 2 <= (if kitName == "Boxer" then 2.2 else 3.4),
+						peak(layer.size) * 2 <= 3.4,
 						`{kitName} hit {layer.name} is {peak(layer.size) * 2} torsos`
 					)
 				end

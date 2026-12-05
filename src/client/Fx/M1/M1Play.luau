@@ -33,6 +33,7 @@ local M1Play = {}
 M1Play.Kits = KITS
 
 -- The hit is centred this many torso heights in front of the torso's front face, toward the attacker.
+local UP = Vector3.new(0, 1, 0)
 local HIT_STANDOFF = 0.35
 -- A fist's point: this far past the arm's end, outside the glove.
 local FIST_REACH = 0.45
@@ -158,6 +159,8 @@ function M1Play.strike(character: Model, record: Record)
 		else root.Position + look * 2
 	anchors.fist = { cframe = M1Fx.frame(fist, look, Vector3.yAxis) }
 	anchors.ahead = { cframe = M1Fx.frame(fist + look * 0.5, look, Vector3.yAxis) }
+	-- a stud behind the fist on the punch's line: what trails the arm starts here and never reaches the opponent
+	anchors.wake = { cframe = M1Fx.frame(fist - look * 1.1, look, Vector3.yAxis) }
 	local o = opts(kit, 1, record.finisher, record.charge, M1Fx.SWING_END, "HT_M1Swing")
 	o.pooled = true
 	M1Fx.play(root, kit.swing, kit.palette, anchors, o)
@@ -196,6 +199,11 @@ function M1Play.hit(target: Model, attacker: Model?, strength: number): boolean
 		+ Vector3.yAxis * (kit.hitLift or 0) * tall
 	local anchors = {
 		torso = { cframe = M1Fx.frame(at, away, Vector3.yAxis) },
+		-- The contact point turned on its side: up is up and the frame's X axis lies along the blow, so a layer whose
+		-- first spread angle is 180 throws a ring that stands ACROSS the blow. From behind the attacker that ring
+		-- circles the victim and clears both bodies (seen in Studio 2026-12-04; a ball of directions looked like a
+		-- random scatter, mostly hidden by the bodies).
+		crown = { cframe = M1Fx.frame(at, UP, UP:Cross(away)) },
 		behind = { cframe = M1Fx.frame(at + away * 0.15 * tall, away, Vector3.yAxis) },
 		-- past the body, on the side the blow leaves by
 		through = {
