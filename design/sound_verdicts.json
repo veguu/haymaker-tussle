@@ -14025,6 +14025,20 @@
    "reading": [],
    "files": [],
    "source": "chat 2026-12-05"
+  },
+  {
+   "id": "film-cube-spike-pacing-ramp2",
+   "date": "2026-12-05",
+   "verdict": "rejected",
+   "theme": "burst",
+   "rung": "skill",
+   "kind": "words only",
+   "sure": true,
+   "what": "Cube Spike pacing test after the catch's lead-in was trimmed. The ramp that remained was ring(), the tail I had added to the burst two rounds earlier: a wash of filtered noise (centre 500 to 750 Hz, 0.6 s) that swells in as the burst is cut. I had measured it as decaying normally and blamed only the catch's lead-in",
+   "words": "its still there i still hear the vwwwwa thing i think its just faster and higher pitched",
+   "reading": [],
+   "files": [],
+   "source": "chat 2026-12-05"
   }
  ],
  "references": [

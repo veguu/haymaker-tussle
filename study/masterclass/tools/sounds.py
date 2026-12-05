@@ -141,7 +141,11 @@ def spike():
         # upload stops 1.05 s after its boom while still at -5 dB (frame 239), and nothing sounded for the catch (253) or after; the footage runs to 280.
         # So the burst now plays whole and then rings on for a second (ring(): its own ending, dying away through the drifting cubes and the catch), and the
         # catch can have a sound of its own: python tools/sounds.py spike 0 slow <file in out/sfx/catch1> [dB against the slam, -14].
-        b2=cutfade(b,t-.03,len(b)/48000,out=.002,inn=.02); lv=as_loud(b2,sl,-5,-2); b3=ring(b2,tail=.6,hi=3000); m.put(b3/np.abs(b2).max(),176,lv+20*np.log10(np.abs(b3).max()/np.abs(b2).max()),at=loud_at(b2))
+        # The owner, twice: "a weird ramp up sound like vwaaaaa ... right after the explosion before the catch", then, after I had trimmed the catch's lead-in,
+        # "its still there ... i think its just faster and higher pitched". It was ring(): my own added tail, a wash of filtered noise that swells in as the
+        # burst is cut. Nothing is added to the burst any more: this upload never dies away on its own (it roars within 6 dB of its loudest to its last
+        # sample), so its own last 0.6 s is faded, evenly in dB, with the picture (the cubes are gone by frame 242).
+        b2=cutfade(b,t-.03,len(b)/48000,out=.002,inn=.02); lv=as_loud(b2,sl,-5,-2); n=int(.6*48000); b2[-n:]*=(10**(np.linspace(0,-48,n)/20))[:,None]; m.put(b2/np.abs(b2).max(),176,lv,at=loud_at(b2))
         # Round catch1 (2026-12-05), the owner's marks: catch 4 "best" (id 136839397636533, "Grab" by GleonoffG), toss 18 "best" (id 132679887057202,
         # one whoosh, played whole with its peak on the flick). Another catch for comparison: a fourth word, e.g. catch_80748167104321.
         # The owner on that film: "the catch sound is a little delayed, and also maybe that wasnt the right sound it seems high pitched". Two faults of mine.
