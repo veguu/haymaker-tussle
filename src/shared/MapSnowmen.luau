@@ -79,6 +79,8 @@ type Bit = {
 	poof: number?, -- seconds until it is gone in the powder (the snow: chunks and the mound)
 	size0: Vector3?, -- its size before it shrinks away
 	rested: CFrame?, -- its last pivot once it no longer moves
+	vanishAt: number?, -- the clock when a settled leftover starts to shrink away (his rule: gone 1 s after)
+	gone: boolean?, -- destroyed: nothing more to do
 }
 type Wreck = { bits: { Bit }, at: number, x: number, z: number, sink: number?, done: boolean }
 
@@ -438,15 +440,31 @@ function MapSnowmen.new(model: Model, entry: any, touch: boolean, root: Instance
 				end
 				continue
 			end
-			if w.done then
-				continue
-			end
-			local moving = false
+			local alive = false
 			for _, b in w.bits do
-				if b.rested or b.still then
-					if b.still and not b.rested then
-						b.rested = b.start
+				if b.gone then
+					continue
+				end
+				if b.still and not b.rested then
+					b.rested = b.start
+				end
+				if b.rested then
+					-- settled: it stays `vanish` seconds, then shrinks away where it lies and is gone
+					if not b.vanishAt then
+						b.vanishAt = clock + p.vanish
+						b.size0 = b.size0 or b.part.Size
 					end
+					local u = (clock - (b.vanishAt :: number)) / p.vanishTime
+					if u >= 0 then
+						local k = Core.poof(u)
+						if k <= 0 then
+							b.part:Destroy()
+							b.gone = true
+							continue
+						end
+						b.part.Size = (b.size0 :: Vector3) * k
+					end
+					alive = true
 					continue
 				end
 				-- the snow poofs away: it shrinks to nothing inside the powder, then it is gone
@@ -454,7 +472,7 @@ function MapSnowmen.new(model: Model, entry: any, touch: boolean, root: Instance
 					local k = Core.poof(t / b.poof)
 					if k <= 0 then
 						b.part:Destroy()
-						b.rested = b.start
+						b.gone = true
 						continue
 					end
 					b.part.Size = (b.size0 :: Vector3) * k
@@ -487,6 +505,21 @@ function MapSnowmen.new(model: Model, entry: any, touch: boolean, root: Instance
 							* CFrame.new(0, 0, stuck)
 						local wob = Core.wobble(fl, t - fl.land)
 						pivot = tip * CFrame.Angles(wob, 0, 0) * CFrame.new(0, 0, -stuck)
+						-- the carrot's second counts from its landing, so it wobbles and fades within it
+						if not b.vanishAt then
+							b.vanishAt = clock - (t - fl.land) + p.vanish
+							b.size0 = b.part.Size
+						end
+						local fade = (clock - (b.vanishAt :: number)) / p.vanishTime
+						if fade >= 0 then
+							local k = Core.poof(fade)
+							if k <= 0 then
+								b.part:Destroy()
+								b.gone = true
+								continue
+							end
+							b.part.Size = (b.size0 :: Vector3) * k
+						end
 						if wob == 0 and t - fl.land > 0.2 then
 							b.rested = pivot
 						end
@@ -500,7 +533,7 @@ function MapSnowmen.new(model: Model, entry: any, touch: boolean, root: Instance
 						pivot = b.start
 					else
 						b.part:Destroy() -- the ring is gone
-						b.rested = b.start
+						b.gone = true
 						continue
 					end
 				elseif b.poof then
@@ -509,12 +542,12 @@ function MapSnowmen.new(model: Model, entry: any, touch: boolean, root: Instance
 					b.rested = b.start
 					continue
 				end
-				moving = true
+				alive = true
 				table.insert(parts, b.part)
 				table.insert(frames, pivot * b.off)
 			end
-			if not moving then
-				w.done = true
+			if not alive then
+				table.remove(wrecks, wi) -- every piece gone: the wreck is over, its spot free again
 			end
 		end
 	end

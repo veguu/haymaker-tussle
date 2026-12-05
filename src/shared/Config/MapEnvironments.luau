@@ -1383,6 +1383,10 @@ MapEnvironments.Maps.harbour = {
 				poof = 0.45, -- his rule (2026-12-04): "there shouldn't be any white stuff left, it should just poof"
 			},
 			moundPoof = 0.35, -- the mound goes too: only the carrot, hat, arms, scarf and coal stay
+			-- and they go too (his rule, 2026-12-04: "the items from the snowman should dissapear after 1 second"):
+			-- each 1 s after it has landed and settled (so the carrot's stuck tilt is still seen), shrinking away
+			vanish = 1,
+			vanishTime = 0.25,
 			toss = { up = { 9, 14 }, out = { 4, 9 } },
 			coal = 5,
 			ring = { grow = 0.5, size = { 1.5, 8 } },
