@@ -7381,6 +7381,4243 @@
    ],
    "files": [],
    "source": "chat 2026-12-04"
+  },
+  {
+   "id": "sort-pool2-1",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 1: zap_9114277623, a Roblox library sound (Pro Sound Effects, id 9114277623) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/zap_9114277623.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/zap_9114277623.wav": {
+     "sub": -20.5,
+     "body": -19.2,
+     "lowmid": -15.3,
+     "mid": -7.3,
+     "high": -1.2,
+     "sub_minus_body": -1.3,
+     "body_minus_mid": -12.0,
+     "over_2k_pct": 87.5,
+     "low_tone": -3.2,
+     "crest": 23.5,
+     "seconds": 0.89,
+     "attack_ms": 280,
+     "lows_peak_after_ms": -75,
+     "lows_last_ms": 20
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/zap_9114277623.wav": [
+     "an electric zap 0.08",
+     "a punch 0.02",
+     "a drum -0.01"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-2",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 2: fire_9114447022, a Roblox library sound (Pro Sound Effects, id 9114447022) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "bad (muffled)",
+   "reading": [
+    "muffled"
+   ],
+   "files": [
+    "study/masterclass/out/sfx/pse/fire_9114447022.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/fire_9114447022.wav": {
+     "sub": -9.8,
+     "body": -5.5,
+     "lowmid": -4.7,
+     "mid": -7.9,
+     "high": -9.6,
+     "sub_minus_body": -4.2,
+     "body_minus_mid": 2.3,
+     "over_2k_pct": 15.5,
+     "low_tone": -3.5,
+     "crest": 18.3,
+     "seconds": 1.07,
+     "attack_ms": 215,
+     "lows_peak_after_ms": -115,
+     "lows_last_ms": 375
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/fire_9114447022.wav": [
+     "a fire explosion 0.46",
+     "a heavy body blow 0.41",
+     "a punch 0.41"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-3",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 3: boom_9125484367, a Roblox library sound (Pro Sound Effects, id 9125484367) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "bad (muffled)",
+   "reading": [
+    "muffled"
+   ],
+   "files": [
+    "study/masterclass/out/sfx/pse/boom_9125484367.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/boom_9125484367.wav": {
+     "sub": -0.3,
+     "body": -11.4,
+     "lowmid": -28.4,
+     "mid": -42.6,
+     "high": -60.4,
+     "sub_minus_body": 11.1,
+     "body_minus_mid": 31.2,
+     "over_2k_pct": 0.0,
+     "low_tone": -17.8,
+     "crest": 16.4,
+     "seconds": 2.26,
+     "attack_ms": 85,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 75
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/boom_9125484367.wav": [
+     "a deep boom 0.61",
+     "a drum 0.45",
+     "a fire explosion 0.44"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-4",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 4: charge_9125974640, a Roblox library sound (Pro Sound Effects, id 9125974640) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/charge_9125974640.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/charge_9125974640.wav": {
+     "sub": -41.3,
+     "body": -37.3,
+     "lowmid": -45.1,
+     "mid": -16.9,
+     "high": -0.1,
+     "sub_minus_body": -3.9,
+     "body_minus_mid": -20.4,
+     "over_2k_pct": 98.5,
+     "low_tone": -13.3,
+     "crest": 15.1,
+     "seconds": 1.22,
+     "attack_ms": 55,
+     "lows_peak_after_ms": -25,
+     "lows_last_ms": 380
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/charge_9125974640.wav": [
+     "an electric zap 0.31",
+     "ice or glass cracking 0.21",
+     "scratching 0.16"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-5",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 5: slash_9120996290, a Roblox library sound (Pro Sound Effects, id 9120996290) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "bad (kinda cool but idk what it is)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/slash_9120996290.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/slash_9120996290.wav": {
+     "sub": -25.6,
+     "body": -27.0,
+     "lowmid": -15.2,
+     "mid": -9.7,
+     "high": -0.7,
+     "sub_minus_body": 1.5,
+     "body_minus_mid": -17.3,
+     "over_2k_pct": 90.6,
+     "low_tone": -5.7,
+     "crest": 19.6,
+     "seconds": 0.54,
+     "attack_ms": 190,
+     "lows_peak_after_ms": -190,
+     "lows_last_ms": 230
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/slash_9120996290.wav": [
+     "a punch 0.28",
+     "an electric zap 0.22",
+     "a whoosh 0.20"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-6",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 6: splat_9120590829, a Roblox library sound (Pro Sound Effects, id 9120590829) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/splat_9120590829.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/splat_9120590829.wav": {
+     "sub": -15.4,
+     "body": -16.0,
+     "lowmid": -18.3,
+     "mid": -6.9,
+     "high": -1.4,
+     "sub_minus_body": 0.6,
+     "body_minus_mid": -9.1,
+     "over_2k_pct": 83.8,
+     "low_tone": -7.0,
+     "crest": 23.4,
+     "seconds": 0.43,
+     "attack_ms": 115,
+     "lows_peak_after_ms": -55,
+     "lows_last_ms": 90
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/splat_9120590829.wav": [
+     "a wet splat 0.50",
+     "a punch 0.39",
+     "a slap 0.27"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-7",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 7: magic_9114369623, a Roblox library sound (Pro Sound Effects, id 9114369623) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/magic_9114369623.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/magic_9114369623.wav": {
+     "sub": -63.2,
+     "body": -65.0,
+     "lowmid": -60.6,
+     "mid": -27.3,
+     "high": -0.0,
+     "sub_minus_body": 1.8,
+     "body_minus_mid": -37.7,
+     "over_2k_pct": 100.0,
+     "low_tone": -3.4,
+     "crest": 15.0,
+     "seconds": 2.11,
+     "attack_ms": 1080,
+     "lows_peak_after_ms": 590,
+     "lows_last_ms": 435
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/magic_9114369623.wav": [
+     "a bell or chime 0.29",
+     "ice or glass cracking 0.25",
+     "an electric zap 0.17"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-8",
+   "date": "2026-12-04",
+   "verdict": "liked",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 8: splash_9119478063, a Roblox library sound (Pro Sound Effects, id 9119478063) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/splash_9119478063.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/splash_9119478063.wav": {
+     "sub": -11.4,
+     "body": -7.6,
+     "lowmid": -6.5,
+     "mid": -6.4,
+     "high": -5.2,
+     "sub_minus_body": -3.9,
+     "body_minus_mid": -1.2,
+     "over_2k_pct": 38.2,
+     "low_tone": -2.8,
+     "crest": 18.0,
+     "seconds": 2.06,
+     "attack_ms": 115,
+     "lows_peak_after_ms": 285,
+     "lows_last_ms": 485
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/splash_9119478063.wav": [
+     "a fire explosion 0.47",
+     "an explosion 0.37",
+     "a heavy body blow 0.33"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-9",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 9: splash_9120585530, a Roblox library sound (Pro Sound Effects, id 9120585530) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/splash_9120585530.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/splash_9120585530.wav": {
+     "sub": -30.9,
+     "body": -32.6,
+     "lowmid": -16.6,
+     "mid": -2.4,
+     "high": -4.0,
+     "sub_minus_body": 1.7,
+     "body_minus_mid": -30.2,
+     "over_2k_pct": 75.6,
+     "low_tone": -4.8,
+     "crest": 29.8,
+     "seconds": 1.91,
+     "attack_ms": 1080,
+     "lows_peak_after_ms": 10,
+     "lows_last_ms": 820
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/splash_9120585530.wav": [
+     "a wet splat 0.34",
+     "water splashing 0.27",
+     "a light tap 0.12"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-10",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 10: slash_9120972321, a Roblox library sound (Pro Sound Effects, id 9120972321) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/slash_9120972321.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/slash_9120972321.wav": {
+     "sub": -21.2,
+     "body": -7.6,
+     "lowmid": -1.9,
+     "mid": -10.5,
+     "high": -10.3,
+     "sub_minus_body": -13.6,
+     "body_minus_mid": 2.9,
+     "over_2k_pct": 13.1,
+     "low_tone": -3.5,
+     "crest": 19.1,
+     "seconds": 0.28,
+     "attack_ms": 25,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 55
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/slash_9120972321.wav": [
+     "a heavy body blow 0.47",
+     "a punch 0.47",
+     "a wet splat 0.30"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-11",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 11: boom_9113220677, a Roblox library sound (Pro Sound Effects, id 9113220677) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "ok (muffled)",
+   "reading": [
+    "muffled"
+   ],
+   "files": [
+    "study/masterclass/out/sfx/pse/boom_9113220677.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/boom_9113220677.wav": {
+     "sub": -1.5,
+     "body": -7.3,
+     "lowmid": -11.3,
+     "mid": -15.9,
+     "high": -23.0,
+     "sub_minus_body": 5.8,
+     "body_minus_mid": 8.6,
+     "over_2k_pct": 1.0,
+     "low_tone": -8.3,
+     "crest": 15.7,
+     "seconds": 2.1,
+     "attack_ms": 300,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 175
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/boom_9113220677.wav": [
+     "a fire explosion 0.57",
+     "an explosion 0.47",
+     "a deep boom 0.33"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-12",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 12: charge_9125974435, a Roblox library sound (Pro Sound Effects, id 9125974435) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/charge_9125974435.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/charge_9125974435.wav": {
+     "sub": -56.1,
+     "body": -51.7,
+     "lowmid": -37.1,
+     "mid": -31.5,
+     "high": -0.0,
+     "sub_minus_body": -4.4,
+     "body_minus_mid": -20.2,
+     "over_2k_pct": 100.0,
+     "low_tone": -11.8,
+     "crest": 8.8,
+     "seconds": 1.63,
+     "attack_ms": 1220,
+     "lows_peak_after_ms": -1165,
+     "lows_last_ms": 220
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/charge_9125974435.wav": [
+     "an electric zap 0.31",
+     "a musical note 0.24",
+     "scratching 0.11"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-13",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 13: magic_9119448154, a Roblox library sound (Pro Sound Effects, id 9119448154) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/magic_9119448154.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/magic_9119448154.wav": {
+     "sub": -50.4,
+     "body": -51.3,
+     "lowmid": -49.2,
+     "mid": -36.1,
+     "high": -0.0,
+     "sub_minus_body": 0.9,
+     "body_minus_mid": -15.2,
+     "over_2k_pct": 100.0,
+     "low_tone": -3.1,
+     "crest": 21.7,
+     "seconds": 1.49,
+     "attack_ms": 290,
+     "lows_peak_after_ms": 70,
+     "lows_last_ms": 50
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/magic_9119448154.wav": [
+     "a bell or chime 0.27",
+     "ice or glass cracking 0.20",
+     "an electric zap 0.19"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-14",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 14: whoosh_9119740811, a Roblox library sound (Pro Sound Effects, id 9119740811) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/whoosh_9119740811.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/whoosh_9119740811.wav": {
+     "sub": -51.8,
+     "body": -31.9,
+     "lowmid": -0.1,
+     "mid": -16.8,
+     "high": -20.6,
+     "sub_minus_body": -19.9,
+     "body_minus_mid": -15.0,
+     "over_2k_pct": 1.4,
+     "low_tone": -14.6,
+     "crest": 15.9,
+     "seconds": 0.22,
+     "attack_ms": 35,
+     "lows_peak_after_ms": 50,
+     "lows_last_ms": 35
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/whoosh_9119740811.wav": [
+     "a whoosh 0.26",
+     "a punch 0.17",
+     "a heavy body blow 0.10"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-15",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 15: zap_9116276946, a Roblox library sound (Pro Sound Effects, id 9116276946) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/zap_9116276946.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/zap_9116276946.wav": {
+     "sub": -29.5,
+     "body": -23.4,
+     "lowmid": -19.3,
+     "mid": -11.0,
+     "high": -0.4,
+     "sub_minus_body": -6.1,
+     "body_minus_mid": -12.4,
+     "over_2k_pct": 95.8,
+     "low_tone": -2.0,
+     "crest": 13.7,
+     "seconds": 1.42,
+     "attack_ms": 555,
+     "lows_peak_after_ms": -535,
+     "lows_last_ms": 45
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/zap_9116276946.wav": [
+     "an electric zap 0.29",
+     "a fire explosion 0.27",
+     "an explosion 0.24"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-16",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 16: charge_9125973984, a Roblox library sound (Pro Sound Effects, id 9125973984) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/charge_9125973984.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/charge_9125973984.wav": {
+     "sub": -42.0,
+     "body": -46.0,
+     "lowmid": -32.2,
+     "mid": -28.7,
+     "high": -0.0,
+     "sub_minus_body": 4.0,
+     "body_minus_mid": -17.3,
+     "over_2k_pct": 99.8,
+     "low_tone": -9.4,
+     "crest": 10.8,
+     "seconds": 1.13,
+     "attack_ms": 380,
+     "lows_peak_after_ms": -325,
+     "lows_last_ms": 90
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/charge_9125973984.wav": [
+     "an electric zap 0.35",
+     "a musical note 0.21",
+     "scratching 0.13"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-17",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 17: magic_9125647212, a Roblox library sound (Pro Sound Effects, id 9125647212) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/magic_9125647212.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/magic_9125647212.wav": {
+     "sub": -30.9,
+     "body": -21.3,
+     "lowmid": -15.7,
+     "mid": -11.1,
+     "high": -0.5,
+     "sub_minus_body": -9.6,
+     "body_minus_mid": -10.2,
+     "over_2k_pct": 94.3,
+     "low_tone": -3.6,
+     "crest": 16.3,
+     "seconds": 1.93,
+     "attack_ms": 555,
+     "lows_peak_after_ms": 400,
+     "lows_last_ms": 195
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/magic_9125647212.wav": [
+     "an electric zap 0.37",
+     "a whoosh 0.24",
+     "a punch 0.20"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-18",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 18: boom_9120314645, a Roblox library sound (Pro Sound Effects, id 9120314645) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "ok (muffled)",
+   "reading": [
+    "muffled"
+   ],
+   "files": [
+    "study/masterclass/out/sfx/pse/boom_9120314645.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/boom_9120314645.wav": {
+     "sub": -1.2,
+     "body": -7.0,
+     "lowmid": -13.7,
+     "mid": -22.7,
+     "high": -28.3,
+     "sub_minus_body": 5.8,
+     "body_minus_mid": 15.7,
+     "over_2k_pct": 0.3,
+     "low_tone": -8.5,
+     "crest": 11.6,
+     "seconds": 2.24,
+     "attack_ms": 740,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 440
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/boom_9120314645.wav": [
+     "a fire explosion 0.62",
+     "an explosion 0.53",
+     "a deep boom 0.42"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-19",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 19: thunder_9126069469, a Roblox library sound (Pro Sound Effects, id 9126069469) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "bad (muffled, low quality)",
+   "reading": [
+    "muffled"
+   ],
+   "files": [
+    "study/masterclass/out/sfx/pse/thunder_9126069469.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/thunder_9126069469.wav": {
+     "sub": -14.9,
+     "body": -5.8,
+     "lowmid": -3.3,
+     "mid": -6.9,
+     "high": -14.6,
+     "sub_minus_body": -9.1,
+     "body_minus_mid": 1.1,
+     "over_2k_pct": 8.0,
+     "low_tone": -3.1,
+     "crest": 16.7,
+     "seconds": 1.93,
+     "attack_ms": 60,
+     "lows_peak_after_ms": 240,
+     "lows_last_ms": 25
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/thunder_9126069469.wav": [
+     "an explosion 0.49",
+     "a fire explosion 0.46",
+     "thunder 0.32"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-20",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 20: whoosh_9126283592, a Roblox library sound (Pro Sound Effects, id 9126283592) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/whoosh_9126283592.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/whoosh_9126283592.wav": {
+     "sub": -0.2,
+     "body": -19.0,
+     "lowmid": -18.9,
+     "mid": -20.0,
+     "high": -24.9,
+     "sub_minus_body": 18.9,
+     "body_minus_mid": 1.0,
+     "over_2k_pct": 0.3,
+     "low_tone": -13.7,
+     "crest": 14.4,
+     "seconds": 0.61,
+     "attack_ms": 40,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 95
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/whoosh_9126283592.wav": [
+     "a whoosh 0.33",
+     "a heavy body blow 0.32",
+     "a punch 0.30"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-21",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 21: splash_9120611452, a Roblox library sound (Pro Sound Effects, id 9120611452) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "bad (muffled)",
+   "reading": [
+    "muffled"
+   ],
+   "files": [
+    "study/masterclass/out/sfx/pse/splash_9120611452.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/splash_9120611452.wav": {
+     "sub": -9.3,
+     "body": -2.8,
+     "lowmid": -7.9,
+     "mid": -8.7,
+     "high": -12.2,
+     "sub_minus_body": -6.5,
+     "body_minus_mid": 5.9,
+     "over_2k_pct": 11.4,
+     "low_tone": -4.4,
+     "crest": 12.1,
+     "seconds": 2.13,
+     "attack_ms": 985,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 565
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/splash_9120611452.wav": [
+     "a fire explosion 0.54",
+     "an explosion 0.40",
+     "a heavy body blow 0.31"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-22",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 22: fire_9117983605, a Roblox library sound (Pro Sound Effects, id 9117983605) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "bad (muffled)",
+   "reading": [
+    "muffled"
+   ],
+   "files": [
+    "study/masterclass/out/sfx/pse/fire_9117983605.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/fire_9117983605.wav": {
+     "sub": -1.3,
+     "body": -6.7,
+     "lowmid": -16.1,
+     "mid": -21.5,
+     "high": -22.5,
+     "sub_minus_body": 5.5,
+     "body_minus_mid": 14.8,
+     "over_2k_pct": 0.7,
+     "low_tone": -9.9,
+     "crest": 18.7,
+     "seconds": 0.82,
+     "attack_ms": 55,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 10
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/fire_9117983605.wav": [
+     "a heavy body blow 0.39",
+     "a punch 0.37",
+     "a fire explosion 0.30"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-23",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 23: fire_9114428740, a Roblox library sound (Pro Sound Effects, id 9114428740) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/fire_9114428740.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/fire_9114428740.wav": {
+     "sub": -1.9,
+     "body": -6.0,
+     "lowmid": -12.1,
+     "mid": -17.3,
+     "high": -16.4,
+     "sub_minus_body": 4.0,
+     "body_minus_mid": 11.4,
+     "over_2k_pct": 2.8,
+     "low_tone": -6.5,
+     "crest": 14.1,
+     "seconds": 2.14,
+     "attack_ms": 710,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 650
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/fire_9114428740.wav": [
+     "a fire explosion 0.54",
+     "an explosion 0.34",
+     "a heavy body blow 0.28"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-24",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 24: splat_9120590838, a Roblox library sound (Pro Sound Effects, id 9120590838) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/splat_9120590838.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/splat_9120590838.wav": {
+     "sub": -17.7,
+     "body": -22.8,
+     "lowmid": -16.5,
+     "mid": -9.5,
+     "high": -0.7,
+     "sub_minus_body": 5.1,
+     "body_minus_mid": -13.3,
+     "over_2k_pct": 92.1,
+     "low_tone": -5.3,
+     "crest": 21.4,
+     "seconds": 0.32,
+     "attack_ms": 210,
+     "lows_peak_after_ms": -70,
+     "lows_last_ms": 130
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/splat_9120590838.wav": [
+     "a wet splat 0.34",
+     "a punch 0.23",
+     "ice or glass cracking 0.22"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-25",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 25: boom_9117982449, a Roblox library sound (Pro Sound Effects, id 9117982449) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/boom_9117982449.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/boom_9117982449.wav": {
+     "sub": -2.8,
+     "body": -5.2,
+     "lowmid": -8.6,
+     "mid": -15.0,
+     "high": -20.4,
+     "sub_minus_body": 2.4,
+     "body_minus_mid": 9.7,
+     "over_2k_pct": 1.5,
+     "low_tone": -7.1,
+     "crest": 15.5,
+     "seconds": 1.6,
+     "attack_ms": 90,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 225
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/boom_9117982449.wav": [
+     "a drum 0.37",
+     "a fire explosion 0.29",
+     "a punch 0.29"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-26",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 26: zap_9114277402, a Roblox library sound (Pro Sound Effects, id 9114277402) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/zap_9114277402.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/zap_9114277402.wav": {
+     "sub": -25.0,
+     "body": -17.3,
+     "lowmid": -15.3,
+     "mid": -7.3,
+     "high": -1.2,
+     "sub_minus_body": -7.8,
+     "body_minus_mid": -9.9,
+     "over_2k_pct": 86.9,
+     "low_tone": -3.2,
+     "crest": 22.8,
+     "seconds": 0.71,
+     "attack_ms": 195,
+     "lows_peak_after_ms": -190,
+     "lows_last_ms": 280
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/zap_9114277402.wav": [
+     "a punch 0.10",
+     "an electric zap 0.09",
+     "a drum 0.09"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-27",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 27: thunder_9126082657, a Roblox library sound (Pro Sound Effects, id 9126082657) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/thunder_9126082657.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/thunder_9126082657.wav": {
+     "sub": -5.2,
+     "body": -5.9,
+     "lowmid": -5.6,
+     "mid": -8.0,
+     "high": -23.7,
+     "sub_minus_body": 0.8,
+     "body_minus_mid": 2.1,
+     "over_2k_pct": 2.3,
+     "low_tone": -4.4,
+     "crest": 17.0,
+     "seconds": 2.24,
+     "attack_ms": 490,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 215
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/thunder_9126082657.wav": [
+     "a fire explosion 0.44",
+     "an explosion 0.43",
+     "a deep boom 0.32"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-28",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 28: magic_9119447936, a Roblox library sound (Pro Sound Effects, id 9119447936) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/magic_9119447936.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/magic_9119447936.wav": {
+     "sub": -49.1,
+     "body": -52.7,
+     "lowmid": -52.1,
+     "mid": -27.7,
+     "high": -0.0,
+     "sub_minus_body": 3.6,
+     "body_minus_mid": -25.0,
+     "over_2k_pct": 100.0,
+     "low_tone": -5.3,
+     "crest": 19.2,
+     "seconds": 1.91,
+     "attack_ms": 615,
+     "lows_peak_after_ms": -510,
+     "lows_last_ms": 90
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/magic_9119447936.wav": [
+     "a bell or chime 0.26",
+     "ice or glass cracking 0.19",
+     "scratching 0.07"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-29",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 29: thunder_9126082854, a Roblox library sound (Pro Sound Effects, id 9126082854) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/thunder_9126082854.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/thunder_9126082854.wav": {
+     "sub": -4.7,
+     "body": -5.1,
+     "lowmid": -7.2,
+     "mid": -8.0,
+     "high": -21.4,
+     "sub_minus_body": 0.4,
+     "body_minus_mid": 2.9,
+     "over_2k_pct": 3.5,
+     "low_tone": -5.7,
+     "crest": 14.6,
+     "seconds": 2.26,
+     "attack_ms": 850,
+     "lows_peak_after_ms": -330,
+     "lows_last_ms": 340
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/thunder_9126082854.wav": [
+     "a fire explosion 0.47",
+     "an explosion 0.46",
+     "a deep boom 0.33"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-30",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 30: boom_9117982781, a Roblox library sound (Pro Sound Effects, id 9117982781) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/boom_9117982781.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/boom_9117982781.wav": {
+     "sub": -5.7,
+     "body": -3.0,
+     "lowmid": -7.7,
+     "mid": -13.6,
+     "high": -17.9,
+     "sub_minus_body": -2.7,
+     "body_minus_mid": 10.6,
+     "over_2k_pct": 2.7,
+     "low_tone": -5.2,
+     "crest": 15.9,
+     "seconds": 0.74,
+     "attack_ms": 70,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 145
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/boom_9117982781.wav": [
+     "a punch 0.38",
+     "a drum 0.33",
+     "an explosion 0.32"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-31",
+   "date": "2026-12-04",
+   "verdict": "liked",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 31: splash_9119477742, a Roblox library sound (Pro Sound Effects, id 9119477742) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/splash_9119477742.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/splash_9119477742.wav": {
+     "sub": -17.6,
+     "body": -9.0,
+     "lowmid": -6.3,
+     "mid": -6.2,
+     "high": -4.2,
+     "sub_minus_body": -8.7,
+     "body_minus_mid": -2.8,
+     "over_2k_pct": 47.5,
+     "low_tone": -2.6,
+     "crest": 18.1,
+     "seconds": 2.05,
+     "attack_ms": 170,
+     "lows_peak_after_ms": -35,
+     "lows_last_ms": 335
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/splash_9119477742.wav": [
+     "a heavy body blow 0.38",
+     "a wet splat 0.35",
+     "a punch 0.33"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-32",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 32: fire_9117985933, a Roblox library sound (Pro Sound Effects, id 9117985933) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/fire_9117985933.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/fire_9117985933.wav": {
+     "sub": -1.3,
+     "body": -7.1,
+     "lowmid": -15.1,
+     "mid": -17.0,
+     "high": -19.0,
+     "sub_minus_body": 5.8,
+     "body_minus_mid": 9.9,
+     "over_2k_pct": 1.8,
+     "low_tone": -7.9,
+     "crest": 17.5,
+     "seconds": 1.05,
+     "attack_ms": 45,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 95
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/fire_9117985933.wav": [
+     "a fire explosion 0.40",
+     "a heavy body blow 0.37",
+     "a whoosh 0.29"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-33",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 33: slash_9120995562, a Roblox library sound (Pro Sound Effects, id 9120995562) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/slash_9120995562.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/slash_9120995562.wav": {
+     "sub": -23.7,
+     "body": -28.0,
+     "lowmid": -12.9,
+     "mid": -6.0,
+     "high": -1.6,
+     "sub_minus_body": 4.4,
+     "body_minus_mid": -22.0,
+     "over_2k_pct": 86.9,
+     "low_tone": -5.9,
+     "crest": 19.9,
+     "seconds": 0.74,
+     "attack_ms": 365,
+     "lows_peak_after_ms": -260,
+     "lows_last_ms": 145
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/slash_9120995562.wav": [
+     "a punch 0.28",
+     "an electric zap 0.25",
+     "a whoosh 0.24"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-34",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 34: magic_9125646918, a Roblox library sound (Pro Sound Effects, id 9125646918) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/magic_9125646918.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/magic_9125646918.wav": {
+     "sub": -36.6,
+     "body": -22.2,
+     "lowmid": -15.1,
+     "mid": -11.1,
+     "high": -0.5,
+     "sub_minus_body": -14.4,
+     "body_minus_mid": -11.1,
+     "over_2k_pct": 94.1,
+     "low_tone": -4.5,
+     "crest": 19.0,
+     "seconds": 1.2,
+     "attack_ms": 465,
+     "lows_peak_after_ms": 30,
+     "lows_last_ms": 80
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/magic_9125646918.wav": [
+     "an electric zap 0.31",
+     "a whoosh 0.21",
+     "a punch 0.14"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-35",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 35: zap_9120985853, a Roblox library sound (Pro Sound Effects, id 9120985853) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/zap_9120985853.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/zap_9120985853.wav": {
+     "sub": -21.5,
+     "body": -12.9,
+     "lowmid": -9.9,
+     "mid": -5.5,
+     "high": -2.6,
+     "sub_minus_body": -8.6,
+     "body_minus_mid": -7.4,
+     "over_2k_pct": 67.7,
+     "low_tone": -7.7,
+     "crest": 18.5,
+     "seconds": 2.01,
+     "attack_ms": 65,
+     "lows_peak_after_ms": 190,
+     "lows_last_ms": 275
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/zap_9120985853.wav": [
+     "an electric zap 0.37",
+     "ice or glass cracking 0.13",
+     "an explosion 0.10"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-36",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 36: whoosh_9120704978, a Roblox library sound (Pro Sound Effects, id 9120704978) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/whoosh_9120704978.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/whoosh_9120704978.wav": {
+     "sub": -44.3,
+     "body": -31.6,
+     "lowmid": -12.3,
+     "mid": -2.0,
+     "high": -5.1,
+     "sub_minus_body": -12.7,
+     "body_minus_mid": -29.6,
+     "over_2k_pct": 50.6,
+     "low_tone": -5.9,
+     "crest": 14.2,
+     "seconds": 0.31,
+     "attack_ms": 105,
+     "lows_peak_after_ms": 40,
+     "lows_last_ms": 90
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/whoosh_9120704978.wav": [
+     "a punch 0.23",
+     "a wet splat 0.19",
+     "a whoosh 0.18"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-37",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 37: beam_9117167920, a Roblox library sound (Pro Sound Effects, id 9117167920) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/beam_9117167920.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/beam_9117167920.wav": {
+     "sub": -50.6,
+     "body": -33.8,
+     "lowmid": -1.6,
+     "mid": -5.2,
+     "high": -20.2,
+     "sub_minus_body": -16.8,
+     "body_minus_mid": -28.7,
+     "over_2k_pct": 24.0,
+     "low_tone": -7.5,
+     "crest": 14.2,
+     "seconds": 1.34,
+     "attack_ms": 560,
+     "lows_peak_after_ms": 120,
+     "lows_last_ms": 340
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/beam_9117167920.wav": [
+     "a bell or chime 0.23",
+     "a musical note 0.12",
+     "a whoosh 0.11"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-38",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 38: zap_9114277757, a Roblox library sound (Pro Sound Effects, id 9114277757) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/zap_9114277757.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/zap_9114277757.wav": {
+     "sub": -16.8,
+     "body": -15.2,
+     "lowmid": -13.1,
+     "mid": -5.9,
+     "high": -1.9,
+     "sub_minus_body": -1.6,
+     "body_minus_mid": -9.3,
+     "over_2k_pct": 78.6,
+     "low_tone": -4.3,
+     "crest": 21.0,
+     "seconds": 0.77,
+     "attack_ms": 420,
+     "lows_peak_after_ms": -390,
+     "lows_last_ms": 205
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/zap_9114277757.wav": [
+     "an electric zap 0.21",
+     "a drum 0.14",
+     "a fire explosion 0.13"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-39",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 39: magic_9116418039, a Roblox library sound (Pro Sound Effects, id 9116418039) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/magic_9116418039.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/magic_9116418039.wav": {
+     "sub": -57.2,
+     "body": -56.8,
+     "lowmid": -52.8,
+     "mid": -14.1,
+     "high": -0.2,
+     "sub_minus_body": -0.4,
+     "body_minus_mid": -42.7,
+     "over_2k_pct": 100.0,
+     "low_tone": -3.5,
+     "crest": 15.9,
+     "seconds": 1.59,
+     "attack_ms": 1305,
+     "lows_peak_after_ms": -105,
+     "lows_last_ms": 185
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/magic_9116418039.wav": [
+     "ice or glass cracking 0.10",
+     "a whoosh 0.08",
+     "an electric zap 0.08"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-40",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 40: splash_9120611634, a Roblox library sound (Pro Sound Effects, id 9120611634) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/splash_9120611634.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/splash_9120611634.wav": {
+     "sub": -13.9,
+     "body": -3.2,
+     "lowmid": -5.6,
+     "mid": -8.2,
+     "high": -12.1,
+     "sub_minus_body": -10.7,
+     "body_minus_mid": 5.0,
+     "over_2k_pct": 11.0,
+     "low_tone": -3.3,
+     "crest": 13.0,
+     "seconds": 2.11,
+     "attack_ms": 1475,
+     "lows_peak_after_ms": -1165,
+     "lows_last_ms": 175
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/splash_9120611634.wav": [
+     "a fire explosion 0.55",
+     "an explosion 0.50",
+     "a heavy body blow 0.30"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-41",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 41: thunder_9119841134, a Roblox library sound (Pro Sound Effects, id 9119841134) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/thunder_9119841134.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/thunder_9119841134.wav": {
+     "sub": -5.5,
+     "body": -3.8,
+     "lowmid": -5.5,
+     "mid": -15.8,
+     "high": -35.1,
+     "sub_minus_body": -1.7,
+     "body_minus_mid": 11.9,
+     "over_2k_pct": 0.2,
+     "low_tone": -4.8,
+     "crest": 12.5,
+     "seconds": 0.83,
+     "attack_ms": 595,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 85
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/thunder_9119841134.wav": [
+     "a fire explosion 0.43",
+     "an explosion 0.38",
+     "a heavy body blow 0.38"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-42",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 42: beam_9114314604, a Roblox library sound (Pro Sound Effects, id 9114314604) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/beam_9114314604.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/beam_9114314604.wav": {
+     "sub": -9.5,
+     "body": -8.9,
+     "lowmid": -9.0,
+     "mid": -9.7,
+     "high": -2.8,
+     "sub_minus_body": -0.5,
+     "body_minus_mid": 0.7,
+     "over_2k_pct": 56.9,
+     "low_tone": -5.8,
+     "crest": 14.1,
+     "seconds": 1.54,
+     "attack_ms": 120,
+     "lows_peak_after_ms": 995,
+     "lows_last_ms": 140
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/beam_9114314604.wav": [
+     "a punch 0.33",
+     "a fire explosion 0.33",
+     "an electric zap 0.33"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-43",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 43: fire_9114439761, a Roblox library sound (Pro Sound Effects, id 9114439761) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/fire_9114439761.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/fire_9114439761.wav": {
+     "sub": -11.8,
+     "body": -6.6,
+     "lowmid": -5.9,
+     "mid": -5.0,
+     "high": -8.5,
+     "sub_minus_body": -5.2,
+     "body_minus_mid": -1.5,
+     "over_2k_pct": 20.4,
+     "low_tone": -2.1,
+     "crest": 20.8,
+     "seconds": 0.69,
+     "attack_ms": 10,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 40
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/fire_9114439761.wav": [
+     "a punch 0.54",
+     "a wet splat 0.44",
+     "a heavy body blow 0.40"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-44",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 44: thunder_9126068434, a Roblox library sound (Pro Sound Effects, id 9126068434) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/thunder_9126068434.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/thunder_9126068434.wav": {
+     "sub": -14.9,
+     "body": -5.5,
+     "lowmid": -3.4,
+     "mid": -7.1,
+     "high": -14.8,
+     "sub_minus_body": -9.4,
+     "body_minus_mid": 1.6,
+     "over_2k_pct": 7.6,
+     "low_tone": -3.1,
+     "crest": 16.6,
+     "seconds": 2.03,
+     "attack_ms": 60,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 250
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/thunder_9126068434.wav": [
+     "an explosion 0.52",
+     "a fire explosion 0.49",
+     "thunder 0.33"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-45",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 45: fire_9117987278, a Roblox library sound (Pro Sound Effects, id 9117987278) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/fire_9117987278.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/fire_9117987278.wav": {
+     "sub": -1.6,
+     "body": -5.6,
+     "lowmid": -18.9,
+     "mid": -23.2,
+     "high": -23.9,
+     "sub_minus_body": 4.0,
+     "body_minus_mid": 17.6,
+     "over_2k_pct": 0.5,
+     "low_tone": -11.7,
+     "crest": 16.8,
+     "seconds": 0.73,
+     "attack_ms": 75,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 25
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/fire_9117987278.wav": [
+     "a heavy body blow 0.42",
+     "a whoosh 0.34",
+     "a punch 0.33"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-46",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 46: slash_9120629528, a Roblox library sound (Pro Sound Effects, id 9120629528) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/slash_9120629528.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/slash_9120629528.wav": {
+     "sub": -21.9,
+     "body": -11.5,
+     "lowmid": -8.8,
+     "mid": -6.2,
+     "high": -2.6,
+     "sub_minus_body": -10.4,
+     "body_minus_mid": -5.3,
+     "over_2k_pct": 66.3,
+     "low_tone": -3.1,
+     "crest": 16.3,
+     "seconds": 1.52,
+     "attack_ms": 630,
+     "lows_peak_after_ms": -185,
+     "lows_last_ms": 105
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/slash_9120629528.wav": [
+     "a punch 0.29",
+     "a whoosh 0.23",
+     "a fire explosion 0.14"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-47",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 47: splat_9113663566, a Roblox library sound (Pro Sound Effects, id 9113663566) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/splat_9113663566.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/splat_9113663566.wav": {
+     "sub": -37.4,
+     "body": -15.5,
+     "lowmid": -6.9,
+     "mid": -5.1,
+     "high": -3.4,
+     "sub_minus_body": -21.9,
+     "body_minus_mid": -10.5,
+     "over_2k_pct": 54.9,
+     "low_tone": -3.2,
+     "crest": 19.8,
+     "seconds": 0.32,
+     "attack_ms": 10,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 10
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/splat_9113663566.wav": [
+     "a wet splat 0.63",
+     "a punch 0.44",
+     "a slap 0.35"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-48",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 48: beam_9114314399, a Roblox library sound (Pro Sound Effects, id 9114314399) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/beam_9114314399.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/beam_9114314399.wav": {
+     "sub": -10.2,
+     "body": -9.6,
+     "lowmid": -8.9,
+     "mid": -6.7,
+     "high": -3.4,
+     "sub_minus_body": -0.6,
+     "body_minus_mid": -2.9,
+     "over_2k_pct": 50.6,
+     "low_tone": -5.1,
+     "crest": 15.9,
+     "seconds": 1.57,
+     "attack_ms": 100,
+     "lows_peak_after_ms": 850,
+     "lows_last_ms": 140
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/beam_9114314399.wav": [
+     "a fire explosion 0.46",
+     "an electric zap 0.40",
+     "an explosion 0.37"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-49",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 49: charge_9125973433, a Roblox library sound (Pro Sound Effects, id 9125973433) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/charge_9125973433.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/charge_9125973433.wav": {
+     "sub": -44.6,
+     "body": -52.8,
+     "lowmid": -32.3,
+     "mid": -26.2,
+     "high": -0.0,
+     "sub_minus_body": 8.2,
+     "body_minus_mid": -26.7,
+     "over_2k_pct": 99.8,
+     "low_tone": -8.6,
+     "crest": 11.4,
+     "seconds": 1.18,
+     "attack_ms": 915,
+     "lows_peak_after_ms": -800,
+     "lows_last_ms": 80
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/charge_9125973433.wav": [
+     "an electric zap 0.28",
+     "ice or glass cracking 0.14",
+     "scratching 0.07"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-50",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 50: fire_9114428748, a Roblox library sound (Pro Sound Effects, id 9114428748) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/fire_9114428748.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/fire_9114428748.wav": {
+     "sub": -1.0,
+     "body": -9.1,
+     "lowmid": -12.4,
+     "mid": -17.0,
+     "high": -22.2,
+     "sub_minus_body": 8.1,
+     "body_minus_mid": 7.9,
+     "over_2k_pct": 1.1,
+     "low_tone": -8.3,
+     "crest": 11.8,
+     "seconds": 1.88,
+     "attack_ms": 1070,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 15
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/fire_9114428748.wav": [
+     "a fire explosion 0.42",
+     "an explosion 0.25",
+     "thunder 0.24"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-51",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 51: splat_9120589933, a Roblox library sound (Pro Sound Effects, id 9120589933) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/splat_9120589933.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/splat_9120589933.wav": {
+     "sub": -27.1,
+     "body": -25.0,
+     "lowmid": -22.5,
+     "mid": -9.9,
+     "high": -0.5,
+     "sub_minus_body": -2.0,
+     "body_minus_mid": -15.1,
+     "over_2k_pct": 95.5,
+     "low_tone": -5.8,
+     "crest": 21.3,
+     "seconds": 0.29,
+     "attack_ms": 5,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 25
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/splat_9120589933.wav": [
+     "a wet splat 0.68",
+     "a punch 0.48",
+     "a slap 0.40"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-52",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 52: slash_9119749145, a Roblox library sound (Pro Sound Effects, id 9119749145) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/slash_9119749145.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/slash_9119749145.wav": {
+     "sub": -39.2,
+     "body": -27.3,
+     "lowmid": -5.7,
+     "mid": -5.6,
+     "high": -3.4,
+     "sub_minus_body": -11.9,
+     "body_minus_mid": -21.7,
+     "over_2k_pct": 46.2,
+     "low_tone": -4.6,
+     "crest": 18.9,
+     "seconds": 0.45,
+     "attack_ms": 25,
+     "lows_peak_after_ms": 10,
+     "lows_last_ms": 35
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/slash_9119749145.wav": [
+     "a punch 0.41",
+     "a heavy body blow 0.22",
+     "a wet splat 0.22"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-53",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 53: slash_9126013382, a Roblox library sound (Pro Sound Effects, id 9126013382) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/slash_9126013382.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/slash_9126013382.wav": {
+     "sub": -5.0,
+     "body": -25.0,
+     "lowmid": -16.3,
+     "mid": -2.5,
+     "high": -10.0,
+     "sub_minus_body": 20.0,
+     "body_minus_mid": -22.5,
+     "over_2k_pct": 16.1,
+     "low_tone": -16.5,
+     "crest": 16.7,
+     "seconds": 0.27,
+     "attack_ms": 20,
+     "lows_peak_after_ms": 20,
+     "lows_last_ms": 45
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/slash_9126013382.wav": [
+     "a punch 0.43",
+     "a whoosh 0.33",
+     "a heavy body blow 0.26"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-54",
+   "date": "2026-12-04",
+   "verdict": "liked",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 54: zap_9116275998, a Roblox library sound (Pro Sound Effects, id 9116275998) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/zap_9116275998.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/zap_9116275998.wav": {
+     "sub": -28.6,
+     "body": -26.5,
+     "lowmid": -18.2,
+     "mid": -11.0,
+     "high": -0.5,
+     "sub_minus_body": -2.1,
+     "body_minus_mid": -15.5,
+     "over_2k_pct": 94.7,
+     "low_tone": -2.6,
+     "crest": 12.6,
+     "seconds": 1.07,
+     "attack_ms": 565,
+     "lows_peak_after_ms": 160,
+     "lows_last_ms": 190
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/zap_9116275998.wav": [
+     "an electric zap 0.32",
+     "a fire explosion 0.28",
+     "an explosion 0.23"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-55",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 55: beam_9114314601, a Roblox library sound (Pro Sound Effects, id 9114314601) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/beam_9114314601.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/beam_9114314601.wav": {
+     "sub": -10.2,
+     "body": -9.1,
+     "lowmid": -7.8,
+     "mid": -7.1,
+     "high": -3.7,
+     "sub_minus_body": -1.1,
+     "body_minus_mid": -2.0,
+     "over_2k_pct": 46.7,
+     "low_tone": -5.6,
+     "crest": 14.4,
+     "seconds": 1.54,
+     "attack_ms": 140,
+     "lows_peak_after_ms": 865,
+     "lows_last_ms": 130
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/beam_9114314601.wav": [
+     "an electric zap 0.36",
+     "a punch 0.34",
+     "a fire explosion 0.30"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-56",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 56: splash_9120585252, a Roblox library sound (Pro Sound Effects, id 9120585252) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/splash_9120585252.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/splash_9120585252.wav": {
+     "sub": -39.4,
+     "body": -10.7,
+     "lowmid": -6.5,
+     "mid": -4.2,
+     "high": -5.0,
+     "sub_minus_body": -28.7,
+     "body_minus_mid": -6.4,
+     "over_2k_pct": 44.8,
+     "low_tone": -6.2,
+     "crest": 17.9,
+     "seconds": 2.1,
+     "attack_ms": 230,
+     "lows_peak_after_ms": 85,
+     "lows_last_ms": 90
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/splash_9120585252.wav": [
+     "a wet splat 0.42",
+     "a punch 0.31",
+     "a heavy body blow 0.30"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-57",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 57: splash_9114587338, a Roblox library sound (Pro Sound Effects, id 9114587338) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/splash_9114587338.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/splash_9114587338.wav": {
+     "sub": -4.8,
+     "body": -6.8,
+     "lowmid": -6.3,
+     "mid": -7.8,
+     "high": -12.0,
+     "sub_minus_body": 2.0,
+     "body_minus_mid": 1.1,
+     "over_2k_pct": 11.0,
+     "low_tone": -4.7,
+     "crest": 14.1,
+     "seconds": 1.96,
+     "attack_ms": 75,
+     "lows_peak_after_ms": -30,
+     "lows_last_ms": 890
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/splash_9114587338.wav": [
+     "a fire explosion 0.56",
+     "an explosion 0.44",
+     "a heavy body blow 0.38"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-58",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 58: charge_9125973882, a Roblox library sound (Pro Sound Effects, id 9125973882) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/charge_9125973882.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/charge_9125973882.wav": {
+     "sub": -46.9,
+     "body": -49.3,
+     "lowmid": -36.0,
+     "mid": -34.7,
+     "high": -0.0,
+     "sub_minus_body": 2.3,
+     "body_minus_mid": -14.6,
+     "over_2k_pct": 99.9,
+     "low_tone": -6.0,
+     "crest": 11.3,
+     "seconds": 1.14,
+     "attack_ms": 280,
+     "lows_peak_after_ms": -40,
+     "lows_last_ms": 25
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/charge_9125973882.wav": [
+     "an electric zap 0.34",
+     "scratching 0.16",
+     "ice or glass cracking 0.13"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-59",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 59: thunder_9126069487, a Roblox library sound (Pro Sound Effects, id 9126069487) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/thunder_9126069487.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/thunder_9126069487.wav": {
+     "sub": -15.7,
+     "body": -4.2,
+     "lowmid": -3.6,
+     "mid": -8.6,
+     "high": -16.9,
+     "sub_minus_body": -11.5,
+     "body_minus_mid": 4.4,
+     "over_2k_pct": 4.8,
+     "low_tone": -3.5,
+     "crest": 14.9,
+     "seconds": 2.05,
+     "attack_ms": 155,
+     "lows_peak_after_ms": 50,
+     "lows_last_ms": 595
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/thunder_9126069487.wav": [
+     "an explosion 0.53",
+     "a fire explosion 0.51",
+     "thunder 0.34"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-60",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 60: slash_9126013644, a Roblox library sound (Pro Sound Effects, id 9126013644) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/slash_9126013644.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/slash_9126013644.wav": {
+     "sub": -14.3,
+     "body": -34.7,
+     "lowmid": -11.4,
+     "mid": -0.7,
+     "high": -13.4,
+     "sub_minus_body": 20.3,
+     "body_minus_mid": -33.9,
+     "over_2k_pct": 8.8,
+     "low_tone": -14.1,
+     "crest": 16.3,
+     "seconds": 0.16,
+     "attack_ms": 30,
+     "lows_peak_after_ms": 30,
+     "lows_last_ms": 65
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/slash_9126013644.wav": [
+     "a punch 0.35",
+     "a whoosh 0.33",
+     "a wet splat 0.20"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool2-61",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool2, sound 61: whoosh_9119741493, a Roblox library sound (Pro Sound Effects, id 9119741493) recorded in Studio on 2026-12-03. Heard blind, shuffled, at matched loudness",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/whoosh_9119741493.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/whoosh_9119741493.wav": {
+     "sub": -51.2,
+     "body": -22.0,
+     "lowmid": -0.2,
+     "mid": -16.4,
+     "high": -21.4,
+     "sub_minus_body": -29.2,
+     "body_minus_mid": -5.6,
+     "over_2k_pct": 1.1,
+     "low_tone": -18.4,
+     "crest": 14.4,
+     "seconds": 0.19,
+     "attack_ms": 35,
+     "lows_peak_after_ms": 50,
+     "lows_last_ms": 50
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/whoosh_9119741493.wav": [
+     "a whoosh 0.29",
+     "a punch 0.21",
+     "a heavy body blow 0.15"
+    ]
+   }
+  },
+  {
+   "id": "sort-beats1-1",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "gather",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round beats1, sound 1: a Roblox library sound (Pro Sound Effects, id 9125981170) chosen by its title for Dawn Cannon's gather and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/lib2/gather_9125981170.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/lib2/gather_9125981170.wav": {
+     "sub": -6.3,
+     "body": -7.8,
+     "lowmid": -7.4,
+     "mid": -6.3,
+     "high": -7.3,
+     "sub_minus_body": 1.6,
+     "body_minus_mid": -1.5,
+     "over_2k_pct": 21.7,
+     "low_tone": -6.5,
+     "crest": 15.7,
+     "seconds": 1.18,
+     "attack_ms": 820,
+     "lows_peak_after_ms": -55,
+     "lows_last_ms": 185
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/lib2/gather_9125981170.wav": [
+     "an electric zap 0.24",
+     "a punch 0.09",
+     "a whoosh 0.08"
+    ]
+   }
+  },
+  {
+   "id": "sort-beats1-2",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "gather",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round beats1, sound 2: a Roblox library sound (Pro Sound Effects, id 9125644775) chosen by its title for Dawn Cannon's gather and judged for that beat",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/lib2/gather_9125644775.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/lib2/gather_9125644775.wav": {
+     "sub": -74.3,
+     "body": -68.0,
+     "lowmid": -61.0,
+     "mid": -24.1,
+     "high": -0.0,
+     "sub_minus_body": -6.3,
+     "body_minus_mid": -44.0,
+     "over_2k_pct": 100.0,
+     "low_tone": -3.1,
+     "crest": 17.7,
+     "seconds": 1.89,
+     "attack_ms": 315,
+     "lows_peak_after_ms": -195,
+     "lows_last_ms": 795
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/lib2/gather_9125644775.wav": [
+     "an electric zap 0.12",
+     "ice or glass cracking 0.08",
+     "a light tap 0.06"
+    ]
+   }
+  },
+  {
+   "id": "sort-beats1-3",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "gather",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round beats1, sound 3: a Roblox library sound (Pro Sound Effects, id 9125980435) chosen by its title for Dawn Cannon's gather and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/lib2/gather_9125980435.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/lib2/gather_9125980435.wav": {
+     "sub": -17.2,
+     "body": -7.8,
+     "lowmid": -16.1,
+     "mid": -25.8,
+     "high": -1.0,
+     "sub_minus_body": -9.4,
+     "body_minus_mid": 18.0,
+     "over_2k_pct": 78.4,
+     "low_tone": -10.1,
+     "crest": 15.1,
+     "seconds": 1.15,
+     "attack_ms": 740,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 120
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/lib2/gather_9125980435.wav": [
+     "an electric zap 0.34",
+     "a punch 0.14",
+     "a musical note 0.07"
+    ]
+   }
+  },
+  {
+   "id": "sort-beats1-4",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "gather",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round beats1, sound 4: a Roblox library sound (Pro Sound Effects, id 9116409574) chosen by its title for Dawn Cannon's gather and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/lib2/gather_9116409574.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/lib2/gather_9116409574.wav": {
+     "sub": -83.9,
+     "body": -72.3,
+     "lowmid": -67.0,
+     "mid": -29.4,
+     "high": -0.0,
+     "sub_minus_body": -11.6,
+     "body_minus_mid": -42.9,
+     "over_2k_pct": 100.0,
+     "low_tone": -3.6,
+     "crest": 17.4,
+     "seconds": 2.45,
+     "attack_ms": 1525,
+     "lows_peak_after_ms": -540,
+     "lows_last_ms": 1335
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/lib2/gather_9116409574.wav": [
+     "scratching 0.09",
+     "an electric zap 0.08",
+     "ice or glass cracking 0.05"
+    ]
+   }
+  },
+  {
+   "id": "sort-beats1-5",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "gather",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round beats1, sound 5: a Roblox library sound (Pro Sound Effects, id 9125635285) chosen by its title for Dawn Cannon's gather and judged for that beat",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/lib2/gather_9125635285.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/lib2/gather_9125635285.wav": {
+     "sub": -49.4,
+     "body": -40.5,
+     "lowmid": -23.1,
+     "mid": -7.4,
+     "high": -0.9,
+     "sub_minus_body": -8.9,
+     "body_minus_mid": -33.1,
+     "over_2k_pct": 96.8,
+     "low_tone": -4.7,
+     "crest": 17.7,
+     "seconds": 3.12,
+     "attack_ms": 340,
+     "lows_peak_after_ms": 255,
+     "lows_last_ms": 130
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/lib2/gather_9125635285.wav": [
+     "ice or glass cracking 0.14",
+     "a whoosh 0.13",
+     "an electric zap 0.11"
+    ]
+   }
+  },
+  {
+   "id": "sort-beats1-6",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "gather",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round beats1, sound 6: a Roblox library sound (Pro Sound Effects, id 9125980459) chosen by its title for Dawn Cannon's gather and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/lib2/gather_9125980459.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/lib2/gather_9125980459.wav": {
+     "sub": -7.4,
+     "body": -5.5,
+     "lowmid": -9.5,
+     "mid": -15.5,
+     "high": -4.0,
+     "sub_minus_body": -1.9,
+     "body_minus_mid": 10.0,
+     "over_2k_pct": 41.2,
+     "low_tone": -5.1,
+     "crest": 14.4,
+     "seconds": 1.4,
+     "attack_ms": 985,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 270
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/lib2/gather_9125980459.wav": [
+     "an electric zap 0.36",
+     "a punch 0.19",
+     "a musical note 0.14"
+    ]
+   }
+  },
+  {
+   "id": "sort-beats1-7",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "beam",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round beats1, sound 7: a Roblox library sound (Pro Sound Effects, id 9118792577) chosen by its title for Dawn Cannon's beam and judged for that beat",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/lib2/beam_9118792577.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/lib2/beam_9118792577.wav": {
+     "sub": -13.5,
+     "body": -8.3,
+     "lowmid": -9.2,
+     "mid": -5.7,
+     "high": -3.8,
+     "sub_minus_body": -5.2,
+     "body_minus_mid": -2.6,
+     "over_2k_pct": 55.4,
+     "low_tone": -5.1,
+     "crest": 16.9,
+     "seconds": 1.21,
+     "attack_ms": 170,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 80
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/lib2/beam_9118792577.wav": [
+     "a punch 0.43",
+     "an electric zap 0.33",
+     "an explosion 0.32"
+    ]
+   }
+  },
+  {
+   "id": "sort-beats1-8",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "beam",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round beats1, sound 8: a Roblox library sound (Pro Sound Effects, id 9118792735) chosen by its title for Dawn Cannon's beam and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/lib2/beam_9118792735.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/lib2/beam_9118792735.wav": {
+     "sub": -14.6,
+     "body": -12.3,
+     "lowmid": -7.8,
+     "mid": -6.2,
+     "high": -3.0,
+     "sub_minus_body": -2.2,
+     "body_minus_mid": -6.1,
+     "over_2k_pct": 60.0,
+     "low_tone": -4.7,
+     "crest": 16.0,
+     "seconds": 0.88,
+     "attack_ms": 125,
+     "lows_peak_after_ms": 10,
+     "lows_last_ms": 100
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/lib2/beam_9118792735.wav": [
+     "a punch 0.43",
+     "an electric zap 0.33",
+     "a wet splat 0.28"
+    ]
+   }
+  },
+  {
+   "id": "sort-beats1-9",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "beam",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round beats1, sound 9: a Roblox library sound (Pro Sound Effects, id 9120007021) chosen by its title for Dawn Cannon's beam and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/lib2/beam_9120007021.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/lib2/beam_9120007021.wav": {
+     "sub": -5.1,
+     "body": -5.6,
+     "lowmid": -13.6,
+     "mid": -8.8,
+     "high": -6.1,
+     "sub_minus_body": 0.5,
+     "body_minus_mid": 3.2,
+     "over_2k_pct": 32.3,
+     "low_tone": -9.1,
+     "crest": 12.6,
+     "seconds": 0.98,
+     "attack_ms": 35,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 220
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/lib2/beam_9120007021.wav": [
+     "a punch 0.41",
+     "a heavy body blow 0.35",
+     "a fire explosion 0.32"
+    ]
+   }
+  },
+  {
+   "id": "sort-beats1-10",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "beam",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round beats1, sound 10: a Roblox library sound (Pro Sound Effects, id 9116236630) chosen by its title for Dawn Cannon's beam and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/lib2/beam_9116236630.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/lib2/beam_9116236630.wav": {
+     "sub": -7.1,
+     "body": -18.3,
+     "lowmid": -28.1,
+     "mid": -14.8,
+     "high": -1.2,
+     "sub_minus_body": 11.2,
+     "body_minus_mid": -3.5,
+     "over_2k_pct": 77.7,
+     "low_tone": -14.8,
+     "crest": 14.9,
+     "seconds": 0.71,
+     "attack_ms": 110,
+     "lows_peak_after_ms": 170,
+     "lows_last_ms": 140
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/lib2/beam_9116236630.wav": [
+     "a punch 0.41",
+     "an electric zap 0.39",
+     "a wet splat 0.26"
+    ]
+   }
+  },
+  {
+   "id": "sort-beats1-11",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "beam",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round beats1, sound 11: a Roblox library sound (Pro Sound Effects, id 9116235979) chosen by its title for Dawn Cannon's beam and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/lib2/beam_9116235979.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/lib2/beam_9116235979.wav": {
+     "sub": -9.0,
+     "body": -18.1,
+     "lowmid": -28.9,
+     "mid": -14.3,
+     "high": -0.9,
+     "sub_minus_body": 9.1,
+     "body_minus_mid": -3.8,
+     "over_2k_pct": 84.5,
+     "low_tone": -14.3,
+     "crest": 16.1,
+     "seconds": 0.73,
+     "attack_ms": 110,
+     "lows_peak_after_ms": 135,
+     "lows_last_ms": 135
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/lib2/beam_9116235979.wav": [
+     "a punch 0.35",
+     "an electric zap 0.35",
+     "a wet splat 0.21"
+    ]
+   }
+  },
+  {
+   "id": "sort-beats1-12",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "beam",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round beats1, sound 12: a Roblox library sound (Pro Sound Effects, id 9116228094) chosen by its title for Dawn Cannon's beam and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/lib2/beam_9116228094.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/lib2/beam_9116228094.wav": {
+     "sub": -2.6,
+     "body": -30.3,
+     "lowmid": -37.5,
+     "mid": -17.6,
+     "high": -3.6,
+     "sub_minus_body": 27.7,
+     "body_minus_mid": -12.8,
+     "over_2k_pct": 44.6,
+     "low_tone": -33.7,
+     "crest": 15.6,
+     "seconds": 1.05,
+     "attack_ms": 215,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 165
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/lib2/beam_9116228094.wav": [
+     "a punch 0.41",
+     "an electric zap 0.35",
+     "a wet splat 0.23"
+    ]
+   }
+  },
+  {
+   "id": "sort-beats1-13",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "beam",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round beats1, sound 13: a Roblox library sound (Pro Sound Effects, id 9114315051) chosen by its title for Dawn Cannon's beam and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/lib2/beam_9114315051.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/lib2/beam_9114315051.wav": {
+     "sub": -9.8,
+     "body": -8.5,
+     "lowmid": -8.9,
+     "mid": -4.0,
+     "high": -6.5,
+     "sub_minus_body": -1.3,
+     "body_minus_mid": -4.5,
+     "over_2k_pct": 35.6,
+     "low_tone": -4.5,
+     "crest": 16.6,
+     "seconds": 1.28,
+     "attack_ms": 120,
+     "lows_peak_after_ms": 125,
+     "lows_last_ms": 295
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/lib2/beam_9114315051.wav": [
+     "a punch 0.51",
+     "an explosion 0.35",
+     "a heavy body blow 0.32"
+    ]
+   }
+  },
+  {
+   "id": "sort-beats1-14",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "toss",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round beats1, sound 14: a Roblox library sound (Pro Sound Effects, id 9125397583) chosen by its title for Cube Spike's toss and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/lib2/toss_9125397583.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/lib2/toss_9125397583.wav": {
+     "sub": -43.0,
+     "body": -44.8,
+     "lowmid": -14.7,
+     "mid": -17.7,
+     "high": -0.2,
+     "sub_minus_body": 1.8,
+     "body_minus_mid": -27.1,
+     "over_2k_pct": 95.4,
+     "low_tone": -2.4,
+     "crest": 14.4,
+     "seconds": 0.09,
+     "attack_ms": 5,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 65
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/lib2/toss_9125397583.wav": [
+     "a musical note 0.14",
+     "a wet splat 0.07",
+     "a bell or chime 0.06"
+    ]
+   }
+  },
+  {
+   "id": "sort-beats1-15",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "toss",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round beats1, sound 15: a Roblox library sound (Pro Sound Effects, id 9126085758) chosen by its title for Cube Spike's toss and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/lib2/toss_9126085758.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/lib2/toss_9126085758.wav": {
+     "sub": -51.4,
+     "body": -41.9,
+     "lowmid": -0.5,
+     "mid": -10.7,
+     "high": -16.2,
+     "sub_minus_body": -9.5,
+     "body_minus_mid": -31.2,
+     "over_2k_pct": 3.0,
+     "low_tone": -6.5,
+     "crest": 9.9,
+     "seconds": 0.2,
+     "attack_ms": 60,
+     "lows_peak_after_ms": -50,
+     "lows_last_ms": 175
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/lib2/toss_9126085758.wav": [
+     "a musical note 0.29",
+     "a punch 0.11",
+     "an electric zap 0.10"
+    ]
+   }
+  },
+  {
+   "id": "sort-beats1-16",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "toss",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round beats1, sound 16: a Roblox library sound (Pro Sound Effects, id 9120985237) chosen by its title for Cube Spike's toss and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/lib2/toss_9120985237.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/lib2/toss_9120985237.wav": {
+     "sub": -75.0,
+     "body": -69.4,
+     "lowmid": -35.1,
+     "mid": -14.6,
+     "high": -0.2,
+     "sub_minus_body": -5.6,
+     "body_minus_mid": -54.7,
+     "over_2k_pct": 97.9,
+     "low_tone": -4.3,
+     "crest": 20.0,
+     "seconds": 0.45,
+     "attack_ms": 205,
+     "lows_peak_after_ms": -35,
+     "lows_last_ms": 65
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/lib2/toss_9120985237.wav": [
+     "an electric zap 0.21",
+     "scratching 0.08",
+     "a whoosh 0.06"
+    ]
+   }
+  },
+  {
+   "id": "sort-beats1-17",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "toss",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round beats1, sound 17: a Roblox library sound (Pro Sound Effects, id 9125530803) chosen by its title for Cube Spike's toss and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/lib2/toss_9125530803.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/lib2/toss_9125530803.wav": {
+     "sub": -30.1,
+     "body": -44.6,
+     "lowmid": -25.2,
+     "mid": -20.1,
+     "high": -0.1,
+     "sub_minus_body": 14.5,
+     "body_minus_mid": -24.5,
+     "over_2k_pct": 98.8,
+     "low_tone": -15.8,
+     "crest": 8.1,
+     "seconds": 0.24,
+     "attack_ms": 90,
+     "lows_peak_after_ms": -70,
+     "lows_last_ms": 55
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/lib2/toss_9125530803.wav": [
+     "a bell or chime 0.04",
+     "a light tap 0.04",
+     "ice or glass cracking 0.02"
+    ]
+   }
+  },
+  {
+   "id": "sort-beats1-18",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "spike",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round beats1, sound 18: a Roblox library sound (Pro Sound Effects, id 9114464230) chosen by its title for Cube Spike's spike and judged for that beat",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/lib2/spike_9114464230.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/lib2/spike_9114464230.wav": {
+     "sub": -28.4,
+     "body": -28.8,
+     "lowmid": -21.1,
+     "mid": -16.3,
+     "high": -0.2,
+     "sub_minus_body": 0.4,
+     "body_minus_mid": -12.5,
+     "over_2k_pct": 97.7,
+     "low_tone": -5.3,
+     "crest": 18.4,
+     "seconds": 0.57,
+     "attack_ms": 125,
+     "lows_peak_after_ms": -75,
+     "lows_last_ms": 245
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/lib2/spike_9114464230.wav": [
+     "an electric zap 0.45",
+     "a punch 0.20",
+     "a wet splat 0.18"
+    ]
+   }
+  },
+  {
+   "id": "sort-beats1-19",
+   "date": "2026-12-04",
+   "verdict": "liked",
+   "theme": "spike",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round beats1, sound 19: a Roblox library sound (Pro Sound Effects, id 9117893507) chosen by its title for Cube Spike's spike and judged for that beat",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/lib2/spike_9117893507.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/lib2/spike_9117893507.wav": {
+     "sub": -4.8,
+     "body": -9.1,
+     "lowmid": -16.0,
+     "mid": -10.0,
+     "high": -3.8,
+     "sub_minus_body": 4.4,
+     "body_minus_mid": 0.9,
+     "over_2k_pct": 46.9,
+     "low_tone": -10.4,
+     "crest": 10.1,
+     "seconds": 0.68,
+     "attack_ms": 30,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 40
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/lib2/spike_9117893507.wav": [
+     "a punch 0.50",
+     "an electric zap 0.44",
+     "an explosion 0.44"
+    ]
+   }
+  },
+  {
+   "id": "sort-beats1-20",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "spike",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round beats1, sound 20: a Roblox library sound (Pro Sound Effects, id 9118792593) chosen by its title for Cube Spike's spike and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/lib2/spike_9118792593.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/lib2/spike_9118792593.wav": {
+     "sub": -14.3,
+     "body": -11.8,
+     "lowmid": -8.4,
+     "mid": -6.1,
+     "high": -2.9,
+     "sub_minus_body": -2.5,
+     "body_minus_mid": -5.7,
+     "over_2k_pct": 61.6,
+     "low_tone": -4.5,
+     "crest": 15.9,
+     "seconds": 0.84,
+     "attack_ms": 125,
+     "lows_peak_after_ms": 10,
+     "lows_last_ms": 240
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/lib2/spike_9118792593.wav": [
+     "a punch 0.47",
+     "a wet splat 0.33",
+     "an electric zap 0.32"
+    ]
+   }
+  },
+  {
+   "id": "sort-beats1-21",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "spike",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round beats1, sound 21: a Roblox library sound (Pro Sound Effects, id 9118792325) chosen by its title for Cube Spike's spike and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/lib2/spike_9118792325.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/lib2/spike_9118792325.wav": {
+     "sub": -13.1,
+     "body": -9.1,
+     "lowmid": -8.1,
+     "mid": -5.6,
+     "high": -4.0,
+     "sub_minus_body": -4.0,
+     "body_minus_mid": -3.5,
+     "over_2k_pct": 54.0,
+     "low_tone": -5.3,
+     "crest": 14.1,
+     "seconds": 0.68,
+     "attack_ms": 210,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 70
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/lib2/spike_9118792325.wav": [
+     "a punch 0.44",
+     "an explosion 0.28",
+     "a wet splat 0.28"
+    ]
+   }
+  },
+  {
+   "id": "sort-beats1-22",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "spike",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round beats1, sound 22: a Roblox library sound (Pro Sound Effects, id 9118785263) chosen by its title for Cube Spike's spike and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/lib2/spike_9118785263.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/lib2/spike_9118785263.wav": {
+     "sub": -19.8,
+     "body": -19.2,
+     "lowmid": -13.3,
+     "mid": -4.6,
+     "high": -2.3,
+     "sub_minus_body": -0.6,
+     "body_minus_mid": -14.6,
+     "over_2k_pct": 78.5,
+     "low_tone": -4.9,
+     "crest": 14.2,
+     "seconds": 0.91,
+     "attack_ms": 20,
+     "lows_peak_after_ms": 515,
+     "lows_last_ms": 185
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/lib2/spike_9118785263.wav": [
+     "a punch 0.50",
+     "an electric zap 0.43",
+     "a wet splat 0.40"
+    ]
+   }
+  },
+  {
+   "id": "sort-beats1-23",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "fall",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round beats1, sound 23: a Roblox library sound (Pro Sound Effects, id 9114330003) chosen by its title for Cube Spike's fall and judged for that beat",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/lib2/fall_9114330003.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/lib2/fall_9114330003.wav": {
+     "sub": -36.1,
+     "body": -28.9,
+     "lowmid": -12.8,
+     "mid": -10.6,
+     "high": -0.7,
+     "sub_minus_body": -7.3,
+     "body_minus_mid": -18.2,
+     "over_2k_pct": 90.0,
+     "low_tone": -9.9,
+     "crest": 19.2,
+     "seconds": 0.8,
+     "attack_ms": 200,
+     "lows_peak_after_ms": 70,
+     "lows_last_ms": 85
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/lib2/fall_9114330003.wav": [
+     "a punch 0.26",
+     "an electric zap 0.25",
+     "a whoosh 0.16"
+    ]
+   }
+  },
+  {
+   "id": "sort-beats1-24",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "fall",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round beats1, sound 24: a Roblox library sound (Pro Sound Effects, id 9126228629) chosen by its title for Cube Spike's fall and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/lib2/fall_9126228629.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/lib2/fall_9126228629.wav": {
+     "sub": -1.6,
+     "body": -6.0,
+     "lowmid": -16.6,
+     "mid": -16.4,
+     "high": -21.9,
+     "sub_minus_body": 4.5,
+     "body_minus_mid": 10.4,
+     "over_2k_pct": 1.6,
+     "low_tone": -8.1,
+     "crest": 17.0,
+     "seconds": 1.38,
+     "attack_ms": 280,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 255
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/lib2/fall_9126228629.wav": [
+     "a whoosh 0.40",
+     "a heavy body blow 0.38",
+     "a punch 0.29"
+    ]
+   }
+  },
+  {
+   "id": "sort-beats1-25",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "fall",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round beats1, sound 25: a Roblox library sound (Pro Sound Effects, id 9125647922) chosen by its title for Cube Spike's fall and judged for that beat",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/lib2/fall_9125647922.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/lib2/fall_9125647922.wav": {
+     "sub": -13.8,
+     "body": -5.6,
+     "lowmid": -8.4,
+     "mid": -7.8,
+     "high": -4.3,
+     "sub_minus_body": -8.2,
+     "body_minus_mid": 2.3,
+     "over_2k_pct": 43.7,
+     "low_tone": -4.0,
+     "crest": 17.5,
+     "seconds": 1.02,
+     "attack_ms": 605,
+     "lows_peak_after_ms": 90,
+     "lows_last_ms": 170
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/lib2/fall_9125647922.wav": [
+     "a whoosh 0.24",
+     "a punch 0.18",
+     "an electric zap 0.10"
+    ]
+   }
+  },
+  {
+   "id": "sort-beats1-26",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "fall",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round beats1, sound 26: a Roblox library sound (Pro Sound Effects, id 9125646252) chosen by its title for Cube Spike's fall and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/lib2/fall_9125646252.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/lib2/fall_9125646252.wav": {
+     "sub": -10.2,
+     "body": -6.2,
+     "lowmid": -5.7,
+     "mid": -8.3,
+     "high": -6.0,
+     "sub_minus_body": -3.9,
+     "body_minus_mid": 2.1,
+     "over_2k_pct": 32.8,
+     "low_tone": -4.7,
+     "crest": 17.5,
+     "seconds": 0.9,
+     "attack_ms": 240,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 150
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/lib2/fall_9125646252.wav": [
+     "a heavy body blow 0.37",
+     "a punch 0.36",
+     "a wet splat 0.26"
+    ]
+   }
+  },
+  {
+   "id": "sort-beats1-27",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "slam",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round beats1, sound 27: a Roblox library sound (Pro Sound Effects, id 9116329922) chosen by its title for Cube Spike's slam and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/lib2/slam_9116329922.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/lib2/slam_9116329922.wav": {
+     "sub": -2.6,
+     "body": -3.7,
+     "lowmid": -17.9,
+     "mid": -31.6,
+     "high": -46.6,
+     "sub_minus_body": 1.1,
+     "body_minus_mid": 27.9,
+     "over_2k_pct": 0.0,
+     "low_tone": -11.8,
+     "crest": 12.9,
+     "seconds": 1.56,
+     "attack_ms": 605,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 95
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/lib2/slam_9116329922.wav": [
+     "a fire explosion 0.55",
+     "an explosion 0.47",
+     "a deep boom 0.46"
+    ]
+   }
+  },
+  {
+   "id": "sort-beats1-28",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "slam",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round beats1, sound 28: a Roblox library sound (Pro Sound Effects, id 9113551773) chosen by its title for Cube Spike's slam and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/lib2/slam_9113551773.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/lib2/slam_9113551773.wav": {
+     "sub": -0.3,
+     "body": -13.6,
+     "lowmid": -17.7,
+     "mid": -39.0,
+     "high": -47.0,
+     "sub_minus_body": 13.3,
+     "body_minus_mid": 25.5,
+     "over_2k_pct": 0.0,
+     "low_tone": -18.6,
+     "crest": 13.0,
+     "seconds": 0.99,
+     "attack_ms": 20,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 385
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/lib2/slam_9113551773.wav": [
+     "a drum 0.43",
+     "a punch 0.39",
+     "a heavy body blow 0.33"
+    ]
+   }
+  },
+  {
+   "id": "sort-beats1-29",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "slam",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round beats1, sound 29: a Roblox library sound (Pro Sound Effects, id 9114343910) chosen by its title for Cube Spike's slam and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/lib2/slam_9114343910.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/lib2/slam_9114343910.wav": {
+     "sub": -0.9,
+     "body": -7.5,
+     "lowmid": -37.7,
+     "mid": -61.0,
+     "high": -60.8,
+     "sub_minus_body": 6.6,
+     "body_minus_mid": 53.5,
+     "over_2k_pct": 0.0,
+     "low_tone": -19.1,
+     "crest": 15.9,
+     "seconds": 0.64,
+     "attack_ms": 280,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 90
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/lib2/slam_9114343910.wav": [
+     "a drum 0.31",
+     "a musical note 0.24",
+     "a deep boom 0.23"
+    ]
+   }
+  },
+  {
+   "id": "sort-beats1-30",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "slam",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round beats1, sound 30: a Roblox library sound (Pro Sound Effects, id 9114876831) chosen by its title for Cube Spike's slam and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/lib2/slam_9114876831.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/lib2/slam_9114876831.wav": {
+     "sub": -6.4,
+     "body": -2.2,
+     "lowmid": -8.9,
+     "mid": -15.0,
+     "high": -19.2,
+     "sub_minus_body": -4.1,
+     "body_minus_mid": 12.7,
+     "over_2k_pct": 1.7,
+     "low_tone": -5.2,
+     "crest": 12.4,
+     "seconds": 0.67,
+     "attack_ms": 165,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 350
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/lib2/slam_9114876831.wav": [
+     "a heavy body blow 0.51",
+     "a fire explosion 0.42",
+     "a punch 0.41"
+    ]
+   }
+  },
+  {
+   "id": "sort-beats1-31",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "slam",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round beats1, sound 31: a Roblox library sound (Pro Sound Effects, id 9117869243) chosen by its title for Cube Spike's slam and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/lib2/slam_9117869243.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/lib2/slam_9117869243.wav": {
+     "sub": -22.3,
+     "body": -23.1,
+     "lowmid": -16.9,
+     "mid": -9.7,
+     "high": -0.7,
+     "sub_minus_body": 0.8,
+     "body_minus_mid": -13.4,
+     "over_2k_pct": 91.0,
+     "low_tone": -8.7,
+     "crest": 17.6,
+     "seconds": 0.89,
+     "attack_ms": 40,
+     "lows_peak_after_ms": 40,
+     "lows_last_ms": 130
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/lib2/slam_9117869243.wav": [
+     "an electric zap 0.45",
+     "a punch 0.33",
+     "a wet splat 0.27"
+    ]
+   }
+  },
+  {
+   "id": "sort-beats1-32",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "slam",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round beats1, sound 32: a Roblox library sound (Pro Sound Effects, id 9120006287) chosen by its title for Cube Spike's slam and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/lib2/slam_9120006287.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/lib2/slam_9120006287.wav": {
+     "sub": -1.0,
+     "body": -11.7,
+     "lowmid": -9.6,
+     "mid": -17.9,
+     "high": -19.5,
+     "sub_minus_body": 10.7,
+     "body_minus_mid": 6.2,
+     "over_2k_pct": 1.6,
+     "low_tone": -11.5,
+     "crest": 14.3,
+     "seconds": 1.58,
+     "attack_ms": 235,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 80
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/lib2/slam_9120006287.wav": [
+     "a fire explosion 0.51",
+     "an explosion 0.47",
+     "a deep boom 0.34"
+    ]
+   }
+  },
+  {
+   "id": "sort-beats1-33",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "burst",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round beats1, sound 33: a Roblox library sound (Pro Sound Effects, id 9116384799) chosen by its title for Cube Spike's burst and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/lib2/burst_9116384799.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/lib2/burst_9116384799.wav": {
+     "sub": -7.5,
+     "body": -3.7,
+     "lowmid": -8.9,
+     "mid": -12.3,
+     "high": -6.8,
+     "sub_minus_body": -3.8,
+     "body_minus_mid": 8.6,
+     "over_2k_pct": 21.6,
+     "low_tone": -6.6,
+     "crest": 17.7,
+     "seconds": 1.25,
+     "attack_ms": 10,
+     "lows_peak_after_ms": 5,
+     "lows_last_ms": 275
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/lib2/burst_9116384799.wav": [
+     "an explosion 0.40",
+     "a punch 0.39",
+     "a deep boom 0.28"
+    ]
+   }
+  },
+  {
+   "id": "sort-beats1-34",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "burst",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round beats1, sound 34: a Roblox library sound (Pro Sound Effects, id 9118784713) chosen by its title for Cube Spike's burst and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/lib2/burst_9118784713.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/lib2/burst_9118784713.wav": {
+     "sub": -20.7,
+     "body": -14.4,
+     "lowmid": -8.4,
+     "mid": -4.7,
+     "high": -3.2,
+     "sub_minus_body": -6.3,
+     "body_minus_mid": -9.7,
+     "over_2k_pct": 65.0,
+     "low_tone": -5.7,
+     "crest": 15.2,
+     "seconds": 1.53,
+     "attack_ms": 20,
+     "lows_peak_after_ms": 1045,
+     "lows_last_ms": 95
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/lib2/burst_9118784713.wav": [
+     "a punch 0.45",
+     "an electric zap 0.35",
+     "a wet splat 0.31"
+    ]
+   }
+  },
+  {
+   "id": "sort-beats1-35",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "burst",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round beats1, sound 35: a Roblox library sound (Pro Sound Effects, id 9118784956) chosen by its title for Cube Spike's burst and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/lib2/burst_9118784956.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/lib2/burst_9118784956.wav": {
+     "sub": -21.4,
+     "body": -14.9,
+     "lowmid": -8.3,
+     "mid": -4.7,
+     "high": -3.3,
+     "sub_minus_body": -6.6,
+     "body_minus_mid": -10.2,
+     "over_2k_pct": 63.0,
+     "low_tone": -5.2,
+     "crest": 15.5,
+     "seconds": 1.76,
+     "attack_ms": 20,
+     "lows_peak_after_ms": 1105,
+     "lows_last_ms": 90
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/lib2/burst_9118784956.wav": [
+     "a punch 0.41",
+     "an electric zap 0.35",
+     "a wet splat 0.30"
+    ]
+   }
+  },
+  {
+   "id": "sort-beats1-36",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "burst",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round beats1, sound 36: a Roblox library sound (Pro Sound Effects, id 9125624733) chosen by its title for Cube Spike's burst and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/lib2/burst_9125624733.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/lib2/burst_9125624733.wav": {
+     "sub": -26.1,
+     "body": -28.2,
+     "lowmid": -21.9,
+     "mid": -10.0,
+     "high": -0.5,
+     "sub_minus_body": 2.1,
+     "body_minus_mid": -18.3,
+     "over_2k_pct": 96.3,
+     "low_tone": -4.7,
+     "crest": 16.8,
+     "seconds": 0.87,
+     "attack_ms": 110,
+     "lows_peak_after_ms": -90,
+     "lows_last_ms": 175
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/lib2/burst_9125624733.wav": [
+     "an electric zap 0.32",
+     "a wet splat 0.29",
+     "a fire explosion 0.25"
+    ]
+   }
+  },
+  {
+   "id": "sort-beats1-37",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "burst",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round beats1, sound 37: a Roblox library sound (Pro Sound Effects, id 9116385087) chosen by its title for Cube Spike's burst and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/lib2/burst_9116385087.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/lib2/burst_9116385087.wav": {
+     "sub": -7.0,
+     "body": -4.5,
+     "lowmid": -8.6,
+     "mid": -9.9,
+     "high": -6.8,
+     "sub_minus_body": -2.4,
+     "body_minus_mid": 5.4,
+     "over_2k_pct": 25.8,
+     "low_tone": -4.2,
+     "crest": 19.8,
+     "seconds": 1.67,
+     "attack_ms": 80,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 210
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/lib2/burst_9116385087.wav": [
+     "a punch 0.47",
+     "an electric zap 0.34",
+     "an explosion 0.31"
+    ]
+   }
+  },
+  {
+   "id": "sort-beats1-38",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "burst",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round beats1, sound 38: a Roblox library sound (Pro Sound Effects, id 9125625388) chosen by its title for Cube Spike's burst and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/lib2/burst_9125625388.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/lib2/burst_9125625388.wav": {
+     "sub": -21.4,
+     "body": -25.3,
+     "lowmid": -17.5,
+     "mid": -5.7,
+     "high": -1.5,
+     "sub_minus_body": 3.9,
+     "body_minus_mid": -19.6,
+     "over_2k_pct": 87.7,
+     "low_tone": -5.1,
+     "crest": 16.5,
+     "seconds": 0.71,
+     "attack_ms": 60,
+     "lows_peak_after_ms": 50,
+     "lows_last_ms": 85
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/lib2/burst_9125625388.wav": [
+     "a punch 0.43",
+     "a wet splat 0.38",
+     "a fire explosion 0.31"
+    ]
+   }
+  },
+  {
+   "id": "sort-beats1-39",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "catch",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round beats1, sound 39: a Roblox library sound (Pro Sound Effects, id 9119139714) chosen by its title for Cube Spike's catch and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/lib2/catch_9119139714.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/lib2/catch_9119139714.wav": {
+     "sub": -44.9,
+     "body": -39.5,
+     "lowmid": -7.4,
+     "mid": -3.6,
+     "high": -4.2,
+     "sub_minus_body": -5.4,
+     "body_minus_mid": -35.9,
+     "over_2k_pct": 39.4,
+     "low_tone": -3.4,
+     "crest": 14.8,
+     "seconds": 0.15,
+     "attack_ms": 75,
+     "lows_peak_after_ms": 60,
+     "lows_last_ms": 10
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/lib2/catch_9119139714.wav": [
+     "a bell or chime 0.07",
+     "a wet splat 0.05",
+     "an electric zap 0.03"
+    ]
+   }
+  },
+  {
+   "id": "sort-beats1-40",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "catch",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round beats1, sound 40: a Roblox library sound (Pro Sound Effects, id 9126072453) chosen by its title for Cube Spike's catch and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/lib2/catch_9126072453.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/lib2/catch_9126072453.wav": {
+     "sub": -40.6,
+     "body": -41.6,
+     "lowmid": -43.6,
+     "mid": -10.3,
+     "high": -0.4,
+     "sub_minus_body": 1.0,
+     "body_minus_mid": -31.3,
+     "over_2k_pct": 100.0,
+     "low_tone": -3.7,
+     "crest": 15.3,
+     "seconds": 0.67,
+     "attack_ms": 55,
+     "lows_peak_after_ms": 190,
+     "lows_last_ms": 50
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/lib2/catch_9126072453.wav": [
+     "a bell or chime 0.35",
+     "an electric zap 0.32",
+     "ice or glass cracking 0.21"
+    ]
+   }
+  },
+  {
+   "id": "sort-beats1-41",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "catch",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round beats1, sound 41: a Roblox library sound (Pro Sound Effects, id 9126073001) chosen by its title for Cube Spike's catch and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/lib2/catch_9126073001.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/lib2/catch_9126073001.wav": {
+     "sub": -43.3,
+     "body": -48.6,
+     "lowmid": -54.6,
+     "mid": -51.9,
+     "high": -0.0,
+     "sub_minus_body": 5.4,
+     "body_minus_mid": 3.3,
+     "over_2k_pct": 100.0,
+     "low_tone": -6.8,
+     "crest": 14.4,
+     "seconds": 1.05,
+     "attack_ms": 20,
+     "lows_peak_after_ms": -20,
+     "lows_last_ms": 50
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/lib2/catch_9126073001.wav": [
+     "a bell or chime 0.40",
+     "a musical note 0.37",
+     "a light tap 0.20"
+    ]
+   }
+  },
+  {
+   "id": "sort-beats1-42",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "catch",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round beats1, sound 42: a Roblox library sound (Pro Sound Effects, id 9126076030) chosen by its title for Cube Spike's catch and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/lib2/catch_9126076030.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/lib2/catch_9126076030.wav": {
+     "sub": -24.5,
+     "body": -38.3,
+     "lowmid": -46.6,
+     "mid": -9.9,
+     "high": -0.5,
+     "sub_minus_body": 13.8,
+     "body_minus_mid": -28.4,
+     "over_2k_pct": 89.3,
+     "low_tone": -14.6,
+     "crest": 20.7,
+     "seconds": 0.79,
+     "attack_ms": 60,
+     "lows_peak_after_ms": 5,
+     "lows_last_ms": 35
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/lib2/catch_9126076030.wav": [
+     "a bell or chime 0.27",
+     "an electric zap 0.25",
+     "an explosion 0.18"
+    ]
+   }
   }
  ],
  "references": [
@@ -7576,8 +11813,8 @@
    "about": "sorting round pool2: the 61 Roblox library sounds already recorded (out/sfx/pse: beams, charges, zaps, thunder, magic, slashes, whooshes, splashes, fire, booms), shuffled, good / ok / bad (key in out/picks/pool2.json). This is the first test of the taste score trained on the owner's 159 earlier marks",
    "expect": "expected good: 8 11 18 22 23 31 32 45 46 48 50 55; expected bad: 1 9 12 13 16 24 26 35 37 47 49 51. Of the 12 expected good at least 5 are marked good and at most 2 bad; of the 12 expected bad at most 2 are marked good",
    "why": "The score ranked a held-out good sound above a bad one about 68 % of the time on pool1 (chance 50 %). Its favourites here are fire, booms and two beams, and it puts the high energy charge-ups and zaps at the bottom, in line with the owner calling high smooth charges cheap. It was trained almost only on hits and explosions, so its guesses about beams, charges and magic are the weak part.",
-   "outcome": null,
-   "right": null
+   "outcome": "61 marked: 3 good (8, 31, 54), 20 ok, 38 bad; seven notes say 'muffled' or 'low quality'. Of the 12 expected good: 2 good (8, 31), 5 ok, 5 bad, so 'at least 5 good, at most 2 bad' was wrong. Of the 12 expected bad: 0 good, 2 ok, 10 bad, as said. The score put 2 of the pool's 3 good sounds in its top 12, but this source is poor: 5 % good.",
+   "right": "partly"
   },
   {
    "n": 16,
@@ -7585,8 +11822,8 @@
    "about": "sorting round beats1: 42 Roblox library sounds chosen by title for the eight beats of Dawn Cannon and Cube Spike, grouped by beat (key in out/picks/beats1.json), marked good / ok / bad FOR THAT BEAT",
    "expect": "the best fit in each group: gather 6, beam 9 (but no beam is good: every one is a short shot, none holds for the beam's 0.8 s), toss 17, spike 19, fall 25, slam 30, burst 38, catch 40. At least 4 of these 8 are marked good; no sound in the beam group is marked good",
    "why": "Picked by shape against the beat, not by the taste score: gather 6 is the only charge that keeps rising (level +2.4 dB, held 1.0 s, bright with 46 % lows); the beams stay near their loudest for only 0.35 to 0.5 s; toss 17 is 0.25 s like the beat; fall 25 is the only rush that swells (+5.8 dB); slam 30 is low, held 0.5 s and has the best taste score (0.64); burst 38 and catch 40 are the right length and kind by what the listening model hears.",
-   "outcome": null,
-   "right": null
+   "outcome": "1 good (19, the spike), 6 ok (2 and 5 gather, 7 beam, 18 spike, 23 and 25 fall), 35 bad. Of my eight picks: spike 19 good, fall 25 ok, the other six bad, so 'at least 4 good' was wrong; 'no beam is good' was right. Roblox's own library is now 4 good of 103.",
+   "right": "wrong"
   }
  ],
  "limits": [
