@@ -55,8 +55,8 @@ local TICK = { { 0, 1.2 }, { 1, 0.8 } } -- a crown dash: short and thick enough 
 -- The crown's flight (speeds in torso heights a second): thrown very hard into a very heavy drag (speed halves every
 -- 1/DRAG seconds), so the dashes stand two studs out after one frame, three and a half after four, and then hang.
 local CROWN_LIFE = { 0.16 }
-local CROWN_SPEED = { 80, 92 }
-local CROWN_SPEED_FAR = { 92, 104 } -- the last hit's extra dashes
+local CROWN_SPEED = { 30, 35 } -- about a stud and a third out: the hit stays the size of the victim's torso (the owner, 2026-12-05)
+local CROWN_SPEED_FAR = { 36, 41 } -- the last hit's extra dashes
 local CROWN_DRAG = 73
 -- A full turn about the blow, and a little way along it, so the ring is a band and not a flat disc seen edge-on from
 -- the side.
@@ -158,7 +158,7 @@ return {
 			name = "haze",
 			tex = Lib.MxGlow,
 			at = "torso",
-			size = { { 0, 0.7 }, { 1, 1 } },
+			size = { { 0, 0.35 }, { 1, 0.5 } },
 			life = { 0.16 },
 			count = 1,
 			colour = "white",
@@ -199,7 +199,7 @@ return {
 			at = "crown",
 			orient = "along",
 			rot = ALONG,
-			size = { { 0, 0.34 }, { 0.5, 0.3 }, { 1, 0 } },
+			size = { { 0, 0.2 }, { 0.5, 0.17 }, { 1, 0 } },
 			life = CROWN_LIFE,
 			count = 10,
 			colour = "ink",
@@ -219,7 +219,7 @@ return {
 			at = "crown",
 			orient = "along",
 			rot = ALONG,
-			size = { { 0, 0.3 }, { 0.5, 0.26 }, { 1, 0 } },
+			size = { { 0, 0.18 }, { 0.5, 0.15 }, { 1, 0 } },
 			life = CROWN_LIFE,
 			count = 14,
 			colour = "white",
@@ -240,7 +240,7 @@ return {
 			at = "crown",
 			orient = "along",
 			rot = ALONG,
-			size = { { 0, 0.34 }, { 0.5, 0.3 }, { 1, 0 } },
+			size = { { 0, 0.2 }, { 0.5, 0.17 }, { 1, 0 } },
 			life = CROWN_LIFE,
 			count = 8,
 			colour = "yellow",
@@ -260,7 +260,7 @@ return {
 			at = "crown",
 			orient = "along",
 			rot = ALONG,
-			size = { { 0, 0.36 }, { 0.5, 0.32 }, { 1, 0 } },
+			size = { { 0, 0.21 }, { 0.5, 0.18 }, { 1, 0 } },
 			life = CROWN_LIFE,
 			count = 6,
 			colour = "ink",

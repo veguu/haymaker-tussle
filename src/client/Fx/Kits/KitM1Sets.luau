@@ -361,7 +361,7 @@ do
 	local ALONG = { 90 }
 	local HAIR = { { 0, 2.5 }, { 1, 2 } }
 	local NEEDLE_LIFE = { 0.13 }
-	local NEEDLE_SPEED = { 20, 24 } -- into a drag of 12: seen travelling the whole time, about two and a half studs out
+	local NEEDLE_SPEED = { 9, 11 } -- into a drag of 12: about a stud out, so the hit stays the size of the torso
 	local NEEDLE_DRAG = 12
 	local POP = { { 0, 1 }, { 0.3, 1 }, { 0.36, 0.42 }, { 0.66, 0.36 }, { 0.7, 0.16 }, { 1, 0.1 } } -- full, a third, a sliver
 	local function scaled(curve: { { number } }, by: number): { { number } }
@@ -378,7 +378,7 @@ do
 			at = "torso",
 			orient = "along",
 			rot = ALONG,
-			size = { { 0, 0.3 }, { 0.5, 0.24 }, { 1, 0 } },
+			size = { { 0, 0.18 }, { 0.5, 0.15 }, { 1, 0 } },
 			life = NEEDLE_LIFE,
 			count = count,
 			colour = colour,
@@ -481,7 +481,7 @@ do
 				name = "halo",
 				tex = Lib.MxGlow,
 				at = "torso",
-				size = { { 0, 0.9 }, { 0.3, 0.9 }, { 0.4, 0.55 }, { 1, 0.35 } },
+				size = { { 0, 0.5 }, { 0.3, 0.5 }, { 0.4, 0.32 }, { 1, 0.2 } },
 				life = { 0.066 },
 				count = 1,
 				colour = "cyan",
@@ -496,7 +496,7 @@ do
 				name = "star cyan",
 				tex = Lib.VsRayStar,
 				at = "torso",
-				size = scaled(POP, 1.0),
+				size = scaled(POP, 0.55),
 				life = { 0.05 },
 				count = 1,
 				colour = "cyan",
@@ -511,7 +511,7 @@ do
 				name = "star",
 				tex = Lib.VsRayStar,
 				at = "torso",
-				size = scaled(POP, 0.75),
+				size = scaled(POP, 0.42),
 				life = { 0.05 },
 				count = 1,
 				colour = "white",
@@ -535,7 +535,7 @@ do
 				colour = "cyan",
 				bright = 5,
 				emit = 1,
-				speed = { 4, 9 },
+				speed = { 2, 5 },
 				drag = 10,
 				spread = { 180, 180 },
 				rot = { 45 },
@@ -547,7 +547,7 @@ do
 				name = "mist",
 				tex = Lib.MxGlow,
 				at = "torso",
-				size = { { 0, 0.7 }, { 1, 1.1 } },
+				size = { { 0, 0.4 }, { 1, 0.6 } },
 				life = { 0.15 },
 				count = 1,
 				colour = "hot",
@@ -562,13 +562,13 @@ do
 				"more needles",
 				"white",
 				6,
-				{ speed = { 26, 30 }, life = { 0.15 }, finisher = true }
+				{ speed = { 12, 14 }, life = { 0.15 }, finisher = true }
 			),
 			needles(
 				"more needles cyan",
 				"cyan",
 				4,
-				{ speed = { 26, 30 }, life = { 0.15 }, finisher = true }
+				{ speed = { 12, 14 }, life = { 0.15 }, finisher = true }
 			),
 			{
 				name = "launch blade",
@@ -576,7 +576,7 @@ do
 				at = "through",
 				orient = "along",
 				rot = ALONG,
-				size = { { 0, 1 }, { 0.6, 0.8 }, { 1, 0 } },
+				size = { { 0, 0.55 }, { 0.6, 0.45 }, { 1, 0 } },
 				life = { 0.1 },
 				count = 1,
 				colour = "hot",
