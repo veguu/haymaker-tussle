@@ -4,24 +4,384 @@
  "moves": {
   "Dawn Cannon": {
    "gather, frames 20 to 75 (0.93 s): light pulled into a point, rising, bright with a body, cut dead at 76": [
-    [9125635285, "Magical Exit Sparkling Pass Bys Clinking Chimes"], [9116409574, "Magic Swirling Tone 1"], [9125644775, "Magic Twirling Small High Pitch Spinning Chimes"],
-    [9125980435, "Spaceship Pre Blast Electric Charge Up Buzzy"], [9125981170, "Spaceship Pre Blast Electric Charge Up Glass"], [9125973984, "Spaceship Blast High Pitch Energy Charge Up (already recorded: out/sfx/pse/charge_9125973984.wav)"]],
+    [
+     9125635285,
+     "Magical Exit Sparkling Pass Bys Clinking Chimes"
+    ],
+    [
+     9116409574,
+     "Magic Swirling Tone 1"
+    ],
+    [
+     9125644775,
+     "Magic Twirling Small High Pitch Spinning Chimes"
+    ],
+    [
+     9125980435,
+     "Spaceship Pre Blast Electric Charge Up Buzzy"
+    ],
+    [
+     9125981170,
+     "Spaceship Pre Blast Electric Charge Up Glass"
+    ],
+    [
+     9125973984,
+     "Spaceship Blast High Pitch Energy Charge Up (already recorded: out/sfx/pse/charge_9125973984.wav)"
+    ]
+   ],
    "beam, frames 82 to 139 (0.95 s): instant bright crack, a level full push, thins and stops by 140": [
-    [9116236630, "Laser Cannon 1702"], [9116235979, "Laser Cannon 1406"], [9116228094, "Laser Cannon 604"], [9118792735, "Sci-Fi Weapon 13"], [9118792577, "Sci-Fi Weapon 11"], [9114315051, "Energy Burst Growl 2"], [9120007021, "Thruster Blast 10"]]
+    [
+     9116236630,
+     "Laser Cannon 1702"
+    ],
+    [
+     9116235979,
+     "Laser Cannon 1406"
+    ],
+    [
+     9116228094,
+     "Laser Cannon 604"
+    ],
+    [
+     9118792735,
+     "Sci-Fi Weapon 13"
+    ],
+    [
+     9118792577,
+     "Sci-Fi Weapon 11"
+    ],
+    [
+     9114315051,
+     "Energy Burst Growl 2"
+    ],
+    [
+     9120007021,
+     "Thruster Blast 10"
+    ]
+   ]
   },
   "Cube Spike": {
    "toss, frame 24 (0.25 s): a small light bright flick with a faint ping": [
-    [9125530803, "Electronic Blips Sharp Crystalline Beeps"], [9125397583, "Blip Tone Single High Pitch Synth Blip"], [9126085758, "Synth Tone Multi Pitch Short Waa Tone Swell"], [9120985237, "Zap High Pitch Glassy Reversed Whoosh 12"]],
+    [
+     9125530803,
+     "Electronic Blips Sharp Crystalline Beeps"
+    ],
+    [
+     9125397583,
+     "Blip Tone Single High Pitch Synth Blip"
+    ],
+    [
+     9126085758,
+     "Synth Tone Multi Pitch Short Waa Tone Swell"
+    ],
+    [
+     9120985237,
+     "Zap High Pitch Glassy Reversed Whoosh 12"
+    ]
+   ],
    "spike, frame 75 (0.2 s): one hard bright smack on pure energy, almost no low end": [
-    [9118792593, "Sci-Fi Weapon 12"], [9118792325, "Sci-Fi Weapon 9"], [9118785263, "Sci-Fi Weapon 8"], [9114464230, "Flash Blast 2"], [9117893507, "Pressure Blast 25"]],
+    [
+     9118792593,
+     "Sci-Fi Weapon 12"
+    ],
+    [
+     9118792325,
+     "Sci-Fi Weapon 9"
+    ],
+    [
+     9118785263,
+     "Sci-Fi Weapon 8"
+    ],
+    [
+     9114464230,
+     "Flash Blast 2"
+    ],
+    [
+     9117893507,
+     "Pressure Blast 25"
+    ]
+   ],
    "fall, frames 84 to 99 (0.27 s): a swelling rush that runs into the slam": [
-    [9114330003, "Energy Cloud Whooshing By Very Fast 16"], [9125647922, "Magic Zoom Up Sharp Tubular Whoosh"], [9125646252, "Magic Whooshes Growly Airy"], [9126228629, "Whoosh Back Zoom Swoosh Fast"]],
+    [
+     9114330003,
+     "Energy Cloud Whooshing By Very Fast 16"
+    ],
+    [
+     9125647922,
+     "Magic Zoom Up Sharp Tubular Whoosh"
+    ],
+    [
+     9125646252,
+     "Magic Whooshes Growly Airy"
+    ],
+    [
+     9126228629,
+     "Whoosh Back Zoom Swoosh Fast"
+    ]
+   ],
    "slam, frame 100 (0.3 s, cut dead at 111): the heaviest; a hard squared front, a deep tight body": [
-    [9114876831, "Inter-Dimensional Blast 12"], [9116329922, "Low Impacts 3"], [9113551773, "Boom Thump Rattling Impacts Light Crunch 1"], [9117869243, "Power Down 1"], [9114343910, "Energy Presence 5"], [9120006287, "Thruster Blast 3"]],
+    [
+     9114876831,
+     "Inter-Dimensional Blast 12"
+    ],
+    [
+     9116329922,
+     "Low Impacts 3"
+    ],
+    [
+     9113551773,
+     "Boom Thump Rattling Impacts Light Crunch 1"
+    ],
+    [
+     9117869243,
+     "Power Down 1"
+    ],
+    [
+     9114343910,
+     "Energy Presence 5"
+    ],
+    [
+     9120006287,
+     "Thruster Blast 3"
+    ]
+   ],
    "burst, frame 118 (0.5 s, over by 148): bright, a hard start and a glittering scatter": [
-    [9125624733, "Layered Rips High End Short Energy Bursts"], [9125625388, "Layered Rips High End Short Energy Bursts (another)"], [9116385087, "Magic Burst 5"], [9116384799, "Magic Burst 2"], [9118784956, "Sci-Fi Weapon 3"], [9118784713, "Sci-Fi Weapon 2"]],
+    [
+     9125624733,
+     "Layered Rips High End Short Energy Bursts"
+    ],
+    [
+     9125625388,
+     "Layered Rips High End Short Energy Bursts (another)"
+    ],
+    [
+     9116385087,
+     "Magic Burst 5"
+    ],
+    [
+     9116384799,
+     "Magic Burst 2"
+    ],
+    [
+     9118784956,
+     "Sci-Fi Weapon 3"
+    ],
+    [
+     9118784713,
+     "Sci-Fi Weapon 2"
+    ]
+   ],
    "catch, frame 164 (0.2 s): a small soft tap with a tiny chime, the pair of the toss": [
-    [9126073001, "Synth Sparkle Tone High Pitch Bell Tone Ding"], [9126076030, "Synth Sparkle Tone High Pitch Tone Burst"], [9126072453, "Synth Sparkle Tone High Pitch Bell Tone Burst"], [9119139714, "Single Tone Blurpy High Pitch Single Tones 8"]]
+    [
+     9126073001,
+     "Synth Sparkle Tone High Pitch Bell Tone Ding"
+    ],
+    [
+     9126076030,
+     "Synth Sparkle Tone High Pitch Tone Burst"
+    ],
+    [
+     9126072453,
+     "Synth Sparkle Tone High Pitch Bell Tone Burst"
+    ],
+    [
+     9119139714,
+     "Single Tone Blurpy High Pitch Single Tones 8"
+    ]
+   ]
   }
+ },
+ "cube_spike_ending_2026-12-05": {
+  "about": "Candidates for the two beats of Cube Spike that still have no approved sound: the catch and the toss. Found 2026-12-05 by plain words across all creators and by creator (FooledPulse, whose whoosh the owner marked good for the fall; Axellatic and GleonoffG, battleground-style packs). STYLIZED game sounds only: the owner the same day, while I was loading real ball-catch recordings, 'irl sound arent too good for roblox games, we want an exaggerated anime feel'. Titles that name a show, a game or a character were left out. Nobody has heard these. NOT RECORDED YET: two play tests in the 'M1s in Eclipse' window closed by themselves within a minute or two on 2026-12-05 (Studio's log shows an ordinary stop), so recording waits for the owner's word. Record as in out/sfx/cube1/schedule.txt (tools/cut_lib.py) into out/sfx/catch1/, rank with verdicts.py taste, show the best on a sorting page.",
+  "catch": [
+   [
+    127975957327134,
+    "sfx_hit_grab02",
+    "FooledPulse"
+   ],
+   [
+    86445988593017,
+    "basketball catch grab sfx",
+    "Axellatic"
+   ],
+   [
+    75315180700385,
+    "martial artist grab sfx",
+    "Axellatic"
+   ],
+   [
+    78512443385032,
+    "small tiny grab hit sfx",
+    "Axellatic"
+   ],
+   [
+    118720583470302,
+    "ball pickup basketball grab sfx",
+    "Axellatic"
+   ],
+   [
+    98724415640843,
+    "grab whisp hit sfx",
+    "Axellatic"
+   ],
+   [
+    119538823912599,
+    "grab punch hit sfx",
+    "Axellatic"
+   ],
+   [
+    119016992023255,
+    "Grab 2 (SFX)",
+    "GleonoffG"
+   ],
+   [
+    74172151778866,
+    "Grab (SFX)",
+    "GleonoffG"
+   ],
+   [
+    136839397636533,
+    "Grab",
+    "GleonoffG"
+   ],
+   [
+    137571790653291,
+    "Item Grab With WInd Bursts",
+    "GleonoffG"
+   ],
+   [
+    80748167104321,
+    "Body Grab",
+    "GleonoffG"
+   ],
+   [
+    98082003544625,
+    "Grab Attack",
+    "GleonoffG"
+   ],
+   [
+    88972043802171,
+    "Knife Catch",
+    "GleonoffG"
+   ],
+   [
+    133331985238497,
+    "Item grab/equip 7",
+    "diman's group"
+   ],
+   [
+    125373488678088,
+    "Item grab/equip 3 (shorter)",
+    "diman's group"
+   ],
+   [
+    79480035097773,
+    "Item grab/equip 1",
+    "diman's group"
+   ],
+   [
+    118332456315246,
+    "Grab4",
+    "Elitefrags20mobi"
+   ],
+   [
+    138580733622165,
+    "Audio_Grab_4",
+    "sythiely"
+   ],
+   [
+    9105467029,
+    "Grab Sound",
+    "megashark2005"
+   ],
+   [
+    131051744133255,
+    "grab",
+    "Mister_Lpro"
+   ],
+   [
+    136737061979001,
+    "Grab2",
+    "ThatsQuackers_JJ"
+   ],
+   [
+    115179816006506,
+    "Grab sound effect",
+    "NovaDull"
+   ],
+   [
+    112107931024396,
+    "Catch",
+    "4bcl0r3"
+   ],
+   [
+    116889056765954,
+    "Catch_Night",
+    "Viurple"
+   ],
+   [
+    125199222059702,
+    "Counter slap",
+    "C3D4R"
+   ],
+   [
+    128854594485072,
+    "Smack SF",
+    "MoccaKillah"
+   ]
+  ],
+  "toss": [
+   [
+    127861828498052,
+    "sfx_whoosh_hi_short05",
+    "FooledPulse"
+   ],
+   [
+    113812604287867,
+    "sfx_whoosh_hi_short04",
+    "FooledPulse"
+   ],
+   [
+    88003630845393,
+    "sfx_whoosh_hi_short01",
+    "FooledPulse"
+   ],
+   [
+    90061655439432,
+    "sfx_whoosh_hi_short02",
+    "FooledPulse"
+   ],
+   [
+    131099702814217,
+    "sfx_whoosh_hi_short03",
+    "FooledPulse"
+   ],
+   [
+    71073404989645,
+    "Whoosh_low2",
+    "GleonoffG"
+   ],
+   [
+    132679887057202,
+    "combat_weapon_whoosh4",
+    "BWMixezz"
+   ],
+   [
+    127747416982963,
+    "combat_melee_whoosh2",
+    "BWMixezz"
+   ],
+   [
+    101754068104110,
+    "swoosh",
+    "Masidycri"
+   ],
+   [
+    118070134081089,
+    "[SFX] Swoosh",
+    "Just_Sear"
+   ]
+  ],
+  "left_out_as_real_life_recordings": "Roblox 'Pro Sound Effects': Catch Ball 1 to 12, Football Catch 1, Baseball Catch 6 and 8, Baseball Glove Catches Hard, Catch Purse 1, Body Pats Cloth Hits"
  }
 }

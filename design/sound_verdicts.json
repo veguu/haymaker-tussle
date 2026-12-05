@@ -13163,6 +13163,20 @@
    "reading": [],
    "files": [],
    "source": "chat 2026-12-05"
+  },
+  {
+   "id": "film-cube-spike-pacing-test",
+   "date": "2026-12-05",
+   "verdict": "mixed",
+   "theme": "cube",
+   "rung": "skill",
+   "kind": "words only",
+   "sure": true,
+   "what": "Film '9 Cube Spike - pacing test': the same footage slowed (fall 0.63 s, slam to burst 1.05 s, burst 1.0 s; 4.7 s in all) with the same sounds played nearly whole",
+   "words": "ok yes thats looking a lot better although the sound still cuts off before the move finishes",
+   "reading": [],
+   "files": [],
+   "source": "chat 2026-12-05"
   }
  ],
  "references": [

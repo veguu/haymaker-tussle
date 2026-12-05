@@ -44,6 +44,15 @@ UP=float(sys.argv[2]) if len(sys.argv)>2 else 0.
 # A third word tries another family punch in a skill at the old punch's loudness: python tools/sounds.py cosmo 0 family1/n4 -> out/sfx/cosmo_n4.wav
 import ladder
 PUNCH=sys.argv[3] if len(sys.argv)>3 else ""
+CATCH=sys.argv[4] if len(sys.argv)>4 else ""                                           # Cube Spike pacing test only: a file in out/sfx/catch1 for the catch
+CATCH_DB=float(sys.argv[5]) if len(sys.argv)>5 else -14.                                # ... and how loud it is against the slam, in dB
+def ring(x,tail=1.,db=-3.):
+    """A sound whose upload stops while it is still loud dies away instead of stopping: its own last 0.3 s smeared into a stereo tail that falls 60 dB
+    in `tail` seconds, starting `db` against the level it ended at. Nothing before its end changes."""
+    k=int(tail*48000); n=len(x); ir=np.random.default_rng(7).standard_normal((k,2))*np.exp(-np.arange(k)/48000/(tail/6.9))[:,None]; ir=band(ir,lo=120,hi=9000); ir/=np.sqrt((ir**2).sum(0))
+    a=int(.3*48000); src=np.zeros((n,2)); src[-a:]=x[-a:]*np.linspace(0,1,a)[:,None]; m=n+k; wet=np.fft.irfft(np.fft.rfft(src,m,axis=0)*np.fft.rfft(ir,m,axis=0),m,axis=0)
+    y=np.zeros((m,2)); o=int(.06*48000); y[:n]=x; y[n-o:n]*=np.linspace(1,0,o)[:,None]; r=lambda z: np.sqrt((z**2).mean())+1e-9; q=int(.15*48000)
+    return y+wet*r(x[-q:])/r(wet[n:n+q])*10**(db/20)
 # Version 8 (2026-12-04). Star Crusher: the skill punch s5 (deep body, bright crack) beat the old mix; the two sharp M1s lost to it. Ink Rise: +3 stays,
 # +6 is "too loud, could be fine for a huge hit but not a regular one".
 # Measured the same day: every generated main hit plays with almost nothing under 90 Hz, because G() cuts its lows at 60 to 300 Hz (the old "little bass" rule),
@@ -124,7 +133,13 @@ def spike():
         ts=cutfade(C("toss_119868279005714"),0,.15); boom(m,ts,24,as_loud(ts,sl,-5,-12)); boom(m,sp,75,as_loud(sp,sl,-5,-3))
         w=cutfade(w,0,loud_at(w,1.)+4/60,out=4/60); m.put(w/np.abs(w).max(),110,as_loud(w,sl,-5,-8),at=loud_at(w,1.))
         boom(m,cutfade(sl,0,loud_at(sl)+58/60,out=22/60),113,-5)                             # the slam rings a full second, gone 5 frames before the burst
-        b2=cutfade(b,t-.03,len(b)/48000,out=.2,inn=.02); boom(m,b2,176,as_loud(b2,sl,-5,-2)); return m   # the burst plays to its own end
+        # The owner on the first cut of this test: "looking a lot better although the sound still cuts off before the move finishes". Measured: the burst's
+        # upload stops 1.05 s after its boom while still at -5 dB (frame 239), and nothing sounded for the catch (253) or after; the footage runs to 280.
+        # So the burst now plays whole and then rings on for a second (ring(): its own ending, dying away through the drifting cubes and the catch), and the
+        # catch can have a sound of its own: python tools/sounds.py spike 0 slow <file in out/sfx/catch1> [dB against the slam, -14].
+        b2=cutfade(b,t-.03,len(b)/48000,out=.002,inn=.02); lv=as_loud(b2,sl,-5,-2); b3=ring(b2); m.put(b3/np.abs(b2).max(),176,lv+20*np.log10(np.abs(b3).max()/np.abs(b2).max()),at=loud_at(b2))
+        if CATCH: k=L("catch1/"+CATCH); boom(m,k,253,as_loud(k,sl,-5,CATCH_DB))
+        return m
     sl=C("slam_81133751975280"); sl=cutfade(sl,0,loud_at(sl)+17/60,out=9/60)
     boom(m,cutfade(C("toss_119868279005714"),0,.15),24,as_loud(cutfade(C("toss_119868279005714"),0,.15),sl,-5,-12))
     boom(m,C("spike_100038833815438"),75,as_loud(C("spike_100038833815438"),sl,-5,-3))
