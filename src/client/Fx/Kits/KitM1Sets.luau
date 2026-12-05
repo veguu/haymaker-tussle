@@ -346,61 +346,242 @@ Sets.Inferno = build({
 	},
 })
 
--- FROST: a cold puff and sparkles off the fist; an ice shard pop on the torso.
-Sets.Frost = build({
-	palette = {
-		white = Color3.fromRGB(255, 255, 255),
-		hot = Color3.fromRGB(230, 250, 255),
-		light = Color3.fromRGB(170, 235, 255),
-		mid = Color3.fromRGB(110, 190, 255),
-		deep = Color3.fromRGB(45, 80, 140),
-		dark = Color3.fromRGB(20, 40, 80),
-	},
-	glint = Lib.SparkleThin,
-	swingBody = Lib.VsCartoonSmoke,
-	swingSpeed = { 6, 10 },
-	swingCount = 2,
-	hitBody = Lib.VsShardBurst,
-	hitBodySize = 1.6,
-	chunk = Lib.StarChunkShaded,
-	sparks = Lib.VsSharpShard,
-	sparkCount = 6,
-	smoke = Lib.SmokeSwirlPale,
-	ring = Lib.RingGlowWhite,
-	extraSwing = {
-		{
-			name = "snow sparkles",
-			tex = Lib.VsSnowflake,
-			at = "fist",
-			size = { { 0, 0.25 }, { 1, 0 } },
-			life = { 0.25, 0.35 },
-			count = 3,
-			colour = "hot",
-			bright = 4,
-			emit = 1,
-			speed = { 3, 6 },
-			drag = 4,
-			spread = { 70, 70 },
-			spin = { 60, 120 },
-			z = 0.7,
-		},
-	},
-	extraHit = {
-		{
-			name = "shards",
-			tex = Lib.VsShardBurst2,
+-- FROST (rebuilt 2026-12-04 from its references, design/vfx/kit_m1_plan_v1.md): a SHATTER. Frigid Rush's rush hits
+-- (the owner's own reference) leave two or three hard two-tone ice blades at the contact for three frames after a
+-- one-frame white star; Heroes Battlegrounds' Split Ice breaks ice into flat triangles. So: a four-point cross glint
+-- for one frame, and blade shards thrown as a wide fan away from the attacker that brake hard, HANG still and all
+-- vanish on one frame (ice does not shrink away). Some shards are deep blue: those read on the pale floor, the pale
+-- ones read over bodies. Small crystal chips fly with them. Nothing in the wind-up of hits one to three; one cold
+-- hairline and a few shed chips on the swing; a thin ring closing onto the fist before the last hit.
+-- Sheets: study/refs/vfx_m1/frost/. A blade needs the quarter turn (`rot = { 90 }`) to point along its flight.
+do
+	local ALONG = { 90 }
+	local HANG = { { 0, 0 }, { 0.85, 0 }, { 1, 1 } } -- there, then gone: no fade and no shrink
+	local BLADE = { { 0, 0.15 }, { 1, 0.15 } }
+	local HAIR = { { 0, 2.5 }, { 1, 2 } }
+	local SHARD_LIFE = { 0.15 }
+	local SHARD_SPEED = { 36, 46 } -- into a drag of 40: about three studs out and stopped by the fifth frame
+	local SHARD_DRAG = 40
+	local FAN = { 85, 85 } -- wide enough that the pieces clear the victim's outline from behind the attacker
+	local function shards(
+		name: string,
+		colour: string,
+		count: number,
+		size: number,
+		extra: any?
+	): any
+		local layer: any = {
+			name = name,
+			tex = Lib.VsSharpShard,
 			at = "torso",
-			size = 1.3,
-			life = { 0.26 },
-			count = 1,
-			colour = "mid",
-			bright = 3,
-			emit = 0.5,
-			rot = { 0, 360 },
-			z = 1.25,
+			orient = "along",
+			rot = ALONG,
+			size = { { 0, size }, { 1, size } },
+			life = SHARD_LIFE,
+			count = count,
+			colour = colour,
+			bright = if colour == "deep" then 1 else 1.6,
+			emit = if colour == "deep" then 0 else 0.15,
+			transp = HANG,
+			speed = SHARD_SPEED,
+			drag = SHARD_DRAG,
+			spread = FAN,
+			squash = BLADE,
+			z = if colour == "deep" then 1.2 else 1.4,
+			world = true,
+		}
+		for key, value in extra or {} do
+			layer[key] = value
+		end
+		return layer
+	end
+	Sets.Frost = {
+		unitSwing = "palm",
+		hitLift = 0.3,
+		palette = {
+			white = Color3.fromRGB(255, 255, 255),
+			hot = Color3.fromRGB(230, 250, 255),
+			light = Color3.fromRGB(170, 235, 255),
+			mid = Color3.fromRGB(110, 190, 255),
+			deep = Color3.fromRGB(45, 80, 140),
+			dark = Color3.fromRGB(20, 40, 80),
 		},
-	},
-})
+		windup = {
+			{
+				name = "frost ring",
+				tex = Lib.LibRing,
+				at = "hand",
+				size = { { 0, 0.8 }, { 1, 0.1 } },
+				life = { 0.09 },
+				count = 1,
+				colour = "mid",
+				bright = 3,
+				emit = 0.6,
+				z = 1,
+				finisher = true,
+			},
+		},
+		swing = {
+			{
+				name = "cold line",
+				tex = Lib.LibLight,
+				at = "wake",
+				orient = "along",
+				rot = ALONG,
+				size = { { 0, 0.5 }, { 1, 0.4 } },
+				life = { 0.07 },
+				count = 1,
+				colour = "mid",
+				bright = 5,
+				emit = 0.4,
+				transp = { { 0, 0.1 }, { 1, 1 } },
+				speed = { 3, 4 },
+				squash = HAIR,
+				z = 1,
+				hot = true,
+			},
+			{
+				name = "shed chips",
+				tex = Lib.Spec38,
+				at = "wake",
+				size = { { 0, 0.14 }, { 1, 0.14 } },
+				life = { 0.08 },
+				count = 3,
+				colour = "light",
+				bright = 3,
+				emit = 0.3,
+				transp = HANG,
+				speed = { 1, 3 },
+				spread = { 40, 40 },
+				rot = { -40, 40 },
+				z = 1,
+			},
+			{
+				name = "more chips",
+				tex = Lib.Spec38,
+				at = "wake",
+				size = { { 0, 0.16 }, { 1, 0.16 } },
+				life = { 0.09 },
+				count = 3,
+				colour = "deep",
+				bright = 1,
+				emit = 0,
+				transp = HANG,
+				speed = { 1, 3 },
+				spread = { 40, 40 },
+				rot = { -40, 40 },
+				z = 1,
+				finisher = true,
+			},
+			{
+				name = "more line",
+				tex = Lib.LibLight,
+				at = "wake",
+				orient = "along",
+				rot = ALONG,
+				size = { { 0, 0.6 }, { 1, 0.45 } },
+				life = { 0.08 },
+				count = 1,
+				colour = "white",
+				bright = 5,
+				emit = 0.7,
+				transp = { { 0, 0.1 }, { 1, 1 } },
+				speed = { 4, 5 },
+				squash = HAIR,
+				z = 1,
+				finisher = true,
+			},
+		},
+		hit = {
+			{
+				-- the cold glint's blue twin, a little larger: the cross's edge on a pale floor
+				name = "glint dark",
+				tex = Lib.Star149,
+				at = "torso",
+				orient = "screen",
+				size = { { 0, 1.05 }, { 0.3, 1.05 }, { 0.36, 0.5 }, { 1, 0.2 } },
+				life = { 0.05 },
+				count = 1,
+				colour = "mid",
+				bright = 1.5,
+				emit = 0,
+				z = 1.8,
+				world = true,
+			},
+			{
+				-- one frame at full size, then a third, then gone (Frigid Rush's star)
+				name = "glint",
+				tex = Lib.Star149,
+				at = "torso",
+				orient = "screen",
+				size = { { 0, 0.9 }, { 0.3, 0.9 }, { 0.36, 0.45 }, { 1, 0.15 } },
+				life = { 0.05 },
+				count = 1,
+				colour = "white",
+				bright = 5,
+				emit = 0.6,
+				z = 2,
+				world = true,
+				hot = true,
+			},
+			shards("shards dark", "deep", 5, 0.55),
+			shards("shards", "light", 8, 0.5),
+			{
+				name = "chips",
+				tex = Lib.Spec38,
+				at = "torso",
+				size = { { 0, 0.2 }, { 1, 0.2 } },
+				life = { 0.13 },
+				count = 7,
+				colour = "mid",
+				bright = 2,
+				emit = 0.2,
+				transp = HANG,
+				speed = { 46, 58 },
+				drag = SHARD_DRAG,
+				spread = FAN,
+				rot = { -40, 40 },
+				z = 1.3,
+				world = true,
+			},
+			-- the last hit: bigger blades in a narrower fan along the knockback, and a few white needles out the far side
+			shards(
+				"more shards",
+				"hot",
+				4,
+				0.72,
+				{ life = { 0.19 }, speed = { 50, 60 }, spread = { 55, 55 }, finisher = true }
+			),
+			shards(
+				"more shards dark",
+				"deep",
+				3,
+				0.78,
+				{ life = { 0.19 }, speed = { 50, 60 }, spread = { 55, 55 }, finisher = true }
+			),
+			{
+				name = "needles",
+				tex = Lib.LibLight,
+				at = "through",
+				orient = "along",
+				rot = ALONG,
+				size = { { 0, 0.4 }, { 0.6, 0.3 }, { 1, 0 } },
+				life = { 0.13 },
+				count = 3,
+				colour = "white",
+				bright = 5,
+				emit = 0.7,
+				speed = { 40, 55 },
+				drag = 25,
+				spread = { 10, 10 },
+				squash = HAIR,
+				z = 1.4,
+				world = true,
+				finisher = true,
+			},
+		},
+	}
+end
 
 -- TEMPEST: wind crescents peeling off the fist; a wind ring and a torn puff on the torso.
 Sets.Tempest = build({
