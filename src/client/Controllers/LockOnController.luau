@@ -1,7 +1,9 @@
 --!strict
--- LockOnController - looking toward an opponent shows a white marker on them, and a press selects them and
+-- LockOnController - looking toward an opponent makes them the candidate, and a press selects them and
 -- points the camera at them. A second press lets go. This is all this client's own display: selecting someone
 -- changes no velocity and no hit, sends nothing to the server, and gives no help beyond the view itself.
+--
+-- Its on-screen marker went with the old UI (the owner, 2026-12-04): the new HUD brings its own.
 --
 -- Left Alt counts when it's let go, not pressed, so Alt+Tab and similar shortcuts can be told apart from
 -- a real press, and holding it can only ever count once.
@@ -17,7 +19,6 @@ local UserInputService = game:GetService("UserInputService")
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local LockOn = require(ReplicatedStorage.Shared.Core.LockOn)
-local LockOnMarker = require(script.Parent.Parent.Ui.LockOnMarker)
 
 local cfg = GameConfig.LockOn
 local ACTION = "HaymakerLockOn"
@@ -50,7 +51,6 @@ local function aimPoint(model: Model): BasePart?
 end
 
 function LockOnController:KnitStart()
-	local marker = LockOnMarker.new()
 	local lockCamera = Knit.GetController("LockCameraController")
 	local player = Players.LocalPlayer
 	local candidate: Model? = nil
@@ -63,7 +63,6 @@ function LockOnController:KnitStart()
 
 	local function letGo()
 		selected, candidate = nil, nil
-		marker:hide()
 		lockCamera:Release()
 	end
 
@@ -100,21 +99,14 @@ function LockOnController:KnitStart()
 				return
 			end
 			local now = os.clock()
-			-- Out of sight, the marker goes at once and the camera stays on where they were last seen, so
+			-- Out of sight, the camera stays on where they were last seen, so
 			-- it can't show anyone moving behind a wall.
 			local sees = canSee(camera, part, everyone)
 			if sees then
 				lastSeen = now
 				lockCamera:SetPoint(part.Position)
 			end
-			if sees ~= inSight then
-				inSight = sees
-				if sees then
-					marker:reveal()
-				else
-					marker:conceal()
-				end
-			end
+			inSight = sees
 			local distance = (part.Position - myRoot.Position).Magnitude
 			if not LockOn.keepsSelection(cfg, distance, now - lastSeen) then
 				letGo()
@@ -146,11 +138,6 @@ function LockOnController:KnitStart()
 		local nextCandidate = LockOn.pick(cfg, options, candidate)
 		if nextCandidate ~= candidate then
 			candidate = nextCandidate
-			if nextCandidate then
-				marker:show(nextCandidate)
-			else
-				marker:hide()
-			end
 		end
 	end
 
@@ -158,9 +145,8 @@ function LockOnController:KnitStart()
 		if selected then
 			lockCamera:Release()
 			if inSight then
-				-- Back to white on them. If you're no longer looking at them, the next check fades it out.
+				-- Back to a candidate. If you're no longer looking at them, the next check lets them go.
 				selected = nil
-				marker:unlock()
 			else
 				letGo()
 			end
@@ -170,7 +156,6 @@ function LockOnController:KnitStart()
 				selected = candidate
 				lastSeen = os.clock()
 				inSight = true
-				marker:lock()
 				lockCamera:Engage(part.Position)
 			end
 		end
@@ -226,7 +211,7 @@ function LockOnController:KnitStart()
 		altDown = false
 	end)
 
-	-- A selection is checked every frame, so the marker goes the moment they're out of sight.
+	-- A selection is checked every frame, so the camera stops following the moment they're out of sight.
 	local elapsed = 0
 	RunService.Heartbeat:Connect(function(dt: number)
 		elapsed += dt
