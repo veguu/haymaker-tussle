@@ -64,8 +64,17 @@ B=lambda n: L("../../../../sfx-lab/beam/"+n)
 def dawn():
     m=Mix(5)
     if PUNCH=="old": m.put(G("gather1",150),12,-17); m.hush(76,80); at(m,M("light1"),84,-6); return m
-    c=B("charge_growl"); c=c[-int(1.15*48000):].copy(); k=int(.06*48000); c[:k]*=np.linspace(0,1,k)[:,None]
-    m.put(c,13,-12); hit(m,B("fire_deep"),84,-5); return m
+    if PUNCH=="mine":                                                                  # version 9, my choices, rejected: "arent fitting for the move at all"
+        c=B("charge_growl"); c=c[-int(1.15*48000):].copy(); k=int(.06*48000); c[:k]*=np.linspace(0,1,k)[:,None]
+        m.put(c,13,-12); hit(m,B("fire_deep"),84,-5); return m
+    # Version 11 (2026-12-04): the OWNER'S OWN PICKS, after "it has less to do with audio quality and more to do with audio selection". They searched Roblox's
+    # audio for the plain words "charge up" and "beam" (any creator) and chose by ear: "cyber charge up" (id 97447933582876, by yeeeeeetking, result 39 of the
+    # search) and "Magic Beam explosion undertone" (id 128103678853892, by ElDroggo, result 23). Recorded in Studio into out/sfx/owner1/ (not in git: other
+    # people's uploads; the game would use the ids). Both play whole and uncut. The charge starts on frame 14, where the plan's gather starts, and has died
+    # away by frame 81, so the beat of quiet before the shot is its own. The beam swells for a fifth of a second, so it is placed with that rise on frame 82
+    # (the frame the beam opens), 7 dB louder than the charge.
+    g=L("owner1/gather_97447933582876"); f=L("owner1/beam_128103678853892"); g=g/np.abs(g).max(); f=f/np.abs(f).max()
+    m.put(g,14,-5-7+ladder.loud_hit(f)-ladder.loud_hit(g)); hit(m,f,82,-5); return m
 def claw():
     m=Mix(5); at(m,G("claw1",150,7000),61,-18); at(m,G("clawb1",90,8500),75,-7); return m
 def moon():

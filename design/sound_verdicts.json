@@ -11618,6 +11618,88 @@
      "an explosion 0.18"
     ]
    }
+  },
+  {
+   "id": "owner-pick-gather",
+   "date": "2026-12-04",
+   "verdict": "picked",
+   "theme": "beam",
+   "rung": "skill charge",
+   "kind": "single",
+   "sure": true,
+   "what": "The OWNER'S OWN PICK for Dawn Cannon's gather: Roblox audio 'cyber charge up' (id 97447933582876, by yeeeeeetking), found by searching the plain words 'charge up' across all creators; it is result 39 of that search. Measures: strong from its first instant, level easing down 6 dB over 0.8 s while it gets brighter (centre 1000 to 2800 Hz), full range (27 % lows), not one pure note (tone 15 dB), 1.36 s",
+   "words": "gather 97447933582876 searched charge up",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/owner1/gather_97447933582876.wav"
+   ],
+   "source": "chat 2026-12-04",
+   "numbers": {
+    "study/masterclass/out/sfx/owner1/gather_97447933582876.wav": {
+     "sub": -6.1,
+     "body": -8.1,
+     "lowmid": -6.7,
+     "mid": -6.6,
+     "high": -7.7,
+     "sub_minus_body": 1.9,
+     "body_minus_mid": -1.4,
+     "over_2k_pct": 24.1,
+     "low_tone": -4.7,
+     "crest": 11.4,
+     "seconds": 1.37,
+     "attack_ms": 15,
+     "lows_peak_after_ms": 5,
+     "lows_last_ms": 515
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/owner1/gather_97447933582876.wav": [
+     "a punch 0.37",
+     "an electric zap 0.35",
+     "an explosion 0.33"
+    ]
+   }
+  },
+  {
+   "id": "owner-pick-beam",
+   "date": "2026-12-04",
+   "verdict": "picked",
+   "theme": "beam",
+   "rung": "skill release",
+   "kind": "single",
+   "sure": true,
+   "what": "The OWNER'S OWN PICK for Dawn Cannon's beam: Roblox audio 'Magic Beam explosion undertone' (id 128103678853892, by ElDroggo), found by searching the plain word 'beam' across all creators; result 23 of that search. Measures: swells in a fifth of a second, stays within 6 dB of its loudest for about 0.6 s, 20 dB down by 1.24 s; low and rough (79 % lows, centre 640 Hz, flutter 41 %)",
+   "words": "beam 128103678853892 searched beam",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/owner1/beam_128103678853892.wav"
+   ],
+   "source": "chat 2026-12-04",
+   "numbers": {
+    "study/masterclass/out/sfx/owner1/beam_128103678853892.wav": {
+     "sub": -2.6,
+     "body": -6.6,
+     "lowmid": -9.7,
+     "mid": -12.7,
+     "high": -11.4,
+     "sub_minus_body": 4.0,
+     "body_minus_mid": 6.1,
+     "over_2k_pct": 9.3,
+     "low_tone": -6.9,
+     "crest": 11.8,
+     "seconds": 2.23,
+     "attack_ms": 315,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 530
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/owner1/beam_128103678853892.wav": [
+     "a punch 0.40",
+     "an explosion 0.31",
+     "an electric zap 0.28"
+    ]
+   }
   }
  ],
  "references": [
