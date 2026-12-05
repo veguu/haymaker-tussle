@@ -14039,6 +14039,703 @@
    "reading": [],
    "files": [],
    "source": "chat 2026-12-05"
+  },
+  {
+   "id": "sort-burst2-1",
+   "date": "2026-12-05",
+   "verdict": "rejected",
+   "theme": "burst",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round burst2, sound 1: Roblox audio id 138216310285264 (explosion_chain by BWMixezz), an explosion of 2 to 5 s that dies away on its own, played whole and judged for Cube Spike's burst",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/burst2/burst_138216310285264.wav"
+   ],
+   "source": "chat 2026-12-05, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/burst2/burst_138216310285264.wav": {
+     "sub": -4.2,
+     "body": -7.7,
+     "lowmid": -8.6,
+     "mid": -7.6,
+     "high": -8.7,
+     "sub_minus_body": 3.5,
+     "body_minus_mid": -0.1,
+     "over_2k_pct": 19.2,
+     "low_tone": -8.0,
+     "crest": 14.8,
+     "seconds": 5.0,
+     "attack_ms": 10,
+     "lows_peak_after_ms": 545,
+     "lows_last_ms": 185
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/burst2/burst_138216310285264.wav": [
+     "an explosion 0.32",
+     "a punch 0.32",
+     "a fire explosion 0.32"
+    ]
+   }
+  },
+  {
+   "id": "sort-burst2-2",
+   "date": "2026-12-05",
+   "verdict": "rejected",
+   "theme": "burst",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round burst2, sound 2: Roblox audio id 133193041768155 (Dark Blast by Handathy), an explosion of 2 to 5 s that dies away on its own, played whole and judged for Cube Spike's burst",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/burst2/burst_133193041768155.wav"
+   ],
+   "source": "chat 2026-12-05, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/burst2/burst_133193041768155.wav": {
+     "sub": -3.8,
+     "body": -3.1,
+     "lowmid": -11.2,
+     "mid": -17.8,
+     "high": -25.2,
+     "sub_minus_body": -0.6,
+     "body_minus_mid": 14.7,
+     "over_2k_pct": 0.7,
+     "low_tone": -6.0,
+     "crest": 11.6,
+     "seconds": 3.36,
+     "attack_ms": 205,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 2205
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/burst2/burst_133193041768155.wav": [
+     "a fire explosion 0.48",
+     "an explosion 0.45",
+     "a drum 0.41"
+    ]
+   }
+  },
+  {
+   "id": "sort-burst2-3",
+   "date": "2026-12-05",
+   "verdict": "rejected",
+   "theme": "burst",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round burst2, sound 3: Roblox audio id 106053745164482 (Energy Explosion by yoongisgooch), an explosion of 2 to 5 s that dies away on its own, played whole and judged for Cube Spike's burst",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/burst2/burst_106053745164482.wav"
+   ],
+   "source": "chat 2026-12-05, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/burst2/burst_106053745164482.wav": {
+     "sub": -8.2,
+     "body": -3.3,
+     "lowmid": -7.5,
+     "mid": -9.9,
+     "high": -10.1,
+     "sub_minus_body": -4.9,
+     "body_minus_mid": 6.7,
+     "over_2k_pct": 12.8,
+     "low_tone": -5.2,
+     "crest": 15.8,
+     "seconds": 4.01,
+     "attack_ms": 110,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 360
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/burst2/burst_106053745164482.wav": [
+     "a fire explosion 0.54",
+     "an explosion 0.49",
+     "a deep boom 0.31"
+    ]
+   }
+  },
+  {
+   "id": "sort-burst2-4",
+   "date": "2026-12-05",
+   "verdict": "rejected",
+   "theme": "burst",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round burst2, sound 4: Roblox audio id 86043814502994 (Explosion 2 by GleonoffG), an explosion of 2 to 5 s that dies away on its own, played whole and judged for Cube Spike's burst",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/burst2/burst_86043814502994.wav"
+   ],
+   "source": "chat 2026-12-05, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/burst2/burst_86043814502994.wav": {
+     "sub": -3.0,
+     "body": -5.2,
+     "lowmid": -11.6,
+     "mid": -12.7,
+     "high": -11.4,
+     "sub_minus_body": 2.2,
+     "body_minus_mid": 7.5,
+     "over_2k_pct": 9.7,
+     "low_tone": -10.7,
+     "crest": 14.3,
+     "seconds": 2.06,
+     "attack_ms": 345,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 220
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/burst2/burst_86043814502994.wav": [
+     "a punch 0.46",
+     "a fire explosion 0.40",
+     "a heavy body blow 0.39"
+    ]
+   }
+  },
+  {
+   "id": "sort-burst2-5",
+   "date": "2026-12-05",
+   "verdict": "mixed",
+   "theme": "burst",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round burst2, sound 5: Roblox audio id 125127520917980 (Big_Explosion_3 (SFX) by Carladvantures), an explosion of 2 to 5 s that dies away on its own, played whole and judged for Cube Spike's burst",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/burst2/burst_125127520917980.wav"
+   ],
+   "source": "chat 2026-12-05, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/burst2/burst_125127520917980.wav": {
+     "sub": -1.0,
+     "body": -9.5,
+     "lowmid": -13.5,
+     "mid": -14.6,
+     "high": -21.8,
+     "sub_minus_body": 8.6,
+     "body_minus_mid": 5.1,
+     "over_2k_pct": 1.2,
+     "low_tone": -9.5,
+     "crest": 8.1,
+     "seconds": 5.06,
+     "attack_ms": 1610,
+     "lows_peak_after_ms": 140,
+     "lows_last_ms": 765
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/burst2/burst_125127520917980.wav": [
+     "an explosion 0.54",
+     "a fire explosion 0.53",
+     "a deep boom 0.37"
+    ]
+   }
+  },
+  {
+   "id": "sort-burst2-6",
+   "date": "2026-12-05",
+   "verdict": "mixed",
+   "theme": "burst",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round burst2, sound 6: Roblox audio id 140726534248280 (Energy Explosion by GleonoffG), an explosion of 2 to 5 s that dies away on its own, played whole and judged for Cube Spike's burst",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/burst2/burst_140726534248280.wav"
+   ],
+   "source": "chat 2026-12-05, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/burst2/burst_140726534248280.wav": {
+     "sub": -2.4,
+     "body": -5.5,
+     "lowmid": -11.0,
+     "mid": -14.2,
+     "high": -15.7,
+     "sub_minus_body": 3.1,
+     "body_minus_mid": 8.7,
+     "over_2k_pct": 3.8,
+     "low_tone": -7.1,
+     "crest": 14.3,
+     "seconds": 2.57,
+     "attack_ms": 45,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 160
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/burst2/burst_140726534248280.wav": [
+     "a fire explosion 0.51",
+     "an explosion 0.50",
+     "a deep boom 0.34"
+    ]
+   }
+  },
+  {
+   "id": "sort-burst2-7",
+   "date": "2026-12-05",
+   "verdict": "liked",
+   "theme": "burst",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round burst2, sound 7: Roblox audio id 131794614393147 (Energy Orb Blast 1 by GleonoffG), an explosion of 2 to 5 s that dies away on its own, played whole and judged for Cube Spike's burst",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/burst2/burst_131794614393147.wav"
+   ],
+   "source": "chat 2026-12-05, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/burst2/burst_131794614393147.wav": {
+     "sub": -1.7,
+     "body": -6.7,
+     "lowmid": -11.8,
+     "mid": -16.0,
+     "high": -17.4,
+     "sub_minus_body": 5.0,
+     "body_minus_mid": 9.3,
+     "over_2k_pct": 2.6,
+     "low_tone": -9.5,
+     "crest": 13.5,
+     "seconds": 2.65,
+     "attack_ms": 365,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 150
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/burst2/burst_131794614393147.wav": [
+     "an explosion 0.49",
+     "a fire explosion 0.47",
+     "a punch 0.45"
+    ]
+   }
+  },
+  {
+   "id": "sort-burst2-8",
+   "date": "2026-12-05",
+   "verdict": "rejected",
+   "theme": "burst",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round burst2, sound 8: Roblox audio id 127306790444517 (heavy explosion laser sfx by Axellatic), an explosion of 2 to 5 s that dies away on its own, played whole and judged for Cube Spike's burst",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/burst2/burst_127306790444517.wav"
+   ],
+   "source": "chat 2026-12-05, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/burst2/burst_127306790444517.wav": {
+     "sub": -3.4,
+     "body": -7.0,
+     "lowmid": -10.3,
+     "mid": -8.9,
+     "high": -9.3,
+     "sub_minus_body": 3.7,
+     "body_minus_mid": 1.8,
+     "over_2k_pct": 16.8,
+     "low_tone": -5.9,
+     "crest": 13.5,
+     "seconds": 2.4,
+     "attack_ms": 700,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 1135
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/burst2/burst_127306790444517.wav": [
+     "a fire explosion 0.57",
+     "an explosion 0.56",
+     "a punch 0.33"
+    ]
+   }
+  },
+  {
+   "id": "sort-burst2-9",
+   "date": "2026-12-05",
+   "verdict": "rejected",
+   "theme": "burst",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round burst2, sound 9: Roblox audio id 91288569991875 (Ground Slam 3 Explosion, Impact by GleonoffG), an explosion of 2 to 5 s that dies away on its own, played whole and judged for Cube Spike's burst",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/burst2/burst_91288569991875.wav"
+   ],
+   "source": "chat 2026-12-05, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/burst2/burst_91288569991875.wav": {
+     "sub": -1.7,
+     "body": -6.0,
+     "lowmid": -12.7,
+     "mid": -17.5,
+     "high": -24.3,
+     "sub_minus_body": 4.3,
+     "body_minus_mid": 11.5,
+     "over_2k_pct": 0.7,
+     "low_tone": -7.9,
+     "crest": 15.1,
+     "seconds": 3.44,
+     "attack_ms": 45,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 305
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/burst2/burst_91288569991875.wav": [
+     "a fire explosion 0.49",
+     "an explosion 0.43",
+     "a deep boom 0.33"
+    ]
+   }
+  },
+  {
+   "id": "sort-burst2-10",
+   "date": "2026-12-05",
+   "verdict": "mixed",
+   "theme": "burst",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round burst2, sound 10: Roblox audio id 138533090376585 (Explosion Blast Impact Boom by 0FFZ3TI), an explosion of 2 to 5 s that dies away on its own, played whole and judged for Cube Spike's burst",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/burst2/burst_138533090376585.wav"
+   ],
+   "source": "chat 2026-12-05, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/burst2/burst_138533090376585.wav": {
+     "sub": -1.7,
+     "body": -6.8,
+     "lowmid": -11.9,
+     "mid": -15.1,
+     "high": -16.6,
+     "sub_minus_body": 5.1,
+     "body_minus_mid": 8.3,
+     "over_2k_pct": 3.1,
+     "low_tone": -8.9,
+     "crest": 18.3,
+     "seconds": 2.53,
+     "attack_ms": 140,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 170
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/burst2/burst_138533090376585.wav": [
+     "a fire explosion 0.48",
+     "an explosion 0.41",
+     "a deep boom 0.35"
+    ]
+   }
+  },
+  {
+   "id": "sort-burst2-11",
+   "date": "2026-12-05",
+   "verdict": "rejected",
+   "theme": "burst",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round burst2, sound 11: Roblox audio id 122634338048487 (Magic explosion sound effect by s7sam), an explosion of 2 to 5 s that dies away on its own, played whole and judged for Cube Spike's burst",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/burst2/burst_122634338048487.wav"
+   ],
+   "source": "chat 2026-12-05, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/burst2/burst_122634338048487.wav": {
+     "sub": -3.1,
+     "body": -4.3,
+     "lowmid": -13.4,
+     "mid": -12.6,
+     "high": -14.1,
+     "sub_minus_body": 1.2,
+     "body_minus_mid": 8.3,
+     "over_2k_pct": 5.4,
+     "low_tone": -14.3,
+     "crest": 15.6,
+     "seconds": 3.49,
+     "attack_ms": 615,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 155
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/burst2/burst_122634338048487.wav": [
+     "a drum 0.49",
+     "a punch 0.36",
+     "an explosion 0.33"
+    ]
+   }
+  },
+  {
+   "id": "sort-burst2-12",
+   "date": "2026-12-05",
+   "verdict": "liked",
+   "theme": "burst",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round burst2, sound 12: Roblox audio id 133571008896378 (Magic Heavy Explosion Sci-fi SFX by zarumilla13), an explosion of 2 to 5 s that dies away on its own, played whole and judged for Cube Spike's burst",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/burst2/burst_133571008896378.wav"
+   ],
+   "source": "chat 2026-12-05, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/burst2/burst_133571008896378.wav": {
+     "sub": -4.0,
+     "body": -3.7,
+     "lowmid": -13.2,
+     "mid": -12.7,
+     "high": -11.2,
+     "sub_minus_body": -0.4,
+     "body_minus_mid": 9.0,
+     "over_2k_pct": 9.9,
+     "low_tone": -9.3,
+     "crest": 11.4,
+     "seconds": 3.24,
+     "attack_ms": 1040,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 405
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/burst2/burst_133571008896378.wav": [
+     "a fire explosion 0.55",
+     "an explosion 0.48",
+     "a deep boom 0.29"
+    ]
+   }
+  },
+  {
+   "id": "sort-burst2-13",
+   "date": "2026-12-05",
+   "verdict": "liked",
+   "theme": "burst",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round burst2, sound 13: Roblox audio id 115575125169446 (big heavy explosion weight sfx by Axellatic), an explosion of 2 to 5 s that dies away on its own, played whole and judged for Cube Spike's burst",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/burst2/burst_115575125169446.wav"
+   ],
+   "source": "chat 2026-12-05, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/burst2/burst_115575125169446.wav": {
+     "sub": -1.7,
+     "body": -6.5,
+     "lowmid": -13.1,
+     "mid": -15.6,
+     "high": -18.3,
+     "sub_minus_body": 4.8,
+     "body_minus_mid": 9.2,
+     "over_2k_pct": 2.3,
+     "low_tone": -8.0,
+     "crest": 11.9,
+     "seconds": 3.83,
+     "attack_ms": 1790,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 55
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/burst2/burst_115575125169446.wav": [
+     "a fire explosion 0.58",
+     "an explosion 0.48",
+     "a deep boom 0.26"
+    ]
+   }
+  },
+  {
+   "id": "sort-burst2-14",
+   "date": "2026-12-05",
+   "verdict": "mixed",
+   "theme": "burst",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round burst2, sound 14: Roblox audio id 75379731899121 (Big_Explosion_1 (SFX) by Carladvantures), an explosion of 2 to 5 s that dies away on its own, played whole and judged for Cube Spike's burst",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/burst2/burst_75379731899121.wav"
+   ],
+   "source": "chat 2026-12-05, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/burst2/burst_75379731899121.wav": {
+     "sub": -2.4,
+     "body": -5.1,
+     "lowmid": -11.9,
+     "mid": -14.9,
+     "high": -18.1,
+     "sub_minus_body": 2.7,
+     "body_minus_mid": 9.8,
+     "over_2k_pct": 2.3,
+     "low_tone": -7.1,
+     "crest": 8.8,
+     "seconds": 3.77,
+     "attack_ms": 965,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 575
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/burst2/burst_75379731899121.wav": [
+     "a fire explosion 0.49",
+     "an explosion 0.44",
+     "a deep boom 0.25"
+    ]
+   }
+  },
+  {
+   "id": "sort-burst2-15",
+   "date": "2026-12-05",
+   "verdict": "mixed",
+   "theme": "burst",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round burst2, sound 15: Roblox audio id 104577593010326 (Grenade Explosion Sci-Fi Energy by docBeaks), an explosion of 2 to 5 s that dies away on its own, played whole and judged for Cube Spike's burst",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/burst2/burst_104577593010326.wav"
+   ],
+   "source": "chat 2026-12-05, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/burst2/burst_104577593010326.wav": {
+     "sub": -1.8,
+     "body": -5.5,
+     "lowmid": -13.1,
+     "mid": -19.3,
+     "high": -22.6,
+     "sub_minus_body": 3.7,
+     "body_minus_mid": 13.8,
+     "over_2k_pct": 0.8,
+     "low_tone": -9.4,
+     "crest": 12.0,
+     "seconds": 3.22,
+     "attack_ms": 100,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 990
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/burst2/burst_104577593010326.wav": [
+     "an explosion 0.40",
+     "a fire explosion 0.38",
+     "an electric zap 0.36"
+    ]
+   }
+  },
+  {
+   "id": "sort-burst2-16",
+   "date": "2026-12-05",
+   "verdict": "rejected",
+   "theme": "burst",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round burst2, sound 16: Roblox audio id 111581434772923 (Aether Magic Explosion by Arty_Roux), an explosion of 2 to 5 s that dies away on its own, played whole and judged for Cube Spike's burst",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/burst2/burst_111581434772923.wav"
+   ],
+   "source": "chat 2026-12-05, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/burst2/burst_111581434772923.wav": {
+     "sub": -2.3,
+     "body": -7.2,
+     "lowmid": -12.0,
+     "mid": -10.1,
+     "high": -12.7,
+     "sub_minus_body": 4.9,
+     "body_minus_mid": 2.9,
+     "over_2k_pct": 10.1,
+     "low_tone": -8.1,
+     "crest": 15.0,
+     "seconds": 3.57,
+     "attack_ms": 2085,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 130
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/burst2/burst_111581434772923.wav": [
+     "a fire explosion 0.54",
+     "an explosion 0.50",
+     "a deep boom 0.27"
+    ]
+   }
+  },
+  {
+   "id": "sort-burst2-17",
+   "date": "2026-12-05",
+   "verdict": "mixed",
+   "theme": "burst",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round burst2, sound 17: Roblox audio id 80984191739263 (Dark Magic Energy Explosion Sci-fi SFX by zarumilla13), an explosion of 2 to 5 s that dies away on its own, played whole and judged for Cube Spike's burst",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/burst2/burst_80984191739263.wav"
+   ],
+   "source": "chat 2026-12-05, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/burst2/burst_80984191739263.wav": {
+     "sub": -2.8,
+     "body": -5.0,
+     "lowmid": -11.4,
+     "mid": -12.9,
+     "high": -15.3,
+     "sub_minus_body": 2.2,
+     "body_minus_mid": 7.9,
+     "over_2k_pct": 4.6,
+     "low_tone": -8.0,
+     "crest": 12.7,
+     "seconds": 4.39,
+     "attack_ms": 2670,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 180
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/burst2/burst_80984191739263.wav": [
+     "a fire explosion 0.47",
+     "an explosion 0.40",
+     "a drum 0.28"
+    ]
+   }
   }
  ],
  "references": [
@@ -14270,8 +14967,8 @@
    "about": "sorting round burst2 (17 explosions of 2 to 5 s that die away on their own, for Cube Spike's burst; found by plain words and by creator, real-life libraries left out)",
    "expect": "3 to 5 good of 17. Likeliest good: 8 (heavy explosion laser), 3 (Energy Explosion), 1 (explosion_chain) and 12 (Magic Heavy Explosion): the four with their centre above 700 Hz, like the burst the owner marked best (1.1 kHz, 70 percent lows). The bass-only ones (5, 14, 13, 15, 7: centre near 100 Hz, over 92 percent lows) come back muffled or as a plain bomb, not energy. The short ones (4, 6, 10: loud for under 0.9 s) come back as still too small.",
    "why": "Their one good burst is bright with body; muffled has measured as over 90 percent lows for big sounds; they asked for a big explosion that rings out",
-   "outcome": null,
-   "right": null
+   "outcome": "3 good of 17 (7, 12, 13), 6 ok, 8 bad, no notes and no 'best'. The count was right and the reason was wrong: of my four likeliest, the bright ones, three were bad (8, 3, 1) and one good (12). Two of the three good ones (7 and 13) are bass-led (over 89 % lows), the kind I had said would come back muffled; the other bass-led ones were ok, none bad. So for a BIG explosion the owner goes deep, not bright: the brightness of their earlier best burst did not carry over. The three short ones were bad, ok, ok, as guessed.",
+   "right": "partly"
   }
  ],
  "limits": [

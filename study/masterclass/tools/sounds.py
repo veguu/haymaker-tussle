@@ -133,7 +133,7 @@ def spike():
         # A pacing test (2026-12-05). The owner on version 12: "the cube spike has potential but the sounds cut off so fast, i think the move itself spans way
         # too swwiftly so that it lacks impact". Same sounds, played nearly whole, for the footage slowed by tools/retime.sh:
         # 0:75:1 75:100:1.5 100:118:3.5 118:148:2 148:192:1 , which moves the slam from frame 100 to 113 and the burst from 118 to 176.
-        m=Mix(6.5); sl=C("slam_81133751975280"); sp=C("spike_100038833815438"); w=C("fall_138890894929151"); b=C("burst_121266165210124"); t=loud_at(b)
+        m=Mix(8.5); sl=C("slam_81133751975280"); sp=C("spike_100038833815438"); w=C("fall_138890894929151"); b=C("burst_121266165210124"); t=loud_at(b)
         ts=L("catch1/toss_132679887057202"); boom(m,ts,24,as_loud(ts,sl,-5,-12)); boom(m,sp,75,as_loud(sp,sl,-5,-3))
         w=cutfade(w,0,loud_at(w,1.)+4/60,out=4/60); m.put(w/np.abs(w).max(),110,as_loud(w,sl,-5,-8),at=loud_at(w,1.))
         boom(m,cutfade(sl,0,loud_at(sl)+58/60,out=22/60),113,-5)                             # the slam rings a full second, gone 5 frames before the burst
@@ -145,7 +145,11 @@ def spike():
         # "its still there ... i think its just faster and higher pitched". It was ring(): my own added tail, a wash of filtered noise that swells in as the
         # burst is cut. Nothing is added to the burst any more: this upload never dies away on its own (it roars within 6 dB of its loudest to its last
         # sample), so its own last 0.6 s is faded, evenly in dB, with the picture (the cubes are gone by frame 242).
-        b2=cutfade(b,t-.03,len(b)/48000,out=.002,inn=.02); lv=as_loud(b2,sl,-5,-2); n=int(.6*48000); b2[-n:]*=(10**(np.linspace(0,-48,n)/20))[:,None]; m.put(b2/np.abs(b2).max(),176,lv,at=loud_at(b2))
+        # The owner on that fade: "now the explosion ends very abruptly, maybe the explosion itslef is too short? ... it feels like a small impact rather than
+        # a big one fitting of an actual explosion". It was: every search had been capped at 2 s. Round burst2 (explosions of 2 to 5 s that die away on their
+        # own): good = 7 (Energy Orb Blast 1), 12 (Magic Heavy Explosion), 13 (big heavy explosion weight). The burst is one of those, WHOLE, nothing added
+        # or faded: BURST=<file in out/sfx/burst2> in the environment picks another (default 7, the one whose loud part lasts as long as the picture's burst).
+        bn=os.environ.get("BURST","burst_131794614393147"); b2=L("burst2/"+bn); lv=min(-1.,as_loud(b2,sl,-5,-2)); m.put(b2/np.abs(b2).max(),176,lv,at=loud_at(b2)); print(bn,"at %.1f dB peak, boom %.2f s in, %.2f s long"%(lv,loud_at(b2),len(b2)/48000))
         # Round catch1 (2026-12-05), the owner's marks: catch 4 "best" (id 136839397636533, "Grab" by GleonoffG), toss 18 "best" (id 132679887057202,
         # one whoosh, played whole with its peak on the flick). Another catch for comparison: a fourth word, e.g. catch_80748167104321.
         # The owner on that film: "the catch sound is a little delayed, and also maybe that wasnt the right sound it seems high pitched". Two faults of mine.
