@@ -11,6 +11,9 @@ local Legs = require(ReplicatedStorage.Shared.Core.Legs)
 local LiveLegs = {}
 
 local FADE_IN, FADE_OUT = 0.05, 0.15 -- seconds the walking feet take over in, and hand back in
+-- ... or take over in after a kick that kept its own legs: its standing foot is pivoted round under him, and turning it
+-- straight in 3 frames spun the whole leg (the owner, 2026-12-05, on the Frost's kick: "just snaps back in place")
+local FADE_IN_AFTER_KICK = 0.15
 local FAR = 110 -- studs from the camera: past this nobody sees a foot
 -- Nor behind the camera or well off the side of the screen (the share of the way it looks), unless right beside it.
 local NEAR, ASIDE = 14, 0.3
@@ -142,7 +145,14 @@ function LiveLegs.update(model: Model, dt: number, stepping: boolean, kicking: s
 		begin(body)
 	end
 	body.weight = if stepping and body.walker
-		then math.min(body.weight + dt / FADE_IN, 1)
+		then math.min(
+			body.weight
+				+ dt
+					/ (if body.legs[1].own > 0 or body.legs[2].own > 0
+						then FADE_IN_AFTER_KICK
+						else FADE_IN),
+			1
+		)
 		else math.max(body.weight - dt / FADE_OUT, 0)
 	local walker = if body.weight > 0 then body.walker else nil
 	if not walker then

@@ -8,7 +8,7 @@ local roblox = require("@lune/roblox")
 local serde = require("@lune/serde")
 local Legs = require("../../src/shared/Core/Legs") :: any
 local CF, V3 = roblox.CFrame :: any, roblox.Vector3 :: any
-local FADE_IN, FADE_OUT, DT = 0.05, 0.15, 1 / 60
+local FADE_IN, FADE_OUT, DT, FADE_IN_AFTER_KICK = 0.05, 0.15, 1 / 60, 0.15
 local job = serde.decode("json", fs.readFile(process.args[1]))
 local out: any = {}
 local walker: any, weight = nil, 0
@@ -41,7 +41,10 @@ for i, at in job.forward do
 		)
 	end
 	weight = if hit.steps and walker
-		then math.min(weight + DT / FADE_IN, 1)
+		then math.min(
+			weight + DT / (if own[1] > 0 or own[2] > 0 then FADE_IN_AFTER_KICK else FADE_IN),
+			1
+		)
 		else math.max(weight - DT / FADE_OUT, 0)
 	if weight <= 0 then
 		walker = nil
