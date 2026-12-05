@@ -143,7 +143,7 @@ if __name__ == "__main__":
     if mode == "near": near(a)
     if mode == "taste":
         import ear
-        d = read(); vec = cache(); score = {"liked": 1.0, "mixed": 0.5, "rejected": 0.0}
+        d = read(); vec = cache(); score = {"liked": 1.0, "picked": 1.0, "kept": 1.0, "mixed": 0.5, "rejected": 0.0}
         known = [(f, score[e["verdict"]], e) for e in d["entries"] if e["kind"] == "single" and e["verdict"] in score for f in e["files"] if f in vec]
         X = np.array([vec[f] for f, _, _ in known]); y = np.array([v for _, v, _ in known]); mu = X.mean(0); A = X - mu
         w = A.T @ np.linalg.solve(A @ A.T + np.eye(len(A)), y - y.mean()); mine = A @ w + y.mean()
