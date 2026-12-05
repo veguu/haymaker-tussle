@@ -149,7 +149,10 @@ def spike():
         # And tools/retime.sh was dropping frames, so the picture's catch was on frame 240, not 253 (fixed there: 253 is now true). The THUMP goes on the frame.
         # (2) High: at the catch the loudest thing was the burst's ring, a bright hiss as loud as the grab's own start. The ring is now darker (under 3 kHz) and
         # gone in 0.6 s, so the catch arrives in near quiet: "quiet before it", as the move's plan says.
-        k=L("catch1/"+(CATCH or "catch_136839397636533")); m.put(k/np.abs(k).max(),258,as_loud(k,sl,-5,CATCH_DB),at=heavy_at(k))
+        # The owner on that cut: "theres like a weird ramp up sound like vwaaaaa thats low right after the explosion before the catch, idk why its there".
+        # Measured with the catch muted and not: it is the grab's own lead-in, 0.24 s of low sound (centre near 290 Hz) only 3 dB under its thump, starting
+        # 14 frames before the catch just as the burst dies, so it reads as the explosion swelling back up. The catch now starts at its thump.
+        k=L("catch1/"+(CATCH or "catch_136839397636533")); t0=max(0.,heavy_at(k)-.015); lv=as_loud(k,sl,-5,CATCH_DB); pk=np.abs(k).max(); k=cutfade(k,t0,len(k)/48000,out=.02,inn=.012); m.put(k,258,lv+20*np.log10(np.abs(k).max()/pk),at=.015)   # the thump exactly as loud as it was
         # Frames from the picture itself (sheets cut from the film, 2026-12-05), for the pieces  0:75:1 75:100:1.5 100:115:4.2 115:148:2 148:192:1 :
         # the block starts to break up on source frame 115, three frames before the effect's BURST constant, so the slow stretch now ends there and the first
         # frame of the burst is film frame 176, where the boom already was; the cube touches the hand on 259 (source 165), and the thump is a frame before it.

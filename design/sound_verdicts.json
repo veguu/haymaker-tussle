@@ -14011,6 +14011,20 @@
    "reading": [],
    "files": [],
    "source": "chat 2026-12-05"
+  },
+  {
+   "id": "film-cube-spike-pacing-ramp",
+   "date": "2026-12-05",
+   "verdict": "mixed",
+   "theme": "catch",
+   "rung": "skill",
+   "kind": "words only",
+   "sure": true,
+   "what": "Cube Spike pacing test after the catch was moved onto its frame. Found by building the mix with the catch muted: the low ramp is the first 0.24 s of the grab sound itself (centre near 290 Hz, only 3 dB under its thump), starting 14 frames before the catch as the burst dies; alone on the sorting page the same sound was marked best",
+   "words": "ok theres like a weird ramp up sound like vwaaaaa thats low right after the explosion before the catch, idk why its there",
+   "reading": [],
+   "files": [],
+   "source": "chat 2026-12-05"
   }
  ],
  "references": [
