@@ -1,0 +1,15 @@
+-- The Frost's basic string (the owner, 2026-12-05: "B, round kick"). Karate's order, plain regular hits: the lunge punch (the Boxer's
+-- approved left jab), the reverse punch (his approved right jab, which follows the jab in his own string), a round kick off the lead
+-- leg in place of the front kick (no plain front kick exists in the studied clips; this is the plain round kick the Inferno ends on,
+-- "5m1_1m1" mirrored to the left leg), then the deep reverse punch (the Boxer's approved finishing straight).
+-- Built in Eclipse in "M1s in Eclipse.rbxl", projects "Frost hit 1" to "4", with the loader of inferno_boxer.luau / bruiser_boxer.luau
+-- (each hit settles into gold/anim/stance_frost.json; the kick starts in the pose the reverse punch is in at the next press, frame 20,
+-- its arms reach the kick's over 8 frames, and it carries its own legs). The kick goes home in 17 frames (stance key moved from 50 to
+-- 34): at 33 the leg was still 2 studs up when the next press came, so the game stepped the other foot with both off the floor.
+-- Timing: hits 1, 2 and 4 keep the Frost's; the kick lands on frame 17, so CombatConfig gives hit 3 a startup of its own (StepWindup).
+-- The finishing straight eases in after the kick (AnimController FOLLOWS): the kick is past frame 24 when it comes.
+--
+--   hit 1  { JabLeft 124418989579511, 3..28 onto 3 }, from the stance, stance at 44
+--   hit 2  { JabRight 126572193274244, 0..30 }, stance at 46
+--   hit 3  { JabRight 20 (upper body) at 0 } { 9914335191 mirrored: 8 (legs) at 0, 22 at 4, 23..35 onto 5..17 }, stance at 34
+--   hit 4  { StraightRight 96365922229306, 0..40 }, stance at 58
