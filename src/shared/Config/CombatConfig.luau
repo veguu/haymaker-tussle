@@ -789,6 +789,8 @@ local CombatConfig = {
 		-- differently before any clip of its own exists.
 		Inferno = { -- the Boxer's speed, a notch harder
 			Windup = 1,
+			-- Hit 4 is a round kick landing on frame 17 of its clip (its whole 13-frame whip, 2026-12-05): x Timing.Finisher.Startup
+			StepWindup = { [4] = 1.3 },
 			Cooldown = 1,
 			Launch = 1.15,
 			Stagger = 1,

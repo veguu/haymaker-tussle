@@ -292,6 +292,19 @@ return {
 			HitRules.pace(CombatConfig.Classes.Brawler, "chain", false, 1) == 1,
 			"and other classes"
 		)
+		local inferno = CombatConfig.Classes.Inferno
+		local finisher = HitRules.timing(CombatConfig.Timing, "chain", 4, 4, 0)
+		local kick = HitRules.pace(inferno, "chain", false, 4)
+		assert(
+			math.abs(finisher.startup * kick - 0.234) < 1e-6,
+			"the Inferno's kick lands in 0.234 s"
+		)
+		for step = 1, 3 do
+			assert(
+				HitRules.pace(inferno, "chain", false, step) == inferno.Windup,
+				`its punch {step} keeps the class's`
+			)
+		end
 	end,
 
 	["a class may pace its chain apart from its other attacks"] = function()

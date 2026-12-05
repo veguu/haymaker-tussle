@@ -269,7 +269,13 @@ for _, prefix in ELEMENTAL_PREFIX do
 end
 -- CLIPS THAT BEGIN WHERE THE ONE BEFORE THEM IS CUT SHORT (one animator's string, kept whole): a leg still up from the last kick, a
 -- chest still turned. Pressed later than that, or on its own, the same start would pop: it is eased into instead.
-local FOLLOWS: { [string]: string } = { TmpHit2 = "TmpHit1", TmpHit3 = "TmpHit2" }
+local FOLLOWS: { [string]: string } = {
+	TmpHit2 = "TmpHit1",
+	TmpHit3 = "TmpHit2",
+	InfHit2 = "InfHit1",
+	InfHit3 = "InfHit2",
+	InfHit4 = "InfHit3",
+}
 local FOLLOWS_UNTIL = 24 / 60 -- the one before has come down by here
 local LATE_FADE = 0.1
 -- An air punch and the rush's hook are thrown from the stance, so they can't be a clip that begins mid-string.

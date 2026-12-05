@@ -38,7 +38,7 @@ MOVES = {  # the clip's name in the game: its script, the hit frame and the fram
     "InfHit1": dict(script="inferno.py", strike=10, limb="Left Arm"),
     "InfHit2": dict(script="inferno.py", strike=10, limb="Right Arm"),
     "InfHit3": dict(script="inferno.py", strike=10, limb="Left Arm"),
-    "InfHit4": dict(script="inferno.py", strike=14, limb="Right Leg"),
+    "InfHit4": dict(script="inferno.py", strike=17, limb="Right Leg", legs="own", free=30),
     "FrsHit1": dict(script="frost.py", strike=11, limb="Left Arm"),
     "FrsHit2": dict(script="frost.py", strike=11, limb="Right Arm"),
     "FrsHit3": dict(script="frost.py", strike=11, limb="Left Leg"),
