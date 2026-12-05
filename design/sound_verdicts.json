@@ -7578,6 +7578,15 @@
    "why": "The score ranked a held-out good sound above a bad one about 68 % of the time on pool1 (chance 50 %). Its favourites here are fire, booms and two beams, and it puts the high energy charge-ups and zaps at the bottom, in line with the owner calling high smooth charges cheap. It was trained almost only on hits and explosions, so its guesses about beams, charges and magic are the weak part.",
    "outcome": null,
    "right": null
+  },
+  {
+   "n": 16,
+   "date": "2026-12-04",
+   "about": "sorting round beats1: 42 Roblox library sounds chosen by title for the eight beats of Dawn Cannon and Cube Spike, grouped by beat (key in out/picks/beats1.json), marked good / ok / bad FOR THAT BEAT",
+   "expect": "the best fit in each group: gather 6, beam 9 (but no beam is good: every one is a short shot, none holds for the beam's 0.8 s), toss 17, spike 19, fall 25, slam 30, burst 38, catch 40. At least 4 of these 8 are marked good; no sound in the beam group is marked good",
+   "why": "Picked by shape against the beat, not by the taste score: gather 6 is the only charge that keeps rising (level +2.4 dB, held 1.0 s, bright with 46 % lows); the beams stay near their loudest for only 0.35 to 0.5 s; toss 17 is 0.25 s like the beat; fall 25 is the only rush that swells (+5.8 dB); slam 30 is low, held 0.5 s and has the best taste score (0.64); burst 38 and catch 40 are the right length and kind by what the listening model hears.",
+   "outcome": null,
+   "right": null
   }
  ],
  "limits": [
