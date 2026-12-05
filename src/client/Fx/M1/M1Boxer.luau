@@ -51,10 +51,6 @@ local Lib = require(ReplicatedStorage.Shared.Config.VfxLibrary)
 local C = Color3.fromRGB
 local ALONG = { 90 } -- the quarter turn that lays a streak along its flight
 local HAIR = { { 0, 2.5 }, { 1, 2 } } -- a hairline: long and thin along the flight
--- The thrown pieces (speeds in torso heights a second): into a drag of 16 they stop about a stud from the contact.
-local BIT_LIFE = { 0.1 }
-local BIT_SPEED = { 7, 8.5 }
-local BIT_DRAG = 16
 
 return {
 	unitSwing = "palm",
@@ -145,139 +141,132 @@ return {
 	},
 
 	-- At the contact. Sizes x the torso height (R6: 2 studs); speeds in torso heights a second.
-	-- EIGHTH VERSION (2026-12-05). The owner: "a m1 hit needs to look like a mini explosion ... SOMETHING is bursting,
-	-- exploding, there must be a visible impact rather than just an expanding mass of particles", and it "should only
-	-- reach about the size of the victims torso". The clearest reference for that is The Strongest Battlegrounds' Tech
-	-- Prodigy (study/refs/vfx_m1/tsb/sheets/tech60_h1_60fps.jpg): a small hot dot at the contact, then ONE burst of
-	-- thick tapered spikes all coming out of that point, white-hot inside with a coloured edge, held three frames and
-	-- gone, with a few sparks. Heroes Battlegrounds' Full Throttle is the same in plain white (hbg/ft_h1_60fps.jpg).
+	-- NINTH VERSION (2026-12-05), from the owner's own M1 reference: Skater Studios' "Battleground Combat System"
+	-- (`m3-0fIT9P9E`; frames in study/refs/vfx_m1/owner_hits/sk_m1_30fps.jpg). The eighth was "too slow, small, and
+	-- looks like a blob", and was left behind in the air when the victim moved ("the vfx isnt attached to the victims
+	-- torso which looks weird").
+	-- WHAT THAT REFERENCE'S M1 HIT IS, frame by frame at 30 a second: on the contact frame a white glow behind the
+	-- victim's upper body with thin sharp rays sticking out past the body's outline; one frame later a thin
+	-- see-through shock ring already wider than the body, with thin spark lines; the ring keeps opening and fades; all
+	-- of it is gone within five or six frames (about 0.2 s). It is fast, it is wider than the torso, and it rides the
+	-- victim.
 	-- THE PARTICLES, planned before any drawing was picked:
-	--   1 hot spot   a small round glow at the contact for two frames. Round and soft; never a star.
-	--   2 the burst  the explosion itself: one chunky, blunt, spiky blast drawn round a solid centre, at full size at
-	--                once, held three frames, then gone. It must read as a blast: no crescent, no blade, no thin cross
-	--                (a slash shape on a blunt hit was the owner's complaint). The owner's pick 9 from the board.
-	--   3 its edge   the same burst a little larger in pale yellow behind it, so the white has a coloured rim.
-	--   4 spikes     seven short pointed pieces thrown straight out of the centre, each pointing the way it flies,
-	--                shrinking, stopped about a stud out.
-	--   5 sparks     four small bright dots thrown a little further, gone with the spikes.
-	-- Everything glows, is born on the contact frame and stays within the torso.
+	--   1 glow    a soft round white light behind the torso for a frame or two. Round; never a star.
+	--   2 rays    the explosion: one star of many THIN straight rays of uneven length out of one centre, at full size
+	--             at once, gone in three frames. Thin rays, so it cannot become a blob; straight, so it cannot read as
+	--             a slash.
+	--   3 ring    one thin see-through ring that opens fast from torso width to about twice that and fades as it goes.
+	--   4 sparks  eight short thin lines thrown out of the centre, each along its own flight, gone in five frames.
+	-- Every layer is locked to the victim's torso, so the hit travels with the body it landed on.
 	hit = {
 		{
-			name = "hot spot",
+			name = "glow",
 			tex = Lib.MxGlow,
 			at = "torso",
-			size = { { 0, 0.28 }, { 1, 0.34 } },
-			life = { 0.04 },
-			count = 1,
-			colour = "hot",
-			bright = 1.5,
-			emit = 1,
-			transp = { { 0, 0.3 }, { 1, 1 } },
-			z = 1.6,
-			world = true,
-		},
-		{
-			name = "burst edge",
-			tex = Lib.ImpactPow,
-			static = true,
-			at = "torso",
-			size = { { 0, 0.66 }, { 0.6, 0.7 }, { 0.75, 0.3 }, { 1, 0 } },
-			life = { 0.08 },
-			count = 1,
-			colour = "yellow",
-			bright = 2.2,
-			emit = 0.45,
-			rot = { -180, 180 },
-			z = 1.8,
-			world = true,
-		},
-		{
-			name = "burst",
-			tex = Lib.ImpactPow,
-			static = true,
-			at = "torso",
-			size = { { 0, 0.55 }, { 0.6, 0.58 }, { 0.75, 0.25 }, { 1, 0 } },
-			life = { 0.08 },
+			size = { { 0, 0.5 }, { 1, 0.6 } },
+			life = { 0.045 },
 			count = 1,
 			colour = "white",
-			bright = 2.2, -- at 5 the blast clipped to a round white glow with no outline (seen in the game)
-			emit = 0.5,
-			rot = { -180, 180 },
-			z = 2,
-			world = true,
-			hot = true,
+			bright = 2,
+			emit = 1,
+			transp = { { 0, 0.6 }, { 1, 1 } },
+			z = 1.4,
 		},
 		{
-			name = "spikes",
-			tex = Lib.VsSharpShard,
+			-- the rays' dark twin, a little larger: on the pale lobby floor white rays alone vanish (seen in the game),
+			-- so the star gets a drawn dark edge
+			name = "rays ink",
+			tex = Lib.VsRayStar,
 			at = "torso",
-			orient = "along",
-			rot = ALONG,
-			size = { { 0, 0.3 }, { 0.5, 0.24 }, { 1, 0 } },
-			life = BIT_LIFE,
-			count = 7,
-			colour = "hot",
-			bright = 5,
-			emit = 1,
-			speed = BIT_SPEED,
-			drag = BIT_DRAG,
-			spread = { 180, 180 },
-			z = 1.5,
-			hot = true,
-			world = true,
+			size = { { 0, 1.05 }, { 0.5, 1.1 }, { 1, 0.45 } },
+			life = { 0.055 },
+			count = 1,
+			colour = "ink",
+			bright = 1,
+			emit = 0,
+			transp = { { 0, 0.15 }, { 0.6, 0.25 }, { 1, 1 } },
+			rot = { -180, 180 },
+			z = 1.8,
+		},
+		{
+			name = "rays",
+			tex = Lib.VsRayStar,
+			at = "torso",
+			size = { { 0, 0.95 }, { 0.5, 1 }, { 1, 0.4 } },
+			life = { 0.055 },
+			count = 1,
+			colour = "white",
+			bright = 4,
+			emit = 0.8,
+			transp = { { 0, 0 }, { 0.6, 0.1 }, { 1, 1 } },
+			rot = { -180, 180 },
+			z = 2,
+		},
+		{
+			name = "ring",
+			tex = Lib.LibRing,
+			at = "torso",
+			size = { { 0, 0.4 }, { 0.35, 0.75 }, { 1, 0.95 } },
+			life = { 0.12 },
+			count = 1,
+			colour = "yellow",
+			bright = 3,
+			emit = 0.5,
+			transp = { { 0, 0.35 }, { 0.4, 0.6 }, { 1, 1 } },
+			z = 1.6,
 		},
 		{
 			name = "sparks",
-			tex = Lib.MxSpeck,
-			at = "torso",
-			size = { { 0, 0.1 }, { 0.5, 0.08 }, { 1, 0 } },
-			life = BIT_LIFE,
-			count = 4,
-			colour = "yellow",
-			bright = 6,
-			emit = 1,
-			speed = { 9, 11 },
-			drag = BIT_DRAG,
-			spread = { 180, 180 },
-			z = 1.4,
-			world = true,
-		},
-		-- the last hit, dash and charged punch: more pieces out of the same burst (M1Fx scales the whole hit up a notch)
-		{
-			name = "more spikes",
-			tex = Lib.VsSharpShard,
+			tex = Lib.LibLight,
 			at = "torso",
 			orient = "along",
 			rot = ALONG,
-			size = { { 0, 0.34 }, { 0.5, 0.28 }, { 1, 0 } },
-			life = BIT_LIFE,
-			count = 5,
-			colour = "yellow",
+			size = { { 0, 0.2 }, { 0.5, 0.16 }, { 1, 0 } },
+			life = { 0.09 },
+			count = 8,
+			colour = "white",
 			bright = 5,
 			emit = 1,
-			speed = { 9, 11 },
-			drag = BIT_DRAG,
+			speed = { 24, 30 },
+			drag = 14,
 			spread = { 180, 180 },
+			squash = HAIR,
 			z = 1.5,
+			hot = true,
+		},
+		-- the last hit, dash and charged punch: a second ring and more sparks (M1Fx scales the whole hit up a notch)
+		{
+			name = "second ring",
+			tex = Lib.LibRing,
+			at = "torso",
+			size = { { 0, 0.3 }, { 0.35, 0.6 }, { 1, 0.75 } },
+			life = { 0.14 },
+			count = 1,
+			colour = "yellow",
+			bright = 2.5,
+			emit = 0.8,
+			transp = { { 0, 0.3 }, { 0.4, 0.55 }, { 1, 1 } },
+			z = 1.6,
 			finisher = true,
-			world = true,
 		},
 		{
 			name = "more sparks",
-			tex = Lib.MxSpeck,
+			tex = Lib.LibLight,
 			at = "torso",
-			size = { { 0, 0.11 }, { 0.5, 0.09 }, { 1, 0 } },
-			life = BIT_LIFE,
-			count = 4,
-			colour = "white",
-			bright = 6,
+			orient = "along",
+			rot = ALONG,
+			size = { { 0, 0.24 }, { 0.5, 0.2 }, { 1, 0 } },
+			life = { 0.1 },
+			count = 6,
+			colour = "yellow",
+			bright = 5,
 			emit = 1,
-			speed = { 10, 12 },
-			drag = BIT_DRAG,
+			speed = { 28, 34 },
+			drag = 14,
 			spread = { 180, 180 },
-			z = 1.4,
+			squash = HAIR,
+			z = 1.5,
 			finisher = true,
-			world = true,
 		},
 	},
 }
