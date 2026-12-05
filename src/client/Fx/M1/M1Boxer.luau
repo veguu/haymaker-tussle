@@ -51,16 +51,10 @@ local Lib = require(ReplicatedStorage.Shared.Config.VfxLibrary)
 local C = Color3.fromRGB
 local ALONG = { 90 } -- the quarter turn that lays a streak along its flight
 local HAIR = { { 0, 2.5 }, { 1, 2 } } -- a hairline: long and thin along the flight
-local TICK = { { 0, 1.2 }, { 1, 0.8 } } -- a crown dash: short and thick enough to read from the game camera
--- The crown's flight (speeds in torso heights a second): thrown very hard into a very heavy drag (speed halves every
--- 1/DRAG seconds), so the dashes stand two studs out after one frame, three and a half after four, and then hang.
-local CROWN_LIFE = { 0.16 }
-local CROWN_SPEED = { 30, 35 } -- about a stud and a third out: the hit stays the size of the victim's torso (the owner, 2026-12-05)
-local CROWN_SPEED_FAR = { 36, 41 } -- the last hit's extra dashes
-local CROWN_DRAG = 73
--- A full turn about the blow, and a little way along it, so the ring is a band and not a flat disc seen edge-on from
--- the side.
-local CROWN_SPREAD = { 180, 28 }
+-- The thrown pieces (speeds in torso heights a second): into a drag of 16 they stop about a stud from the contact.
+local BIT_LIFE = { 0.1 }
+local BIT_SPEED = { 7, 8.5 }
+local BIT_DRAG = 16
 
 return {
 	unitSwing = "palm",
@@ -68,7 +62,7 @@ return {
 	palette = {
 		white = C(255, 255, 255),
 		hot = C(255, 244, 205), -- cream
-		yellow = C(255, 232, 110), -- pale; never gold or orange ("orange looks out of place")
+		yellow = C(255, 214, 70), -- the burst's edge: a clear yellow, never orange
 		ink = C(36, 30, 26), -- the dark dashes
 	},
 
@@ -150,127 +144,138 @@ return {
 		},
 	},
 
-	-- At the contact. Sizes x the torso height (R6: 2 studs); speeds in torso heights a second. Every layer is born on
-	-- the contact frame and has ONE lifetime, so its pieces vanish together.
+	-- At the contact. Sizes x the torso height (R6: 2 studs); speeds in torso heights a second.
+	-- EIGHTH VERSION (2026-12-05). The owner: "a m1 hit needs to look like a mini explosion ... SOMETHING is bursting,
+	-- exploding, there must be a visible impact rather than just an expanding mass of particles", and it "should only
+	-- reach about the size of the victims torso". The clearest reference for that is The Strongest Battlegrounds' Tech
+	-- Prodigy (study/refs/vfx_m1/tsb/sheets/tech60_h1_60fps.jpg): a small hot dot at the contact, then ONE burst of
+	-- thick tapered spikes all coming out of that point, white-hot inside with a coloured edge, held three frames and
+	-- gone, with a few sparks. Heroes Battlegrounds' Full Throttle is the same in plain white (hbg/ft_h1_60fps.jpg).
+	-- THE PARTICLES, planned before any drawing was picked:
+	--   1 hot spot   a small round glow at the contact for two frames. Round and soft; never a star.
+	--   2 the burst  the explosion itself: one chunky, blunt, spiky blast drawn round a solid centre, at full size at
+	--                once, held three frames, then gone. It must read as a blast: no crescent, no blade, no thin cross
+	--                (a slash shape on a blunt hit was the owner's complaint). The owner's pick 9 from the board.
+	--   3 its edge   the same burst a little larger in pale yellow behind it, so the white has a coloured rim.
+	--   4 spikes     seven short pointed pieces thrown straight out of the centre, each pointing the way it flies,
+	--                shrinking, stopped about a stud out.
+	--   5 sparks     four small bright dots thrown a little further, gone with the spikes.
+	-- Everything glows, is born on the contact frame and stays within the torso.
 	hit = {
 		{
-			-- a soft haze under the pop that outlives it by a few frames
-			name = "haze",
+			name = "hot spot",
 			tex = Lib.MxGlow,
 			at = "torso",
-			size = { { 0, 0.35 }, { 1, 0.5 } },
-			life = { 0.16 },
+			size = { { 0, 0.28 }, { 1, 0.34 } },
+			life = { 0.04 },
 			count = 1,
-			colour = "white",
-			bright = 1.2,
+			colour = "hot",
+			bright = 1.5,
 			emit = 1,
-			transp = { { 0, 0.55 }, { 1, 1 } },
-			z = 1,
+			transp = { { 0, 0.3 }, { 1, 1 } },
+			z = 1.6,
 			world = true,
 		},
 		{
-			-- the pop: its four drawings play once, one a frame. The first is the peak (about a body width); the
-			-- size then drops hard, as Frigid Rush's star does (full, a third, a sliver, gone)
-			name = "pop",
-			tex = Lib.VsNeedleBurst,
+			name = "burst edge",
+			tex = Lib.ImpactPow,
+			static = true,
 			at = "torso",
-			size = {
-				{ 0, 1.7 },
-				{ 0.24, 1.7 },
-				{ 0.27, 0.9 },
-				{ 0.5, 0.8 },
-				{ 0.53, 0.6 },
-				{ 1, 0.4 },
-			},
-			life = { 0.066 },
+			size = { { 0, 0.66 }, { 0.6, 0.7 }, { 0.75, 0.3 }, { 1, 0 } },
+			life = { 0.08 },
+			count = 1,
+			colour = "yellow",
+			bright = 2.2,
+			emit = 0.45,
+			rot = { -180, 180 },
+			z = 1.8,
+			world = true,
+		},
+		{
+			name = "burst",
+			tex = Lib.ImpactPow,
+			static = true,
+			at = "torso",
+			size = { { 0, 0.55 }, { 0.6, 0.58 }, { 0.75, 0.25 }, { 1, 0 } },
+			life = { 0.08 },
 			count = 1,
 			colour = "white",
-			bright = 3, -- at 5 the drawings clipped to a white lump (seen in Studio)
-			emit = 0.6,
-			transp = { { 0, 0.2 }, { 0.7, 0.25 }, { 1, 1 } },
+			bright = 2.2, -- at 5 the blast clipped to a round white glow with no outline (seen in the game)
+			emit = 0.5,
 			rot = { -180, 180 },
 			z = 2,
 			world = true,
-		},
-		{
-			-- the crown's dark half: these are the ones that read over a pale floor
-			name = "crown dark",
-			tex = Lib.LibLight,
-			at = "crown",
-			orient = "along",
-			rot = ALONG,
-			size = { { 0, 0.2 }, { 0.5, 0.17 }, { 1, 0 } },
-			life = CROWN_LIFE,
-			count = 10,
-			colour = "ink",
-			bright = 1,
-			emit = 0,
-			speed = CROWN_SPEED,
-			drag = CROWN_DRAG,
-			spread = CROWN_SPREAD,
-			squash = TICK,
-			z = 1,
-			world = true,
-		},
-		{
-			-- the crown's bright half: these read over bodies, walls and sky
-			name = "crown",
-			tex = Lib.LibLight,
-			at = "crown",
-			orient = "along",
-			rot = ALONG,
-			size = { { 0, 0.18 }, { 0.5, 0.15 }, { 1, 0 } },
-			life = CROWN_LIFE,
-			count = 14,
-			colour = "white",
-			bright = 5,
-			emit = 0.7,
-			speed = CROWN_SPEED,
-			drag = CROWN_DRAG,
-			spread = CROWN_SPREAD,
-			squash = TICK,
-			z = 1.4,
-			world = true,
 			hot = true,
 		},
-		-- the last hit, dash and charged punch: more dashes, a little further out
 		{
-			name = "more crown",
-			tex = Lib.LibLight,
-			at = "crown",
+			name = "spikes",
+			tex = Lib.VsSharpShard,
+			at = "torso",
 			orient = "along",
 			rot = ALONG,
-			size = { { 0, 0.2 }, { 0.5, 0.17 }, { 1, 0 } },
-			life = CROWN_LIFE,
-			count = 8,
+			size = { { 0, 0.3 }, { 0.5, 0.24 }, { 1, 0 } },
+			life = BIT_LIFE,
+			count = 7,
+			colour = "hot",
+			bright = 5,
+			emit = 1,
+			speed = BIT_SPEED,
+			drag = BIT_DRAG,
+			spread = { 180, 180 },
+			z = 1.5,
+			hot = true,
+			world = true,
+		},
+		{
+			name = "sparks",
+			tex = Lib.MxSpeck,
+			at = "torso",
+			size = { { 0, 0.1 }, { 0.5, 0.08 }, { 1, 0 } },
+			life = BIT_LIFE,
+			count = 4,
+			colour = "yellow",
+			bright = 6,
+			emit = 1,
+			speed = { 9, 11 },
+			drag = BIT_DRAG,
+			spread = { 180, 180 },
+			z = 1.4,
+			world = true,
+		},
+		-- the last hit, dash and charged punch: more pieces out of the same burst (M1Fx scales the whole hit up a notch)
+		{
+			name = "more spikes",
+			tex = Lib.VsSharpShard,
+			at = "torso",
+			orient = "along",
+			rot = ALONG,
+			size = { { 0, 0.34 }, { 0.5, 0.28 }, { 1, 0 } },
+			life = BIT_LIFE,
+			count = 5,
 			colour = "yellow",
 			bright = 5,
-			emit = 0.8,
-			speed = CROWN_SPEED_FAR,
-			drag = CROWN_DRAG,
-			spread = CROWN_SPREAD,
-			squash = TICK,
-			z = 1.4,
+			emit = 1,
+			speed = { 9, 11 },
+			drag = BIT_DRAG,
+			spread = { 180, 180 },
+			z = 1.5,
 			finisher = true,
 			world = true,
 		},
 		{
-			name = "more crown dark",
-			tex = Lib.LibLight,
-			at = "crown",
-			orient = "along",
-			rot = ALONG,
-			size = { { 0, 0.21 }, { 0.5, 0.18 }, { 1, 0 } },
-			life = CROWN_LIFE,
-			count = 6,
-			colour = "ink",
-			bright = 1,
-			emit = 0,
-			speed = CROWN_SPEED_FAR,
-			drag = CROWN_DRAG,
-			spread = CROWN_SPREAD,
-			squash = TICK,
-			z = 1,
+			name = "more sparks",
+			tex = Lib.MxSpeck,
+			at = "torso",
+			size = { { 0, 0.11 }, { 0.5, 0.09 }, { 1, 0 } },
+			life = BIT_LIFE,
+			count = 4,
+			colour = "white",
+			bright = 6,
+			emit = 1,
+			speed = { 10, 12 },
+			drag = BIT_DRAG,
+			spread = { 180, 180 },
+			z = 1.4,
 			finisher = true,
 			world = true,
 		},

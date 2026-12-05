@@ -195,6 +195,8 @@ local VfxLibrary: { [string]: Texture } = {
 	VsNeedleBurst = t(1032, "vfxstudio", "932", 16504055084, 2, 2, 4),
 	-- Frost's star (2026-12-04): a star of many thin uneven rays, like the one-frame star of Frigid Rush's hits.
 	VsRayStar = t(1033, "vfxstudio", "pureblast", 2512988643, 1, 1, 1),
+	-- The Boxer's burst (2026-12-05): four chunky, blunt, spiky blast drawings (the owner's pick 9 from the board).
+	ImpactPow = t(1034, "blue", "Impact15", 12800351103, 2, 2, 4),
 	MxGlow = t(1101, "masterclass", "soft glow", 284205403, 1, 1, 1),
 	MxBurstA = t(1102, "masterclass", "impact burst A", 115257157082446, 4, 4, 16),
 	MxBurstB = t(1103, "masterclass", "impact burst B", 13736993818, 4, 4, 16),
