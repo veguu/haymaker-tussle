@@ -346,49 +346,51 @@ Sets.Inferno = build({
 	},
 })
 
--- FROST (rebuilt 2026-12-04 from its references, design/vfx/kit_m1_plan_v1.md): a SHATTER. Frigid Rush's rush hits
--- (the owner's own reference) leave two or three hard two-tone ice blades at the contact for three frames after a
--- one-frame white star; Heroes Battlegrounds' Split Ice breaks ice into flat triangles. So: a four-point cross glint
--- for one frame, and blade shards thrown as a wide fan away from the attacker that brake hard, HANG still and all
--- vanish on one frame (ice does not shrink away). Some shards are deep blue: those read on the pale floor, the pale
--- ones read over bodies. Small crystal chips fly with them. Nothing in the wind-up of hits one to three; one cold
--- hairline and a few shed chips on the swing; a thin ring closing onto the fist before the last hit.
--- Sheets: study/refs/vfx_m1/frost/. A blade needs the quarter turn (`rot = { 90 }`) to point along its flight.
+-- FROST (second rebuild, 2026-12-04), from the owner's own reference alone: Frigid Rush's rush hits (`2fwT64lFtao`
+-- 5.15-5.77 s; close-ups in study/refs/vfx_m1/frost/fr_hit1_zoom.jpg and fr_hit2_zoom.jpg). The first rebuild mixed in
+-- Heroes Battlegrounds' Split Ice and turned the glow off so dark shards would show on the pale floor; the owner: "why
+-- the colors flat and no glow? also shards going random places ... focus more on frigid rush for this".
+-- WHAT A FRIGID RUSH HIT IS, frame by frame: (1) a GLOWING white star as big as the body, many thin rays of uneven
+-- length, wrapped in a cyan-blue halo, at full size on the contact frame; a third of that on the next frame; a sliver
+-- on the third. (2) Five to ten thin white glowing needles thrown outward, every one pointing along its own flight,
+-- seen flying for six to eight frames as they shrink. (3) Two or three small glowing cyan squares that hang by the
+-- contact. (4) A soft white mist left for a few frames. Everything glows; nothing is dark or flat.
+-- So every layer here is additive and bright, white-hot with a cyan twin. Nothing in the wind-up of hits one to
+-- three; one glowing cold hairline on the swing; a thin ring closing onto the fist before the last hit.
 do
 	local ALONG = { 90 }
-	local HANG = { { 0, 0 }, { 0.85, 0 }, { 1, 1 } } -- there, then gone: no fade and no shrink
-	local BLADE = { { 0, 0.15 }, { 1, 0.15 } }
 	local HAIR = { { 0, 2.5 }, { 1, 2 } }
-	local SHARD_LIFE = { 0.15 }
-	local SHARD_SPEED = { 36, 46 } -- into a drag of 40: about three studs out and stopped by the fifth frame
-	local SHARD_DRAG = 40
-	local FAN = { 85, 85 } -- wide enough that the pieces clear the victim's outline from behind the attacker
-	local function shards(
-		name: string,
-		colour: string,
-		count: number,
-		size: number,
-		extra: any?
-	): any
+	local NEEDLE_LIFE = { 0.13 }
+	local NEEDLE_SPEED = { 20, 24 } -- into a drag of 12: seen travelling the whole time, about two and a half studs out
+	local NEEDLE_DRAG = 12
+	local POP = { { 0, 1 }, { 0.3, 1 }, { 0.36, 0.42 }, { 0.66, 0.36 }, { 0.7, 0.16 }, { 1, 0.1 } } -- full, a third, a sliver
+	local function scaled(curve: { { number } }, by: number): { { number } }
+		local out = {}
+		for i, key in curve do
+			out[i] = { key[1], key[2] * by }
+		end
+		return out
+	end
+	local function needles(name: string, colour: string, count: number, extra: any?): any
 		local layer: any = {
 			name = name,
-			tex = Lib.VsSharpShard,
+			tex = Lib.LibLight,
 			at = "torso",
 			orient = "along",
 			rot = ALONG,
-			size = { { 0, size }, { 1, size } },
-			life = SHARD_LIFE,
+			size = { { 0, 0.3 }, { 0.5, 0.24 }, { 1, 0 } },
+			life = NEEDLE_LIFE,
 			count = count,
 			colour = colour,
-			bright = if colour == "deep" then 1 else 1.6,
-			emit = if colour == "deep" then 0 else 0.15,
-			transp = HANG,
-			speed = SHARD_SPEED,
-			drag = SHARD_DRAG,
-			spread = FAN,
-			squash = BLADE,
-			z = if colour == "deep" then 1.2 else 1.4,
+			bright = if colour == "white" then 6 else 4,
+			emit = 1,
+			speed = NEEDLE_SPEED,
+			drag = NEEDLE_DRAG,
+			spread = { 180, 180 },
+			squash = HAIR,
+			z = if colour == "white" then 1.5 else 1.3,
 			world = true,
+			hot = colour == "white",
 		}
 		for key, value in extra or {} do
 			layer[key] = value
@@ -403,6 +405,7 @@ do
 			hot = Color3.fromRGB(230, 250, 255),
 			light = Color3.fromRGB(170, 235, 255),
 			mid = Color3.fromRGB(110, 190, 255),
+			cyan = Color3.fromRGB(40, 170, 255), -- the halo and the twins: saturated so the glow keeps its colour
 			deep = Color3.fromRGB(45, 80, 140),
 			dark = Color3.fromRGB(20, 40, 80),
 		},
@@ -414,9 +417,9 @@ do
 				size = { { 0, 0.8 }, { 1, 0.1 } },
 				life = { 0.09 },
 				count = 1,
-				colour = "mid",
-				bright = 3,
-				emit = 0.6,
+				colour = "cyan",
+				bright = 4,
+				emit = 1,
 				z = 1,
 				finisher = true,
 			},
@@ -431,47 +434,14 @@ do
 				size = { { 0, 0.5 }, { 1, 0.4 } },
 				life = { 0.07 },
 				count = 1,
-				colour = "mid",
+				colour = "cyan",
 				bright = 5,
-				emit = 0.4,
+				emit = 1,
 				transp = { { 0, 0.1 }, { 1, 1 } },
 				speed = { 3, 4 },
 				squash = HAIR,
 				z = 1,
 				hot = true,
-			},
-			{
-				name = "shed chips",
-				tex = Lib.Spec38,
-				at = "wake",
-				size = { { 0, 0.14 }, { 1, 0.14 } },
-				life = { 0.08 },
-				count = 3,
-				colour = "light",
-				bright = 3,
-				emit = 0.3,
-				transp = HANG,
-				speed = { 1, 3 },
-				spread = { 40, 40 },
-				rot = { -40, 40 },
-				z = 1,
-			},
-			{
-				name = "more chips",
-				tex = Lib.Spec38,
-				at = "wake",
-				size = { { 0, 0.16 }, { 1, 0.16 } },
-				life = { 0.09 },
-				count = 3,
-				colour = "deep",
-				bright = 1,
-				emit = 0,
-				transp = HANG,
-				speed = { 1, 3 },
-				spread = { 40, 40 },
-				rot = { -40, 40 },
-				z = 1,
-				finisher = true,
 			},
 			{
 				name = "more line",
@@ -483,99 +453,138 @@ do
 				life = { 0.08 },
 				count = 1,
 				colour = "white",
-				bright = 5,
-				emit = 0.7,
+				bright = 6,
+				emit = 1,
 				transp = { { 0, 0.1 }, { 1, 1 } },
 				speed = { 4, 5 },
 				squash = HAIR,
 				z = 1,
 				finisher = true,
 			},
+			{
+				name = "more glint",
+				tex = Lib.Star149,
+				at = "fist",
+				size = { { 0, 0.45 }, { 1, 0 } },
+				life = { 0.06 },
+				count = 1,
+				colour = "light",
+				bright = 6,
+				emit = 1,
+				z = 1.2,
+				finisher = true,
+			},
 		},
 		hit = {
 			{
-				-- the cold glint's blue twin, a little larger: the cross's edge on a pale floor
-				name = "glint dark",
-				tex = Lib.Star149,
+				-- the cyan-blue halo the star sits in
+				name = "halo",
+				tex = Lib.MxGlow,
 				at = "torso",
-				orient = "screen",
-				size = { { 0, 1.05 }, { 0.3, 1.05 }, { 0.36, 0.5 }, { 1, 0.2 } },
+				size = { { 0, 0.9 }, { 0.3, 0.9 }, { 0.4, 0.55 }, { 1, 0.35 } },
+				life = { 0.066 },
+				count = 1,
+				colour = "cyan",
+				bright = 3,
+				emit = 0.8,
+				transp = { { 0, 0.25 }, { 0.6, 0.45 }, { 1, 1 } },
+				z = 1.6,
+				world = true,
+			},
+			{
+				-- the star's cyan twin, a little larger, so the rays have a blue edge
+				name = "star cyan",
+				tex = Lib.VsRayStar,
+				at = "torso",
+				size = scaled(POP, 1.0),
 				life = { 0.05 },
 				count = 1,
-				colour = "mid",
-				bright = 1.5,
-				emit = 0,
+				colour = "cyan",
+				bright = 6,
+				emit = 0.8,
+				rot = { -180, 180 },
 				z = 1.8,
 				world = true,
 			},
 			{
-				-- one frame at full size, then a third, then gone (Frigid Rush's star)
-				name = "glint",
-				tex = Lib.Star149,
+				-- the star: thin uneven rays, full size at once, a third a frame later, a sliver on the third
+				name = "star",
+				tex = Lib.VsRayStar,
 				at = "torso",
-				orient = "screen",
-				size = { { 0, 0.9 }, { 0.3, 0.9 }, { 0.36, 0.45 }, { 1, 0.15 } },
+				size = scaled(POP, 0.75),
 				life = { 0.05 },
 				count = 1,
 				colour = "white",
-				bright = 5,
-				emit = 0.6,
+				bright = 4, -- at 7 and twice this size it was a white-out that hid both fighters (seen in the game)
+				emit = 1,
+				rot = { -180, 180 },
 				z = 2,
 				world = true,
 				hot = true,
 			},
-			shards("shards dark", "deep", 5, 0.55),
-			shards("shards", "light", 8, 0.5),
+			needles("needles cyan", "cyan", 5),
+			needles("needles", "white", 7),
 			{
+				-- small glowing squares that hang by the contact
 				name = "chips",
 				tex = Lib.Spec38,
 				at = "torso",
-				size = { { 0, 0.2 }, { 1, 0.2 } },
-				life = { 0.13 },
-				count = 7,
-				colour = "mid",
-				bright = 2,
-				emit = 0.2,
-				transp = HANG,
-				speed = { 46, 58 },
-				drag = SHARD_DRAG,
-				spread = FAN,
-				rot = { -40, 40 },
-				z = 1.3,
+				size = { { 0, 0.16 }, { 0.8, 0.14 }, { 1, 0 } },
+				life = { 0.16 },
+				count = 3,
+				colour = "cyan",
+				bright = 5,
+				emit = 1,
+				speed = { 4, 9 },
+				drag = 10,
+				spread = { 180, 180 },
+				rot = { 45 },
+				z = 1.4,
 				world = true,
 			},
-			-- the last hit: bigger blades in a narrower fan along the knockback, and a few white needles out the far side
-			shards(
-				"more shards",
-				"hot",
-				4,
-				0.72,
-				{ life = { 0.19 }, speed = { 50, 60 }, spread = { 55, 55 }, finisher = true }
+			{
+				-- the soft white mist left for a few frames
+				name = "mist",
+				tex = Lib.MxGlow,
+				at = "torso",
+				size = { { 0, 0.7 }, { 1, 1.1 } },
+				life = { 0.15 },
+				count = 1,
+				colour = "hot",
+				bright = 1.5,
+				emit = 1,
+				transp = { { 0, 0.6 }, { 1, 1 } },
+				z = 1,
+				world = true,
+			},
+			-- the last hit: more needles thrown a little further, and one long white blade along the knockback
+			needles(
+				"more needles",
+				"white",
+				6,
+				{ speed = { 26, 30 }, life = { 0.15 }, finisher = true }
 			),
-			shards(
-				"more shards dark",
-				"deep",
-				3,
-				0.78,
-				{ life = { 0.19 }, speed = { 50, 60 }, spread = { 55, 55 }, finisher = true }
+			needles(
+				"more needles cyan",
+				"cyan",
+				4,
+				{ speed = { 26, 30 }, life = { 0.15 }, finisher = true }
 			),
 			{
-				name = "needles",
-				tex = Lib.LibLight,
+				name = "launch blade",
+				tex = Lib.VsSharpShard,
 				at = "through",
 				orient = "along",
 				rot = ALONG,
-				size = { { 0, 0.4 }, { 0.6, 0.3 }, { 1, 0 } },
-				life = { 0.13 },
-				count = 3,
-				colour = "white",
-				bright = 5,
-				emit = 0.7,
-				speed = { 40, 55 },
-				drag = 25,
-				spread = { 10, 10 },
-				squash = HAIR,
-				z = 1.4,
+				size = { { 0, 1 }, { 0.6, 0.8 }, { 1, 0 } },
+				life = { 0.1 },
+				count = 1,
+				colour = "hot",
+				bright = 6,
+				emit = 1,
+				speed = { 6, 8 },
+				squash = { { 0, 0.6 }, { 1, 0.6 } },
+				z = 1.6,
 				world = true,
 				finisher = true,
 			},
