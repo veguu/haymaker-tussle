@@ -7140,6 +7140,247 @@
      "a slap 0.28"
     ]
    }
+  },
+  {
+   "id": "picks-beamfire2-A",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "beam",
+   "rung": "skill release",
+   "kind": "single",
+   "sure": true,
+   "what": "Pick round beamfire2, sound A (roar2): does it sound like an anime beam firing?",
+   "words": "no (loud)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/beam3/roar2.wav"
+   ],
+   "source": "chat 2026-12-04, picks line",
+   "numbers": {
+    "study/masterclass/out/sfx/beam3/roar2.wav": {
+     "sub": -4.2,
+     "body": -6.5,
+     "lowmid": -7.3,
+     "mid": -8.1,
+     "high": -12.6,
+     "sub_minus_body": 2.3,
+     "body_minus_mid": 1.6,
+     "over_2k_pct": 12.2,
+     "low_tone": -4.9,
+     "crest": 16.5,
+     "seconds": 2.93,
+     "attack_ms": 455,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 410
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/beam3/roar2.wav": [
+     "an explosion 0.55",
+     "a fire explosion 0.53",
+     "a deep boom 0.31"
+    ]
+   }
+  },
+  {
+   "id": "picks-beamfire2-B",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "beam",
+   "rung": "skill release",
+   "kind": "single",
+   "sure": true,
+   "what": "Pick round beamfire2, sound B (cannon4): does it sound like an anime beam firing?",
+   "words": "no",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/beam3/cannon4.wav"
+   ],
+   "source": "chat 2026-12-04, picks line",
+   "numbers": {
+    "study/masterclass/out/sfx/beam3/cannon4.wav": {
+     "sub": -2.3,
+     "body": -6.2,
+     "lowmid": -11.7,
+     "mid": -12.6,
+     "high": -13.4,
+     "sub_minus_body": 3.9,
+     "body_minus_mid": 6.5,
+     "over_2k_pct": 7.1,
+     "low_tone": -8.5,
+     "crest": 19.3,
+     "seconds": 2.88,
+     "attack_ms": 70,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 455
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/beam3/cannon4.wav": [
+     "a drum 0.42",
+     "an explosion 0.40",
+     "a fire explosion 0.38"
+    ]
+   }
+  },
+  {
+   "id": "picks-beamfire2-C",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "beam",
+   "rung": "skill release",
+   "kind": "single",
+   "sure": true,
+   "what": "Pick round beamfire2, sound C (fire3): does it sound like an anime beam firing?",
+   "words": "almost",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/beam1/fire3.wav"
+   ],
+   "source": "chat 2026-12-04, picks line",
+   "numbers": {
+    "study/masterclass/out/sfx/beam1/fire3.wav": {
+     "sub": -12.3,
+     "body": -7.3,
+     "lowmid": -10.2,
+     "mid": -4.1,
+     "high": -5.6,
+     "sub_minus_body": -5.0,
+     "body_minus_mid": -3.1,
+     "over_2k_pct": 51.3,
+     "low_tone": -4.2,
+     "crest": 16.1,
+     "seconds": 2.27,
+     "attack_ms": 55,
+     "lows_peak_after_ms": 735,
+     "lows_last_ms": 585
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/beam1/fire3.wav": [
+     "a punch 0.40",
+     "an electric zap 0.37",
+     "an explosion 0.32"
+    ]
+   }
+  },
+  {
+   "id": "picks-beamfire2-D",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "beam",
+   "rung": "skill release",
+   "kind": "single",
+   "sure": true,
+   "what": "Pick round beamfire2, sound D (gen_s_light1): does it sound like an anime beam firing?",
+   "words": "no",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/st/gen_s_light1.wav"
+   ],
+   "source": "chat 2026-12-04, picks line",
+   "numbers": {
+    "study/masterclass/out/sfx/st/gen_s_light1.wav": {
+     "sub": -8.6,
+     "body": -5.1,
+     "lowmid": -5.3,
+     "mid": -7.2,
+     "high": -11.7,
+     "sub_minus_body": -3.6,
+     "body_minus_mid": 2.1,
+     "over_2k_pct": 13.0,
+     "low_tone": -2.9,
+     "crest": 17.9,
+     "seconds": 1.24,
+     "attack_ms": 140,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 350
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/st/gen_s_light1.wav": [
+     "a punch 0.48",
+     "a heavy body blow 0.42",
+     "a fire explosion 0.36"
+    ]
+   }
+  },
+  {
+   "id": "picks-beamfire2-E",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "beam",
+   "rung": "skill release",
+   "kind": "single",
+   "sure": true,
+   "what": "Pick round beamfire2, sound E (cannon2): does it sound like an anime beam firing?",
+   "words": "almost",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/beam3/cannon2.wav"
+   ],
+   "source": "chat 2026-12-04, picks line",
+   "numbers": {
+    "study/masterclass/out/sfx/beam3/cannon2.wav": {
+     "sub": -2.0,
+     "body": -5.9,
+     "lowmid": -13.5,
+     "mid": -14.4,
+     "high": -14.6,
+     "sub_minus_body": 3.8,
+     "body_minus_mid": 8.6,
+     "over_2k_pct": 5.1,
+     "low_tone": -10.0,
+     "crest": 18.0,
+     "seconds": 2.88,
+     "attack_ms": 70,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 85
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/beam3/cannon2.wav": [
+     "a fire explosion 0.54",
+     "an explosion 0.48",
+     "a deep boom 0.35"
+    ]
+   }
+  },
+  {
+   "id": "film-cube-spike-v2",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "fit",
+   "rung": "skill",
+   "kind": "words only",
+   "sure": true,
+   "what": "Film '9 Cube Spike - sounds you marked good': Cube Spike with its hits replaced by sounds the owner had marked good alone: a punch for the spike, a heavy Combat impact for the slam, a Fire Fury explosion and rock debris for the landing",
+   "words": "ok the sounds are decent kinda but they arent fitting for the move at all. same for both",
+   "note": "Sounds chosen one at a time, each judged alone, without looking at what the move shows. A sound that is good alone is not a sound that fits.",
+   "reading": [
+    "fit",
+    "theme"
+   ],
+   "files": [],
+   "source": "chat 2026-12-04"
+  },
+  {
+   "id": "film-dawn-cannon-v2",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "fit",
+   "rung": "skill",
+   "kind": "words only",
+   "sure": true,
+   "what": "Film '6 Dawn Cannon - new beam sound': Dawn Cannon with the growl charge the owner picked from the blend ladder and a deep held release (cannon2)",
+   "words": "ok the sounds are decent kinda but they arent fitting for the move at all. same for both",
+   "note": "Sounds chosen one at a time, each judged alone, without looking at what the move shows. A sound that is good alone is not a sound that fits.",
+   "reading": [
+    "fit",
+    "theme"
+   ],
+   "files": [],
+   "source": "chat 2026-12-04"
   }
  ],
  "references": [
@@ -7308,8 +7549,8 @@
    "about": "pick round beamfire2, single sounds: does it sound like an anime beam firing (A beam3/roar2, B beam3/cannon4, C beam1/fire3, D the old light1, E beam3/cannon2). roar = 'Colossal energy beam erupting, an explosive blast followed by a deep thundering roar that holds at full force, rumbling and crackling'; cannon = 'Giant laser cannon firing, heavy bass blast then a continuous deep roaring beam with harsh crackling energy, sustained at full power', 3 s. This replaces round beamfire, which was never answered.",
    "expect": "A=almost (fades) B=almost C=no or almost (too thin and high) D=no (muffled) E=yes, the best: deep and the most held",
    "why": "The owner chose the deep growl end of the charge ladder (95 % lows), against my guess. The Cero's release measures centre 498 Hz, 78 % lows, flutter 35 %, held 2.15 of 2.2 s. The first batch sat at 1200 to 1700 Hz with 30 to 43 % lows; the new ones at 100 to 270 Hz with 83 to 97 %. cannon2 holds its level best (-6 dB from first third to last; the others -9 to -24).",
-   "outcome": null,
-   "right": null
+   "outcome": "A=no(loud) B=no C=almost D=no E=almost. I said A almost, B almost, C no-or-almost, D no, E yes: C and D right, E one step off. No release is a yes.",
+   "right": "partly"
   },
   {
    "n": 13,
