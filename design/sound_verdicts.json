@@ -11906,6 +11906,15 @@
    "why": "Picked by shape against the beat, not by the taste score: gather 6 is the only charge that keeps rising (level +2.4 dB, held 1.0 s, bright with 46 % lows); the beams stay near their loudest for only 0.35 to 0.5 s; toss 17 is 0.25 s like the beat; fall 25 is the only rush that swells (+5.8 dB); slam 30 is low, held 0.5 s and has the best taste score (0.64); burst 38 and catch 40 are the right length and kind by what the listening model hears.",
    "outcome": "1 good (19, the spike), 6 ok (2 and 5 gather, 7 beam, 18 spike, 23 and 25 fall), 35 bad. Of my eight picks: spike 19 good, fall 25 ok, the other six bad, so 'at least 4 good' was wrong; 'no beam is good' was right. Roblox's own library is now 4 good of 103.",
    "right": "wrong"
+  },
+  {
+   "n": 17,
+   "date": "2026-12-04",
+   "about": "sorting round cube1: 36 Roblox sounds for Cube Spike's six beats, found the owner's way (a plain word or two, any creator, 30 results deep; 72 recorded after dropping titles that are plainly another thing or name a game), then the six best per beat by the taste score (key in out/picks/cube1.json)",
+   "expect": "at least 8 of the 36 are marked good (22 %; the Roblox library rounds gave 4 %). The score's top three per beat (toss 2 6 4, spike 11 12 10, fall 16 14 17, slam 20 23 19, burst 26 30 25, catch 31 32 33) hold more good marks than the other three per beat. Slam is the strongest group, toss the weakest.",
+   "why": "The score rates this pool far higher than the library pool: the slams score 0.58 to 0.65 and most are by two creators who make battleground sound packs (GleonoffG, Axellatic), the kind of sound the owner's downloads hold. The toss candidates are the worst fit by length: the three the score likes are 1.35 s power-up sounds for a quarter-second flick.",
+   "outcome": null,
+   "right": null
   }
  ],
  "limits": [
