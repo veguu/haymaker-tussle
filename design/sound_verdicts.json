@@ -13392,6 +13392,15 @@
    "why": "The score rates this pool far higher than the library pool: the slams score 0.58 to 0.65 and most are by two creators who make battleground sound packs (GleonoffG, Axellatic), the kind of sound the owner's downloads hold. The toss candidates are the worst fit by length: the three the score likes are 1.35 s power-up sounds for a quarter-second flick.",
    "outcome": "35 marked: 7 good (8 spike; 13, 17 fall; 19 best, 23, 24 slam; 29 burst, 'best but kinda delayed'), 11 ok, 17 bad: 20 % good, against 4 % from the library rounds; I had said at least 8. The score's top three per beat held 3 good, the other three 4, so its order inside the top six meant nothing. Slam was the strongest group (3 of 6) and toss and catch had none: 'none have an actual catch sound only sparkle'.",
    "right": "partly"
+  },
+  {
+   "n": 18,
+   "date": "2026-12-05",
+   "about": "sorting round catch1 (12 stylized catch or grab sounds, 8 short whooshes for the toss; community battleground-style packs, ranked by the taste score)",
+   "expect": "Catch: 2 or 3 good of 12; likeliest good are 3 (small tiny grab hit) and 2 (item grab/equip 7); 7 and 12 (96 and 94 percent lows) and 10 come back bad or muffled; 6 and 1 come back as explosions, not catches. Toss: 1 or 2 good of 8; likeliest 17 (Whoosh_low2) and 15; 16, 19 and 20 (under 0.2 s) come back too short or soft; 13 muffled.",
+   "why": "The method (plain word, any creator, taste-ranked) gave 20 percent good last round; muffled has always measured as over 90 percent lows; the owner asked for a single short whoosh",
+   "outcome": null,
+   "right": null
   }
  ],
  "limits": [
