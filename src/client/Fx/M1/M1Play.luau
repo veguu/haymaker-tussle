@@ -32,8 +32,8 @@ end
 local M1Play = {}
 M1Play.Kits = KITS
 
--- The hit is centred this many torso heights in front of the torso's front face, toward the attacker.
 local UP = Vector3.new(0, 1, 0)
+-- The hit is centred this many torso heights in front of the torso's front face, toward the attacker.
 local HIT_STANDOFF = 0.35
 -- A fist's point: this far past the arm's end, outside the glove.
 local FIST_REACH = 0.45
