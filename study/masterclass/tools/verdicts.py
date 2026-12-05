@@ -5,6 +5,8 @@ The log is design/sound_verdicts.json (written by hand or with 'add'); this fill
   python tools/verdicts.py show [verdict|theme]   the log as a table
   python tools/verdicts.py compare [theme]        liked and picked against rejected, number by number (single sounds only)
   python tools/verdicts.py near <file ...>        a new sound: the logged sounds it most resembles, their verdicts and the owner's words
+  python tools/verdicts.py taste <file ...>       a score from the owner's own marks (0 bad, 1 good), for ORDERING candidates, not for judging them:
+                                                  left-one-out on the 2026-12-04 sorting round it ranked a good sound above a bad one about 68 % of the time
   python tools/verdicts.py add <id> <verdict> <theme> <rung> "<what>" "<the owner's words>" [file ...]
   python tools/verdicts.py predict "<about>" "<what I expect>" "<why>"     written BEFORE the owner answers
   python tools/verdicts.py outcome <n> "<what the owner said>" <right|partly|wrong>
@@ -139,6 +141,19 @@ if __name__ == "__main__":
     if mode == "show": show(a[0] if a else None)
     if mode == "compare": compare(a[0] if a else None)
     if mode == "near": near(a)
+    if mode == "taste":
+        import ear
+        d = read(); vec = cache(); score = {"liked": 1.0, "mixed": 0.5, "rejected": 0.0}
+        known = [(f, score[e["verdict"]], e) for e in d["entries"] if e["kind"] == "single" and e["verdict"] in score for f in e["files"] if f in vec]
+        X = np.array([vec[f] for f, _, _ in known]); y = np.array([v for _, v, _ in known]); mu = X.mean(0); A = X - mu
+        w = A.T @ np.linalg.solve(A @ A.T + np.eye(len(A)), y - y.mean()); mine = A @ w + y.mean()
+        print("trained on %d marked sounds (%d good, %d ok, %d bad)" % (len(y), (y == 1).sum(), (y == 0.5).sum(), (y == 0).sum()))
+        out = []
+        for p in a:
+            v = ear.hear(ear.load(p)); s = float((v - mu) @ w + y.mean()); sim = X @ v
+            g = max((i for i in range(len(y)) if y[i] == 1), key=lambda i: sim[i]); b = max((i for i in range(len(y)) if y[i] == 0), key=lambda i: sim[i])
+            out.append((s, "%5.2f (above %3.0f %% of the marked sounds)  %-26s nearest good: %s %.2f | nearest bad: %s %.2f" % (s, 100 * (mine < s).mean(), os.path.basename(p)[:26], os.path.basename(known[g][0])[:-4][:26], sim[g], os.path.basename(known[b][0])[:-4][:26], sim[b])))
+        for s, line in sorted(out, reverse=True): print(line)
     if mode == "add":
         d = read(); d["entries"].append(dict(id=a[0], date=today, verdict=a[1], theme=a[2], rung=a[3], kind="single" if a[6:] else "words only", sure=True, what=a[4], words=a[5] or None, reading=[], files=a[6:], source="chat " + today))
         write(d); measure()

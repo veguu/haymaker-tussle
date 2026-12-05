@@ -70,8 +70,21 @@ def claw():
     m=Mix(5); at(m,G("claw1",150,7000),61,-18); at(m,G("clawb1",90,8500),75,-7); return m
 def moon():
     m=Mix(5); at(m,G("moonthrow3",150,9000),55,-17); at(m,G("mblock1",140),75,-15); m.hush(101,106); at(m,M("mburst1",110),107,-5); return m
+# Version 10 (2026-12-04), Cube Spike. The owner on its generated sounds: "both are pretty bad, sounds like ping pong hits and none of them sound impactful at
+# all". They then sorted the 70 sounds recorded from their own downloaded effect files (sorting round pool1: 17 good, 22 ok, 30 bad); every sound here is one
+# they marked GOOD. Each goes in as loud as the generated sound it replaces, plus their rule from Ink Rise (+3 dB a regular hit, +6 "a huge hit"): the spike
+# as it was, the slam +3, the house-sized landing +6. `old` as the punch word builds the mix as it was.
+R=lambda n: L("ref/"+n)
+def swap(m,old,frame,db,new,up=0.):
+    """put `new` where `old` was: starting on that frame, and as loud as `old` was at `db` peak, plus `up` dB"""
+    x=new/np.abs(new).max(); hit(m,x,frame,db+ladder.loud_hit(old/np.abs(old).max())-ladder.loud_hit(x)+up+UP)
 def spike():
-    m=Mix(5); at(m,G("csmack2",260),75,-12); at(m,M("cslam2",190),100,-6); m.hush(112,117); at(m,G("starb3",300),118,-9); at(m,G("ccatch2",150,8000),165,-19); return m
+    m=Mix(5)
+    if PUNCH=="old": at(m,G("csmack2",260),75,-12); at(m,M("cslam2",190),100,-6); m.hush(112,117); at(m,G("starb3",300),118,-9); at(m,G("ccatch2",150,8000),165,-19); return m
+    swap(m,G("csmack2",260),75,-12,R("Roblox_HumanoidRoot_punch2"))                    # the spike: a short punch
+    swap(m,G("cslam2",190),100,-6,R("Combat_Impact_Impact19"),3); m.hush(112,117)        # the slam: a heavy low impact
+    swap(m,G("starb3",300),118,-9,R("Roblox_Fire_Fury_Explosion3"),6)                    # it lands the size of a house
+    m.put(R("Roblox_Fire_Fury_Rock_Debris"),130,-20); at(m,G("ccatch2",150,8000),165,-19); return m
 def mix():                                                                              # Bloom
     m=Mix(7); m.put(L("Button Arp Twinkle"),22,-20); m.put(L("leaf2"),98,-21); m.hush(150,180); m.put(L("b_magic3"),180,-8); m.put(L("Button Arp Twinkle"),280,-21); return m
 if __name__=="__main__":

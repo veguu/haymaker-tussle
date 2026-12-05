@@ -4270,6 +4270,2876 @@
      "a drum 0.30"
     ]
    }
+  },
+  {
+   "id": "sort-pool1-1",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 1: Roblox_HumanoidRoot_punch_block1, recorded from an effect file the owner downloaded (Roblox id 4306994267). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "bad (sharp and soft)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_HumanoidRoot_punch_block1.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Roblox_HumanoidRoot_punch_block1.wav": {
+     "sub": -4.0,
+     "body": -6.2,
+     "lowmid": -7.9,
+     "mid": -8.6,
+     "high": -11.8,
+     "sub_minus_body": 2.2,
+     "body_minus_mid": 2.4,
+     "over_2k_pct": 10.8,
+     "low_tone": -5.9,
+     "crest": 13.9,
+     "seconds": 0.22,
+     "attack_ms": 20,
+     "lows_peak_after_ms": 10,
+     "lows_last_ms": 35
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Roblox_HumanoidRoot_punch_block1.wav": [
+     "a punch 0.45",
+     "a heavy body blow 0.37",
+     "a slap 0.28"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-2",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 2: Roblox_Fire_Fury_FireBurst, recorded from an effect file the owner downloaded (Roblox id 9114430253). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "ok (not sure what this is supposed to be)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_FireBurst.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_FireBurst.wav": {
+     "sub": -12.4,
+     "body": -3.6,
+     "lowmid": -4.6,
+     "mid": -10.9,
+     "high": -11.4,
+     "sub_minus_body": -8.8,
+     "body_minus_mid": 7.3,
+     "over_2k_pct": 9.7,
+     "low_tone": -3.3,
+     "crest": 14.4,
+     "seconds": 1.41,
+     "attack_ms": 425,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 200
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_FireBurst.wav": [
+     "a fire explosion 0.53",
+     "a heavy body blow 0.39",
+     "an explosion 0.38"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-3",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 3: Combat_Impact_Impact4, recorded from an effect file the owner downloaded (Roblox id 704141469). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "bad (snap? or crack? not ssure)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact4.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact4.wav": {
+     "sub": -9.7,
+     "body": -6.7,
+     "lowmid": -11.9,
+     "mid": -5.1,
+     "high": -5.1,
+     "sub_minus_body": -3.1,
+     "body_minus_mid": -1.5,
+     "over_2k_pct": 47.7,
+     "low_tone": -5.6,
+     "crest": 23.0,
+     "seconds": 0.87,
+     "attack_ms": 855,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 5
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact4.wav": [
+     "a punch 0.48",
+     "a wet splat 0.48",
+     "a slap 0.43"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-4",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 4: Roblox_HumanoidRoot_punch_block4, recorded from an effect file the owner downloaded (Roblox id 4306995205). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "bad (hitting wood)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_HumanoidRoot_punch_block4.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Roblox_HumanoidRoot_punch_block4.wav": {
+     "sub": -2.8,
+     "body": -11.3,
+     "lowmid": -7.2,
+     "mid": -8.1,
+     "high": -12.0,
+     "sub_minus_body": 8.4,
+     "body_minus_mid": -3.1,
+     "over_2k_pct": 12.6,
+     "low_tone": -6.8,
+     "crest": 13.1,
+     "seconds": 0.21,
+     "attack_ms": 30,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 25
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Roblox_HumanoidRoot_punch_block4.wav": [
+     "a punch 0.51",
+     "a heavy body blow 0.43",
+     "a slap 0.34"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-5",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 5: Roblox_Fire_Fury_body_ground_sound, recorded from an effect file the owner downloaded (Roblox id 9118614717). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "ok (weird impact)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_body_ground_sound.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_body_ground_sound.wav": {
+     "sub": -2.3,
+     "body": -6.7,
+     "lowmid": -12.9,
+     "mid": -10.3,
+     "high": -12.8,
+     "sub_minus_body": 4.4,
+     "body_minus_mid": 3.7,
+     "over_2k_pct": 6.3,
+     "low_tone": -8.6,
+     "crest": 13.6,
+     "seconds": 2.3,
+     "attack_ms": 45,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 130
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_body_ground_sound.wav": [
+     "a heavy body blow 0.44",
+     "a punch 0.44",
+     "a fire explosion 0.41"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-6",
+   "date": "2026-12-04",
+   "verdict": "liked",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 6: slash_slash_Slash, recorded from an effect file the owner downloaded (Roblox id 88967797911082). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "good (maybe a good sword swing sfx? weird crackle sound at the end)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/slash_slash_Slash.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/slash_slash_Slash.wav": {
+     "sub": -3.2,
+     "body": -6.4,
+     "lowmid": -7.1,
+     "mid": -12.6,
+     "high": -14.2,
+     "sub_minus_body": 3.2,
+     "body_minus_mid": 6.2,
+     "over_2k_pct": 5.2,
+     "low_tone": -4.5,
+     "crest": 15.9,
+     "seconds": 0.73,
+     "attack_ms": 115,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 95
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/slash_slash_Slash.wav": [
+     "a heavy body blow 0.54",
+     "a punch 0.47",
+     "a fire explosion 0.47"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-7",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 7: Combat_Impact_Impact14, recorded from an effect file the owner downloaded (Roblox id 5507830073). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact14.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact14.wav": {
+     "sub": -1.6,
+     "body": -8.0,
+     "lowmid": -13.3,
+     "mid": -12.3,
+     "high": -13.6,
+     "sub_minus_body": 6.4,
+     "body_minus_mid": 4.3,
+     "over_2k_pct": 7.2,
+     "low_tone": -9.2,
+     "crest": 13.6,
+     "seconds": 1.36,
+     "attack_ms": 5,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 85
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact14.wav": [
+     "a punch 0.50",
+     "a wet splat 0.47",
+     "a heavy body blow 0.46"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-8",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 8: Roblox_Fire_Fury_Burst, recorded from an effect file the owner downloaded (Roblox id 9116546326). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Burst.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Burst.wav": {
+     "sub": -5.5,
+     "body": -4.9,
+     "lowmid": -6.6,
+     "mid": -10.0,
+     "high": -11.3,
+     "sub_minus_body": -0.6,
+     "body_minus_mid": 5.0,
+     "over_2k_pct": 10.0,
+     "low_tone": -5.1,
+     "crest": 13.4,
+     "seconds": 1.51,
+     "attack_ms": 55,
+     "lows_peak_after_ms": 350,
+     "lows_last_ms": 270
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Burst.wav": [
+     "an explosion 0.53",
+     "a fire explosion 0.50",
+     "a deep boom 0.25"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-9",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 9: battle_UI_Woosh, recorded from an effect file the owner downloaded (Roblox id 8120249833). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/battle_UI_Woosh.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/battle_UI_Woosh.wav": {
+     "sub": -4.8,
+     "body": -3.3,
+     "lowmid": -7.7,
+     "mid": -15.9,
+     "high": -20.8,
+     "sub_minus_body": -1.4,
+     "body_minus_mid": 12.6,
+     "over_2k_pct": 1.4,
+     "low_tone": -4.4,
+     "crest": 15.8,
+     "seconds": 0.68,
+     "attack_ms": 90,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 195
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/battle_UI_Woosh.wav": [
+     "a punch 0.38",
+     "a heavy body blow 0.36",
+     "a drum 0.31"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-10",
+   "date": "2026-12-04",
+   "verdict": "liked",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 10: Roblox_Fire_Fury_hit_kick_h, recorded from an effect file the owner downloaded (Roblox id 8595974357). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_hit_kick_h.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_hit_kick_h.wav": {
+     "sub": -2.6,
+     "body": -6.9,
+     "lowmid": -13.7,
+     "mid": -9.8,
+     "high": -9.8,
+     "sub_minus_body": 4.2,
+     "body_minus_mid": 3.0,
+     "over_2k_pct": 17.3,
+     "low_tone": -9.9,
+     "crest": 8.3,
+     "seconds": 0.82,
+     "attack_ms": 50,
+     "lows_peak_after_ms": 170,
+     "lows_last_ms": 205
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_hit_kick_h.wav": [
+     "an explosion 0.50",
+     "a punch 0.48",
+     "a fire explosion 0.46"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-11",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 11: Roblox_Fire_Fury_Wind, recorded from an effect file the owner downloaded (Roblox id 9119227893). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Wind.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Wind.wav": {
+     "sub": -20.3,
+     "body": -2.8,
+     "lowmid": -4.8,
+     "mid": -9.1,
+     "high": -17.8,
+     "sub_minus_body": -17.4,
+     "body_minus_mid": 6.3,
+     "over_2k_pct": 5.1,
+     "low_tone": -5.5,
+     "crest": 17.6,
+     "seconds": 0.3,
+     "attack_ms": 85,
+     "lows_peak_after_ms": -15,
+     "lows_last_ms": 125
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Wind.wav": [
+     "a heavy body blow 0.46",
+     "a punch 0.45",
+     "a whoosh 0.42"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-12",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 12: Roblox_HumanoidRoot_punch1, recorded from an effect file the owner downloaded (Roblox id 3932504231). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_HumanoidRoot_punch1.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Roblox_HumanoidRoot_punch1.wav": {
+     "sub": -2.8,
+     "body": -5.7,
+     "lowmid": -17.2,
+     "mid": -13.6,
+     "high": -8.6,
+     "sub_minus_body": 2.9,
+     "body_minus_mid": 8.0,
+     "over_2k_pct": 15.7,
+     "low_tone": -10.5,
+     "crest": 14.3,
+     "seconds": 0.4,
+     "attack_ms": 40,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 30
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Roblox_HumanoidRoot_punch1.wav": [
+     "a punch 0.47",
+     "a heavy body blow 0.37",
+     "a drum 0.27"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-13",
+   "date": "2026-12-04",
+   "verdict": "liked",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 13: battle_UI_Ability, recorded from an effect file the owner downloaded (Roblox id 4612375802). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/battle_UI_Ability.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/battle_UI_Ability.wav": {
+     "sub": -24.2,
+     "body": -19.0,
+     "lowmid": -5.9,
+     "mid": -1.9,
+     "high": -10.6,
+     "sub_minus_body": -5.2,
+     "body_minus_mid": -17.0,
+     "over_2k_pct": 13.7,
+     "low_tone": -5.6,
+     "crest": 18.9,
+     "seconds": 1.14,
+     "attack_ms": 20,
+     "lows_peak_after_ms": 10,
+     "lows_last_ms": 125
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/battle_UI_Ability.wav": [
+     "a punch 0.46",
+     "a wet splat 0.34",
+     "a slap 0.26"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-14",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 14: Combat_Impact_Impact5, recorded from an effect file the owner downloaded (Roblox id 314390675). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact5.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact5.wav": {
+     "sub": -1.9,
+     "body": -8.9,
+     "lowmid": -14.1,
+     "mid": -13.1,
+     "high": -8.8,
+     "sub_minus_body": 7.0,
+     "body_minus_mid": 4.3,
+     "over_2k_pct": 15.1,
+     "low_tone": -10.7,
+     "crest": 12.2,
+     "seconds": 0.44,
+     "attack_ms": 30,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 115
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact5.wav": [
+     "a wet splat 0.58",
+     "a punch 0.57",
+     "a heavy body blow 0.43"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-15",
+   "date": "2026-12-04",
+   "verdict": "liked",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 15: Roblox_Fire_Fury_Rock_Debris, recorded from an effect file the owner downloaded (Roblox id 1741599172). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Rock_Debris.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Rock_Debris.wav": {
+     "sub": -2.3,
+     "body": -8.7,
+     "lowmid": -10.0,
+     "mid": -8.4,
+     "high": -15.7,
+     "sub_minus_body": 6.5,
+     "body_minus_mid": -0.3,
+     "over_2k_pct": 5.6,
+     "low_tone": -8.6,
+     "crest": 18.6,
+     "seconds": 2.49,
+     "attack_ms": 105,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 35
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Rock_Debris.wav": [
+     "a fire explosion 0.49",
+     "an explosion 0.41",
+     "ice or glass cracking 0.33"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-16",
+   "date": "2026-12-04",
+   "verdict": "liked",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 16: Roblox_Fire_Fury_FireBurst2, recorded from an effect file the owner downloaded (Roblox id 3059775245). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_FireBurst2.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_FireBurst2.wav": {
+     "sub": -6.0,
+     "body": -2.7,
+     "lowmid": -10.9,
+     "mid": -12.7,
+     "high": -11.6,
+     "sub_minus_body": -3.3,
+     "body_minus_mid": 10.0,
+     "over_2k_pct": 9.0,
+     "low_tone": -5.2,
+     "crest": 8.5,
+     "seconds": 1.34,
+     "attack_ms": 160,
+     "lows_peak_after_ms": -50,
+     "lows_last_ms": 380
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_FireBurst2.wav": [
+     "a fire explosion 0.55",
+     "an explosion 0.55",
+     "a punch 0.44"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-17",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 17: Combat_Impact_Impact21, recorded from an effect file the owner downloaded (Roblox id 4847027566). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact21.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact21.wav": {
+     "sub": -3.0,
+     "body": -4.9,
+     "lowmid": -12.0,
+     "mid": -13.8,
+     "high": -11.7,
+     "sub_minus_body": 1.9,
+     "body_minus_mid": 8.9,
+     "over_2k_pct": 8.6,
+     "low_tone": -8.3,
+     "crest": 15.2,
+     "seconds": 1.07,
+     "attack_ms": 30,
+     "lows_peak_after_ms": 50,
+     "lows_last_ms": 225
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact21.wav": [
+     "a punch 0.41",
+     "a heavy body blow 0.36",
+     "a wet splat 0.22"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-18",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 18: Roblox_HumanoidRoot_punch5, recorded from an effect file the owner downloaded (Roblox id 4306980885). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_HumanoidRoot_punch5.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Roblox_HumanoidRoot_punch5.wav": {
+     "sub": -1.3,
+     "body": -7.7,
+     "lowmid": -19.7,
+     "mid": -16.6,
+     "high": -12.3,
+     "sub_minus_body": 6.4,
+     "body_minus_mid": 8.8,
+     "over_2k_pct": 7.2,
+     "low_tone": -12.7,
+     "crest": 10.4,
+     "seconds": 0.41,
+     "attack_ms": 25,
+     "lows_peak_after_ms": 30,
+     "lows_last_ms": 140
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Roblox_HumanoidRoot_punch5.wav": [
+     "a punch 0.56",
+     "a heavy body blow 0.48",
+     "a drum 0.31"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-19",
+   "date": "2026-12-04",
+   "verdict": "liked",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 19: Roblox_Fire_Fury_Explosion3, recorded from an effect file the owner downloaded (Roblox id 262562442). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Explosion3.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Explosion3.wav": {
+     "sub": -4.9,
+     "body": -2.8,
+     "lowmid": -12.9,
+     "mid": -13.0,
+     "high": -12.6,
+     "sub_minus_body": -2.1,
+     "body_minus_mid": 10.2,
+     "over_2k_pct": 7.8,
+     "low_tone": -6.5,
+     "crest": 15.7,
+     "seconds": 2.21,
+     "attack_ms": 145,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 505
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Explosion3.wav": [
+     "a fire explosion 0.55",
+     "an explosion 0.44",
+     "a deep boom 0.30"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-20",
+   "date": "2026-12-04",
+   "verdict": "liked",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 20: Roblox_Fire_Fury_sledgehammer_swing, recorded from an effect file the owner downloaded (Roblox id 6776044661). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_sledgehammer_swing.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_sledgehammer_swing.wav": {
+     "sub": -1.9,
+     "body": -6.7,
+     "lowmid": -11.3,
+     "mid": -15.1,
+     "high": -15.1,
+     "sub_minus_body": 4.9,
+     "body_minus_mid": 8.4,
+     "over_2k_pct": 3.7,
+     "low_tone": -6.7,
+     "crest": 14.8,
+     "seconds": 0.52,
+     "attack_ms": 120,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 95
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_sledgehammer_swing.wav": [
+     "a punch 0.42",
+     "a heavy body blow 0.38",
+     "a whoosh 0.33"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-21",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 21: Roblox_Handle_LungeSound, recorded from an effect file the owner downloaded (Roblox id 9113305631). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_Handle_LungeSound.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Roblox_Handle_LungeSound.wav": {
+     "sub": -2.1,
+     "body": -5.3,
+     "lowmid": -11.7,
+     "mid": -18.5,
+     "high": -24.0,
+     "sub_minus_body": 3.2,
+     "body_minus_mid": 13.2,
+     "over_2k_pct": 0.8,
+     "low_tone": -7.1,
+     "crest": 18.3,
+     "seconds": 0.87,
+     "attack_ms": 100,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 80
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Roblox_Handle_LungeSound.wav": [
+     "a punch 0.46",
+     "a heavy body blow 0.45",
+     "a whoosh 0.37"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-22",
+   "date": "2026-12-04",
+   "verdict": "liked",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 22: Roblox_Fire_Fury_FinalKick, recorded from an effect file the owner downloaded (Roblox id 8595977193). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_FinalKick.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_FinalKick.wav": {
+     "sub": -5.4,
+     "body": -4.5,
+     "lowmid": -11.7,
+     "mid": -9.0,
+     "high": -7.9,
+     "sub_minus_body": -1.0,
+     "body_minus_mid": 4.5,
+     "over_2k_pct": 23.3,
+     "low_tone": -8.0,
+     "crest": 15.7,
+     "seconds": 1.05,
+     "attack_ms": 90,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 225
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_FinalKick.wav": [
+     "a punch 0.46",
+     "an explosion 0.45",
+     "a fire explosion 0.44"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-23",
+   "date": "2026-12-04",
+   "verdict": "liked",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 23: slash_explosion_explosion, recorded from an effect file the owner downloaded (Roblox id 82337225796108). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/slash_explosion_explosion.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/slash_explosion_explosion.wav": {
+     "sub": -3.3,
+     "body": -5.6,
+     "lowmid": -9.3,
+     "mid": -13.2,
+     "high": -10.3,
+     "sub_minus_body": 2.2,
+     "body_minus_mid": 7.6,
+     "over_2k_pct": 10.9,
+     "low_tone": -5.6,
+     "crest": 17.1,
+     "seconds": 2.14,
+     "attack_ms": 305,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 55
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/slash_explosion_explosion.wav": [
+     "a fire explosion 0.41",
+     "a punch 0.36",
+     "an explosion 0.35"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-24",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 24: Roblox_Sounds_Downslam, recorded from an effect file the owner downloaded (Roblox id 9118613208). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_Sounds_Downslam.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Roblox_Sounds_Downslam.wav": {
+     "sub": -2.8,
+     "body": -7.3,
+     "lowmid": -9.6,
+     "mid": -10.0,
+     "high": -10.7,
+     "sub_minus_body": 4.5,
+     "body_minus_mid": 2.7,
+     "over_2k_pct": 11.3,
+     "low_tone": -7.9,
+     "crest": 13.9,
+     "seconds": 1.33,
+     "attack_ms": 10,
+     "lows_peak_after_ms": 95,
+     "lows_last_ms": 175
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Roblox_Sounds_Downslam.wav": [
+     "a heavy body blow 0.40",
+     "an explosion 0.36",
+     "a fire explosion 0.36"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-25",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 25: Roblox_Fire_Fury_Spin, recorded from an effect file the owner downloaded (Roblox id 6006851551). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Spin.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Spin.wav": {
+     "sub": -19.6,
+     "body": -2.4,
+     "lowmid": -6.5,
+     "mid": -9.9,
+     "high": -10.6,
+     "sub_minus_body": -17.2,
+     "body_minus_mid": 7.5,
+     "over_2k_pct": 10.4,
+     "low_tone": -4.3,
+     "crest": 16.0,
+     "seconds": 0.78,
+     "attack_ms": 150,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 130
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Spin.wav": [
+     "a heavy body blow 0.32",
+     "a fire explosion 0.26",
+     "a whoosh 0.17"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-26",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 26: Combat_Fist_Parryed, recorded from an effect file the owner downloaded (Roblox id 4516507328). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Combat_Fist_Parryed.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Combat_Fist_Parryed.wav": {
+     "sub": -1.5,
+     "body": -5.9,
+     "lowmid": -17.6,
+     "mid": -19.4,
+     "high": -19.2,
+     "sub_minus_body": 4.4,
+     "body_minus_mid": 13.5,
+     "over_2k_pct": 1.6,
+     "low_tone": -9.9,
+     "crest": 12.5,
+     "seconds": 2.7,
+     "attack_ms": 435,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 130
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Combat_Fist_Parryed.wav": [
+     "a drum 0.52",
+     "a punch 0.52",
+     "an explosion 0.47"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-27",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 27: Combat_Impact_Impact13, recorded from an effect file the owner downloaded (Roblox id 5507829691). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact13.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact13.wav": {
+     "sub": -1.4,
+     "body": -8.3,
+     "lowmid": -13.4,
+     "mid": -14.5,
+     "high": -12.9,
+     "sub_minus_body": 6.9,
+     "body_minus_mid": 6.2,
+     "over_2k_pct": 6.2,
+     "low_tone": -11.3,
+     "crest": 14.1,
+     "seconds": 1.03,
+     "attack_ms": 0,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 150
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact13.wav": [
+     "a punch 0.56",
+     "a wet splat 0.52",
+     "a heavy body blow 0.46"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-28",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 28: Roblox_Fire_Fury_SFX_Axe_Swing_03, recorded from an effect file the owner downloaded (Roblox id 6767836089). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_SFX_Axe_Swing_03.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_SFX_Axe_Swing_03.wav": {
+     "sub": -15.6,
+     "body": -1.9,
+     "lowmid": -6.5,
+     "mid": -11.3,
+     "high": -15.7,
+     "sub_minus_body": -13.7,
+     "body_minus_mid": 9.4,
+     "over_2k_pct": 4.7,
+     "low_tone": -4.6,
+     "crest": 19.8,
+     "seconds": 0.83,
+     "attack_ms": 50,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 50
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_SFX_Axe_Swing_03.wav": [
+     "a punch 0.55",
+     "a heavy body blow 0.43",
+     "a whoosh 0.39"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-29",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 29: Combat_Naginata_Parryed, recorded from an effect file the owner downloaded (Roblox id 4953120382). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Combat_Naginata_Parryed.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Combat_Naginata_Parryed.wav": {
+     "sub": -9.5,
+     "body": -9.4,
+     "lowmid": -9.3,
+     "mid": -5.9,
+     "high": -4.0,
+     "sub_minus_body": -0.1,
+     "body_minus_mid": -3.5,
+     "over_2k_pct": 57.7,
+     "low_tone": -6.0,
+     "crest": 15.8,
+     "seconds": 1.21,
+     "attack_ms": 115,
+     "lows_peak_after_ms": 65,
+     "lows_last_ms": 95
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Combat_Naginata_Parryed.wav": [
+     "a punch 0.49",
+     "a wet splat 0.25",
+     "a heavy body blow 0.24"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-30",
+   "date": "2026-12-04",
+   "verdict": "liked",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 30: Roblox_Fire_Fury_Explosion, recorded from an effect file the owner downloaded (Roblox id 17810284810). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Explosion.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Explosion.wav": {
+     "sub": -5.4,
+     "body": -4.4,
+     "lowmid": -7.8,
+     "mid": -9.9,
+     "high": -10.8,
+     "sub_minus_body": -1.1,
+     "body_minus_mid": 5.5,
+     "over_2k_pct": 8.9,
+     "low_tone": -4.9,
+     "crest": 18.7,
+     "seconds": 1.9,
+     "attack_ms": 65,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 95
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Explosion.wav": [
+     "an explosion 0.53",
+     "a fire explosion 0.49",
+     "a deep boom 0.35"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-31",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 31: Roblox_HumanoidRoot_punch4, recorded from an effect file the owner downloaded (Roblox id 3932506625). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_HumanoidRoot_punch4.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Roblox_HumanoidRoot_punch4.wav": {
+     "sub": -2.4,
+     "body": -6.0,
+     "lowmid": -19.7,
+     "mid": -14.2,
+     "high": -8.9,
+     "sub_minus_body": 3.6,
+     "body_minus_mid": 8.1,
+     "over_2k_pct": 15.0,
+     "low_tone": -14.2,
+     "crest": 13.4,
+     "seconds": 0.38,
+     "attack_ms": 45,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 25
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Roblox_HumanoidRoot_punch4.wav": [
+     "a punch 0.49",
+     "a drum 0.36",
+     "a heavy body blow 0.33"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-32",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 32: Roblox_Fire_Fury_Kick1, recorded from an effect file the owner downloaded (Roblox id 621550413). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Kick1.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Kick1.wav": {
+     "sub": -1.8,
+     "body": -12.6,
+     "lowmid": -9.0,
+     "mid": -10.9,
+     "high": -11.4,
+     "sub_minus_body": 10.9,
+     "body_minus_mid": -1.7,
+     "over_2k_pct": 10.1,
+     "low_tone": -10.2,
+     "crest": 11.8,
+     "seconds": 0.35,
+     "attack_ms": 50,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 95
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Kick1.wav": [
+     "a heavy body blow 0.49",
+     "a punch 0.48",
+     "a wet splat 0.29"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-33",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 33: Roblox_Fire_Fury_GrabSound, recorded from an effect file the owner downloaded (Roblox id 9105467029). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_GrabSound.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_GrabSound.wav": {
+     "sub": -27.3,
+     "body": -3.5,
+     "lowmid": -8.5,
+     "mid": -8.9,
+     "high": -5.6,
+     "sub_minus_body": -23.8,
+     "body_minus_mid": 5.4,
+     "over_2k_pct": 34.2,
+     "low_tone": -9.0,
+     "crest": 13.7,
+     "seconds": 0.44,
+     "attack_ms": 35,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 95
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_GrabSound.wav": [
+     "a punch 0.46",
+     "a wet splat 0.28",
+     "a slap 0.20"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-34",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 34: Roblox_Fire_Fury_Mugen_Hard_Hit_Sound_effect, recorded from an effect file the owner downloaded (Roblox id 17641902155). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Mugen_Hard_Hit_Sound_effect.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Mugen_Hard_Hit_Sound_effect.wav": {
+     "sub": -3.9,
+     "body": -9.5,
+     "lowmid": -11.4,
+     "mid": -5.6,
+     "high": -8.7,
+     "sub_minus_body": 5.7,
+     "body_minus_mid": -3.9,
+     "over_2k_pct": 26.2,
+     "low_tone": -9.2,
+     "crest": 5.3,
+     "seconds": 1.2,
+     "attack_ms": 85,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 455
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Mugen_Hard_Hit_Sound_effect.wav": [
+     "an explosion 0.48",
+     "a fire explosion 0.45",
+     "a punch 0.38"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-35",
+   "date": "2026-12-04",
+   "verdict": "liked",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 35: Roblox_Fire_Fury_FireHit, recorded from an effect file the owner downloaded (Roblox id 7128851174). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_FireHit.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_FireHit.wav": {
+     "sub": -2.0,
+     "body": -6.0,
+     "lowmid": -12.4,
+     "mid": -14.1,
+     "high": -16.0,
+     "sub_minus_body": 4.0,
+     "body_minus_mid": 8.1,
+     "over_2k_pct": 4.0,
+     "low_tone": -7.9,
+     "crest": 14.5,
+     "seconds": 2.05,
+     "attack_ms": 85,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 260
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_FireHit.wav": [
+     "a fire explosion 0.67",
+     "an explosion 0.58",
+     "a deep boom 0.41"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-36",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 36: Combat_Fist_Blocked, recorded from an effect file the owner downloaded (Roblox id 4056972363). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Combat_Fist_Blocked.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Combat_Fist_Blocked.wav": {
+     "sub": -1.6,
+     "body": -8.1,
+     "lowmid": -10.3,
+     "mid": -14.3,
+     "high": -15.4,
+     "sub_minus_body": 6.5,
+     "body_minus_mid": 6.2,
+     "over_2k_pct": 3.6,
+     "low_tone": -8.6,
+     "crest": 12.5,
+     "seconds": 0.31,
+     "attack_ms": 35,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 20
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Combat_Fist_Blocked.wav": [
+     "a punch 0.56",
+     "a heavy body blow 0.54",
+     "a wet splat 0.43"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-37",
+   "date": "2026-12-04",
+   "verdict": "liked",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 37: Combat_Impact_Impact19, recorded from an effect file the owner downloaded (Roblox id 4847026667). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact19.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact19.wav": {
+     "sub": -1.2,
+     "body": -9.2,
+     "lowmid": -13.6,
+     "mid": -13.8,
+     "high": -14.4,
+     "sub_minus_body": 8.0,
+     "body_minus_mid": 4.6,
+     "over_2k_pct": 5.4,
+     "low_tone": -8.5,
+     "crest": 12.0,
+     "seconds": 0.95,
+     "attack_ms": 30,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 105
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact19.wav": [
+     "a punch 0.54",
+     "a heavy body blow 0.49",
+     "a drum 0.31"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-38",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 38: battle_UI_VineBoom, recorded from an effect file the owner downloaded (Roblox id 6823153536). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/battle_UI_VineBoom.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/battle_UI_VineBoom.wav": {
+     "sub": -1.0,
+     "body": -7.6,
+     "lowmid": -15.3,
+     "mid": -24.5,
+     "high": -27.5,
+     "sub_minus_body": 6.6,
+     "body_minus_mid": 16.9,
+     "over_2k_pct": 0.2,
+     "low_tone": -9.1,
+     "crest": 11.1,
+     "seconds": 2.83,
+     "attack_ms": 580,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 390
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/battle_UI_VineBoom.wav": [
+     "a deep boom 0.43",
+     "a drum 0.43",
+     "an explosion 0.43"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-39",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 39: Sword_SFX_HitSound, recorded from an effect file the owner downloaded (Roblox id 220833976). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Sword_SFX_HitSound.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Sword_SFX_HitSound.wav": {
+     "sub": -6.5,
+     "body": -9.5,
+     "lowmid": -5.9,
+     "mid": -8.0,
+     "high": -6.1,
+     "sub_minus_body": 3.0,
+     "body_minus_mid": -1.5,
+     "over_2k_pct": 31.5,
+     "low_tone": -7.9,
+     "crest": 20.0,
+     "seconds": 0.81,
+     "attack_ms": 60,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 95
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Sword_SFX_HitSound.wav": [
+     "a punch 0.69",
+     "a wet splat 0.56",
+     "a heavy body blow 0.52"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-40",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 40: Roblox_Fire_Fury_burn_final, recorded from an effect file the owner downloaded (Roblox id 698224146). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_burn_final.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_burn_final.wav": {
+     "sub": -8.5,
+     "body": -1.4,
+     "lowmid": -11.1,
+     "mid": -18.9,
+     "high": -14.2,
+     "sub_minus_body": -7.1,
+     "body_minus_mid": 17.6,
+     "over_2k_pct": 4.3,
+     "low_tone": -7.8,
+     "crest": 12.4,
+     "seconds": 1.31,
+     "attack_ms": 25,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 820
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_burn_final.wav": [
+     "an explosion 0.46",
+     "a fire explosion 0.42",
+     "a punch 0.35"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-41",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 41: Combat_Naginata_BlockBreak, recorded from an effect file the owner downloaded (Roblox id 8295266373). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Combat_Naginata_BlockBreak.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Combat_Naginata_BlockBreak.wav": {
+     "sub": -28.0,
+     "body": -20.5,
+     "lowmid": -13.8,
+     "mid": -4.6,
+     "high": -2.2,
+     "sub_minus_body": -7.5,
+     "body_minus_mid": -15.9,
+     "over_2k_pct": 76.8,
+     "low_tone": -2.0,
+     "crest": 15.2,
+     "seconds": 1.02,
+     "attack_ms": 50,
+     "lows_peak_after_ms": 150,
+     "lows_last_ms": 105
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Combat_Naginata_BlockBreak.wav": [
+     "a punch 0.42",
+     "an explosion 0.38",
+     "a wet splat 0.31"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-42",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 42: Combat_Fist_Swing, recorded from an effect file the owner downloaded (Roblox id 1428541279). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Combat_Fist_Swing.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Combat_Fist_Swing.wav": {
+     "sub": -7.8,
+     "body": -1.1,
+     "lowmid": -14.9,
+     "mid": -18.6,
+     "high": -19.3,
+     "sub_minus_body": -6.7,
+     "body_minus_mid": 17.5,
+     "over_2k_pct": 1.8,
+     "low_tone": -8.2,
+     "crest": 12.1,
+     "seconds": 0.49,
+     "attack_ms": 60,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 170
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Combat_Fist_Swing.wav": [
+     "a punch 0.52",
+     "a heavy body blow 0.48",
+     "a drum 0.39"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-43",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 43: Roblox_Fire_Fury_GroundSlam, recorded from an effect file the owner downloaded (Roblox id 9118613457). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "ok (weird rumble sound)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_GroundSlam.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_GroundSlam.wav": {
+     "sub": -2.6,
+     "body": -6.8,
+     "lowmid": -9.5,
+     "mid": -11.8,
+     "high": -12.1,
+     "sub_minus_body": 4.2,
+     "body_minus_mid": 4.9,
+     "over_2k_pct": 7.8,
+     "low_tone": -7.5,
+     "crest": 14.7,
+     "seconds": 2.24,
+     "attack_ms": 40,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 190
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_GroundSlam.wav": [
+     "a fire explosion 0.50",
+     "an explosion 0.47",
+     "a deep boom 0.40"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-44",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 44: Combat_Impact_Impact2, recorded from an effect file the owner downloaded (Roblox id 155288625). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact2.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact2.wav": {
+     "sub": -2.3,
+     "body": -7.0,
+     "lowmid": -12.1,
+     "mid": -12.6,
+     "high": -10.2,
+     "sub_minus_body": 4.7,
+     "body_minus_mid": 5.6,
+     "over_2k_pct": 12.3,
+     "low_tone": -9.3,
+     "crest": 11.0,
+     "seconds": 0.39,
+     "attack_ms": 130,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 140
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact2.wav": [
+     "a punch 0.56",
+     "a heavy body blow 0.47",
+     "a wet splat 0.45"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-45",
+   "date": "2026-12-04",
+   "verdict": "liked",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 45: Combat_Other_Dust, recorded from an effect file the owner downloaded (Roblox id 3929467229). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Combat_Other_Dust.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Combat_Other_Dust.wav": {
+     "sub": -10.7,
+     "body": -7.4,
+     "lowmid": -2.4,
+     "mid": -9.9,
+     "high": -13.0,
+     "sub_minus_body": -3.3,
+     "body_minus_mid": 2.5,
+     "over_2k_pct": 7.0,
+     "low_tone": -2.3,
+     "crest": 16.8,
+     "seconds": 0.63,
+     "attack_ms": 95,
+     "lows_peak_after_ms": 5,
+     "lows_last_ms": 330
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Combat_Other_Dust.wav": [
+     "a heavy body blow 0.45",
+     "a whoosh 0.30",
+     "a punch 0.27"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-46",
+   "date": "2026-12-04",
+   "verdict": "liked",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 46: Roblox_HumanoidRoot_punch2, recorded from an effect file the owner downloaded (Roblox id 3932505023). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_HumanoidRoot_punch2.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Roblox_HumanoidRoot_punch2.wav": {
+     "sub": -2.1,
+     "body": -6.4,
+     "lowmid": -19.6,
+     "mid": -14.1,
+     "high": -10.2,
+     "sub_minus_body": 4.3,
+     "body_minus_mid": 7.7,
+     "over_2k_pct": 11.5,
+     "low_tone": -11.0,
+     "crest": 13.0,
+     "seconds": 0.4,
+     "attack_ms": 25,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 120
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Roblox_HumanoidRoot_punch2.wav": [
+     "a punch 0.47",
+     "a heavy body blow 0.37",
+     "a drum 0.36"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-47",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 47: Combat_Impact_Impact1, recorded from an effect file the owner downloaded (Roblox id 5645905885). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact1.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact1.wav": {
+     "sub": -3.8,
+     "body": -11.6,
+     "lowmid": -10.4,
+     "mid": -6.9,
+     "high": -6.5,
+     "sub_minus_body": 7.8,
+     "body_minus_mid": -4.7,
+     "over_2k_pct": 28.6,
+     "low_tone": -9.5,
+     "crest": 15.8,
+     "seconds": 0.57,
+     "attack_ms": 70,
+     "lows_peak_after_ms": 475,
+     "lows_last_ms": 25
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact1.wav": [
+     "a punch 0.56",
+     "a wet splat 0.51",
+     "a heavy body blow 0.46"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-48",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 48: Combat_Impact_Impact, recorded from an effect file the owner downloaded (Roblox id 283389905). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "ok (weird rumble sound)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact.wav": {
+     "sub": -1.2,
+     "body": -9.3,
+     "lowmid": -13.1,
+     "mid": -13.4,
+     "high": -14.4,
+     "sub_minus_body": 8.0,
+     "body_minus_mid": 4.1,
+     "over_2k_pct": 5.5,
+     "low_tone": -8.3,
+     "crest": 10.4,
+     "seconds": 0.6,
+     "attack_ms": 25,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 110
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact.wav": [
+     "a punch 0.58",
+     "a heavy body blow 0.52",
+     "a wet splat 0.40"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-49",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 49: Roblox_HumanoidRoot_punch3, recorded from an effect file the owner downloaded (Roblox id 3932506183). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_HumanoidRoot_punch3.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Roblox_HumanoidRoot_punch3.wav": {
+     "sub": -3.6,
+     "body": -5.1,
+     "lowmid": -18.1,
+     "mid": -12.2,
+     "high": -7.5,
+     "sub_minus_body": 1.5,
+     "body_minus_mid": 7.1,
+     "over_2k_pct": 21.5,
+     "low_tone": -11.9,
+     "crest": 15.0,
+     "seconds": 0.38,
+     "attack_ms": 25,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 125
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Roblox_HumanoidRoot_punch3.wav": [
+     "a punch 0.53",
+     "a heavy body blow 0.42",
+     "a slap 0.27"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-50",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 50: Roblox_HumanoidRoot_punch_block2, recorded from an effect file the owner downloaded (Roblox id 4306994664). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_HumanoidRoot_punch_block2.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Roblox_HumanoidRoot_punch_block2.wav": {
+     "sub": -6.2,
+     "body": -4.2,
+     "lowmid": -8.8,
+     "mid": -7.9,
+     "high": -10.9,
+     "sub_minus_body": -2.0,
+     "body_minus_mid": 3.7,
+     "over_2k_pct": 12.5,
+     "low_tone": -4.5,
+     "crest": 15.3,
+     "seconds": 0.26,
+     "attack_ms": 20,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 40
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Roblox_HumanoidRoot_punch_block2.wav": [
+     "a punch 0.48",
+     "a heavy body blow 0.40",
+     "a slap 0.30"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-51",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 51: Roblox_HumanoidRoot_punch_block3, recorded from an effect file the owner downloaded (Roblox id 4306994923). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_HumanoidRoot_punch_block3.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Roblox_HumanoidRoot_punch_block3.wav": {
+     "sub": -6.3,
+     "body": -6.1,
+     "lowmid": -6.9,
+     "mid": -7.0,
+     "high": -9.4,
+     "sub_minus_body": -0.2,
+     "body_minus_mid": 0.9,
+     "over_2k_pct": 18.4,
+     "low_tone": -5.5,
+     "crest": 14.2,
+     "seconds": 0.22,
+     "attack_ms": 5,
+     "lows_peak_after_ms": 20,
+     "lows_last_ms": 45
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Roblox_HumanoidRoot_punch_block3.wav": [
+     "a punch 0.41",
+     "a heavy body blow 0.31",
+     "a slap 0.25"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-52",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 52: Combat_Naginata_Blocked, recorded from an effect file the owner downloaded (Roblox id 9113764330). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Combat_Naginata_Blocked.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Combat_Naginata_Blocked.wav": {
+     "sub": -24.0,
+     "body": -13.7,
+     "lowmid": -9.1,
+     "mid": -4.5,
+     "high": -3.3,
+     "sub_minus_body": -10.3,
+     "body_minus_mid": -9.3,
+     "over_2k_pct": 61.8,
+     "low_tone": -3.0,
+     "crest": 14.7,
+     "seconds": 1.64,
+     "attack_ms": 70,
+     "lows_peak_after_ms": 130,
+     "lows_last_ms": 180
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Combat_Naginata_Blocked.wav": [
+     "an explosion 0.25",
+     "a punch 0.22",
+     "an electric zap 0.20"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-53",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 53: Combat_Impact_Impact15, recorded from an effect file the owner downloaded (Roblox id 5507830449). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact15.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact15.wav": {
+     "sub": -1.5,
+     "body": -7.9,
+     "lowmid": -15.2,
+     "mid": -12.4,
+     "high": -13.3,
+     "sub_minus_body": 6.4,
+     "body_minus_mid": 4.5,
+     "over_2k_pct": 7.8,
+     "low_tone": -17.3,
+     "crest": 12.8,
+     "seconds": 1.13,
+     "attack_ms": 170,
+     "lows_peak_after_ms": -145,
+     "lows_last_ms": 320
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact15.wav": [
+     "a punch 0.49",
+     "a wet splat 0.46",
+     "a heavy body blow 0.44"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-54",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 54: Combat_Impact_Impact16, recorded from an effect file the owner downloaded (Roblox id 5507830815). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact16.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact16.wav": {
+     "sub": -1.2,
+     "body": -9.3,
+     "lowmid": -16.8,
+     "mid": -16.2,
+     "high": -11.4,
+     "sub_minus_body": 8.2,
+     "body_minus_mid": 6.9,
+     "over_2k_pct": 8.4,
+     "low_tone": -14.9,
+     "crest": 16.0,
+     "seconds": 1.14,
+     "attack_ms": 0,
+     "lows_peak_after_ms": 25,
+     "lows_last_ms": 200
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact16.wav": [
+     "a punch 0.54",
+     "a wet splat 0.54",
+     "a heavy body blow 0.46"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-55",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 55: Combat_Impact_Impact11, recorded from an effect file the owner downloaded (Roblox id 5507782816). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact11.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact11.wav": {
+     "sub": -1.1,
+     "body": -9.5,
+     "lowmid": -14.4,
+     "mid": -14.9,
+     "high": -14.1,
+     "sub_minus_body": 8.4,
+     "body_minus_mid": 5.4,
+     "over_2k_pct": 5.2,
+     "low_tone": -11.3,
+     "crest": 12.4,
+     "seconds": 1.24,
+     "attack_ms": 0,
+     "lows_peak_after_ms": 1230,
+     "lows_last_ms": 5
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact11.wav": [
+     "a punch 0.51",
+     "a wet splat 0.50",
+     "a heavy body blow 0.47"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-56",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 56: Roblox_Fire_Fury_Grenade_explode_4, recorded from an effect file the owner downloaded (Roblox id 2814355743). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Grenade_explode_4.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Grenade_explode_4.wav": {
+     "sub": -17.6,
+     "body": -2.7,
+     "lowmid": -5.9,
+     "mid": -10.2,
+     "high": -10.6,
+     "sub_minus_body": -14.9,
+     "body_minus_mid": 7.6,
+     "over_2k_pct": 11.9,
+     "low_tone": -4.0,
+     "crest": 10.0,
+     "seconds": 1.79,
+     "attack_ms": 225,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 820
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Grenade_explode_4.wav": [
+     "a fire explosion 0.57",
+     "an explosion 0.53",
+     "a heavy body blow 0.38"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-57",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 57: slash_slash_charge, recorded from an effect file the owner downloaded (Roblox id 139481660862096). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/slash_slash_charge.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/slash_slash_charge.wav": {
+     "sub": -8.0,
+     "body": -7.7,
+     "lowmid": -6.4,
+     "mid": -4.0,
+     "high": -13.3,
+     "sub_minus_body": -0.3,
+     "body_minus_mid": -3.7,
+     "over_2k_pct": 18.7,
+     "low_tone": -4.9,
+     "crest": 14.1,
+     "seconds": 0.89,
+     "attack_ms": 480,
+     "lows_peak_after_ms": -145,
+     "lows_last_ms": 495
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/slash_slash_charge.wav": [
+     "a punch 0.29",
+     "an electric zap 0.29",
+     "an explosion 0.17"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-58",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 58: Combat_Impact_Impact9, recorded from an effect file the owner downloaded (Roblox id 5645906305). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact9.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact9.wav": {
+     "sub": -1.0,
+     "body": -9.6,
+     "lowmid": -13.9,
+     "mid": -16.2,
+     "high": -16.2,
+     "sub_minus_body": 8.7,
+     "body_minus_mid": 6.5,
+     "over_2k_pct": 3.3,
+     "low_tone": -9.9,
+     "crest": 9.4,
+     "seconds": 0.35,
+     "attack_ms": 20,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 115
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact9.wav": [
+     "a punch 0.57",
+     "a heavy body blow 0.54",
+     "a wet splat 0.30"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-59",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 59: Combat_Impact_Impact17, recorded from an effect file the owner downloaded (Roblox id 4847027956). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact17.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact17.wav": {
+     "sub": -2.0,
+     "body": -6.4,
+     "lowmid": -12.8,
+     "mid": -15.6,
+     "high": -11.8,
+     "sub_minus_body": 4.4,
+     "body_minus_mid": 9.2,
+     "over_2k_pct": 8.0,
+     "low_tone": -8.8,
+     "crest": 16.3,
+     "seconds": 0.85,
+     "attack_ms": 25,
+     "lows_peak_after_ms": -10,
+     "lows_last_ms": 140
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact17.wav": [
+     "a punch 0.46",
+     "a heavy body blow 0.31",
+     "a wet splat 0.30"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-60",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 60: Roblox_Fire_Fury_Explosion4, recorded from an effect file the owner downloaded (Roblox id 5801257793). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Explosion4.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Explosion4.wav": {
+     "sub": -3.3,
+     "body": -3.6,
+     "lowmid": -11.6,
+     "mid": -16.9,
+     "high": -19.6,
+     "sub_minus_body": 0.3,
+     "body_minus_mid": 13.2,
+     "over_2k_pct": 1.7,
+     "low_tone": -7.3,
+     "crest": 11.2,
+     "seconds": 1.41,
+     "attack_ms": 45,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 565
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Explosion4.wav": [
+     "an explosion 0.49",
+     "a fire explosion 0.48",
+     "a deep boom 0.34"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-61",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 61: Roblox_Handle_OverheadSound, recorded from an effect file the owner downloaded (Roblox id 4571259077). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_Handle_OverheadSound.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Roblox_Handle_OverheadSound.wav": {
+     "sub": -30.0,
+     "body": -29.8,
+     "lowmid": -0.4,
+     "mid": -10.7,
+     "high": -20.3,
+     "sub_minus_body": -0.2,
+     "body_minus_mid": -19.1,
+     "over_2k_pct": 2.6,
+     "low_tone": -6.8,
+     "crest": 18.4,
+     "seconds": 0.17,
+     "attack_ms": 25,
+     "lows_peak_after_ms": 15,
+     "lows_last_ms": 45
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Roblox_Handle_OverheadSound.wav": [
+     "a whoosh 0.34",
+     "a punch 0.26",
+     "a heavy body blow 0.16"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-62",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 62: Roblox_Fire_Fury_fireburn, recorded from an effect file the owner downloaded (Roblox id 9126220638). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_fireburn.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_fireburn.wav": {
+     "sub": -36.5,
+     "body": -10.6,
+     "lowmid": -17.9,
+     "mid": -16.7,
+     "high": -0.6,
+     "sub_minus_body": -25.9,
+     "body_minus_mid": 6.2,
+     "over_2k_pct": 88.6,
+     "low_tone": -7.8,
+     "crest": 14.8,
+     "seconds": 0.45,
+     "attack_ms": 60,
+     "lows_peak_after_ms": 20,
+     "lows_last_ms": 345
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_fireburn.wav": [
+     "an electric zap 0.38",
+     "a wet splat 0.30",
+     "a heavy body blow 0.23"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-63",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 63: Combat_Impact_Impact12, recorded from an effect file the owner downloaded (Roblox id 5507815764). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact12.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact12.wav": {
+     "sub": -1.6,
+     "body": -9.5,
+     "lowmid": -13.1,
+     "mid": -10.3,
+     "high": -12.1,
+     "sub_minus_body": 7.8,
+     "body_minus_mid": 0.8,
+     "over_2k_pct": 10.4,
+     "low_tone": -10.3,
+     "crest": 15.9,
+     "seconds": 1.04,
+     "attack_ms": 25,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 45
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact12.wav": [
+     "a wet splat 0.55",
+     "a punch 0.53",
+     "a heavy body blow 0.50"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-64",
+   "date": "2026-12-04",
+   "verdict": "liked",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 64: Combat_Naginata_Swing, recorded from an effect file the owner downloaded (Roblox id 3755635916). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Combat_Naginata_Swing.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Combat_Naginata_Swing.wav": {
+     "sub": -6.3,
+     "body": -12.9,
+     "lowmid": -7.5,
+     "mid": -12.8,
+     "high": -3.1,
+     "sub_minus_body": 6.5,
+     "body_minus_mid": -0.1,
+     "over_2k_pct": 51.4,
+     "low_tone": -8.3,
+     "crest": 18.2,
+     "seconds": 0.98,
+     "attack_ms": 85,
+     "lows_peak_after_ms": 40,
+     "lows_last_ms": 240
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Combat_Naginata_Swing.wav": [
+     "a punch 0.48",
+     "an electric zap 0.34",
+     "a wet splat 0.27"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-65",
+   "date": "2026-12-04",
+   "verdict": "liked",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 65: Combat_Impact_Impact3, recorded from an effect file the owner downloaded (Roblox id 159504677). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact3.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact3.wav": {
+     "sub": -1.7,
+     "body": -7.3,
+     "lowmid": -13.4,
+     "mid": -14.3,
+     "high": -12.7,
+     "sub_minus_body": 5.6,
+     "body_minus_mid": 7.0,
+     "over_2k_pct": 7.0,
+     "low_tone": -11.0,
+     "crest": 13.0,
+     "seconds": 1.05,
+     "attack_ms": 130,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 125
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact3.wav": [
+     "a heavy body blow 0.56",
+     "a punch 0.54",
+     "a fire explosion 0.30"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-66",
+   "date": "2026-12-04",
+   "verdict": "liked",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 66: Combat_Naginata_Hit, recorded from an effect file the owner downloaded (Roblox id 935843979). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Combat_Naginata_Hit.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Combat_Naginata_Hit.wav": {
+     "sub": -3.2,
+     "body": -9.8,
+     "lowmid": -13.4,
+     "mid": -9.7,
+     "high": -5.9,
+     "sub_minus_body": 6.7,
+     "body_minus_mid": -0.2,
+     "over_2k_pct": 20.3,
+     "low_tone": -10.4,
+     "crest": 13.2,
+     "seconds": 0.56,
+     "attack_ms": 100,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 185
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Combat_Naginata_Hit.wav": [
+     "a punch 0.50",
+     "a heavy body blow 0.45",
+     "a wet splat 0.25"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-67",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 67: Roblox_Fire_Fury_Burned_3, recorded from an effect file the owner downloaded (Roblox id 7978512250). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Burned_3.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Burned_3.wav": {
+     "sub": -3.1,
+     "body": -3.3,
+     "lowmid": -14.0,
+     "mid": -23.0,
+     "high": -24.6,
+     "sub_minus_body": 0.2,
+     "body_minus_mid": 19.7,
+     "over_2k_pct": 0.5,
+     "low_tone": -6.4,
+     "crest": 14.4,
+     "seconds": 1.69,
+     "attack_ms": 85,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 230
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Burned_3.wav": [
+     "a fire explosion 0.46",
+     "an explosion 0.38",
+     "a deep boom 0.35"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-69",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 69: Roblox_Fire_Fury_Explosion2, recorded from an effect file the owner downloaded (Roblox id 1060191237). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Explosion2.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Explosion2.wav": {
+     "sub": -3.1,
+     "body": -6.3,
+     "lowmid": -12.8,
+     "mid": -7.6,
+     "high": -12.7,
+     "sub_minus_body": 3.2,
+     "body_minus_mid": 1.3,
+     "over_2k_pct": 11.3,
+     "low_tone": -8.9,
+     "crest": 11.3,
+     "seconds": 1.7,
+     "attack_ms": 30,
+     "lows_peak_after_ms": 50,
+     "lows_last_ms": 515
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Explosion2.wav": [
+     "an explosion 0.46",
+     "a fire explosion 0.45",
+     "a punch 0.26"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-70",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 70: Roblox_Fire_Fury_Kick2, recorded from an effect file the owner downloaded (Roblox id 8595975458). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Kick2.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Kick2.wav": {
+     "sub": -1.4,
+     "body": -8.5,
+     "lowmid": -15.0,
+     "mid": -14.8,
+     "high": -11.8,
+     "sub_minus_body": 7.1,
+     "body_minus_mid": 6.4,
+     "over_2k_pct": 8.3,
+     "low_tone": -9.7,
+     "crest": 7.5,
+     "seconds": 0.43,
+     "attack_ms": 150,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 140
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Kick2.wav": [
+     "a punch 0.57",
+     "a heavy body blow 0.50",
+     "a fire explosion 0.38"
+    ]
+   }
+  },
+  {
+   "id": "sort-pool1-71",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "pool",
+   "rung": "any",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round pool1, sound 71: Roblox_Handle_HitSound, recorded from an effect file the owner downloaded (Roblox id 330595293). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_Handle_HitSound.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Roblox_Handle_HitSound.wav": {
+     "sub": -15.0,
+     "body": -5.6,
+     "lowmid": -4.9,
+     "mid": -7.4,
+     "high": -7.4,
+     "sub_minus_body": -9.4,
+     "body_minus_mid": 1.8,
+     "over_2k_pct": 22.7,
+     "low_tone": -2.6,
+     "crest": 18.4,
+     "seconds": 0.43,
+     "attack_ms": 5,
+     "lows_peak_after_ms": 40,
+     "lows_last_ms": 20
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Roblox_Handle_HitSound.wav": [
+     "a wet splat 0.49",
+     "a punch 0.45",
+     "a slap 0.28"
+    ]
+   }
   }
  ],
  "references": [
@@ -4456,8 +7326,8 @@
    "about": "sorting round pool1: 70 sounds recorded from the effect files the owner downloaded, shuffled, marked good / ok / bad (key in out/picks/pool1.json)",
    "expect": "good: 6 15 20 26 35 37 38 48 55 58 60 67 (12 of 70); of the sounds the owner marks, at least 8 of these 12 are good, and fewer than a third of the others are",
    "why": "The rule from the fist family, the only one that has predicted the owner so far: lows lead (sub at least as loud as the body), under 6 % of the energy over 2 kHz, dense (loudest 0.15 s within 11 dB of its peak, 60 ms or more near its loudest). It picks the fire hit they already like (35). It is a rule for HITS; it says nothing about light, charges or whooshes, where every guess of mine today has failed, so those are simply not guessed.",
-   "outcome": null,
-   "right": null
+   "outcome": "69 of 70 marked: 17 good, 22 ok, 30 bad. Of my 12 expected good: 5 good (6, 15, 20, 35, 37), 4 ok (26, 48, 58, 60), 3 bad (38, 55, 67), so 'at least 8' was wrong. Of the 57 others, 12 were good (21 %), under a third as I said. The hit rule doubles the odds and no more.",
+   "right": "partly"
   }
  ],
  "limits": [
