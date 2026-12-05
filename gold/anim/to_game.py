@@ -26,7 +26,7 @@ MOVES = {  # the clip's name in the game: its script, the hit frame and the fram
     "BoxHookLeft": dict(script="eclipse_m1.py", strike=10),
     "StraightRight": dict(script="eclipse_m1.py", strike=14),
     "BoxCharged": dict(script="charged.py", strike=21, hold=12),
-    # the other kits', a file each (KitMoves): `limb` is what lands
+    # the other kits', a file each (KitMoves): `limb` is what lands, `legs="own"` a kick that keeps both its own legs
     "BrzHit1": dict(script="bruiser.py", strike=12, limb="Left Arm"),
     "BrzHit2": dict(script="bruiser.py", strike=12, limb="Right Arm"),
     "BrzHit3": dict(script="bruiser.py", strike=12, limb="Left Arm"),
@@ -43,10 +43,10 @@ MOVES = {  # the clip's name in the game: its script, the hit frame and the fram
     "FrsHit2": dict(script="frost.py", strike=11, limb="Right Arm"),
     "FrsHit3": dict(script="frost.py", strike=11, limb="Left Leg"),
     "FrsHit4": dict(script="frost.py", strike=15, limb="Right Arm"),
-    "TmpHit1": dict(script="tempest.py", strike=9, limb="Left Leg"),
-    "TmpHit2": dict(script="tempest.py", strike=9, limb="Right Leg"),
+    "TmpHit1": dict(script="tempest.py", strike=12, limb="Left Leg", legs="own", free=26),
+    "TmpHit2": dict(script="tempest.py", strike=12, limb="Right Leg", legs="own", free=26),
     "TmpHit3": dict(script="tempest.py", strike=9, limb="Left Arm"),
-    "TmpHit4": dict(script="tempest.py", strike=14, limb="Right Leg"),
+    "TmpHit4": dict(script="tempest.py", strike=14, limb="Right Leg", legs="own", free=30),
     "BstHit1": dict(script="beast.py", strike=10, limb="Left Arm"),
     "BstHit2": dict(script="beast.py", strike=10, limb="Right Arm"),
     "BstHit3": dict(script="beast.py", strike=10, limb="Left Leg"),
@@ -149,7 +149,8 @@ for name, move in MOVES.items():
         lines.append(f'\t\tlimb = "{move["limb"]}",')
         if "Leg" in move["limb"] and "whole" not in move:
             lines.append("\t\twhole = true, -- a kick: thrown on the run it keeps its legs")
-            lines.append("\t\tsteps = true, -- and standing, the other leg steps in (AnimController)")
+            if move.get("legs") != "own":  # a real kick kept whole: both its legs are the animator's
+                lines.append("\t\tsteps = true, -- and standing, the other leg steps in (AnimController)")
     lines.append("\t\tframes = {")
     for f in kept(clip, end, {move.get("strike", 31), move.get("hold", 0)}) if "whole" in move else range(end + 1):
         poses = ", ".join(f'["{j}"] = {{ {", ".join(f"{v:g}" for v in values(clip.transform(j, f / 60)))} }}' for j in JOINTS)

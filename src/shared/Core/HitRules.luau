@@ -221,10 +221,12 @@ end
 --- A class's pace for one throw: what its startup and its recovery are multiplied by. A class may pace its
 --- M1 CHAIN on its own (ChainWindup, ChainCooldown) apart from its other attacks (Windup, Cooldown): the
 --- Samurai's string has a startup and an endlag long enough to see, while its charged and running cuts keep
---- the class's quick pace. An air punch is not a chain hit for this.
-function HitRules.pace(class: any, kind: Kind, air: boolean?): (number, number)
+--- the class's quick pace. An air punch is not a chain hit for this. `StepWindup` gives single hits of the chain (by `step`)
+--- a startup of their own: a kick needs longer to land than a jab.
+function HitRules.pace(class: any, kind: Kind, air: boolean?, step: number?): (number, number)
 	if kind == "chain" and not air then
-		return class.ChainWindup or class.Windup, class.ChainCooldown or class.Cooldown
+		local own = if step and class.StepWindup then class.StepWindup[step] else nil
+		return own or class.ChainWindup or class.Windup, class.ChainCooldown or class.Cooldown
 	end
 	return class.Windup, class.Cooldown
 end

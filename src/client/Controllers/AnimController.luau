@@ -260,7 +260,20 @@ for _, prefix in ELEMENTAL_PREFIX do
 			WAITS[prefix .. name], FREE_AFTER[prefix .. name] = move, clip.free
 		end
 	end
+	for hit = 1, 4 do -- a kick that keeps both its own legs: they go back to the run once it has landed
+		local clip = Clips[`{prefix}Hit{hit}`]
+		if clip and clip.free then
+			FREE_AFTER[`{prefix}Hit{hit}`] = clip.free
+		end
+	end
 end
+-- CLIPS THAT BEGIN WHERE THE ONE BEFORE THEM IS CUT SHORT (one animator's string, kept whole): a leg still up from the last kick, a
+-- chest still turned. Pressed later than that, or on its own, the same start would pop: it is eased into instead.
+local FOLLOWS: { [string]: string } = { TmpHit2 = "TmpHit1", TmpHit3 = "TmpHit2" }
+local FOLLOWS_UNTIL = 24 / 60 -- the one before has come down by here
+local LATE_FADE = 0.1
+-- An air punch and the rush's hook are thrown from the stance, so they can't be a clip that begins mid-string.
+KIT_SWINGS.Tempest.Right = "TmpHit1"
 local FREE_FADE = 0.2
 local COUNTER_MISS_FADE = 0.2 -- slow: a counter that met nothing leaves him open
 local DASH_LEAN_AT = 4 / 60 -- M1 is already held, so the fist is back: skip the part where it goes there
@@ -1105,6 +1118,10 @@ function AnimController:PlaySwing(
 	then
 		chosen = held
 	end
+	local last = FOLLOWS[chosen] and fighter.tracks[FOLLOWS[chosen]]
+	local fade = if last and not (last.IsPlaying and last.TimePosition < FOLLOWS_UNTIL)
+		then LATE_FADE
+		else SWING_FADE
 	-- Every other swing stops: the boxer's and the kits' alike (a swing clip is one with a strike).
 	local beside = blendPartner(chosen) -- a charge-blended swing keeps its full-power end playing beside it
 	for name, other in fighter.tracks do
@@ -1175,8 +1192,8 @@ function AnimController:PlaySwing(
 			local most = if step then CombatConfig.Punch.FistSpeedMax else 1
 			local speedUp = if strike > 0 then math.min(strike / windup, most) else 1
 			fighter.hurried = if speedUp > 1 then track else nil
-			track:Play(SWING_FADE, 1, speedUp)
-			if FREE_AFTER[chosen] then
+			track:Play(fade, 1, speedUp)
+			if FREE_AFTER[chosen] and Clips[chosen].hold then
 				track.TimePosition = Clips[chosen].hold -- what comes before never showed: straight to the punch
 			end
 		end

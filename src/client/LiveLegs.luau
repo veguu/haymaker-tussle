@@ -17,7 +17,14 @@ local NEAR, ASIDE = 14, 0.3
 local CHECK_SECONDS = 0.5 -- how often a known body's joints are looked at again
 
 -- `own`: 1 while a kick has the leg (it keeps the clip's motion), 0 otherwise
-type Leg = { joint: Motor6D, side: number, written: CFrame?, animated: CFrame, own: number }
+type Leg = {
+	joint: Motor6D,
+	side: number,
+	written: CFrame?,
+	animated: CFrame,
+	own: number,
+	kicked: CFrame?,
+}
 type Body = {
 	root: BasePart,
 	rootJoint: Motor6D,
@@ -79,7 +86,7 @@ local function begin(body: Body)
 	local walker = Legs.new(at.X, at.Z, headingOf(body.root))
 	for _, leg in body.legs do
 		local part = leg.joint.Part1
-		if part then
+		if part and leg.own <= 0 then -- (a kicking foot comes down to its own place in the stance)
 			local sole = part.CFrame * Vector3.new(0, -part.Size.Y / 2, 0)
 			local foot = if leg.side > 0 then walker.right else walker.left
 			Legs.startFrom(foot, sole.X, sole.Z, sole.Y - (at.Y - 3))
@@ -122,6 +129,11 @@ function LiveLegs.update(model: Model, dt: number, stepping: boolean, kicking: s
 		local to = body.root.Position - camera.CFrame.Position
 		local away = to.Magnitude
 		if away > FAR or (away > NEAR and to:Dot(camera.CFrame.LookVector) < away * ASIDE) then
+			-- seen again, he starts afresh: not with his feet where he left view, or a leg in an old kick
+			body.walker, body.weight = nil, 0
+			for _, leg in body.legs do
+				leg.own, leg.kicked = 0, nil
+			end
 			return
 		end
 	end
@@ -168,8 +180,12 @@ function LiveLegs.update(model: Model, dt: number, stepping: boolean, kicking: s
 		local kicks = part.Name == kicking
 		leg.own = if kicks then math.min(leg.own + dt * 12, 1) else math.max(leg.own - dt * 7, 0)
 		local posed = Legs.bend(torso, keyed)
+		if kicks then
+			leg.kicked = keyed
+		end
 		if leg.own > 0 then
-			posed = posed:Lerp(keyed, leg.own)
+			-- a punch that cuts a kick short: the leg comes down from where the kick had it, not from the punch's own pose
+			posed = posed:Lerp(if walker and not kicks then leg.kicked or keyed else keyed, leg.own)
 		end
 		if walker then
 			local foot = if leg.side > 0 then walker.right else walker.left

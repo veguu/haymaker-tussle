@@ -287,7 +287,7 @@ function CombatController:KnitStart()
 		end
 		local step = if kind ~= "chain" then punchCfg.ComboHits elseif air then 1 else nextStep
 		local timing = HitRules.timing(CombatConfig.Timing, kind, step, punchCfg.ComboHits, held01)
-		local windupPace, recoveryPace = HitRules.pace(class, kind, air)
+		local windupPace, recoveryPace = HitRules.pace(class, kind, air, step)
 		local windup = (if air then punchCfg.AirWindup else timing.startup) * windupPace
 		endlag:Start(timing.name, windup + HitRules.lead(timing, 0, recoveryPace))
 		-- The chain moves on AS THE PUNCH IS THROWN, expecting it to land (rework-13). It used to wait for the

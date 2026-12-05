@@ -12,7 +12,7 @@ local FADE_IN, FADE_OUT, DT = 0.05, 0.15, 1 / 60
 local job = serde.decode("json", fs.readFile(process.args[1]))
 local out: any = {}
 local walker: any, weight = nil, 0
-local own = { 0, 0 }
+local own, kicked = { 0, 0 }, {} :: any
 for i, at in job.forward do
 	local hit
 	for _, h in job.hits do
@@ -26,7 +26,7 @@ for i, at in job.forward do
 		if not walker or weight <= 0 then
 			walker = Legs.new(0, -at, 0)
 			for k, foot in { walker.right, walker.left } do
-				local sole = keyed[k] * V3.new(0, -1, 0)
+				local sole = if own[k] > 0 then V3.new(0, 9, 0) else keyed[k] * V3.new(0, -1, 0)
 				Legs.startFrom(foot, sole.X, sole.Z - at, sole.Y + 3)
 			end
 			walker.home = true
@@ -60,7 +60,11 @@ for i, at in job.forward do
 		local leg = keyed[k] + shift
 		local kicks = hit.kicking == (if k == 1 then "Right Leg" else "Left Leg")
 		own[k] = if kicks then math.min(own[k] + DT * 12, 1) else math.max(own[k] - DT * 7, 0)
-		local posed = Legs.bend(torso, leg):Lerp(leg, own[k])
+		if kicks then
+			kicked[k] = leg
+		end
+		local posed = Legs.bend(torso, leg)
+			:Lerp(if walker and not kicks then kicked[k] or leg else leg, own[k])
 		if walker then
 			local foot = if side > 0 then walker.right else walker.left
 			local walking = Legs.pose(torso, side, foot.x, foot.z + at, foot.up, foot.step)

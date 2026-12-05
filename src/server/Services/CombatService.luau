@@ -1392,7 +1392,7 @@ function CombatService:KnitStart()
 		)
 		-- Its startup, active time and recovery, by what kind of punch it is (Config/CombatConfig.Timing).
 		local timing = HitRules.timing(CombatConfig.Timing, kind, step, punchCfg.ComboHits, charge)
-		local windupPace, recoveryPace = HitRules.pace(profile, kind, air)
+		local windupPace, recoveryPace = HitRules.pace(profile, kind, air, step)
 		local windup = (if air then punchCfg.AirWindup else timing.startup) * windupPace
 		record.lastPunch = now
 		record.recovery = 0
@@ -1404,8 +1404,16 @@ function CombatService:KnitStart()
 				charge * 100
 			)}%, launch {math.floor(outcome.launch)}{if air then " (air)" else ""}`
 		)
-		Knit.GetService("EndlagService")
-			:Start(attacker, timing.name, now, windup + HitRules.lead(timing, 0, recoveryPace))
+		-- (The lock leaves out a single hit's own longer startup: after a miss a client far away still counts the hits differently,
+		-- and its next punch was refused. It waits its full time itself.)
+		local lockPace = HitRules.pace(profile, kind, air)
+		Knit.GetService("EndlagService"):Start(
+			attacker,
+			timing.name,
+			now,
+			(if air then punchCfg.AirWindup else timing.startup) * lockPace
+				+ HitRules.lead(timing, 0, recoveryPace)
+		)
 		startPunch(
 			self,
 			attacker,

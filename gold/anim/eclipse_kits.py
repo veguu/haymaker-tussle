@@ -6,7 +6,9 @@ python gold/anim/eclipse_kits.py <out.json>                 writes every finishe
 WHAT each kit throws comes from its own design (bruiser.py, frost.py ...): the limb, the pose it lands in, the frames. HOW it moves is
 the Boxer's approved recipe: the chest throws the limb, which is fastest as it lands at full reach, presses on a little, lives through
 a short hold and comes home smoothly. Each hit starts in the pose the one before is holding when the next press comes. A kick goes up
-knee first. Standing legs are Core/Legs' in the game. `TUNE` is what a hit needs changed from the recipe."""
+knee first. Standing legs are Core/Legs' in the game. `TUNE` is what a hit needs changed from the recipe.
+
+NOT THE TEMPEST'S: his four are whole real clips (study/masterclass/tools/whole_clip.luau), and keying him here would overwrite them."""
 
 import glob
 import importlib
@@ -280,6 +282,8 @@ return "BAKE" .. H:JSONEncode(out)
 """
 
 if __name__ == "__main__":
+    if KIT == "tempest":
+        sys.exit("the Tempest's string is whole real clips now: study/masterclass/tools/whole_clip.luau")
     names = list(mod.MOVES)
     wanted = [int(n) for n in sys.argv[2:]] or [1, 2, 3, 4]
     data = json.load(open(DATA)) if os.path.exists(DATA) else {}

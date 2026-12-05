@@ -269,6 +269,31 @@ return {
 		assert(Combat.staggerSpeedShare(stagger, 100000) == full, "past the cap changes nothing")
 	end,
 
+	["one hit of a chain may have a startup of its own"] = function()
+		local CombatConfig = require("../src/shared/Config/CombatConfig")
+		local tempest = CombatConfig.Classes.Tempest
+		local light = HitRules.timing(CombatConfig.Timing, "chain", 1, 4, 0)
+		for step = 1, 2 do
+			local kick = HitRules.pace(tempest, "chain", false, step)
+			assert(math.abs(light.startup * kick - 0.13) < 1e-6, `kick {step} lands in 0.13 s`)
+		end
+		for step = 3, 4 do
+			assert(
+				HitRules.pace(tempest, "chain", false, step) == tempest.Windup,
+				`hit {step} keeps the class's`
+			)
+		end
+		assert(
+			HitRules.pace(tempest, "chain", true, 1) == tempest.Windup,
+			"and so does an air punch"
+		)
+		assert(HitRules.pace(tempest, "charged", false, 1) == tempest.Windup, "and a charged one")
+		assert(
+			HitRules.pace(CombatConfig.Classes.Brawler, "chain", false, 1) == 1,
+			"and other classes"
+		)
+	end,
+
 	["a class may pace its chain apart from its other attacks"] = function()
 		local CombatConfig = require("../src/shared/Config/CombatConfig")
 		local slayer, brawler = CombatConfig.Classes.Slayer, CombatConfig.Classes.Brawler
