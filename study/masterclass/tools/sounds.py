@@ -22,6 +22,19 @@ G=lambda n,lo=70,hi=0: band(L("st/gen_s_"+n),lo=lo,hi=hi)
 # A family punch is put by where it STARTS (its level first passes a quarter of its peak), not by its loudest moment: the skill punch's body peaks
 # 86 ms after its crack, and at() had the whole punch land 5 frames before the fist did.
 P=lambda n: L("../../../../sfx-lab/"+n)
+def loud_at(x,within=4.):
+    """seconds into a sound at which it first comes within `within` dB of its loudest (5 ms steps): its boom"""
+    e=np.sqrt((x[:len(x)//240*240]**2).reshape(-1,240,2).mean((1,2))); return float((e>e.max()*10**(-within/20)).argmax())*.005
+def boom(m,x,frame,db):
+    """put a sound so that its BOOM lands on that frame. The owner, 2026-12-04, on a beam whose rise I had put on the shot: "the beam part comes slightly late,
+    with the initial boom coming after the beam shoots rather than at the same time or right before"; and on a burst: "best but kinda delayed"."""
+    m.put(x/np.abs(x).max(),frame,db,at=loud_at(x))
+def cutfade(x,a,b,out=.04,inn=.004):
+    """the part of a sound from a to b seconds, with a short fade in and out"""
+    y=x[int(a*48000):int(b*48000)].copy(); i=max(1,int(inn*48000)); o=max(1,int(out*48000)); y[:i]*=np.linspace(0,1,i)[:,None]; y[-o:]*=np.linspace(1,0,o)[:,None]; return y
+def as_loud(x,ref,db,rel=0.):
+    """the peak level at which `x` is `rel` dB louder than `ref` played at `db` peak (loudest 0.4 s of each)"""
+    return db+ladder.loud_hit(ref/np.abs(ref).max())-ladder.loud_hit(x/np.abs(x).max())+rel
 def hit(m,x,frame,db):
     e=np.sqrt((x[:len(x)//48*48]**2).reshape(-1,48,2).mean((1,2))); m.put(x,frame,db,at=float((e>.25*e.max()).argmax())/1000)
 UP=float(sys.argv[2]) if len(sys.argv)>2 else 0.
@@ -74,7 +87,7 @@ def dawn():
     # away by frame 81, so the beat of quiet before the shot is its own. The beam swells for a fifth of a second, so it is placed with that rise on frame 82
     # (the frame the beam opens), 7 dB louder than the charge.
     g=L("owner1/gather_97447933582876"); f=L("owner1/beam_128103678853892"); g=g/np.abs(g).max(); f=f/np.abs(f).max()
-    m.put(g,14,-5-7+ladder.loud_hit(f)-ladder.loud_hit(g)); hit(m,f,82,-5); return m
+    m.put(g,14,-5-7+ladder.loud_hit(f)-ladder.loud_hit(g)); boom(m,f,81,-5); return m                 # the boom one frame before the beam opens (it was 12 frames after)
 def claw():
     m=Mix(5); at(m,G("claw1",150,7000),61,-18); at(m,G("clawb1",90,8500),75,-7); return m
 def moon():
@@ -90,7 +103,26 @@ def swap(m,old,frame,db,new,up=0.):
 def spike():
     m=Mix(5)
     if PUNCH=="old": at(m,G("csmack2",260),75,-12); at(m,M("cslam2",190),100,-6); m.hush(112,117); at(m,G("starb3",300),118,-9); at(m,G("ccatch2",150,8000),165,-19); return m
-    swap(m,G("csmack2",260),75,-12,R("Roblox_HumanoidRoot_punch2"))                    # the spike: a short punch
+    if PUNCH=="mine":                                                                  # version 10, rejected: "arent fitting for the move at all"
+        swap(m,G("csmack2",260),75,-12,R("Roblox_HumanoidRoot_punch2")); swap(m,G("cslam2",190),100,-6,R("Combat_Impact_Impact19"),3); m.hush(112,117)
+        swap(m,G("starb3",300),118,-9,R("Roblox_Fire_Fury_Explosion3"),6); m.put(R("Roblox_Fire_Fury_Rock_Debris"),130,-20); at(m,G("ccatch2",150,8000),165,-19); return m
+    # Version 12 (2026-12-04): sounds the OWNER marked good FOR EACH BEAT, from a plain-word search of Roblox audio across all creators (sorting round cube1;
+    # recordings in out/sfx/cube1/, not in git; the game would use the ids). The cube is "pure energy".
+    #   spike  100038833815438 "Energy Cascade Hit": "very nice, impactful and fitting for the energy style"
+    #   fall   138890894929151 "Whoosh2": the one of the two good whooshes that swells (0.22 s to its loudest), peaking 3 frames before the slam
+    #   slam   81133751975280 "ground slam hard sfx": "best". It rings 1.4 s, and the burst comes 18 frames later, so it is faded out over frames 108 to 117
+    #   burst  121266165210124 "Psychic energy burst": "best but kinda delayed": it holds for 0.4 s before its boom, so it starts just before the boom
+    #   toss   119868279005714 "Thrown Spin" was only ok: "sounds good but has multiple whooshes? should just be one": its first whoosh alone (my cut)
+    #   catch  nothing yet: "none have an actual catch sound only sparkle"
+    # Every loud moment is on its frame (boom), the slam is the loudest, and nothing is added.
+    C=lambda n: L("cube1/"+n)
+    sl=C("slam_81133751975280"); sl=cutfade(sl,0,loud_at(sl)+17/60,out=9/60)
+    boom(m,cutfade(C("toss_119868279005714"),0,.15),24,as_loud(cutfade(C("toss_119868279005714"),0,.15),sl,-5,-12))
+    boom(m,C("spike_100038833815438"),75,as_loud(C("spike_100038833815438"),sl,-5,-3))
+    w=C("fall_138890894929151"); w=cutfade(w,0,loud_at(w,1.)+4/60,out=4/60); m.put(w/np.abs(w).max(),97,as_loud(w,sl,-5,-8),at=loud_at(w,1.))
+    boom(m,sl,100,-5)
+    b=C("burst_121266165210124"); t=loud_at(b); b=cutfade(b,t-.03,t+30/60,out=10/60,inn=.02); boom(m,b,118,as_loud(b,sl,-5,-2)); return m
+    swap(m,G("csmack2",260),75,-12,R("Roblox_HumanoidRoot_punch2"))                    # (unreachable: kept as the record of version 10's first line)
     swap(m,G("cslam2",190),100,-6,R("Combat_Impact_Impact19"),3); m.hush(112,117)        # the slam: a heavy low impact
     swap(m,G("starb3",300),118,-9,R("Roblox_Fire_Fury_Explosion3"),6)                    # it lands the size of a house
     m.put(R("Roblox_Fire_Fury_Rock_Debris"),130,-20); at(m,G("ccatch2",150,8000),165,-19); return m

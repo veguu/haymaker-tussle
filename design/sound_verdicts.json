@@ -11700,6 +11700,1441 @@
      "an electric zap 0.28"
     ]
    }
+  },
+  {
+   "id": "sort-cube1-1",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "toss",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round cube1, sound 1: Roblox audio id 129467477219437, found by a plain-word search across all creators for Cube Spike's toss and judged for that beat",
+   "words": "ok (sounds cheap)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/cube1\\toss_129467477219437.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/cube1\\toss_129467477219437.wav": {
+     "sub": -4.3,
+     "body": -28.5,
+     "lowmid": -2.3,
+     "mid": -13.9,
+     "high": -31.9,
+     "sub_minus_body": 24.2,
+     "body_minus_mid": -14.6,
+     "over_2k_pct": 0.3,
+     "low_tone": -18.4,
+     "crest": 18.1,
+     "seconds": 0.23,
+     "attack_ms": 30,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 30
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/cube1\\toss_129467477219437.wav": [
+     "a punch 0.32",
+     "a whoosh 0.29",
+     "a heavy body blow 0.24"
+    ]
+   }
+  },
+  {
+   "id": "sort-cube1-2",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "toss",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round cube1, sound 2: Roblox audio id 84872960927850, found by a plain-word search across all creators for Cube Spike's toss and judged for that beat",
+   "words": "bad (doesnt fit)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/cube1\\toss_84872960927850.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/cube1\\toss_84872960927850.wav": {
+     "sub": -4.2,
+     "body": -6.0,
+     "lowmid": -9.3,
+     "mid": -9.4,
+     "high": -8.5,
+     "sub_minus_body": 1.8,
+     "body_minus_mid": 3.4,
+     "over_2k_pct": 17.5,
+     "low_tone": -7.2,
+     "crest": 11.7,
+     "seconds": 1.35,
+     "attack_ms": 220,
+     "lows_peak_after_ms": 565,
+     "lows_last_ms": 405
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/cube1\\toss_84872960927850.wav": [
+     "an electric zap 0.38",
+     "a punch 0.35",
+     "a slap 0.35"
+    ]
+   }
+  },
+  {
+   "id": "sort-cube1-3",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "toss",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round cube1, sound 3: Roblox audio id 119868279005714, found by a plain-word search across all creators for Cube Spike's toss and judged for that beat",
+   "words": "ok (sounds good but has multiple whooshes? should just be one)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/cube1\\toss_119868279005714.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/cube1\\toss_119868279005714.wav": {
+     "sub": -51.8,
+     "body": -19.0,
+     "lowmid": -0.4,
+     "mid": -12.5,
+     "high": -20.0,
+     "sub_minus_body": -32.9,
+     "body_minus_mid": -6.5,
+     "over_2k_pct": 1.7,
+     "low_tone": -13.7,
+     "crest": 16.8,
+     "seconds": 1.15,
+     "attack_ms": 160,
+     "lows_peak_after_ms": 610,
+     "lows_last_ms": 220
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/cube1\\toss_119868279005714.wav": [
+     "a whoosh 0.25",
+     "a punch 0.15",
+     "a wet splat 0.09"
+    ]
+   }
+  },
+  {
+   "id": "sort-cube1-4",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "toss",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round cube1, sound 4: Roblox audio id 4612377122, found by a plain-word search across all creators for Cube Spike's toss and judged for that beat",
+   "words": "bad (doesnt fit)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/cube1\\toss_4612377122.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/cube1\\toss_4612377122.wav": {
+     "sub": -4.5,
+     "body": -6.5,
+     "lowmid": -9.7,
+     "mid": -9.0,
+     "high": -7.2,
+     "sub_minus_body": 1.9,
+     "body_minus_mid": 2.5,
+     "over_2k_pct": 23.5,
+     "low_tone": -7.0,
+     "crest": 10.2,
+     "seconds": 1.35,
+     "attack_ms": 890,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 295
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/cube1\\toss_4612377122.wav": [
+     "a slap 0.34",
+     "a punch 0.33",
+     "an electric zap 0.32"
+    ]
+   }
+  },
+  {
+   "id": "sort-cube1-5",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "toss",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round cube1, sound 5: Roblox audio id 125346857027000, found by a plain-word search across all creators for Cube Spike's toss and judged for that beat",
+   "words": "bad (doesnt fit)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/cube1\\toss_125346857027000.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/cube1\\toss_125346857027000.wav": {
+     "sub": -4.1,
+     "body": -5.3,
+     "lowmid": -9.2,
+     "mid": -9.6,
+     "high": -10.6,
+     "sub_minus_body": 1.1,
+     "body_minus_mid": 4.4,
+     "over_2k_pct": 13.1,
+     "low_tone": -5.5,
+     "crest": 16.4,
+     "seconds": 1.74,
+     "attack_ms": 395,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 175
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/cube1\\toss_125346857027000.wav": [
+     "an explosion 0.46",
+     "a fire explosion 0.45",
+     "a punch 0.29"
+    ]
+   }
+  },
+  {
+   "id": "sort-cube1-6",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "toss",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round cube1, sound 6: Roblox audio id 3406813517, found by a plain-word search across all creators for Cube Spike's toss and judged for that beat",
+   "words": "bad (doesnt fit)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/cube1\\toss_3406813517.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/cube1\\toss_3406813517.wav": {
+     "sub": -4.3,
+     "body": -6.0,
+     "lowmid": -9.3,
+     "mid": -9.1,
+     "high": -8.5,
+     "sub_minus_body": 1.7,
+     "body_minus_mid": 3.1,
+     "over_2k_pct": 17.8,
+     "low_tone": -7.1,
+     "crest": 10.8,
+     "seconds": 1.35,
+     "attack_ms": 220,
+     "lows_peak_after_ms": 740,
+     "lows_last_ms": 230
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/cube1\\toss_3406813517.wav": [
+     "an electric zap 0.36",
+     "a slap 0.35",
+     "a punch 0.34"
+    ]
+   }
+  },
+  {
+   "id": "sort-cube1-7",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "spike",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round cube1, sound 7: Roblox audio id 82258756274228, found by a plain-word search across all creators for Cube Spike's spike and judged for that beat",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/cube1\\spike_82258756274228.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/cube1\\spike_82258756274228.wav": {
+     "sub": -2.5,
+     "body": -14.9,
+     "lowmid": -17.6,
+     "mid": -12.2,
+     "high": -4.8,
+     "sub_minus_body": 12.4,
+     "body_minus_mid": -2.7,
+     "over_2k_pct": 35.9,
+     "low_tone": -13.1,
+     "crest": 16.2,
+     "seconds": 1.28,
+     "attack_ms": 125,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 40
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/cube1\\spike_82258756274228.wav": [
+     "a punch 0.38",
+     "an electric zap 0.32",
+     "a wet splat 0.26"
+    ]
+   }
+  },
+  {
+   "id": "sort-cube1-8",
+   "date": "2026-12-04",
+   "verdict": "liked",
+   "theme": "spike",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round cube1, sound 8: Roblox audio id 100038833815438, found by a plain-word search across all creators for Cube Spike's spike and judged for that beat",
+   "words": "good (very nice, impactful and fitting for the energy style)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/cube1\\spike_100038833815438.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/cube1\\spike_100038833815438.wav": {
+     "sub": -4.0,
+     "body": -6.7,
+     "lowmid": -8.0,
+     "mid": -10.5,
+     "high": -8.6,
+     "sub_minus_body": 2.7,
+     "body_minus_mid": 3.8,
+     "over_2k_pct": 16.9,
+     "low_tone": -5.2,
+     "crest": 17.5,
+     "seconds": 1.04,
+     "attack_ms": 65,
+     "lows_peak_after_ms": 50,
+     "lows_last_ms": 305
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/cube1\\spike_100038833815438.wav": [
+     "a punch 0.46",
+     "an explosion 0.39",
+     "an electric zap 0.35"
+    ]
+   }
+  },
+  {
+   "id": "sort-cube1-9",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "spike",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round cube1, sound 9: Roblox audio id 130535808301635, found by a plain-word search across all creators for Cube Spike's spike and judged for that beat",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/cube1\\spike_130535808301635.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/cube1\\spike_130535808301635.wav": {
+     "sub": -2.1,
+     "body": -6.9,
+     "lowmid": -11.9,
+     "mid": -11.7,
+     "high": -12.9,
+     "sub_minus_body": 4.8,
+     "body_minus_mid": 4.8,
+     "over_2k_pct": 8.4,
+     "low_tone": -8.9,
+     "crest": 14.3,
+     "seconds": 1.03,
+     "attack_ms": 90,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 155
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/cube1\\spike_130535808301635.wav": [
+     "an explosion 0.49",
+     "a fire explosion 0.48",
+     "a punch 0.32"
+    ]
+   }
+  },
+  {
+   "id": "sort-cube1-10",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "spike",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round cube1, sound 10: Roblox audio id 122966358332218, found by a plain-word search across all creators for Cube Spike's spike and judged for that beat",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/cube1\\spike_122966358332218.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/cube1\\spike_122966358332218.wav": {
+     "sub": -2.3,
+     "body": -6.7,
+     "lowmid": -12.7,
+     "mid": -10.9,
+     "high": -11.9,
+     "sub_minus_body": 4.3,
+     "body_minus_mid": 4.3,
+     "over_2k_pct": 10.2,
+     "low_tone": -7.9,
+     "crest": 14.8,
+     "seconds": 1.23,
+     "attack_ms": 90,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 365
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/cube1\\spike_122966358332218.wav": [
+     "a fire explosion 0.49",
+     "an explosion 0.48",
+     "a punch 0.31"
+    ]
+   }
+  },
+  {
+   "id": "sort-cube1-11",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "spike",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round cube1, sound 11: Roblox audio id 140418587981237, found by a plain-word search across all creators for Cube Spike's spike and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/cube1\\spike_140418587981237.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/cube1\\spike_140418587981237.wav": {
+     "sub": -4.2,
+     "body": -14.2,
+     "lowmid": -15.5,
+     "mid": -9.5,
+     "high": -3.5,
+     "sub_minus_body": 10.0,
+     "body_minus_mid": -4.7,
+     "over_2k_pct": 49.8,
+     "low_tone": -10.9,
+     "crest": 16.4,
+     "seconds": 1.16,
+     "attack_ms": 60,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 105
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/cube1\\spike_140418587981237.wav": [
+     "a punch 0.39",
+     "a wet splat 0.30",
+     "an electric zap 0.27"
+    ]
+   }
+  },
+  {
+   "id": "sort-cube1-12",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "spike",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round cube1, sound 12: Roblox audio id 72425238247423, found by a plain-word search across all creators for Cube Spike's spike and judged for that beat",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/cube1\\spike_72425238247423.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/cube1\\spike_72425238247423.wav": {
+     "sub": -7.1,
+     "body": -7.4,
+     "lowmid": -8.3,
+     "mid": -7.4,
+     "high": -5.3,
+     "sub_minus_body": 0.3,
+     "body_minus_mid": 0.0,
+     "over_2k_pct": 36.4,
+     "low_tone": -6.0,
+     "crest": 12.8,
+     "seconds": 1.05,
+     "attack_ms": 185,
+     "lows_peak_after_ms": 20,
+     "lows_last_ms": 210
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/cube1\\spike_72425238247423.wav": [
+     "a punch 0.43",
+     "an electric zap 0.32",
+     "an explosion 0.29"
+    ]
+   }
+  },
+  {
+   "id": "sort-cube1-13",
+   "date": "2026-12-04",
+   "verdict": "liked",
+   "theme": "fall",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round cube1, sound 13: Roblox audio id 138890894929151, found by a plain-word search across all creators for Cube Spike's fall and judged for that beat",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/cube1\\fall_138890894929151.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/cube1\\fall_138890894929151.wav": {
+     "sub": -4.7,
+     "body": -5.3,
+     "lowmid": -5.6,
+     "mid": -10.8,
+     "high": -20.0,
+     "sub_minus_body": 0.7,
+     "body_minus_mid": 5.5,
+     "over_2k_pct": 1.9,
+     "low_tone": -3.7,
+     "crest": 16.2,
+     "seconds": 0.69,
+     "attack_ms": 265,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 130
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/cube1\\fall_138890894929151.wav": [
+     "a whoosh 0.44",
+     "a punch 0.42",
+     "a heavy body blow 0.40"
+    ]
+   }
+  },
+  {
+   "id": "sort-cube1-14",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "fall",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round cube1, sound 14: Roblox audio id 118217695193917, found by a plain-word search across all creators for Cube Spike's fall and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/cube1\\fall_118217695193917.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/cube1\\fall_118217695193917.wav": {
+     "sub": -11.2,
+     "body": -2.5,
+     "lowmid": -4.6,
+     "mid": -22.4,
+     "high": -22.4,
+     "sub_minus_body": -8.7,
+     "body_minus_mid": 19.9,
+     "over_2k_pct": 0.7,
+     "low_tone": -2.9,
+     "crest": 12.6,
+     "seconds": 1.43,
+     "attack_ms": 400,
+     "lows_peak_after_ms": -60,
+     "lows_last_ms": 245
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/cube1\\fall_118217695193917.wav": [
+     "a fire explosion 0.42",
+     "a heavy body blow 0.39",
+     "a whoosh 0.29"
+    ]
+   }
+  },
+  {
+   "id": "sort-cube1-15",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "fall",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round cube1, sound 15: Roblox audio id 140334012603496, found by a plain-word search across all creators for Cube Spike's fall and judged for that beat",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/cube1\\fall_140334012603496.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/cube1\\fall_140334012603496.wav": {
+     "sub": -1.1,
+     "body": -7.6,
+     "lowmid": -13.7,
+     "mid": -18.8,
+     "high": -24.6,
+     "sub_minus_body": 6.5,
+     "body_minus_mid": 11.2,
+     "over_2k_pct": 0.6,
+     "low_tone": -10.5,
+     "crest": 10.6,
+     "seconds": 1.94,
+     "attack_ms": 265,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 410
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/cube1\\fall_140334012603496.wav": [
+     "a fire explosion 0.44",
+     "a deep boom 0.41",
+     "a punch 0.41"
+    ]
+   }
+  },
+  {
+   "id": "sort-cube1-16",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "fall",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round cube1, sound 16: Roblox audio id 111254855668531, found by a plain-word search across all creators for Cube Spike's fall and judged for that beat",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/cube1\\fall_111254855668531.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/cube1\\fall_111254855668531.wav": {
+     "sub": -6.9,
+     "body": -6.6,
+     "lowmid": -4.4,
+     "mid": -8.3,
+     "high": -11.7,
+     "sub_minus_body": -0.2,
+     "body_minus_mid": 1.7,
+     "over_2k_pct": 10.6,
+     "low_tone": -3.7,
+     "crest": 20.2,
+     "seconds": 1.06,
+     "attack_ms": 70,
+     "lows_peak_after_ms": 20,
+     "lows_last_ms": 225
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/cube1\\fall_111254855668531.wav": [
+     "a punch 0.57",
+     "a heavy body blow 0.52",
+     "a whoosh 0.39"
+    ]
+   }
+  },
+  {
+   "id": "sort-cube1-17",
+   "date": "2026-12-04",
+   "verdict": "liked",
+   "theme": "fall",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round cube1, sound 17: Roblox audio id 133215732722481, found by a plain-word search across all creators for Cube Spike's fall and judged for that beat",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/cube1\\fall_133215732722481.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/cube1\\fall_133215732722481.wav": {
+     "sub": -4.8,
+     "body": -3.8,
+     "lowmid": -6.9,
+     "mid": -14.4,
+     "high": -21.7,
+     "sub_minus_body": -1.0,
+     "body_minus_mid": 10.6,
+     "over_2k_pct": 1.9,
+     "low_tone": -4.8,
+     "crest": 15.9,
+     "seconds": 0.56,
+     "attack_ms": 85,
+     "lows_peak_after_ms": 10,
+     "lows_last_ms": 150
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/cube1\\fall_133215732722481.wav": [
+     "a punch 0.43",
+     "a whoosh 0.41",
+     "a heavy body blow 0.41"
+    ]
+   }
+  },
+  {
+   "id": "sort-cube1-18",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "fall",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round cube1, sound 18: Roblox audio id 153195493, found by a plain-word search across all creators for Cube Spike's fall and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/cube1\\fall_153195493.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/cube1\\fall_153195493.wav": {
+     "sub": -49.6,
+     "body": -18.4,
+     "lowmid": -13.7,
+     "mid": -1.2,
+     "high": -7.3,
+     "sub_minus_body": -31.2,
+     "body_minus_mid": -17.2,
+     "over_2k_pct": 83.7,
+     "low_tone": -8.9,
+     "crest": 9.2,
+     "seconds": 2.2,
+     "attack_ms": 255,
+     "lows_peak_after_ms": 1150,
+     "lows_last_ms": 60
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/cube1\\fall_153195493.wav": [
+     "a fire explosion 0.32",
+     "a musical note 0.24",
+     "an explosion 0.24"
+    ]
+   }
+  },
+  {
+   "id": "sort-cube1-19",
+   "date": "2026-12-04",
+   "verdict": "liked",
+   "theme": "slam",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round cube1, sound 19: Roblox audio id 81133751975280, found by a plain-word search across all creators for Cube Spike's slam and judged for that beat",
+   "words": "good (best)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/cube1\\slam_81133751975280.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/cube1\\slam_81133751975280.wav": {
+     "sub": -1.3,
+     "body": -7.4,
+     "lowmid": -15.1,
+     "mid": -15.8,
+     "high": -17.7,
+     "sub_minus_body": 6.2,
+     "body_minus_mid": 8.3,
+     "over_2k_pct": 2.5,
+     "low_tone": -11.4,
+     "crest": 12.1,
+     "seconds": 2.07,
+     "attack_ms": 225,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 95
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/cube1\\slam_81133751975280.wav": [
+     "a fire explosion 0.54",
+     "an explosion 0.46",
+     "a deep boom 0.36"
+    ]
+   }
+  },
+  {
+   "id": "sort-cube1-20",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "slam",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round cube1, sound 20: Roblox audio id 133444274732319, found by a plain-word search across all creators for Cube Spike's slam and judged for that beat",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/cube1\\slam_133444274732319.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/cube1\\slam_133444274732319.wav": {
+     "sub": -2.7,
+     "body": -7.5,
+     "lowmid": -8.5,
+     "mid": -10.4,
+     "high": -12.8,
+     "sub_minus_body": 4.8,
+     "body_minus_mid": 2.9,
+     "over_2k_pct": 7.7,
+     "low_tone": -6.5,
+     "crest": 14.5,
+     "seconds": 1.52,
+     "attack_ms": 90,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 70
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/cube1\\slam_133444274732319.wav": [
+     "a fire explosion 0.52",
+     "an explosion 0.49",
+     "a deep boom 0.33"
+    ]
+   }
+  },
+  {
+   "id": "sort-cube1-21",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "slam",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round cube1, sound 21: Roblox audio id 99970348589055, found by a plain-word search across all creators for Cube Spike's slam and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/cube1\\slam_99970348589055.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/cube1\\slam_99970348589055.wav": {
+     "sub": -1.7,
+     "body": -7.2,
+     "lowmid": -10.4,
+     "mid": -14.3,
+     "high": -21.2,
+     "sub_minus_body": 5.5,
+     "body_minus_mid": 7.1,
+     "over_2k_pct": 1.8,
+     "low_tone": -8.0,
+     "crest": 13.0,
+     "seconds": 1.95,
+     "attack_ms": 35,
+     "lows_peak_after_ms": 280,
+     "lows_last_ms": 240
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/cube1\\slam_99970348589055.wav": [
+     "a fire explosion 0.56",
+     "an explosion 0.50",
+     "a deep boom 0.43"
+    ]
+   }
+  },
+  {
+   "id": "sort-cube1-22",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "slam",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round cube1, sound 22: Roblox audio id 136362584193025, found by a plain-word search across all creators for Cube Spike's slam and judged for that beat",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/cube1\\slam_136362584193025.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/cube1\\slam_136362584193025.wav": {
+     "sub": -3.8,
+     "body": -5.0,
+     "lowmid": -7.3,
+     "mid": -12.0,
+     "high": -16.0,
+     "sub_minus_body": 1.2,
+     "body_minus_mid": 7.0,
+     "over_2k_pct": 4.0,
+     "low_tone": -6.0,
+     "crest": 10.8,
+     "seconds": 0.87,
+     "attack_ms": 265,
+     "lows_peak_after_ms": 70,
+     "lows_last_ms": 460
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/cube1\\slam_136362584193025.wav": [
+     "a fire explosion 0.56",
+     "an explosion 0.50",
+     "a heavy body blow 0.43"
+    ]
+   }
+  },
+  {
+   "id": "sort-cube1-23",
+   "date": "2026-12-04",
+   "verdict": "liked",
+   "theme": "slam",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round cube1, sound 23: Roblox audio id 115163143171771, found by a plain-word search across all creators for Cube Spike's slam and judged for that beat",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/cube1\\slam_115163143171771.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/cube1\\slam_115163143171771.wav": {
+     "sub": -4.9,
+     "body": -2.9,
+     "lowmid": -9.5,
+     "mid": -14.1,
+     "high": -18.8,
+     "sub_minus_body": -2.0,
+     "body_minus_mid": 11.2,
+     "over_2k_pct": 2.6,
+     "low_tone": -9.9,
+     "crest": 11.5,
+     "seconds": 0.71,
+     "attack_ms": 30,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 205
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/cube1\\slam_115163143171771.wav": [
+     "a punch 0.38",
+     "a heavy body blow 0.36",
+     "a fire explosion 0.34"
+    ]
+   }
+  },
+  {
+   "id": "sort-cube1-24",
+   "date": "2026-12-04",
+   "verdict": "liked",
+   "theme": "slam",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round cube1, sound 24: Roblox audio id 92921472425972, found by a plain-word search across all creators for Cube Spike's slam and judged for that beat",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/cube1\\slam_92921472425972.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/cube1\\slam_92921472425972.wav": {
+     "sub": -1.4,
+     "body": -8.4,
+     "lowmid": -11.7,
+     "mid": -13.5,
+     "high": -16.4,
+     "sub_minus_body": 7.0,
+     "body_minus_mid": 5.1,
+     "over_2k_pct": 3.6,
+     "low_tone": -9.4,
+     "crest": 13.1,
+     "seconds": 2.02,
+     "attack_ms": 215,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 375
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/cube1\\slam_92921472425972.wav": [
+     "a fire explosion 0.58",
+     "an explosion 0.51",
+     "a deep boom 0.39"
+    ]
+   }
+  },
+  {
+   "id": "sort-cube1-25",
+   "date": "2026-12-04",
+   "verdict": "mixed",
+   "theme": "burst",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round cube1, sound 25: Roblox audio id 80067573243829, found by a plain-word search across all creators for Cube Spike's burst and judged for that beat",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/cube1\\burst_80067573243829.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/cube1\\burst_80067573243829.wav": {
+     "sub": -2.4,
+     "body": -7.4,
+     "lowmid": -13.8,
+     "mid": -13.3,
+     "high": -8.3,
+     "sub_minus_body": 5.0,
+     "body_minus_mid": 6.0,
+     "over_2k_pct": 13.3,
+     "low_tone": -9.9,
+     "crest": 18.3,
+     "seconds": 1.72,
+     "attack_ms": 45,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 220
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/cube1\\burst_80067573243829.wav": [
+     "an explosion 0.39",
+     "a punch 0.38",
+     "a fire explosion 0.34"
+    ]
+   }
+  },
+  {
+   "id": "sort-cube1-27",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "burst",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round cube1, sound 27: Roblox audio id 107872938148549, found by a plain-word search across all creators for Cube Spike's burst and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/cube1\\burst_107872938148549.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/cube1\\burst_107872938148549.wav": {
+     "sub": -2.3,
+     "body": -5.5,
+     "lowmid": -10.4,
+     "mid": -15.7,
+     "high": -17.7,
+     "sub_minus_body": 3.2,
+     "body_minus_mid": 10.1,
+     "over_2k_pct": 2.4,
+     "low_tone": -7.6,
+     "crest": 12.5,
+     "seconds": 1.94,
+     "attack_ms": 630,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 520
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/cube1\\burst_107872938148549.wav": [
+     "a fire explosion 0.58",
+     "an explosion 0.46",
+     "a deep boom 0.36"
+    ]
+   }
+  },
+  {
+   "id": "sort-cube1-28",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "burst",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round cube1, sound 28: Roblox audio id 120778647889064, found by a plain-word search across all creators for Cube Spike's burst and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/cube1\\burst_120778647889064.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/cube1\\burst_120778647889064.wav": {
+     "sub": -7.2,
+     "body": -4.5,
+     "lowmid": -5.7,
+     "mid": -8.8,
+     "high": -12.9,
+     "sub_minus_body": -2.7,
+     "body_minus_mid": 4.4,
+     "over_2k_pct": 7.7,
+     "low_tone": -4.8,
+     "crest": 14.4,
+     "seconds": 1.97,
+     "attack_ms": 505,
+     "lows_peak_after_ms": 165,
+     "lows_last_ms": 355
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/cube1\\burst_120778647889064.wav": [
+     "an explosion 0.39",
+     "a punch 0.35",
+     "a fire explosion 0.33"
+    ]
+   }
+  },
+  {
+   "id": "sort-cube1-29",
+   "date": "2026-12-04",
+   "verdict": "liked",
+   "theme": "burst",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round cube1, sound 29: Roblox audio id 121266165210124, found by a plain-word search across all creators for Cube Spike's burst and judged for that beat",
+   "words": "good (best but kinda delayed)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/cube1\\burst_121266165210124.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/cube1\\burst_121266165210124.wav": {
+     "sub": -3.3,
+     "body": -6.9,
+     "lowmid": -10.6,
+     "mid": -10.7,
+     "high": -8.1,
+     "sub_minus_body": 3.7,
+     "body_minus_mid": 3.8,
+     "over_2k_pct": 18.8,
+     "low_tone": -6.9,
+     "crest": 12.0,
+     "seconds": 1.48,
+     "attack_ms": 680,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 790
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/cube1\\burst_121266165210124.wav": [
+     "a fire explosion 0.47",
+     "an explosion 0.45",
+     "a punch 0.28"
+    ]
+   }
+  },
+  {
+   "id": "sort-cube1-30",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "burst",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round cube1, sound 30: Roblox audio id 113866968896963, found by a plain-word search across all creators for Cube Spike's burst and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/cube1\\burst_113866968896963.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/cube1\\burst_113866968896963.wav": {
+     "sub": -1.2,
+     "body": -7.6,
+     "lowmid": -13.6,
+     "mid": -17.5,
+     "high": -20.8,
+     "sub_minus_body": 6.4,
+     "body_minus_mid": 9.9,
+     "over_2k_pct": 1.3,
+     "low_tone": -9.1,
+     "crest": 8.7,
+     "seconds": 0.94,
+     "attack_ms": 530,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 40
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/cube1\\burst_113866968896963.wav": [
+     "a fire explosion 0.54",
+     "an explosion 0.48",
+     "a drum 0.39"
+    ]
+   }
+  },
+  {
+   "id": "sort-cube1-31",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "catch",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round cube1, sound 31: Roblox audio id 117011707307950, found by a plain-word search across all creators for Cube Spike's catch and judged for that beat",
+   "words": "bad (none have an actual catch sound only sparkle)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/cube1\\catch_117011707307950.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/cube1\\catch_117011707307950.wav": {
+     "sub": -9.6,
+     "body": -12.9,
+     "lowmid": -11.0,
+     "mid": -6.2,
+     "high": -2.8,
+     "sub_minus_body": 3.3,
+     "body_minus_mid": -6.7,
+     "over_2k_pct": 70.6,
+     "low_tone": -6.9,
+     "crest": 14.7,
+     "seconds": 1.26,
+     "attack_ms": 75,
+     "lows_peak_after_ms": 270,
+     "lows_last_ms": 95
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/cube1\\catch_117011707307950.wav": [
+     "an electric zap 0.40",
+     "a punch 0.33",
+     "an explosion 0.20"
+    ]
+   }
+  },
+  {
+   "id": "sort-cube1-32",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "catch",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round cube1, sound 32: Roblox audio id 96362606010529, found by a plain-word search across all creators for Cube Spike's catch and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/cube1\\catch_96362606010529.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/cube1\\catch_96362606010529.wav": {
+     "sub": -88.3,
+     "body": -82.9,
+     "lowmid": -64.5,
+     "mid": -35.1,
+     "high": -0.0,
+     "sub_minus_body": -5.4,
+     "body_minus_mid": -47.8,
+     "over_2k_pct": 100.0,
+     "low_tone": -6.8,
+     "crest": 20.7,
+     "seconds": 1.2,
+     "attack_ms": 260,
+     "lows_peak_after_ms": -330,
+     "lows_last_ms": 15
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/cube1\\catch_96362606010529.wav": [
+     "a whoosh 0.14",
+     "an electric zap 0.08",
+     "a light tap 0.08"
+    ]
+   }
+  },
+  {
+   "id": "sort-cube1-33",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "catch",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round cube1, sound 33: Roblox audio id 109727714379123, found by a plain-word search across all creators for Cube Spike's catch and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/cube1\\catch_109727714379123.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/cube1\\catch_109727714379123.wav": {
+     "sub": -60.1,
+     "body": -57.7,
+     "lowmid": -43.0,
+     "mid": -7.8,
+     "high": -0.8,
+     "sub_minus_body": -2.4,
+     "body_minus_mid": -49.9,
+     "over_2k_pct": 95.1,
+     "low_tone": -3.9,
+     "crest": 14.7,
+     "seconds": 1.37,
+     "attack_ms": 40,
+     "lows_peak_after_ms": -30,
+     "lows_last_ms": 10
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/cube1\\catch_109727714379123.wav": [
+     "a bell or chime 0.32",
+     "ice or glass cracking 0.18",
+     "a punch 0.14"
+    ]
+   }
+  },
+  {
+   "id": "sort-cube1-34",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "catch",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round cube1, sound 34: Roblox audio id 134095858225175, found by a plain-word search across all creators for Cube Spike's catch and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/cube1\\catch_134095858225175.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/cube1\\catch_134095858225175.wav": {
+     "sub": -11.7,
+     "body": -2.3,
+     "lowmid": -7.1,
+     "mid": -10.5,
+     "high": -12.6,
+     "sub_minus_body": -9.4,
+     "body_minus_mid": 8.2,
+     "over_2k_pct": 7.5,
+     "low_tone": -10.3,
+     "crest": 12.9,
+     "seconds": 0.51,
+     "attack_ms": 110,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 130
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/cube1\\catch_134095858225175.wav": [
+     "a punch 0.46",
+     "a wet splat 0.33",
+     "an explosion 0.31"
+    ]
+   }
+  },
+  {
+   "id": "sort-cube1-35",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "catch",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round cube1, sound 35: Roblox audio id 110241936966089, found by a plain-word search across all creators for Cube Spike's catch and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/cube1\\catch_110241936966089.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/cube1\\catch_110241936966089.wav": {
+     "sub": -35.3,
+     "body": -37.9,
+     "lowmid": -33.5,
+     "mid": -24.8,
+     "high": -0.0,
+     "sub_minus_body": 2.6,
+     "body_minus_mid": -13.1,
+     "over_2k_pct": 99.7,
+     "low_tone": -6.8,
+     "crest": 18.0,
+     "seconds": 0.8,
+     "attack_ms": 75,
+     "lows_peak_after_ms": -55,
+     "lows_last_ms": 515
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/cube1\\catch_110241936966089.wav": [
+     "a bell or chime 0.15",
+     "a light tap 0.09",
+     "ice or glass cracking 0.08"
+    ]
+   }
+  },
+  {
+   "id": "sort-cube1-36",
+   "date": "2026-12-04",
+   "verdict": "rejected",
+   "theme": "catch",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round cube1, sound 36: Roblox audio id 86070307558627, found by a plain-word search across all creators for Cube Spike's catch and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/cube1\\catch_86070307558627.wav"
+   ],
+   "source": "chat 2026-12-04, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/cube1\\catch_86070307558627.wav": {
+     "sub": -54.8,
+     "body": -51.9,
+     "lowmid": -14.8,
+     "mid": -6.2,
+     "high": -1.4,
+     "sub_minus_body": -2.8,
+     "body_minus_mid": -45.7,
+     "over_2k_pct": 83.7,
+     "low_tone": -3.9,
+     "crest": 21.4,
+     "seconds": 0.75,
+     "attack_ms": 40,
+     "lows_peak_after_ms": 50,
+     "lows_last_ms": 135
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/cube1\\catch_86070307558627.wav": [
+     "a bell or chime 0.15",
+     "a punch 0.13",
+     "a wet splat 0.11"
+    ]
+   }
   }
  ],
  "references": [
@@ -11913,8 +13348,8 @@
    "about": "sorting round cube1: 36 Roblox sounds for Cube Spike's six beats, found the owner's way (a plain word or two, any creator, 30 results deep; 72 recorded after dropping titles that are plainly another thing or name a game), then the six best per beat by the taste score (key in out/picks/cube1.json)",
    "expect": "at least 8 of the 36 are marked good (22 %; the Roblox library rounds gave 4 %). The score's top three per beat (toss 2 6 4, spike 11 12 10, fall 16 14 17, slam 20 23 19, burst 26 30 25, catch 31 32 33) hold more good marks than the other three per beat. Slam is the strongest group, toss the weakest.",
    "why": "The score rates this pool far higher than the library pool: the slams score 0.58 to 0.65 and most are by two creators who make battleground sound packs (GleonoffG, Axellatic), the kind of sound the owner's downloads hold. The toss candidates are the worst fit by length: the three the score likes are 1.35 s power-up sounds for a quarter-second flick.",
-   "outcome": null,
-   "right": null
+   "outcome": "35 marked: 7 good (8 spike; 13, 17 fall; 19 best, 23, 24 slam; 29 burst, 'best but kinda delayed'), 11 ok, 17 bad: 20 % good, against 4 % from the library rounds; I had said at least 8. The score's top three per beat held 3 good, the other three 4, so its order inside the top six meant nothing. Slam was the strongest group (3 of 6) and toss and catch had none: 'none have an actual catch sound only sparkle'.",
+   "right": "partly"
   }
  ],
  "limits": [
