@@ -12,6 +12,6 @@
 --
 --   hit 1  { JabLeft 124418989579511, 3..28 onto 3 }, from the stance, stance at 44
 --   hit 2  { JabRight 126572193274244, 0..30 }, stance at 46
---   hit 3  { JabRight 20 (upper body) at 0 } { 9914335191 mirrored: 8 (legs) at 0, 22 at 4, 23..17 onto 5..17 } { 137650569403052 mirrored:
+--   hit 3  { JabRight 20 (upper body) at 0 } { 9914335191 mirrored: 8 (legs) at 0, 22 at 4, 23..35 onto 5..17 } { 137650569403052 mirrored:
 --          20 22.7 26 28 30 32.7 34 40 onto 20 23 26 28 30 33 34 40, the body moved 0.25 sideways }, stance at 50
 --   hit 4  { StraightRight 96365922229306, 0..40 }, stance at 58
