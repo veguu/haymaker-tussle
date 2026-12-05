@@ -68,6 +68,7 @@ Legs.HIGH = 0.8 -- how far a long step lifts the foot
 Legs.BEHIND = 0.5 -- walking, the foot further behind than this is the next to step
 Legs.LOOSE = 0.3 -- standing, a foot this near its place in the stance is left where it is
 Legs.MOVING = 3 -- studs/s: slower than this is standing
+Legs.AIRBORNE = 0.6 -- a foot this far above the floor isn't standing anywhere
 -- AFTER A PUNCH he follows whoever he knocked back. The foot that stepped stays, the body carries on over it and the other foot
 -- walks through to its place in the stance, in one arc: never a rushed walking step that overshoots and is pulled back (the owner,
 -- 2026-12-03: "it would probably be more natural if the rest of the body followed the step forward rather than suddenly bringing
@@ -122,6 +123,15 @@ function Legs.new(x: number, z: number, heading: number): Walker
 		lag = { 0, 0, 0, 0 },
 		bob = 0,
 	}
+end
+
+--- Where a foot starts walking from: the spot the animation has it on. One still in the air (a kick the next punch cuts short)
+--- has no spot yet. It comes down to its own place in the stance, not out where the kick reached: planted there, the leg was
+--- 2 studs off his hip for a whole punch (the owner, 2026-12-04: "one of the legs goes way too far").
+function Legs.startFrom(f: Foot, x: number, z: number, up: number)
+	if up < Legs.AIRBORNE then
+		f.x, f.z = x, z
+	end
 end
 
 local function lift(f: Foot, seconds: number)

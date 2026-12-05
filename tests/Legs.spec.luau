@@ -112,4 +112,20 @@ return {
 		assert(furthest > Legs.STANCE + 0.1, "it still steps")
 		assert(furthest + w.left.z < 0.05, "and the foot stays where it landed")
 	end,
+	["a punch that cuts a kick short brings the kicking foot down under him"] = function()
+		local w = Legs.new(0, 0, 0)
+		local home = w.right.z
+		Legs.startFrom(w.right, -1, -2.4, 2) -- still out where the kick reached
+		Legs.startFrom(w.left, -0.4, -0.2, 0.05) -- standing
+		assert(
+			w.right.z == home and w.right.x == Legs.WIDTH,
+			"the kicking foot is not planted out there"
+		)
+		assert(w.left.z == -0.2 and w.left.x == -0.4, "and the standing one stays where it is")
+		Legs.punch(w, 0, -1, -1, 0)
+		for _ = 1, 20 do
+			Legs.update(w, 1 / 60, 0, -1, 0, 0, 0)
+			assert(math.abs(w.right.z + 1) < 1.6, "no leg goes far from his hips")
+		end
+	end,
 }

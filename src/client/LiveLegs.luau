@@ -82,7 +82,7 @@ local function begin(body: Body)
 		if part then
 			local sole = part.CFrame * Vector3.new(0, -part.Size.Y / 2, 0)
 			local foot = if leg.side > 0 then walker.right else walker.left
-			foot.x, foot.z = sole.X, sole.Z
+			Legs.startFrom(foot, sole.X, sole.Z, sole.Y - (at.Y - 3))
 		end
 	end
 	walker.home = true -- standing (a held punch), they keep to the stance however he turns
