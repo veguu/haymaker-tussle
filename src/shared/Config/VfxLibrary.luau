@@ -205,6 +205,7 @@ local VfxLibrary: { [string]: Texture } = {
 	PfThinRing = t(1204, "downloads", "battlegrounds MainHit Ring", 1084991215, 1, 1, 1), -- thin ring, fine radial texture
 	PfSparkle = t(1205, "downloads", "battlegrounds MainHit Sparkles", 10310289435, 1, 1, 1), -- small four-point star
 	PfCrack = t(1206, "downloads", "battlegrounds MainHit Crack", 10516131606, 1, 1, 1), -- spiky burst with crack tendrils
+	PfFire50 = t(1207, "downloads", "redcube Fire50", 16860461660, 4, 4, 16), -- a flame that plays once
 	MxGlow = t(1101, "masterclass", "soft glow", 284205403, 1, 1, 1),
 	MxBurstA = t(1102, "masterclass", "impact burst A", 115257157082446, 4, 4, 16),
 	MxBurstB = t(1103, "masterclass", "impact burst B", 13736993818, 4, 4, 16),

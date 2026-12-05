@@ -346,6 +346,188 @@ Sets.Inferno = build({
 	},
 })
 
+-- INFERNO'S HIT (2026-12-05), built from a study: vault note "63 VFX Creation/M1 Hit Effects - Study of the Owner's
+-- References and Four Opened Pro Files", section "Inferno". The owner: "add personalization to each hit, dont just
+-- recolor it ... for inferno id wantt there to be like flames, embers, and such".
+-- THE REFERENCES: Heroes Battlegrounds' Mastered Explosion Hero, the whole M1 string (study/refs/vfx_m1/inferno/): on
+-- contact a CLUSTER of small chunky flame puffs bursts at the blow, each with a pale yellow centre and an orange rim,
+-- and they age together to red, then to dark bits, within eight to ten frames. And the fire in the owner's favourite
+-- download, redcube (gold/vfx/fire-slash/recipe.md): flame flipbooks ("Fire50") that GROW as they fly and run orange,
+-- dark red, near-black over their life, half-additive; embers whose size goes up in the first fifth of life and then
+-- down, drifting; a short hot star under it all.
+-- So the body of this hit is flames, not lines: a drawn flame burst that plays once, a handful of flame puffs thrown
+-- a short way that grow, rise and darken, and embers that outlive them. A few short hot lines keep the "shot out of
+-- the centre" read the pro hits share. Everything rides the victim.
+do
+	local P = Sets.Inferno.palette
+	local AGE = { P.light, P.light, P.mid, P.deep, P.dark } -- orange, red, deep red, dark: one clock for all flames
+	local RISE = Vector3.new(0, 3, 0)
+	Sets.Inferno.hit = {
+		{
+			-- the heat behind everything
+			name = "glow",
+			tex = Lib.MxGlow,
+			at = "torso",
+			size = { { 0, 0.4 }, { 1, 1.5 } },
+			life = { 0.25 },
+			count = 1,
+			colour = "light",
+			bright = 1.2,
+			emit = 1,
+			transp = { { 0, 0.75 }, { 0.5, 0.88 }, { 1, 1 } },
+			z = 0.5,
+		},
+		{
+			-- redcube's short hot star: the pop on the contact frame, gone in six frames
+			name = "pop",
+			tex = Lib.PfChunkStar,
+			at = "torso",
+			size = { { 0, 1 }, { 1, 0 } },
+			life = { 0.1 },
+			count = 1,
+			colour = "light",
+			bright = 2,
+			emit = 0.3,
+			rot = { -180, 180 },
+			z = 2,
+			hot = true,
+		},
+		{
+			-- a drawn burst of flame that plays once and swells as it burns out
+			name = "flame burst",
+			tex = Lib.VsFlameBurst,
+			at = "torso",
+			size = { { 0, 0.8 }, { 1, 1.1 } },
+			life = { 0.24 },
+			count = 1,
+			colour = "light",
+			over = AGE,
+			bright = 2.2,
+			emit = 0.5,
+			transp = { { 0, 0 }, { 0.7, 0.1 }, { 1, 1 } },
+			rot = { -180, 180 },
+			z = 1.8,
+		},
+		{
+			-- the cluster: flame puffs thrown a short way that grow, rise and darken together
+			name = "flames",
+			tex = Lib.PfFire50,
+			at = "torso",
+			size = { { 0, 0.2 }, { 0.3, 0.42, 0.08 }, { 1, 0.55, 0.1 } },
+			life = { 0.25, 0.4 },
+			count = 7,
+			colour = "light",
+			over = AGE,
+			bright = 2.2,
+			emit = 0.5,
+			transp = { { 0, 0 }, { 0.6, 0.1 }, { 1, 1 } },
+			speed = { 8, 14 },
+			drag = 9,
+			accel = RISE,
+			spread = { 180, 180 },
+			rot = { -180, 180 },
+			z = 1.6,
+		},
+		{
+			-- a few short hot lines shot out of the centre
+			name = "licks",
+			tex = Lib.PfStreak,
+			at = "torso",
+			orient = "along",
+			size = {
+				{ 0, 0 },
+				{ 0.22, 0.6, 0.07 },
+				{ 0.31, 1, 0.1 },
+				{ 0.47, 0.6, 0.07 },
+				{ 1, 0 },
+			},
+			life = { 0.1, 0.3 },
+			count = 6,
+			colour = "light",
+			bright = 3,
+			emit = 0.5,
+			speed = { 15, 20 },
+			drag = 7,
+			spread = { 180, 180 },
+			z = 1.5,
+			hot = true,
+		},
+		{
+			-- embers: up in the first fifth of their life, then down, drifting upward, outliving the flames
+			name = "embers",
+			tex = Lib.OffCenteredSpec17,
+			at = "torso",
+			size = { { 0, 0 }, { 0.2, 0.24, 0.07 }, { 1, 0 } },
+			life = { 0.35, 0.7 },
+			count = 10,
+			colour = "light",
+			over = { P.light, P.light, P.mid },
+			bright = 2.5,
+			emit = 0.6,
+			speed = { 8, 22 },
+			drag = 6,
+			accel = Vector3.new(0, 5, 0),
+			spread = { 180, 180 },
+			z = 1.5,
+		},
+		-- the last hit: one fireball that swells and burns dark, more flames thrown further, more embers
+		{
+			name = "fireball",
+			tex = Lib.VsPuffExplosion,
+			at = "torso",
+			size = { { 0, 1.1 }, { 1, 1.6 } },
+			life = { 0.3 },
+			count = 1,
+			colour = "light",
+			over = AGE,
+			bright = 2.2,
+			emit = 0.5,
+			transp = { { 0, 0 }, { 0.7, 0.1 }, { 1, 1 } },
+			rot = { -180, 180 },
+			z = 1.7,
+			finisher = true,
+		},
+		{
+			name = "more flames",
+			tex = Lib.PfFire50,
+			at = "torso",
+			size = { { 0, 0.25 }, { 0.3, 0.55, 0.1 }, { 1, 0.7, 0.12 } },
+			life = { 0.3, 0.5 },
+			count = 8,
+			colour = "light",
+			over = AGE,
+			bright = 2.2,
+			emit = 0.5,
+			transp = { { 0, 0 }, { 0.6, 0.1 }, { 1, 1 } },
+			speed = { 11, 17 },
+			drag = 9,
+			accel = RISE,
+			spread = { 180, 180 },
+			rot = { -180, 180 },
+			z = 1.6,
+			finisher = true,
+		},
+		{
+			name = "more embers",
+			tex = Lib.OffCenteredSpec17,
+			at = "torso",
+			size = { { 0, 0 }, { 0.2, 0.28, 0.08 }, { 1, 0 } },
+			life = { 0.45, 0.9 },
+			count = 10,
+			colour = "light",
+			over = { P.light, P.light, P.mid },
+			bright = 2.5,
+			emit = 0.6,
+			speed = { 12, 28 },
+			drag = 6,
+			accel = Vector3.new(0, 5, 0),
+			spread = { 180, 180 },
+			z = 1.5,
+			finisher = true,
+		},
+	}
+end
+
 -- FROST (third build, 2026-12-05), built from a study like the Boxer's tenth hit: vault note "63 VFX Creation/M1 Hit
 -- Effects - Study of the Owner's References and Four Opened Pro Files", section "Frost".
 -- THE REFERENCE is the owner's own: Frigid Rush's rush hits (`2fwT64lFtao` 5.15-5.77 s; sheets and close-ups in
