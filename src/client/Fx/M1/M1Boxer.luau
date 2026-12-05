@@ -1,45 +1,29 @@
 --!strict
--- M1Boxer - the Boxer's M1 effects, seventh version (2026-12-04), built from its references and nothing else
--- (design/vfx/remake_all_v1.md, the first example of the effect remake).
--- HOW IT GOT HERE. Five versions were each a patch on the last, answering the owner's latest note; the owner: "rather
--- than editing a created vfx, its better to start from scratch because my suggestions dont really make the whole vfx
--- better its just a bandaid ... look at references of similar vfx ... and go off of that". The sixth was built from two
--- references but three critics, each comparing its frames with the references' frames, found it did not match: a soft
--- centre blob with twelve hairlines scattered at random and dots that sat on the victim like buttons, where the
--- references are a ring of dashes that clears the body, and white on a pale floor where the references have contrast.
+-- M1Boxer - the Boxer's M1 effects (design/vfx/remake_all_v1.md, the first example of the effect remake).
+-- The HIT is the tenth version (2026-12-05) and the first built from a written study instead of a look: vault note
+-- "63 VFX Creation/M1 Hit Effects - Study of the Owner's References and Four Opened Pro Files". Nine earlier versions
+-- were built from quick looks at references and all were rejected; the owner: "simply watching and skimming is not
+-- enough ... compare them to our downloaded vfx that we can open in studio ... only once we know how to create a good
+-- vfx do we make one".
 -- WHICH REFERENCES, in the owner's words: "use either my vfx references from youtube or battleground games but look at
--- M1S not moves"; "the best battlegrounds for vfx is probably either TSB or heroes battlegrounds, and the NEWER ones".
--- GPO and the old TSB characters are combat-flow references, not effect references.
--- WHAT THE REFERENCES SHOW, frame by frame at 60 a second (sheets and clips: study/refs/vfx_m1/):
---   Heroes Battlegrounds, five newer characters' M1s (Human Architect, Mastered Explosion Hero, Lovesick Killer, Winged
---     Assassin, Full Throttle): nothing before contact on most hits and never a trail on a bare fist; on the contact
---     frame the victim turns flat white; a frame or two later a soft white burst half to one body width for two or
---     three frames, then eight to twelve thin dashes in a ring round the victim flying out together, gone eight to
---     twelve frames after contact. The last hit holds the flash longer and launches; its extra effects are each
---     character's own theme.
---   The Strongest Battlegrounds, six newer characters: no shared burst at all (KJ's plain fists show nothing); one
---     shape per hit, within two body widths, gone in six to ten frames; nothing in the wind-up of hits one to three.
---   Frigid Rush, the rush hits (the owner's own reference): a spiky star at full size on the contact frame, a third
---     of that a frame later, gone on the fourth; then thin needles seen flying.
---   The owner's punch-swing picks (V13, V16, V20-V23) are all charged or special punches: their fastest punches show
---     almost nothing on the swing itself.
+-- M1S not moves"; newer TSB and Heroes Battlegrounds characters. GPO and old TSB are combat-flow references only.
+-- WHAT THE STUDY FOUND (two videos of M1 hits and four opened files agree):
+--   the core is a DRAWN impact shape, three to four studs, at full size on the contact frame, gone in under a fifth of
+--   a second; thin lines shoot out of the centre and their size goes UP and then down, so they read as flying out; a
+--   soft glow and a thin ring open behind; a few sparkles finish it; everything glows; everything rides the victim.
 -- SO:
 --   WIND-UP  nothing on hits one to three; a small glint on the cocked fist before the last hit only.
 --   SWING    two hairlines behind the fist while it travels, gone when the arm is out. Nothing round, nothing radial:
 --            those shapes belong to the hit, so a miss looks like a miss.
---   HIT      a POP (the centre the owner picked, 10 on the board) that peaks for one frame at about a body width and
---            collapses, on a soft haze; and a CROWN: thin dashes thrown outward in a ring that stands ACROSS the blow,
---            so from behind the attacker it circles the victim and clears both bodies. They are a couple of studs out
---            within a frame, slow together about three and a half studs out, and vanish on the same frame. Half the
---            dashes are near-black: white ones read over bodies and sky, dark ones over a pale floor (white alone
---            vanished on the lobby's cream floor, measured from the film).
---   LAST HIT the same, a notch bigger (M1Fx scales it), with more dashes, some in the kit's pale yellow.
--- No dots (they sat on the victim's chest like buttons and were invisible over the floor), no ring drawing (it read as
--- a soap bubble), no smoke, no gravity, no delays, no lifetime ranges, no orange.
--- The game holds the hit's particles nearly still through the hit-stop (M1Fx.freeze), so the pop hangs at its peak
--- with the frozen bodies and then everything lets go.
--- The hit stays where it landed (`world`) and sits above the chest so the attacker's own camera sees it over their
--- glove (`hitLift`). Swing sizes are in studs, hit sizes in the victim's torso heights. Textures: Config/VfxLibrary.
+--   HIT      the layers and textures of two files in the owner's downloads: TSBG HitEffect1 (flipbook burst, sixteen
+--            streaks) and battlegroundsFile MainHit (chunky star, glow, thin ring, sparkles). All locked to the torso.
+--   LAST HIT the same, a notch bigger (M1Fx scales it), plus MainHit's cracked burst and more streaks in yellow.
+-- BRIGHTNESS IS NOT THE FILES'. They run at 10 to 18, fully additive; in this game's light (pale cream floor, bloom)
+-- that clips every layer into one white ball. The core shapes here are part-additive at 1.6 to 2.4 so their drawing
+-- survives; only the thin streaks and sparkles are bright. Checked layer by layer in a play test, not by guess.
+-- No orange, no smoke, no dark copies, no delays.
+-- The game holds the hit's particles nearly still through the hit-stop (M1Fx.freeze).
+-- Swing sizes are in studs, hit sizes in the victim's torso heights. Textures: Config/VfxLibrary.
 --
 -- A STREAK MUST BE TURNED A QUARTER TURN (`rot = { 90 }`) to lie along its flight: Lib.LibLight's line runs across the
 -- particle, so without the turn every streak slid sideways like a shard (the owner saw it on every M1; measured in
@@ -140,131 +124,156 @@ return {
 		},
 	},
 
-	-- At the contact. Sizes x the torso height (R6: 2 studs); speeds in torso heights a second.
-	-- NINTH VERSION (2026-12-05), from the owner's own M1 reference: Skater Studios' "Battleground Combat System"
-	-- (`m3-0fIT9P9E`; frames in study/refs/vfx_m1/owner_hits/sk_m1_30fps.jpg). The eighth was "too slow, small, and
-	-- looks like a blob", and was left behind in the air when the victim moved ("the vfx isnt attached to the victims
-	-- torso which looks weird").
-	-- WHAT THAT REFERENCE'S M1 HIT IS, frame by frame at 30 a second: on the contact frame a white glow behind the
-	-- victim's upper body with thin sharp rays sticking out past the body's outline; one frame later a thin
-	-- see-through shock ring already wider than the body, with thin spark lines; the ring keeps opening and fades; all
-	-- of it is gone within five or six frames (about 0.2 s). It is fast, it is wider than the torso, and it rides the
-	-- victim.
-	-- THE PARTICLES, planned before any drawing was picked:
-	--   1 glow    a soft round white light behind the torso for a frame or two. Round; never a star.
-	--   2 rays    the explosion: one star of many THIN straight rays of uneven length out of one centre, at full size
-	--             at once, gone in three frames. Thin rays, so it cannot become a blob; straight, so it cannot read as
-	--             a slash.
-	--   3 ring    one thin see-through ring that opens fast from torso width to about twice that and fades as it goes.
-	--   4 sparks  eight short thin lines thrown out of the centre, each along its own flight, gone in five frames.
-	-- Every layer is locked to the victim's torso, so the hit travels with the body it landed on.
+	-- At the contact. Sizes x the torso height (R6: 2 studs, so 1 here is 2 studs); speeds in torso heights a second.
+	-- TENTH VERSION (2026-12-05), the first one built from a STUDY instead of a look: vault note "M1 Hit Effects - Study
+	-- of the Owner's References and Four Opened Pro Files". The layers and their numbers are the artists' own, read out
+	-- of two files in the owner's downloads: `Roblox_TSBG_Combat.rbxl` HitEffect1 (the simplest real M1 hit: a flipbook
+	-- burst and sixteen streaks) and `battlegroundsFile.rbxl` MainHit (the chunky star, the glow, the thin ring, the
+	-- sparkles). The textures are theirs too.
+	-- What every source agrees on, and nine earlier versions did not do: the core is a DRAWN impact shape, 3 to 4 studs
+	-- across, shown for under a fifth of a second and shrinking; thin lines shoot out of the centre and their size goes
+	-- UP and then down, so they read as flying out; a soft glow and a thin ring open behind; a few sparkles finish it;
+	-- no dark layers; everything is locked to the victim. The files are fully additive at brightness 10 to 18; here
+	-- that clipped to a white ball, so the core shapes are part-additive and far dimmer (see the header).
 	hit = {
 		{
+			-- MainHit "Flare"/"Bloom": one soft glow opening behind everything
 			name = "glow",
 			tex = Lib.MxGlow,
 			at = "torso",
-			size = { { 0, 0.5 }, { 1, 0.6 } },
-			life = { 0.045 },
+			size = { { 0, 0.4 }, { 1, 1.5 } },
+			life = { 0.25 },
 			count = 1,
-			colour = "white",
+			colour = "yellow",
+			bright = 1.2, -- the files run far brighter, but in this game's light and bloom that was one white ball (seen in the game)
+			emit = 1,
+			transp = { { 0, 0.8 }, { 0.5, 0.9 }, { 1, 1 } },
+			z = 0.5,
+		},
+		{
+			-- MainHit "Ring": a thin ring, 0.8 to 2.5 studs over a third of a second
+			name = "ring",
+			tex = Lib.PfThinRing,
+			at = "torso",
+			size = { { 0, 0.4 }, { 0.57, 1.22 }, { 1, 1.25 } },
+			life = { 0.3 },
+			count = 1,
+			colour = "yellow",
 			bright = 2,
 			emit = 1,
-			transp = { { 0, 0.6 }, { 1, 1 } },
-			z = 1.4,
+			transp = { { 0, 0 }, { 0.5, 0 }, { 1, 1 } },
+			z = 1,
 		},
 		{
-			-- the rays' dark twin, a little larger: on the pale lobby floor white rays alone vanish (seen in the game),
-			-- so the star gets a drawn dark edge
-			name = "rays ink",
-			tex = Lib.VsRayStar,
+			-- TSBG "hit": the flipbook burst, four studs, played once in a fifth of a second
+			name = "burst",
+			tex = Lib.PfHitBurst,
 			at = "torso",
-			size = { { 0, 1.05 }, { 0.5, 1.1 }, { 1, 0.45 } },
-			life = { 0.055 },
-			count = 1,
-			colour = "ink",
-			bright = 1,
-			emit = 0,
-			transp = { { 0, 0.15 }, { 0.6, 0.25 }, { 1, 1 } },
-			rot = { -180, 180 },
-			z = 1.8,
-		},
-		{
-			name = "rays",
-			tex = Lib.VsRayStar,
-			at = "torso",
-			size = { { 0, 0.95 }, { 0.5, 1 }, { 1, 0.4 } },
-			life = { 0.055 },
+			size = { { 0, 1.9 }, { 1, 1.9 } },
+			life = { 0.2 },
 			count = 1,
 			colour = "white",
-			bright = 4,
-			emit = 0.8,
-			transp = { { 0, 0 }, { 0.6, 0.1 }, { 1, 1 } },
+			bright = 1.6,
+			emit = 0.35, -- fully additive, the burst and the star added up to a white ball on the pale lobby (seen twice in the game)
+			transp = { { 0, 0 }, { 0.75, 0 }, { 1, 1 } },
 			rot = { -180, 180 },
 			z = 2,
 		},
 		{
-			name = "ring",
-			tex = Lib.LibRing,
+			-- MainHit "Smol": the chunky fat-pointed star, three studs shrinking to nothing in a sixth of a second
+			name = "star",
+			tex = Lib.PfChunkStar,
 			at = "torso",
-			size = { { 0, 0.4 }, { 0.35, 0.75 }, { 1, 0.95 } },
-			life = { 0.12 },
+			size = { { 0, 1.55 }, { 1, 0 } },
+			life = { 0.17 },
 			count = 1,
-			colour = "yellow",
-			bright = 3,
-			emit = 0.5,
-			transp = { { 0, 0.35 }, { 0.4, 0.6 }, { 1, 1 } },
-			z = 1.6,
+			colour = "hot",
+			bright = 2.4,
+			emit = 0.45,
+			rot = { -180, 180 },
+			z = 2,
+			hot = true,
 		},
 		{
-			name = "sparks",
-			tex = Lib.LibLight,
+			-- TSBG "Shardes": sixteen thin streaks shooting out; size rises to full at 30 % of life, then falls
+			name = "streaks",
+			tex = Lib.PfStreak,
 			at = "torso",
 			orient = "along",
-			rot = ALONG,
-			size = { { 0, 0.2 }, { 0.5, 0.16 }, { 1, 0 } },
-			life = { 0.09 },
-			count = 8,
+			size = {
+				{ 0, 0 },
+				{ 0.22, 1.25, 0.14 },
+				{ 0.31, 2.1, 0.2 },
+				{ 0.47, 1.28, 0.15 },
+				{ 1, 0 },
+			},
+			life = { 0.1, 0.3 },
+			count = 16,
 			colour = "white",
-			bright = 5,
+			bright = 4,
 			emit = 1,
-			speed = { 24, 30 },
-			drag = 14,
+			transp = { { 0, 0 }, { 1, 0 } },
+			speed = { 15, 20 },
+			drag = 7,
 			spread = { 180, 180 },
-			squash = HAIR,
 			z = 1.5,
 			hot = true,
 		},
-		-- the last hit, dash and charged punch: a second ring and more sparks (M1Fx scales the whole hit up a notch)
 		{
-			name = "second ring",
-			tex = Lib.LibRing,
+			-- MainHit "Sparkles": six small four-point stars thrown hard into a heavy drag
+			name = "sparkles",
+			tex = Lib.PfSparkle,
 			at = "torso",
-			size = { { 0, 0.3 }, { 0.35, 0.6 }, { 1, 0.75 } },
-			life = { 0.14 },
-			count = 1,
-			colour = "yellow",
-			bright = 2.5,
-			emit = 0.8,
-			transp = { { 0, 0.3 }, { 0.4, 0.55 }, { 1, 1 } },
-			z = 1.6,
-			finisher = true,
-		},
-		{
-			name = "more sparks",
-			tex = Lib.LibLight,
-			at = "torso",
-			orient = "along",
-			rot = ALONG,
-			size = { { 0, 0.24 }, { 0.5, 0.2 }, { 1, 0 } },
-			life = { 0.1 },
+			size = { { 0, 0 }, { 0.093, 0.28, 0.13 }, { 1, 0 } },
+			life = { 0.2, 0.4 },
 			count = 6,
 			colour = "yellow",
 			bright = 5,
 			emit = 1,
-			speed = { 28, 34 },
-			drag = 14,
+			speed = { 12.5, 32.5 },
+			drag = 35,
 			spread = { 180, 180 },
-			squash = HAIR,
+			rot = { -90, 90 },
+			spin = { -100, 100 },
+			z = 1.5,
+		},
+		-- the last hit, dash and charged punch: MainHit's cracked burst behind the star, and more streaks
+		{
+			name = "crack",
+			tex = Lib.PfCrack,
+			at = "torso",
+			size = { { 0, 1.1 }, { 1, 2.4 } },
+			life = { 0.3 },
+			count = 1,
+			colour = "yellow",
+			bright = 3,
+			emit = 1,
+			transp = { { 0, 0 }, { 0.5, 0.2 }, { 1, 1 } },
+			rot = { 0, 180 },
+			z = 1.8,
+			finisher = true,
+		},
+		{
+			name = "more streaks",
+			tex = Lib.PfStreak,
+			at = "torso",
+			orient = "along",
+			size = {
+				{ 0, 0 },
+				{ 0.22, 1.4, 0.14 },
+				{ 0.31, 2.3, 0.2 },
+				{ 0.47, 1.4, 0.15 },
+				{ 1, 0 },
+			},
+			life = { 0.15, 0.35 },
+			count = 10,
+			colour = "yellow",
+			bright = 4,
+			emit = 1,
+			transp = { { 0, 0 }, { 1, 0 } },
+			speed = { 18, 24 },
+			drag = 7,
+			spread = { 180, 180 },
 			z = 1.5,
 			finisher = true,
 		},

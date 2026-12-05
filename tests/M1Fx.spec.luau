@@ -211,25 +211,17 @@ return {
 		end)
 	end,
 
-	-- The owner, 2026-12-04, on a hit whose layers each had their own lifetime range, speed range, gravity and delay:
-	-- "the particles are not coordinated whatsoever and seem to emit/disappear on their own without consideration of
-	-- the other particles that are meant to all act as a group to make a clean impact". The references (Frigid Rush,
-	-- Heroes Battlegrounds M1s) run in beats (pop, dashes, dots) and each beat's pieces come and go together.
-	["each beat of the Boxer's hit comes and goes as one group"] = function()
+	["the Boxer's hit follows the studied pro hits"] = function()
+		-- vault: "M1 Hit Effects - Study of the Owner's References and Four Opened Pro Files" (2026-12-05)
 		for _, layer in KITS.Boxer.hit do
 			assert((layer.delay or 0) == 0, `{layer.name} arrives late`)
-			assert(not layer.accel, `{layer.name} falls on its own`)
-			assert(
-				(layer.life[2] or layer.life[1]) == layer.life[1],
-				`{layer.name}: a range of lifetimes ends piece by piece`
-			)
+			assert(not layer.world, `{layer.name} must ride the victim, not stay in the air`)
 			if layer.speed then
 				assert(
-					layer.speed[2] <= layer.speed[1] * 1.5,
-					`{layer.name}: speeds this far apart are not one front`
+					layer.size[1][2] == 0,
+					`{layer.name}: a flying piece starts at nothing and grows`
 				)
-				local last = layer.size[#layer.size]
-				assert(last[2] == 0, `{layer.name} must shrink to nothing as its beat ends`)
+				assert(layer.size[#layer.size][2] == 0, `{layer.name} must shrink to nothing`)
 			end
 		end
 	end,
@@ -283,11 +275,11 @@ return {
 	["sizes are sized to their unit: a hit stays near the torso"] = function()
 		for kitName, k in KITS do
 			for _, layer in k.hit do
-				-- at most about 1.7 torso heights across before the finisher's 1.25 (the references' one-frame peak is
-				-- about a body width)
+				-- cores are 3 to 4 studs and one soft glow opens to 6 (the pro files, 2026-12-05); nothing bigger than that
+				-- on a plain hit
 				if not layer.finisher and layer.orient ~= "screen" then
 					assert(
-						peak(layer.size) * 2 <= 3.4,
+						peak(layer.size) * 2 <= 6.2,
 						`{kitName} hit {layer.name} is {peak(layer.size) * 2} torsos`
 					)
 				end

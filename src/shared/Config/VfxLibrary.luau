@@ -197,6 +197,14 @@ local VfxLibrary: { [string]: Texture } = {
 	VsRayStar = t(1033, "vfxstudio", "pureblast", 2512988643, 1, 1, 1),
 	-- The Boxer's burst (2026-12-05): four chunky, blunt, spiky blast drawings (the owner's pick 9 from the board).
 	ImpactPow = t(1034, "blue", "Impact15", 12800351103, 2, 2, 4),
+	-- From the pro M1 hit effects in the owner's downloads (2026-12-05; vault "M1 Hit Effects - Study of the Owner's
+	-- References and Four Opened Pro Files"). Numbered from 1201.
+	PfHitBurst = t(1201, "downloads", "TSBG HitEffect1 hit", 10198439352, 4, 4, 16), -- a small star burst, played once
+	PfStreak = t(1202, "downloads", "TSBG HitEffect1 Shardes", 7994629137, 1, 1, 1), -- one thin streak, lying along X
+	PfChunkStar = t(1203, "downloads", "battlegrounds MainHit Smol", 10310285221, 1, 1, 1), -- chunky eight-point star
+	PfThinRing = t(1204, "downloads", "battlegrounds MainHit Ring", 1084991215, 1, 1, 1), -- thin ring, fine radial texture
+	PfSparkle = t(1205, "downloads", "battlegrounds MainHit Sparkles", 10310289435, 1, 1, 1), -- small four-point star
+	PfCrack = t(1206, "downloads", "battlegrounds MainHit Crack", 10516131606, 1, 1, 1), -- spiky burst with crack tendrils
 	MxGlow = t(1101, "masterclass", "soft glow", 284205403, 1, 1, 1),
 	MxBurstA = t(1102, "masterclass", "impact burst A", 115257157082446, 4, 4, 16),
 	MxBurstB = t(1103, "masterclass", "impact burst B", 13736993818, 4, 4, 16),
