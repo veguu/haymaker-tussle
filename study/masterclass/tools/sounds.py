@@ -116,6 +116,15 @@ def spike():
     #   catch  nothing yet: "none have an actual catch sound only sparkle"
     # Every loud moment is on its frame (boom), the slam is the loudest, and nothing is added.
     C=lambda n: L("cube1/"+n)
+    if PUNCH=="slow":
+        # A pacing test (2026-12-05). The owner on version 12: "the cube spike has potential but the sounds cut off so fast, i think the move itself spans way
+        # too swwiftly so that it lacks impact". Same sounds, played nearly whole, for the footage slowed by tools/retime.sh:
+        # 0:75:1 75:100:1.5 100:118:3.5 118:148:2 148:192:1 , which moves the slam from frame 100 to 113 and the burst from 118 to 176.
+        m=Mix(6.5); sl=C("slam_81133751975280"); sp=C("spike_100038833815438"); w=C("fall_138890894929151"); b=C("burst_121266165210124"); t=loud_at(b)
+        ts=cutfade(C("toss_119868279005714"),0,.15); boom(m,ts,24,as_loud(ts,sl,-5,-12)); boom(m,sp,75,as_loud(sp,sl,-5,-3))
+        w=cutfade(w,0,loud_at(w,1.)+4/60,out=4/60); m.put(w/np.abs(w).max(),110,as_loud(w,sl,-5,-8),at=loud_at(w,1.))
+        boom(m,cutfade(sl,0,loud_at(sl)+58/60,out=22/60),113,-5)                             # the slam rings a full second, gone 5 frames before the burst
+        b2=cutfade(b,t-.03,len(b)/48000,out=.2,inn=.02); boom(m,b2,176,as_loud(b2,sl,-5,-2)); return m   # the burst plays to its own end
     sl=C("slam_81133751975280"); sl=cutfade(sl,0,loud_at(sl)+17/60,out=9/60)
     boom(m,cutfade(C("toss_119868279005714"),0,.15),24,as_loud(cutfade(C("toss_119868279005714"),0,.15),sl,-5,-12))
     boom(m,C("spike_100038833815438"),75,as_loud(C("spike_100038833815438"),sl,-5,-3))

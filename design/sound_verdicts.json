@@ -13135,6 +13135,34 @@
      "a wet splat 0.11"
     ]
    }
+  },
+  {
+   "id": "film-dawn-cannon-v11",
+   "date": "2026-12-05",
+   "verdict": "liked",
+   "theme": "beam",
+   "rung": "skill",
+   "kind": "words only",
+   "sure": true,
+   "what": "Film '6 Dawn Cannon - your picks': the owner's own two picks (ids 97447933582876 and 128103678853892) played whole, the charge from frame 14, the beam's boom one frame before the shot. The first whole skill sound approved",
+   "words": "ok the dawn cannon is great",
+   "reading": [],
+   "files": [],
+   "source": "chat 2026-12-05"
+  },
+  {
+   "id": "film-cube-spike-v12",
+   "date": "2026-12-05",
+   "verdict": "mixed",
+   "theme": "cube",
+   "rung": "skill",
+   "kind": "words only",
+   "sure": true,
+   "what": "Film '9 Cube Spike - your marks': sounds the owner marked good for each beat, each loud moment on its frame; the slam faded out after 17 frames and the burst after 30 because the next event comes that soon",
+   "words": "the cube spike has potential but the sounds cut off so fast, i think the move itself spans way too swwiftly so that it lacks impact",
+   "reading": [],
+   "files": [],
+   "source": "chat 2026-12-05"
   }
  ],
  "references": [
