@@ -3,7 +3,9 @@ Frozen Harbour's floor finished to the standard of Quarry's, his benchmark (`Are
 Harbour's OWN materials. Meadow's method (meadow_floor.py): EVERY MATERIAL BOUNDARY IS GEOMETRY. The floor is cut into
 pieces on one plane that share their outlines, each its own mesh with one flat colour and its own fine tile:
 
-  Floor_Snow    fresh snow: the ground image (one calm middle value, bluer hollows a small step down), grain A
+  Floor_Snow    fresh snow: the ground image (one calm middle value, bluer hollows a step down), grain A, and over
+                them the SNOW TILE (m2b, 2026-12-04, his B "deep powder": shaded bumps at real size, 512 px over 24
+                studs, lit on the sun side, blue on the other; the hollows bluer and wider)
   Floor_Trod    trodden snow: a step darker and greyer, a scalloped outline (boot lobes), grain B (prints pressed in)
   Floor_Lip     the slim blue shadow inside a trodden stand's SUNWARD edge (the step down from the fresh snow)
   Floor_Packed  packed snow: the hard blue-grey cores where the wear is hardest, off the middle of their stand, tile C
@@ -16,12 +18,12 @@ pieces on one plane that share their outlines, each its own mesh with one flat c
 
     python harbour_floor_cut.py images [<out>]   # ground.png, ground_ice.png (1024 over 368 studs), grain_snow.png (512,
                                                  # 16 studs), grain_trod.png, packed_tile.png (256, 8 studs), ice_tile.png
-                                                 # (512, 24 studs), tiles_look.jpg
+                                                 # (512, 24 studs), snow_tile.png (512, 24 studs), tiles_look.jpg
     python harbour_floor_cut.py shapes [<out>]   # shapes.json + pieces.json: the cut pieces, with the counts. RUN THIS
                                                  # BEFORE harbour.py: Blender's Python has no scipy, so the build reads
                                                  # the two files from the default <out> (and refuses stale ones)
     python harbour_floor_cut.py over [<out>]     # over.jpg: straight down, flat (roads and rings only)
-    python harbour_floor_cut.py studio <out> ground=<id> ground_ice=<id> grain_snow=<id> grain_trod=<id> packed_tile=<id> ice_tile=<id>
+    python harbour_floor_cut.py studio <out> ground=<id> ground_ice=<id> grain_snow=<id> grain_trod=<id> packed_tile=<id> ice_tile=<id> snow_tile=<id>
                                                  # floor_setup.luau: colours, Materials and Textures once the meshes are in
     <out> defaults to design/maps/out/suite/harbour_floor_cut
 
@@ -61,8 +63,8 @@ SUN = math.atan2(-0.545, -0.650)  # the side the sun stands on (Lighting:GetSunD
 
 C = {
     "SNOW": (196, 204, 216),
-    "HOLLOW": (176, 189, 210),
-    "HOLLOW_AT": 0.56,
+    "HOLLOW": (160, 176, 204),  # m2b B: was 176, 189, 210
+    "HOLLOW_AT": 0.5,  # m2b B: was 0.56 (wider hollows)
     "DRIFT": 3.0,
     "PART": {"snow": (196, 204, 216), "trod": (166, 174, 186), "lip": (144, 156, 178), "packed": (154, 168, 191), "frost": (186, 198, 214), "ice": (100, 140, 170)},
     "G_SNOW_DARK": (158, 172, 196),
@@ -99,6 +101,7 @@ C = {
     "ICE_GAP_VARY": 5.0,
     "GRAIN_SHARP": 0.45,  # m2 (his C): every fine tile's blur times this (the grains were soft, not small)
     "ICE_TILE": {"studs": 24.0, "strength": 1.0, "bubbles": 60, "at": 0.47, "seed": 31},
+    "SNOW_TILE": {"studs": 24.0, "seed": 51, "light": (214, 220, 230), "shade": (150, 166, 196)},  # m2b, his B
 }
 
 # layer -> (mesh, Material, Reflectance, fine tile, its studs, ground image)
@@ -640,6 +643,25 @@ def ice_tile(size=512):
     return Image.fromarray(np.clip(rgba, 0, 255).astype(np.uint8), "RGBA")
 
 
+def snow_tile(size=512):
+    """The SNOW TILE (m2b, his B "deep powder"): whole bumps of fresh powder at real size, each lit on its sun side and
+    blue on the other: the slope itself, no outline anywhere, no bright fleck (the lit side is a few steps over the snow).
+    RGBA over Floor_Snow's picture and grain."""
+    k = C["SNOW_TILE"]
+    px, seed = size / k["studs"], k["seed"]
+    h = _pnoise(size, 1.3 * px, seed) * 0.75 + _pnoise(size, 0.6 * px, seed + 1) * 0.25
+    gy, gx = np.gradient(h)
+    sl = gx * -0.65 + gy * -0.55
+    sl = np.clip(sl / (np.percentile(np.abs(sl), 97) + 1e-9), -1, 1)
+    up, dn = np.maximum(sl, 0), np.maximum(-sl, 0)
+    light, shade = np.array(k["light"], float), np.array(k["shade"], float)
+    out = np.zeros((size, size, 4))
+    w = up + dn + 1e-9
+    out[..., :3] = (light * up[..., None] + shade * dn[..., None]) / w[..., None]
+    out[..., 3] = np.clip(up * 0.35 + dn * 0.6, 0, 1) * 255
+    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), "RGBA")
+
+
 def ice_cells():
     """The ice on harbour_floor's 2-stud grid, [j, i] as its arrays (for Config/HarbourIce): a cell is ice when most of
     it lies inside the smooth outlines."""
@@ -662,7 +684,7 @@ def over(S, px=3):
     return im
 
 
-IMAGES = {"ground": ground, "ground_ice": ground_ice, "grain_snow": grain_snow, "grain_trod": grain_trod, "packed_tile": packed_tile, "ice_tile": ice_tile}
+IMAGES = {"ground": ground, "ground_ice": ground_ice, "grain_snow": grain_snow, "grain_trod": grain_trod, "packed_tile": packed_tile, "ice_tile": ice_tile, "snow_tile": snow_tile}
 
 
 def write_studio(out, ids):
@@ -677,7 +699,7 @@ def write_studio(out, ids):
             mesh, *C["PART"][key], material, refl, ('"%s"' % tile) if tile else "nil", size, ('"%s"' % ground_) if ground_ else "nil"))
     lua = """-- GENERATED by design/maps/suite/harbour_floor_cut.py (studio): the cut floor's colours, Materials and Textures on
 -- ServerStorage.HT_Maps.Harbour, after studio_art_harbour_art_floor.luau put the meshes in. Run in EDIT.
-local IDS = { ground = %(ground)s, ground_ice = %(ground_ice)s, grain_snow = %(grain_snow)s, grain_trod = %(grain_trod)s, packed_tile = %(packed_tile)s, ice_tile = %(ice_tile)s }
+local IDS = { ground = %(ground)s, ground_ice = %(ground_ice)s, grain_snow = %(grain_snow)s, grain_trod = %(grain_trod)s, packed_tile = %(packed_tile)s, ice_tile = %(ice_tile)s, snow_tile = %(snow_tile)s }
 local PIECES = {
 %(rows)s
 }
@@ -732,14 +754,20 @@ for _, e in PIECES do
 	elseif g then
 		g:Destroy()
 	end
-	for _, name in { "HT_SnowGrain", "HT_PackedTile", "HT_IceTile" } do
+	local extra = if e.part == "Floor_Snow" then "HT_SnowTile" else nil
+	for _, name in { "HT_SnowGrain", "HT_PackedTile", "HT_IceTile", "HT_SnowTile" } do
 		local old = p:FindFirstChild(name)
-		if old and not (e.tile and TILE_NAME[e.tile] == name) then old:Destroy() end
+		if old and not (e.tile and TILE_NAME[e.tile] == name) and name ~= extra then old:Destroy() end
 	end
 	if e.tile then
 		local t = texture(p, TILE_NAME[e.tile], 2)
 		t.Texture, t.Transparency, t.Color3 = "rbxassetid://" .. IDS[e.tile], 0, Color3.new(1, 1, 1)
 		anchor(t, p, e.tileSize, 0)
+	end
+	if extra then -- the fresh snow's own tile (his B), over the picture and the grain
+		local t = texture(p, extra, 2)
+		t.Texture, t.Transparency, t.Color3 = "rbxassetid://" .. IDS.snow_tile, 0, Color3.new(1, 1, 1)
+		anchor(t, p, 24, 0)
 	end
 	local names = {}
 	for _, ch in p:GetChildren() do if ch:IsA("Texture") then table.insert(names, ch.Name) end end

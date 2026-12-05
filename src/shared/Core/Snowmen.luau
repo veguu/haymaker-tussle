@@ -49,6 +49,8 @@ export type Params = {
 	coal: number, -- coal bits thrown
 	ring: { grow: number, size: Range }, -- the snow ring: seconds it grows, studs across from and to
 	moundPoof: number, -- seconds the snow mound takes to shrink away at the smash
+	vanish: number, -- seconds a leftover piece (carrot, hat, arms, scarf, coal) stays once it has settled
+	vanishTime: number, -- seconds it then takes to shrink away
 	powder: number, -- powder puffs in the burst
 	sparkles: number,
 	see: number, -- studs: farther from the camera than this, a standing snowman is not checked or moved
@@ -124,6 +126,8 @@ function Snowmen.problems(p: any): { string }
 	num(p.sparkles, "sparkles", 0)
 	num(p.see, "see", 0)
 	num(p.moundPoof, "moundPoof", 0.05)
+	num(p.vanish, "vanish", 0)
+	num(p.vanishTime, "vanishTime", 0.05)
 	local c = p.carrot
 	if type(c) ~= "table" then
 		table.insert(out, "carrot must be a table")

@@ -134,6 +134,10 @@ return {
 			last = k
 		end
 		assert(P.chunks.poof > 0 and P.chunks.poof < 1 and P.moundPoof < 1, "gone within a second")
+		assert(
+			P.vanish == 1 and P.vanishTime > 0 and P.vanishTime < 0.5,
+			"the leftovers: 1 s after they settle (his rule)"
+		)
 	end,
 
 	["the snow ring grows, fades and is gone"] = function()
