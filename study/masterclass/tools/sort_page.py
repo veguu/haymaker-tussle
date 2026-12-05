@@ -1,7 +1,7 @@
 """A sorting round over a whole pool of sounds: numbered, in a hidden shuffled order, each marked good / ok / bad, with room for a word on what it suits.
   python tools/sort_page.py <round name> "<question>" <file ...>   ->  out/picks/<round>.html and <round>.json (which number is which file)
 A word starting with @ is a heading for the files after it (for a round laid out in the order of a move, beat by beat); sounds are then shuffled only inside their group.
-Every sound is brought to the same loudness over its loudest 0.4 s and cut to 3 s. The owner pastes back a line starting  sort "<round> 1=g 2=b 3=o(note) ..."
+Every sound is brought to the same loudness over its loudest 0.4 s and cut to 3 s (SORT_SECS=6 in the environment for sounds whose tail is the point, like explosions). The owner pastes back a line starting  sort "<round> 1=g 2=b 3=o(note) ..."
 (unmarked sounds are left out). Made after three rounds of my own guesses at 'what sounds like light' failed: label the pool instead of guessing.
 Run from study/masterclass with Blender's python."""
 import base64, json, os, random, subprocess, sys
@@ -23,7 +23,7 @@ for title, fs in groups:
     order += fs
 key, sounds = {}, {}
 for i, f in enumerate(order, 1):
-    x = ladder.load(f)[: 3 * SR].copy()
+    x = ladder.load(f)[: int(float(os.environ.get("SORT_SECS", "3")) * SR)].copy()
     if len(x) < SR // 20: continue
     k = min(len(x), SR // 10); x[-k:] *= np.linspace(1, 0, k)[:, None]
     x = x * 10 ** ((-20 - ladder.loud_hit(x)) / 20); x = x * min(1.0, 0.89 / np.abs(x).max())
