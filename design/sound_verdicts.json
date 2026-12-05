@@ -13177,6 +13177,826 @@
    "reading": [],
    "files": [],
    "source": "chat 2026-12-05"
+  },
+  {
+   "id": "sort-catch1-1",
+   "date": "2026-12-05",
+   "verdict": "rejected",
+   "theme": "catch",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round catch1, sound 1: Roblox audio id 75315180700385 ('martial artist grab sfx' by Axellatic), a stylized game sound found by plain word or by creator for Cube Spike's catch and judged for that beat",
+   "words": "bad (sounds like a hit impact)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/catch1/catch_75315180700385.wav"
+   ],
+   "source": "chat 2026-12-05, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/catch1/catch_75315180700385.wav": {
+     "sub": -4.5,
+     "body": -4.4,
+     "lowmid": -9.3,
+     "mid": -9.8,
+     "high": -12.4,
+     "sub_minus_body": -0.1,
+     "body_minus_mid": 5.4,
+     "over_2k_pct": 10.4,
+     "low_tone": -5.7,
+     "crest": 15.4,
+     "seconds": 1.02,
+     "attack_ms": 50,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 115
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/catch1/catch_75315180700385.wav": [
+     "an explosion 0.40",
+     "a fire explosion 0.40",
+     "a heavy body blow 0.35"
+    ]
+   }
+  },
+  {
+   "id": "sort-catch1-2",
+   "date": "2026-12-05",
+   "verdict": "mixed",
+   "theme": "catch",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round catch1, sound 2: Roblox audio id 133331985238497 ('Item grab/equip 7' by diman's group), a stylized game sound found by plain word or by creator for Cube Spike's catch and judged for that beat",
+   "words": "ok (sounds like a dash or someone rolling. maybe pulling out a weapon)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/catch1/catch_133331985238497.wav"
+   ],
+   "source": "chat 2026-12-05, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/catch1/catch_133331985238497.wav": {
+     "sub": -6.4,
+     "body": -7.4,
+     "lowmid": -5.2,
+     "mid": -7.4,
+     "high": -9.9,
+     "sub_minus_body": 1.0,
+     "body_minus_mid": -0.1,
+     "over_2k_pct": 13.9,
+     "low_tone": -5.0,
+     "crest": 19.5,
+     "seconds": 0.69,
+     "attack_ms": 215,
+     "lows_peak_after_ms": -10,
+     "lows_last_ms": 30
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/catch1/catch_133331985238497.wav": [
+     "a heavy body blow 0.48",
+     "a punch 0.39",
+     "a whoosh 0.19"
+    ]
+   }
+  },
+  {
+   "id": "sort-catch1-3",
+   "date": "2026-12-05",
+   "verdict": "rejected",
+   "theme": "catch",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round catch1, sound 3: Roblox audio id 78512443385032 ('small tiny grab hit sfx' by Axellatic), a stylized game sound found by plain word or by creator for Cube Spike's catch and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/catch1/catch_78512443385032.wav"
+   ],
+   "source": "chat 2026-12-05, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/catch1/catch_78512443385032.wav": {
+     "sub": -2.9,
+     "body": -6.9,
+     "lowmid": -9.2,
+     "mid": -10.7,
+     "high": -11.0,
+     "sub_minus_body": 4.0,
+     "body_minus_mid": 3.7,
+     "over_2k_pct": 11.3,
+     "low_tone": -5.7,
+     "crest": 13.5,
+     "seconds": 0.55,
+     "attack_ms": 50,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 330
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/catch1/catch_78512443385032.wav": [
+     "a punch 0.39",
+     "a fire explosion 0.38",
+     "an explosion 0.37"
+    ]
+   }
+  },
+  {
+   "id": "sort-catch1-4",
+   "date": "2026-12-05",
+   "verdict": "liked",
+   "theme": "catch",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round catch1, sound 4: Roblox audio id 136839397636533 ('Grab' by GleonoffG), a stylized game sound found by plain word or by creator for Cube Spike's catch and judged for that beat",
+   "words": "good (best)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/catch1/catch_136839397636533.wav"
+   ],
+   "source": "chat 2026-12-05, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/catch1/catch_136839397636533.wav": {
+     "sub": -2.4,
+     "body": -7.2,
+     "lowmid": -8.4,
+     "mid": -12.6,
+     "high": -14.6,
+     "sub_minus_body": 4.9,
+     "body_minus_mid": 5.4,
+     "over_2k_pct": 4.9,
+     "low_tone": -9.3,
+     "crest": 10.5,
+     "seconds": 0.95,
+     "attack_ms": 255,
+     "lows_peak_after_ms": -200,
+     "lows_last_ms": 150
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/catch1/catch_136839397636533.wav": [
+     "a punch 0.58",
+     "a heavy body blow 0.40",
+     "a wet splat 0.35"
+    ]
+   }
+  },
+  {
+   "id": "sort-catch1-5",
+   "date": "2026-12-05",
+   "verdict": "rejected",
+   "theme": "catch",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round catch1, sound 5: Roblox audio id 128854594485072 ('Smack SF' by MoccaKillah), a stylized game sound found by plain word or by creator for Cube Spike's catch and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/catch1/catch_128854594485072.wav"
+   ],
+   "source": "chat 2026-12-05, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/catch1/catch_128854594485072.wav": {
+     "sub": -15.3,
+     "body": -4.4,
+     "lowmid": -3.1,
+     "mid": -13.1,
+     "high": -12.1,
+     "sub_minus_body": -10.9,
+     "body_minus_mid": 8.7,
+     "over_2k_pct": 8.1,
+     "low_tone": -7.4,
+     "crest": 14.7,
+     "seconds": 0.38,
+     "attack_ms": 30,
+     "lows_peak_after_ms": 60,
+     "lows_last_ms": 30
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/catch1/catch_128854594485072.wav": [
+     "a punch 0.56",
+     "a heavy body blow 0.55",
+     "a wet splat 0.32"
+    ]
+   }
+  },
+  {
+   "id": "sort-catch1-6",
+   "date": "2026-12-05",
+   "verdict": "mixed",
+   "theme": "catch",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round catch1, sound 6: Roblox audio id 119538823912599 ('grab punch hit sfx' by Axellatic), a stylized game sound found by plain word or by creator for Cube Spike's catch and judged for that beat",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/catch1/catch_119538823912599.wav"
+   ],
+   "source": "chat 2026-12-05, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/catch1/catch_119538823912599.wav": {
+     "sub": -5.6,
+     "body": -5.1,
+     "lowmid": -8.6,
+     "mid": -8.1,
+     "high": -9.1,
+     "sub_minus_body": -0.6,
+     "body_minus_mid": 3.0,
+     "over_2k_pct": 19.4,
+     "low_tone": -4.8,
+     "crest": 14.8,
+     "seconds": 1.08,
+     "attack_ms": 195,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 310
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/catch1/catch_119538823912599.wav": [
+     "a fire explosion 0.40",
+     "an explosion 0.40",
+     "a punch 0.38"
+    ]
+   }
+  },
+  {
+   "id": "sort-catch1-7",
+   "date": "2026-12-05",
+   "verdict": "mixed",
+   "theme": "catch",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round catch1, sound 7: Roblox audio id 79480035097773 ('Item grab/equip 1' by diman's group), a stylized game sound found by plain word or by creator for Cube Spike's catch and judged for that beat",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/catch1/catch_79480035097773.wav"
+   ],
+   "source": "chat 2026-12-05, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/catch1/catch_79480035097773.wav": {
+     "sub": -6.9,
+     "body": -10.5,
+     "lowmid": -2.9,
+     "mid": -8.8,
+     "high": -12.0,
+     "sub_minus_body": 3.6,
+     "body_minus_mid": -1.8,
+     "over_2k_pct": 0.8,
+     "low_tone": -4.5,
+     "crest": 12.3,
+     "seconds": 0.4,
+     "attack_ms": 65,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 115
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/catch1/catch_79480035097773.wav": [
+     "a heavy body blow 0.43",
+     "a punch 0.31",
+     "a whoosh 0.22"
+    ]
+   }
+  },
+  {
+   "id": "sort-catch1-8",
+   "date": "2026-12-05",
+   "verdict": "mixed",
+   "theme": "catch",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round catch1, sound 8: Roblox audio id 115179816006506 ('Grab sound effect' by NovaDull), a stylized game sound found by plain word or by creator for Cube Spike's catch and judged for that beat",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/catch1/catch_115179816006506.wav"
+   ],
+   "source": "chat 2026-12-05, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/catch1/catch_115179816006506.wav": {
+     "sub": -11.5,
+     "body": -4.2,
+     "lowmid": -4.4,
+     "mid": -8.7,
+     "high": -12.9,
+     "sub_minus_body": -7.4,
+     "body_minus_mid": 4.5,
+     "over_2k_pct": 8.6,
+     "low_tone": -2.3,
+     "crest": 18.1,
+     "seconds": 0.38,
+     "attack_ms": 15,
+     "lows_peak_after_ms": 30,
+     "lows_last_ms": 80
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/catch1/catch_115179816006506.wav": [
+     "a heavy body blow 0.47",
+     "a punch 0.45",
+     "a wet splat 0.22"
+    ]
+   }
+  },
+  {
+   "id": "sort-catch1-9",
+   "date": "2026-12-05",
+   "verdict": "mixed",
+   "theme": "catch",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round catch1, sound 9: Roblox audio id 138580733622165 ('Audio_Grab_4' by sythiely), a stylized game sound found by plain word or by creator for Cube Spike's catch and judged for that beat",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/catch1/catch_138580733622165.wav"
+   ],
+   "source": "chat 2026-12-05, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/catch1/catch_138580733622165.wav": {
+     "sub": -8.4,
+     "body": -3.0,
+     "lowmid": -5.6,
+     "mid": -11.9,
+     "high": -16.3,
+     "sub_minus_body": -5.4,
+     "body_minus_mid": 8.9,
+     "over_2k_pct": 3.6,
+     "low_tone": -3.9,
+     "crest": 18.5,
+     "seconds": 0.46,
+     "attack_ms": 100,
+     "lows_peak_after_ms": -5,
+     "lows_last_ms": 55
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/catch1/catch_138580733622165.wav": [
+     "a heavy body blow 0.35",
+     "a punch 0.25",
+     "a whoosh 0.24"
+    ]
+   }
+  },
+  {
+   "id": "sort-catch1-10",
+   "date": "2026-12-05",
+   "verdict": "mixed",
+   "theme": "catch",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round catch1, sound 10: Roblox audio id 98724415640843 ('grab whisp hit sfx' by Axellatic), a stylized game sound found by plain word or by creator for Cube Spike's catch and judged for that beat",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/catch1/catch_98724415640843.wav"
+   ],
+   "source": "chat 2026-12-05, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/catch1/catch_98724415640843.wav": {
+     "sub": -3.3,
+     "body": -5.2,
+     "lowmid": -10.2,
+     "mid": -10.6,
+     "high": -12.8,
+     "sub_minus_body": 1.9,
+     "body_minus_mid": 5.4,
+     "over_2k_pct": 7.7,
+     "low_tone": -6.0,
+     "crest": 16.6,
+     "seconds": 1.31,
+     "attack_ms": 30,
+     "lows_peak_after_ms": 100,
+     "lows_last_ms": 295
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/catch1/catch_98724415640843.wav": [
+     "a punch 0.44",
+     "a drum 0.38",
+     "a heavy body blow 0.33"
+    ]
+   }
+  },
+  {
+   "id": "sort-catch1-11",
+   "date": "2026-12-05",
+   "verdict": "liked",
+   "theme": "catch",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round catch1, sound 11: Roblox audio id 119016992023255 ('Grab 2 (SFX)' by GleonoffG), a stylized game sound found by plain word or by creator for Cube Spike's catch and judged for that beat",
+   "words": "good (has a weird fade out sound, like somethings grinding)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/catch1/catch_119016992023255.wav"
+   ],
+   "source": "chat 2026-12-05, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/catch1/catch_119016992023255.wav": {
+     "sub": -5.9,
+     "body": -4.3,
+     "lowmid": -7.3,
+     "mid": -8.7,
+     "high": -13.1,
+     "sub_minus_body": -1.6,
+     "body_minus_mid": 4.4,
+     "over_2k_pct": 9.4,
+     "low_tone": -4.1,
+     "crest": 20.8,
+     "seconds": 1.28,
+     "attack_ms": 40,
+     "lows_peak_after_ms": -25,
+     "lows_last_ms": 100
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/catch1/catch_119016992023255.wav": [
+     "a fire explosion 0.52",
+     "a heavy body blow 0.49",
+     "a punch 0.39"
+    ]
+   }
+  },
+  {
+   "id": "sort-catch1-12",
+   "date": "2026-12-05",
+   "verdict": "liked",
+   "theme": "catch",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round catch1, sound 12: Roblox audio id 80748167104321 ('Body Grab' by GleonoffG), a stylized game sound found by plain word or by creator for Cube Spike's catch and judged for that beat",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/catch1/catch_80748167104321.wav"
+   ],
+   "source": "chat 2026-12-05, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/catch1/catch_80748167104321.wav": {
+     "sub": -1.7,
+     "body": -7.9,
+     "lowmid": -11.5,
+     "mid": -11.7,
+     "high": -15.7,
+     "sub_minus_body": 6.1,
+     "body_minus_mid": 3.9,
+     "over_2k_pct": 4.1,
+     "low_tone": -8.3,
+     "crest": 14.8,
+     "seconds": 0.45,
+     "attack_ms": 105,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 90
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/catch1/catch_80748167104321.wav": [
+     "a heavy body blow 0.54",
+     "a punch 0.49",
+     "a fire explosion 0.28"
+    ]
+   }
+  },
+  {
+   "id": "sort-catch1-13",
+   "date": "2026-12-05",
+   "verdict": "mixed",
+   "theme": "toss",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round catch1, sound 13: Roblox audio id 101754068104110 ('swoosh' by Masidycri), a stylized game sound found by plain word or by creator for Cube Spike's toss and judged for that beat",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/catch1/toss_101754068104110.wav"
+   ],
+   "source": "chat 2026-12-05, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/catch1/toss_101754068104110.wav": {
+     "sub": -4.0,
+     "body": -2.7,
+     "lowmid": -12.7,
+     "mid": -24.8,
+     "high": -35.3,
+     "sub_minus_body": -1.3,
+     "body_minus_mid": 22.1,
+     "over_2k_pct": 0.1,
+     "low_tone": -8.4,
+     "crest": 14.6,
+     "seconds": 0.58,
+     "attack_ms": 60,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 75
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/catch1/toss_101754068104110.wav": [
+     "a punch 0.41",
+     "a whoosh 0.40",
+     "a heavy body blow 0.37"
+    ]
+   }
+  },
+  {
+   "id": "sort-catch1-14",
+   "date": "2026-12-05",
+   "verdict": "rejected",
+   "theme": "toss",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round catch1, sound 14: Roblox audio id 118070134081089 ('[SFX] Swoosh' by Just_Sear), a stylized game sound found by plain word or by creator for Cube Spike's toss and judged for that beat",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/catch1/toss_118070134081089.wav"
+   ],
+   "source": "chat 2026-12-05, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/catch1/toss_118070134081089.wav": {
+     "sub": -6.0,
+     "body": -4.0,
+     "lowmid": -5.6,
+     "mid": -11.6,
+     "high": -20.4,
+     "sub_minus_body": -2.0,
+     "body_minus_mid": 7.5,
+     "over_2k_pct": 2.1,
+     "low_tone": -3.8,
+     "crest": 15.7,
+     "seconds": 0.96,
+     "attack_ms": 300,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 290
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/catch1/toss_118070134081089.wav": [
+     "a fire explosion 0.41",
+     "a heavy body blow 0.38",
+     "a punch 0.33"
+    ]
+   }
+  },
+  {
+   "id": "sort-catch1-15",
+   "date": "2026-12-05",
+   "verdict": "liked",
+   "theme": "toss",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round catch1, sound 15: Roblox audio id 127747416982963 ('combat_melee_whoosh2' by BWMixezz), a stylized game sound found by plain word or by creator for Cube Spike's toss and judged for that beat",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/catch1/toss_127747416982963.wav"
+   ],
+   "source": "chat 2026-12-05, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/catch1/toss_127747416982963.wav": {
+     "sub": -5.8,
+     "body": -8.0,
+     "lowmid": -4.4,
+     "mid": -7.7,
+     "high": -13.5,
+     "sub_minus_body": 2.2,
+     "body_minus_mid": -0.4,
+     "over_2k_pct": 7.7,
+     "low_tone": -3.4,
+     "crest": 16.2,
+     "seconds": 0.38,
+     "attack_ms": 100,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 50
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/catch1/toss_127747416982963.wav": [
+     "a heavy body blow 0.53",
+     "a punch 0.39",
+     "a whoosh 0.20"
+    ]
+   }
+  },
+  {
+   "id": "sort-catch1-16",
+   "date": "2026-12-05",
+   "verdict": "mixed",
+   "theme": "toss",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round catch1, sound 16: Roblox audio id 113812604287867 ('sfx_whoosh_hi_short04' by FooledPulse), a stylized game sound found by plain word or by creator for Cube Spike's toss and judged for that beat",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/catch1/toss_113812604287867.wav"
+   ],
+   "source": "chat 2026-12-05, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/catch1/toss_113812604287867.wav": {
+     "sub": -36.3,
+     "body": -11.8,
+     "lowmid": -2.7,
+     "mid": -5.0,
+     "high": -11.3,
+     "sub_minus_body": -24.5,
+     "body_minus_mid": -6.8,
+     "over_2k_pct": 28.2,
+     "low_tone": -8.9,
+     "crest": 14.8,
+     "seconds": 0.17,
+     "attack_ms": 40,
+     "lows_peak_after_ms": -30,
+     "lows_last_ms": 20
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/catch1/toss_113812604287867.wav": [
+     "a punch 0.41",
+     "a whoosh 0.33",
+     "a wet splat 0.28"
+    ]
+   }
+  },
+  {
+   "id": "sort-catch1-17",
+   "date": "2026-12-05",
+   "verdict": "liked",
+   "theme": "toss",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round catch1, sound 17: Roblox audio id 71073404989645 ('Whoosh_low2' by GleonoffG), a stylized game sound found by plain word or by creator for Cube Spike's toss and judged for that beat",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/catch1/toss_71073404989645.wav"
+   ],
+   "source": "chat 2026-12-05, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/catch1/toss_71073404989645.wav": {
+     "sub": -11.3,
+     "body": -4.7,
+     "lowmid": -3.4,
+     "mid": -10.6,
+     "high": -14.0,
+     "sub_minus_body": -6.6,
+     "body_minus_mid": 5.9,
+     "over_2k_pct": 6.3,
+     "low_tone": -2.9,
+     "crest": 14.5,
+     "seconds": 0.26,
+     "attack_ms": 55,
+     "lows_peak_after_ms": 5,
+     "lows_last_ms": 55
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/catch1/toss_71073404989645.wav": [
+     "a punch 0.44",
+     "a heavy body blow 0.38",
+     "a whoosh 0.23"
+    ]
+   }
+  },
+  {
+   "id": "sort-catch1-18",
+   "date": "2026-12-05",
+   "verdict": "liked",
+   "theme": "toss",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round catch1, sound 18: Roblox audio id 132679887057202 ('combat_weapon_whoosh4' by BWMixezz), a stylized game sound found by plain word or by creator for Cube Spike's toss and judged for that beat",
+   "words": "good (best)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/catch1/toss_132679887057202.wav"
+   ],
+   "source": "chat 2026-12-05, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/catch1/toss_132679887057202.wav": {
+     "sub": -12.8,
+     "body": -5.3,
+     "lowmid": -2.1,
+     "mid": -16.1,
+     "high": -21.0,
+     "sub_minus_body": -7.5,
+     "body_minus_mid": 10.8,
+     "over_2k_pct": 1.3,
+     "low_tone": -4.5,
+     "crest": 16.5,
+     "seconds": 0.45,
+     "attack_ms": 100,
+     "lows_peak_after_ms": -15,
+     "lows_last_ms": 85
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/catch1/toss_132679887057202.wav": [
+     "a heavy body blow 0.33",
+     "a punch 0.28",
+     "a whoosh 0.22"
+    ]
+   }
+  },
+  {
+   "id": "sort-catch1-19",
+   "date": "2026-12-05",
+   "verdict": "liked",
+   "theme": "toss",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round catch1, sound 19: Roblox audio id 88003630845393 ('sfx_whoosh_hi_short01' by FooledPulse), a stylized game sound found by plain word or by creator for Cube Spike's toss and judged for that beat",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/catch1/toss_88003630845393.wav"
+   ],
+   "source": "chat 2026-12-05, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/catch1/toss_88003630845393.wav": {
+     "sub": -41.3,
+     "body": -13.8,
+     "lowmid": -1.5,
+     "mid": -7.5,
+     "high": -11.7,
+     "sub_minus_body": -27.5,
+     "body_minus_mid": -6.3,
+     "over_2k_pct": 12.9,
+     "low_tone": -12.0,
+     "crest": 14.8,
+     "seconds": 0.19,
+     "attack_ms": 25,
+     "lows_peak_after_ms": 50,
+     "lows_last_ms": 25
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/catch1/toss_88003630845393.wav": [
+     "a punch 0.26",
+     "a whoosh 0.25",
+     "a wet splat 0.14"
+    ]
+   }
+  },
+  {
+   "id": "sort-catch1-20",
+   "date": "2026-12-05",
+   "verdict": "liked",
+   "theme": "toss",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round catch1, sound 20: Roblox audio id 127861828498052 ('sfx_whoosh_hi_short05' by FooledPulse), a stylized game sound found by plain word or by creator for Cube Spike's toss and judged for that beat",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/catch1/toss_127861828498052.wav"
+   ],
+   "source": "chat 2026-12-05, sort line",
+   "numbers": {
+    "study/masterclass/out/sfx/catch1/toss_127861828498052.wav": {
+     "sub": -31.2,
+     "body": -6.3,
+     "lowmid": -1.8,
+     "mid": -12.4,
+     "high": -13.5,
+     "sub_minus_body": -25.0,
+     "body_minus_mid": 6.2,
+     "over_2k_pct": 7.1,
+     "low_tone": -8.7,
+     "crest": 14.8,
+     "seconds": 0.17,
+     "attack_ms": 30,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 35
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/catch1/toss_127861828498052.wav": [
+     "a whoosh 0.35",
+     "a punch 0.26",
+     "a wet splat 0.15"
+    ]
+   }
   }
  ],
  "references": [
@@ -13399,8 +14219,8 @@
    "about": "sorting round catch1 (12 stylized catch or grab sounds, 8 short whooshes for the toss; community battleground-style packs, ranked by the taste score)",
    "expect": "Catch: 2 or 3 good of 12; likeliest good are 3 (small tiny grab hit) and 2 (item grab/equip 7); 7 and 12 (96 and 94 percent lows) and 10 come back bad or muffled; 6 and 1 come back as explosions, not catches. Toss: 1 or 2 good of 8; likeliest 17 (Whoosh_low2) and 15; 16, 19 and 20 (under 0.2 s) come back too short or soft; 13 muffled.",
    "why": "The method (plain word, any creator, taste-ranked) gave 20 percent good last round; muffled has always measured as over 90 percent lows; the owner asked for a single short whoosh",
-   "outcome": null,
-   "right": null
+   "outcome": "Catch: 3 good of 12 (4 best, 11, 12), 6 ok, 3 bad: the count was right, the sounds were not. My two likeliest were 3 (bad; it was also my provisional pick in the film) and 2 (ok, 'a dash or someone rolling'). All three good ones are by one creator, GleonoffG ('Grab', 'Grab 2 (SFX)', 'Body Grab'); none of the seven by other creators was good. 12 is 94 % lows and was good, 7 (96 %) and 10 (92 %) were ok: nobody said muffled, a low thump suits a catch. 1 came back 'a hit impact' as guessed. Toss: 5 good of 8 (18 best, 15, 17, 19, 20), I had said 1 or 2; 15 and 17 were good as guessed; two of the three under 0.2 s that I expected to be too short were good.",
+   "right": "partly"
   }
  ],
  "limits": [
