@@ -346,24 +346,29 @@ Sets.Inferno = build({
 	},
 })
 
--- FROST (second rebuild, 2026-12-04), from the owner's own reference alone: Frigid Rush's rush hits (`2fwT64lFtao`
--- 5.15-5.77 s; close-ups in study/refs/vfx_m1/frost/fr_hit1_zoom.jpg and fr_hit2_zoom.jpg). The first rebuild mixed in
--- Heroes Battlegrounds' Split Ice and turned the glow off so dark shards would show on the pale floor; the owner: "why
--- the colors flat and no glow? also shards going random places ... focus more on frigid rush for this".
--- WHAT A FRIGID RUSH HIT IS, frame by frame: (1) a GLOWING white star as big as the body, many thin rays of uneven
--- length, wrapped in a cyan-blue halo, at full size on the contact frame; a third of that on the next frame; a sliver
--- on the third. (2) Five to ten thin white glowing needles thrown outward, every one pointing along its own flight,
--- seen flying for six to eight frames as they shrink. (3) Two or three small glowing cyan squares that hang by the
--- contact. (4) A soft white mist left for a few frames. Everything glows; nothing is dark or flat.
--- So every layer here is additive and bright, white-hot with a cyan twin. Nothing in the wind-up of hits one to
--- three; one glowing cold hairline on the swing; a thin ring closing onto the fist before the last hit.
+-- FROST (third build, 2026-12-05), built from a study like the Boxer's tenth hit: vault note "63 VFX Creation/M1 Hit
+-- Effects - Study of the Owner's References and Four Opened Pro Files", section "Frost".
+-- THE REFERENCE is the owner's own: Frigid Rush's rush hits (`2fwT64lFtao` 5.15-5.77 s; sheets and close-ups in
+-- study/refs/vfx_m1/frost/). The owner on the first rebuild: "why the colors flat and no glow? also shards going random
+-- places ... focus more on frigid rush for this". No opened file in the downloads holds an ice hit, so the STRUCTURE
+-- (which layers, how each moves, how long) is the pro files' plain hit, proven on the Boxer, and the LOOK is Frigid Rush.
+-- WHAT A FRIGID RUSH HIT IS, frame by frame at 60 a second:
+--   1. a white star of many thin uneven rays inside a cyan-blue glow, full size on the contact frame, a third of that
+--      on the next frame, gone on the third;
+--   2. two or three solid pale blades left standing at the contact, each pointing away from it, for five frames or more;
+--   3. three to six thin white needles seen flying up and out for six to ten frames, shrinking;
+--   4. two or three small glowing cyan squares that hang near the contact for ten frames or more;
+--   5. a thin cyan arc or ring opening round the hit, and a soft white mist for a few frames.
+-- The pro files agree on every part but the blades: a short drawn core, lines that grow and then shrink as they fly, a
+-- glow behind, small squares ("Specs") and four-point sparkles thrown into a heavy drag. Only the blades are ice alone.
+-- Tried in play and dropped: the thin ring (a filled disc here, it read as a soap bubble) and a cross glint (washed out).
+-- Brightness is set for this game's light, not copied: the core is part-additive so its rays survive the pale floor.
+-- Everything rides the victim. Nothing in the wind-up of hits one to three; one cold hairline on the swing.
 do
 	local ALONG = { 90 }
 	local HAIR = { { 0, 2.5 }, { 1, 2 } }
-	local NEEDLE_LIFE = { 0.13 }
-	local NEEDLE_SPEED = { 9, 11 } -- into a drag of 12: about a stud out, so the hit stays the size of the torso
-	local NEEDLE_DRAG = 12
-	local POP = { { 0, 1 }, { 0.3, 1 }, { 0.36, 0.42 }, { 0.66, 0.36 }, { 0.7, 0.16 }, { 1, 0.1 } } -- full, a third, a sliver
+	-- full for two frames, a third on the fourth, gone: Frigid Rush's star, stretched just enough to be seen at our frame rate
+	local POP = { { 0, 1 }, { 0.25, 0.9 }, { 0.5, 0.33 }, { 1, 0 } }
 	local function scaled(curve: { { number } }, by: number): { { number } }
 		local out = {}
 		for i, key in curve do
@@ -371,25 +376,29 @@ do
 		end
 		return out
 	end
+	-- thin lines shot out of the centre; their size goes up and then down, so they read as flying out (the files' "Shardes")
 	local function needles(name: string, colour: string, count: number, extra: any?): any
 		local layer: any = {
 			name = name,
-			tex = Lib.LibLight,
+			tex = Lib.PfStreak,
 			at = "torso",
 			orient = "along",
-			rot = ALONG,
-			size = { { 0, 0.18 }, { 0.5, 0.15 }, { 1, 0 } },
-			life = NEEDLE_LIFE,
+			size = {
+				{ 0, 0 },
+				{ 0.22, 0.6, 0.07 },
+				{ 0.31, 1, 0.1 },
+				{ 0.47, 0.6, 0.07 },
+				{ 1, 0 },
+			},
+			life = { 0.1, 0.3 },
 			count = count,
 			colour = colour,
-			bright = if colour == "white" then 6 else 4,
+			bright = 4,
 			emit = 1,
-			speed = NEEDLE_SPEED,
-			drag = NEEDLE_DRAG,
+			speed = { 15, 20 },
+			drag = 7,
 			spread = { 180, 180 },
-			squash = HAIR,
-			z = if colour == "white" then 1.5 else 1.3,
-			world = true,
+			z = 1.5,
 			hot = colour == "white",
 		}
 		for key, value in extra or {} do
@@ -477,115 +486,142 @@ do
 		},
 		hit = {
 			{
-				-- the cyan-blue halo the star sits in
-				name = "halo",
+				-- the cyan-blue glow the star sits in, opening behind everything
+				name = "glow",
 				tex = Lib.MxGlow,
 				at = "torso",
-				size = { { 0, 0.5 }, { 0.3, 0.5 }, { 0.4, 0.32 }, { 1, 0.2 } },
-				life = { 0.066 },
+				size = { { 0, 0.4 }, { 1, 1.5 } },
+				life = { 0.25 },
 				count = 1,
 				colour = "cyan",
-				bright = 3,
-				emit = 0.8,
-				transp = { { 0, 0.25 }, { 0.6, 0.45 }, { 1, 1 } },
-				z = 1.6,
-				world = true,
+				bright = 1.4,
+				emit = 1,
+				transp = { { 0, 0.75 }, { 0.5, 0.88 }, { 1, 1 } },
+				z = 0.5,
 			},
 			{
 				-- the star's cyan twin, a little larger, so the rays have a blue edge
 				name = "star cyan",
 				tex = Lib.VsRayStar,
 				at = "torso",
-				size = scaled(POP, 0.55),
-				life = { 0.05 },
+				size = scaled(POP, 1.6),
+				life = { 0.12 },
 				count = 1,
 				colour = "cyan",
-				bright = 6,
-				emit = 0.8,
+				bright = 2.4,
+				emit = 0.5,
 				rot = { -180, 180 },
 				z = 1.8,
-				world = true,
 			},
 			{
-				-- the star: thin uneven rays, full size at once, a third a frame later, a sliver on the third
+				-- the star: thin uneven rays, full size at once, a third soon after, gone
 				name = "star",
 				tex = Lib.VsRayStar,
 				at = "torso",
-				size = scaled(POP, 0.42),
-				life = { 0.05 },
+				size = scaled(POP, 1.25),
+				life = { 0.12 },
 				count = 1,
-				colour = "white",
-				bright = 4, -- at 7 and twice this size it was a white-out that hid both fighters (seen in the game)
-				emit = 1,
+				colour = "hot",
+				bright = 2.4,
+				emit = 0.45,
 				rot = { -180, 180 },
 				z = 2,
-				world = true,
 				hot = true,
 			},
-			needles("needles cyan", "cyan", 5),
-			needles("needles", "white", 7),
+			needles("needles", "white", 8),
+			needles("needles cyan", "cyan", 5, { emit = 0.4, bright = 3 }),
 			{
-				-- small glowing squares that hang by the contact
+				-- the ice itself: a few solid pale blades left standing at the contact, each pointing away from it
+				name = "blades",
+				tex = Lib.VsSharpShard,
+				at = "torso",
+				orient = "along",
+				rot = ALONG,
+				size = { { 0, 0.4 }, { 0.15, 0.95, 0.1 }, { 0.7, 0.8, 0.1 }, { 1, 0 } },
+				life = { 0.2, 0.26 },
+				count = 4,
+				colour = "mid",
+				bright = 1.5,
+				emit = 0.2,
+				speed = { 7, 10 },
+				drag = 12,
+				spread = { 180, 180 },
+				z = 1.6,
+			},
+			{
+				-- small glowing squares thrown into a heavy drag, so they hang near the contact
 				name = "chips",
 				tex = Lib.Spec38,
 				at = "torso",
-				size = { { 0, 0.16 }, { 0.8, 0.14 }, { 1, 0 } },
-				life = { 0.16 },
+				size = { { 0, 0 }, { 0.1, 0.22, 0.05 }, { 0.8, 0.18 }, { 1, 0 } },
+				life = { 0.25, 0.4 },
 				count = 3,
 				colour = "cyan",
-				bright = 5,
-				emit = 1,
-				speed = { 2, 5 },
-				drag = 10,
+				bright = 3,
+				emit = 0.3,
+				speed = { 8, 16 },
+				drag = 30,
 				spread = { 180, 180 },
-				rot = { 45 },
-				z = 1.4,
-				world = true,
+				rot = { -45, 45 },
+				z = 1.5,
 			},
 			{
-				-- the soft white mist left for a few frames
-				name = "mist",
-				tex = Lib.MxGlow,
+				-- a few four-point sparkles a moment after the hit, as after every strike in Frigid Rush
+				name = "sparkles",
+				tex = Lib.PfSparkle,
 				at = "torso",
-				size = { { 0, 0.4 }, { 1, 0.6 } },
-				life = { 0.15 },
-				count = 1,
-				colour = "hot",
-				bright = 1.5,
+				size = { { 0, 0 }, { 0.093, 0.28, 0.13 }, { 1, 0 } },
+				life = { 0.2, 0.4 },
+				count = 5,
+				colour = "white",
+				bright = 5,
 				emit = 1,
-				transp = { { 0, 0.6 }, { 1, 1 } },
-				z = 1,
-				world = true,
+				speed = { 12.5, 32.5 },
+				drag = 35,
+				spread = { 180, 180 },
+				rot = { -90, 90 },
+				spin = { -100, 100 },
+				z = 1.5,
 			},
-			-- the last hit: more needles thrown a little further, and one long white blade along the knockback
+			-- the last hit: more needles thrown further, more blades, and one long blade along the knockback
 			needles(
 				"more needles",
-				"white",
-				6,
-				{ speed = { 12, 14 }, life = { 0.15 }, finisher = true }
+				"light",
+				10,
+				{ speed = { 18, 24 }, life = { 0.15, 0.35 }, finisher = true }
 			),
-			needles(
-				"more needles cyan",
-				"cyan",
-				4,
-				{ speed = { 12, 14 }, life = { 0.15 }, finisher = true }
-			),
+			{
+				name = "more blades",
+				tex = Lib.VsSharpShard,
+				at = "torso",
+				orient = "along",
+				rot = ALONG,
+				size = { { 0, 0.4 }, { 0.15, 0.95, 0.1 }, { 0.7, 0.8, 0.1 }, { 1, 0 } },
+				life = { 0.24, 0.32 },
+				count = 4,
+				colour = "light",
+				bright = 1.5,
+				emit = 0.2,
+				speed = { 9, 13 },
+				drag = 12,
+				spread = { 180, 180 },
+				z = 1.6,
+				finisher = true,
+			},
 			{
 				name = "launch blade",
 				tex = Lib.VsSharpShard,
 				at = "through",
 				orient = "along",
 				rot = ALONG,
-				size = { { 0, 0.55 }, { 0.6, 0.45 }, { 1, 0 } },
-				life = { 0.1 },
+				size = { { 0, 0.8 }, { 0.6, 0.65 }, { 1, 0 } },
+				life = { 0.14 },
 				count = 1,
-				colour = "hot",
-				bright = 6,
-				emit = 1,
+				colour = "light",
+				bright = 1.5,
+				emit = 0.2,
 				speed = { 6, 8 },
-				squash = { { 0, 0.6 }, { 1, 0.6 } },
 				z = 1.6,
-				world = true,
 				finisher = true,
 			},
 		},
