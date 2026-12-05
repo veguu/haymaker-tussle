@@ -13997,6 +13997,20 @@
      "a wet splat 0.15"
     ]
    }
+  },
+  {
+   "id": "film-cube-spike-pacing-catch",
+   "date": "2026-12-05",
+   "verdict": "mixed",
+   "theme": "catch",
+   "rung": "skill",
+   "kind": "words only",
+   "sure": true,
+   "what": "Cube Spike pacing test with the owner's best catch (id 136839397636533) and best whoosh from round catch1. Found afterwards: the catch's thump was 26 frames late (its soft low start had been put on the catch, the thump comes 0.24 s into the file, and the retimed picture ran 13 frames ahead because the slowing filter dropped frames), and at the catch the loudest thing was the bright ring I had added to the burst",
+   "words": "the catch sound is a little delayed, and also maybe that wasnt the right sound it seems high pitched",
+   "reading": [],
+   "files": [],
+   "source": "chat 2026-12-05"
   }
  ],
  "references": [

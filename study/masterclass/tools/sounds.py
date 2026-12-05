@@ -25,6 +25,10 @@ P=lambda n: L("../../../../sfx-lab/"+n)
 def loud_at(x,within=4.):
     """seconds into a sound at which it first comes within `within` dB of its loudest (5 ms steps): its boom"""
     e=np.sqrt((x[:len(x)//240*240]**2).reshape(-1,240,2).mean((1,2))); return float((e>e.max()*10**(-within/20)).argmax())*.005
+def heavy_at(x,hi=250,within=3.):
+    """seconds into a sound at which its LOW end (under `hi` Hz) first comes within `within` dB of its heaviest, in 20 ms steps: where a thump lands.
+    loud_at() is fooled by a deep sound with a lead-in: in 5 ms steps one swing of a 43 Hz wave counts as the loudest moment (a grab's soft start, 2026-12-05)."""
+    y=band(x,hi=hi); e=np.sqrt((y[:len(y)//960*960]**2).reshape(-1,960,2).mean((1,2))); return float((e>e.max()*10**(-within/20)).argmax())*.02
 def boom(m,x,frame,db):
     """put a sound so that its BOOM lands on that frame. The owner, 2026-12-04, on a beam whose rise I had put on the shot: "the beam part comes slightly late,
     with the initial boom coming after the beam shoots rather than at the same time or right before"; and on a burst: "best but kinda delayed"."""
@@ -46,10 +50,10 @@ import ladder
 PUNCH=sys.argv[3] if len(sys.argv)>3 else ""
 CATCH=sys.argv[4] if len(sys.argv)>4 else ""                                           # Cube Spike pacing test only: a file in out/sfx/catch1 for the catch
 CATCH_DB=float(sys.argv[5]) if len(sys.argv)>5 else -14.                                # ... and how loud it is against the slam, in dB
-def ring(x,tail=1.,db=-3.):
+def ring(x,tail=1.,db=-3.,hi=9000):
     """A sound whose upload stops while it is still loud dies away instead of stopping: its own last 0.3 s smeared into a stereo tail that falls 60 dB
     in `tail` seconds, starting `db` against the level it ended at. Nothing before its end changes."""
-    k=int(tail*48000); n=len(x); ir=np.random.default_rng(7).standard_normal((k,2))*np.exp(-np.arange(k)/48000/(tail/6.9))[:,None]; ir=band(ir,lo=120,hi=9000); ir/=np.sqrt((ir**2).sum(0))
+    k=int(tail*48000); n=len(x); ir=np.random.default_rng(7).standard_normal((k,2))*np.exp(-np.arange(k)/48000/(tail/6.9))[:,None]; ir=band(ir,lo=120,hi=hi); ir/=np.sqrt((ir**2).sum(0))
     a=int(.3*48000); src=np.zeros((n,2)); src[-a:]=x[-a:]*np.linspace(0,1,a)[:,None]; m=n+k; wet=np.fft.irfft(np.fft.rfft(src,m,axis=0)*np.fft.rfft(ir,m,axis=0),m,axis=0)
     y=np.zeros((m,2)); o=int(.06*48000); y[:n]=x; y[n-o:n]*=np.linspace(1,0,o)[:,None]; r=lambda z: np.sqrt((z**2).mean())+1e-9; q=int(.15*48000)
     return y+wet*r(x[-q:])/r(wet[n:n+q])*10**(db/20)
@@ -137,10 +141,19 @@ def spike():
         # upload stops 1.05 s after its boom while still at -5 dB (frame 239), and nothing sounded for the catch (253) or after; the footage runs to 280.
         # So the burst now plays whole and then rings on for a second (ring(): its own ending, dying away through the drifting cubes and the catch), and the
         # catch can have a sound of its own: python tools/sounds.py spike 0 slow <file in out/sfx/catch1> [dB against the slam, -14].
-        b2=cutfade(b,t-.03,len(b)/48000,out=.002,inn=.02); lv=as_loud(b2,sl,-5,-2); b3=ring(b2); m.put(b3/np.abs(b2).max(),176,lv+20*np.log10(np.abs(b3).max()/np.abs(b2).max()),at=loud_at(b2))
+        b2=cutfade(b,t-.03,len(b)/48000,out=.002,inn=.02); lv=as_loud(b2,sl,-5,-2); b3=ring(b2,tail=.6,hi=3000); m.put(b3/np.abs(b2).max(),176,lv+20*np.log10(np.abs(b3).max()/np.abs(b2).max()),at=loud_at(b2))
         # Round catch1 (2026-12-05), the owner's marks: catch 4 "best" (id 136839397636533, "Grab" by GleonoffG), toss 18 "best" (id 132679887057202,
         # one whoosh, played whole with its peak on the flick). Another catch for comparison: a fourth word, e.g. catch_80748167104321.
-        k=L("catch1/"+(CATCH or "catch_136839397636533")); boom(m,k,253,as_loud(k,sl,-5,CATCH_DB))
+        # The owner on that film: "the catch sound is a little delayed, and also maybe that wasnt the right sound it seems high pitched". Two faults of mine.
+        # (1) Late twice over: this grab is a soft low start, a mid swish, and only then its thump, 0.26 s in; boom() had put the soft start on the catch.
+        # And tools/retime.sh was dropping frames, so the picture's catch was on frame 240, not 253 (fixed there: 253 is now true). The THUMP goes on the frame.
+        # (2) High: at the catch the loudest thing was the burst's ring, a bright hiss as loud as the grab's own start. The ring is now darker (under 3 kHz) and
+        # gone in 0.6 s, so the catch arrives in near quiet: "quiet before it", as the move's plan says.
+        k=L("catch1/"+(CATCH or "catch_136839397636533")); m.put(k/np.abs(k).max(),258,as_loud(k,sl,-5,CATCH_DB),at=heavy_at(k))
+        # Frames from the picture itself (sheets cut from the film, 2026-12-05), for the pieces  0:75:1 75:100:1.5 100:115:4.2 115:148:2 148:192:1 :
+        # the block starts to break up on source frame 115, three frames before the effect's BURST constant, so the slow stretch now ends there and the first
+        # frame of the burst is film frame 176, where the boom already was; the cube touches the hand on 259 (source 165), and the thump is a frame before it.
+
         return m
     sl=C("slam_81133751975280"); sl=cutfade(sl,0,loud_at(sl)+17/60,out=9/60)
     boom(m,cutfade(C("toss_119868279005714"),0,.15),24,as_loud(cutfade(C("toss_119868279005714"),0,.15),sl,-5,-12))
