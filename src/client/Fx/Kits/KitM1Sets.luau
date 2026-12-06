@@ -1618,7 +1618,9 @@ do
 		return layers
 	end
 	-- The string agreed in the other session's plan ("11 Beast claw string"): left hand falling, right hand rising,
-	-- left hand falling flatter, both hands in an X. `angles`: the way each set's cut travels as the attacker sees it,
+	-- left hand falling flatter; hit 4 was both hands in an X, and is now ONE right-hand overhead cut with more power
+	-- (the owner, 2026-12-05: "just make it a regular one handed one but give it more power"), from upper right down to
+	-- lower left, keeping the heavier layers. `angles`: the way each set's cut travels as the attacker sees it,
 	-- degrees anticlockwise from their right (315 = from upper left down to lower right). `gap` and `lead` (torso
 	-- heights): how far apart the three marks sit across the cut, and how far each is shifted along it.
 	-- ONE list for every single cut: M1Fx keeps a pool of emitters per layer list, so a list each would keep four
@@ -1628,7 +1630,7 @@ do
 		BstHit1 = { angles = { 315 }, gap = 0.32, lead = 0.2, layers = slashLayers },
 		BstHit2 = { angles = { 135 }, gap = 0.32, lead = 0.2, layers = slashLayers },
 		BstHit3 = { angles = { 340 }, gap = 0.32, lead = 0.2, layers = slashLayers },
-		BstHit4 = { angles = { 315, 225 }, gap = 0.36, lead = 0.2, layers = cross() },
+		BstHit4 = { angles = { 225 }, gap = 0.36, lead = 0.2, layers = cross() },
 	}
 	-- any other M1 of the kit (the counter, the dash punch): M1Play gives it one cut straight across
 	Sets.Beast.cuts.default = { angles = { 0 }, gap = 0.32, lead = 0.2, layers = slashLayers }

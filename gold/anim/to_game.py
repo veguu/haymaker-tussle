@@ -49,8 +49,10 @@ MOVES = {  # the clip's name in the game: its script, the hit frame and the fram
     "TmpHit4": dict(script="tempest.py", strike=14, limb="Right Leg", legs="own", free=30),
     "BstHit1": dict(script="beast.py", strike=10, limb="Left Arm"),
     "BstHit2": dict(script="beast.py", strike=10, limb="Right Arm"),
-    "BstHit3": dict(script="beast.py", strike=10, limb="Left Leg"),
+    "BstHit3": dict(script="beast.py", strike=10, limb="Left Arm"),
     "BstHit4": dict(script="beast.py", strike=14, limb="Right Arm"),
+    # the Beast's stance, remade with its claw string (study/masterclass/tools/beast_claws.py): a looping idle
+    "BstStance": dict(script="beast.py", loop=True),
     "DrgHit1": dict(script="dragon.py", strike=11, limb="Left Leg"),
     "DrgHit2": dict(script="dragon.py", strike=11, limb="Right Arm"),
     "DrgHit3": dict(script="dragon.py", strike=11, limb="Left Arm"),
@@ -124,7 +126,7 @@ baked = {}
 for name, move in MOVES.items():
     punch = move["script"] in ("eclipse_m1.py", "charged.py")
     module = "".join(word.capitalize() for word in move["script"][:-3].split("_"))
-    file = f"KitMoves/{module}" if "limb" in move or "whole" in move else "AnimClipsBoxerPunches" if punch else "AnimClipsBoxer"
+    file = f"KitMoves/{module}" if "limb" in move or "whole" in move or "loop" in move else "AnimClipsBoxerPunches" if punch else "AnimClipsBoxer"
     lines = files.setdefault(file, [*HEAD])
     bake = f"{sys.argv[1]}/{name}.json"
     if move["script"] not in baked:  # a script bakes all its moves
@@ -136,7 +138,8 @@ for name, move in MOVES.items():
     clips = R.load(bake)[0]
     clip = next((c for c in clips if c.name == name), clips[0])
     end = round(clip.length * 60)
-    lines += [f"\t{name} = {{", "\t\tloop = false,", '\t\tpriority = "Action2",', f"\t\tseconds = {end} / 60,"]
+    looped = move.get("loop", False)  # a stance: loops, under everything
+    lines += [f"\t{name} = {{", f"\t\tloop = {'true' if looped else 'false'},", f'\t\tpriority = "{"Idle" if looped else "Action2"}",', f"\t\tseconds = {end} / 60,"]
     if "strike" in move:
         lines.append(f"\t\tstrike = {move['strike']} / 60,")
     if "hold" in move:

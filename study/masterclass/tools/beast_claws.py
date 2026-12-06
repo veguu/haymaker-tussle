@@ -52,9 +52,24 @@ def limb(tip, way, right):
 
 REST = world("Torso", np.eye(4), STANCE["Torso"])
 REST_YAW = math.degrees(math.atan2(REST[0, 2], REST[2, 2]))  # -20: the lead (left) shoulder forward
-_old = R.load("gold/anim/stance_beast_lethwei.json")[0][0]
-_old_rest = world("Torso", np.eye(4), _old.transform("Torso", 0))
-FEET = {leg: (world(leg, _old_rest, _old.transform(leg, 0)) @ [0, -1, 0, 1])[:3] for leg in ("Right Leg", "Left Leg")}  # where the feet stand
+# Where the feet stand: about shoulder width, the left a little ahead, the legs near straight under the hips (Wolverine's
+# guard). The Lethwei stance's long split (rear foot almost a stud behind the hip) left the back leg slanting backward
+# under the raised torso: "the leg going back looks kinda weird" (2026-12-05).
+FEET = {"Right Leg": V(0.75, -3.0, 0.4), "Left Leg": V(-0.75, -3.0, -0.45)}
+
+
+def pivoted(leg, t):
+    """The leg turned with the hips: its foot pivots round under the hip by half the chest's turn (3/4 crossed the feet), at the stance's own
+    distance from it, on the floor. Held where it stood while the hips turned 110 degrees, the back leg was dragged out
+    behind ("the leg going back looks kinda weird", 2026-12-05). The game steps the legs itself (Core/Legs)."""
+    s = 1 if leg == "Right Leg" else -1
+    hip0 = (REST @ [0.5 * s, -1, 0, 1])[:3]
+    hip = (t @ [0.5 * s, -1, 0, 1])[:3]
+    turn = math.radians(0.5 * (math.degrees(math.atan2(t[0, 2], t[2, 2])) - REST_YAW))
+    off = FEET[leg] - hip0
+    off = V(off[0] * math.cos(turn) + off[2] * math.sin(turn), off[1], -off[0] * math.sin(turn) + off[2] * math.cos(turn))
+    foot = V(hip[0] + off[0], FEET[leg][1], hip[2] + off[2])
+    return limb(foot, unit(foot - hip), unit(t[:3, 0]))
 
 
 # One cut: the chest (yaw, lean forward in degrees, sink, step in) and each arm's direction from its shoulder, by frame; a 4th
@@ -163,11 +178,10 @@ def build(name, start):
         for f in order[1:-1]:
             K[part][f] = delta(part, np.eye(4), limb(V(*at), V(*at) - elbow, V(1, 0, 0)))
     # the feet stay where they stand while the hips turn and sink (the game steps them; this is for Eclipse and films)
-    for leg, s in (("Right Leg", 1), ("Left Leg", -1)):
+    for leg in ("Right Leg", "Left Leg"):
         for f in order[1:-1]:
             t = chest(f)
-            hip = (t @ [0.5 * s, -1, 0, 1])[:3]
-            K[leg][f] = delta(leg, t, limb(FEET[leg], unit(FEET[leg] - hip), unit(t[:3, 0])))
+            K[leg][f] = delta(leg, t, pivoted(leg, t))
     return K, h, end
 
 
