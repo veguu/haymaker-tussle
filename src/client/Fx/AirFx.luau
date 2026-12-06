@@ -199,7 +199,10 @@ end)
 --           It is a mesh (VFX Studio's slim ring), because a flat picture has no depth from the side.
 --   arcs    thin brush-drawn arcs round it, tapered at both ends, a little later-lived
 --   swirl   grey see-through streaks of air circling the spot like a small whirl, behind the band
--- The band and the arcs carry the dasher's kit colour (white if none is given); the swirl is always grey.
+-- ALWAYS WHITE, for every kit. The owner, 2026-12-06, after seeing it in the Bruiser's gold: "shockwaves should
+-- always be the same color, white. what seperates each dash should not be recoloring the shockwaves but by
+-- different colored additional effects like sparks, dust, anything detail". So it takes no colour: what makes a
+-- kit's dash its own is drawn by other effects, never by tinting this one.
 local BAND_MESH = "rbxassetid://471124075" -- VFX Studio mesh 394: one slim ring, lying flat, about 170 studs wide
 local BAND_STUD = 0.006 -- mesh scale that makes the band one stud wide
 local BAND_SECONDS = 0.22
@@ -228,7 +231,7 @@ local booms = FxKit.pool("HT_AirBoomFx", 4, function(parent, add)
 			1,
 			0,
 			keys(0, 1.6 + index * 0.6, 0.25, 3.4 + index * 1.2, 1, 4.2 + index * 1.5),
-			{ flat = true, tint = true, hot = 0.25 }
+			{ flat = true }
 		)
 		arc.Lifetime = NumberRange.new(0.24 + index * 0.03)
 		arc.Rotation = NumberRange.new(index * 110)
@@ -264,14 +267,8 @@ local booms = FxKit.pool("HT_AirBoomFx", 4, function(parent, add)
 end)
 
 --- The shockwave of a dash setting off at `position` along `direction`. `scale` and `show` (both 1 if nil) are
---- its size and how visible it is; `colour` is the dasher's kit colour (white if nil).
-function AirFx.boom(
-	position: Vector3,
-	direction: Vector3,
-	scale: number?,
-	show: number?,
-	colour: Color3?
-)
+--- its size and how visible it is. It is white for everyone.
+function AirFx.boom(position: Vector3, direction: Vector3, scale: number?, show: number?)
 	if direction.Magnitude < 0.01 then
 		return
 	end
@@ -283,13 +280,12 @@ function AirFx.boom(
 	-- The plate's +Y is turned to look back along the dash.
 	local lie = CFrame.lookAt(position, position + back) * CFrame.Angles(-math.pi / 2, 0, 0)
 	plate.CFrame = lie
-	FxKit.fire(rig, size, colour, nil, nil, show)
+	FxKit.fire(rig, size, nil, nil, nil, show)
 
-	-- The band: there at once, opens fast and slows, thins and fades. A pale tint of the kit colour, because a
-	-- dark or saturated Neon reads as cut paper.
+	-- The band: there at once, opens fast and slows, thins and fades.
 	local band = rig.parts.band :: Part
 	local shape = rig.parts.shape :: SpecialMesh
-	local tint = (colour or FxKit.WHITE):Lerp(FxKit.WHITE, 0.55)
+	local tint = FxKit.WHITE
 	band.CFrame = lie
 	band.Color = tint
 	band.Transparency = 1 - 0.95 * seen
