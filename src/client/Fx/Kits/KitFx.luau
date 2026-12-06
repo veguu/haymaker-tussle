@@ -20,6 +20,7 @@ local Sfx = require(ReplicatedStorage.Shared.Sfx)
 local FxKit = require(script.Parent.Parent.FxKit)
 local Crater = require(script.Parent.Crater)
 local DashFx = require(script.Parent.Parent.DashFx)
+local StepBurstFx = require(script.Parent.Parent.StepBurstFx)
 local Tornado = require(script.Parent.Tornado)
 local FrostFx = require(script.Parent.Parent.FrostFx)
 local KitModels = require(script.Parent.Parent.KitModels)
@@ -1573,11 +1574,17 @@ end
 -- sent for the dash. What it shows: three to five long thin white wind lines trailing off the body, one
 -- see-through after-image of the body just behind it, and a small white puff of dust at the back foot, with a
 -- bigger puff where it sets off. That is what the game's own approved dash draws (Fx/DashFx), so the Charge IS
--- that dash, at a charge that gives the Bruiser's pale gold, with the drive-off burst and small foot puffs.
+-- that dash, at a charge that gives the Bruiser's pale gold, with the drive-off burst and a stomp under each
+-- footfall. (Small cream foot puffs were tried too: filmed, they hung at head height, so they were taken out.)
 -- GONE: the grey dust clouds every 0.07 s and the "air smear" pushed ahead of the body, which the reference does
 -- not have.
 local TACKLE_DASH_POWER = 0.6 -- DashFx colours a dash by its charge: 0.6 is pale gold, not the full neon orange
-local TACKLE_PUFF_EVERY = 0.14 -- seconds between foot puffs: about one a stride
+local TACKLE_PUFF_EVERY = 0.14 -- seconds between footfalls: about one a stride
+-- Each footfall STOMPS (the owner, 2026-12-05: "the charge is supposed to be heavy so maybe there should be like
+-- stomp effects on the ground under his feet while he runs"): the game's floor burst (Fx/StepBurstFx, the ring and
+-- crescents of a hard step) under the foot that lands, left then right.
+local TACKLE_STOMP_SCALE = 0.85 -- against a landing's burst (0.6 read as thin little rings, not as a heavy foot)
+local TACKLE_STOMP_SIDE = 0.55 -- studs from the body's middle to the foot
 
 local function tackle(character: Model, root: BasePart, _look: Vector3)
 	local cfg = specials.Tackle
@@ -1596,27 +1603,18 @@ local function tackle(character: Model, root: BasePart, _look: Vector3)
 		-- the wind lines and the after-images, for as long as it runs
 		DashFx.play(character, cfg.Seconds, TACKLE_DASH_POWER)
 		local nextAt = 0
+		local foot = 1
 		every(cfg.Seconds, function(t)
 			if not root.Parent then
 				return false
 			end
 			if t >= nextAt then
 				nextAt = t + TACKLE_PUFF_EVERY
-				burst("Tackle", CFrame.new(floorAt(root.Position) + UP * 0.2), {
-					L({
-						name = "foot puff",
-						tex = Lib.VsCloudPuffs,
-						size = { { 0, 0.9 }, { 0.3, 1.5 }, { 1, 1.8 } },
-						rot = { 0, 360 },
-						life = { 0.4 },
-						colour = "cream",
-						bright = 3,
-						emit = 0.15,
-						speed = { 2, 4 },
-						spread = { 60, 60 },
-						transp = { { 0, 0.1 }, { 0.5, 0.25 }, { 1, 1 } },
-					}),
-				}, 1, nil, 0.6)
+				foot = -foot
+				StepBurstFx.play(
+					root.Position + root.CFrame.RightVector * (foot * TACKLE_STOMP_SIDE),
+					TACKLE_STOMP_SCALE
+				)
 			end
 			return true
 		end)

@@ -1,5 +1,5 @@
 --!strict
--- DashFx - what a dash looks like: after-images of the body left along the path, thin speed lines
+-- DashFx - what a dash looks like: short-lived after-images of the body as it looks, left along the path, thin speed lines
 -- trailing off it, streaks of wind peeling away and a puff of dust at the feet. All of it is Trails,
 -- particles and faded copies of the character's own parts. Decoration on this client only: nothing here
 -- can collide, block a ray or affect gameplay.
@@ -45,6 +45,17 @@ local PUFF_SECONDS = 0.9 -- the reference plays in 0.93 s
 local PUFF_FOOT = 0.378
 local ROOT_TO_FLOOR = 3 -- R6: the root's middle is 3 studs above the soles
 local PARK = CFrame.new(0, -1000, 0)
+-- Where each speed line leaves the body, in the root's space (R6: the torso is 2 wide and 2 tall round the
+-- root, the legs hang below it): four on the back of the torso, then one at the top of each leg.
+local LINE_SEATS = {
+	Vector3.new(-0.7, 0.65, 0),
+	Vector3.new(0.6, 0.2, 0),
+	Vector3.new(-0.3, -0.4, 0),
+	Vector3.new(0.75, -0.8, 0),
+	Vector3.new(-0.5, -1.5, 0),
+	Vector3.new(0.5, -1.8, 0),
+}
+local LINE_BEHIND = 0.55 -- studs behind the root's middle: just off the torso's back face
 local FIRST_GHOST_DELAY = 0.03
 local GHOST_SHOW_DELAY = 0.045 -- at dash speed the body is about 4 studs clear by then
 local QUALITY = if UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
@@ -53,6 +64,7 @@ local QUALITY = if UserInputService.TouchEnabled and not UserInputService.Keyboa
 
 type Ghost = {
 	parts: { BasePart },
+	pictures: { Decal }, -- the face and any other picture on the copies: they fade with the parts
 	sources: { BasePart },
 	bornAt: number,
 	live: boolean,
@@ -106,8 +118,8 @@ local function lineTrail(
 	width: number,
 	seconds: number
 ): Trail
-	local top = attachmentAt(root, "HT_DashLineA", Vector3.new(x, y + width / 2, 0.4))
-	local bottom = attachmentAt(root, "HT_DashLineB", Vector3.new(x, y - width / 2, 0.4))
+	local top = attachmentAt(root, "HT_DashLineA", Vector3.new(x, y + width / 2, LINE_BEHIND))
+	local bottom = attachmentAt(root, "HT_DashLineB", Vector3.new(x, y - width / 2, LINE_BEHIND))
 	local trail = Instance.new("Trail")
 	trail.Name = "HT_DashLine"
 	trail.Attachment0 = top
@@ -131,15 +143,16 @@ end
 
 local function buildKit(root: BasePart): Kit
 	local trails: { Trail } = {}
-	local count = math.max(3, math.floor(cfg.DashLineCount * QUALITY + 0.5))
+	-- The lines leave the BACK of the torso, and the last ones the tops of the legs: never the head, and never
+	-- wider than the body. The first build spread ten of them from the feet to above the head and out past the
+	-- arms (the owner, 2026-12-05: "the trail lines are too much. should be connected to the torso and maybe the
+	-- upper legs but definitely not the head. and also they poke out of the front").
+	local count = math.clamp(math.floor(cfg.DashLineCount * QUALITY + 0.5), 3, #LINE_SEATS)
 	for index = 1, count do
-		-- Spread from the feet to above the head, alternating sides, so they outline the body.
-		local side = if index % 2 == 0 then 1 else -1
-		local x = side * (0.3 + random:NextNumber() * 1.2)
-		local y = -2.4 + (index - 0.5) / count * 4.6 + (random:NextNumber() - 0.5) * 0.3
-		local width = cfg.DashLineWidth * (0.6 + random:NextNumber() * 0.9)
-		local seconds = cfg.DashLineSeconds * (0.55 + random:NextNumber() * 0.9)
-		table.insert(trails, lineTrail(root, x, y, width, seconds))
+		local seat = LINE_SEATS[index]
+		local width = cfg.DashLineWidth * (0.7 + random:NextNumber() * 0.6)
+		local seconds = cfg.DashLineSeconds * (0.7 + random:NextNumber() * 0.6)
+		table.insert(trails, lineTrail(root, seat.X, seat.Y, width, seconds))
 	end
 
 	-- Streaks of wind peeling off the body: sprites squashed thin and laid along the way they fly.
@@ -261,41 +274,73 @@ local function sourcesOf(character: Model, root: BasePart): { BasePart }
 	return list
 end
 
--- One set of copies: plain glowing shapes of each part, with nothing left inside them (no joints, no
--- textures, no face), parked out of sight until they're placed.
-local function makeGhost(sources: { BasePart }, holder: Folder): Ghost
+-- What a copy keeps from the part it copies: its mesh and its pictures (the face). Everything else inside it
+-- (joints, attachments, sounds, emitters, scripts) is taken out.
+local function strip(copy: BasePart, pictures: { Decal })
+	for _, child in copy:GetChildren() do
+		if child:IsA("Decal") then
+			table.insert(pictures, child)
+		elseif not child:IsA("DataModelMesh") then
+			child:Destroy()
+		end
+	end
+end
+
+-- One set of copies of the body AS IT LOOKS: each part with its own colour, material, mesh texture and face,
+-- inside a model that also holds copies of the shirt and trousers, so the clothes are drawn on it. Parked out
+-- of sight until it is placed.
+-- The first after-images were plain white glowing shapes. The owner, 2026-12-05: "i dont really like the after
+-- images, they look cheap. i think if were gonna keep them we should make them vanish faster and also copy the
+-- players clothes and stuff".
+local function makeGhost(sources: { BasePart }, holder: Folder, character: Model): Ghost
 	local parts: { BasePart } = {}
 	local from: { BasePart } = {}
+	local pictures: { Decal } = {}
+	local body = Instance.new("Model")
+	body.Name = "HT_DashGhost"
+	-- Clothes are drawn on parts named like limbs that share a model with a Humanoid, so the copy has one. It
+	-- does nothing: no state machine, no name or health over it, and the parts are anchored.
+	local stand = Instance.new("Humanoid")
+	stand.EvaluateStateMachine = false
+	stand.BreakJointsOnDeath = false
+	stand.RequiresNeck = false
+	stand.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	stand.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
+	stand.Parent = body
+	for _, worn in character:GetChildren() do
+		if worn:IsA("Clothing") or worn:IsA("ShirtGraphic") then
+			local ok, copy = pcall(function(): Instance
+				return worn:Clone()
+			end)
+			if ok and copy then
+				copy.Parent = body
+			end
+		end
+	end
 	for _, source in sources do
 		local ok, copy = pcall(function(): BasePart
 			return source:Clone()
 		end)
 		if ok and copy then
-			for _, child in copy:GetChildren() do
-				if child:IsA("SpecialMesh") then
-					child.TextureId = ""
-				elseif not child:IsA("DataModelMesh") then
-					child:Destroy()
-				end
-			end
-			if copy:IsA("MeshPart") then
-				copy.TextureID = ""
-			end
+			strip(copy, pictures)
 			copy.Anchored = true
 			copy.CanCollide = false
 			copy.CanQuery = false
 			copy.CanTouch = false
 			copy.CastShadow = false
 			copy.Massless = true
-			copy.Material = Enum.Material.Neon
 			copy.Transparency = 1
 			copy.CFrame = PARK
-			copy.Parent = holder
+			copy.Parent = body
 			table.insert(parts, copy)
 			table.insert(from, source)
 		end
 	end
-	return { parts = parts, sources = from, bornAt = 0, live = false }
+	for _, picture in pictures do
+		picture.Transparency = 1
+	end
+	body.Parent = holder
+	return { parts = parts, pictures = pictures, sources = from, bornAt = 0, live = false }
 end
 
 local function dropGhosts(kit: Kit)
@@ -327,7 +372,7 @@ local function ensureGhosts(kit: Kit, character: Model)
 	local sets =
 		math.clamp(math.ceil(cfg.DashGhostSeconds / math.max(cfg.DashGhostEvery, 0.02)) + 1, 2, 8)
 	for _ = 1, sets do
-		table.insert(kit.ghosts, makeGhost(sources, holder))
+		table.insert(kit.ghosts, makeGhost(sources, holder, character))
 	end
 end
 
@@ -339,11 +384,15 @@ local function stamp(kit: Kit, now: number)
 		return
 	end
 	kit.nextGhost = kit.nextGhost % #kit.ghosts + 1
+	for _, picture in ghost.pictures do
+		picture.Transparency = 1
+	end
 	for index, part in ghost.parts do
 		local source = ghost.sources[index]
 		part.Transparency = 1
 		if source.Parent then
 			part.Size = source.Size
+			part.Color = source.Color
 			part.CFrame = source.CFrame
 		else
 			part.CFrame = PARK
@@ -386,16 +435,20 @@ local function step()
 						part.Transparency = 1
 						part.CFrame = PARK
 					end
+					for _, picture in ghost.pictures do
+						picture.Transparency = 1
+					end
 				else
 					busy = true
 					if now - ghost.bornAt >= GHOST_SHOW_DELAY then
-						-- Fades from the dash's colour toward its deeper one as it goes.
+						-- Keeps the body's own look and only fades.
 						local start = cfg.DashGhostTransparency
 						local transparency = start + (1 - start) * age
-						local colour = kit.head:Lerp(kit.tail, age)
 						for _, part in ghost.parts do
 							part.Transparency = transparency
-							part.Color = colour
+						end
+						for _, picture in ghost.pictures do
+							picture.Transparency = transparency
 						end
 					end
 				end
