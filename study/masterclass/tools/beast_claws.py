@@ -52,7 +52,10 @@ def limb(tip, way, right):
 
 REST = world("Torso", np.eye(4), STANCE["Torso"])
 REST_YAW = math.degrees(math.atan2(REST[0, 2], REST[2, 2]))  # -20: the lead (left) shoulder forward
-FEET = {leg: (world(leg, REST, STANCE[leg]) @ [0, -1, 0, 1])[:3] for leg in ("Right Leg", "Left Leg")}
+_old = R.load("gold/anim/stance_beast_lethwei.json")[0][0]
+_old_rest = world("Torso", np.eye(4), _old.transform("Torso", 0))
+FEET = {leg: (world(leg, _old_rest, _old.transform(leg, 0)) @ [0, -1, 0, 1])[:3] for leg in ("Right Leg", "Left Leg")}  # where the feet stand
+
 
 # One cut: the chest (yaw, lean forward in degrees, sink, step in) and each arm's direction from its shoulder, by frame; a 4th
 # number slides the arm that far out of the shoulder along its way (R6: aesthetics over anatomy) to cut deep.
@@ -103,10 +106,13 @@ CUTS = {
 }
 
 
-def torso(yaw, lean, sink, step):
-    """The chest turned `yaw`, leaning `lean` degrees towards the target, sunk and stepped in."""
+SINK = 0.4  # the cuts' dips as written, scaled: the owner, 2026-12-05, "the torso is just too low" (legs sunk into it)
+
+
+def torso(yaw, lean, sink, step, scale=SINK):
+    """The chest turned `yaw`, leaning `lean` degrees towards the target, sunk (times `scale`) and stepped in."""
     a = math.radians(lean)
-    return flow.torso(yaw, V(0.1 * math.cos(a), math.cos(a), -math.sin(a)), V(0, sink, step))
+    return flow.torso(yaw, V(0.1 * math.cos(a), math.cos(a), -math.sin(a)), V(0, sink * scale, step))
 
 
 def build(name, start):
@@ -241,8 +247,8 @@ def key(name, n, K, h, end):
 # hands turned sideways (knuckles out, so the three claws stack upright, not lying flat), claws pointing at the target.
 # The old Lethwei stance is kept in gold/anim/stance_beast_lethwei.json.
 STANCE_POSE = dict(
-    chest=(-15, 26, -0.42, 0.0),  # bladed a little (left foot forward), hunched 26 degrees, sunk
-    breath=(-15, 28, -0.45, 0.0),  # halfway through the 90-frame loop
+    chest=(-15, 14, -0.05, 0.0),  # bladed a little (left foot forward), leaning in 14 degrees (26 was "too hunched"), near full height
+    breath=(-15, 15, -0.07, 0.0),  # halfway through the 90-frame loop
     arms={"L": ((-0.45, -0.2, -0.87), (-0.95, 0.2, -0.2)), "R": ((0.5, -0.28, -0.82), (0.95, 0.2, -0.2))},  # (way, knuckles)
 )
 
@@ -261,7 +267,7 @@ def knuckled(tip, way, knuckles):
 def build_stance():
     K = {p: {} for p in PARTS}
     for f, chest_v in ((0, STANCE_POSE["chest"]), (45, STANCE_POSE["breath"]), (90, STANCE_POSE["chest"])):
-        t = torso(*chest_v)
+        t = torso(*chest_v, scale=1.0)
         K["Torso"][f] = delta("Torso", np.eye(4), t)
         a = math.radians(-15 * 0.3)
         m = t.copy()
