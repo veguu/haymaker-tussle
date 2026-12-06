@@ -1229,8 +1229,8 @@ function FxController:KnitStart()
 				local after = me:GetAttribute("HT_FxFreezeAfter")
 				if type(after) == "number" then
 					task.delay(after, function()
-						local folder = workspace:FindFirstChild("HT_Fx")
-						for _, item in if folder then folder:GetDescendants() else {} do
+						local fxFolder = workspace:FindFirstChild("HT_Fx")
+						for _, item in if fxFolder then fxFolder:GetDescendants() else {} do
 							if item:IsA("ParticleEmitter") then
 								item.TimeScale = 0.001
 							end

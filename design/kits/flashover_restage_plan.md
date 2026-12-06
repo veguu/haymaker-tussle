@@ -152,3 +152,87 @@ boom, onto the release, out to the result.
 3. During the white, the target stays on the fist and only leaves on the release. Agreed?
 4. Both bodies keyed again in Eclipse and uploaded as new animations: agreed?
 5. Do you want the current Flashover filmed first, as a baseline, when a Studio slot is free?
+
+## Agreed, and the baseline (2026-12-06)
+
+The owner answered "yes" to all five questions: keep the cocked-fist hold, about 4.2 seconds is fine, the target stays on
+the fist through the white, both bodies are keyed again in Eclipse and uploaded, and the current Flashover is filmed first.
+
+**Baseline filmed.** `design/kits/out/flashover/Flashover - as it is now (baseline).mp4` (real speed, three loops) and
+`Flashover - as it is now (frames).jpg`. Made in the game place with the build stamp matching disk, using the game's own
+Studio replay (`ReplicatedStorage.HT_UltReplay:Invoke(target, 0.3, nil, "Inferno")`) on a training-row dummy, recorded at
+0.3 speed and sped back up. The player was set AFK and the bots frozen first, then moved to the dummy from the client.
+
+**What the footage shows, now that I have seen it** (times in cutscene seconds):
+
+- 0.00 to 0.55: past the victim's shoulder. The victim's back fills about a third of the frame; he is small behind it, his
+  fist glowing, and grows as he comes. Reads as planned.
+- 0.55 to 0.6: he arrives and punches. One drawn speed-line frame covers the contact.
+- 0.6 to 1.07: the punch shot, from the side, both nearly whole. For almost half a second the picture hardly changes: his
+  arm is straight out into the chest, his legs in a wide split, the target upright. One thin ring opens behind them and
+  that is all that moves. This is the hold that should carry the weight, and it is the flattest part of the move.
+- 1.07 to 1.32: the white world and the two black bodies. Clear and strong.
+- 1.32 to 1.75: fire fills the frame from behind him.
+- 1.75 on: he stands with his back to us while the target is a small burning dot shrinking into the distance, for about
+  a second and a half. The camera never goes with the target.
+
+So the footage agrees with the plan's reading of the timeline, and adds two things the numbers did not show: the punch pose
+itself is stiff (a straight arm and a wide split, held like a statue), and the last second and a half is a man standing
+still. Both are covered by keying the bodies again and by the travelling shot.
+
+## Where the two bodies start from (2026-12-06, searched before any keying)
+
+A body performance starts from one real clip, carried onto the new beats with a time map and then edited in Eclipse. I
+searched the studied clips by what each body does (`study/masterclass/out/clips.json`, 168 clips, and the toolbox
+catalogue `study/toolbox_anims/catalog.md`, 254 clips) before opening Eclipse.
+
+**The attacker: the owner's own `DashM1` (115849418704295), 0.67 s.** It is the same act as Flashover's first three
+quarters of a second: the body lies forward into a dash with the fist left behind, the right arm goes out at 0.25 s,
+and then the arm is held out for 0.42 s, which is the follow-through that stays out. Its torso turns 149 degrees
+through the punch, so the chest throws the arm. The time map: its lean-in plays over the dash (0.30 to 0.55); its
+wound-back frames, where the fist is furthest behind, are stretched over the cocked hold (0.55 to 0.75), which is
+safer than inventing a hold pose; its two or three frames of arm going out land on 0.75; and its held arm carries the
+sink-in, the white and the wide, with small keyed life on top (the shoulder pressing in, the head dropping) so it is
+not a statue. The light at the start (0.00 to 0.30) is the kit's own stance with the fist raised, which the game has.
+The earlier idea in this plan, building from the Boxer's standing right straight, is dropped: that clip has no dash and
+no held arm, and the footage showed the current pose's fault is exactly a straight arm on a body that never travelled
+into it.
+
+**The target, hit and held: `HeavyHitAnim` (Combat_System place), 1.17 s, 53 keys.** A real heavy-hit reaction: the
+torso tips about 10 degrees and is pushed back 0.6 studs in its first five frames, the head snaps back 25 degrees and
+then forward 20, the arms fly out and settle. Its first five frames land on the punch; its settle (frames 5 to 23),
+slowed to about a fifth of its speed, is what moves through the sink-in, so the body is still arriving the whole
+0.9 s instead of freezing. Its step back (the legs from frame 8 on) is NOT used: the target does not travel until the
+release, so both feet stay where they are.
+
+**The target, thrown: no clip found.** Neither list has a body being blown backwards off its feet: the nearest are
+flinches of a third of a second and a "stun" of two keys. The current game throws the target with a typed pose. Rather
+than act this beat out in numbers, I will first look at what the game's own ring-out flight does with the body after
+the cutscene hands over (it may already be a pose the owner has seen and accepted), and if that does not cover it, ask
+the owner for one reference of a body thrown by a blast.
+
+## Prepared without Studio (2026-12-06, while all three Studio slots were taken)
+
+- **The bodies as keys for Eclipse.** `study/masterclass/tools/flashover_keys.py` carries the two source clips onto the
+  beats and writes `study/masterclass/out/flashover/attacker_keys.luau` and `target_keys.luau`. Beats in frames at 60 a
+  second: he starts to lie into the dash at 18, arrives at 33, the fist is held back and still winding until 43 (the
+  coil deepest on its last frame), the arm is out at 47 (0.78 s; six source frames played in four), the boom is at 101,
+  the release at 119, the wide at 143, the end at 176. The target is knocked back 0.57 studs in four frames and then
+  comes back onto the fist at one slow speed until the boom, so it is still arriving when the white comes. What the
+  numbers show to watch for in Eclipse: his fist lands 0.5 studs below his own chest height (the clip dives), so it
+  meets an upright target low on the chest and his root may want raising a little; and his arm draws back 0.6 studs
+  over the long hold, which may need holding out. Neither has been seen moving yet. Nothing is keyed.
+- **The camera's road into the game.** Codex job: `Core/CameraTrack` and `lune/camera_track`, which turn a camera read
+  out of Eclipse (world space of the stage) into a baked track in the cutscene anchor's space, in a second generated
+  file so the Blender-made `CameraTracks.luau` is never overwritten. The camera checker (`Core/CameraCheck`,
+  `lune run lune/camera_check <file.json>`) is merged.
+- **The heat and embers.** `FlashoverFx` already puts a `heat` emitter on the chest at the hit and turns it white-blue
+  at the `heat` cue, so the sink-in needs its cue times moved and one ember layer added. The library already holds the
+  ember pieces: `GlowingEmbers` (a 4 by 4 flipbook) and `SmallEmberSpecs`. Their look is picked from real emitters in
+  play, not on paper.
+- **The thrown body has no reference yet.** I cut the move's own reference (`tTUEM9KdxfQ`) at its release, 4.6 to 7.0 s
+  (`design/kits/out/flashover/reference - release, 4.6 to 7.0 s at 15 fps.jpg`): after the hand in the chest it goes to
+  blue rings and then a white screen with one small black shape held still. No body is ever shown being thrown. The
+  current game's throw is a typed pose, and neither clip list has one. So this one beat needs a reference from the
+  owner (a body blown backwards by a blast, from a Roblox game for preference); everything up to the release does not
+  wait for it.

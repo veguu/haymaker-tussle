@@ -24,7 +24,6 @@ local DashFx = require(script.Parent.Parent.DashFx)
 local StepBurstFx = require(script.Parent.Parent.StepBurstFx)
 local Tornado = require(script.Parent.Tornado)
 local FrostFx = require(script.Parent.Parent.FrostFx)
-local KitModels = require(script.Parent.Parent.KitModels)
 local M1Fx = require(script.Parent.Parent.M1.M1Fx)
 local PackFx = require(script.Parent.Parent.Pack.PackFx)
 local Sets = require(script.Parent.KitM1Sets)
@@ -552,12 +551,8 @@ end
 
 -- ---- FROST ---------------------------------------------------------------------------------------------------------
 
-local ICE =
-	{ Color3.fromRGB(170, 225, 255), Color3.fromRGB(140, 205, 250), Color3.fromRGB(195, 240, 255) }
-
 local function glacier(_character: Model, root: BasePart, look: Vector3)
 	local cfg = specials.IceWall
-	local right = Vector3.new(-look.Z, 0, look.X)
 	sound("ice_whoosh", root, { pitch = 0.8 })
 	later(cfg.Startup, function()
 		if not root.Parent then
@@ -583,95 +578,13 @@ local function glacier(_character: Model, root: BasePart, look: Vector3)
 		}, 1, nil, 0.8)
 		-- one sound for the whole run of spikes (it rings the length of the run)
 		sound("ice_wall", root)
-		-- REDO v2 (owner 2026-12-03: "the ice spikes which is just a straight line of spikes"). The opening is the
-		-- archived Frost kit's Glacier eruption (Fx/FrostFx.strike, reviewed with the owner over ice-1 to ice-17):
+		-- The archived Frost kit's Glacier eruption (Fx/FrostFx.strike, reviewed with the owner over ice-1 to ice-17):
 		-- about twenty crystals of very different sizes leaning OUT of one white flash, the PSYCHIS "Ice Eruption"
-		-- fan (YouTube nOloysSOoGY; design/kits/combat_research_v1.md section 2). Past that fan, the wave's run
-		-- keeps growing a jagged RIDGE, not a row: every crystal its own height, lean and turn, leaning away from
-		-- the run's line, the tallest near the middle of the run.
+		-- fan (YouTube nOloysSOoGY; design/kits/combat_research_v1.md section 2).
+		-- GONE 2026-12-06: the run of crystals past the fan. Only two or three of them fitted inside the move's reach,
+		-- so they stood beside the eruption as a few stray spikes. The owner, seeing them on film: "the weird small
+		-- spikes on the stomp have to go". Nothing is drawn along the rest of the move's reach now.
 		FrostFx.strike(root, look)
-		local params = solidParams()
-		local wall = workspace:Raycast(start, look * cfg.Range, params)
-		local reach = if wall then wall.Distance else cfg.Range
-		-- a fixed jumble (no random): heights, side offsets and leans that never repeat in step
-		local HEIGHTS = { 3.1, 5.6, 2.4, 4.4, 6.4, 2.9, 4.9, 3.6 }
-		local SIDES = { 0.2, -1.5, 1.7, -0.6, 1.1, -1.9, 0.7, -1.1 }
-		local LEANS = { 14, 33, 24, 9, 38, 20, 28, 17 }
-		local count = 0
-		local along = 14 -- the eruption covers the first stretch
-		while along <= reach do
-			local at = start + look * along
-			local ground = FxKit.floorUnder(at + UP * 3, 12)
-			if ground then
-				local delay = along / cfg.Speed
-				for k = 1, 2 do
-					count += 1
-					local i = 1 + (count - 1) % #HEIGHTS
-					local side = SIDES[i] * 1.3
-					local middle = 1 - math.abs(along / reach - 0.55) -- taller toward the middle of the run
-					local height = HEIGHTS[i] * (0.75 + 0.45 * middle)
-					local lean = LEANS[i] * (if side >= 0 then 1 else -1) -- away from the line
-					local base =
-						KitModels.rooted(ground + right * side, look, lean, count * 53 + k * 29)
-					KitModels.erupt(
-						if i % 3 == 0 then "Ice_SpikeThick" else "Ice_SpikeTall",
-						height,
-						base,
-						delay + (k - 1) * 0.03,
-						cfg.SpikeSeconds,
-						ICE[1 + (count + 1) % #ICE],
-						Enum.Material.SmoothPlastic,
-						0.15,
-						nil,
-						nil,
-						nil
-					)
-				end
-				later(delay, function()
-					burst("IceWall", CFrame.new(ground + UP * 0.3), {
-						L({
-							name = "row chips",
-							tex = Lib.StarChunkShaded,
-							size = 1.6,
-							life = { 0.25 },
-							count = 1,
-							colour = "mid",
-							bright = 2,
-							emit = 0.4,
-							z = 1,
-						}),
-						L({
-							name = "row mist",
-							tex = Lib.SmokeSwirlPale,
-							size = 3.2,
-							life = { 0.5 },
-							count = 1,
-							colour = "light",
-							bright = 0.6,
-							emit = 0,
-							transp = { { 0, 0.3 }, { 1, 1 } },
-							z = -0.2,
-						}),
-						L({
-							name = "row shards",
-							tex = Lib.VsSharpShard,
-							size = { { 0, 0.6 }, { 1, 0 } },
-							life = { 0.3 },
-							count = 3,
-							colour = "hot",
-							bright = 5,
-							emit = 1,
-							speed = { 10, 16 },
-							drag = 6,
-							spread = { 50, 50 },
-							accel = Vector3.new(0, -30, 0),
-							z = 1,
-						}),
-					}, 1, nil, 0.6)
-				end)
-			end
-			along += 2.6
-		end
 	end)
 end
 

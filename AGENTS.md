@@ -80,8 +80,8 @@ What each gave on 2026-12-05, before you changed anything. Your change must not 
 
 - `rojo build`: builds.
 - `lune run test`: 767 passed, 0 failed. The count never goes down: a removed or skipped test is a failure.
-- `selene src`: 0 errors and 1 warning (`FxController.luau`, a shadowed `folder` near line 1156), so it
-  exits 1 today. No new warnings. Leave the old one alone.
+- `selene src`: 0 errors and 0 warnings since 2026-12-06 (the old shadowed `folder` in `FxController.luau` is
+  gone). Any warning is new: fix it.
 - `stylua`: passes. Keep `--num-threads 1`: without it StyLua 0.20 hangs forever on
   `src/shared/Config/KitMoves` on this PC. Four old scripts in `lune/` (`camera_scene`, `save_from_place`,
   `export_hand_rbxm`, `script_hashes`) are not formatted. Leave them unless your task changes them.
