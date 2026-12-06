@@ -32,6 +32,11 @@ dash takes 0.18 s at 60 frames a second, 0.17 at 30 and 0.15 at 13; a 0.30 s sta
 every frame rate. A rule that keeps it on its curve is built (`Moves.dashPace`) and switched OFF
 (`CombatConfig.Dash.OnTheClock`), because switched on the dash lasts about a sixth longer than the one you have been
 playing: pick it on the Feel tab ("Dash on the clock").
+In play, in the slow window (11 drawn frames a second), two standing dashes each way, all asked for 22 studs in
+0.30 s: the old rule took 0.23 and 0.28 s with a first step at 150 studs a second; the new one took 0.28 and 0.35 s
+with a first step at 130. One drawn frame there is 0.09 s, a third of the dash, so those times only show the
+direction. The proof of the timing is the tests (`tests/Moves.spec.luau`, at 13 to 144 frames a second and with uneven
+frames); the play run proves the switch reaches the game.
 
 **2. Nothing happens when you press punch; it starts when you let go.** On a four-punch string the press itself showed
 nothing. From letting go, the hit showed after 0.17, 0.17 and 0.18 s for hits one to three and 0.25 s for the last
