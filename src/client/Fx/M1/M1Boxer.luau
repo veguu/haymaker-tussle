@@ -44,6 +44,7 @@ return {
 		hot = C(255, 244, 205), -- cream
 		yellow = C(255, 214, 70), -- the burst's edge: a clear yellow, never orange
 		ink = C(36, 30, 26), -- the dark dashes
+		dust = C(226, 216, 200), -- pale warm grey: the puff of dust a blow knocks out
 	},
 
 	-- From the swing's start to its strike, on the punching hand. Only before the last hit of a string.
@@ -138,6 +139,10 @@ return {
 	-- THE RULES HERE (tests/M1Fx.spec.luau holds them): every layer is born at 40 % or more of its largest size and is
 	-- at its largest within the first 30 % of its life; every thrown piece covers 40 % or more of its travel in two
 	-- frames. Textures are the pro files' own; brightness is set for this game's light.
+	-- THE OWNER'S OWN LIST of where the burst feel comes from (2026-12-05): "flying particles, quickly expanding cores,
+	-- bursting smoke/dust, extra flying particles (some shards, some sparks) and fading textures, flying particles
+	-- having drag so they dont go too far, flipbooks like wisps, smoke". So: the core EXPANDS in two frames (it was
+	-- born full and shrank), a dust burst and shards were added, and pieces fade out, not only shrink.
 	-- No ring: the thin ring texture draws as a filled dome and read as a soap bubble from the ninth frame on.
 	hit = {
 		{
@@ -173,7 +178,7 @@ return {
 			name = "burst",
 			tex = Lib.PfHitBurst,
 			at = "torso",
-			size = { { 0, 1.9 }, { 1, 1.9 } },
+			size = { { 0, 0.9 }, { 0.12, 1.9 }, { 1, 1.9 } },
 			life = { 0.2 },
 			count = 1,
 			colour = "white",
@@ -184,16 +189,17 @@ return {
 			z = 2,
 		},
 		{
-			-- MainHit "Smol": the chunky star, biggest on the contact frame, under half two frames later, gone in eight
+			-- the chunky star: a QUICKLY EXPANDING core, under half size to full in two frames, then it fades out
 			name = "star",
 			tex = Lib.PfChunkStar,
 			at = "torso",
-			size = { { 0, 1.7 }, { 0.3, 0.95 }, { 1, 0 } },
+			size = { { 0, 0.75 }, { 0.12, 1.7 }, { 1, 1.3 } },
 			life = { 0.2 },
 			count = 1,
 			colour = "hot",
 			bright = 2.4,
 			emit = 0.45,
+			transp = { { 0, 0 }, { 0.35, 0.1 }, { 1, 1 } },
 			rot = { -180, 180 },
 			z = 2,
 			hot = true,
@@ -210,12 +216,49 @@ return {
 			colour = "white",
 			bright = 4,
 			emit = 1,
-			transp = { { 0, 0 }, { 1, 0 } },
+			transp = { { 0, 0 }, { 0.5, 0 }, { 1, 1 } },
 			speed = { 14, 20 },
 			drag = 25,
 			spread = { 180, 180 },
 			z = 1.5,
 			hot = true,
+		},
+		{
+			-- BURSTING DUST: a few drawn puffs thrown out of the blow into a heavy drag, changing shape as they fade
+			name = "dust",
+			tex = Lib.VsCartoonSmoke,
+			at = "torso",
+			size = { { 0, 0.4 }, { 0.15, 0.7, 0.1 }, { 1, 0.72, 0.1 } },
+			life = { 0.3, 0.45 },
+			count = 5,
+			colour = "dust",
+			bright = 1,
+			emit = 0,
+			transp = { { 0, 0.25 }, { 0.5, 0.5 }, { 1, 1 } },
+			speed = { 8, 14 },
+			drag = 25,
+			spread = { 180, 180 },
+			rot = { -180, 180 },
+			z = 0.8,
+		},
+		{
+			-- SHARDS: a few small solid chips flying with the streaks, a second kind of flying piece
+			name = "shards",
+			tex = Lib.VsSharpShard,
+			at = "torso",
+			orient = "along",
+			rot = ALONG,
+			size = { { 0, 0.2 }, { 0.1, 0.34, 0.06 }, { 0.6, 0.26 }, { 1, 0.2 } },
+			life = { 0.25, 0.4 },
+			count = 5,
+			colour = "hot",
+			bright = 2,
+			emit = 0.3,
+			transp = { { 0, 0 }, { 0.5, 0.1 }, { 1, 1 } },
+			speed = { 14, 24 },
+			drag = 25,
+			spread = { 180, 180 },
+			z = 1.4,
 		},
 		{
 			-- MainHit "Sparkles": six small four-point stars thrown hard into a heavy drag
