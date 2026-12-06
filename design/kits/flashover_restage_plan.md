@@ -1,0 +1,154 @@
+# Flashover, re-staged: the same one punch, filmed and timed so it has weight
+
+**Status:** a proposal for the owner's review, 2026-12-06. Nothing is built. This is stage 1 of the cutscene route
+(a shot list in words). Stage 2 is stills for you to pick from, before any camera move exists.
+
+**Read first:** the vault's `56 Field Notes/Session Review - Cutscene camera training, ladders and the anime
+heavy-hit study (2026-12-06)`, `63 VFX Creation/Anime Heavy Hits - How the Camera Lets a Hit Sink In, Measured From
+9 Hits`, the camera taste in `08 Animation/06 Pipelines and Tooling/Blender Mastery 2`, section 4, and the earlier
+plan `design/kits/inferno_ultimate_plan.md`.
+
+## What is not changing
+
+The move is yours and stays as it is: ONE punch. A burning fist goes into the chest, it heats up, it goes off, and
+they are gone. No combo, no kick, no new beat. Your earlier words about it still bind this plan: "i just want a
+finishing move thats all", the punch must hit the torso and the victim must not crouch, and no crack textures on
+anyone. The boom keeps its look: the world white and both bodies black. The effects stay the ones in
+`src/client/Fx/FlashoverFx.luau` and the two sounds that matter stay the punch and the boom.
+
+What changes is how long each part is held, where the camera stands, and where the bodies and camera are made.
+
+## What is wrong now, and how I can tell
+
+I have not watched the current Flashover play. Every Studio slot is taken by other sessions, so what follows comes
+from reading its timeline (`src/shared/Core/UltimateFlashover.luau`), not from footage. If you want, the first
+thing I do when a slot is free is film it at real speed so we both have the baseline.
+
+**It was built to a length that was never a rule.** The file says "3.15 s from the press to the ring-out". I had
+taken your remark about one ultimate being too long as a limit on all of them, and you have since removed it. The
+punch lands at 0.52 seconds and the boom comes at 1.07, so the hit is given 0.55 seconds, and the heat only starts
+0.3 seconds into that. In the ladders you picked about 0.9 seconds for a hit to sink in, on stand-ins with nothing
+moving but a shake.
+
+**The punch is filmed from the wrong distance.** At the hit the camera cuts to "one shot from the side, both
+bodies whole". That is the size you chose for a light combo hit. For a heavy blow you chose the close view of the
+fist and the chest it lands on. The move's own reference agrees with you: in the Benimaru clip the hand in the
+chest fills the whole frame for 1.4 seconds (3.67 to 5.0), and I looked at it again frame by frame for this plan.
+
+**The camera never follows the throw.** After the boom the camera goes behind the attacker and watches the target
+leave. You picked the other release: a cut to a shot that travels beside the target, then the wide.
+
+**The camera and the bodies are typed as numbers.** The nine camera shots are positions written into the file, and
+the two body clips (`InfUlt`, `InfUltHit`) are poses written in `design/kits/pose_kit_styles.luau`. Your rules now
+say cutscenes are keyed in an animator, Eclipse first.
+
+**The target leaves the fist during the white.** The keys move the target 2.6 studs off the fist "slowly while the
+world is white". In all nine anime hits I measured, the victim does not travel until the release, and then leaves
+at full speed.
+
+## The re-staged move, beat by beat
+
+Times are starting values, counted from the press. The whole cutscene comes to about 2.9 seconds, then the same
+1.3 seconds of flight as now: about 4.2 seconds against today's 3.15.
+
+**1. The light (0.00 to 0.30). Kind of moment: one fighter alone.** As now. The fist catches fire. The camera
+stands past the victim's shoulder and does not move; he is small and lit by his own hand. Nothing here is wrong on
+paper, and it is quick on purpose: the time I am adding goes to the hit, not to the start.
+
+**2. The dash (0.30 to 0.55). Kind of moment: travel.** As now. He comes straight at the lens from that same
+standing camera, growing in the frame, the travel shown and never skipped.
+
+**3. The cocked fist (0.55 to 0.75). New, and the one thing I am adding that you did not ask for.** He arrives, and
+for a fifth of a second the burning fist is drawn back and held while the body is already committed. The camera
+has cut to the close view and is still. This is the breath before the blow. In the anime hits the fist is held
+cocked before every big punch (eight frames in the Serious Punch, forty-one in Luffy's), and on Thunder Fall you
+said you wanted "more of a delay between the move finishing charging and the person attacking, to show that the
+power is heavy". That was said of another move, so it is a suggestion here, not a rule: if you would rather he
+punches straight out of the dash, this beat goes and the move is 2.7 seconds.
+
+**4. The punch (0.75). Kind of moment: a heavy blow.** The fist goes into the middle of the chest in two or three
+frames. The target is upright, feet on the floor, chest square to the fist, and the near arm is out of the way so
+the fist is seen going in. The camera is the close view you picked: the fist and the chest fill the frame, seen
+from just over head height and a little behind his shoulder, on a normal lens. Both heads may be partly out of the
+top of the frame; the picture is the fist and the chest.
+
+**5. The sink-in (0.75 to 1.65, about 0.9 seconds). The heart of the change.** The fist stays buried. The target
+does not travel: the fist pushes the body back a hand's width as it lands, as now, and then both hold. What keeps
+the picture alive is the move's own idea, the heat. It starts on contact, not 0.3 seconds later: the chest glows
+orange around the fist, embers and small flames leak out and stream upward (you asked for the Inferno's hits to
+show "flames, embers and such"), and over the last third it goes white-blue, the way the reference lights a
+second time. The camera creeps in a few percent the whole time and the frame shakes hard on contact and dies
+away. One shot, no cuts: the anime hits that sink in for under about a second and a half are all one shot.
+
+**6. The boom (1.65 to 1.95, about 0.3 seconds).** As now in look: the world white, both bodies black, nothing
+drawn over them. It is the flash that ends the sink-in, so it comes on the cut. The camera cuts to square on,
+further back, both bodies whole, two clear black shapes. The change is in the bodies: the target is still on the
+fist for the whole of the white. Nothing leaves yet.
+
+**7. The release (1.95 to 2.35). Kind of moment: the knockback.** On the frame the white ends, the target is
+already going at full speed, and the camera has cut to a shot that travels beside them: the target large in the
+frame, on fire, the attacker shrinking behind. About 0.4 seconds. This is the release you picked.
+
+**8. The wide (2.35 to 2.9), then the flight.** A cut to a wide shot in line with the throw, the attacker in
+his follow-through with the fist still out, the target a comet leaving. The game's own ring-out flight takes over
+from here, as it does now, and the player gets control back at the same moment.
+
+## The shot list
+
+| # | From | Kind of moment | What the shot is of | Where the camera stands | Size | What the camera does |
+|---|---|---|---|---|---|---|
+| 1 | 0.00 | One fighter alone, then travel | Him, past the victim's shoulder | In front of him, beside the victim | He is small, then grows | Stands still; he comes to it |
+| 2 | 0.55 | Heavy blow | The fist and the chest | Just over head height, a little behind his shoulder | Fist and chest fill the frame | Still for the cocked fist, then a slow creep in through the sink-in |
+| 3 | 1.65 | The boom | Both bodies, black on white | Square on from the side, further back | Both whole | Still |
+| 4 | 1.95 | Knockback | The target, thrown | Beside the target, travelling with them | The target large | Travels with the target |
+| 5 | 2.35 | Knockback, the wide | Him in the follow-through, the target leaving | Low behind his side, in line with the throw | Him whole, the target shrinking | Slow drift, then the flight camera |
+
+Five shots and four cuts, against five shots and four cuts now. Each cut has a reason: onto the blow, onto the
+boom, onto the release, out to the result.
+
+## What it needs from the project (checked)
+
+- **The timeline** is `src/shared/Core/UltimateFlashover.luau`, plain data played by `Core/Ultimates`, and the
+  camera spec `tests/UltimateCamera.spec.luau` checks framing on phone, desktop and tablet. The close view breaks
+  the spec's usual "both fighters whole" check on purpose; the file already has an `insert` mark for close shots,
+  which shot 2 would use.
+- **A keyed camera reaches the game as a baked track.** `src/shared/Config/CameraTracks.luau` and the player in
+  `Ultimates.shot` already do this for Haymaker Rush's dash. Eclipse's own cutscene export does not work on this
+  PC, so the camera is read out of Eclipse and written to that file, as it was for Cube Spike.
+- **The bodies** are two whole-body clips, `InfUlt` and `InfUltHit`, uploaded as animations. Both need keying
+  again in Eclipse, to the new times: his from the kit's own rear straight, with the cocked hold and a
+  follow-through that stays out; theirs upright, folded a little onto the fist, held, then thrown. That means two
+  new uploads, which you have said I may do without asking.
+- **Effects** stay in `src/client/Fx/FlashoverFx.luau`, from the library. The cue times move, the heat starts on
+  contact and lasts the whole sink-in, and embers are added to it from the library's fire pieces. No new textures.
+- **Sound** is fitted after the timing is agreed, not before. The punch and the boom stay; with 0.9 seconds
+  between them there is room for the heat to be heard building.
+- **Code changes** (new times, the track, the test) are a self-contained job I would hand to Codex once the design
+  is settled, and review before it joins the game.
+
+## What I am unsure of
+
+- **Whether 0.9 seconds is right once the heat is on screen.** You picked it on plain stand-ins. With the chest
+  glowing and embers leaking it may want to be longer. I would show you two or three lengths at real speed.
+- **The travelling shot in a real arena.** In the ladder the floor was empty. In the game the target is thrown
+  toward the edge, and a camera beside them must not go through a wall or off the map.
+- **The close view on a phone.** A fist and a chest filling a wide frame is one thing; on a tall phone screen the
+  same shot shows more above and below. The stills will show all three screen shapes.
+- **Whether the current one-punch version was ever judged by you.** I can find your words on the four-hit version
+  but none on this one.
+
+## How to judge it
+
+1. Stills first: five shots, each with two or three real alternatives, on the three screen shapes. You pick.
+2. Then one real-speed film beside the current Flashover, with a fresh-eyes review before you see it.
+3. Say what happened in one sentence. It should be: "He punched fire into them, it built, and it blew them away."
+4. The punch should be the biggest moment, and you should feel the wait before the boom.
+5. Count the rounds of camera feedback after the first film.
+
+## Questions
+
+1. The cocked-fist hold before the punch (beat 3): keep it, or punch straight out of the dash?
+2. About 4.2 seconds in all, against 3.15 now: is that fine?
+3. During the white, the target stays on the fist and only leaves on the release. Agreed?
+4. Both bodies keyed again in Eclipse and uploaded as new animations: agreed?
+5. Do you want the current Flashover filmed first, as a baseline, when a Studio slot is free?
