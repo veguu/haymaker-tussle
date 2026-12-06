@@ -16923,6 +16923,1441 @@
      "a wet splat 0.05"
     ]
    }
+  },
+  {
+   "id": "sort-game_kits-1",
+   "date": "2026-12-06",
+   "verdict": "liked",
+   "theme": "game fire_blast",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_kits, sound 1: bank: Roblox_Fire_Fury_FireBurst2, judged blind for the game's role fire_blast",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_FireBurst2.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_FireBurst2.wav": {
+     "sub": -6.0,
+     "body": -2.7,
+     "lowmid": -10.9,
+     "mid": -12.7,
+     "high": -11.6,
+     "sub_minus_body": -3.3,
+     "body_minus_mid": 10.0,
+     "over_2k_pct": 9.0,
+     "low_tone": -5.2,
+     "crest": 8.5,
+     "seconds": 1.34,
+     "attack_ms": 160,
+     "lows_peak_after_ms": -50,
+     "lows_last_ms": 380
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_FireBurst2.wav": [
+     "a fire explosion 0.55",
+     "an explosion 0.55",
+     "a punch 0.44"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_kits-2",
+   "date": "2026-12-06",
+   "verdict": "mixed",
+   "theme": "game fire_blast",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_kits, sound 2: THE GAME'S CURRENT SOUND (AI-generated), judged blind for the game's role fire_blast (Inferno: the fireball bursts on a hit)",
+   "words": "ok (a little low)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/game1/now_fire_blast.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/game1/now_fire_blast.wav": {
+     "sub": -1.4,
+     "body": -6.3,
+     "lowmid": -13.9,
+     "mid": -25.4,
+     "high": -26.3,
+     "sub_minus_body": 4.9,
+     "body_minus_mid": 19.1,
+     "over_2k_pct": 0.3,
+     "low_tone": -7.2,
+     "crest": 12.1,
+     "seconds": 1.39,
+     "attack_ms": 20,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 525
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/game1/now_fire_blast.wav": [
+     "a fire explosion 0.61",
+     "an explosion 0.59",
+     "a deep boom 0.51"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_kits-3",
+   "date": "2026-12-06",
+   "verdict": "liked",
+   "theme": "game fire_blast",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_kits, sound 3: bank: Roblox_Fire_Fury_Explosion3, judged blind for the game's role fire_blast",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Explosion3.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Explosion3.wav": {
+     "sub": -4.9,
+     "body": -2.8,
+     "lowmid": -12.9,
+     "mid": -13.0,
+     "high": -12.6,
+     "sub_minus_body": -2.1,
+     "body_minus_mid": 10.2,
+     "over_2k_pct": 7.8,
+     "low_tone": -6.5,
+     "crest": 15.7,
+     "seconds": 2.21,
+     "attack_ms": 145,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 505
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Explosion3.wav": [
+     "a fire explosion 0.55",
+     "an explosion 0.44",
+     "a deep boom 0.30"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_kits-4",
+   "date": "2026-12-06",
+   "verdict": "liked",
+   "theme": "game fire_blast",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_kits, sound 4: bank: Roblox_Fire_Fury_FireHit, judged blind for the game's role fire_blast (Inferno: the fireball bursts on a hit)",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_FireHit.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_FireHit.wav": {
+     "sub": -2.0,
+     "body": -6.0,
+     "lowmid": -12.4,
+     "mid": -14.1,
+     "high": -16.0,
+     "sub_minus_body": 4.0,
+     "body_minus_mid": 8.1,
+     "over_2k_pct": 4.0,
+     "low_tone": -7.9,
+     "crest": 14.5,
+     "seconds": 2.05,
+     "attack_ms": 85,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 260
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_FireHit.wav": [
+     "a fire explosion 0.67",
+     "an explosion 0.58",
+     "a deep boom 0.41"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_kits-5",
+   "date": "2026-12-06",
+   "verdict": "liked",
+   "theme": "game fire_launch",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_kits, sound 5: THE GAME'S CURRENT SOUND (AI-generated), judged blind for the game's role fire_launch (Inferno Blastoff: he launches himself with a blast of fire)",
+   "words": "good (could use more impact)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/game1/now_fire_launch.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/game1/now_fire_launch.wav": {
+     "sub": -1.4,
+     "body": -6.0,
+     "lowmid": -16.7,
+     "mid": -26.1,
+     "high": -23.6,
+     "sub_minus_body": 4.6,
+     "body_minus_mid": 20.1,
+     "over_2k_pct": 0.5,
+     "low_tone": -9.8,
+     "crest": 11.7,
+     "seconds": 1.59,
+     "attack_ms": 260,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 500
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/game1/now_fire_launch.wav": [
+     "a fire explosion 0.54",
+     "a heavy body blow 0.49",
+     "a punch 0.44"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_kits-6",
+   "date": "2026-12-06",
+   "verdict": "mixed",
+   "theme": "game fire_launch",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_kits, sound 6: bank: Roblox_Fire_Fury_FireBurst2, judged blind for the game's role fire_launch (Inferno Blastoff: he launches himself with a blast of fire)",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_FireBurst2.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_FireBurst2.wav": {
+     "sub": -6.0,
+     "body": -2.7,
+     "lowmid": -10.9,
+     "mid": -12.7,
+     "high": -11.6,
+     "sub_minus_body": -3.3,
+     "body_minus_mid": 10.0,
+     "over_2k_pct": 9.0,
+     "low_tone": -5.2,
+     "crest": 8.5,
+     "seconds": 1.34,
+     "attack_ms": 160,
+     "lows_peak_after_ms": -50,
+     "lows_last_ms": 380
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_FireBurst2.wav": [
+     "a fire explosion 0.55",
+     "an explosion 0.55",
+     "a punch 0.44"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_kits-7",
+   "date": "2026-12-06",
+   "verdict": "rejected",
+   "theme": "game fire_launch",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_kits, sound 7: bank: Roblox_Fire_Fury_Explosion3, judged blind for the game's role fire_launch (Inferno Blastoff: he launches himself with a blast of fire)",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Explosion3.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Explosion3.wav": {
+     "sub": -4.9,
+     "body": -2.8,
+     "lowmid": -12.9,
+     "mid": -13.0,
+     "high": -12.6,
+     "sub_minus_body": -2.1,
+     "body_minus_mid": 10.2,
+     "over_2k_pct": 7.8,
+     "low_tone": -6.5,
+     "crest": 15.7,
+     "seconds": 2.21,
+     "attack_ms": 145,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 505
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Explosion3.wav": [
+     "a fire explosion 0.55",
+     "an explosion 0.44",
+     "a deep boom 0.30"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_kits-8",
+   "date": "2026-12-06",
+   "verdict": "rejected",
+   "theme": "game bruiser_quake",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_kits, sound 8: bank: slam_115163143171771, judged blind for the game's role bruiser_quake (Bruiser Quake: he slams the ground and it breaks)",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/cube1/slam_115163143171771.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/cube1/slam_115163143171771.wav": {
+     "sub": -4.9,
+     "body": -2.9,
+     "lowmid": -9.5,
+     "mid": -14.1,
+     "high": -18.8,
+     "sub_minus_body": -2.0,
+     "body_minus_mid": 11.2,
+     "over_2k_pct": 2.6,
+     "low_tone": -9.9,
+     "crest": 11.5,
+     "seconds": 0.71,
+     "attack_ms": 30,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 205
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/cube1/slam_115163143171771.wav": [
+     "a punch 0.38",
+     "a heavy body blow 0.36",
+     "a fire explosion 0.34"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_kits-9",
+   "date": "2026-12-06",
+   "verdict": "liked",
+   "theme": "game bruiser_quake",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_kits, sound 9: THE GAME'S CURRENT SOUND (AI-generated), judged blind for the game's role bruiser_quake (Bruiser Quake: he slams the ground and it breaks)",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/game1/now_bruiser_quake.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/game1/now_bruiser_quake.wav": {
+     "sub": -1.9,
+     "body": -6.9,
+     "lowmid": -9.8,
+     "mid": -14.5,
+     "high": -23.6,
+     "sub_minus_body": 5.0,
+     "body_minus_mid": 7.6,
+     "over_2k_pct": 1.0,
+     "low_tone": -9.0,
+     "crest": 11.9,
+     "seconds": 1.38,
+     "attack_ms": 80,
+     "lows_peak_after_ms": 50,
+     "lows_last_ms": 560
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/game1/now_bruiser_quake.wav": [
+     "a fire explosion 0.53",
+     "an explosion 0.48",
+     "a heavy body blow 0.42"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_kits-10",
+   "date": "2026-12-06",
+   "verdict": "mixed",
+   "theme": "game bruiser_quake",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_kits, sound 10: bank: Roblox_Fire_Fury_Rock_Debris, judged blind for the game's role bruiser_quake (Bruiser Quake: he slams the ground and it breaks)",
+   "words": "ok (no impact, but nice ground breaking sfx)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Rock_Debris.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Rock_Debris.wav": {
+     "sub": -2.3,
+     "body": -8.7,
+     "lowmid": -10.0,
+     "mid": -8.4,
+     "high": -15.7,
+     "sub_minus_body": 6.5,
+     "body_minus_mid": -0.3,
+     "over_2k_pct": 5.6,
+     "low_tone": -8.6,
+     "crest": 18.6,
+     "seconds": 2.49,
+     "attack_ms": 105,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 35
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Rock_Debris.wav": [
+     "a fire explosion 0.49",
+     "an explosion 0.41",
+     "ice or glass cracking 0.33"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_kits-11",
+   "date": "2026-12-06",
+   "verdict": "liked",
+   "theme": "game bruiser_quake",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_kits, sound 11: bank: slam_81133751975280, judged blind for the game's role bruiser_quake (Bruiser Quake: he slams the ground and it breaks)",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/cube1/slam_81133751975280.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/cube1/slam_81133751975280.wav": {
+     "sub": -1.3,
+     "body": -7.4,
+     "lowmid": -15.1,
+     "mid": -15.8,
+     "high": -17.7,
+     "sub_minus_body": 6.2,
+     "body_minus_mid": 8.3,
+     "over_2k_pct": 2.5,
+     "low_tone": -11.4,
+     "crest": 12.1,
+     "seconds": 2.07,
+     "attack_ms": 225,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 95
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/cube1/slam_81133751975280.wav": [
+     "a fire explosion 0.54",
+     "an explosion 0.46",
+     "a deep boom 0.36"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_kits-12",
+   "date": "2026-12-06",
+   "verdict": "rejected",
+   "theme": "game bruiser_tackle",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_kits, sound 12: bank: Combat_Impact_Impact3, judged blind for the game's role bruiser_tackle (Bruiser: a charging tackle connects)",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact3.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact3.wav": {
+     "sub": -1.7,
+     "body": -7.3,
+     "lowmid": -13.4,
+     "mid": -14.3,
+     "high": -12.7,
+     "sub_minus_body": 5.6,
+     "body_minus_mid": 7.0,
+     "over_2k_pct": 7.0,
+     "low_tone": -11.0,
+     "crest": 13.0,
+     "seconds": 1.05,
+     "attack_ms": 130,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 125
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact3.wav": [
+     "a heavy body blow 0.56",
+     "a punch 0.54",
+     "a fire explosion 0.30"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_kits-13",
+   "date": "2026-12-06",
+   "verdict": "liked",
+   "theme": "game bruiser_tackle",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_kits, sound 13: THE GAME'S CURRENT SOUND (AI-generated), judged blind for the game's role bruiser_tackle (Bruiser: a charging tackle connects)",
+   "words": "good (has a weird extra sound after inital hit)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/game1/now_bruiser_tackle.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/game1/now_bruiser_tackle.wav": {
+     "sub": -2.9,
+     "body": -5.6,
+     "lowmid": -8.1,
+     "mid": -13.7,
+     "high": -18.5,
+     "sub_minus_body": 2.7,
+     "body_minus_mid": 8.1,
+     "over_2k_pct": 2.3,
+     "low_tone": -7.6,
+     "crest": 13.1,
+     "seconds": 1.2,
+     "attack_ms": 95,
+     "lows_peak_after_ms": -15,
+     "lows_last_ms": 95
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/game1/now_bruiser_tackle.wav": [
+     "a heavy body blow 0.48",
+     "a punch 0.36",
+     "a drum 0.33"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_kits-14",
+   "date": "2026-12-06",
+   "verdict": "mixed",
+   "theme": "game bruiser_tackle",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_kits, sound 14: bank: Combat_Impact_Impact19, judged blind for the game's role bruiser_tackle (Bruiser: a charging tackle connects)",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact19.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact19.wav": {
+     "sub": -1.2,
+     "body": -9.2,
+     "lowmid": -13.6,
+     "mid": -13.8,
+     "high": -14.4,
+     "sub_minus_body": 8.0,
+     "body_minus_mid": 4.6,
+     "over_2k_pct": 5.4,
+     "low_tone": -8.5,
+     "crest": 12.0,
+     "seconds": 0.95,
+     "attack_ms": 30,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 105
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Combat_Impact_Impact19.wav": [
+     "a punch 0.54",
+     "a heavy body blow 0.49",
+     "a drum 0.31"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_kits-15",
+   "date": "2026-12-06",
+   "verdict": "rejected",
+   "theme": "game bruiser_tackle",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_kits, sound 15: bank: Roblox_Fire_Fury_hit_kick_h, judged blind for the game's role bruiser_tackle (Bruiser: a charging tackle connects)",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_hit_kick_h.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_hit_kick_h.wav": {
+     "sub": -2.6,
+     "body": -6.9,
+     "lowmid": -13.7,
+     "mid": -9.8,
+     "high": -9.8,
+     "sub_minus_body": 4.2,
+     "body_minus_mid": 3.0,
+     "over_2k_pct": 17.3,
+     "low_tone": -9.9,
+     "crest": 8.3,
+     "seconds": 0.82,
+     "attack_ms": 50,
+     "lows_peak_after_ms": 170,
+     "lows_last_ms": 205
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_hit_kick_h.wav": [
+     "an explosion 0.50",
+     "a punch 0.48",
+     "a fire explosion 0.46"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_kits-16",
+   "date": "2026-12-06",
+   "verdict": "rejected",
+   "theme": "game beast_rake",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_kits, sound 16: bank: Combat_Naginata_Swing, judged blind for the game's role beast_rake (Beast Frenzy: a claw rakes across the target)",
+   "words": "bad (swing, doesnt feel like a hit)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Combat_Naginata_Swing.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/Combat_Naginata_Swing.wav": {
+     "sub": -6.3,
+     "body": -12.9,
+     "lowmid": -7.5,
+     "mid": -12.8,
+     "high": -3.1,
+     "sub_minus_body": 6.5,
+     "body_minus_mid": -0.1,
+     "over_2k_pct": 51.4,
+     "low_tone": -8.3,
+     "crest": 18.2,
+     "seconds": 0.98,
+     "attack_ms": 85,
+     "lows_peak_after_ms": 40,
+     "lows_last_ms": 240
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/Combat_Naginata_Swing.wav": [
+     "a punch 0.48",
+     "an electric zap 0.34",
+     "a wet splat 0.27"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_kits-17",
+   "date": "2026-12-06",
+   "verdict": "rejected",
+   "theme": "game beast_rake",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_kits, sound 17: THE GAME'S CURRENT SOUND (AI-generated), judged blind for the game's role beast_rake (Beast Frenzy: a claw rakes across the target)",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/game1/now_beast_rake.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/game1/now_beast_rake.wav": {
+     "sub": -3.5,
+     "body": -10.7,
+     "lowmid": -8.9,
+     "mid": -14.6,
+     "high": -5.1,
+     "sub_minus_body": 7.2,
+     "body_minus_mid": 3.9,
+     "over_2k_pct": 31.2,
+     "low_tone": -18.1,
+     "crest": 16.0,
+     "seconds": 1.1,
+     "attack_ms": 80,
+     "lows_peak_after_ms": 600,
+     "lows_last_ms": 315
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/game1/now_beast_rake.wav": [
+     "a heavy body blow 0.40",
+     "a punch 0.38",
+     "a whoosh 0.31"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_kits-18",
+   "date": "2026-12-06",
+   "verdict": "rejected",
+   "theme": "game beast_rake",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_kits, sound 18: bank: 'combat_weapon_whoosh4' by BWMixezz, judged blind for the game's role beast_rake",
+   "words": "bad (swing, doesnt feel like a hit)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/catch1/toss_132679887057202.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/catch1/toss_132679887057202.wav": {
+     "sub": -12.8,
+     "body": -5.3,
+     "lowmid": -2.1,
+     "mid": -16.1,
+     "high": -21.0,
+     "sub_minus_body": -7.5,
+     "body_minus_mid": 10.8,
+     "over_2k_pct": 1.3,
+     "low_tone": -4.5,
+     "crest": 16.5,
+     "seconds": 0.45,
+     "attack_ms": 100,
+     "lows_peak_after_ms": -15,
+     "lows_last_ms": 85
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/catch1/toss_132679887057202.wav": [
+     "a heavy body blow 0.33",
+     "a punch 0.28",
+     "a whoosh 0.22"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_kits-19",
+   "date": "2026-12-06",
+   "verdict": "mixed",
+   "theme": "game beast_rake",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_kits, sound 19: bank: slash_slash_Slash, judged blind for the game's role beast_rake (Beast Frenzy: a claw rakes across the target)",
+   "words": "ok (could be sharper, more impact)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/slash_slash_Slash.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/ref/slash_slash_Slash.wav": {
+     "sub": -3.2,
+     "body": -6.4,
+     "lowmid": -7.1,
+     "mid": -12.6,
+     "high": -14.2,
+     "sub_minus_body": 3.2,
+     "body_minus_mid": 6.2,
+     "over_2k_pct": 5.2,
+     "low_tone": -4.5,
+     "crest": 15.9,
+     "seconds": 0.73,
+     "attack_ms": 115,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 95
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ref/slash_slash_Slash.wav": [
+     "a heavy body blow 0.54",
+     "a punch 0.47",
+     "a fire explosion 0.47"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_kits-20",
+   "date": "2026-12-06",
+   "verdict": "mixed",
+   "theme": "game trick_whoosh",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_kits, sound 20: bank: 'Whoosh_low2' by GleonoffG, judged blind for the game's role trick_whoosh",
+   "words": "ok (too sharp and short, like a fist swing rather than a full body sound)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/catch1/toss_71073404989645.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/catch1/toss_71073404989645.wav": {
+     "sub": -11.3,
+     "body": -4.7,
+     "lowmid": -3.4,
+     "mid": -10.6,
+     "high": -14.0,
+     "sub_minus_body": -6.6,
+     "body_minus_mid": 5.9,
+     "over_2k_pct": 6.3,
+     "low_tone": -2.9,
+     "crest": 14.5,
+     "seconds": 0.26,
+     "attack_ms": 55,
+     "lows_peak_after_ms": 5,
+     "lows_last_ms": 55
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/catch1/toss_71073404989645.wav": [
+     "a punch 0.44",
+     "a heavy body blow 0.38",
+     "a whoosh 0.23"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_kits-21",
+   "date": "2026-12-06",
+   "verdict": "rejected",
+   "theme": "game trick_whoosh",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_kits, sound 21: THE GAME'S CURRENT SOUND (AI-generated), judged blind for the game's role trick_whoosh (Trickster Feint: he slips aside)",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/game1/now_trick_whoosh.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/game1/now_trick_whoosh.wav": {
+     "sub": -33.3,
+     "body": -25.5,
+     "lowmid": -24.6,
+     "mid": -4.3,
+     "high": -2.0,
+     "sub_minus_body": -7.7,
+     "body_minus_mid": -21.2,
+     "over_2k_pct": 77.4,
+     "low_tone": -4.2,
+     "crest": 20.4,
+     "seconds": 0.7,
+     "attack_ms": 100,
+     "lows_peak_after_ms": 5,
+     "lows_last_ms": 100
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/game1/now_trick_whoosh.wav": [
+     "an electric zap 0.21",
+     "a wet splat 0.19",
+     "a punch 0.18"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_kits-22",
+   "date": "2026-12-06",
+   "verdict": "liked",
+   "theme": "game trick_whoosh",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_kits, sound 22: bank: 'combat_weapon_whoosh4' by BWMixezz, judged blind for the game's role trick_whoosh (Trickster Feint: he slips aside)",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/catch1/toss_132679887057202.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/catch1/toss_132679887057202.wav": {
+     "sub": -12.8,
+     "body": -5.3,
+     "lowmid": -2.1,
+     "mid": -16.1,
+     "high": -21.0,
+     "sub_minus_body": -7.5,
+     "body_minus_mid": 10.8,
+     "over_2k_pct": 1.3,
+     "low_tone": -4.5,
+     "crest": 16.5,
+     "seconds": 0.45,
+     "attack_ms": 100,
+     "lows_peak_after_ms": -15,
+     "lows_last_ms": 85
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/catch1/toss_132679887057202.wav": [
+     "a heavy body blow 0.33",
+     "a punch 0.28",
+     "a whoosh 0.22"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_kits-23",
+   "date": "2026-12-06",
+   "verdict": "rejected",
+   "theme": "game trick_whoosh",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_kits, sound 23: bank: 'sfx_whoosh_hi_short05' by FooledPulse, judged blind for the game's role trick_whoosh (Trickster Feint: he slips aside)",
+   "words": "bad (too sharp and short, like a fist swing rather than a full body sound)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/catch1/toss_127861828498052.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/catch1/toss_127861828498052.wav": {
+     "sub": -31.2,
+     "body": -6.3,
+     "lowmid": -1.8,
+     "mid": -12.4,
+     "high": -13.5,
+     "sub_minus_body": -25.0,
+     "body_minus_mid": 6.2,
+     "over_2k_pct": 7.1,
+     "low_tone": -8.7,
+     "crest": 14.8,
+     "seconds": 0.17,
+     "attack_ms": 30,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 35
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/catch1/toss_127861828498052.wav": [
+     "a whoosh 0.35",
+     "a punch 0.26",
+     "a wet splat 0.15"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_kits-24",
+   "date": "2026-12-06",
+   "verdict": "rejected",
+   "theme": "game wind_pop",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_kits, sound 24: bank: 'sfx_whoosh_hi_short01' by FooledPulse, judged blind for the game's role wind_pop (Tempest Gale Step: he arrives in a puff of wind)",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/catch1/toss_88003630845393.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/catch1/toss_88003630845393.wav": {
+     "sub": -41.3,
+     "body": -13.8,
+     "lowmid": -1.5,
+     "mid": -7.5,
+     "high": -11.7,
+     "sub_minus_body": -27.5,
+     "body_minus_mid": -6.3,
+     "over_2k_pct": 12.9,
+     "low_tone": -12.0,
+     "crest": 14.8,
+     "seconds": 0.19,
+     "attack_ms": 25,
+     "lows_peak_after_ms": 50,
+     "lows_last_ms": 25
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/catch1/toss_88003630845393.wav": [
+     "a punch 0.26",
+     "a whoosh 0.25",
+     "a wet splat 0.14"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_kits-25",
+   "date": "2026-12-06",
+   "verdict": "rejected",
+   "theme": "game wind_pop",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_kits, sound 25: THE GAME'S CURRENT SOUND (AI-generated), judged blind for the game's role wind_pop (Tempest Gale Step: he arrives in a puff of wind)",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/game1/now_wind_pop.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/game1/now_wind_pop.wav": {
+     "sub": -0.4,
+     "body": -21.1,
+     "lowmid": -17.5,
+     "mid": -17.8,
+     "high": -13.1,
+     "sub_minus_body": 20.7,
+     "body_minus_mid": -3.3,
+     "over_2k_pct": 5.3,
+     "low_tone": -32.7,
+     "crest": 14.0,
+     "seconds": 1.1,
+     "attack_ms": 195,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 525
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/game1/now_wind_pop.wav": [
+     "a heavy body blow 0.28",
+     "an electric zap 0.28",
+     "a punch 0.27"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_kits-26",
+   "date": "2026-12-06",
+   "verdict": "mixed",
+   "theme": "game wind_pop",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_kits, sound 26: bank: 'combat_melee_whoosh2' by BWMixezz, judged blind for the game's role wind_pop (Tempest Gale Step: he arrives in a puff of wind)",
+   "words": "ok (too short and swift)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/catch1/toss_127747416982963.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/catch1/toss_127747416982963.wav": {
+     "sub": -5.8,
+     "body": -8.0,
+     "lowmid": -4.4,
+     "mid": -7.7,
+     "high": -13.5,
+     "sub_minus_body": 2.2,
+     "body_minus_mid": -0.4,
+     "over_2k_pct": 7.7,
+     "low_tone": -3.4,
+     "crest": 16.2,
+     "seconds": 0.38,
+     "attack_ms": 100,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 50
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/catch1/toss_127747416982963.wav": [
+     "a heavy body blow 0.53",
+     "a punch 0.39",
+     "a whoosh 0.20"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_kits-27",
+   "date": "2026-12-06",
+   "verdict": "mixed",
+   "theme": "game wind_pop",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_kits, sound 27: bank: Cloth Burst Dash by GleonoffG, judged blind for the game's role wind_pop (Tempest Gale Step: he arrives in a puff of wind)",
+   "words": "ok (nice sfx but sounds like an impact rather than movement)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/thunder1/leap_111267269494887.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/thunder1/leap_111267269494887.wav": {
+     "sub": -1.8,
+     "body": -7.2,
+     "lowmid": -11.3,
+     "mid": -14.1,
+     "high": -15.1,
+     "sub_minus_body": 5.4,
+     "body_minus_mid": 6.9,
+     "over_2k_pct": 4.3,
+     "low_tone": -7.9,
+     "crest": 12.7,
+     "seconds": 1.11,
+     "attack_ms": 380,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 75
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/thunder1/leap_111267269494887.wav": [
+     "a fire explosion 0.58",
+     "an explosion 0.54",
+     "a heavy body blow 0.33"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_kits-28",
+   "date": "2026-12-06",
+   "verdict": "mixed",
+   "theme": "game dragon_wing",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_kits, sound 28: bank: 'Whoosh_low2' by GleonoffG, judged blind for the game's role dragon_wing (Dragon Wingbeat: one big wing stroke)",
+   "words": "ok (too sharp and short, like a fist swing)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/catch1/toss_71073404989645.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/catch1/toss_71073404989645.wav": {
+     "sub": -11.3,
+     "body": -4.7,
+     "lowmid": -3.4,
+     "mid": -10.6,
+     "high": -14.0,
+     "sub_minus_body": -6.6,
+     "body_minus_mid": 5.9,
+     "over_2k_pct": 6.3,
+     "low_tone": -2.9,
+     "crest": 14.5,
+     "seconds": 0.26,
+     "attack_ms": 55,
+     "lows_peak_after_ms": 5,
+     "lows_last_ms": 55
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/catch1/toss_71073404989645.wav": [
+     "a punch 0.44",
+     "a heavy body blow 0.38",
+     "a whoosh 0.23"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_kits-29",
+   "date": "2026-12-06",
+   "verdict": "rejected",
+   "theme": "game dragon_wing",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_kits, sound 29: THE GAME'S CURRENT SOUND (AI-generated), judged blind for the game's role dragon_wing (Dragon Wingbeat: one big wing stroke)",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/game1/now_dragon_wing.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/game1/now_dragon_wing.wav": {
+     "sub": -5.0,
+     "body": -3.0,
+     "lowmid": -7.6,
+     "mid": -21.3,
+     "high": -33.1,
+     "sub_minus_body": -1.9,
+     "body_minus_mid": 18.2,
+     "over_2k_pct": 0.1,
+     "low_tone": -3.7,
+     "crest": 13.8,
+     "seconds": 1.05,
+     "attack_ms": 370,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 155
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/game1/now_dragon_wing.wav": [
+     "a heavy body blow 0.42",
+     "a fire explosion 0.33",
+     "a whoosh 0.31"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_kits-30",
+   "date": "2026-12-06",
+   "verdict": "rejected",
+   "theme": "game dragon_wing",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_kits, sound 30: bank: Heavy leap Woosh by Kiwy2021, judged blind for the game's role dragon_wing (Dragon Wingbeat: one big wing stroke)",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/thunder1/leap_70978330928603.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/thunder1/leap_70978330928603.wav": {
+     "sub": -8.7,
+     "body": -1.9,
+     "lowmid": -9.4,
+     "mid": -11.3,
+     "high": -14.1,
+     "sub_minus_body": -6.8,
+     "body_minus_mid": 9.3,
+     "over_2k_pct": 6.3,
+     "low_tone": -4.7,
+     "crest": 13.6,
+     "seconds": 0.57,
+     "attack_ms": 70,
+     "lows_peak_after_ms": 100,
+     "lows_last_ms": 265
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/thunder1/leap_70978330928603.wav": [
+     "a fire explosion 0.34",
+     "a heavy body blow 0.33",
+     "a punch 0.32"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_kits-31",
+   "date": "2026-12-06",
+   "verdict": "rejected",
+   "theme": "game dragon_wing",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_kits, sound 31: bank: fall_138890894929151, judged blind for the game's role dragon_wing (Dragon Wingbeat: one big wing stroke)",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/cube1/fall_138890894929151.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/cube1/fall_138890894929151.wav": {
+     "sub": -4.7,
+     "body": -5.3,
+     "lowmid": -5.6,
+     "mid": -10.8,
+     "high": -20.0,
+     "sub_minus_body": 0.7,
+     "body_minus_mid": 5.5,
+     "over_2k_pct": 1.9,
+     "low_tone": -3.7,
+     "crest": 16.2,
+     "seconds": 0.69,
+     "attack_ms": 265,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 130
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/cube1/fall_138890894929151.wav": [
+     "a whoosh 0.44",
+     "a punch 0.42",
+     "a heavy body blow 0.40"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_kits-32",
+   "date": "2026-12-06",
+   "verdict": "rejected",
+   "theme": "game ice_wall",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_kits, sound 32: THE GAME'S CURRENT SOUND (AI-generated), judged blind for the game's role ice_wall (Frost Glacier: ice spikes shoot up from the floor)",
+   "words": "bad (no impact)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/game1/now_ice_wall.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/game1/now_ice_wall.wav": {
+     "sub": -36.2,
+     "body": -17.7,
+     "lowmid": -4.5,
+     "mid": -4.6,
+     "high": -5.6,
+     "sub_minus_body": -18.4,
+     "body_minus_mid": -13.2,
+     "over_2k_pct": 39.6,
+     "low_tone": -5.8,
+     "crest": 27.6,
+     "seconds": 1.42,
+     "attack_ms": 95,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 10
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/game1/now_ice_wall.wav": [
+     "a fire explosion 0.40",
+     "an explosion 0.29",
+     "ice or glass cracking 0.26"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_kits-33",
+   "date": "2026-12-06",
+   "verdict": "rejected",
+   "theme": "game wind_twister",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_kits, sound 33: THE GAME'S CURRENT SOUND (AI-generated), judged blind for the game's role wind_twister (Tempest: a cyclone howls)",
+   "words": "bad (no impact, sounds like a spinning twist thing rather than a strong tornado)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/game1/now_wind_twister.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/game1/now_wind_twister.wav": {
+     "sub": -9.4,
+     "body": -11.7,
+     "lowmid": -5.5,
+     "mid": -3.8,
+     "high": -9.1,
+     "sub_minus_body": 2.2,
+     "body_minus_mid": -7.8,
+     "over_2k_pct": 19.6,
+     "low_tone": -5.5,
+     "crest": 14.4,
+     "seconds": 1.6,
+     "attack_ms": 150,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 95
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/game1/now_wind_twister.wav": [
+     "a whoosh 0.53",
+     "a heavy body blow 0.46",
+     "a punch 0.34"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_kits-34",
+   "date": "2026-12-06",
+   "verdict": "mixed",
+   "theme": "game trick_pops",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_kits, sound 34: THE GAME'S CURRENT SOUND (AI-generated), judged blind for the game's role trick_pops (Trickster Flip: firecrackers go off)",
+   "words": "ok (might wanna replace the firecracker idea with actual bombs. would give more impact)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/game1/now_trick_pops.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/game1/now_trick_pops.wav": {
+     "sub": -27.2,
+     "body": -7.3,
+     "lowmid": -3.5,
+     "mid": -6.0,
+     "high": -9.6,
+     "sub_minus_body": -20.0,
+     "body_minus_mid": -1.3,
+     "over_2k_pct": 17.4,
+     "low_tone": -5.0,
+     "crest": 22.1,
+     "seconds": 1.79,
+     "attack_ms": 5,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 20
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/game1/now_trick_pops.wav": [
+     "a heavy body blow 0.18",
+     "a slap 0.18",
+     "a punch 0.18"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_kits-35",
+   "date": "2026-12-06",
+   "verdict": "rejected",
+   "theme": "game dragon_roar",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_kits, sound 35: THE GAME'S CURRENT SOUND (AI-generated), judged blind for the game's role dragon_roar (Dragon Breath: the roar)",
+   "words": "bad (sounds like ur breathing or something. no impact. maybe realistic but we want it exaggerated like anime)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/game1/now_dragon_roar.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/game1/now_dragon_roar.wav": {
+     "sub": -3.8,
+     "body": -3.0,
+     "lowmid": -14.6,
+     "mid": -31.9,
+     "high": -13.8,
+     "sub_minus_body": -0.8,
+     "body_minus_mid": 28.9,
+     "over_2k_pct": 4.2,
+     "low_tone": -5.2,
+     "crest": 10.1,
+     "seconds": 1.6,
+     "attack_ms": 900,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 675
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/game1/now_dragon_roar.wav": [
+     "a fire explosion 0.38",
+     "a drum 0.23",
+     "an explosion 0.23"
+    ]
+   }
   }
  ],
  "references": [
@@ -17181,7 +18616,7 @@
    "about": "sorting rounds game_kits (12 kit skill sounds the game plays now, AI-generated, each beside up to three sounds from the approved bank, blind) and game_ui (17 synthesised menu and countdown sounds)",
    "expect": "Kits: in the eight groups that have bank candidates, the game's current sound is marked below the best bank candidate in at least six; of the four with no candidate, at most one current sound is good. UI: under a third good.",
    "why": "The AI-generated source scored 3 % in earlier rounds and the bank sounds were each marked good once; but a bank mark was for another moment, so a few will not fit",
-   "outcome": null,
+   "outcome": "Kits only so far (game_ui not yet marked). Of the eight roles with bank candidates the game's current sound was below the best candidate in five (fire_blast, beast_rake, trick_whoosh, wind_pop, dragon_wing), level in one (bruiser_quake: both good) and ABOVE in two (fire_launch, bruiser_tackle): I had said at least six. Three AI-generated current sounds were marked good, against that source's 3 % before. Of the four roles with no candidate, none was good, as guessed. The same bank sound got different marks in two moments twice (a fire burst good for the fireball, ok for the launch; an explosion good for the fireball, bad for the launch). Repeated notes: 'no impact' five times; a whoosh for a body movement 'too sharp and short, like a fist swing' four times.",
    "right": null
   }
  ],
