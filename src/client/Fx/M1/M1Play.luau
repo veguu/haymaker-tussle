@@ -41,6 +41,7 @@ type Record = {
 	finisher: boolean,
 	charge: number,
 	windup: { ParticleEmitter }?,
+	limb: BasePart?, -- the limb AnimController says is striking (an arm, or a leg on a kick)
 	at: number,
 }
 
@@ -107,6 +108,7 @@ function M1Play.swingStart(character: Model, anim: any): boolean
 
 	-- the windup tell, on whatever it rides
 	local arm = anim:SwingArm(character) :: BasePart?
+	record.limb = arm
 	local anchors: { [string]: any } = {}
 	local body: BasePart? = nil
 	if arm then
@@ -150,7 +152,12 @@ function M1Play.strike(character: Model, record: Record)
 	local entry = M1Fx.Clips[record.clip]
 	local limb = (entry and entry.arm) or (if left then "Left Arm" else "Right Arm")
 	local swingArm = character:FindFirstChild(limb)
-	local arm = if swingArm and swingArm:IsA("BasePart") then swingArm else nil
+	-- The limb AnimController named for this swing comes first: the kits' strings change (a hook where a kick was), and
+	-- a guess from the clip's name put the effect on the wrong limb.
+	local arm = if record.limb and record.limb.Parent == character
+		then record.limb
+		elseif swingArm and swingArm:IsA("BasePart") then swingArm
+		else nil
 	local fist = if arm
 		then (arm.CFrame * CFrame.new(0, -1 - FIST_REACH, 0)).Position
 		else root.Position + look * 2
@@ -160,7 +167,10 @@ function M1Play.strike(character: Model, record: Record)
 	anchors.wake = { cframe = M1Fx.frame(fist - look * 1.1, look, Vector3.yAxis) }
 	local o = opts(kit, 1, record.finisher, record.charge, M1Fx.SWING_END, "HT_M1Swing")
 	o.pooled = true
-	M1Fx.play(root, kit.swing, kit.palette, anchors, o)
+	-- The swing rides the striking LIMB, not the root (it rode the root until 2026-12-05): placed once at the strike
+	-- and welded to the body's middle, it stayed where the fist had been while the fist went on, and the owner saw
+	-- that the swing effects "dont even follow the fists".
+	M1Fx.play(arm or root, kit.swing, kit.palette, anchors, o)
 end
 
 --- An M1 landing on `target` (FxController:HitBurst). False when `attacker` threw no M1 lately (the caller keeps its

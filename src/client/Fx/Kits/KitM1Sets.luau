@@ -860,8 +860,10 @@ Sets.Tempest = build({
 -- arcs face the camera at any rotation, turn slowly, are half see-through and fully additive; but it is a 25-stud,
 -- one-second swell, the opposite of a punch, so none of its motion is used.
 -- So wind here is CURVED and it TURNS: three arcs born at full size as a broken ring round the blow that spins about
--- a third of a turn while it thins; thin slivers shot out of the centre. No star:
--- that is the Boxer's.
+-- a third of a turn while it thins; thin slivers shot out of the centre.
+-- The owner on the first build: "the ring things look weird cant really see the vfx", then "theres nothing wrong with
+-- having rings on vfx its just that the impact must primarily read as a burst". So a drawn burst and the slivers are in
+-- front and bright, and the arcs are fewer, fainter and behind them.
 -- Tried in play and dropped: the round wind arc as the gust (three of them read as rings; the torn brush arc reads as
 -- wind) and torn wisps (they sat on the body as coloured blobs).
 do
@@ -895,20 +897,35 @@ do
 			z = 0.5,
 		},
 		{
-			-- the gust: three green arcs at full size at once, a broken ring that turns as it thins
+			-- THE BURST, what the eye reads first: a drawn impact burst that plays once, pale green-white
+			name = "burst",
+			tex = Lib.PfHitBurst,
+			at = "torso",
+			size = { { 0, 1.7 }, { 1, 1.7 } },
+			life = { 0.2 },
+			count = 1,
+			colour = "hot",
+			bright = 1.8,
+			emit = 0.4,
+			transp = { { 0, 0 }, { 0.75, 0 }, { 1, 1 } },
+			rot = { -180, 180 },
+			z = 2,
+		},
+		{
+			-- the gust, behind the burst: two green arcs at full size at once that turn as they thin
 			name = "gust",
 			tex = Lib.LibWindTorn,
 			at = "torso",
 			size = { { 0, 1.1 }, { 0.15, 1.35 }, { 1, 1.35 } },
 			life = { 0.2, 0.26 },
-			count = 3,
+			count = 2,
 			colour = "light",
 			bright = 2.2,
 			emit = 0.5,
-			transp = { { 0, 0 }, { 0.4, 0.25 }, { 1, 1 } },
+			transp = { { 0, 0.25 }, { 0.4, 0.45 }, { 1, 1 } },
 			rot = { -180, 180 },
 			spin = { 450, 700 },
-			z = 1.6,
+			z = 1.2,
 		},
 		{
 			-- its white-hot inside: one thin arc turning with it
@@ -933,9 +950,9 @@ do
 			tex = Lib.PfStreak,
 			at = "torso",
 			orient = "along",
-			size = { { 0, 0.45, 0.05 }, { 0.1, 1, 0.1 }, { 0.45, 0.5, 0.06 }, { 1, 0 } },
+			size = { { 0, 0.55, 0.05 }, { 0.1, 1.2, 0.1 }, { 0.45, 0.6, 0.06 }, { 1, 0 } },
 			life = { 0.2, 0.32 },
-			count = 10,
+			count = 14,
 			colour = "hot",
 			bright = 4,
 			emit = 1,
