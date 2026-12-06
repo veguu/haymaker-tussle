@@ -15,7 +15,7 @@ PLACE="Cube in Eclipse.rbxl"
 FOOT=np.array([0,3.,0]); SPOT=np.array([0,0,-D-.95])
 BIG=11.
 def actors():
-    a,b=eclipse.clip(PLACE,"Fighter")[:END+1],eclipse.clip(PLACE,"Target")[:END+1]; b=b+[b[-1]]*(END+1-len(b)); fly=act.thrown(BURST+1,(-9,17),up=12,fall=66,spin=88)
+    a,b=eclipse.clip(PLACE,"Fighter")[:END+1],eclipse.clip(PLACE,"Target")[:END+1]; b=b+[b[-1]]*(END+1-len(b)); fly=act.thrown(BURST+1,(-16,33),up=17,fall=66,spin=88)       # the owner: "the victim needs to fly way further": 37 studs instead of 19, and higher
     b=[w if fly(t) is None else {p:fly(t)@m for p,m in w.items()} for t,w in enumerate(b)]; return a,b,fly.land
 # studs along each side. It breathes on the palm, is squashed flat by the hit, grows past its size on the way down, splats, springs back, swells, and is crushed small before it bursts
 SIZE=[(0,(1.0,1.0,1.0),0),(18,(1.15,.8,1.15),"io"),(TOSS,(.85,1.4,.85),"out"),(34,(1.1,1.1,1.1),"io"),(HIT-1,(1.35,1.35,1.35),"io"),(HIT+2,(2.7,.5,2.7),"out"),(HIT+6,(1.7,2.4,1.7),"out"),(HIT+14,(5.2,6.0,5.2),"io"),
@@ -135,7 +135,7 @@ def add(S):
     E(q,"Rain",SQ,(1.8,3.2),[(0,0),(.1,.36),(.8,.26),(1,0)],H1+GO,B=3,n=0,dur=1.3,rate=46,delay=.3,spd=(10,34),spread=(180,180),drag=2,acc=(0,-7,0),rot=(0,90),spin=(-90,90),env=.14,**hot); E(fl,"Sq",SQRING,.6,Gr(6,52,.15,.5),["ff9a60","a01408"],B=1.4,LE=1,tr=(.05,1,EV),rot=40,n=1); E(fl,"Light",GLOW,.8,Gr(14,56,.15,.5),["ff6a30","7a0c08"],B=.7,LE=1,tr=(.35,1,EV))
     g=A(them.find("Torso"),"Fly"); E(g,"Bit",SQ,(.4,1.0),[(0,0),(.1,.6),(1,0)],H1+GO,B=3,n=0,dur=.9,rate=60,env=.25,spd=(0,5),spread=(180,180),rot=(0,90),spin=(-200,200),**hot)
     lh=next(c_ for c_ in B.box.children if c_.name=="LittleHeart"); q=A(lh,"Home"); E(q,"Bit",SQ,(.4,.9),[(0,0),(.1,.4),(1,0)],H1+GO,B=3,n=0,dur=(CATCH-BURST-2)/60,rate=130,spd=(0,3),spread=(180,180),rot=(0,90),spin=(-120,120),env=.15,**hot); E(q,"Glow",GLOW,(END-BURST)/60,8.5,["ff7a34"],B=1,LE=1,tr=.5,z=-1,locked=True,ori="FC")
-    p=at("Land",(9,.2,-D-18)); E(p,"Sq",SQRING,.4,Gr(2,14,.2,.6),["ff7846"],B=2,LE=1,tr=(.1,1,EV)); E(p,"Spark",RAY,(.2,.5),[(0,0),(.2,2),(1,0)],H1,B=4,LE=1,ori="PAR",rot=90,sq=2.2,spd=(12,40),spread=(80,80),drag=3,n=20,env=.5)
+    p=at("Land",(16,.2,-D-34)); E(p,"Sq",SQRING,.4,Gr(2,14,.2,.6),["ff7846"],B=2,LE=1,tr=(.1,1,EV)); E(p,"Spark",RAY,(.2,.5),[(0,0),(.2,2),(1,0)],H1,B=4,LE=1,ori="PAR",rot=90,sq=2.2,spd=(12,40),spread=(80,80),drag=3,n=20,env=.5)
     B.done(); S.shift(f,(0.,0.,Z)); [S.shift(k,(0.,0.,Z)) for k in s.children if k.name in("Cam","Fighter","Other")]
 if __name__=="__main__":
     a,b,land=actors(); M,back=cube(a); print([(t,M[t][0].round(1).tolist(),M[t][2].round(1).tolist()) for t in(0,24,40,60,75,78,84,90,96,100,104,111,117)]); print([(t,back[t-BURST-2][0].round(1).tolist()) for t in(120,135,150,165,180)],"lands",land)
