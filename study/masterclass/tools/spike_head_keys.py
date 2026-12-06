@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fx_spike as F, spike_retime_keys as K
 a, b, land = F.actors(); M, back = F.cube(a)
 out = []
-for f in [236, 248, 260, 272, 284, 294, 302, 308, 313, 318, 321, 327, 334, 348, 375, 405]:
+for f in [240, 250, 262, 274, 286, 298, 307, 313, 318, 321, 327, 336, 350, 378, 405]:
     w = a[f]; cube = np.array(back[f - F.BURST - 2][0]) - F.FOOT; T = w["Torso"]; neck = (T @ [0, 1, 0, 1])[:3]; d = cube - neck; d /= np.linalg.norm(d); fwd = -T[:3, 2]
     ang = np.degrees(np.arccos(np.clip(d @ fwd, -1, 1)))
     if ang > 72: k = 72 / ang; d = fwd * (1 - k) + d * k; d /= np.linalg.norm(d)
