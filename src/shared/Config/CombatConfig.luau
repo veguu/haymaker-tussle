@@ -801,8 +801,6 @@ local CombatConfig = {
 		},
 		Frost = { -- slower, softer throws, much heavier stagger
 			Windup = 1.1,
-			-- Hit 3 is a round kick landing on frame 17 of its clip (its whole whip, 2026-12-05): x Timing.Light.Startup
-			StepWindup = { [3] = 2.3 },
 			Cooldown = 1.1,
 			Launch = 0.9,
 			Stagger = 1.3,

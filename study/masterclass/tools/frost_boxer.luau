@@ -1,3 +1,7 @@
+-- SUPERSEDED THE SAME DAY: "i dont think having kicks midway through a punnch combo is a good idea". Hit 3 is now the Boxer's approved
+-- left hook (106250553055691, frames 0 to 30, stance at 46; project "Frost hit 3 (hook)"), so the Frost throws the Boxer's string from its
+-- own stance. The kick below is kept as a record.
+--
 -- The Frost's basic string (the owner, 2026-12-05: "B, round kick"). Karate's order, plain regular hits: the lunge punch (the Boxer's
 -- approved left jab), the reverse punch (his approved right jab, which follows the jab in his own string), a round kick off the lead
 -- leg in place of the front kick (no plain front kick exists in the studied clips; this is the plain round kick the Inferno ends on,
