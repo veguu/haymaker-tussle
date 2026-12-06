@@ -152,3 +152,30 @@ boom, onto the release, out to the result.
 3. During the white, the target stays on the fist and only leaves on the release. Agreed?
 4. Both bodies keyed again in Eclipse and uploaded as new animations: agreed?
 5. Do you want the current Flashover filmed first, as a baseline, when a Studio slot is free?
+
+## Agreed, and the baseline (2026-12-06)
+
+The owner answered "yes" to all five questions: keep the cocked-fist hold, about 4.2 seconds is fine, the target stays on
+the fist through the white, both bodies are keyed again in Eclipse and uploaded, and the current Flashover is filmed first.
+
+**Baseline filmed.** `design/kits/out/flashover/Flashover - as it is now (baseline).mp4` (real speed, three loops) and
+`Flashover - as it is now (frames).jpg`. Made in the game place with the build stamp matching disk, using the game's own
+Studio replay (`ReplicatedStorage.HT_UltReplay:Invoke(target, 0.3, nil, "Inferno")`) on a training-row dummy, recorded at
+0.3 speed and sped back up. The player was set AFK and the bots frozen first, then moved to the dummy from the client.
+
+**What the footage shows, now that I have seen it** (times in cutscene seconds):
+
+- 0.00 to 0.55: past the victim's shoulder. The victim's back fills about a third of the frame; he is small behind it, his
+  fist glowing, and grows as he comes. Reads as planned.
+- 0.55 to 0.6: he arrives and punches. One drawn speed-line frame covers the contact.
+- 0.6 to 1.07: the punch shot, from the side, both nearly whole. For almost half a second the picture hardly changes: his
+  arm is straight out into the chest, his legs in a wide split, the target upright. One thin ring opens behind them and
+  that is all that moves. This is the hold that should carry the weight, and it is the flattest part of the move.
+- 1.07 to 1.32: the white world and the two black bodies. Clear and strong.
+- 1.32 to 1.75: fire fills the frame from behind him.
+- 1.75 on: he stands with his back to us while the target is a small burning dot shrinking into the distance, for about
+  a second and a half. The camera never goes with the target.
+
+So the footage agrees with the plan's reading of the timeline, and adds two things the numbers did not show: the punch pose
+itself is stiff (a straight arm and a wide split, held like a statue), and the last second and a half is a man standing
+still. Both are covered by keying the bodies again and by the travelling shot.
