@@ -2,56 +2,61 @@
 import os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import act, stage, bodies as BD
-UP,ZAP,DROP,HIT,END=27,66,84,90,240
+import act, stage, eclipse
+UP,ZAP,DROP,HIT,END=30,96,160,166,330      # re-timed and re-animated 2026-12-05 (plans/03 Thunder Fall - retime.md): was 27,66,84,90,240 with a posed body slid along a computed path
+CLOUD=42                                   # the cloud starts when he arrives at the top, not while he is rising
 X,D,TOP=-460.,9.6,15.
-def path(t):
-    if t<UP: return None
-    m=np.eye(4)
-    if t<DROP: u=min((t-UP)/30.,1.); y=TOP*(1-(1-u)**2.7)+.35*np.sin((t-57)*.09)*(t>57); z=-3.4*act.smooth((t-UP)/42.)
-    else: u=min((t-DROP)/(HIT-DROP),1.); y=(TOP+.3)*(1-u**1.7); z=-3.4-2.4*u
-    m[1,3]=y; m[2,3]=z; return m
+PLACE="Thunder in Eclipse.rbxl"            # both bodies and the camera are keyed in Eclipse Animator there; this file only reads them
+FOOT=np.array([0,3.,0])
 def actors():
-    fly=act.thrown(HIT+2,(3,17),up=8,fall=105,spin=90)
-    a=BD.put(BD.thunder(END),path); b=BD.victim("brace",HIT+1,END,fly,34,44)
-    return a,b,fly.land
-CAM=[(0,(9.0,1.6,-4.6),(0,3.1,-3.6),-2),(22,(8.4,1.4,-4.6),(0,2.8,-3.0),-3),(42,(7.6,5.0,-8.0),(.1,11.6,-2.4),-5),(58,(6.6,12.6,-9.2),(.2,17.9,-3.5),-8),(ZAP,(6.3,13.0,-8.8),(.3,18.6,-3.7),-9),(DROP,(5.2,13.4,-7.8),(.3,18.2,-3.6),-11),
-     (DROP+1,(6.4,1.7,-17.0),(0,4.4,-6.6),4),(HIT,(6.3,1.6,-16.8),(0,3.4,-6.6),4),(HIT+7,(8.2,2.0,-20.6),(-.2,5.0,-6.4),-5),(128,(5.8,1.5,-16.4),(0,3.6,-6.6),-3),(END,(4.0,1.8,-13.6),(0,3.0,-6.4),0)]
+    a,b=eclipse.clip(PLACE,"Fighter")[:END+1],eclipse.clip(PLACE,"Target")[:END+1]; b=b+[b[-1]]*(END+1-len(b)); fly=act.thrown(HIT+2,(3,17),up=8,fall=105,spin=90)
+    b=[w if fly(t) is None else {p:fly(t)@m for p,m in w.items()} for t,w in enumerate(b)]; return a,b,fly.land
+def camera(shake=()):
+    """the camera as it was keyed in Eclipse (a StringValue the keying session wrote from Cam.read: x,y,z and the nine turn numbers, then the lens), plus the hit's shake"""
+    import rbx
+    ws=next(r for r in rbx.load(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..",PLACE))[0] if r.cls=="Workspace"); v=next(c for c in ws.children if c.name=="ThunderCam").props["Value"]
+    v=v.decode() if isinstance(v,bytes) else v; rows=[[float(q) for q in r.split(",")] for r in v.split(";")]; out=[]; fov=[]
+    for i,r in enumerate(rows[:END+1]):
+        e=np.array(r[:3])
+        for f0,size,half in shake:
+            if i>=f0: e=e+np.array([np.sin(i*1.9),np.sin(i*2.7+1),np.sin(i*2.3+2)])*size*.5**((i-f0)/half)
+        out.append([round(float(q),4) for q in [*e,*r[3:12]]]); fov.append(r[12])
+    return {"CamPart":out},fov
 def add(S):
     fx,P,A=S.fx,S.P,S.A; E,Gr=fx.E,fx.grow; x=X; gone=(0,1,fx.EVEN); I=S.I
-    a,b,land=actors(); S.clips["ThunderFighter"],S.clips["ThunderOther"]=act.rows(a),act.rows(b); S.clips["ThunderCam"]=stage.camera(CAM,END+1,shake=[(ZAP,.18,5),(HIT,.75,9)])
-    S.looks["Thunder"]=dict(Fov=stage.LOOK((0,52,"Sine InOut"),(48,60,"Sine InOut"),(DROP,50),(DROP+1,50),(HIT,48,"Quad Out"),(HIT+6,76,"Sine InOut"),(150,64,"Sine InOut"),(END,52)),
-        Saturation=stage.LOOK((0,0),(34,0,"Sine InOut"),(62,-.25),(HIT-1,-.3,"Quad Out"),(HIT+2,.1,"Sine Out"),(150,0)),
-        Brightness=stage.LOOK((0,0),(34,0,"Sine InOut"),(62,-.13),(ZAP,-.13),(ZAP+1,.12,"Sine Out"),(ZAP+10,-.13),(HIT-1,-.13),(HIT+1,.06,"Sine Out"),(HIT+26,-.02),(170,0)),
-        Contrast=stage.LOOK((0,0),(34,0,"Sine InOut"),(62,.14),(HIT-1,.16,"Quad Out"),(HIT+2,.32,"Sine Out"),(150,0)),
-        Tint=stage.LOOK((0,(1,1,1)),(34,(1,1,1),"Sine InOut"),(62,(.9,.9,1)),(HIT+2,(.94,.88,1),"Sine Out"),(160,(1,1,1))),
+    a,b,land=actors(); S.clips["ThunderFighter"],S.clips["ThunderOther"]=act.rows(a),act.rows(b); S.clips["ThunderCam"],fov=camera(shake=[(UP,.1,4),(ZAP,.18,5),(HIT,.75,9)]); fist=lambda t: tuple(float(q) for q in FOOT+(a[t]["Right Arm"]@[0,-1.,0,1])[:3]); FZ,FH=fist(ZAP),fist(HIT+1)
+    S.looks["Thunder"]=dict(Fov=stage.LOOK(*[(t,fov[t]) for t in range(END+1)]),
+        Saturation=stage.LOOK((0,0),(CLOUD,0,"Sine InOut"),(CLOUD+36,-.25),(HIT-1,-.3,"Quad Out"),(HIT+2,.1,"Sine Out"),(HIT+60,0)),
+        Brightness=stage.LOOK((0,0),(CLOUD,0,"Sine InOut"),(CLOUD+36,-.13),(ZAP,-.13),(ZAP+1,.12,"Sine Out"),(ZAP+10,-.13),(HIT-1,-.13),(HIT+1,.06,"Sine Out"),(HIT+26,-.02),(HIT+80,0)),
+        Contrast=stage.LOOK((0,0),(CLOUD,0,"Sine InOut"),(CLOUD+36,.14),(HIT-1,.16,"Quad Out"),(HIT+2,.32,"Sine Out"),(HIT+60,0)),
+        Tint=stage.LOOK((0,(1,1,1)),(CLOUD,(1,1,1),"Sine InOut"),(CLOUD+36,(.9,.9,1)),(HIT+2,(.94,.88,1),"Sine Out"),(HIT+70,(1,1,1))),
         Blur=stage.LOOK((0,0),(HIT,0),(HIT+2,9,"Sine Out"),(HIT+14,0)))
-    cues={str(UP):["Leap"],"34":["Cloud"],str(ZAP):["Bolt","@Fighter/Right Arm/Shock","@Fighter/Torso/Crawl"],str(HIT-1):["Fall"],str(HIT):["Smash"],str(int(land)):["Land"]}
+    cues={str(UP):["Leap"],str(CLOUD):["Cloud"],str(ZAP):["Bolt","@Fighter/Right Arm/Shock","@Fighter/Torso/Crawl"],str(HIT-1):["Fall"],str(HIT):["Smash"],str(int(land)):["Land"]}
     s=S.scene("Thunder",0,END,cues,CamClip="ThunderCam",Look="Thunder",BloomSize=40,Bloom=.8); f=S.rbxw.new("Folder","Fx",s); P(s,"Cam",(x,0.,0.)+I)
     me=stage.person(S,s,"Fighter","ThunderFighter",(x,3.,0.)); stage.person(S,s,"Other","ThunderOther",(x,3.,-D),"toward",grey=True)
     at=lambda n,o,size=(1,1,1),R=I: P(f,n,(x+o[0],o[1],o[2])+tuple(R),size)
     GLOW,STAR,RING,SMOKE,DOT,RAY="284205403","14221498728","92824085650493","106849384492572","13887114225","14128173698"; VI=["e8d8ff","9a5cff","3a10b0"]; ASH=["8c8896","4a4656"]
     violet=lambda r,g,b:(min(1.,.25*r+.5*b),.38*g+.05*b,b); on=dict(locked=True,ori="FC")
     src=next(r for r in S.rbx.load(os.path.expanduser("~/Downloads/lightningblasts.rbxm"))[0] if r.name=="Thunder"); shock=src.find("ShockImpact"); elec=lambda d,e:"ightning" in e.name or e.name in("Charge1","Electric")
-    p=at("Leap",(0,.12,0)); E(p,"Dust",SMOKE,(.5,1.1),Gr(.8,4.5,.2,.6),ASH,B=1,tr=(.3,1,fx.EVEN),rot=(0,360),ori="FC",disc=True,dir="Front",spd=(12,42),spread=(12,180),drag=4,flip="4x4",n=16,env=1); E(p,"Ring",RING,.45,Gr(2,18,.16,.5),["d0ccdc"],B=1,tr=(.25,1,fx.EVEN),rot=(0,360),n=2)
+    p=at("Leap",(0,.12,0)); E(p,"Dust",SMOKE,(.5,1.1),Gr(.8,4.5,.2,.6),ASH,B=1,tr=(.3,1,fx.EVEN),rot=(0,360),ori="FC",disc=True,dir="Front",spd=(14,50),spread=(12,180),drag=4,flip="4x4",n=22,env=1); E(p,"Ring",RING,.45,Gr(2,23,.16,.5),["d0ccdc"],B=1,tr=(.25,1,fx.EVEN),rot=(0,360),n=2)
     # ---- 34: a dark lid over them
-    p=at("Cloud",(0,31,-4)); E(p,"Storm","11355845008",(1.6,2.4),Gr(6,20,.3,.75),["9a96b4","5c587c"],B=1,tr=[(0,1),(.2,.05),(.7,.2),(1,1)],rot=(0,360),spin=(-10,10),ori="FC",disc=True,dir="Front",spd=(6,34),spread=(8,180),drag=2,flip="8x8",n=26,env=5,dur=.35,rate=30)
-    E(p,"Inside","11381706270",(.18,.4),(13,17,fx.EVEN),["d8b8ff","8a40ff"],B=2.4,LE=1,tr=[(0,.1),(1,.9)],rot=(0,360),ori="FC",disc=True,dir="Front",spd=(4,26),spread=(8,180),flip="4x4",n=3,dur=.95,rate=15,env=4,z=2)
+    p=at("Cloud",(0,31,-4)); E(p,"Storm","11355845008",(1.6,2.4),Gr(6,20,.3,.75),["9a96b4","5c587c"],B=1,tr=[(0,1),(.2,.05),(.7,.2),(1,1)],rot=(0,360),spin=(-10,10),ori="FC",disc=True,dir="Front",spd=(6,34),spread=(8,180),drag=2,flip="8x8",n=26,env=5,dur=1.3,rate=11)
+    E(p,"Inside","11381706270",(.18,.4),(13,17,fx.EVEN),["d8b8ff","8a40ff"],B=2.4,LE=1,tr=[(0,.1),(1,.9)],rot=(0,360),ori="FC",disc=True,dir="Front",spd=(4,26),spread=(8,180),flip="4x4",n=3,dur=1.9,rate=15,env=4,z=2)
     stage.adapt(S,[q for q in stage.layers(S,src.find("Clouds")) if q[2].name.startswith("Lightning")],p,size=1.3,hue=violet); 
-    for q in p.children[-2:]: q.props["AttributesSerialize"]=S.rbxw.attrs(EmitCount=1,EmitDelay=.1,EmitDuration=.8); q.props["Rate"]=6.
+    for q in p.children[-2:]: q.props["AttributesSerialize"]=S.rbxw.attrs(EmitCount=1,EmitDelay=.1,EmitDuration=1.9); q.props["Rate"]=6.
     def bolt(c,a,b_,w,life,k=1.):
         a0,a1=A(c,"a",a),A(c,"b",b_)
         fx.beam(c,"Dark","6578829503",a0,a1,((w*2.6,w),(w*2.2,w*.6)),life,["0c0618"],S.tbeam,B=0,LE=0,z=-.5,texlen=1.2,speed=3,tr=[(0,0,0),(1,0,0)],fade=2.); fx.beam(c,"Violet","12385355989",a0,a1,((w*1.5,w*.4),(w*1.2,w*.2)),life,VI[1:],S.tbeam,B=8*k,LE=.2,z=.2,texlen=.5,speed=7,tr=[(0,0,0),(1,0,0)],fade=2.)
         fx.beam(c,"White","10362243977",a0,a1,((w,.1),(w*.8,.1)),life*.8,["ffffff","d8c0ff"],S.tbeam,B=9*k,LE=.7,z=.5,texlen=1.4,speed=9,tr=[(0,0,0),(1,0,0)],fade=2.); fx.beam(c,"Glow","6578829503",a0,a1,((w*5,w*2),(w*4,w)),life,["6a20ff"],S.tbeam,B=1.4,LE=1,z=-.2,texlen=.6,speed=5,tr=[(0,.45,0),(1,.45,0)],fade=2.)
     # ---- 66: the first bolt, onto the fist
-    c=at("Bolt",(0,0,0)); bolt(c,(-7,33,-1),(1.0,20.9,-3.5),2.6,.26,1.2); h=A(c,"Fist",(1.0,20.9,-3.5)); E(h,"Flash",GLOW,.16,[(0,3),(.3,13),(1,2)],["f0e4ff","7a30ff"],B=3,LE=1,tr=gone,ori="FC",z=1); E(h,"Star",STAR,.2,[(0,4),(.3,11),(1,0)],["e8d8ff"],B=4,LE=1,ori="FC",rot=20,z=1.4)
+    c=at("Bolt",(0,0,0)); bolt(c,(-7,33,-1),FZ,2.6,.26,1.2); h=A(c,"Fist",FZ); E(h,"Flash",GLOW,.16,[(0,3),(.3,13),(1,2)],["f0e4ff","7a30ff"],B=3,LE=1,tr=gone,ori="FC",z=1); E(h,"Star",STAR,.2,[(0,4),(.3,11),(1,0)],["e8d8ff"],B=4,LE=1,ori="FC",rot=20,z=1.4)
     arm=me.find("Right Arm"); g=A(arm,"Shock",(0,-1,0)); stage.adapt(S,stage.layers(S,shock,elec),g,size=.28,hue=violet,count=.7)
     for q in g.children: q.props["LockedToPart"]=True
-    E(g,"Arc","13780092154",(.1,.2),(1.6,2.2,fx.EVEN),VI,B=8,LE=.4,rot=(0,360),flip="4x4",n=2,dur=.4,rate=26,env=.5,z=.6,**on); E(g,"Core",GLOW,.42,[(0,1.2),(.2,2.0),(1,1.2)],["8a40ff"],B=2,LE=1,z=.3,**on)
-    t=A(me.find("Torso"),"Crawl"); E(t,"Arc","13780092154",(.1,.22),(2.2,3.6,fx.EVEN),VI,B=7,LE=.3,rot=(0,360),flip="4x4",n=1,dur=.4,rate=16,env=.8,z=1.2,**on); E(t,"Speck",DOT,(.3,.6),[(0,0),(.1,.22),(1,0)],VI,B=8,LE=.5,ori="FC",spd=(4,16),spread=(180,180),drag=3,n=10,dur=.35,rate=40,env=.1)
+    E(g,"Arc","13780092154",(.1,.2),(1.6,2.2,fx.EVEN),VI,B=8,LE=.4,rot=(0,360),flip="4x4",n=2,dur=1.06,rate=26,env=.5,z=.6,**on); E(g,"Core",GLOW,.42,[(0,1.2),(.2,2.0),(1,1.2)],["8a40ff"],B=2,LE=1,z=.3,n=0,dur=1.06,rate=2.4,**on)
+    t=A(me.find("Torso"),"Crawl"); E(t,"Arc","13780092154",(.1,.22),(2.2,3.6,fx.EVEN),VI,B=7,LE=.3,rot=(0,360),flip="4x4",n=1,dur=1.06,rate=16,env=.8,z=1.2,**on); E(t,"Speck",DOT,(.3,.6),[(0,0),(.1,.22),(1,0)],VI,B=8,LE=.5,ori="FC",spd=(4,16),spread=(180,180),drag=3,n=10,dur=.35,rate=40,env=.1)
     # ---- 89: the second bolt is the fighter
-    c=at("Fall",(0,0,0)); bolt(c,(-2.5,31,-5),(.3,.1,-7.3),3.2,.26,1.1)
-    p=at("Smash",(.3,.2,-7.3)); q=A(p,"Shock"); stage.adapt(S,[l for l in stage.layers(S,shock) if l[2].name not in("Smoke2","Ground3","Specs1","Specs2","Specs")],q,size=.95,hue=lambda r,g_,b_:violet(r,g_,b_) if b_>r+.05 else (r,g_,b_))
+    c=at("Fall",(0,0,0)); bolt(c,(-2.5,31,-5),(FH[0],.1,FH[2]),3.2,.26,1.1)
+    p=at("Smash",(FH[0],.2,FH[2])); q=A(p,"Shock"); stage.adapt(S,[l for l in stage.layers(S,shock) if l[2].name not in("Smoke2","Ground3","Specs1","Specs2","Specs")],q,size=.95,hue=lambda r,g_,b_:violet(r,g_,b_) if b_>r+.05 else (r,g_,b_))
     u=A(p,"Up",(0,2.4,0)); E(u,"White",GLOW,.1,Gr(4,14,.2,.6),["f4ecff","8a40ff"],B=1.6,LE=1,tr=[(0,0),(.4,.35),(1,1)],ori="FC",z=2)
     E(q,"Light",GLOW,.5,Gr(12,44,.15,.5),["8040ff","2a0890"],B=1,LE=.5,tr=(.45,1,fx.EVEN)); E(q,"Ring",RING,.5,Gr(4,56,.14,.5),["e8d8ff","7a30ff"],B=2,LE=.3,tr=(.1,1,fx.EVEN),rot=(0,360),spin=170,n=2,env=3)
     for tx,sz,li in(("13782885260",34,.5),("11492870634",24,.4),("13393405731",28,.45)): E(q,"Floor",tx,li,Gr(sz*.3,sz,.14,.5),VI[1:],B=2.6,LE=0,tr=[(0,0),(.6,.1),(1,1)],rot=(0,360),flip="4x4",n=1,env=3,z=.3)
