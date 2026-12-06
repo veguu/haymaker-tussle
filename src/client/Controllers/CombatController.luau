@@ -270,6 +270,7 @@ function CombatController:KnitStart()
 				end
 			end
 			if any then
+				movement:PunchLanded()
 				anim:ContactStop(character, strength)
 				if FeelTap.on then
 					FeelTap.note("contact", { side = side, strength = strength })
@@ -345,7 +346,7 @@ function CombatController:KnitStart()
 		-- A momentum or charged punch keeps the puncher's running speed: only the chain slows them to
 		-- Punch.MoveSpeed. So a missed running punch carries them on past whoever they swung at.
 		-- A class that shoots (the Sniper) does not glide at its target in the air: it shoots while it falls.
-		movement:PunchThrown(swing, kind ~= "chain", class.AirShot == true)
+		movement:PunchThrown(swing, kind ~= "chain", class.AirShot == true, windup)
 		sent += 1
 		latest = sent
 		request:FireServer()
@@ -826,6 +827,7 @@ function CombatController:KnitStart()
 					nextStep = 1
 				elseif kind == "hit" then
 					endlag:Landed()
+					movement:PunchLanded()
 					-- A landed punch keeps the chain alive. (Its place already moved on when it was thrown.)
 					lastLanded = os.clock()
 				elseif kind == "refused" or kind == "cancelled" then

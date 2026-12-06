@@ -194,6 +194,15 @@ local Feel = {
 					max = 1,
 					step = 1,
 				},
+				{
+					-- (Config/CombatConfig.AirPunch says what each is)
+					path = "AirPunch.Arc",
+					name = "Air punch flies an arc (0 old glide, 1 arc)",
+					unit = "",
+					min = 0,
+					max = 1,
+					step = 1,
+				},
 			},
 		},
 	},

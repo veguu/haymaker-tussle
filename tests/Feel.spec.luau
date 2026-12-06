@@ -62,7 +62,7 @@ return {
 		local items = Feel.items(CFG)
 		-- the plan's fifteen, and four from 2026-12-05: the dash's on-the-clock switch, the knock lock's speed,
 		-- whether a punch holds back a jump and a block, and the beat before a launch
-		assert(#items == 19, `{#items} sliders`)
+		assert(#items == 20, `{#items} sliders`)
 		for _, item in items do
 			local value = DEFAULTS[item.path]
 			assert(type(value) == "number", item.path)

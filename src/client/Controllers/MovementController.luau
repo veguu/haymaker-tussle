@@ -32,6 +32,7 @@ local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local VelocityMeter = require(ReplicatedStorage.Shared.Core.VelocityMeter)
 local ActiveArena = require(ReplicatedStorage.Shared.ActiveArena)
 local Pond = require(ReplicatedStorage.Shared.Core.Pond)
+local AirPunch = require(ReplicatedStorage.Shared.Core.AirPunch)
 local AirRecovery = require(ReplicatedStorage.Shared.Core.AirRecovery)
 local Clash = require(ReplicatedStorage.Shared.Core.Clash)
 local BumpPredict = require(ReplicatedStorage.Shared.BumpPredict)
@@ -68,6 +69,8 @@ local punchCfg = GameConfig.Punch
 local stringRoomCfg: any = table.clone(GameConfig.Punch :: any)
 stringRoomCfg.LockMinDistance = CombatConfig.Punch.StepStop
 local GLIDE_LAND_SECONDS = 0.05 -- an air punch's glide can't count as landed this soon
+local LUNGE_STALE_SECONDS = 0.25 -- an air punch's push not stepped for this long is dropped, not resumed
+local LUNGE_FACE_SECONDS = 0.05 -- the body keeps facing its aim this long past the strike
 -- A dive that has met the floor counts as landed after this long even if FloorMaterial never says so.
 local DIVE_TOUCH_SECONDS = 0.2
 
@@ -85,7 +88,7 @@ local MovementController = Knit.CreateController({
 	-- What the HUD reads, written once per movement step from the real state. Never read back by
 	-- movement itself. Times are os.clock().
 	Hud = {
-		mode = "run", -- what is moving the body this step, for the feel recorder: run, air, jump, knock, launch, flight, dive, glide, drag, held, clash
+		mode = "run", -- what is moving the body this step, for the feel recorder: run, air, jump, knock, launch, flight, dive, glide, lunge, drag, held, clash
 		speed = 0, -- real flat speed, studs/s, from the root's velocity
 		propelLeft = 0, -- seconds of propel cooldown left
 		jumpReadyAt = 0, -- when Space can jump again
@@ -99,6 +102,34 @@ local MovementController = Knit.CreateController({
 })
 
 type Input = { move: Vector3, cameraRelative: boolean, at: number }
+
+-- AN AIR PUNCH'S PUSH (Core/AirPunch, design/air-punch-plan.md): one push worked out like a throw, added to what
+-- the body is already doing. `goal`, `strikeAt` and `launched` are set at the click; the push itself is worked
+-- out at the next movement step, from the body as it is then. `x`, `z` are what it adds to the flat velocity
+-- now, `up` the vertical speed it has given so far, `given` how many seconds' worth of the full push the body
+-- has really had. `shed` is the share of a launch being given up as the push comes in.
+type Lunge = {
+	goal: Vector3,
+	strikeAt: number,
+	launched: boolean,
+	face: Vector3?,
+	thrown: boolean,
+	at: number,
+	lastAt: number,
+	given: number,
+	share: number,
+	pushX: number,
+	pushY: number,
+	pushZ: number,
+	shedX: number,
+	shedY: number,
+	shedZ: number,
+	up: number,
+	x: number,
+	z: number,
+	hit: boolean,
+	done: boolean, -- no longer held: it only fades from here (the strike has passed, it hit, or a wall)
+}
 
 -- A FLIGHT: the body is carried along one line at one speed (the rework's dashes, the aimed propulsion,
 -- the slam's dive; MoveController starts them). Nothing steers it while it lasts.
@@ -316,6 +347,8 @@ function MovementController:_bind(
 	local jumping = false
 	local jumpReadyAt = 0
 	local glide: { dir: Vector3, speed: number, t: number, rise: number? }? = nil -- `rise`: thrown in a launch
+	-- THE AIR PUNCH'S ARC (2026-12-06, CombatConfig.AirPunch.Arc): in place of that glide, one push and a real arc.
+	local lunge: Lunge? = nil
 	local launchPunched = false -- this launch has had its one softening air punch
 	local leftFloorAt = 0 -- flat speed the body left the floor with
 	local steerX, steerZ = 0, 0 -- a launched body's own steering, on top of its push
@@ -378,6 +411,7 @@ function MovementController:_bind(
 		airRun = nil
 		jumping = false
 		glide = nil
+		lunge = nil
 		endFlight("knocked")
 		endDive()
 	end
@@ -539,11 +573,56 @@ function MovementController:_bind(
 		return aimSpot()
 	end
 
-	self._punchThrown = function(swing: string?, keepSpeed: boolean?, noGlide: boolean?)
-		-- In the air, the punch is the air punch: a glide toward the aim, and nothing else.
+	self._punchThrown = function(
+		swing: string?,
+		keepSpeed: boolean?,
+		noGlide: boolean?,
+		windup: number?
+	)
+		-- In the air, the punch is the air punch: thrown toward the aim, and nothing else.
 		if humanoid.FloorMaterial == Enum.Material.Air then
 			local offset = airPunchGoal() - root.Position
 			local distance = offset.Magnitude
+			local arc: any = (CombatConfig :: any).AirPunch
+			if AirPunch.on(arc) then
+				-- One push, then physics (Core/AirPunch). Only the aim and the moment of the strike are fixed here:
+				-- the push is worked out at the next movement step, from the body as it is then.
+				local thrownIn = AirRecovery.isLaunched(airCfg, state.knockX, state.knockZ)
+				if thrownIn and launchPunched then
+					return -- this launch has been softened once: the punch is thrown out of it with no push
+				end
+				if AirPunch.travel(arc, distance, punchCfg.AirReach) > 0.5 and not noGlide then
+					local level = Vector3.new(offset.X, 0, offset.Z)
+					local clock = os.clock()
+					lunge = {
+						goal = root.Position + offset,
+						strikeAt = clock + (windup or punchCfg.AirWindup),
+						launched = thrownIn,
+						face = if level.Magnitude > 0.05 then level.Unit else nil,
+						thrown = false,
+						at = clock,
+						lastAt = clock,
+						given = 0,
+						share = 0,
+						pushX = 0,
+						pushY = 0,
+						pushZ = 0,
+						shedX = 0,
+						shedY = 0,
+						shedZ = 0,
+						up = 0,
+						x = 0,
+						z = 0,
+						hit = false,
+						done = false,
+					}
+					launchPunched = launchPunched or thrownIn
+					airRun = nil
+					glide = nil
+				end
+				return
+			end
+			-- The old glide (AirPunch.Arc = 0).
 			-- Stop a little short of whatever it is, so the fist meets them instead of the body.
 			local travel = math.clamp(distance - 2.5, 0, punchCfg.AirReach)
 			local launched = AirRecovery.isLaunched(airCfg, state.knockX, state.knockZ)
@@ -642,8 +721,27 @@ function MovementController:_bind(
 		end
 	end
 	-- The server refused that punch, so it never happened: its push goes back too.
+	self._punchLanded = function()
+		local l = lunge
+		if not l or l.hit or not l.thrown then
+			return
+		end
+		local keep = (CombatConfig :: any).AirPunch.HitKeep
+		l.hit, l.done = true, true
+		l.x, l.z = l.x * keep, l.z * keep
+		local slowed = table.clone(state)
+		slowed.speed = state.speed * keep
+		state = slowed
+		if FeelTap.on then
+			FeelTap.note("lunge", { hit = true, keep = keep })
+		end
+	end
+
 	self._punchRefused = function()
 		punchRequested = false
+		if lunge then
+			lunge.done = true -- the push it already had can't be taken back; it stops being held and fades
+		end
 		local pushed = lastPush
 		lastPush = nil
 		if pushed and os.clock() - pushed.at <= UNDO_SECONDS then
@@ -722,6 +820,7 @@ function MovementController:_bind(
 	self._fly = function(spec: Flight)
 		endFlight("knocked")
 		glide = nil
+		lunge = nil
 		airRun = nil
 		local started = table.clone(spec) :: any
 		started.t = 0
@@ -742,6 +841,7 @@ function MovementController:_bind(
 		endFlight("knocked")
 		endDive()
 		glide = nil
+		lunge = nil
 		local level = Vector3.new(velocity.X, 0, velocity.Z)
 		state = if level.Magnitude > 0.5
 			then Momentum.moving(state, level.X, level.Z, level.Magnitude)
@@ -759,6 +859,7 @@ function MovementController:_bind(
 		endFlight("knocked")
 		endDive()
 		glide = nil
+		lunge = nil
 		airRun = nil
 		local now3 = root.AssemblyLinearVelocity
 		local started = table.clone(spec)
@@ -1150,6 +1251,7 @@ function MovementController:_bind(
 			and not airRun
 			and not jumping
 			and not glide
+			and not lunge
 			and not flight
 			and not dive
 			and now - thrownAt > airSeconds + 0.1
@@ -1758,7 +1860,101 @@ function MovementController:_bind(
 		local wantX, wantZ = Momentum.velocity(state, travelShare)
 		pushX, pushZ = AirRecovery.fade(airCfg, pushX, pushZ, dt)
 		pushX, pushZ = AirRecovery.limit(airCfg, pushX, pushZ, wantX + steerX, wantZ + steerZ)
-		local totalX, totalZ = wantX + steerX + pushX, wantZ + steerZ + pushZ
+		-- THE AIR PUNCH'S ARC. One push on top of everything above, and gravity left alone: until the strike the
+		-- push is held (coming in over its short build), after it the flat part fades. Nothing here writes where
+		-- the body is, and its own travel carries on underneath.
+		local lungeX, lungeZ = 0, 0
+		if lunge and (stunned or now - lunge.lastAt > LUNGE_STALE_SECONDS) then
+			lunge = nil
+		end
+		if lunge then
+			local l: Lunge = lunge
+			local arc: any = (CombatConfig :: any).AirPunch
+			if not l.thrown then
+				l.thrown = true
+				l.at, l.lastAt = now, now
+				local ownY = velocity.Y
+				if l.launched then
+					-- Thrown by a launch: it keeps LaunchKeep of it (the owner, 2026-12-03: an air punch softens a
+					-- launch). The rest is shed over the push's build, so the path bends instead of jumping.
+					local keep = airCfg.LaunchKeep
+					l.shedX = (state.knockX or 0) * (1 - keep)
+					l.shedZ = (state.knockZ or 0) * (1 - keep)
+					state = Momentum.scaleKnock(state, keep)
+					wantX, wantZ = Momentum.velocity(state, travelShare)
+					if ownY > 0 then
+						l.shedY = ownY * (1 - keep)
+						ownY -= l.shedY
+					end
+					knockGraceUntil = now + cfg.KnockbackGraceSeconds
+				end
+				local offset = l.goal - root.Position
+				local travel = AirPunch.travel(arc, offset.Magnitude, punchCfg.AirReach)
+				local to = if offset.Magnitude > 0.001 then offset.Unit * travel else Vector3.zero
+				local seconds = l.strikeAt - now
+				-- A launched body rises on lighter gravity (DiveKick.AirGravityScale): count it for as much of the
+				-- throw as the body will still be rising.
+				local pull = workspace.Gravity
+				if floating and ownY > 0 and seconds > 0 then
+					local rising =
+						math.clamp(ownY / (pull * kickCfg.AirGravityScale * seconds), 0, 1)
+					pull *= 1 - (1 - kickCfg.AirGravityScale) * rising
+				end
+				local short
+				l.pushX, l.pushY, l.pushZ, short = AirPunch.push(
+					arc,
+					to.X,
+					to.Y,
+					to.Z,
+					wantX + steerX + pushX,
+					ownY,
+					wantZ + steerZ + pushZ,
+					l.shedX,
+					l.shedY,
+					l.shedZ,
+					pull,
+					seconds
+				)
+				l.up = l.shedY -- the body still has all of what it is shedding
+				l.x, l.z = l.shedX, l.shedZ
+				if FeelTap.on then
+					FeelTap.note("lunge", {
+						travel = travel,
+						seconds = seconds,
+						push = Vector3.new(l.pushX, l.pushY, l.pushZ).Magnitude,
+						up = l.pushY,
+						short = short,
+						launched = l.launched,
+					})
+				end
+			end
+			if not l.done and now >= l.strikeAt then
+				l.done = true
+			end
+			if l.done then
+				l.x, l.z = AirPunch.fade(arc, l.x, l.z, dt)
+				if l.x == 0 and l.z == 0 then
+					lunge = nil
+				end
+			else
+				-- What it has really had so far, then the share to hold for the coming step: on the clock, so a
+				-- slow screen flies the same arc.
+				l.given += l.share * (now - l.lastAt)
+				l.share = AirPunch.share(arc, now - l.at, dt, l.given)
+				l.x = AirPunch.carried(l.pushX, l.shedX, l.share)
+				l.z = AirPunch.carried(l.pushZ, l.shedZ, l.share)
+				local up = AirPunch.carried(l.pushY, l.shedY, l.share)
+				lift += up - l.up
+				l.up = up
+				if now - l.at < arc.BuildSeconds + dt then
+					-- still coming in: the body can't have caught up with it yet, so it isn't a wall
+					pushGraceUntil = now + PUSH_GRACE_SECONDS
+				end
+			end
+			l.lastAt = now
+			lungeX, lungeZ = l.x, l.z
+		end
+		local totalX, totalZ = wantX + steerX + pushX + lungeX, wantZ + steerZ + pushZ + lungeZ
 		local wanted = math.sqrt(totalX * totalX + totalZ * totalZ)
 		if
 			wanted > realSpeed + cfg.WallSpeedMargin
@@ -1774,8 +1970,14 @@ function MovementController:_bind(
 			state = clamped
 			steerX, steerZ = steerX * share, steerZ * share
 			pushX, pushZ = pushX * share, pushZ * share
+			if lunge then
+				-- A wall stops an air punch's push too, and it isn't built back up.
+				lunge.x, lunge.z = lunge.x * share, lunge.z * share
+				lunge.done = true
+				lungeX, lungeZ = lunge.x, lunge.z
+			end
 			wantX, wantZ = Momentum.velocity(state, travelShare)
-			totalX, totalZ = wantX + steerX + pushX, wantZ + steerZ + pushZ
+			totalX, totalZ = wantX + steerX + pushX + lungeX, wantZ + steerZ + pushZ + lungeZ
 			wanted = math.sqrt(totalX * totalX + totalZ * totalZ)
 		end
 
@@ -1815,6 +2017,9 @@ function MovementController:_bind(
 				else "launch")
 			elseif grounded then "run"
 			else "air"
+		if lunge and not grounded then
+			hud.mode = "lunge"
+		end
 		lift = 0
 		liftSet = false
 
@@ -1826,6 +2031,10 @@ function MovementController:_bind(
 			false
 		)
 		align.CFrame = CFrame.lookAt(Vector3.zero, heading)
+		-- An air punch faces what it was thrown at until it has struck, whatever way the body is travelling.
+		if lunge and lunge.face and now < lunge.strikeAt + LUNGE_FACE_SECONDS then
+			align.CFrame = CFrame.lookAt(Vector3.zero, lunge.face)
+		end
 
 		if rootJoint then
 			local leanShare = math.clamp(state.speed / cfg.MaxSpeed, 0, 1)
@@ -1951,9 +2160,23 @@ function MovementController:SkillMove(id: string?, move: any): boolean
 	return false
 end
 
-function MovementController:PunchThrown(swing: string?, keepSpeed: boolean?, noGlide: boolean?)
+--- `windup`: seconds until this punch strikes (an air punch is thrown to arrive then).
+function MovementController:PunchThrown(
+	swing: string?,
+	keepSpeed: boolean?,
+	noGlide: boolean?,
+	windup: number?
+)
 	if self._punchThrown then
-		self._punchThrown(swing, keepSpeed, noGlide)
+		self._punchThrown(swing, keepSpeed, noGlide, windup)
+	end
+end
+
+--- Your punch connected. An air punch's body hit something: its forward speed drops to AirPunch.HitKeep at
+--- once (the one honest reason for a speed to change in no time) and the rest fades.
+function MovementController:PunchLanded()
+	if self._punchLanded then
+		self._punchLanded()
 	end
 end
 

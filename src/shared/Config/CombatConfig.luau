@@ -209,6 +209,25 @@ local CombatConfig = {
 		BodyTall = 6, -- and how far above or below
 	},
 
+	-- THE AIR PUNCH'S ARC (design/air-punch-plan.md, agreed by the owner 2026-12-06: "Yes, build it"). The air punch
+	-- was a glide: the body's velocity written every frame as "straight at the aim" for 0.18 s, with gravity off. It
+	-- is now one push, worked out like a throw, added to what the body is already doing, with gravity pulling the
+	-- whole way (Core/AirPunch). Where it aims, how far it reaches and when it strikes are unchanged.
+	AirPunch = {
+		-- 1: the arc. 0: the old glide, kept so the two can be compared in play. On the Feel tab.
+		Arc = 1,
+		-- studs/s: the most the push may change the body's velocity by. The plan said 80; at 80 a throw from rest
+		-- fell 2 studs short of the 16 stud level reach the plan also promised to keep (it needs 93), so it is 95.
+		-- The old glide went at up to 89.
+		MaxPush = 95,
+		-- seconds the push comes in over: the body's effort. At 60 frames a second a 12 stud throw then changes
+		-- the velocity by about 12 studs/s a step, where the glide changed it by 63 in one.
+		BuildSeconds = 0.08,
+		HitKeep = 0.3, -- share of the forward speed left when the punch connects: it hit something
+		Fade = 120, -- studs/s lost every second after the strike: a miss carries on past the aim
+		StopShort = 2.5, -- studs short of the aim the body is thrown to, so the fist meets it (as the glide did)
+	},
+
 	-- THE KNOCK LOCK (the owner, 2026-12-05: "Yes, lock them"). A fighter knocked along the floor by a hit cannot
 	-- dash or jump out of the slide while the knock is still strong. Punching and blocking are not locked. A real
 	-- launching hit already locks every key for its hitstun (0.3 s for the string's last hit); this carries on from
