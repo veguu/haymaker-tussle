@@ -19,6 +19,7 @@ local Lib = require(ReplicatedStorage.Shared.Config.VfxLibrary)
 local Sfx = require(ReplicatedStorage.Shared.Sfx)
 local FxKit = require(script.Parent.Parent.FxKit)
 local Crater = require(script.Parent.Crater)
+local DashFx = require(script.Parent.Parent.DashFx)
 local Tornado = require(script.Parent.Tornado)
 local FrostFx = require(script.Parent.Parent.FrostFx)
 local KitModels = require(script.Parent.Parent.KitModels)
@@ -1567,61 +1568,55 @@ local function quake(_character: Model, root: BasePart, _look: Vector3)
 	end)
 end
 
-local function tackle(_character: Model, root: BasePart, _look: Vector3)
+-- THE CHARGE, remade 2026-12-05 from ONE reference: RSB Studios' "NEW dash VFX, is it clean?" (YouTube xMybWUghySg,
+-- the side view at 5.5 to 6.9 s; frames in study/refs/vfx_specials/bruiser/charge_ref_side.jpg), which the owner
+-- sent for the dash. What it shows: three to five long thin white wind lines trailing off the body, one
+-- see-through after-image of the body just behind it, and a small white puff of dust at the back foot, with a
+-- bigger puff where it sets off. That is what the game's own approved dash draws (Fx/DashFx), so the Charge IS
+-- that dash, at a charge that gives the Bruiser's pale gold, with the drive-off burst and small foot puffs.
+-- GONE: the grey dust clouds every 0.07 s and the "air smear" pushed ahead of the body, which the reference does
+-- not have.
+local TACKLE_DASH_POWER = 0.6 -- DashFx colours a dash by its charge: 0.6 is pale gold, not the full neon orange
+local TACKLE_PUFF_EVERY = 0.14 -- seconds between foot puffs: about one a stride
+
+local function tackle(character: Model, root: BasePart, _look: Vector3)
 	local cfg = specials.Tackle
 	sound("dash", root, { pitch = 0.7, volume = 0.9 })
 	later(cfg.Startup, function()
+		if not root.Parent then
+			return
+		end
 		-- the shoulder drives off (no contact cue reaches the client, so the thud lands on the drive)
 		sound("bruiser_tackle", root)
-		-- the drive-off: a white shock ring round the feet and a burst of dust (TSB dash starts)
+		-- the drive-off: a white shock ring round the feet and a burst of cream dust
 		burst("Tackle", CFrame.new(floorAt(root.Position) + UP * 0.2), {
 			groundRing(Lib.VsRingShock, 1, 7, "light", 0.3),
-			smoke(Lib.VsCloudPuffs, 2.6, "mid", 0.7, 5),
+			smoke(Lib.VsCloudPuffs, 2.6, "cream", 0.7, 5),
 		}, 1, nil, 0.8)
+		-- the wind lines and the after-images, for as long as it runs
+		DashFx.play(character, cfg.Seconds, TACKLE_DASH_POWER)
 		local nextAt = 0
 		every(cfg.Seconds, function(t)
 			if not root.Parent then
 				return false
 			end
 			if t >= nextAt then
-				nextAt = t + 0.07
-				local look = flat(root.CFrame.LookVector)
+				nextAt = t + TACKLE_PUFF_EVERY
 				burst("Tackle", CFrame.new(floorAt(root.Position) + UP * 0.2), {
 					L({
-						name = "run dust",
-						tex = Lib.VsCloudPuffs, -- REDO v2: puffy shaded dust kicked up behind (the dash references)
-						size = { { 0, 1.6 }, { 0.4, 2.8 }, { 1, 3.2 } },
+						name = "foot puff",
+						tex = Lib.VsCloudPuffs,
+						size = { { 0, 0.9 }, { 0.3, 1.5 }, { 1, 1.8 } },
 						rot = { 0, 360 },
-						life = { 0.5 },
-						colour = "mid",
-						bright = 0.9,
-						emit = 0,
+						life = { 0.4 },
+						colour = "cream",
+						bright = 3,
+						emit = 0.15,
 						speed = { 2, 4 },
 						spread = { 60, 60 },
-						transp = { { 0, 0.2 }, { 1, 1 } },
+						transp = { { 0, 0.1 }, { 0.5, 0.25 }, { 1, 1 } },
 					}),
 				}, 1, nil, 0.6)
-				local front = root.Position + look * 1.6 + UP * 0.8
-				burst(
-					"Tackle",
-					CFrame.lookAt(front, front + look) * CFrame.Angles(-math.pi / 2, 0, 0),
-					{
-						L({
-							name = "air smear",
-							tex = Lib.LibWindTorn,
-							orient = "flat",
-							size = { { 0, 3 }, { 1, 4 } },
-							life = { 0.12 },
-							colour = "light",
-							bright = 1.5,
-							emit = 0.3,
-							transp = { { 0, 0.4 }, { 1, 1 } },
-						}),
-					},
-					1,
-					root,
-					0.2
-				)
 			end
 			return true
 		end)
