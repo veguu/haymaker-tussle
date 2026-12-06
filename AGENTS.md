@@ -14,11 +14,12 @@ When older documents disagree with the code, the code is right.
   `OneDrive\Documents\Haymaker Tussle`: that one syncs into Studio and Claude works in it.
 - Your branch is `codex/work`. For a second job at the same time, make `codex/<topic>` from it.
   Never check out, commit to or merge into `combat-study`, `main` or any other branch.
-- Commit on your branch when a piece works. Do not push: pushing is switched off in this folder on purpose.
-  Claude fetches your branch straight from this folder.
+- Do not commit and do not push: your session cannot write to `.git`. Leave your finished changes in the
+  folder, uncommitted. Claude reviews them, commits them on your branch and merges them.
+
 - To get Claude's newest work: `git fetch origin` then `git merge origin/combat-study`. No rebase,
   no `reset --hard`, no force of any kind, no edits to Git settings.
-- One topic per commit. The message is one plain sentence saying what changed and why.
+- One topic per job. End your report with a one-sentence commit message saying what changed and why.
 
 ## What is yours to change
 
