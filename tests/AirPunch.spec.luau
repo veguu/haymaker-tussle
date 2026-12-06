@@ -24,7 +24,9 @@ local function fly(
 	gravity: number,
 	seconds: number,
 	frame: (number) -> number,
-	cfg: any?
+	cfg: any?,
+	whole: number?,
+	floorDrop: number?
 ): (Vec, number, boolean)
 	local settings = cfg or AIR
 	local px, py, pz, short = AirPunch.push(
@@ -39,7 +41,9 @@ local function fly(
 		shed[2],
 		shed[3],
 		gravity,
-		seconds
+		seconds,
+		whole,
+		floorDrop
 	)
 	local t, given, k = 0, 0, 0
 	local step = frame(0) -- the script only knows how long the LAST frame was
@@ -90,7 +94,7 @@ return {
 			"the push is in well before the strike"
 		)
 		assert(AIR.HitKeep > 0 and AIR.HitKeep < 1)
-		assert(AIR.Fade > 0 and AIR.StopShort > 0)
+		assert(AIR.FadeRate > 0 and AIR.FadeFloor > 0 and AIR.StopShort > 0)
 		assert(AIR.MaxPush <= 100, "no faster than the old glide could go, give or take")
 	end,
 
@@ -253,24 +257,181 @@ return {
 		assert(nx == 0 and ny == 0 and nz == 0, "a bad number throws nothing")
 	end,
 
-	["after the strike the push fades steadily and never turns round"] = function()
+	["after the strike the push fades like drag, the same at any frame rate, and never turns round"] = function()
 		local x, z = AirPunch.fade(AIR, 30, 40, 0.1)
 		local left = math.sqrt(x * x + z * z)
-		assert(math.abs(left - (50 - AIR.Fade * 0.1)) < 1e-9, "at the fade's rate")
+		assert(left < 50 and left > 20, `0.1 s takes a 50 push to {left}`)
 		assert(math.abs(x / z - 0.75) < 1e-9, "along the same line")
-		local gx, gz = AirPunch.fade(AIR, 3, 4, 1)
+		-- fast while it is fast, gentle at the end
+		local fast = 90 - select(1, AirPunch.fade(AIR, 90, 0, 0.05))
+		local slow = 20 - select(1, AirPunch.fade(AIR, 20, 0, 0.05))
+		assert(fast > slow * 2, "a fast push loses more in the same time")
+		local gx, gz = AirPunch.fade(AIR, 3, 4, 5)
 		assert(gx == 0 and gz == 0, "to nothing, not backward")
 		local sx, sz = AirPunch.fade(AIR, 0, 0, 0.1)
 		assert(sx == 0 and sz == 0)
 		local bx, bz = AirPunch.fade(AIR, 0 / 0, 4, 0.1)
 		assert(bx == 0 and bz == 0)
-		-- a miss carries the body on past the aim: the plan's "about 8 to 20 studs"
-		local speed, past = 12 / (WINDUP - AIR.BuildSeconds / 2), 0
-		while speed > 0 do
-			past += speed / 60
-			speed = math.max(speed - AIR.Fade / 60, 0)
+		-- How far a miss carries on past the aim, and how long it takes, at a frame rate.
+		local function carry(speed: number, fps: number): (number, number)
+			local past, seconds = 0, 0
+			local v = speed
+			while v > 0 do
+				past += v / fps
+				seconds += 1 / fps
+				v = AirPunch.fade(AIR, v, 0, 1 / fps)
+				assert(seconds < 5, "it must end")
+			end
+			return past, seconds
 		end
-		assert(past > 8 and past < 25, `a missed 12 stud throw carries {past} studs past`)
+		-- the plan's "about 8 to 20 studs", from a gentle throw to one at the ceiling
+		local gentle, ceiling = carry(45, 240), carry(AIR.MaxPush, 240)
+		assert(gentle > 6 and gentle < 10, `a 45 push carries {gentle}`)
+		assert(ceiling > 14 and ceiling < 20, `a push at the ceiling carries {ceiling}`)
+		local _, lasts = carry(AIR.MaxPush, 240)
+		assert(lasts < 1, `and is over in {lasts} s`)
+		-- a slow screen fades it the same: one 1/15 s step is four 1/60 s steps
+		local one = AirPunch.fade(AIR, 80, 0, 1 / 15)
+		local four = 80
+		for _ = 1, 4 do
+			four = AirPunch.fade(AIR, four, 0, 1 / 60)
+		end
+		assert(math.abs(one - four) < 1e-6, `{one} against {four}`)
+		-- at 60 frames a second the fade never jolts, even from the ceiling
+		assert(AIR.MaxPush - select(1, AirPunch.fade(AIR, AIR.MaxPush, 0, 1 / 60)) < 16)
+		-- a hit leaves HitKeep of it, and that is gone within a few studs
+		assert(carry(AIR.MaxPush * AIR.HitKeep, 240) < 5)
+	end,
+
+	["a slow screen that starts the throw late pushes harder and reaches just as far"] = function()
+		-- the push is worked out a frame after the click: at 15 frames a second, up to 0.07 s late
+		assert(AIR.LateShare > 1 and AIR.LateShare <= 2)
+		for _, late in { 0.017, 0.04, 0.07 } do
+			local at, _, short =
+				fly({ 12, 0, 0 }, ZERO, ZERO, GRAVITY, WINDUP - late, even(15), nil, WINDUP)
+			assert(not short, `{late} s late fell short`)
+			assert(off(at, { 12, 0, 0 }) < 0.05, `{late} s late ended {off(at, { 12, 0, 0 })} off`)
+		end
+		local x, y, z =
+			AirPunch.push(AIR, 12, 0, 0, 0, 0, 0, 0, 0, 0, GRAVITY, WINDUP - 0.07, WINDUP)
+		local onTime = { AirPunch.push(AIR, 12, 0, 0, 0, 0, 0, 0, 0, 0, GRAVITY, WINDUP) }
+		assert(
+			math.sqrt(x * x + y * y + z * z)
+				> math.sqrt(onTime[1] ^ 2 + onTime[2] ^ 2 + onTime[3] ^ 2),
+			"a harder push"
+		)
+		-- given no `whole`, or the same time as the whole, nothing changes
+		local ax, ay, az, ashort = AirPunch.push(AIR, 12, 3, 1, 5, -9, 2, 0, 0, 0, GRAVITY, WINDUP)
+		local bx, by, bz, bshort =
+			AirPunch.push(AIR, 12, 3, 1, 5, -9, 2, 0, 0, 0, GRAVITY, WINDUP, WINDUP)
+		assert(ax == bx and ay == by and az == bz and ashort == bshort)
+	end,
+
+	["starting late never reaches further than starting on time, and has its own ceiling"] = function()
+		-- 16 studs straight up is out of reach on time; late, it climbs no higher
+		local onTime = fly({ 0, REACH, 0 }, ZERO, ZERO, GRAVITY, WINDUP, even(60))
+		local late, _, short =
+			fly({ 0, REACH, 0 }, ZERO, ZERO, GRAVITY, WINDUP - 0.05, even(60), nil, WINDUP)
+		assert(short, "still out of reach")
+		assert(late[2] <= onTime[2] + 0.05, `late climbed {late[2]}, on time {onTime[2]}`)
+		-- very late: all the late ceiling, and no more
+		local x, y, z, tooLate =
+			AirPunch.push(AIR, 14, 0, 0, 0, 0, 0, 0, 0, 0, GRAVITY, 0.07, WINDUP)
+		assert(tooLate)
+		assert(math.sqrt(x * x + y * y + z * z) <= AIR.MaxPush * AIR.LateShare + 1e-6)
+	end,
+
+	["near the floor the push is not spent on lift the floor will give"] = function()
+		-- falling at 60, three studs above where it would stand, at a fighter standing 12 studs away
+		local own = { 0, -60, 0 }
+		local x, y, _, short =
+			AirPunch.push(AIR, 12, -3, 0, 0, own[2], 0, 0, 0, 0, GRAVITY, WINDUP, WINDUP, 3)
+		assert(y == 0, `no lift, got {y}`)
+		assert(not short, "and so it reaches")
+		assert(
+			math.abs(x * AirPunch.reach(AIR.BuildSeconds, WINDUP) - 12) < 1e-6,
+			"all 12 studs along"
+		)
+		-- with no floor there the same throw is starved by the lift it needs
+		local _, freeY, _, freeShort =
+			AirPunch.push(AIR, 12, -3, 0, 0, own[2], 0, 0, 0, 0, GRAVITY, WINDUP)
+		assert(freeY > 50 and freeShort, "over open air it has to fight the fall")
+		-- an aim well above the floor still gets its lift
+		local _, levelY =
+			AirPunch.push(AIR, 12, 0, 0, 0, -10, 0, 0, 0, 0, GRAVITY, WINDUP, WINDUP, 3)
+		assert(levelY > 0, "a level aim three studs up is not on the floor")
+		-- and a push DOWN onto a floor target is never taken away
+		local _, downY = AirPunch.push(AIR, 8, -8, 0, 0, 40, 0, 0, 0, 0, GRAVITY, WINDUP, WINDUP, 8)
+		assert(downY < 0, "rising, it is pushed down onto them")
+	end,
+
+	["a launch's rise is never pushed down: the punch softens a launch, it does not cancel it"] = function()
+		-- thrown up at 113 and along z at 60; it keeps 70 % of each and aims level, 12 studs to the side
+		local ownY, shedY = 113 * 0.7, 113 * 0.3
+		local x, y, z = AirPunch.push(
+			AIR,
+			12,
+			0,
+			0,
+			0,
+			ownY,
+			42,
+			0,
+			shedY,
+			18,
+			GRAVITY * 0.7,
+			WINDUP,
+			WINDUP,
+			nil,
+			true
+		)
+		assert(y == 0, `the rise is left alone, got a push of {y}`)
+		assert(x > 0 and z < 0, "the path still bends toward the aim")
+		-- so at the strike it is still rising at most of what the launch gave it
+		local rising = ownY - GRAVITY * 0.7 * WINDUP
+		assert(rising > 113 * 0.4, `still rising at {rising}`)
+		-- without the rule the same throw fights the rise with everything it has
+		local _, fought =
+			AirPunch.push(AIR, 12, 0, 0, 0, ownY, 42, 0, shedY, 18, GRAVITY * 0.7, WINDUP)
+		assert(fought < -50, `it would have pushed down at {fought}`)
+		-- a push UP is still allowed (an aim above), and so is anything once the body is falling
+		local _, lifted = AirPunch.push(
+			AIR,
+			6,
+			14,
+			0,
+			0,
+			10,
+			0,
+			0,
+			4,
+			0,
+			GRAVITY * 0.7,
+			WINDUP,
+			WINDUP,
+			nil,
+			true
+		)
+		assert(lifted > 0, "an aim above still gets its lift")
+		-- starting late changes none of that: the rise is still left alone, with no lift added to catch up
+		local _, late = AirPunch.push(
+			AIR,
+			12,
+			-10,
+			0,
+			0,
+			ownY,
+			42,
+			0,
+			shedY,
+			18,
+			GRAVITY * 0.7,
+			WINDUP - 0.05,
+			WINDUP,
+			nil,
+			true
+		)
+		assert(late == 0, `a late throw pushed {late} up or down`)
 	end,
 
 	["the switch reads as on or off"] = function()

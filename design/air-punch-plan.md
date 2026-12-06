@@ -1,7 +1,45 @@
 # The air punch moves like a thrown body, not a cursor: design plan (2026-12-06)
 
-**Not agreed yet. Nothing is built.** This changes how the body travels during an air punch and nothing else: not its
-animation, its effects, its sound, its hit area, when the server counts the hit, or its place in the string.
+**Agreed by the owner on 2026-12-06 ("Yes, build it": the arc, a miss carries you past, weaker upward reach, no
+reference video) and built the same day.** The rules are `Core/AirPunch` with `tests/AirPunch.spec.luau`, the numbers
+`Config/CombatConfig.AirPunch`, the body's side `MovementController` (its `lunge`). The old glide is still there behind
+the Feel tab's "Air punch flies an arc" (0 old glide, 1 arc), and was checked to come back when switched.
+
+**Where the build differs from the plan below, and why.** Each came out of the play test, not out of taste.
+
+- **The ceiling is 95, not 80.** At 80 a throw from rest fell 2 studs short of the 16 stud level reach this plan also
+  promised to keep; it needs 93.
+- **The fade is a share of the speed each second (5, plus 12 studs/s every second), not a steady 120.** At the ceiling
+  a steady 120 carried a miss 37 studs, outside this plan's own "8 to 20". Now a miss carries about 7 studs after a
+  gentle push and 17 at the ceiling; 15.9 measured in play.
+- **In a launch the 70 % is given up over the push's build, not at the click**, so the softening is a bend and not a
+  jump. The launch still ends at 70 %.
+- **In a launch the push never fights the rise.** Worked out "to arrive", a level aim took a body rising at 113 studs
+  a second to falling at 29 in two frames: the punch cancelled the launch, against the 2026-12-03 decision. Now a body
+  a launch is still carrying up keeps 70 % of its rise; the push only bends its path sideways (or lifts it).
+- **A slow screen pushes harder instead of reaching less far.** The push is worked out one frame after the click. At
+  12 frames a second that left so little time that a throw reached half way. How far it reaches is now decided as if
+  it had its whole windup, and it may push up to 1.5 times the ceiling to get there in the time left.
+- **Near the floor no push is spent on lift.** A body falling fast just above the floor, aiming at a fighter standing
+  on it, was spending most of its push holding itself up, which the floor does anyway.
+
+**Checked in play (a stand-alone place, practice dummies, a window drawing 12 to 15 frames a second).** At the moment
+of the strike the body was 0.9, 1.0 and 0.5 studs from where it was thrown at a level aim, one 6 studs above and one 6
+below; 0.2 studs when dropped onto a dummy, which the server counted as a hit and which cut the forward speed from 64
+to about 20; 0.4 studs when thrown sideways at 50 by a launch. Fall speed grew by 193 to 205 studs a second each
+second, 0.00 to 0.06 s hanging, 0.00 s level. In a launch the rise carried on (119, then 90, 67, 49), the launch's
+sideways travel came back as the push faded (92 before, 46 after), and a second punch in the same launch added no
+push. **Not checked in play:** the same at 60 frames a second (it needs the window in front); there the tests stand in:
+a 12 stud throw changes the velocity by about 12 studs a second a step. At 13 frames a second the build is two frames
+long, so each still changes it by 30 to 50, where the old glide changed it by 64 to 94 in one.
+
+**Two things the play test turned up that are yours to judge.** A body already falling fast reaches less far at a
+level aim (falling at 42 it covered 9.6 of 11.7 studs): the push has to fight the fall first. And out of a launch the
+arc brings you back about 12 studs further over the first second than the glide did, by my arithmetic, because the
+push now fades instead of stopping dead.
+
+What follows is the plan as it was agreed. It changes how the body travels during an air punch and nothing else: not
+its animation, its effects, its sound, its hit area, when the server counts the hit, or its place in the string.
 
 ## What the air punch is today, read in the code
 

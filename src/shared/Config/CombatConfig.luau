@@ -224,8 +224,16 @@ local CombatConfig = {
 		-- the velocity by about 12 studs/s a step, where the glide changed it by 63 in one.
 		BuildSeconds = 0.08,
 		HitKeep = 0.3, -- share of the forward speed left when the punch connects: it hit something
-		Fade = 120, -- studs/s lost every second after the strike: a miss carries on past the aim
+		-- After the strike the push fades: FadeRate of what is left every second, and FadeFloor studs/s every
+		-- second on top so it ends. A miss carries on past the aim, about 7 studs after a gentle push and 17 at
+		-- the ceiling. (The plan's steady 120 carried 37 at the ceiling, outside its own "8 to 20".)
+		FadeRate = 5,
+		FadeFloor = 12,
 		StopShort = 2.5, -- studs short of the aim the body is thrown to, so the fist meets it (as the glide did)
+		-- A slow screen works the push out a frame after the click, with less time left before the strike. It
+		-- may then push up to this many times MaxPush, so it reaches as far as a fast screen does (measured
+		-- 2026-12-06: without it a 12 frames a second stall reached half way).
+		LateShare = 1.5,
 	},
 
 	-- THE KNOCK LOCK (the owner, 2026-12-05: "Yes, lock them"). A fighter knocked along the floor by a hit cannot

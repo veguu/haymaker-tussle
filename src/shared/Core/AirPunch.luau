@@ -22,9 +22,13 @@ export type Settings = {
 	MaxPush: number, -- the most the push may change the body's velocity by, studs/s
 	BuildSeconds: number, -- the push comes in over this long
 	HitKeep: number, -- share of the forward speed left when the punch connects
-	Fade: number, -- after the strike the push fades by this many studs/s every second
+	FadeRate: number, -- after the strike the push loses this share of what is left every second
+	FadeFloor: number, -- and this many studs/s every second on top, so it comes to an end
 	StopShort: number, -- the body stops this far short of the aim, so the fist meets it
+	LateShare: number, -- a throw that starts late may push this many times MaxPush to arrive on time
 }
+
+local FLOOR_SLACK = 1 -- an aim within this many studs above where the body would stand counts as on the floor
 
 local function finite(value: number): boolean
 	return value == value and math.abs(value) ~= math.huge
@@ -64,9 +68,21 @@ end
 --- `seconds` from now. `own` is the velocity it keeps of its own, `shed` the velocity it is giving up over the
 --- build (zero outside a launch), and `gravity` what pulls it down, in studs/s every second.
 ---
---- Never more than MaxPush: a throw that would need more gets all of MaxPush along the same line and falls short
---- (`short` is then true). So a target above costs more of the push than one on the level, and one too far above
---- is not reached.
+--- Never more than MaxPush for a throw with its whole windup: one that would need more gets all of MaxPush along
+--- the same line and falls short (`short` is then true). So a target above costs more of the push than one on the
+--- level, one too far above is not reached, and a body already falling fast reaches less far on the level.
+---
+--- `whole` is the punch's whole windup, when the throw is starting late (a slow screen works the push out a frame
+--- after the click, with less time left). How far it reaches is decided as if it had the whole windup, and the push
+--- is then sized to get there in the time that is left, up to LateShare times MaxPush: a slow screen pushes
+--- harder, it does not reach less far. Left out, `seconds` is the whole windup.
+---
+--- `floorDrop` is how far the body can fall before a floor stops it, when there is one near. An aim at or below
+--- where it would stand needs no lift: the floor will hold it up, so the push is not spent fighting the fall.
+---
+--- `keepRise` is for a body a launch is still carrying UP: the push may bend its path sideways but never pushes
+--- it down, so the launch's rise carries on (the owner, 2026-12-03: an air punch softens a launch, it does not
+--- cancel it). Measured without this, 2026-12-06: a level aim took a body rising at 113 to falling at 29.
 function AirPunch.push(
 	cfg: Settings,
 	dx: number,
@@ -79,31 +95,66 @@ function AirPunch.push(
 	shedY: number,
 	shedZ: number,
 	gravity: number,
-	seconds: number
+	seconds: number,
+	whole: number?,
+	floorDrop: number?,
+	keepRise: boolean?
 ): (number, number, number, boolean)
 	for _, value in { dx, dy, dz, ownX, ownY, ownZ, shedX, shedY, shedZ, gravity, seconds } do
 		if not finite(value) then
 			return 0, 0, 0, true
 		end
 	end
-	local time = math.max(seconds, 0)
-	local full = AirPunch.reach(cfg.BuildSeconds, time)
-	if full <= 0.01 then
+	local left = math.max(seconds, 0)
+	if AirPunch.reach(cfg.BuildSeconds, left) <= 0.01 then
 		-- No time to throw anything: a push this late could only be a jolt.
 		return 0, 0, 0, true
 	end
-	-- Left alone the body covers own * time, plus what it is still shedding, less what gravity takes.
-	local fading = time - full
-	local x = (dx - ownX * time - shedX * fading) / full
-	local y = (dy - ownY * time - shedY * fading + 0.5 * gravity * time * time) / full
-	local z = (dz - ownZ * time - shedZ * fading) / full
-	local size = math.sqrt(x * x + y * y + z * z)
-	local most = math.max(cfg.MaxPush, 0)
-	if size > most then
-		local share = if size > 0 then most / size else 0
-		return x * share, y * share, z * share, true
+	local onFloor = floorDrop ~= nil and finite(floorDrop) and dy <= -floorDrop + FLOOR_SLACK
+	-- The push that covers (tx, ty, tz) in `time`. Left alone the body covers own * time, plus what it is still
+	-- shedding, less what gravity takes.
+	local function throw(tx: number, ty: number, tz: number, time: number): (number, number, number)
+		local full = AirPunch.reach(cfg.BuildSeconds, time)
+		local fading = time - full
+		local y = (ty - ownY * time - shedY * fading + 0.5 * gravity * time * time) / full
+		if (onFloor and y > 0) or (keepRise and y < 0) then
+			y = 0
+		end
+		return (tx - ownX * time - shedX * fading) / full,
+			y,
+			(tz - ownZ * time - shedZ * fading) / full
 	end
-	return x, y, z, false
+	local most = math.max(cfg.MaxPush, 0)
+	local nominal = if whole and finite(whole) then math.max(whole, left) else left
+	local x, y, z = throw(dx, dy, dz, nominal)
+	local size = math.sqrt(x * x + y * y + z * z)
+	local short = size > most
+	if short then
+		local share = if size > 0 then most / size else 0
+		x, y, z = x * share, y * share, z * share
+	end
+	if nominal - left < 1e-4 then
+		return x, y, z, short
+	end
+	-- Starting late. Where the whole-windup throw would have put the body, reached in the time that is left.
+	local full = AirPunch.reach(cfg.BuildSeconds, nominal)
+	local fading = nominal - full
+	local lx, ly, lz = throw(
+		ownX * nominal + shedX * fading + x * full,
+		ownY * nominal + shedY * fading + y * full - 0.5 * gravity * nominal * nominal,
+		ownZ * nominal + shedZ * fading + z * full,
+		left
+	)
+	if y == 0 then
+		ly = 0 -- the on-time throw left the fall or the rise alone, so the late one does too
+	end
+	local lateSize = math.sqrt(lx * lx + ly * ly + lz * lz)
+	local lateMost = most * math.max(cfg.LateShare, 1)
+	if lateSize > lateMost then
+		local share = if lateSize > 0 then lateMost / lateSize else 0
+		return lx * share, ly * share, lz * share, true
+	end
+	return lx, ly, lz, short
 end
 
 --- The share of the push (0 to 1) to hold for the coming `step` seconds, `t` seconds after the throw, when
@@ -123,13 +174,23 @@ function AirPunch.carried(push: number, shed: number, share: number): number
 	return push * share + shed * (1 - share)
 end
 
---- After the strike the flat push fades at a steady rate, and never turns round.
+--- After the strike the flat push fades the way drag takes speed: fast while it is fast, gently at the end,
+--- and it never turns round. Worked out exactly for the step, so a slow screen fades it the same. (A steady
+--- 120 studs/s every second was tried first: at full push a miss then carried 37 studs, where the plan meant
+--- 8 to 20. This way a miss carries about 7 studs at a gentle push and 17 at the ceiling.)
 function AirPunch.fade(cfg: Settings, x: number, z: number, dt: number): (number, number)
 	if not (finite(x) and finite(z) and finite(dt)) then
 		return 0, 0
 	end
 	local size = math.sqrt(x * x + z * z)
-	local left = size - math.max(cfg.Fade, 0) * math.max(dt, 0)
+	local rate, floor, step = math.max(cfg.FadeRate, 0), math.max(cfg.FadeFloor, 0), math.max(dt, 0)
+	local left
+	if rate > 0 then
+		local rest = floor / rate
+		left = (size + rest) * math.exp(-rate * step) - rest
+	else
+		left = size - floor * step
+	end
 	if size <= 0 or left <= 0 then
 		return 0, 0
 	end

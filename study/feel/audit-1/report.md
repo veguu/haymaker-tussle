@@ -93,7 +93,9 @@ three seconds underneath everything else. Whether that shows on the body needs a
   launch at 19 studs a second across the floor, the punch took the body to 82 in one step, flew it 8.9 studs in
   0.12 s at an even 80 or so in a dead straight line (bend 0.1 %) with its fall almost stopped, then dropped it to 12
   in one step. Two speed jumps with nothing hit, and no arc. This is the one mover that plainly fails the realism
-  checks.
+  checks. **Rebuilt 2026-12-06** as one push and a real arc (`design/air-punch-plan.md`, which has the play
+  measurements): gravity stays on, the launch's own travel carries on underneath, and the speed fades after the
+  strike instead of dropping.
 - **Slam dive: a steep, steered fall** (same day). From the top of a running jump it dropped 11 studs in 0.25 s
   while its forward speed faded from 31 to nothing, bending 9 % off a straight line; the only speed jump was the
   floor. It stops the run, by design.

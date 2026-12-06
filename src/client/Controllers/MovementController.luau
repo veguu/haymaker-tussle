@@ -111,6 +111,7 @@ type Input = { move: Vector3, cameraRelative: boolean, at: number }
 type Lunge = {
 	goal: Vector3,
 	strikeAt: number,
+	whole: number, -- the punch's whole windup
 	launched: boolean,
 	face: Vector3?,
 	thrown: boolean,
@@ -597,6 +598,7 @@ function MovementController:_bind(
 					lunge = {
 						goal = root.Position + offset,
 						strikeAt = clock + (windup or punchCfg.AirWindup),
+						whole = windup or punchCfg.AirWindup,
 						launched = thrownIn,
 						face = if level.Magnitude > 0.05 then level.Unit else nil,
 						thrown = false,
@@ -1900,6 +1902,17 @@ function MovementController:_bind(
 						math.clamp(ownY / (pull * kickCfg.AirGravityScale * seconds), 0, 1)
 					pull *= 1 - (1 - kickCfg.AirGravityScale) * rising
 				end
+				-- How far the body can fall before a floor stops it (nil with none in reach): an aim down there
+				-- needs no lift.
+				local standing = root.Size.Y / 2 + humanoid.HipHeight
+				local under = workspace:Raycast(
+					root.Position,
+					Vector3.new(0, -(standing + punchCfg.AirReach + 4), 0),
+					floorParams
+				)
+				local floorDrop = if under
+					then math.max(root.Position.Y - standing - under.Position.Y, 0)
+					else nil
 				local short
 				l.pushX, l.pushY, l.pushZ, short = AirPunch.push(
 					arc,
@@ -1913,7 +1926,10 @@ function MovementController:_bind(
 					l.shedY,
 					l.shedZ,
 					pull,
-					seconds
+					seconds,
+					l.whole,
+					floorDrop,
+					l.launched and ownY > 0 -- a launch's rise is not fought: it is softened, not cancelled
 				)
 				l.up = l.shedY -- the body still has all of what it is shedding
 				l.x, l.z = l.shedX, l.shedZ
@@ -1925,6 +1941,7 @@ function MovementController:_bind(
 						up = l.pushY,
 						short = short,
 						launched = l.launched,
+						floor = floorDrop,
 					})
 				end
 			end
