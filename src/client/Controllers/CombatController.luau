@@ -829,8 +829,7 @@ function CombatController:KnitStart()
 				-- A confirmation that comes after the attacker's next punch began is still for the punch that
 				-- landed: which swing it is for is settled now, on arrival (Fx/M1/M1Play, Core/LateHit).
 				local landed = M1Play.claim(attacker, step)
-				-- Shown the moment this client's swing reaches its Hit event, at the fist.
-				anim:AtStrike(attacker, function()
+				local function show()
 					if target.Parent then
 						if not felt and attacker == player.Character and shownAt[target] then
 							-- (the server was quicker than the fist: the contact has only just been shown)
@@ -873,7 +872,15 @@ function CombatController:KnitStart()
 							end
 						end
 					end
-				end)
+				end
+				if landed then
+					-- The punch that landed has already struck on this screen, so its hit is shown now. Waiting
+					-- for the strike would wait for the NEXT punch's, and show this hit a punch late.
+					show()
+				else
+					-- Shown the moment this client's swing reaches its Hit event, at the fist.
+					anim:AtStrike(attacker, show)
+				end
 			end
 			local _ = step
 		end
