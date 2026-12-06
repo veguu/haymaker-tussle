@@ -48,6 +48,10 @@ export type Walker = {
 	turn: number, -- how far the torso has turned in it
 	lag: { number }, -- what the body still has to travel to the eye, in two soft stages (x, z, x, z)
 	bob: number,
+	drift: number, -- how far the body has really been moved forward, settling after a string (Legs.settleStep)
+	driftTo: number?, -- how far it is to go: set as the settling starts, nil until then
+	driftX: number, -- and which way (the heading he settled facing)
+	driftZ: number,
 }
 
 Legs.WIDTH = 0.5 -- each foot's distance from the middle
@@ -69,7 +73,16 @@ Legs.BEHIND = 0.5 -- walking, the foot further behind than this is the next to s
 Legs.LOOSE = 0.3 -- standing, a foot this near its place in the stance is left where it is
 -- Settling into the stance after a string, a foot already ahead of its place stays planted: only a foot behind its place
 -- steps, and only forward (the owner, 2026-12-06: "the legs going back and forward at the end is a little weird, choose
--- one, preferrable just ssticking to the walk forward").
+-- one, preferrable just ssticking to the walk forward"). And the body comes with it ("only the leg follows, rest of the body
+-- stays"), and it REALLY moves (the owner: "A, really move"): as the settling starts, the body is moved forward by as far as
+-- the front foot is ahead of its place (up to this many studs), eased in (Legs.settleStep, which the body's owner applies: a
+-- player's own client, the server for a bot), so the foot left behind steps through to the front and the body ends between
+-- the feet, like a real step. Nothing moves back: a punch or walking off just ends it. Only straight after a punch.
+Legs.SETTLE_BODY = 1.2
+Legs.SETTLE_EASE = 7 -- how fast the body follows (per second, exponential)
+Legs.SETTLE_WITHIN = 1.2 -- seconds after a punch the settling can still start (not after a walk)
+Legs.SETTLE_BOT = 0.9 -- a bot's settling step (the server has no feet to measure: about what a player's comes to)
+Legs.SETTLE_BOT_FROM = 0.4 -- seconds after its punch a bot's begins (a player's begins as the torso turns back)
 Legs.MOVING = 3 -- studs/s: slower than this is standing
 Legs.AIRBORNE = 0.6 -- a foot this far above the floor isn't standing anywhere
 -- AFTER A PUNCH he follows whoever he knocked back. The foot that stepped stays, the body carries on over it and the other foot
@@ -125,6 +138,10 @@ function Legs.new(x: number, z: number, heading: number): Walker
 		turn = 0,
 		lag = { 0, 0, 0, 0 },
 		bob = 0,
+		drift = 0,
+		driftTo = nil,
+		driftX = 0,
+		driftZ = 0,
 	}
 end
 
@@ -152,6 +169,7 @@ function Legs.punch(w: Walker, x: number, z: number, side: number, heading: numb
 	other.drag = math.max(other.drag, math.min(other.up / 0.3, 1)) -- and comes down softly
 	lift(f, Legs.STEP)
 	w.goal, w.home, w.since, w.turn, w.follow = { x, z }, false, 0, 0, true
+	w.driftTo, w.drift = nil, 0 -- a new punch: whatever settling there was is over, and stays
 	-- the body ends up between its feet, so with the other foot still in front this one steps on the spot
 	local fx, fz = turned(0, -1, heading)
 	f.out = if kick
@@ -193,6 +211,21 @@ function Legs.ride(w: Walker, dt: number, vx: number, vz: number): (number, numb
 	return -lag[1] - lag[3], -lag[2] - lag[4], w.bob
 end
 
+--- Settling after a string: how far to move the body this frame (x, z), eased in. The body's owner moves it by that (a player's
+--- own client, the server for a bot); everyone else just sees it move.
+function Legs.settleStep(w: Walker, dt: number): (number, number)
+	local to = w.driftTo
+	if not to or to <= w.drift then
+		return 0, 0
+	end
+	local delta = (to - w.drift) * (1 - math.exp(-dt * Legs.SETTLE_EASE))
+	if to - w.drift - delta < 0.005 then
+		delta = to - w.drift
+	end
+	w.drift += delta
+	return w.driftX * delta, w.driftZ * delta
+end
+
 --- One frame. The body is at x, z, moving at vx, vz.
 function Legs.update(
 	w: Walker,
@@ -223,6 +256,9 @@ function Legs.update(
 	if speed >= Legs.FOLLOW_SPEED and not w.goal or w.since > Legs.FOLLOW_SECONDS then
 		w.follow = false -- he is off somewhere: walking, or running
 	end
+	if moving and w.driftTo then
+		w.driftTo = w.drift -- walking off: the settling stops where it got to
+	end
 	if moving and not w.goal and w.follow then
 		w.home = false
 		for _, f in { right, left } do
@@ -252,6 +288,17 @@ function Legs.update(
 			end
 		end
 	elseif w.home and not w.goal then
+		if w.driftTo == nil and w.since > Legs.SETTLE_WITHIN then
+			w.driftTo = 0 -- long after any punch (a walk that stopped): no settling step
+		elseif w.driftTo == nil then
+			local most = 0
+			for _, f in { right, left } do
+				local px, pz = turned(f.side * Legs.WIDTH, f.side * Legs.STANCE, heading)
+				most = math.max(most, (f.x - x - px) * fx + (f.z - z - pz) * fz)
+			end
+			w.driftTo, w.driftX, w.driftZ =
+				if most > Legs.LOOSE then math.min(most, Legs.SETTLE_BODY) else 0, fx, fz
+		end
 		-- back to the stance: the second foot sets off while the first is still on its way
 		for _, f in { right, left } do
 			local hx, hz = turned(f.side * Legs.WIDTH, f.side * Legs.STANCE, heading)

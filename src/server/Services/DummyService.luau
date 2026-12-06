@@ -39,6 +39,7 @@ local BotLooks = require(ReplicatedStorage.Shared.Core.BotLooks)
 local BotLooksConfig = require(ReplicatedStorage.Shared.Config.BotLooks)
 local Clash = require(ReplicatedStorage.Shared.Core.Clash)
 local Combat = require(ReplicatedStorage.Shared.Core.Combat)
+local Legs = require(ReplicatedStorage.Shared.Core.Legs)
 local DiveKick = require(ReplicatedStorage.Shared.Core.DiveKick)
 local Momentum = require(ReplicatedStorage.Shared.Core.Momentum)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -126,6 +127,9 @@ type Dummy = {
 	lockSeenAt: number?,
 	-- Its own last ground punch: it runs no faster than Punch.MoveSpeed for MoveSeconds after (Combat.stringSpeed).
 	punchedAt: number?,
+	-- Its settling step after a punch (Core/Legs.SETTLE_BOT): which punch it was for, and how far it has gone.
+	settleFor: number?,
+	settled: number?,
 	-- A clash dummy's next swing on its beat, and the flash that warns of it (a trainer whose bot has a Beat).
 	beatDue: number?,
 	tell: Highlight?,
@@ -1104,6 +1108,52 @@ local function stepDummy(
 			local slowed = table.clone(dummy.state)
 			slowed.speed = capped
 			dummy.state = slowed
+		end
+	end
+	-- Settling after its string, like a player's (Core/Legs.settleStep): once the punch is over and it stands, its body
+	-- steps forward up to Legs.SETTLE_BOT, eased in, and never into whoever is in front (the owner, 2026-12-06: "only the leg
+	-- follows, rest of the body stays", then "A, really move")
+	local sincePunch = if dummy.punchedAt then now - dummy.punchedAt else math.huge
+	if
+		grounded
+		and not busy
+		and air == nil
+		and dummy.state.speed < 1
+		and sincePunch > Legs.SETTLE_BOT_FROM
+		and sincePunch < Legs.SETTLE_WITHIN + 0.6
+		and dt > 0
+	then
+		if dummy.settleFor ~= dummy.punchedAt then
+			dummy.settleFor, dummy.settled = dummy.punchedAt, 0
+		end
+		local gone = dummy.settled or 0
+		local delta = (Legs.SETTLE_BOT - gone) * (1 - math.exp(-dt * Legs.SETTLE_EASE))
+		if delta > 0.0005 then
+			local others: { { x: number, z: number } } = {}
+			for _, other in CollectionService:GetTagged(Combatants.TAG) do
+				local otherRoot = other ~= dummy.model and Combatants.rootOf(other)
+				if otherRoot then
+					local offset = otherRoot.Position - root.Position
+					if offset.Magnitude < 12 then
+						table.insert(others, { x = offset.X, z = offset.Z })
+					end
+				end
+			end
+			delta = math.min(
+				delta,
+				math.max(
+					Combat.frontRoom(punchCfg, dummy.state.headingX, dummy.state.headingZ, others),
+					0
+				)
+			)
+			if delta > 0 then
+				dummy.settled = gone + delta
+				root.CFrame += Vector3.new(
+					dummy.state.headingX * delta,
+					0,
+					dummy.state.headingZ * delta
+				)
+			end
 		end
 	end
 	if air == "hold" then

@@ -13,6 +13,7 @@ local job = serde.decode("json", fs.readFile(process.args[1]))
 local out: any = {}
 local walker: any, weight = nil, 0
 local own, kicked = { 0, 0 }, {} :: any
+local settled = 0 -- how far the body has really stepped forward settling after strings (Legs.settleStep)
 for i, at in job.forward do
 	local hit
 	for _, h in job.hits do
@@ -54,8 +55,10 @@ for i, at in job.forward do
 	if walker then
 		local x, behind, up = Legs.ride(walker, DT, 0, -v)
 		Legs.watch(walker, DT, torso)
-		Legs.update(walker, DT, x, -at + behind, 0, -v, 0)
-		shift = V3.new(x, up, behind) * weight
+		Legs.update(walker, DT, x, -at - settled + behind, 0, -v, 0)
+		local _, dz = Legs.settleStep(walker, DT) -- the game moves the body by this; here the torso shows it
+		settled -= dz
+		shift = V3.new(x, up, behind) * weight + V3.new(0, 0, -settled)
 	end
 	torso += shift
 	local legs: any = {}

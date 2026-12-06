@@ -140,6 +140,47 @@ return {
 			assert(trailing > -0.35, `the foot left behind stepped up ({trailing})`)
 		end
 	end,
+	["settling after the string, the body really steps forward with it"] = function()
+		-- the owner, 2026-12-06: "only the leg follows, rest of the body stays", then "A, really move"
+		for _, side in { 1, -1 } do
+			local w = Legs.new(0, 0, 0)
+			Legs.punch(w, 0, -1.4, side, 0)
+			local at, moved, back = 0, 0, 0
+			for frame = 1, 180 do
+				local speed = if at < 1.4 then 26 else 0
+				at = math.min(at + speed / 60, 1.4)
+				Legs.watch(w, 1 / 60, CFrame.Angles(0, if frame < 26 then 1 else 0.2, 0))
+				Legs.update(w, 1 / 60, 0, -(at + moved), 0, -speed, 0)
+				local _, dz = Legs.settleStep(w, 1 / 60)
+				back = math.max(back, dz)
+				moved -= dz
+			end
+			local body = at + moved
+			local front, behind = math.max(-w.left.z, -w.right.z), math.min(-w.left.z, -w.right.z)
+			assert(
+				moved > 0.3 and moved <= Legs.SETTLE_BODY + 1e-6,
+				`the body stepped forward ({moved})`
+			)
+			assert(back <= 1e-9, "and never back")
+			assert(
+				behind < body and front > body,
+				`and stands between its feet ({behind} {body} {front})`
+			)
+			assert(-w.left.z > -w.right.z, "the left foot in front again, as in the stance")
+		end
+	end,
+	["a walk that stops is not a settling step"] = function()
+		local w = Legs.new(0, 0, 0)
+		local at = 0
+		for frame = 1, 240 do
+			local speed = if frame < 120 then 16 else 0
+			at += speed / 60
+			w.home = frame >= 120
+			Legs.update(w, 1 / 60, 0, -at, 0, -speed, 0)
+			local _, dz = Legs.settleStep(w, 1 / 60)
+			assert(dz == 0, "no step after a walk")
+		end
+	end,
 	["a punch that cuts a kick short brings the kicking foot down under him"] = function()
 		local w = Legs.new(0, 0, 0)
 		local home = w.right.z

@@ -5,6 +5,7 @@
 -- basic punch that steps (AnimController's STEPPING), the feet take real steps instead: planted ones stay where they are in
 -- the world. Runs in PreSimulation: the animations have set the joints by then and the physics has not used them yet.
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Legs = require(ReplicatedStorage.Shared.Core.Legs)
 
@@ -169,6 +170,15 @@ function LiveLegs.update(model: Model, dt: number, stepping: boolean, kicking: s
 		local x, z, up = Legs.ride(walker, dt, v.X, v.Z)
 		Legs.watch(walker, dt, torso)
 		Legs.update(walker, dt, at.X + x, at.Z + z, v.X, v.Z, headingOf(root))
+		-- settling after a string the body really steps forward (Core/Legs.settleStep); only its owner moves it, here
+		-- the player's own character (the server moves the bots)
+		local player = Players.LocalPlayer
+		if player and model == player.Character then
+			local dx, dz = Legs.settleStep(walker, dt)
+			if dx ~= 0 or dz ~= 0 then
+				root.CFrame += Vector3.new(dx, 0, dz)
+			end
+		end
 		local seen = at:VectorToObjectSpace(Vector3.new(x, 0, z)) + Vector3.new(0, up, 0)
 		torso = CFrame.new(seen * body.weight) * torso
 		rootJoint.Transform = rootJoint.C0:Inverse() * torso * rootJoint.C1
