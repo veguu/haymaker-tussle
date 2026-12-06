@@ -99,6 +99,7 @@ export type Layer = {
 	hot: number?, -- how far toward white it starts (0 to 1)
 	flag: string?, -- thrown only when this flag is set for the use
 	onFloor: boolean, -- thrown only when there is a floor under the effect
+	seen: NumberSequence?, -- its own Transparency, kept so a fainter use can be undone by the next
 }
 
 export type Options = {
@@ -276,13 +277,15 @@ end
 
 --- Throws every layer of `rig` at its moment. `scale` multiplies every size and speed, `colour`
 --- tints the tinted layers (the hit colour if nil), `flags` switches flagged layers on, and layers
---- marked onFloor are skipped when `hasFloor` is false.
+--- marked onFloor are skipped when `hasFloor` is false. `show` (0 to 1, 1 if nil) is how visible this use
+--- is: below 1 every layer is that much fainter (a slow or weak movement shows less than a fast one).
 function FxKit.fire(
 	rig: Rig,
 	scale: number,
 	colour: Color3?,
 	flags: { [string]: boolean }?,
-	hasFloor: boolean?
+	hasFloor: boolean?,
+	show: number?
 )
 	rig.used += 1
 	local use = rig.used
@@ -312,6 +315,18 @@ function FxKit.fire(
 		end
 		emitter.Size = NumberSequence.new(points)
 		emitter.Speed = NumberRange.new(layer.speed.Min * scale, layer.speed.Max * scale)
+		local seen = layer.seen or emitter.Transparency
+		layer.seen = seen
+		local shown = math.clamp(show or 1, 0, 1)
+		if shown >= 1 then
+			emitter.Transparency = seen
+		else
+			local faint = table.create(#seen.Keypoints)
+			for index, point in seen.Keypoints do
+				faint[index] = NumberSequenceKeypoint.new(point.Time, 1 - (1 - point.Value) * shown)
+			end
+			emitter.Transparency = NumberSequence.new(faint)
+		end
 		emitter.TimeScale = 1 / slow
 		local amount = if layer.amount <= 3
 			then layer.amount

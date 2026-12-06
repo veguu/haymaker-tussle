@@ -14,6 +14,8 @@ local RunService = game:GetService("RunService")
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local Net = require(ReplicatedStorage.Shared.Net)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
+local MoveFxConfig = require(ReplicatedStorage.Shared.Config.MoveFxConfig)
+local MoveFxScale = require(ReplicatedStorage.Shared.Core.MoveFxScale)
 local Sfx = require(ReplicatedStorage.Shared.Sfx)
 local GroundBreak = require(ReplicatedStorage.Shared.Core.GroundBreak)
 local Abilities = require(ReplicatedStorage.Shared.Config.Abilities)
@@ -90,8 +92,10 @@ function FxController:PropelGust(character: Model, seconds: number?, power: numb
 	end
 	local charge = math.clamp(power or 0, 0, 1)
 	DashFx.play(character, length, charge)
-	-- The burst on the floor it pushes off from (nothing in the air).
-	StepBurstFx.play(root.Position, 1)
+	-- The burst on the floor it pushes off from (nothing in the air): bigger and plainer to see the more
+	-- the dash was charged.
+	local dashSize, dashShow = MoveFxScale.ofShare(MoveFxConfig, charge)
+	StepBurstFx.play(root.Position, dashSize, false, dashShow)
 	-- A sharp gust of air, pitched up a little, over the old whoosh as a soft tail.
 	Sfx.play(
 		"dash",
@@ -227,7 +231,8 @@ function FxController:AirPunchGust(character: Model, direction: Vector3)
 	if not root or direction.Magnitude < 0.01 then
 		return
 	end
-	AirFx.gust(root.Position, direction)
+	local size, show = MoveFxScale.ofSpeed(MoveFxConfig, root.AssemblyLinearVelocity.Magnitude)
+	AirFx.gust(root.Position, direction, size, show)
 end
 
 -- The kit a body is wearing, for the looks a kit gives its ordinary moves (its own punch hit, its own
@@ -318,8 +323,9 @@ function FxController:BumpPuff(a: Model, b: Model, knock: number?)
 	local middle = rootA.Position:Lerp(rootB.Position, 0.5)
 	-- A small plain pop between them and a small burst on the floor at their feet (Fx/AirFx,
 	-- Fx/StepBurstFx).
-	AirFx.bump(middle, share)
-	StepBurstFx.play(middle - Vector3.yAxis * (cfg.FootDrop - 1), 0.45 * share)
+	local _, bumpShow = MoveFxScale.ofSpeed(MoveFxConfig, knock or 20)
+	AirFx.bump(middle, share, bumpShow)
+	StepBurstFx.play(middle - Vector3.yAxis * (cfg.FootDrop - 1), 0.45 * share, false, bumpShow)
 	Sfx.play(
 		"punch_hit",
 		rootA,
@@ -719,8 +725,10 @@ function FxController:JumpBreak(character: Model, floorReach: number)
 			self:CameraKick(cfg.GroundBreakShake)
 		end
 	end
-	-- The white burst and smoke on the floor it left (Fx/StepBurstFx).
-	StepBurstFx.play(feet + Vector3.yAxis, 0.8)
+	-- The white burst on the floor it left (Fx/StepBurstFx), sized by how fast the body is moving.
+	local jumpSize, jumpShow =
+		MoveFxScale.ofSpeed(MoveFxConfig, root.AssemblyLinearVelocity.Magnitude)
+	StepBurstFx.play(feet + Vector3.yAxis, 0.8 * jumpSize, false, jumpShow)
 	Sfx.play("bump", root, 0, {
 		pitch = if floor then 0.8 else 1.3,
 		volume = if floor then 1 else 0.5,
@@ -1111,7 +1119,8 @@ local function driftSmoke(character: Model)
 		return
 	end
 	local feet = root.Position - Vector3.yAxis * cfg.FootDrop
-	AirFx.puff(feet + Vector3.yAxis * 0.5, -flat.Unit)
+	local puffSize, puffShow = MoveFxScale.ofSpeed(MoveFxConfig, speed)
+	AirFx.puff(feet + Vector3.yAxis * 0.5, -flat.Unit, puffSize, puffShow)
 end
 
 function FxController:KnitStart()

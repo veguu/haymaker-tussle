@@ -15,7 +15,7 @@ PLACE="Cube in Eclipse.rbxl"
 FOOT=np.array([0,3.,0]); SPOT=np.array([0,0,-D-.95])
 BIG=11.
 def actors():
-    a,b=eclipse.clip(PLACE,"Fighter")[:END+1],eclipse.clip(PLACE,"Target")[:END+1]; b=b+[b[-1]]*(END+1-len(b)); fly=act.thrown(BURST+1,(-9,17),up=12,fall=66,spin=88)
+    a,b=eclipse.clip(PLACE,"Fighter")[:END+1],eclipse.clip(PLACE,"Target")[:END+1]; b=b+[b[-1]]*(END+1-len(b)); fly=act.thrown(BURST+1,(-16,33),up=17,fall=66,spin=88)       # the owner: "the victim needs to fly way further": 37 studs instead of 19, and higher
     b=[w if fly(t) is None else {p:fly(t)@m for p,m in w.items()} for t,w in enumerate(b)]; return a,b,fly.land
 # studs along each side. It breathes on the palm, is squashed flat by the hit, grows past its size on the way down, splats, springs back, swells, and is crushed small before it bursts
 SIZE=[(0,(1.0,1.0,1.0),0),(18,(1.15,.8,1.15),"io"),(TOSS,(.85,1.4,.85),"out"),(34,(1.1,1.1,1.1),"io"),(HIT-1,(1.35,1.35,1.35),"io"),(HIT+2,(2.7,.5,2.7),"out"),(HIT+6,(1.7,2.4,1.7),"out"),(HIT+14,(5.2,6.0,5.2),"io"),
@@ -40,25 +40,31 @@ def cube(a):
             # the owner: the arc looked "as if it was being dragged by something, like it floats up and THEN starts going up as if it wasnt boosted by the explosion".
             # ONE throw from the burst itself: fastest on the frame it bursts (about 50 studs a second upward), 35 studs at the top, about 55 studs a second at the grab.
             p=c*(1-u)+h1*u+[0,4*30*u*(1-u),0]
-        else: p=grip(t); s=s*np.array([1+.35*np.exp(-(t-CATCH)/3),1-.4*np.exp(-(t-CATCH)/3),1+.35*np.exp(-(t-CATCH)/3)])*(1+.04*np.sin(t*.5))
+        else: q=.3*np.exp(-(t-CATCH)/7.)*np.cos((t-CATCH)*.75); p=grip(t); s=s*np.array([1+q,1-1.2*q,1+q])*(1+.04*np.sin(t*.5))
         back.append((p,rot("y",9*t)@rot("x",24+11*t) if u<1 else held(t),s*(1 if u<1 else 1/(1+.04*np.sin(t*.5)))))
     return out,back
 CAM=[(0,(5.4,1.2,-5.8),(-.1,3.4,-.7),2),(18,(5.3,1.0,-6.2),(-.1,3.3,-.8),3),(29,(11.8,2.0,-4.6),(0,5.6,-1.6),1),(45,(14.6,2.6,-6.4),(0,6.0,-5.2),-2),(60,(11.4,7.0,-7.4),(0,11.2,-7.4),-4),(HIT+3,(10.4,7.6,-8.8),(0,11.5,-9.2),-9),
      (HIT+4,(4.2,.7,-31.5-DZ),(-.2,9.4,-15.5-DZ/2),5),(LAND-1,(3.4,.6,-30.6-DZ),(-.1,7.4,-18.5-DZ),8),
      (LAND,(24.0,2.6,-10.0-DZ),(0,5.0,-17.5-DZ),-4),(PULL,(22.0,2.4,-11.4-DZ),(0,5.2,-18.2-DZ),-2),(BURST-1,(18.5,2.2,-13.0-DZ),(0,4.8,-19.6-DZ),3),(BURST+22,(28.0,3.8,-8.0-DZ),(0,7.0,-17.0-DZ),-3),(235,(26.0,4.0,-6.0-DZ),(0,6.4,-14.5-DZ),-1)]
 def catchcam(back,a):
-    """the camera stays ON HIM for the whole ending: wide enough for the backpedal, closer for the jump and the grab, closer still for the hold; the cube comes down into the shot"""
-    at_=lambda f: np.array(back[f-BURST-2][0]); me=lambda f: FOOT+a[f]["Torso"][:3,3]; keys=[]
-    OFF=[(236,(-9.5,-.4,-13.5),1.2),(298,(-8.2,-.8,-12.),1.6),(318,(-7.4,-1.1,-11.),2.4),(336,(-6.6,-.9,-9.8),1.0),(END,(-5.2,-.5,-7.6),.7)]
-    for f in sorted(set(list(range(236,END,7))+[298,318,336,END])):
-        k=next(i for i in range(len(OFF)-1) if OFF[i][0]<=f<=OFF[i+1][0]); u=ease((f-OFF[k][0])/(OFF[k+1][0]-OFF[k][0])); o=np.array(OFF[k][1])*(1-u)+np.array(OFF[k+1][1])*u; up=OFF[k][2]*(1-u)+OFF[k+1][2]*u
-        keys.append((f,tuple(me(f)*[1,0,1]+[0,3.6,0]+o),tuple(me(f)+[0,up,0]),1))
+    """The cube is the subject all the way; the fighter is IN the picture backing up under it, small; the wind-up is seen; the catch is the cube and the arm; the camera stays
+    on the cube while it settles in the fist; then it eases out to the whole body. (The owner's notes of 2026-12-05, taken as a direction: "something that feels nice but also has impact".)
+    236-284: above and behind the cube, looking down its path, so the fighter is on the ground beyond it.  284-300: swings down to the side.
+    300-312: a two-shot: him sinking for the jump, the cube coming into the top.  312-318: in to the fist.  318-356: on the cube and arm.  356-405: out."""
+    at_=lambda f: np.array(back[f-BURST-2][0]); me=lambda f: FOOT+a[f]["Torso"][:3,3]; keys=[]; NEAR,BODY=np.array([-3.3,.25,-4.0]),np.array([-6.0,.3,-9.4]); HOLD=356
+    def over(f): c,m=at_(f),me(f); d=(c-m)/np.linalg.norm(c-m); return c+d*7.5+[-5.5,.8,-2.5], c*.62+m*.38
+    def two(f): c,m=at_(f),me(f); return m+[-8.2,.2,-10.6], m+[0,.5,0]+(c-m)*min(.14,1.6/np.linalg.norm(c-m))      # his whole body, the cube coming into the top (the first try aimed too high and showed only his head)
+    for f in range(236,313,6):
+        w=ease((f-276)/18.); (p0,l0),(p1,l1)=over(f),two(f); keys.append((f,tuple(p0*(1-w)+p1*w),tuple(l0*(1-w)+l1*w),-3+3*w))
+    for f in (315,CATCH): k=ease((f-312)/6.); c=at_(f); p1,l1=two(f); keys.append((f,tuple(p1*(1-k)+(c+NEAR)*k),tuple(l1*(1-k)+(c+[.1,-.35,0])*k),1))
+    for f in range(CATCH+6,HOLD+1,6): c=at_(f); keys.append((f,tuple(c+NEAR+[0,.1,-.2]),tuple(c+[.1,-.35,0]),1))
+    for f in list(range(HOLD+7,END,7))+[END]: k=ease((f-HOLD)/(END-HOLD)); c=at_(f); m=me(f); keys.append((f,tuple((c+NEAR)*(1-k)+(m+BODY)*k),tuple((c+[.1,-.35,0])*(1-k)+(m+[-.5,.3,0])*k),1-k))
     return keys
 def add(S):
     fx,P,A=S.fx,S.P,S.A; E,Gr=fx.E,fx.grow; x=X; I=S.I
     a,b,land=actors(); M,back=cube(a); S.clips["SpikeFighter"],S.clips["SpikeOther"]=act.rows(a),act.rows(b)
-    S.clips["SpikeCam"]=stage.camera(CAM+catchcam(back,a),END+1,shake=[(HIT,.5,6),(LAND,1.1,12),(BURST,.9,14)]); L=stage.LOOK
-    S.looks["Spike"]=dict(Fov=L((0,44,"Sine InOut"),(22,50,"Sine InOut"),(34,60,"Sine InOut"),(46,60,"Sine InOut"),(70,46,"Quad Out"),(HIT+3,56),(HIT+4,74,"Sine In"),(LAND-1,60),(LAND,58,"Quad Out"),(LAND+6,64,"Sine InOut"),(PULL,54,"Sine InOut"),(BURST-1,44,"Quad Out"),(BURST+8,72,"Sine InOut"),(235,62),(236,66,"Sine InOut"),(CATCH,62,"Sine InOut"),(END,50)),
+    S.clips["SpikeCam"]=stage.camera(CAM+catchcam(back,a),END+1,shake=[(HIT,.5,6),(LAND,1.1,12),(BURST,.9,14),(CATCH,.2,6)]); L=stage.LOOK
+    S.looks["Spike"]=dict(Fov=L((0,44,"Sine InOut"),(22,50,"Sine InOut"),(34,60,"Sine InOut"),(46,60,"Sine InOut"),(70,46,"Quad Out"),(HIT+3,56),(HIT+4,74,"Sine In"),(LAND-1,60),(LAND,58,"Quad Out"),(LAND+6,64,"Sine InOut"),(PULL,54,"Sine InOut"),(BURST-1,44,"Quad Out"),(BURST+8,72,"Sine InOut"),(235,62),(236,64,"Sine InOut"),(300,60,"Sine InOut"),(CATCH-1,52,"Sine InOut"),(CATCH+2,47,"Quad Out"),(CATCH+12,50,"Sine InOut"),(END,52)),
         Saturation=L((0,-.03),(PULL,-.03),(BURST-1,-.45),(BURST+1,-.5,"Sine Out"),(BURST+5,.12),(END,.08)),Brightness=L((0,.02),(LAND,.02),(LAND+1,.1,"Quad Out"),(LAND+6,0),(HEAT,0,"Sine In"),(PULL,.06),(BURST-1,-.14),(BURST,.06,"Quad Out"),(BURST+8,0),(END,.02)),
         Contrast=L((0,.05),(BURST,.12),(END,.05)),Tint=L((0,(1,1,1)),(END,(1,1,1))),Blur=L((0,0),(LAND,0),(LAND+1,8,"Sine Out"),(LAND+8,0),(BURST,0),(BURST+2,9,"Sine Out"),(BURST+11,0)))
     cues={"0.1":["@Solids/Heart/HaloA"],"16":["@Fighter/Left Arm/Toss"],str(TOSS):["@Solids/Heart/Up"],"32":["@Fighter/Left Leg/Step"],"39":["@Fighter/Right Leg/Step"],"44":["@Fighter/Left Leg/Step"],"47":["Leap"],"58":["@Fighter/Right Arm/Charge"],str(HIT):["Hit","@Solids/Heart/HaloB"],str(HIT+3):["@Solids/Heart/Fall","Shade"],
@@ -92,7 +98,7 @@ def add(S):
     E(ht,"Wisp",ENERGY,(.4,.75),[(0,2.5),(.4,5.5),(1,7.5)],H2,B=2,LE=1,ori="FC",tr=[(0,.6),(.3,.3),(1,1)],rot=(0,360),n=0,dur=heat,rate=13,spd=(3,10),spread=(40,40),flip=8,z=-.5,env=1)
     # ---- the toss, the steps, the leap, the fist
     g=A(me.find("Left Arm"),"Toss",(0,-1.1,0)); E(g,"In",SQ,(.25,.4),[(0,0),(.5,.28),(1,0)],H1+GO,B=3,n=0,dur=.14,rate=120,spd=(-10,-5),spread=(180,180),env=.12,**hot)
-    g=A(me.find("Right Arm"),"Catch",(0,-1.5,0)); E(g,"Bit",SQ,(.4,1.0),[(0,0),(.1,.34),(1,0)],H1+GO,B=3,n=18,spd=(4,14),spread=(180,180),drag=3,acc=(0,-8,0),rot=(0,90),spin=(-160,160),env=.15,**hot); E(g,"Flash",GLOW,.12,Gr(.6,2.2,.2,.6),["fff0d8","ff5a24"],B=1,tr=(.1,1,EV),**hot)
+    g=A(me.find("Right Arm"),"Catch",(0,-1.5,0)); E(g,"Bit",SQ,(.35,.8),[(0,0),(.1,.3),(1,0)],H1+GO,B=3,n=14,spd=(4,12),spread=(180,180),drag=3,acc=(0,-8,0),rot=(0,90),spin=(-160,160),env=.15,**hot); E(g,"Sq",SQRING,.24,Gr(.4,2.6,.2,.6),["fff0d8","ff5a24"],B=1.8,LE=1,tr=(.15,1,EV),rot=(0,90)); E(g,"Ray",RAY,(.12,.22),[(0,0),(.2,1.5),(1,0)],H1+GO,B=4,LE=1,ori="PAR",rot=90,sq=2.4,spd=(10,24),spread=(180,180),drag=4,n=9,env=.8)
     for leg in("Right Leg","Left Leg"):
         q=A(me.find(leg),"Step",(0,-1,0)); E(q,"Spark",RAY,(.14,.3),[(0,0),(.2,1.4),(1,0)],H1,B=4,LE=1,ori="PAR",rot=90,sq=2.2,dir="Back",spd=(12,30),spread=(50,30),drag=3,n=9,env=.5); E(q,"Sq",SQRING,.26,Gr(.5,4.6,.2,.6),["ff7846","a01010"],B=2,LE=1,tr=(.2,1,EV),rot=(0,90))
     p=at("Leap",(0,.2,-5.2)); E(p,"Ring",SQRING,.4,Gr(1.4,13,.2,.6),["fff0d8","ff4a24"],B=2.6,LE=1,tr=(.05,1,EV),rot=20); E(p,"Spark",RAY,(.2,.45),[(0,0),(.2,2.2),(1,0)],H1,B=4,LE=1,ori="PAR",rot=90,sq=2.4,spd=(20,52),spread=(8,180),dir="Front",drag=4,n=26,env=.7)
@@ -135,7 +141,7 @@ def add(S):
     E(q,"Rain",SQ,(1.8,3.2),[(0,0),(.1,.36),(.8,.26),(1,0)],H1+GO,B=3,n=0,dur=1.3,rate=46,delay=.3,spd=(10,34),spread=(180,180),drag=2,acc=(0,-7,0),rot=(0,90),spin=(-90,90),env=.14,**hot); E(fl,"Sq",SQRING,.6,Gr(6,52,.15,.5),["ff9a60","a01408"],B=1.4,LE=1,tr=(.05,1,EV),rot=40,n=1); E(fl,"Light",GLOW,.8,Gr(14,56,.15,.5),["ff6a30","7a0c08"],B=.7,LE=1,tr=(.35,1,EV))
     g=A(them.find("Torso"),"Fly"); E(g,"Bit",SQ,(.4,1.0),[(0,0),(.1,.6),(1,0)],H1+GO,B=3,n=0,dur=.9,rate=60,env=.25,spd=(0,5),spread=(180,180),rot=(0,90),spin=(-200,200),**hot)
     lh=next(c_ for c_ in B.box.children if c_.name=="LittleHeart"); q=A(lh,"Home"); E(q,"Bit",SQ,(.4,.9),[(0,0),(.1,.4),(1,0)],H1+GO,B=3,n=0,dur=(CATCH-BURST-2)/60,rate=130,spd=(0,3),spread=(180,180),rot=(0,90),spin=(-120,120),env=.15,**hot); E(q,"Glow",GLOW,(END-BURST)/60,8.5,["ff7a34"],B=1,LE=1,tr=.5,z=-1,locked=True,ori="FC")
-    p=at("Land",(9,.2,-D-18)); E(p,"Sq",SQRING,.4,Gr(2,14,.2,.6),["ff7846"],B=2,LE=1,tr=(.1,1,EV)); E(p,"Spark",RAY,(.2,.5),[(0,0),(.2,2),(1,0)],H1,B=4,LE=1,ori="PAR",rot=90,sq=2.2,spd=(12,40),spread=(80,80),drag=3,n=20,env=.5)
+    p=at("Land",(16,.2,-D-34)); E(p,"Sq",SQRING,.4,Gr(2,14,.2,.6),["ff7846"],B=2,LE=1,tr=(.1,1,EV)); E(p,"Spark",RAY,(.2,.5),[(0,0),(.2,2),(1,0)],H1,B=4,LE=1,ori="PAR",rot=90,sq=2.2,spd=(12,40),spread=(80,80),drag=3,n=20,env=.5)
     B.done(); S.shift(f,(0.,0.,Z)); [S.shift(k,(0.,0.,Z)) for k in s.children if k.name in("Cam","Fighter","Other")]
 if __name__=="__main__":
     a,b,land=actors(); M,back=cube(a); print([(t,M[t][0].round(1).tolist(),M[t][2].round(1).tolist()) for t in(0,24,40,60,75,78,84,90,96,100,104,111,117)]); print([(t,back[t-BURST-2][0].round(1).tolist()) for t in(120,135,150,165,180)],"lands",land)

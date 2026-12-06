@@ -20,6 +20,7 @@ local Abilities = require(ReplicatedStorage.Shared.Config.Abilities)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local HitRules = require(ReplicatedStorage.Shared.Core.HitRules)
+local M1Play = require(script.Parent.Parent.Fx.M1.M1Play)
 local Moves = require(ReplicatedStorage.Shared.Core.Moves)
 local Combat = require(ReplicatedStorage.Shared.Core.Combat)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -339,6 +340,7 @@ function CombatController:KnitStart()
 			if air then nil else step
 		)
 		fx:Swing(character)
+		M1Play.step(character, if air then nil else step)
 		nextSide = Combat.nextSwing(nextSide)
 		-- A momentum or charged punch keeps the puncher's running speed: only the chain slows them to
 		-- Punch.MoveSpeed. So a missed running punch carries them on past whoever they swung at.
@@ -874,6 +876,7 @@ function CombatController:KnitStart()
 			task.defer(function()
 				if attacker.Parent then
 					fx:Swing(attacker)
+					M1Play.step(attacker, if type(step) == "number" then step else nil)
 					fx:KitSwing(attacker, side)
 				end
 			end)
@@ -902,8 +905,10 @@ function CombatController:KnitStart()
 				if felt then
 					shownAt[target] = nil
 				end
-				-- Shown the moment this client's swing reaches its Hit event, at the fist.
-				anim:AtStrike(attacker, function()
+				-- A confirmation that comes after the attacker's next punch began is still for the punch that
+				-- landed: which swing it is for is settled now, on arrival (Fx/M1/M1Play, Core/LateHit).
+				local landed = M1Play.claim(attacker, step)
+				local function show()
 					if target.Parent then
 						if not felt and attacker == player.Character and shownAt[target] then
 							-- (the server was quicker than the fist: the contact has only just been shown)
@@ -925,6 +930,7 @@ function CombatController:KnitStart()
 							fx:KitHit(target, attacker, swing, strength)
 						else
 							-- A stunning punch (strength 0) still lands as a hit, sized like a light one.
+							M1Play.pin(attacker, landed)
 							fx:HitBurst(
 								target,
 								attacker,
@@ -932,6 +938,7 @@ function CombatController:KnitStart()
 								anim:StrikeTip(attacker),
 								felt
 							)
+							M1Play.pin(attacker, nil)
 							local shake = CombatConfig.Punch.HitShake
 							local mine = player.Character
 							if
@@ -944,7 +951,15 @@ function CombatController:KnitStart()
 							end
 						end
 					end
-				end)
+				end
+				if landed then
+					-- The punch that landed has already struck on this screen, so its hit is shown now. Waiting
+					-- for the strike would wait for the NEXT punch's, and show this hit a punch late.
+					show()
+				else
+					-- Shown the moment this client's swing reaches its Hit event, at the fist.
+					anim:AtStrike(attacker, show)
+				end
 			end
 			local _ = step
 		end

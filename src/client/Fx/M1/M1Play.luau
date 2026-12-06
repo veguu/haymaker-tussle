@@ -10,6 +10,7 @@
 local RunService = game:GetService("RunService")
 
 local FxKit = require(script.Parent.Parent.FxKit)
+local KitModels = require(script.Parent.Parent.KitModels)
 local M1Fx = require(script.Parent.M1Fx)
 
 local KITS: { [string]: any } = {
@@ -28,6 +29,8 @@ local function wornKit(model: Model): string?
 	return if typeof(kit) == "string" then kit else nil
 end
 
+local LateHit = require(game:GetService("ReplicatedStorage").Shared.Core.LateHit)
+
 local M1Play = {}
 M1Play.Kits = KITS
 
@@ -40,6 +43,7 @@ local FIST_REACH = 0.45
 type Record = {
 	kit: string,
 	clip: string,
+	step: number?, -- its place in the chain, when the caller knows it (M1Play.step)
 	finisher: boolean,
 	charge: number,
 	windup: { ParticleEmitter }?,
@@ -265,6 +269,45 @@ local function stopWindup(record: Record)
 	end
 end
 
+-- A LATE CONFIRMATION (Core/LateHit). The server's word that a punch landed can arrive after the fighter has started
+-- the next punch, and the hit was then drawn in the next punch's look (hit 3 with hit 4's cut). So the swing before
+-- the latest is kept, both know their chain step, and the caller asks at the moment the confirmation arrives which
+-- of the two it is for (`claim`), then hands that swing to the hit it is about to draw (`pin`).
+local before: { [Model]: Record } = setmetatable({}, { __mode = "k" }) :: any
+local pinned: { attacker: Model, record: Record }? = nil
+local LATE_SECONDS = 0.6 -- how late a confirmation may be for the swing before the latest (CombatController's echo)
+local JUST_MADE = 0.1 -- a record this young was made by the swing being tagged, not by an older one
+
+--- The chain step of the swing that just started (call right after the swing was shown). Only a record made this
+--- moment is tagged: a swing that is not an M1 makes none, and the older one must keep its own step.
+function M1Play.step(character: Model, step: number?)
+	local record = records[character]
+	if record and record.step == nil and os.clock() - record.at <= JUST_MADE then
+		record.step = step
+	end
+end
+
+--- Call when a hit confirmation for chain step `step` ARRIVES: the earlier swing it belongs to, or nil when it is for
+--- the latest swing (nearly always).
+function M1Play.claim(attacker: Model?, step: number?): Record?
+	local latest = attacker and records[attacker]
+	local earlier = attacker and before[attacker]
+	if not latest or not earlier then
+		return nil
+	end
+	local since = if earlier.struckAt then os.clock() - earlier.struckAt else nil
+	if LateHit.previous(latest.step, earlier.step, since, step, LATE_SECONDS) then
+		return earlier
+	end
+	return nil
+end
+
+--- The swing the next M1Play.hit by `attacker` is drawn as (from `claim`), or nil to clear it. Set it right before
+--- the hit is drawn and clear it right after: the hit takes it once.
+function M1Play.pin(attacker: Model, record: Record?)
+	pinned = if record then { attacker = attacker, record = record } else nil
+end
+
 --- The swing just started (call right after AnimController:PlaySwing). Plays the windup tell and books the strike.
 --- Returns false when the clip is not an M1 (the caller keeps its old effect for it).
 function M1Play.swingStart(character: Model, anim: any): boolean
@@ -290,6 +333,8 @@ function M1Play.swingStart(character: Model, anim: any): boolean
 		charge = charge,
 		at = os.clock(),
 	}
+	-- the swing this one replaces is kept one swing longer: its hit may still be confirmed (M1Play.claim)
+	before[character] = records[character]
 	records[character] = record
 
 	-- the windup tell, on whatever it rides
@@ -377,6 +422,10 @@ end
 --- old effect: a kick, a bump, a clash).
 function M1Play.hit(target: Model, attacker: Model?, _strength: number): boolean
 	local record = attacker and records[attacker]
+	if pinned and attacker and pinned.attacker == attacker then
+		record = pinned.record -- this hit was confirmed late: it is drawn as the swing that landed
+	end
+	pinned = nil
 	if not record or os.clock() - record.at > 3 then
 		return false
 	end
@@ -473,6 +522,36 @@ function M1Play.hit(target: Model, attacker: Model?, _strength: number): boolean
 		end
 	end
 	M1Fx.play(torso, layers, kit.palette, anchors, o)
+	-- A kit's last hit may raise SOLID pieces out of the floor behind the victim (`spikes`: the Bruiser's stone).
+	-- Decoration only, and never allowed to stop the hit: a missing piece or floor just means no spikes.
+	local spikes = kit.spikes
+	if spikes and o.finisher and floor then
+		local side = away:Cross(UP)
+		for _, piece in spikes.pieces do
+			pcall(function()
+				local base = KitModels.rooted(
+					floor + away * piece.back + side * piece.side,
+					away,
+					piece.lean,
+					piece.yaw
+				)
+				KitModels.erupt(
+					piece.name,
+					piece.tall,
+					base,
+					piece.delay,
+					spikes.hold,
+					spikes.colour,
+					spikes.material,
+					0,
+					nil,
+					nil,
+					nil,
+					true
+				)
+			end)
+		end
+	end
 	return true
 end
 

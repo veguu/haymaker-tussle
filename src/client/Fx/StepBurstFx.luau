@@ -19,104 +19,76 @@
 --
 -- vfx-10: rebuilt on FxKit. The old one was drawn twice the reference's size (a particle is drawn
 -- twice its Size across), turned its arcs at 420 degrees a second, and kept its smoke 0.75 s.
+--
+-- 2026-12-05, the remake of every effect: the same reference and nothing else, matched side by side
+-- (study/refs/vfx_move/compare_floorburst_ref_left_ours_right.jpg), and built from library textures
+-- instead of the self-drawn FxKit ones. What the reference's landing shows, zoomed: one thin white ring
+-- that opens very fast and fades by 0.2 s, and inside it several thin bright crescents lying on the
+-- floor that turn and widen slowly and are the last thing to go (about 0.45 s).
+-- NOT BUILT, said plainly: the reference's faint smoke puffs round the rim. On this game's pale floor
+-- the library's wisps were either invisible or read as grey scraps, so they were left out rather than
+-- bolted on. A particle is drawn twice its Size across: the ring ends 2.6 character heights wide.
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Lib = require(ReplicatedStorage.Shared.Config.VfxLibrary)
 local FxKit = require(script.Parent.FxKit)
 
 local StepBurstFx = {}
 
-local Tex = FxKit.Tex
+local Tex = {
+	Ring = Lib.LibRing.id, -- one thin circle
+	Crescent = Lib.VsGroundWind.id, -- a thin broken circle of tapered crescents
+	Streak = Lib.PfStreak.id, -- one thin streak
+	Wisp = Lib.WispTornGrey.id, -- flipbook, 4 x 4: a torn wisp of fog
+}
 local fade, keys, curve = FxKit.fade, FxKit.keys, FxKit.curve
 
-local WIDTH = 9 -- of the part the smoke rises from, at scale 1
-local LIFT = 0.6 -- the part sits this far above the floor, so the smoke isn't half buried
+local WIDTH = 9 -- of the part the heavy landing's pieces rise from, at scale 1
+local LIFT = 0.6 -- the part sits this far above the floor
 local FLOOR_REACH = 7 -- how far under the point a floor is looked for
+local CRESCENTS = 4
 
 local pool = FxKit.pool("HT_StepBurstFx", 6, function(parent, add)
 	local floor = FxKit.hiddenPart("HT_StepBurst", Vector3.new(WIDTH, 0.2, WIDTH), parent)
 	local ground = FxKit.attach(floor, Vector3.new(0, 0.15 - LIFT, 0))
 
-	-- 0 f. The toothed burst: out very fast, then a hard stop.
-	local burst = add(
-		ground,
-		"Burst",
-		Tex.Circle,
-		1,
-		0,
-		keys(0, 2.1, 0.14, 4.25, 0.29, 6.25, 0.43, 6.5, 1, 6.9),
-		{ flat = true }
-	)
-	burst.Lifetime = NumberRange.new(0.117)
-	burst.Rotation = NumberRange.new(0, 360)
-	burst.LightEmission = 0.8
-	burst.Brightness = 1.6
-	burst.Transparency = fade(0, 0, 0.4, 0.1, 1, 1)
-
-	-- 0 f. The soft flash under the feet.
-	local flash = add(ground, "Flash", Tex.Glow, 1, 0, keys(0, 3.5, 1, 5.2), { flat = true })
-	flash.Lifetime = NumberRange.new(0.06)
-	flash.LightEmission = 0.8
-	flash.Brightness = 1.5
-	flash.Transparency = fade(0, 0.25, 1, 1)
-
-	-- 3 f. The ticked ring: a ripple that keeps spreading at a steady rate while it fades.
+	-- The ring: born wide, out very fast, gone in a fifth of a second.
 	local ring =
-		add(ground, "Ring", Tex.Circle, 1, 3, keys(0, 3.4, 0.5, 6.2, 1, 8.5), { flat = true })
-	ring.Lifetime = NumberRange.new(0.18)
-	ring.Rotation = NumberRange.new(0, 360)
+		add(ground, "Ring", Tex.Ring, 1, 0, keys(0, 2.1, 0.15, 4.9, 1, 6.6), { flat = true })
+	ring.Lifetime = NumberRange.new(0.2)
+	ring.LockedToPart = true
 	ring.LightEmission = 0.8
-	ring.Brightness = 1.6
-	ring.Transparency = fade(0, 0.05, 0.5, 0.35, 1, 1)
+	ring.Brightness = 2
+	ring.Transparency = fade(0, 0.1, 0.4, 0.35, 1, 1)
 
-	-- 6 f. Three thin crescents lying inside the ring, a third of a turn apart, widening slowly. They
-	-- turn together, slowly, so they stay evenly spaced.
-	for index = 1, 3 do
+	-- The crescents inside it: each a little wider and a little longer-lived than the last, all turning
+	-- the same way, so they read as one swirl that outlasts the ring.
+	for index = 1, CRESCENTS do
 		local arc = add(
 			ground,
 			"Crescent" .. index,
-			Tex.Arc,
+			Tex.Crescent,
 			1,
-			6,
-			keys(0, 5.2, 0.4, 6.8, 1, 8),
+			0,
+			keys(0, 1.2 + index * 0.35, 0.15, 2 + index * 0.55, 1, 2.6 + index * 0.75),
 			{ flat = true }
 		)
-		arc.Rotation = NumberRange.new((index - 1) * 120)
-		arc.RotSpeed = NumberRange.new(50)
-		arc.Lifetime = NumberRange.new(0.34)
+		arc.Rotation = NumberRange.new(index * 115)
+		arc.RotSpeed = NumberRange.new(150)
+		arc.Lifetime = NumberRange.new(0.33 + index * 0.03)
+		arc.LockedToPart = true
+		arc.LightEmission = 0.8
 		arc.Brightness = 2
-		arc.Transparency = fade(0, 0.1, 0.5, 0.35, 1, 1)
+		arc.Transparency = fade(0, 0.05, 0.5, 0.3, 1, 1)
 	end
 
-	-- 5 f. Smoke round it: a few puffs that play the flipbook once and fade nearly where they are.
-	local smoke = add(
-		floor,
-		"Smoke",
-		Tex.Smoke,
-		8,
-		5,
-		curve(0, 1.3, 0.4, 0.5, 2, 0.6, 1, 2.4, 0.7),
-		{ speed = NumberRange.new(0.4, 1.6) }
-	)
-	smoke.FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4
-	smoke.FlipbookMode = Enum.ParticleFlipbookMode.OneShot
-	smoke.Shape = Enum.ParticleEmitterShape.Disc
-	smoke.ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface
-	smoke.EmissionDirection = Enum.NormalId.Top
-	smoke.SpreadAngle = Vector2.new(80, 80)
-	smoke.Color = ColorSequence.new(FxKit.SMOKE_GREY)
-	smoke.LightEmission = 0.3
-	smoke.Lifetime = NumberRange.new(0.35, 0.5)
-	smoke.Rotation = NumberRange.new(0, 360)
-	smoke.RotSpeed = NumberRange.new(-30, 30)
-	smoke.Drag = 2
-	smoke.Transparency = fade(0, 0.2, 0.6, 0.45, 1, 1)
-
-	-- A HEAVY LANDING ONLY (a body slammed into the floor): the same burst, plus
-	-- thin white lines thrown up off the floor at once, and more smoke rising from 4 f. This replaces
-	-- the old ground blast (a flash, spikes, a pillar of light, embers and fire in gold and orange).
+	-- A HEAVY LANDING ONLY (a body slammed into the floor): the same burst, plus thin white lines
+	-- thrown up off the floor at once, and a few faint wisps of fog rising after them.
 	local upLines = add(
 		floor,
 		"UpLines",
-		Tex.Needle,
+		Tex.Streak,
 		7,
 		0,
 		curve(0, 0.9, 0.3, 0.25, 1.1, 0.35, 1, 0.8, 0.25),
@@ -125,39 +97,39 @@ local pool = FxKit.pool("HT_StepBurstFx", 6, function(parent, add)
 	upLines.Orientation = Enum.ParticleOrientation.VelocityParallel
 	upLines.EmissionDirection = Enum.NormalId.Top
 	upLines.SpreadAngle = Vector2.new(28, 28)
-	upLines.Lifetime = NumberRange.new(0.1, 0.17)
-	upLines.Drag = 5
+	upLines.Lifetime = NumberRange.new(0.2, 0.3)
+	upLines.Drag = 25
 	upLines.Brightness = 2.2
-	upLines.Squash = NumberSequence.new(-1.26) -- about 5 studs long
 	upLines.Transparency = fade(0, 0, 0.6, 0.1, 1, 1)
 	local rising = add(
 		floor,
-		"RisingSmoke",
-		Tex.Smoke,
-		7,
-		4,
-		curve(0, 1.4, 0.4, 0.4, 2.4, 0.7, 1, 3, 0.8),
-		{ speed = NumberRange.new(3, 8), flag = "heavy" }
+		"RisingWisps",
+		Tex.Wisp,
+		5,
+		0,
+		curve(0, 1.4, 0.4, 0.15, 2.4, 0.7, 1, 3, 0.8),
+		{ speed = NumberRange.new(10, 18), flag = "heavy" }
 	)
 	rising.FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4
 	rising.FlipbookMode = Enum.ParticleFlipbookMode.OneShot
 	rising.EmissionDirection = Enum.NormalId.Top
 	rising.SpreadAngle = Vector2.new(35, 35)
 	rising.Color = ColorSequence.new(FxKit.SMOKE_GREY)
-	rising.LightEmission = 0.3
+	rising.LightEmission = 0
 	rising.Lifetime = NumberRange.new(0.4, 0.55)
 	rising.Rotation = NumberRange.new(0, 360)
 	rising.RotSpeed = NumberRange.new(-30, 30)
-	rising.Drag = 2
-	rising.Transparency = fade(0, 0.25, 0.6, 0.5, 1, 1)
+	rising.Drag = 8
+	rising.Transparency = fade(0, 0.6, 0.6, 0.75, 1, 1)
 
 	return { floor = floor }
 end)
 
 --- A burst on the floor under `position` (nothing if there's no floor within reach). `scale` is its
 --- size against the reference's (1 = 2.7 character heights wide at its widest). heavy is a body
---- slammed into the floor: lines thrown up and more smoke.
-function StepBurstFx.play(position: Vector3, scale: number, heavy: boolean?)
+--- slammed into the floor: lines thrown up and a few faint wisps. `show` (0 to 1, 1 if nil) is how visible
+--- it is: a slow or weak movement gets a smaller, fainter burst (Core/MoveFxScale).
+function StepBurstFx.play(position: Vector3, scale: number, heavy: boolean?, show: number?)
 	local at = FxKit.floorUnder(position, FLOOR_REACH)
 	if not at then
 		return
@@ -166,7 +138,7 @@ function StepBurstFx.play(position: Vector3, scale: number, heavy: boolean?)
 	local floor = rig.parts.floor :: Part
 	floor.CFrame = CFrame.new(at + Vector3.new(0, LIFT, 0))
 	floor.Size = Vector3.new(WIDTH * scale, 0.2, WIDTH * scale)
-	FxKit.fire(rig, scale, nil, { heavy = heavy == true })
+	FxKit.fire(rig, scale, nil, { heavy = heavy == true }, nil, show)
 end
 
 --- Builds every rig ahead of the first burst, so the textures are loaded by then.
