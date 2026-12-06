@@ -7,6 +7,8 @@
 --   hit         the hit on contact (FxController:HitBurst), on the victim's torso
 -- Every client plays them for every fighter. A body with no kit throws the shared hooks: the Boxer's look.
 
+local RunService = game:GetService("RunService")
+
 local FxKit = require(script.Parent.Parent.FxKit)
 local M1Fx = require(script.Parent.M1Fx)
 
@@ -42,6 +44,8 @@ type Record = {
 	charge: number,
 	windup: { ParticleEmitter }?,
 	limb: BasePart?, -- the limb AnimController says is striking (an arm, or a leg on a kick)
+	struckAt: number?, -- when the strike marker fired; the ribbon stops just after
+	ribbon: boolean?, -- this swing is drawn by a ribbon (the kit has `trail`), so the old swing layers stay out
 	at: number,
 }
 
@@ -72,6 +76,131 @@ local function opts(
 		name = name,
 		quality = FxKit.QUALITY,
 	}
+end
+
+-- ---- the swing ribbon -------------------------------------------------------------------------------------------
+-- A swing is DRAWN BY THE FIST'S OWN MOTION (plan agreed with the owner 2026-12-05). Until then every swing layer was
+-- emitted in one instant at the strike marker, which is the contact: nothing showed while the arm travelled, and then a
+-- clump appeared at the fist when it was already out. The owner: the swing effects "look terrible and dont even follow
+-- the fists". Now a Trail across the knuckles (or the foot) leaves a ribbon exactly where the limb goes, and a kit may
+-- shed a few pieces along it. A jab draws a line and a hook draws a curve with no work per move, and a miss shows
+-- only this.
+-- It draws only while the fist is really moving (faster than RIBBON_SPEED against the body), so the small pull-back of
+-- a wind-up draws nothing, and it stops RIBBON_AFTER seconds past the strike marker, so the recovery draws nothing.
+local RIBBON_SPEED = 12 -- studs a second, the fist against the body
+local RIBBON_AFTER = 0.03
+local RIBBON_GIVE_UP = 0.7 -- a swing that never strikes (cancelled) is dropped after this
+local RIBBON_FAR = 160 -- nobody sees a ribbon from further than this
+
+local function colourKeys(palette: { [string]: Color3 }, names: { string }): ColorSequence
+	if #names == 1 then
+		return ColorSequence.new(palette[names[1]] or Color3.new(1, 1, 1))
+	end
+	local keys = {}
+	for i, name in names do
+		table.insert(
+			keys,
+			ColorSequenceKeypoint.new((i - 1) / (#names - 1), palette[name] or Color3.new(1, 1, 1))
+		)
+	end
+	return ColorSequence.new(keys)
+end
+
+local function startRibbon(
+	character: Model,
+	root: BasePart,
+	limb: BasePart,
+	kit: any,
+	record: Record
+)
+	local camera = workspace.CurrentCamera
+	if camera and (camera.CFrame.Position - limb.Position).Magnitude > RIBBON_FAR then
+		return
+	end
+	local spec = kit.trail
+	local half = spec.width / 2
+	local tipY = -1 - FIST_REACH * 0.5
+	local a0 = Instance.new("Attachment")
+	a0.Name = "HT_Ribbon0"
+	a0.Position = Vector3.new(half, tipY, 0)
+	local a1 = Instance.new("Attachment")
+	a1.Name = "HT_Ribbon1"
+	a1.Position = Vector3.new(-half, tipY, 0)
+	local trail = Instance.new("Trail")
+	trail.Name = "HT_M1Ribbon"
+	trail.Attachment0 = a0
+	trail.Attachment1 = a1
+	trail.FaceCamera = true
+	trail.Lifetime = spec.life
+	trail.MinLength = 0
+	trail.LightEmission = spec.emit or 1
+	trail.LightInfluence = 0
+	trail.Brightness = spec.bright or 2
+	trail.Color = colourKeys(kit.palette, spec.colours)
+	trail.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, spec.transp or 0.1),
+		NumberSequenceKeypoint.new(0.6, 0.6),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	trail.WidthScale =
+		NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 0) })
+	trail.Enabled = false
+	trail.Parent = a0
+	local shed: ParticleEmitter? = nil
+	if spec.shed then
+		local e = M1Fx.emitter(spec.shed, kit.palette, 1, 1)
+		e.LockedToPart = false -- shed pieces are left behind on the path
+		e.Rate = spec.shed.rate or 40
+		e.Enabled = false
+		e.Parent = a0
+		shed = e
+	end
+	a0.Parent = limb
+	a1.Parent = limb
+
+	local started = os.clock()
+	local last: Vector3? = nil
+	local connection: RBXScriptConnection? = nil
+	local function finish()
+		if connection then
+			connection:Disconnect()
+			connection = nil
+		end
+		trail.Enabled = false
+		if shed then
+			shed.Enabled = false
+		end
+		local keep = spec.life + 0.1
+		if spec.shed then
+			keep = math.max(keep, (spec.shed.life[#spec.shed.life] or 0.3) + 0.1)
+		end
+		task.delay(keep, function()
+			a0:Destroy()
+			a1:Destroy()
+		end)
+	end
+	connection = RunService.Heartbeat:Connect(function(dt: number)
+		local now = os.clock()
+		local over = (record.struckAt and now - record.struckAt > RIBBON_AFTER)
+			or now - started > RIBBON_GIVE_UP
+			or not limb.Parent
+			or not root.Parent
+			or records[character] ~= record
+		if over then
+			finish()
+			return
+		end
+		local tip = root.CFrame:PointToObjectSpace((limb.CFrame * CFrame.new(0, tipY, 0)).Position)
+		local moving = false
+		if last and dt > 0 then
+			moving = (tip - last).Magnitude / dt > RIBBON_SPEED
+		end
+		last = tip
+		trail.Enabled = moving
+		if shed then
+			shed.Enabled = moving
+		end
+	end)
 end
 
 --- The M1 record of `model`'s current swing, if its clip is an M1 (for the hit, and for tests in Studio).
@@ -121,6 +250,11 @@ function M1Play.swingStart(character: Model, anim: any): boolean
 		record.windup = M1Fx.play(body, kit.windup, kit.palette, anchors, o)
 	end
 
+	if arm and kit.trail then
+		record.ribbon = true
+		startRibbon(character, root, arm, kit, record)
+	end
+
 	anim:AtStrike(character, function()
 		M1Play.strike(character, record)
 	end)
@@ -138,6 +272,10 @@ end
 --- The swing's strike (from AtStrike): the kit's swing layers, in the body's space.
 function M1Play.strike(character: Model, record: Record)
 	stopWindup(record)
+	record.struckAt = os.clock()
+	if record.ribbon then
+		return -- the ribbon drew this swing as the fist travelled; nothing is added at the end of the punch
+	end
 	local root = rootOf(character)
 	if not root or not character.Parent then
 		return

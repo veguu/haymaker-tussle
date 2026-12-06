@@ -362,6 +362,35 @@ do
 	local P = Sets.Inferno.palette
 	local AGE = { P.light, P.light, P.mid, P.deep, P.dark } -- orange, red, deep red, dark: one clock for all flames
 	local RISE = Vector3.new(0, 3, 0)
+	-- THE SWING: fire on the hand before it lands, as Explosion Hero's fist trails a flame ribbon into every hit. A
+	-- flame-coloured ribbon the fist draws along its own path, pale yellow at the knuckles through orange to red at the
+	-- tail, and embers shed behind it that drift up. While this is set, the old `swing` layers are not played.
+	Sets.Inferno.trail = {
+		width = 0.7,
+		life = 0.13,
+		colours = { "hot", "light", "mid" },
+		bright = 2.5,
+		emit = 0.8,
+		transp = 0.05,
+		shed = {
+			name = "swing embers",
+			tex = Lib.OffCenteredSpec17,
+			at = "hand",
+			size = { { 0, 0.14 }, { 0.2, 0.36, 0.1 }, { 1, 0 } },
+			life = { 0.25, 0.45 },
+			count = 1,
+			colour = "light",
+			over = { P.light, P.light, P.mid },
+			bright = 2.5,
+			emit = 0.6,
+			speed = { 1, 4 },
+			drag = 4,
+			accel = Vector3.new(0, 5, 0),
+			spread = { 180, 180 },
+			z = 1,
+			rate = 45,
+		},
+	}
 	Sets.Inferno.hit = {
 		{
 			-- the heat behind everything

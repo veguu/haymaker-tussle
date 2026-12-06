@@ -39,6 +39,17 @@ local HAIR = { { 0, 2.5 }, { 1, 2 } } -- a hairline: long and thin along the fli
 return {
 	unitSwing = "palm",
 	hitLift = 0.3,
+	-- THE SWING: a thin white ribbon the fist draws along its own path (M1Play's ribbon), about as long as the last
+	-- five frames of travel and gone a tenth of a second after the strike. Plain: this is the starter kit. While this
+	-- is set, the `swing` layers below are not played.
+	trail = {
+		width = 0.4,
+		life = 0.09,
+		colours = { "white", "hot" },
+		bright = 2,
+		emit = 1,
+		transp = 0.15,
+	},
 	palette = {
 		white = C(255, 255, 255),
 		hot = C(255, 244, 205), -- cream
