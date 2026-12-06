@@ -17174,6 +17174,15 @@
    "why": "From land1: a creator is good at a KIND of sound (GleonoffG energy, Axellatic slams), so I predict by creator only inside that kind; from burst2: for a big hit the owner goes deep",
    "outcome": "9 good of 36. Leap: 2 good of 7 as counted, but neither of mine (both bad): the goods were Heavy leap Woosh ('cuts off too short') and Cloth Burst Dash by GleonoffG. Cloud: 1 good of 5 and it was 'best' (lightning charge by dekmai4), with no note that a charge is the wrong kind: the owner does want a sound under the cloud; one ok 'good charge, but has a hit sound too'. Bolt: 1 good of 9, combat_melee_electricmiss by BWMixezz; all five by GleonoffG were bad or ok, the two quarter-second ones 'toooo short'; the plain strike bad as guessed. Landing: 4 good of 12; two of my three (both by GleonoffG; the Axellatic one ok), plus Lightning Impact 1 by LumpUser1 and the flame-lightning explode by Axellatic. Sparks: 0 of 3 as guessed. So: counts close, names right only for the landing. 'Too short' came up three times (leap, bolt twice): the owner wants a sound with a body even for a two-frame flash.",
    "right": "partly"
+  },
+  {
+   "n": 22,
+   "date": "2026-12-06",
+   "about": "sorting rounds game_kits (12 kit skill sounds the game plays now, AI-generated, each beside up to three sounds from the approved bank, blind) and game_ui (17 synthesised menu and countdown sounds)",
+   "expect": "Kits: in the eight groups that have bank candidates, the game's current sound is marked below the best bank candidate in at least six; of the four with no candidate, at most one current sound is good. UI: under a third good.",
+   "why": "The AI-generated source scored 3 % in earlier rounds and the bank sounds were each marked good once; but a bank mark was for another moment, so a few will not fit",
+   "outcome": null,
+   "right": null
   }
  ],
  "limits": [
