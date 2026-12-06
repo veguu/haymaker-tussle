@@ -16,8 +16,7 @@ When older documents disagree with the code, the code is right.
   Never check out, commit to or merge into `combat-study`, `main` or any other branch.
 - Do not commit and do not push: your session cannot write to `.git`. Leave your finished changes in the
   folder, uncommitted. Claude reviews them, commits them on your branch and merges them.
-
-- To get Claude's newest work: `git fetch origin` then `git merge origin/combat-study`. No rebase,
+- Your folder is brought up to date with `combat-study` for you before each job. No rebase,
   no `reset --hard`, no force of any kind, no edits to Git settings.
 - One topic per job. End your report with a one-sentence commit message saying what changed and why.
 
