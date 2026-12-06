@@ -34,6 +34,9 @@ function AfkPlaceholderController:KnitStart()
 	end
 	local player = Players.LocalPlayer
 	local toggle = Net.client("AfkToggle")
+	if not toggle then
+		return -- no remote arrived: a button that could only error is worse than no button
+	end
 
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "HT_AfkPlaceholder"

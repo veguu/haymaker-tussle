@@ -377,7 +377,7 @@ type Fighter = {
 	runTime: number,
 	lastSpeed: number,
 	brakingFor: number,
-	strikePending: { () -> () }?,
+	strikePending: { (cancelled: boolean?) -> () }?,
 	hurried: AnimationTrack?, -- an M1 whose lead-in is sped up (CombatConfig.Punch.FistSpeedMax)
 	strikeArm: string?,
 	strikeTip: Vector3?,
@@ -1407,11 +1407,13 @@ function AnimController:CancelSwing(model: Model?, fade: number?)
 		track:Stop(fade or FAST_FADE)
 	end
 	fighter.swingName = nil
+	-- The swing never reached its strike. The callbacks still run, so nothing waits for ever, but they are told:
+	-- an effect that only draws the strike (Fx/M1/M1Play) must not draw one for a punch that was refused.
 	local waiting = fighter.strikePending
 	fighter.strikePending = nil
 	if waiting then
 		for _, callback in waiting do
-			callback()
+			callback(true)
 		end
 	end
 end
@@ -1586,7 +1588,8 @@ end
 
 --- Runs `callback` when this fighter's swing reaches its Hit event, or at once if no swing is
 --- on its way there. The server already decided the hit; this is only when to show it.
-function AnimController:AtStrike(model: Model?, callback: () -> ())
+--- If the swing is cancelled first (CancelSwing) the callback still runs, with `cancelled` = true.
+function AnimController:AtStrike(model: Model?, callback: (cancelled: boolean?) -> ())
 	local fighter = model and fighters[model]
 	if fighter and fighter.strikePending then
 		table.insert(fighter.strikePending, callback)

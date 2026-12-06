@@ -140,10 +140,13 @@ function MapSounds.new(model: Model, cfg: any, touch: boolean): Sounds?
 			end
 			az = Core.bearing(x, z)
 		end
-		if prevU then
+		do
 			for _, c in cues do
 				for _, f in c.frames do
-					if Core.crossed(prevU :: number, u, f, loop) then
+					local due = if prevU
+						then Core.crossed(prevU :: number, u, f, loop)
+						else Core.entered(u, f, loop)
+					if due then
 						fire(c.sound, c.cut)
 						break
 					end

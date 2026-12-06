@@ -20,6 +20,13 @@ return {
 		eq(MapSounds.crossed(0, 300, 140, 576), false, "a jump")
 		eq(MapSounds.crossed(5, 5, 5, 576), false, "no step")
 	end,
+	["entered: the first reading fires a cue on its own frame, and no other"] = function()
+		eq(MapSounds.entered(0, 0, 576), true, "starting on the cue")
+		eq(MapSounds.entered(0.4, 0, 576), true, "less than a frame past it")
+		eq(MapSounds.entered(1, 0, 576), false, "a whole frame past")
+		eq(MapSounds.entered(0, 288, 576), false, "a cue half a loop away")
+		eq(MapSounds.entered(575.5, 0, 576), false, "just before the cue")
+	end,
 	["frames: every repeats through the loop"] = function()
 		local f = MapSounds.frames({ 140 }, 192, 576)
 		eq(#f, 3, "three a loop")

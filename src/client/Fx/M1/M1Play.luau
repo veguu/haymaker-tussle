@@ -257,6 +257,14 @@ function M1Play.record(model: Model): Record?
 	return records[model]
 end
 
+local function stopWindup(record: Record)
+	if record.windup then
+		for _, e in record.windup do
+			e.Enabled = false
+		end
+	end
+end
+
 --- The swing just started (call right after AnimController:PlaySwing). Plays the windup tell and books the strike.
 --- Returns false when the clip is not an M1 (the caller keeps its old effect for it).
 function M1Play.swingStart(character: Model, anim: any): boolean
@@ -309,18 +317,15 @@ function M1Play.swingStart(character: Model, anim: any): boolean
 		end
 	end
 
-	anim:AtStrike(character, function()
+	anim:AtStrike(character, function(cancelled: boolean?)
+		if cancelled then
+			-- the punch was refused before it struck: end the wind-up, draw no strike
+			stopWindup(record)
+			return
+		end
 		M1Play.strike(character, record)
 	end)
 	return true
-end
-
-local function stopWindup(record: Record)
-	if record.windup then
-		for _, e in record.windup do
-			e.Enabled = false
-		end
-	end
 end
 
 --- The swing's strike (from AtStrike): the kit's swing layers, in the body's space.

@@ -16,6 +16,13 @@ function MapSounds.crossed(prev: number, now: number, at: number, loop: number):
 	return d > 0 and d <= step
 end
 
+--- Whether the clock, read for the first time at `now`, is on frame `at` or less than one frame past it. `crossed` needs
+--- a step, so without this a cue on the very frame the map starts at (frame 0: the opening wing and bell) is missed
+--- until the loop comes round again.
+function MapSounds.entered(now: number, at: number, loop: number): boolean
+	return (now - at) % loop < 1
+end
+
 --- A cue's frames: `frames` as given, and with `every` each repeated through the loop (0 <= frame < loop).
 function MapSounds.frames(frames: { number }, every: number?, loop: number): { number }
 	local out = {}
