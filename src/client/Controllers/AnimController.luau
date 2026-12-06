@@ -487,6 +487,24 @@ local function wearKit(fighter: Fighter, kit: string?)
 			fighter.weights[track] = nil
 		end
 	end
+	-- The last kit's own clips are unloaded (they load again if it is worn again): kept, every kit tried would stay
+	-- on the body, and Roblox stops loading animations on a character past 256 (Codex review, 2026-12-06).
+	local leaving = fighter.kit
+	if leaving and leaving ~= kit then
+		for name, track in fighter.tracks do
+			if kitOfClip(name) == leaving then
+				rawset(fighter.tracks, name, nil)
+				fighter.weights[track] = nil
+				local held = table.find(fighter.stopped, track)
+				if held then
+					table.remove(fighter.stopped, held)
+				end
+				task.delay(cfg.FadeSeconds, function()
+					track:Destroy()
+				end)
+			end
+		end
+	end
 	fighter.kit = kit
 	if not kit then
 		return
