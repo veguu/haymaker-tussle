@@ -48,7 +48,16 @@ and F went through at once, every time, while Q and M1 had to wait or were throw
 jumping or blocking, and none can be left by dashing. I can't tell from the code whether that is meant. It is a rule
 question, and yours.
 
-**3. A knocked fighter has every move back within 0.2 s.** Two tenths of a second after being hit hard enough to slide
+**3. A knocked fighter has every move back while still sliding fast. (Corrected and fixed the same day.)** In the
+grid the knock was a bare push sent by the test, and every move came out 0.2 s after it. A real launching hit also
+stuns: 0.3 s for a string's last hit, so nothing comes out before that. After it the fighter was free while still
+sliding at about 52 studs a second. **Now locked** (the owner: "Yes, lock them"): no dash and no jump until the knock
+has faded to 26 studs a second (`CombatConfig.Knock.FreeSpeed`, on the Feel tab as "Knock lock ends below"). Punching
+and blocking are not locked. Tried in play with a hit like the last punch (a 70 launch and 0.3 s of stun): dash and
+jump were refused at 0.4 and 0.6 s after the hit ("knocked 0.55", "knocked 0.22" left) and came out at 0.9 s; a punch
+at 0.4 s and a block at 0.3 s went through. The lock ended about 0.86 s after the hit. What follows is the first
+wording:
+Two tenths of a second after being hit hard enough to slide
 (a 45 studs a second knock), punch, dash, jump and block all came out. On 2026-11-23 you asked that the hit fighter
 should not be able to fight back out of a knock, and steering was made to fade in for that reason; dashing or jumping
 out is not held back at all. Also yours to decide.

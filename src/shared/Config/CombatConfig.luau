@@ -193,7 +193,9 @@ local CombatConfig = {
 	-- there. Before it, a fighter hit by the last punch (70 studs/s) could dash away at 0.3 s, still sliding at 52.
 	Knock = {
 		-- studs/s of knock left under which dash and jump come back. 26 is half way, in time, between "free when the
-		-- hitstun ends" and "locked for the whole slide": 0.73 s after the string's last hit. 0 locks the whole slide.
+		-- hitstun ends" and "locked for the whole slide": 0.73 s after the string's last hit by the arithmetic, and
+		-- 0.86 s measured in play (the hit's small hop fades slower, and the test screen was slow). 0 locks the whole
+		-- slide.
 		-- Holding against the knock fades it faster, so it also frees you sooner. On the Feel tab.
 		FreeSpeed = 26,
 		ServerSlack = 0.1, -- seconds the server lets go early, so a client that was right is never refused for lag
