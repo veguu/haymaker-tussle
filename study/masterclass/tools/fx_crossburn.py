@@ -53,11 +53,12 @@ def add(S):
         stage.place(S, [k for k in g.children if k.name != "Floor"], q, gh[:3], mid, R=R, size=K, z=-3., skip=SLICE)
         stage.place(S, [k for k in g.children if k.name == "Floor"], q, gh[:3], (mid[0], gh[1] * K, mid[2]), R=R, size=K, z=-3.)
     # the X itself, drawn as in the first Cross Burn (owner: "theres no X the old one was better"): the same file's beams, a dark
-    # one under two bright ones, crossed behind the target and turned to face the camera; one stroke with each slash
+    # one under two bright ones, crossed on the target's chest and turned to face the camera; one stroke with each slash; the dark one dies with the colour (0.48 s) instead of hanging on after it
     l = float(np.hypot(row[0], row[2] + D)); bx, bz = row[0] / l, (row[2] + D) / l; Rc = (bz, 0., bx, 0., 1., 0., -bx, 0., bz)
     for name, k in (("XUp", 1), ("XDown", -1)):
-        c = P(f, name, (x, 4.6, -D + 1.5) + Rc); a0, a1 = A(c, "a", (-8.5 * k, -7.35, 0)), A(c, "b", (8.5 * k, 7.35, 0))
-        fx.beam(c, "Edge", "13821091893", a0, a1, ((7.5, 1), (5.0, 0)), .6, ["180402", "0a0201"], S.tbeam, B=0, LE=0, z=3.2, texlen=1, speed=4, tr=[(0, 1, 0), (.12, 0, 0), (.85, 0, 0), (1, 1, 0)], fade=1.6)
+        # crossed on the chest: while the X burns the torso stands 0.5 in front of the root (owner: "the X doesnt seem centered on the torso")
+        c = P(f, name, (x, 3.2, -D - .5) + Rc); a0, a1 = A(c, "a", (-8.5 * k, -7.35, 0)), A(c, "b", (8.5 * k, 7.35, 0))
+        fx.beam(c, "Edge", "13821091893", a0, a1, ((7.5, 1), (5.0, 0)), .48, ["180402", "0a0201"], S.tbeam, B=0, LE=0, z=3.2, texlen=1, speed=4, tr=[(0, 1, 0), (.12, 0, 0), (.85, 0, 0), (1, 1, 0)], fade=1.6)
         fx.beam(c, "Fire", "13821091893", a0, a1, ((6.0, .6), (4.2, 0)), .52, ["ff2a08", "ff6a20"], S.tbeam, B=5, LE=.1, z=3.9, texlen=1, speed=6, tr=[(0, 1, 0), (.15, 0, 0), (.8, 0, 0), (1, 1, 0)], fade=1.5)
         fx.beam(c, "Hot", "12991508490", a0, a1, ((2.6, 0), (1.8, 0)), .3, ["fff0d0", "ffb060"], S.tbeam, B=6, LE=.6, z=4.2, texlen=1, speed=8, tr=[(0, 1, 0), (.2, 0, 0), (.75, 0, 0), (1, 1, 0)], fade=1.5)
     # his own dash flames on the forearm through the held stance, slow so they cling to the arm instead of flying off,
