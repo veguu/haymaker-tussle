@@ -22,11 +22,10 @@ local RunService = game:GetService("RunService")
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local Abilities = require(ReplicatedStorage.Shared.Config.Abilities)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
-local AnimClips = require(ReplicatedStorage.Shared.Config.AnimClips)
 local AnimAssetIds = require(ReplicatedStorage.Shared.Config.AnimAssetIds)
 local AnimSequence = require(ReplicatedStorage.Shared.AnimSequence)
 local AnimVariants = require(ReplicatedStorage.Shared.AnimVariants)
-local KitClipBake = require(ReplicatedStorage.Shared.KitClipBake)
+local ClipData = require(ReplicatedStorage.Shared.ClipData)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Moves = require(ReplicatedStorage.Shared.Core.Moves)
 local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
@@ -34,96 +33,10 @@ local FeelTap = require(ReplicatedStorage.Shared.FeelTap)
 local LiveLegs = require(script.Parent.Parent.LiveLegs)
 
 local cfg = GameConfig.Animation
--- Every clip that is played: the baked ones, and each kit's own punches made from them
--- (Shared/AnimVariants).
-local Clips: any = AnimVariants.all(AnimClips :: any)
--- The ultimate's own clips (kits-7d: BarrageUp, HaymakerUp) live in their own module, because AnimClips is at
--- Studio's size limit.
-for name, clip in require(ReplicatedStorage.Shared.Config.AnimClipsUltimate) :: any do
-	Clips[name] = clip
-end
--- Hand-keyed clips (the .blend files in animations/hand, written by animations/export_hand_clips.py). In Studio
--- every one is used (registered at run time); in a live game only those UPLOADED (an id in Config/AnimAssetIds),
--- so a kit whose clips are not uploaded yet still falls back to the boxer's swings there instead of playing
--- nothing (2026-12-01, ahead of the kit clips' upload).
-local function handClipWanted(name: string): boolean
-	return RunService:IsStudio() or AnimAssetIds[name] ~= nil
-end
-do
-	for name, clip in require(ReplicatedStorage.Shared.Config.AnimClipsHand) :: any do
-		if handClipWanted(name) then
-			Clips[name] = clip
-		end
-	end
-	-- The left jab: the hand-keyed right jab mirrored on the same Guard (animations/hand/mirror_jab.py).
-	for name, clip in require(ReplicatedStorage.Shared.Config.AnimClipsHandMirror) :: any do
-		if handClipWanted(name) then
-			Clips[name] = clip
-		end
-	end
-	-- The Boxer's remade moves (gold/anim). They replace the hand-keyed clip of the same name. The dash punch, slam,
-	-- gut punch and counter (BoxHook) aren't in the list below: they keep their legs.
-	for _, file in { "AnimClipsBoxer", "AnimClipsBoxerPunches" } do
-		for name, clip in (require :: any)(ReplicatedStorage.Shared.Config[file]) do
-			if handClipWanted(name) then
-				Clips[name] = clip
-			end
-		end
-	end
-	-- A jab thrown ON THE MOVE: the same clip without its leg tracks, so the legs keep walking under
-	-- it. (The standing jab keys both feet to the floor; played while the chain carries the puncher
-	-- forward, those planted feet would slide.) Nothing is posed here: tracks are only left out.
-	for _, name in
-		{
-			"JabRight",
-			"JabLeft",
-			"StraightRight",
-			"BoxHookLeft",
-			"BoxUppercut",
-			"BoxCharged",
-			"BlockHold",
-			"BlockRock",
-			"GuardBreak",
-		}
-	do
-		local standing = Clips[name]
-		if standing then
-			local moving = table.clone(standing)
-			moving.frames = {}
-			for index, frame in standing.frames do
-				local pose = table.clone(frame.pose)
-				pose["Right Leg"], pose["Left Leg"] = nil, nil
-				moving.frames[index] = { t = frame.t, pose = pose }
-			end
-			Clips[`{name}Run`] = moving
-		end
-	end
-	-- THE ELEMENTAL KITS' fighting styles (Config/AnimClipsKitStyles: stance, block, M1 string and specials of each),
-	-- and a legless Run twin of each swing that leaves the legs free. (`whole` ones need them: thrown on the run
-	-- without its legs, a kick showed no kick.)
-	local remade: any = {} -- (gold/anim) takes the place of the keyed one
-	for _, module in ReplicatedStorage.Shared.Config.KitMoves:GetChildren() do
-		for name, clip in (require :: any)(module) do
-			remade[name] = clip
-		end
-	end
-	for name, keyed in require(ReplicatedStorage.Shared.Config.AnimClipsKitStyles) :: any do
-		if handClipWanted(name) then
-			local clip = remade[name] or KitClipBake.bake(keyed)
-			Clips[name] = clip
-			if not clip.loop and not clip.whole then
-				local moving = table.clone(clip)
-				moving.frames = {}
-				for index, frame in clip.frames do
-					local pose = table.clone(frame.pose)
-					pose["Right Leg"], pose["Left Leg"] = nil, nil
-					moving.frames[index] = { t = frame.t, pose = pose }
-				end
-				Clips[`{name}Run`] = moving
-			end
-		end
-	end
-end
+-- Every clip that is played (Shared/ClipBuild): the baked ones, each kit's own punches made from them, the ultimate's,
+-- the hand-keyed and remade ones, and the legless Run twins. Built here from the keyframes in Studio; in a live game
+-- the server sends the timings alone (Shared/ClipData).
+local Clips: any = ClipData.get().clips
 -- Which block stands in for the boxing block (F held), by kit (filled below from the kits' styles). Without leg
 -- tracks, like BlockHoldRun, so a blocker can step.
 local KIT_BLOCKS: { [string]: string } = {}
@@ -273,6 +186,7 @@ end
 local FOLLOWS: { [string]: string } = {
 	TmpHit2 = "TmpHit1",
 	TmpHit3 = "TmpHit2",
+	TmpHit4 = "TmpHit3",
 	InfHit2 = "InfHit1",
 	InfHit3 = "InfHit2",
 	InfHit4 = "InfHit3",
@@ -294,8 +208,6 @@ local FOLLOWS: { [string]: string } = {
 }
 local FOLLOWS_UNTIL = 24 / 60 -- the one before has come down by here
 local LATE_FADE = 0.1
--- An air punch and the rush's hook are thrown from the stance, so they can't be a clip that begins mid-string.
-KIT_SWINGS.Tempest.Right = "TmpHit1"
 local FREE_FADE = 0.2
 local COUNTER_MISS_FADE = 0.2 -- slow: a counter that met nothing leaves him open
 local DASH_LEAN_AT = 4 / 60 -- M1 is already held, so the fist is back: skip the part where it goes there

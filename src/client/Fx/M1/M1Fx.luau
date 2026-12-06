@@ -78,7 +78,8 @@ local CLIPS: { [string]: { kit: string, finisher: boolean?, charged: boolean?, a
 		BoxCharged = { kit = "Boxer", finisher = true, charged = true },
 		BoxDash = { kit = "Boxer", finisher = true },
 	}
--- The elemental kits' strings (Config/AnimClipsKitStyles): `arm` is whatever lands, a fist or a foot.
+-- The elemental kits' strings (Config/AnimClipsKitStyles, through Shared/ClipData so a live game doesn't load the
+-- keyframes): `arm` is whatever lands, a fist or a foot.
 do
 	local KITS = {
 		Inf = "Inferno",
@@ -89,15 +90,13 @@ do
 		Drg = "Dragon",
 		Brz = "Bruiser",
 	}
-	for name, clip in
-		require(game:GetService("ReplicatedStorage").Shared.Config.AnimClipsKitStyles) :: any
-	do
+	for name, limb in require(game:GetService("ReplicatedStorage").Shared.ClipData).get().limbs do
 		-- the string, the counter and the dash punch; the uppercut and the slam have effects of their own (FxController)
 		local move = string.sub(name, 4)
-		if clip.limb and move ~= "Up" and move ~= "Slam" then
+		if move ~= "Up" and move ~= "Slam" then
 			CLIPS[name] = {
 				kit = KITS[string.sub(name, 1, 3)],
-				arm = clip.limb,
+				arm = limb,
 				finisher = if move == "Hit4" or move == "Dash" then true else nil,
 			}
 		end

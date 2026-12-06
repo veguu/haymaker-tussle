@@ -39,8 +39,18 @@ end
 
 local Lib = load("src/shared/Config/VfxLibrary.luau")
 local Styles = require("../src/shared/Config/AnimClipsKitStyles")
+local Limbs = { limbs = require("../src/shared/ClipBuild").limbs(Styles) }
 local function service()
-	return { Shared = { Config = { VfxLibrary = Lib, AnimClipsKitStyles = Styles } } }
+	return {
+		Shared = {
+			Config = { VfxLibrary = Lib, AnimClipsKitStyles = Styles },
+			ClipData = {
+				get = function()
+					return Limbs
+				end,
+			},
+		},
+	}
 end
 local fakeGame = {
 	GetService = function(_, _name)
