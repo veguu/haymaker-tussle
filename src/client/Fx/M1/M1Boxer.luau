@@ -235,22 +235,8 @@ return {
 			spin = { -100, 100 },
 			z = 1.5,
 		},
-		-- the last hit, dash and charged punch: MainHit's cracked burst behind the star, and more streaks
-		{
-			name = "crack",
-			tex = Lib.PfCrack,
-			at = "torso",
-			size = { { 0, 1.6 }, { 0.2, 2.4 }, { 1, 2.4 } },
-			life = { 0.25 },
-			count = 1,
-			colour = "yellow",
-			bright = 3,
-			emit = 1,
-			transp = { { 0, 0 }, { 0.4, 0.2 }, { 1, 1 } },
-			rot = { 0, 180 },
-			z = 1.8,
-			finisher = true,
-		},
+		-- the last hit, dash and charged punch: more streaks. (MainHit's cracked burst was here until the owner saw "some orange
+		-- thing": at this size it flooded the screen with gold. Seen in play 2026-12-05 and removed.)
 		{
 			name = "more streaks",
 			tex = Lib.PfStreak,

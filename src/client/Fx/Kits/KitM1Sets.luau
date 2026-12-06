@@ -474,7 +474,7 @@ do
 			name = "fireball",
 			tex = Lib.VsPuffExplosion,
 			at = "torso",
-			size = { { 0, 1.3 }, { 0.25, 1.6 }, { 1, 1.6 } },
+			size = { { 0, 0.9 }, { 0.25, 1.1 }, { 1, 1.1 } },
 			life = { 0.3 },
 			count = 1,
 			colour = "light",
