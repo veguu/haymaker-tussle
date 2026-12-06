@@ -1340,62 +1340,31 @@ Sets.Beast = build({
 	ring = Lib.RingBurstInk,
 })
 
--- BEAST'S CLAWS (2026-12-05). The owner: "we are gonna rework beast to make it like claw slashes instead of punches ...
--- should be like wolverine claws slashing at the target". Plan agreed the same day; references and what they share are
--- in the vault's VFX Reference Library, "Twelfth batch" (files: study/refs/vfx_m1/beast/claws/). The punch hit built
--- earlier that day (a thick white burst) is gone: it could not be told from the Boxer's.
--- WHAT A CLAW HIT IS in every reference: three parallel marks, each a long thin lens tapered at both ends with a
--- white-hot centre and one hue of glow; they CROSS the target, about two body widths long; the whole set is at full
--- length within a frame or two, along the swipe, and then fades; each hit of a string cuts on a different diagonal;
--- sparks fly ALONG the cut; the hand's path is drawn off the claw tips.
--- EVERY LAYER HAS A JOB:
---   flash      the contact itself, small, three frames: the cut still lands as an impact
---   marks      the SHAPE: three claw marks across the torso, half length to full in two frames, then they fade
---   marks core the white-hot centre line of those marks
---   sparks     thrown along the cut with heavy drag, half white and half in the claws' hue
---   scratches  (last hit) the marks left glowing on the victim for half a second
---   embers     (last hit) a few hot specks drifting up out of the cross
--- No star, no ring, no smoke: the marks are the shape. The marks are VFX Studio's scratch drawing, which is three
--- staggered tapered lines on a diagonal; turned a quarter turn it is the other diagonal, and turned an eighth turn
--- BACK (-45) it lies flat (+45 stands it upright: seen in play).
--- The swing is three thin ribbons, one off each claw tip (M1Play draws them along the hand's own path).
+-- BEAST'S CLAWS, SECOND BUILD (2026-12-05), started again from the references and not edited from the first.
+-- The owner on the first build: "they seem pretty hard to see, and im also unsure if the vfx is aligned", then "please
+-- dont edit the claws, just keep remaking it until they look good like the references cuz right now its not it".
+-- WHAT THE FIRST BUILD GOT WRONG. It put a flat drawing of three marks on the victim's chest, turned to a fixed
+-- diagonal on the screen. Nothing tied it to the hand, so it could not be aligned, and a soft see-through drawing over
+-- a lit body is faint. In every reference the marks are not a picture ON the target: they are the PATH the three claw
+-- tips took THROUGH it. Marvel Rivals' Wolverine (the other session's study, plan "11 Beast claw string"): "each cut
+-- leaves three thin parallel white arcs in the air". The owner's purple still: three ribbons passing through the body,
+-- curving with the arm. Marani's R6 claw clip: the white crescent rides the swiping arm.
+-- SO THE MARKS ARE THE RIBBONS. Three ribbons, one off each claw tip, drawn along the hand's real path (M1Play), shaped
+-- like a claw mark (thin at the tip, full a quarter back, thin at the tail), each a red-orange ribbon with a thinner
+-- white-hot one down its middle. The cut goes THROUGH: the ribbons keep drawing past the strike for as long as the
+-- hand sweeps, and each bit stays about a fifth of a second, so the whole arc hangs in the air for a moment after the
+-- hand has gone. They are aligned by construction: they are where the claws went.
+-- THE HIT is then small, and each layer has a job:
+--   flash      the contact itself, three frames
+--   sparks     thrown the way the hand was really going, with heavy drag, half white and half in the claws' hue
+--   embers     (last hit) a few hot specks drifting up
+-- This needs the slash clips (the hand passing through the target; being keyed by the other session). On the old
+-- punch clips the fist goes straight out and back, so the three ribbons are short straight lines.
 do
 	local P = Sets.Beast.palette
 	P.claw = Color3.fromRGB(255, 84, 36) -- hot red-orange: the one hue round the white centre (the owner's third still)
+	P.clawDeep = Color3.fromRGB(190, 30, 12) -- the tail of a mark
 	P.ember = Color3.fromRGB(255, 150, 60)
-	local function marks(tag: string, turn: number, scale: number): { any }
-		return {
-			{
-				name = "marks" .. tag,
-				tex = Lib.VsScratch,
-				at = "torso",
-				size = { { 0, 1.05 * scale }, { 0.12, 2.1 * scale }, { 1, 2.1 * scale } },
-				life = { 0.26 },
-				count = 1,
-				colour = "claw",
-				bright = 2.2,
-				emit = 0.45, -- at 0.6 the hue washed out to pale peach on the lobby floor; at 0.3 the marks went thin
-				transp = { { 0, 0 }, { 0.4, 0.1 }, { 1, 1 } },
-				rot = { turn },
-				z = 1.8,
-			},
-			{
-				name = "marks core" .. tag,
-				tex = Lib.VsScratch,
-				at = "torso",
-				size = { { 0, 0.95 * scale }, { 0.12, 1.9 * scale }, { 1, 1.9 * scale } },
-				life = { 0.2 },
-				count = 1,
-				colour = "white",
-				bright = 2.4,
-				emit = 0.7,
-				transp = { { 0, 0.1 }, { 0.4, 0.2 }, { 1, 1 } },
-				rot = { turn },
-				z = 2,
-				hot = true,
-			},
-		}
-	end
 	local function sparks(name: string, colour: string, count: number, cone: number): any
 		return {
 			name = name,
@@ -1431,81 +1400,55 @@ do
 			z = 1.9,
 		}
 	end
-	-- one cut: the flash, one set of marks turned `turn` degrees, sparks thrown along the cut
-	local function slash(turn: number): { any }
-		local layers = { flash(1) }
-		for _, layer in marks("", turn, 1) do
-			table.insert(layers, layer)
-		end
-		table.insert(layers, sparks("sparks", "white", 7, 24))
-		table.insert(layers, sparks("sparks hot", "claw", 6, 24))
-		return layers
+	local function slash(): { any }
+		return { flash(1), sparks("sparks", "white", 7, 24), sparks("sparks hot", "claw", 6, 24) }
 	end
-	-- the last hit: both hands, two sets crossed in an X and a third bigger, sparks all round, scratches that stay
 	local function cross(): { any }
-		local layers = { flash(1.4) }
-		for _, set in { marks(" a", 0, 1.3), marks(" b", 90, 1.3) } do
-			for _, layer in set do
-				table.insert(layers, layer)
-			end
-		end
-		for _, turn in { 0, 90 } do
-			table.insert(layers, {
-				name = "scratches " .. turn,
-				tex = Lib.VsScratch,
+		return {
+			flash(1.4),
+			sparks("sparks", "white", 10, 60),
+			sparks("sparks hot", "claw", 9, 60),
+			{
+				name = "embers",
+				tex = Lib.OffCenteredSpec17,
 				at = "torso",
-				size = { { 0, 2.3 }, { 1, 2.3 } },
-				life = { 0.55 },
-				count = 1,
-				colour = "claw",
-				bright = 1.6,
-				emit = 0.4,
-				transp = { { 0, 0.45 }, { 0.6, 0.6 }, { 1, 1 } },
-				rot = { turn },
-				z = 1.6,
-			})
-		end
-		table.insert(layers, sparks("sparks", "white", 10, 180))
-		table.insert(layers, sparks("sparks hot", "claw", 9, 180))
-		table.insert(layers, {
-			name = "embers",
-			tex = Lib.OffCenteredSpec17,
-			at = "torso",
-			size = { { 0, 0.1 }, { 0.2, 0.22, 0.07 }, { 1, 0 } },
-			life = { 0.4, 0.7 },
-			count = 8,
-			colour = "ember",
-			bright = 2.5,
-			emit = 0.6,
-			speed = { 14, 30 },
-			drag = 25,
-			accel = Vector3.new(0, 5, 0),
-			spread = { 180, 180 },
-			z = 1.5,
-		})
-		return layers
+				size = { { 0, 0.1 }, { 0.2, 0.22, 0.07 }, { 1, 0 } },
+				life = { 0.4, 0.7 },
+				count = 8,
+				colour = "ember",
+				bright = 2.5,
+				emit = 0.6,
+				speed = { 14, 30 },
+				drag = 25,
+				accel = Vector3.new(0, 5, 0),
+				spread = { 180, 180 },
+				z = 1.5,
+			},
+		}
 	end
-	-- The four hits, as the attacker sees them (angle: the way the cut travels, degrees anticlockwise from their right):
-	-- 1 right hand, from upper right down to lower left; 2 left hand, the mirror; 3 straight across; 4 both hands, an X.
-	-- These are the plan's suggested string; the clips are still the old punches until the slashes are animated.
+	-- The string agreed in the other session's plan: left hand falling, right hand rising, left hand falling flatter,
+	-- both hands in an X. `angle` is only the fallback for a hand that is hardly moving: the way the cut travels as
+	-- the attacker sees it, degrees anticlockwise from their right. With a real slash the sparks follow the hand.
 	Sets.Beast.cuts = {
-		BstHit1 = { angle = 225, layers = slash(0) },
-		BstHit2 = { angle = 315, layers = slash(90) },
-		BstHit3 = { angle = 180, layers = slash(-45) },
+		BstHit1 = { angle = 315, layers = slash() },
+		BstHit2 = { angle = 135, layers = slash() },
+		BstHit3 = { angle = 340, layers = slash() },
 		BstHit4 = { angle = 270, layers = cross() },
 	}
-	-- any other M1 of the kit (the counter, the dash punch): one cut straight across
-	Sets.Beast.hit = slash(-45)
-	-- THE SWING: three thin ribbons, one off each claw tip, white at the tip through the claws' hue.
+	Sets.Beast.hit = slash()
+	-- THE CLAW MARKS: three lens-shaped ribbons off the claw tips, each with a white-hot core.
 	Sets.Beast.trail = {
-		width = 0.16,
-		life = 0.1,
-		colours = { "white", "claw", "claw" },
-		bright = 2.4,
-		emit = 0.9,
-		transp = 0.05,
+		width = 0.44, -- at 0.34 the white core filled most of it and the marks read white with a thin orange edge
+		life = 0.2,
+		colours = { "claw", "claw", "clawDeep" },
+		bright = 2.6,
+		emit = 0.7,
+		transp = 0,
+		lens = true,
+		through = true,
+		core = { width = 0.1, colours = { "white", "white", "hot" }, bright = 4 },
 		tips = 3,
-		gap = 0.3,
+		gap = 0.42,
 	}
 end
 

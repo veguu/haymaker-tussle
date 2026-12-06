@@ -45,6 +45,7 @@ type Record = {
 	windup: { ParticleEmitter }?,
 	limb: BasePart?, -- the limb AnimController says is striking (an arm, or a leg on a kick)
 	struckAt: number?, -- when the strike marker fired; the ribbon stops just after
+	tipVel: Vector3?, -- how the striking limb's tip was last moving against the body, studs a second, world axes
 	ribbon: boolean?, -- this swing is drawn by a ribbon (the kit has `trail`), so the old swing layers stay out
 	at: number,
 }
@@ -90,6 +91,7 @@ end
 local RIBBON_SPEED = 12 -- studs a second, the fist against the body
 local RIBBON_AFTER = 0.03
 local RIBBON_GIVE_UP = 0.7 -- a swing that never strikes (cancelled) is dropped after this
+local CUT_SWEEP = 14 -- studs a second before a cut's sparks follow the hand instead of its clip's direction
 local RIBBON_FAR = 160 -- nobody sees a ribbon from further than this
 
 local function colourKeys(palette: { [string]: Color3 }, names: { string }): ColorSequence
@@ -144,10 +146,42 @@ local function startRibbon(
 		NumberSequenceKeypoint.new(0.6, 0.6),
 		NumberSequenceKeypoint.new(1, 1),
 	})
-	trail.WidthScale =
-		NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 0) })
+	-- `lens`: thin at the tip, full a quarter of the way back, thin again at the tail: a claw mark's shape. Without
+	-- it the ribbon is widest at the limb and tapers to nothing.
+	local shape = if spec.lens
+		then {
+			NumberSequenceKeypoint.new(0, 0.2),
+			NumberSequenceKeypoint.new(0.25, 1),
+			NumberSequenceKeypoint.new(0.7, 0.6),
+			NumberSequenceKeypoint.new(1, 0),
+		}
+		else { NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 0) }
+	trail.WidthScale = NumberSequence.new(shape)
 	trail.Enabled = false
 	trail.Parent = a0
+	-- `core`: a thinner, whiter ribbon down the middle of the first: the white-hot centre line of a claw mark
+	local trails = { trail }
+	local extra: { Instance } = {}
+	if spec.core then
+		local coreHalf = spec.core.width / 2
+		local c0 = Instance.new("Attachment")
+		c0.Position = Vector3.new(offset + coreHalf, tipY, 0)
+		local c1 = Instance.new("Attachment")
+		c1.Position = Vector3.new(offset - coreHalf, tipY, 0)
+		local core = trail:Clone()
+		core.Name = "HT_M1RibbonCore"
+		core.Attachment0 = c0
+		core.Attachment1 = c1
+		core.Color = colourKeys(kit.palette, spec.core.colours)
+		core.Brightness = spec.core.bright or 3
+		core.LightEmission = 1
+		core.Parent = c0
+		c0.Parent = limb
+		c1.Parent = limb
+		table.insert(trails, core)
+		table.insert(extra, c0)
+		table.insert(extra, c1)
+	end
 	local shed: ParticleEmitter? = nil
 	if spec.shed and sheds then
 		local e = M1Fx.emitter(spec.shed, kit.palette, 1, 1)
@@ -168,7 +202,9 @@ local function startRibbon(
 			connection:Disconnect()
 			connection = nil
 		end
-		trail.Enabled = false
+		for _, each in trails do
+			each.Enabled = false
+		end
 		if shed then
 			shed.Enabled = false
 		end
@@ -179,26 +215,37 @@ local function startRibbon(
 		task.delay(keep, function()
 			a0:Destroy()
 			a1:Destroy()
+			for _, each in extra do
+				each:Destroy()
+			end
 		end)
 	end
 	connection = RunService.Heartbeat:Connect(function(dt: number)
 		local now = os.clock()
-		local over = (record.struckAt and now - record.struckAt > RIBBON_AFTER)
-			or now - started > RIBBON_GIVE_UP
+		local gone = now - started > RIBBON_GIVE_UP
 			or not limb.Parent
 			or not root.Parent
 			or records[character] ~= record
-		if over then
-			finish()
-			return
-		end
 		local tip = root.CFrame:PointToObjectSpace((limb.CFrame * CFrame.new(0, tipY, 0)).Position)
 		local moving = false
 		if last and dt > 0 then
 			moving = (tip - last).Magnitude / dt > RIBBON_SPEED
+			if sheds then -- the first ribbon keeps the record: a cutting kit throws its sparks along this
+				record.tipVel = root.CFrame:VectorToWorldSpace((tip - last) / dt)
+			end
 		end
 		last = tip
-		trail.Enabled = moving
+		-- A punch stops at the target, so its ribbon stops just after the strike. A CUT goes through (`through`): the
+		-- strike is the middle of the sweep, and the ribbon draws on until the limb slows, then stops for good.
+		local struck = record.struckAt and now - record.struckAt > RIBBON_AFTER
+		local over = gone or (struck and (not spec.through or not moving))
+		if over then
+			finish()
+			return
+		end
+		for _, each in trails do
+			each.Enabled = moving
+		end
 		if shed then
 			shed.Enabled = moving
 		end
@@ -388,6 +435,12 @@ function M1Play.hit(target: Model, attacker: Model?, _strength: number): boolean
 		local right = away:Cross(UP)
 		local angle = math.rad(cut.angle)
 		local way = right * math.cos(angle) + UP * math.sin(angle)
+		-- ALIGNED TO THE HAND: when the limb was really sweeping at the contact, pieces fly the way it was going,
+		-- whatever the clip. A limb that was hardly moving sideways keeps the clip's own direction.
+		local swept = record.tipVel
+		if swept and swept.Magnitude > CUT_SWEEP then
+			way = swept.Unit
+		end
 		anchors.cut = { cframe = M1Fx.frame(at, way, away) }
 	else
 		anchors.cut = anchors.torso
