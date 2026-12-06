@@ -516,6 +516,9 @@ function UltimateController:KnitStart()
 				-- flurry's constant jitter, a new set direction every 1/30 s, and one directional jolt as each
 				-- big hit's freeze ends (Ultimates.shake). It moves the camera sideways, so the aim stays put.
 				local sx, sy = Ultimates.shake(line, t)
+				if Knit.GetController("MenuController"):GetSetting("shake") == false then
+					sx, sy = 0, 0 -- the player switched screen shake off
+				end
 				-- the cutscene owns the camera every frame (kits-8c: anything that resets its type mid-way, such as
 				-- Studio's assistant ending a call, would otherwise hand it back to the player's camera)
 				if camera.CameraType ~= Enum.CameraType.Scriptable then
