@@ -34,6 +34,8 @@ local MapLife = {}
 
 export type Life = {
 	step: (self: Life, t: number) -> (),
+	-- the life's clock in seconds (Reduced Motion slows it): Shared/MapSounds keeps time by it
+	clock: (self: Life) -> number,
 	destroy: (self: Life) -> (),
 }
 
@@ -446,6 +448,10 @@ function MapLife.new(model: Model, entry: any, touch: boolean): Life?
 			frames,
 			body * CFrame.new(-h.X, h.Y, h.Z) * CFrame.Angles(0, 0, -lift) * FLIP * b.offW
 		)
+	end
+
+	function self.clock(_self: Life): number
+		return clock
 	end
 
 	function self.step(_self: Life, t: number)

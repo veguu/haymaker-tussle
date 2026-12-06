@@ -1,0 +1,183 @@
+--!strict
+-- MapSounds - a map's sound on THIS client (the medieval map first, map4s-6, 2026-12-05), from the map's `sounds` entry
+-- (Config/MapEnvironments: `sounds = { data = "<Config module>" }`, e.g. Config/CastleSounds, which says what it holds).
+-- Shared/MapExtras makes one with the map and steps it with the map's life clock, so the sounds keep time with what
+-- moves: a cue fires when the clock passes its frame, the dragon's sounds ride with the dragon (its root node's pose,
+-- Core/LifeTracks), and a "pass" fires when the dragon crosses a source's bearing. Reduced Motion slows the life clock,
+-- and the sounds with it. Cosmetic only: sounds hang on Attachments in Terrain on this client, nothing is sent anywhere,
+-- and a missing piece is skipped, never an error.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Core = require(script.Parent.Core.MapSounds)
+local LifeTracks = require(script.Parent.Core.LifeTracks)
+
+local MapSounds = {}
+
+export type Sounds = {
+	step: (self: Sounds, clock: number) -> (),
+	destroy: (self: Sounds) -> (),
+}
+
+local function vec(t: { number }): Vector3
+	return Vector3.new(t[1], t[2], t[3])
+end
+
+--- `model` the map, `cfg` its `sounds` entry, `touch` a phone. Nil when the entry or its data is missing.
+function MapSounds.new(model: Model, cfg: any, touch: boolean): Sounds?
+	local config = ReplicatedStorage:FindFirstChild("Shared")
+		and ReplicatedStorage.Shared:FindFirstChild("Config")
+	local mod = cfg and config and config:FindFirstChild(cfg.data)
+	if not mod or not mod:IsA("ModuleScript") then
+		return nil
+	end
+	local ok, data = pcall(require, mod)
+	if not ok or type(data) ~= "table" then
+		return nil
+	end
+	local d = data :: any
+	local centre = model:GetPivot()
+	local made: { Instance } = {}
+	local function voice(spec: any, at: Vector3, looped: boolean): Sound
+		local a = Instance.new("Attachment")
+		a.Name = "HT_Sound_" .. spec.name
+		a.WorldPosition = centre * at
+		a.Parent = workspace.Terrain
+		local s = Instance.new("Sound")
+		s.Name = spec.name
+		s.SoundId = "rbxassetid://" .. tostring(spec.id)
+		s.Volume = spec.volume
+		s.PlaybackSpeed = spec.pitch or 1
+		s.RollOffMode = Enum.RollOffMode.InverseTapered
+		s.RollOffMinDistance = spec.near
+		s.RollOffMaxDistance = spec.far
+		s.Looped = looped
+		s.Parent = a
+		table.insert(made, a)
+		return s
+	end
+	local function keep(spec: any): boolean
+		return not (touch and spec.phone == false)
+	end
+
+	for _, b in d.beds or {} do
+		if keep(b) then
+			local s = voice(b, vec(b.at), true)
+			s.TimePosition = b.start or 0
+			s:Play()
+		end
+	end
+
+	-- the dragon's root node, for the sounds that ride with it and the passes
+	local dragonNode: any = nil
+	if d.dragon then
+		local dm = config:FindFirstChild(d.dragon.data)
+		local sub = dm and dm:FindFirstChild(d.dragon.module)
+		if sub and sub:IsA("ModuleScript") then
+			local okNodes, nodes = pcall(require, sub)
+			if okNodes and type(nodes) == "table" then
+				for _, nd in nodes :: any do
+					if nd.n == d.dragon.node then
+						dragonNode = nd
+					end
+				end
+			end
+		end
+	end
+
+	local loop, fps = d.loop, d.fps
+	type Cue = { sound: Sound, frames: { number }, follow: boolean, cut: number? }
+	local cues: { Cue } = {}
+	for _, c in d.cues or {} do
+		if keep(c) and (c.follow ~= "dragon" or dragonNode) then
+			table.insert(cues, {
+				sound = voice(c, if c.at then vec(c.at) else Vector3.zero, false),
+				frames = Core.frames(c.frames, c.every, loop),
+				follow = c.follow == "dragon",
+				cut = c.cut,
+			})
+		end
+	end
+	type Pass = { sound: Sound, az: number, length: number? }
+	local passes: { Pass } = {}
+	if dragonNode then
+		for _, p in d.passes or {} do
+			if keep(p) then
+				local at = vec(p.at)
+				local pass: Pass = {
+					sound = voice(p, at, false),
+					az = Core.bearing(at.X, at.Z),
+					length = p.length,
+				}
+				table.insert(passes, pass)
+			end
+		end
+	end
+
+	local prevU: number? = nil
+	local prevAz: number? = nil
+	local stops: { [Sound]: number } = {}
+	local self = {} :: any
+
+	local function fire(s: Sound, cut: number?)
+		s.TimePosition = 0
+		s:Play()
+		if cut then
+			stops[s] = os.clock() + cut
+		end
+	end
+
+	function self.step(_self: Sounds, clock: number)
+		local u = (clock * fps) % loop
+		local az: number? = nil
+		if dragonNode then
+			local x, y, z = LifeTracks.pose(dragonNode, u)
+			local at = centre * Vector3.new(x, y, z)
+			for _, c in cues do
+				if c.follow then
+					(c.sound.Parent :: Attachment).WorldPosition = at
+				end
+			end
+			az = Core.bearing(x, z)
+		end
+		if prevU then
+			for _, c in cues do
+				for _, f in c.frames do
+					if Core.crossed(prevU :: number, u, f, loop) then
+						fire(c.sound, c.cut)
+						break
+					end
+				end
+			end
+		end
+		if az and prevAz then
+			for _, p in passes do
+				if Core.passed(prevAz :: number, az, p.az) then
+					fire(p.sound, p.length)
+				end
+			end
+		end
+		local now = os.clock()
+		for s, at in stops do
+			if now >= at then
+				s:Stop()
+				stops[s] = nil
+			end
+		end
+		prevU, prevAz = u, az
+	end
+
+	function self.destroy(_self: Sounds)
+		for _, a in made do
+			a:Destroy()
+		end
+		table.clear(made)
+		table.clear(cues)
+		table.clear(passes)
+		table.clear(stops)
+	end
+
+	return self :: Sounds
+end
+
+return MapSounds

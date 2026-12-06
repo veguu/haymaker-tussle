@@ -19,6 +19,7 @@ local GuiService = game:GetService("GuiService")
 local UserInputService = game:GetService("UserInputService")
 
 local MapBeam = require(script.Parent.MapBeam)
+local MapSounds = require(script.Parent.MapSounds)
 local MapLife = require(script.Parent.MapLife)
 local MapMotion = require(script.Parent.Core.MapMotion)
 
@@ -44,7 +45,7 @@ function MapExtras.new(model: Instance?, entry: any): Extras?
 			model
 			and model:IsA("Model")
 			and entry
-			and (entry.spinners or entry.phoneHide or entry.life or entry.beam)
+			and (entry.spinners or entry.phoneHide or entry.life or entry.beam or entry.sounds)
 		)
 	then
 		return nil
@@ -88,6 +89,9 @@ function MapExtras.new(model: Instance?, entry: any): Extras?
 	end
 	local life = if entry.life then MapLife.new(model :: Model, entry, touch) else nil
 	local beam = if entry.beam then MapBeam.new(model :: Model, entry, touch) else nil
+	-- the map's sound (map4s-6), on the life's clock (or its own, for a map with sound and no life)
+	local sounds = if entry.sounds then MapSounds.new(model :: Model, entry.sounds, touch) else nil
+	local soundClock, soundLast = 0, nil :: number?
 	-- the waterfalls: their own speeds kept, so Reduced Motion scales them and turning it off puts them back exactly
 	local falls = model:FindFirstChild("HT_Waterfalls")
 	local fallBeams: { [Beam]: number } = {}
@@ -125,6 +129,16 @@ function MapExtras.new(model: Instance?, entry: any): Extras?
 		if beam then
 			beam:step(t)
 		end
+		if sounds then
+			if life then
+				sounds:step(life:clock())
+			else
+				soundClock =
+					MapMotion.advance(soundClock, soundLast, t, GuiService.ReducedMotionEnabled)
+				soundLast = t
+				sounds:step(soundClock)
+			end
+		end
 		if #spinners == 0 then
 			return
 		end
@@ -154,6 +168,10 @@ function MapExtras.new(model: Instance?, entry: any): Extras?
 		if beam then
 			beam:destroy()
 			beam = nil
+		end
+		if sounds then
+			sounds:destroy()
+			sounds = nil
 		end
 		if fallWatch then
 			fallWatch:Disconnect()
