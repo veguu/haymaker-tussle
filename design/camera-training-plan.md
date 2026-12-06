@@ -164,6 +164,24 @@ My guesses before the owner answers, from their past rulings (to score myself af
 size best 5, accepted 4 to 6; height best 2, accepted 1 to 3; around best 4, accepted 3 to 5; lens best 4,
 accepted 3 to 5; tilt best 5 or 3, level accepted.
 
+### The owner's answers, 2026-12-05: "size 7, height 4, around 4-5, lens 4-5, tilt 3-4"
+
+For a two-fighter hit, as numbers: the pair fills about 95 percent of the frame's height (the closest step, so
+the true best may be closer still); the camera is 13 degrees above level, which at this distance is just over
+head height looking slightly down; it stands 10 to 28 degrees round from pure side toward behind the attacker;
+the lens is 40 to 52 degrees; the picture is level or tilted up to 6 degrees with the horizon rising toward the
+target's side.
+
+My guesses scored: around and lens right, tilt half right (I guessed the opposite direction first), size and
+height wrong. I expected a wider and lower camera than they want. Both wrong guesses came from treating a ruling
+about one shot as a rule: "both bodies in their entirety and the floor beneath" was said about the flurry on
+2026-11-17, and "low and close" was picked for the dash. For a single hit they want it close and from slightly
+above. The latest answer wins for this kind of shot; the older remarks stay as rulings about those two shots.
+
+Not yet known: each ladder was judged with the other four at the base view, so the combination of all five picks
+has not been seen together, and size ended on its last step. A sixth ladder at the picked combination, running
+from the picked size to much closer, answers both.
+
 ## The plan
 
 ### Part 1: one route for every cutscene camera, with your picture-based approval before any motion
