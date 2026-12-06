@@ -15,7 +15,9 @@
 -- (after Hazaze's "Frigid Rush", YouTube 2fwT64lFtao, frames 164-179), white lines thrown back the
 -- way the punch came from, and a few sparkles that sit and shrink.
 
+local ContentProvider = game:GetService("ContentProvider")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local Lib = require(ReplicatedStorage.Shared.Config.VfxLibrary)
 local FxKit = require(script.Parent.FxKit)
@@ -31,7 +33,9 @@ local Tex = {
 	Streak = Lib.PfStreak.id, -- one thin streak
 	Star = Lib.PfSparkle.id, -- a small four-point star
 	Shock = Lib.MxBurstC.id, -- one soft blurred fan of strokes round an empty middle
+	GlowRing = Lib.RingGlowWhite.id, -- one thick glowing ring
 	Ring = Lib.LibRing.id, -- one thin circle
+	BoldStar = Lib.Star149.id, -- a bold four-point star
 }
 local fade, keys, curve = FxKit.fade, FxKit.keys, FxKit.curve
 
@@ -177,7 +181,7 @@ end)
 -- "the gb part is like red, with a dizzy circle above the head"; "the rings r on the torso not the head
 -- btw, the dizzy circle is on the head".
 -- Frame by frame: the whole body blooms soft pink for about a third of a second; as that fades two thin
--- pink-red rings show round the TORSO, one inside the other, and close in a little as they go. Those two
+-- glowing pink-red rings show round the TORSO, one inside the other, and close in a little as they go. Those two
 -- pieces are here. The pink tint itself (a Highlight) and the yellow dizzy circle that rides on the head
 -- for as long as the stun lasts are made by FxController, because they follow the body.
 local breaks = FxKit.pool("HT_GuardBreakFx", 3, function(parent, add)
@@ -190,73 +194,121 @@ local breaks = FxKit.pool("HT_GuardBreakFx", 3, function(parent, add)
 	glow.Brightness = 1.6
 	glow.ZOffset = 1
 	glow.Transparency = fade(0, 0.35, 0.5, 0.55, 1, 1)
-	for index, wide in { 1.7, 1.15 } do
-		local ring = add(chest, "Ring" .. index, Tex.Ring, 1, 8, keys(0, wide, 1, wide * 0.8))
-		ring.Lifetime = NumberRange.new(0.22)
-		ring.Color = ColorSequence.new(Color3.fromRGB(255, 80, 115))
-		ring.LightEmission = 0.5
-		ring.Brightness = 2.5
+	-- The rings. The first build used a hairline circle that did not glow (the owner: "the rings are way
+	-- to thin and dont glow"): these are the library's thick glowing ring, fully additive and bright.
+	for index, wide in { 3.6, 2.4 } do
+		local ring = add(chest, "Ring" .. index, Tex.GlowRing, 1, 8, keys(0, wide, 1, wide * 0.84))
+		ring.Lifetime = NumberRange.new(0.25)
+		ring.Color = ColorSequence.new(Color3.fromRGB(255, 50, 80))
+		ring.LightEmission = 1
+		ring.Brightness = 5
 		ring.ZOffset = 1.5
-		ring.Transparency = fade(0, 0.3, 0.5, 0.1, 1, 1)
+		ring.Transparency = fade(0, 0.1, 0.6, 0, 1, 1)
 	end
 	return { center = center }
 end)
 
---- The dizzy circle of a broken guard: a thin pale-yellow ring lying flat just over `head`, with a few
---- small twinkles round it, riding on the head for `seconds` and then gone. Made on the head itself, so
---- it follows the body; it removes itself.
+-- DIZZY: what rides on the head of a fighter whose guard is broken, for as long as the stun lasts. The
+-- first build was one plain yellow ring. The owner: "the yellow ring is supposed to not be a solid ring but
+-- like the dizzy thing thats in cartoons like tom n jerry where like the birds go around the top of ur
+-- head", with two pictures for the general idea, the second from Tom and Jerry: yellow stars going round
+-- the head on two thin pale lines, a circle wider than the head. Of the lines: "dont make the lines dark",
+-- then "well yellow actually". So: five yellow stars carried round a tilted circle over the head, a little
+-- over one turn a second, each turning as it goes, on two thin glowing yellow circles.
+-- A STAND-IN, said plainly: the library has no five-point cartoon star with a dark outline, so these are
+-- its bold four-point star. A proper one is asked of the owner (see the reference library).
+local DIZZY_STARS = 5
+local DIZZY_RADIUS = 1.5 -- studs, from the middle of the head: wider than the head, as in the cartoon
+local DIZZY_TURNS = 1.1 -- turns a second
+local DIZZY_TILT = math.rad(8)
+local DIZZY_YELLOW = Color3.fromRGB(255, 225, 40)
+local DIZZY_LINE = Color3.fromRGB(255, 238, 140)
+
+--- The dizzy stars over `head` for `seconds`, riding on the head itself so they follow the body. They
+--- remove themselves.
 function ClashFx.dizzy(head: BasePart, seconds: number)
 	local old = head:FindFirstChild("HT_Dizzy")
 	if old then
 		old:Destroy()
 	end
 	local life = math.clamp(seconds, 0.2, 6)
+	local height = head.Size.Y / 2 + 0.45
 	local seat = Instance.new("Attachment")
 	seat.Name = "HT_Dizzy"
-	seat.Position = Vector3.new(0, head.Size.Y / 2 + 0.35, 0)
+	seat.Position = Vector3.new(0, height, 0)
 	seat.Parent = head
-	local halo = Instance.new("ParticleEmitter")
-	halo.Name = "Halo"
-	halo.Texture = Tex.Ring
-	halo.Rate = 0
-	halo.Speed = NumberRange.new(0.01)
-	halo.Orientation = Enum.ParticleOrientation.VelocityPerpendicular
-	halo.EmissionDirection = Enum.NormalId.Top
-	halo.LockedToPart = true
-	halo.Lifetime = NumberRange.new(life)
-	halo.Size = NumberSequence.new(0.8)
-	halo.Color = ColorSequence.new(Color3.fromRGB(255, 208, 50))
-	halo.LightEmission = 0.2
-	halo.LightInfluence = 0
-	halo.Brightness = 2.5
-	halo.Transparency = fade(0, 1, 0.08, 0.1, 0.85, 0.1, 1, 1)
-	halo.Parent = seat
-	halo:Emit(1)
-	for index = 1, 4 do
-		local angle = index * math.pi / 2
-		local spot = Instance.new("Attachment")
-		spot.Position = Vector3.new(math.cos(angle) * 0.8, 0, math.sin(angle) * 0.8)
-		spot.Parent = seat
-		local twinkle = Instance.new("ParticleEmitter")
-		twinkle.Name = "Twinkle"
-		twinkle.Texture = Tex.Star
-		twinkle.Rate = 3
-		twinkle.Speed = NumberRange.new(0, 0.6)
-		twinkle.SpreadAngle = Vector2.new(180, 180)
-		twinkle.LockedToPart = true
-		twinkle.Lifetime = NumberRange.new(0.25, 0.4)
-		twinkle.Size = fade(0, 0, 0.3, 0.22, 1, 0)
-		twinkle.Color = ColorSequence.new(Color3.fromRGB(255, 244, 190))
-		twinkle.LightEmission = 1
-		twinkle.LightInfluence = 0
-		twinkle.Brightness = 3
-		twinkle.Parent = spot
-		task.delay(math.max(life - 0.3, 0), function()
-			twinkle.Enabled = false
-		end)
+	local pieces: { ParticleEmitter } = {}
+
+	for index, wide in { 1.6, 1.3 } do
+		local line = Instance.new("ParticleEmitter")
+		line.Name = "Swirl" .. index
+		line.Texture = Tex.Ring
+		line.Rate = 0
+		line.Speed = NumberRange.new(0.01)
+		line.Orientation = Enum.ParticleOrientation.VelocityPerpendicular
+		line.EmissionDirection = Enum.NormalId.Top
+		line.LockedToPart = true
+		line.Lifetime = NumberRange.new(life)
+		line.Size = NumberSequence.new(wide)
+		line.Color = ColorSequence.new(DIZZY_LINE)
+		line.LightEmission = 1
+		line.LightInfluence = 0
+		line.Brightness = 3
+		line.Transparency = fade(0, 1, 0.08, 0.1, 0.85, 0.1, 1, 1)
+		line.Parent = seat
+		table.insert(pieces, line)
 	end
-	task.delay(life + 0.5, function()
-		seat:Destroy()
+
+	for index = 1, DIZZY_STARS do
+		local angle = index / DIZZY_STARS * math.pi * 2
+		local spot = Instance.new("Attachment")
+		spot.Position = Vector3.new(
+			math.cos(angle) * DIZZY_RADIUS,
+			math.sin(angle * 2) * 0.12,
+			math.sin(angle) * DIZZY_RADIUS
+		)
+		spot.Parent = seat
+		local star = Instance.new("ParticleEmitter")
+		star.Name = "Star"
+		star.Texture = Tex.BoldStar
+		star.Rate = 0
+		star.Speed = NumberRange.new(0)
+		star.LockedToPart = true
+		star.Lifetime = NumberRange.new(life)
+		local big = 0.5 + (index % 2) * 0.14
+		star.Size = fade(0, 0, 0.08, big, 0.85, big, 1, 0)
+		star.Rotation = NumberRange.new(45)
+		star.RotSpeed = NumberRange.new(120)
+		star.Color = ColorSequence.new(DIZZY_YELLOW)
+		star.LightEmission = 0.4
+		star.LightInfluence = 0
+		star.Brightness = 2.5
+		star.Parent = spot
+		table.insert(pieces, star)
+	end
+
+	-- Thrown a moment after they are made: an emitter asked to emit in the frame it was created can show
+	-- nothing (seen in play, 2026-12-05).
+	task.defer(function()
+		for _, piece in pieces do
+			if piece.Parent then
+				piece:Emit(1)
+			end
+		end
+	end)
+
+	-- The stars are locked to their spots, so turning the seat carries them round.
+	local started = os.clock()
+	local turning: RBXScriptConnection
+	turning = RunService.Heartbeat:Connect(function()
+		local age = os.clock() - started
+		if age > life + 0.3 or seat.Parent == nil then
+			turning:Disconnect()
+			seat:Destroy()
+			return
+		end
+		seat.CFrame = CFrame.new(0, height, 0)
+			* CFrame.Angles(DIZZY_TILT, age * math.pi * 2 * DIZZY_TURNS, 0)
 	end)
 end
 
@@ -306,6 +358,12 @@ function ClashFx.preload()
 	repels.preload()
 	blocks.preload()
 	breaks.preload()
+	-- The dizzy stars are made on the head when they are needed, so their textures are loaded here.
+	task.spawn(function()
+		pcall(function()
+			ContentProvider:PreloadAsync({ Tex.Ring, Tex.BoldStar })
+		end)
+	end)
 end
 
 return ClashFx
