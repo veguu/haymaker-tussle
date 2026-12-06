@@ -227,8 +227,11 @@ def spike():
     swap(m,G("cslam2",190),100,-6,R("Combat_Impact_Impact19"),3); m.hush(112,117)        # the slam: a heavy low impact
     swap(m,G("starb3",300),118,-9,R("Roblox_Fire_Fury_Explosion3"),6)                    # it lands the size of a house
     m.put(R("Roblox_Fire_Fury_Rock_Debris"),130,-20); at(m,G("ccatch2",150,8000),165,-19); return m
-def crossburn():                                                                          # remade 2026-12-06: the pass, the fist, the X (the fire hit the owner likes best)
-    m=Mix(6); at(m,G("claw2",150,9000),82,-15); m.hush(110,158); at(m,G("ccatch2",150,8000),160,-21); at(m,L("ref/Roblox_Fire_Fury_FireHit"),162,-6); return m
+def crossburn():                                                                          # remade 2026-12-06, timing approved ("yes the X works now, fit the sound")
+    # two sounds and quiet between: the swipe peaks on the first cut through the target (85), the fire hit the owner likes best on the X (162).
+    # Its two seconds carry the second stroke (172), the throw and the landing (227). The planned snap on the fist (160) is gone: two frames
+    # before the hit it merged into it (cues.py heard one sound)
+    m=Mix(6); at(m,G("claw2",150,9000),85,-15); m.hush(110,158); at(m,L("ref/Roblox_Fire_Fury_FireHit"),162,-6); return m
 def mix():                                                                              # Bloom
     m=Mix(7); m.put(L("Button Arp Twinkle"),22,-20); m.put(L("leaf2"),98,-21); m.hush(150,180); m.put(L("b_magic3"),180,-8); m.put(L("Button Arp Twinkle"),280,-21); return m
 if __name__=="__main__":
