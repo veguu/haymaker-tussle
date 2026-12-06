@@ -45,7 +45,8 @@ for index = 1, math.min(newest, #names) do
 				local bySession = marks[session] or {}
 				marks[session] = bySession
 				local n = tonumber(id) :: number
-				local entry = bySession[n] or { total = tonumber(pieces) :: number, got = 0, text = {} }
+				local entry = bySession[n]
+					or { total = tonumber(pieces) :: number, got = 0, text = {} }
 				bySession[n] = entry
 				local i = tonumber(piece) :: number
 				if entry.text[i] == nil then
@@ -77,4 +78,6 @@ for session, bySession in marks do
 		written += 1
 	end
 end
-print(`{written} mark(s) written under {out}, {broken} incomplete, from the {math.min(newest, #names)} newest logs`)
+print(
+	`{written} mark(s) written under {out}, {broken} incomplete, from the {math.min(newest, #names)} newest logs`
+)

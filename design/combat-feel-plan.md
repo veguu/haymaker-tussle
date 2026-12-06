@@ -1,8 +1,23 @@
 # Finding what makes combat feel wrong: design plan (2026-12-05)
 
-**Not agreed yet. Nothing is built.** This plan makes no animation, effect, sound or model, and it changes no combat
-rule and no feel number. It builds the tools that find the faults and rank them. Each fix that follows gets its own
-short plan, because most of them are design choices that are yours.
+**Agreed by the owner on 2026-12-05 ("Yes, build it", with the recommended answers to the six questions).**
+Piece 1, the recorder, is built and proven in play. Pieces 2 and 3 were run in part: the first findings and what
+stopped the rest are in `study/feel/audit-1/report.md`.
+
+What was built differently from the text below, and why:
+- The body is sampled after every physics step, not every drawn frame, and each sample carries the length of the
+  drawn frame it fell in. Studio draws a window that is not in front at a quarter of its rate, and the game's
+  movement steps on drawn frames, so the two rates have to be told apart.
+- Marks do not need "tell me done before Stop". In Studio every finished mark is printed to the Output, which Studio
+  keeps in a log file on disk; `lune run feel_pull` collects them and `lune run feel_marks <folder>` reads them.
+- The camera's position is not recorded.
+- The files: `Config/FeelLog`, `Core/FeelLog` (the memory and the rules of a mark), `Core/FeelRead` (finding the
+  faults in a mark), `shared/FeelTap` (the one line other scripts call), `FeelLogService`, `FeelLogController`, and
+  a "Feel recorder" section on the panel's Test tab.
+
+This plan makes no animation, effect, sound or model, and it changes no combat rule and no feel number. It builds the
+tools that find the faults and rank them. Each fix that follows gets its own short plan, because most of them are
+design choices that are yours.
 
 Every statement about the game below was read in the code on `combat-study` at `b6115ac`, and the most important ones
 I read a second time myself at the lines given. None of it has been measured in play yet. Where I say "I expect", that
