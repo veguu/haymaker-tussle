@@ -200,6 +200,32 @@ Not yet known: each ladder was judged with the other four at the base view, so t
 has not been seen together, and size ended on its last step. A sixth ladder at the picked combination, running
 from the picked size to much closer, answers both.
 
+## The three motion ladders, made 2026-12-05 (answers pending)
+
+Same scene as the stills, now moving: the Boxer right straight, a six-frame freeze on contact, and the target
+sliding back 16 studs upright and slowing to a stop (its recoil and slide keyed in Eclipse and baked). Every
+version is one whole beat: the light-hit view through the wind-up, a push-in that arrives on the heavy-hit
+close view at contact, the freeze, then a pull-out to a wide view that holds both fighters when the target stops.
+All 21 cameras were keyed in Eclipse and read out; the films are real speed at 60 frames a second, cut from
+recordings slowed five times. Films: `study/masterclass/Camera motion ladder 1 - pull-out speed.mp4`,
+`2 - push-in speed.mp4`, `3 - ease shape.mp4`, rebuilt by `tools/camladder_films.sh`.
+
+- Ladder 1, how long the pull-out takes (it starts fast and settles): 6, 10, 15, 22, 30, 42, 56 frames, which is
+  0.10 to 0.93 seconds. Push-in fixed at 8 frames.
+- Ladder 2, how long the push-in takes (it speeds up into the contact): 2, 4, 6, 9, 12, 15, 19 frames, which is
+  0.03 to 0.32 seconds; 19 is the whole wind-up. Pull-out fixed at 22 frames.
+- Ladder 3, the shape of a 30-frame pull-out. Versions 1 to 4 start gently: 1 is an even speed with no easing,
+  2 to 4 ease in and out more and more sharply (Sine, Cubic, Quint). Versions 5 to 7 start at full speed and
+  settle: softly, harder, hardest (Quad, Quart, Exponential out).
+
+My guesses before the owner answers: pull-out best 3, accepted 2 to 4; push-in best 3, accepted 2 to 4; ease
+shape best 6, accepted 5 to 7, none of 1 to 4.
+
+What I could not check: the films at speed. I checked that each version starts and ends on the right views, that
+the speeds read back from Eclipse match what each version is meant to be, and one frame in six of three versions
+per film. Studio rendered about 9 frames a second while recording, so the films hold about 45 different pictures
+a second, not a full 60.
+
 ## The plan
 
 ### Part 1: one route for every cutscene camera, with your picture-based approval before any motion
