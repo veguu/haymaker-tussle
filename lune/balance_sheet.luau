@@ -12,12 +12,30 @@ local fs = require("@lune/fs")
 local process = require("@lune/process")
 local CombatConfig = require("../src/shared/Config/CombatConfig")
 local GameConfig = require("../src/shared/Config/GameConfig")
+local Abilities = require("../src/shared/Config/Abilities")
+local Combat = require("../src/shared/Core/Combat")
+local Endlag = require("../src/shared/Core/Endlag")
 local HitRules = require("../src/shared/Core/HitRules")
 local Moves = require("../src/shared/Core/Moves")
 
 local out = process.args[1] or "study/balance/sheet.md"
 local C: any = CombatConfig
 local game_: any = table.clone(GameConfig :: any)
+for key, value in GameConfig :: any do
+	if type(value) == "table" then
+		game_[key] = table.clone(value)
+	end
+end
+CombatConfig.applyOverrides(game_)
+local A: any = Abilities
+-- which kit wears each class today (a class no kit wears cannot be played)
+local kitOfClass: { [string]: string } = {}
+for _, kitName in A.Order do
+	local kit = A.Kits[kitName]
+	if kit and kit.class then
+		kitOfClass[kit.class] = kitName
+	end
+end
 local RULES: any = C.Punch
 local HITS: number = C.Overrides.Punch.ComboHits
 local MOVE: any = C.Movement
@@ -226,7 +244,11 @@ say()
 
 for _, name in C.Classes.Order do
 	local class = Moves.class(C.Classes, name)
-	say(`## {name}`)
+	say(
+		`## {name}{if kitOfClass[name]
+			then ` (the {kitOfClass[name]} kit)`
+			else " (no kit wears this class today)"}`
+	)
 	say()
 	local rows = {}
 	for _, row in rowsFor(class) do
@@ -305,53 +327,109 @@ local function dump(title: string, value: any, keys: { string })
 	end
 	table_(head, rows)
 end
-local SKILL_KEYS = {
-	"Cooldown",
-	"Startup",
-	"Recovery",
-	"Launch",
-	"Hitstun",
-	"Stagger",
-	"Radius",
-	"Range",
-	"Speed",
-	"Seconds",
-}
-dump("The kits' skills (Config/CombatConfig.Specials), as set", C.Specials, SKILL_KEYS)
-dump(
-	"Other moves (top-level settings with a launch or a hitstun)",
-	(function()
-		local found = {}
-		for name, entry in C do
-			if
-				type(entry) == "table"
-				and name ~= "Specials"
-				and name ~= "Classes"
-				and name ~= "Punch"
-			then
-				if
-					type(entry.Launch) == "number"
-					or type(entry.Hitstun) == "number"
-					or type(entry.LaunchMin) == "number"
-				then
-					found[name] = entry
-				end
+-- THE UPPERCUT (M1 held, then Space): GameConfig.Uppercut's arc, times the charge's power, times the class's launch.
+-- Worked by Combat.uppercutArc and Moves.uppercutPower, the functions the server uses. Stagger multiplies nothing
+-- (Combat.staggerMultiplier is 1 at today's numbers, checked below).
+local staggerMost = Combat.staggerMultiplier(game_.Stagger, game_.Stagger.Max or 100)
+local frozen: number = C.Specials.FrostDash.ShatterBonus
+say("## The uppercut (hold M1, press Space, on the floor)")
+say()
+say(
+	`No cooldown applies to it and no ceiling. A target frozen by the Frost kit takes {f2(frozen)} times the launch and the lift of the next hit. Stagger multiplies launches by {f2(
+		staggerMost
+	)} at most.`
+)
+say()
+do
+	local rows = {}
+	for _, name in C.Classes.Order do
+		if kitOfClass[name] then
+			local class = Moves.class(C.Classes, name)
+			local row = { name }
+			for _, charge in { 0, 1 } do
+				local power = Moves.uppercutPower(C.Uppercut, charge) * class.Launch
+				local outward, lift = Combat.uppercutArc(game_.Uppercut, 1, power)
+				row[#row + 1] = f0(outward)
+				row[#row + 1] = f0(lift)
+				row[#row + 1] = f0(slide(outward))
+			end
+			local full = Moves.uppercutPower(C.Uppercut, 1) * class.Launch
+			row[#row + 1] = f0((Combat.uppercutArc(game_.Uppercut, 1, full)) * frozen)
+			row[#row + 1] = f2(C.Timing.Uppercut.Startup * class.Windup)
+			rows[#rows + 1] = row
+		end
+	end
+	table_({
+		"Class",
+		"Tap: launch",
+		"Tap: lift",
+		"Tap: slides",
+		`Full ({f2(C.Uppercut.TapSeconds + C.Uppercut.ChargeSeconds)} s of Space): launch`,
+		"Full: lift",
+		"Full: slides",
+		"Full, on a frozen target",
+		"Startup s",
+	}, rows)
+end
+
+-- THE SLAM'S OWN LOCK, as the recovery rule really gives it (Core/Endlag on the merged settings).
+do
+	local endlag: any = Endlag.with(game_.Endlag, A.Endlag)
+	say("## How long a slam locks the slammer")
+	say()
+	say(
+		`A light or medium slam: {f2(Endlag.started(endlag, "Slam", 0, 0, nil))} s. A heavy slam: {f2(
+			Endlag.started(endlag, "SlamHeavy", 0, 0, nil)
+		)} s. (Config/CombatConfig says the light one is meant to be {f2(C.Overrides.Endlag.Slam)} s.)`
+	)
+	say()
+end
+
+-- THE KITS' SKILLS: every number each one is set to. (Their strength is not multiplied by the class: SpecialService
+-- hands the settings to CombatService:Strike as they are.)
+local function numbers(entry: any): string
+	local keys = {}
+	for key, value in entry do
+		if type(value) == "number" then
+			keys[#keys + 1] = key
+		end
+	end
+	table.sort(keys)
+	local parts = {}
+	for _, key in keys do
+		local v = entry[key]
+		parts[#parts + 1] = `{key} {if v == math.floor(v) then tostring(v) else f2(v)}`
+	end
+	return table.concat(parts, ", ")
+end
+say("## The kits' skills, as set")
+say()
+local used: { [string]: boolean } = {}
+do
+	local rows = {}
+	for _, kitName in A.Order do
+		local kit = A.Kits[kitName]
+		for _, slot in { { "attack", "R" }, { "mobility", "T" } } do
+			local skill = kit and kit[slot[1]]
+			local id = skill and skill.id
+			local entry = id and C.Specials[id]
+			if entry then
+				used[id] = true
+				rows[#rows + 1] = { kitName, slot[2], id, numbers(entry) }
 			end
 		end
-		return found
-	end)(),
-	{
-		"Cooldown",
-		"Startup",
-		"Recovery",
-		"Launch",
-		"LaunchMin",
-		"LaunchMax",
-		"Hitstun",
-		"Stagger",
-		"Lift",
-	}
-)
+	end
+	table_({ "Kit", "Key", "Skill", "Its numbers" }, rows)
+	local idle = {}
+	for id in C.Specials do
+		if not used[id] then
+			idle[#idle + 1] = id
+		end
+	end
+	table.sort(idle)
+	say(`Set but worn by no kit today: {table.concat(idle, ", ")}.`)
+	say()
+end
 
 local folder = out:match("^(.*)/[^/]+$")
 if folder and not fs.isDir(folder) then

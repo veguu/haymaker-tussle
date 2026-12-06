@@ -10,7 +10,7 @@ commits you if it hits. **Slides** is how far the launch carries someone along t
 A string hit can follow the one before after 0.31 s. Knocks fade by 60 studs/s every second.
 The arena starts 97 studs in radius and shrinks to 18; a fighter is out 60 studs past its edge or on falling off it.
 
-## Brawler
+## Brawler (the Boxer kit)
 
 | Punch | What it takes | Set-up s | Startup s | Whole swing s | Victim stunned s | Launch studs/s | Slides studs | Victim can't dash or jump s | Attacker acts first by s | Hit area (reach x width) | Stagger |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -29,7 +29,7 @@ The arena starts 97 studs in radius and shrinks to 18; a fighter is out 60 studs
 | Dash punch, fastest dash | hold M1, tap Q (spends the dash) | - | - | - | 0.40 | 78 | 51 | 0.88 | - | 1.00 x 1.00 | 30 |
 | Dash punch, fastest dash, full charge | hold M1, tap Q (spends the dash) | - | - | - | 0.40 | 90 | 68 | 0.90 | - | 1.00 x 1.00 | 50 |
 
-## Inferno
+## Inferno (the Inferno kit)
 
 | Punch | What it takes | Set-up s | Startup s | Whole swing s | Victim stunned s | Launch studs/s | Slides studs | Victim can't dash or jump s | Attacker acts first by s | Hit area (reach x width) | Stagger |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -48,7 +48,7 @@ The arena starts 97 studs in radius and shrinks to 18; a fighter is out 60 studs
 | Dash punch, fastest dash | hold M1, tap Q (spends the dash) | - | - | - | 0.40 | 84 | 59 | 0.90 | - | 1.00 x 1.10 | 30 |
 | Dash punch, fastest dash, full charge | hold M1, tap Q (spends the dash) | - | - | - | 0.40 | 95 | 75 | 0.90 | - | 1.00 x 1.10 | 50 |
 
-## Frost
+## Frost (the Frost kit)
 
 | Punch | What it takes | Set-up s | Startup s | Whole swing s | Victim stunned s | Launch studs/s | Slides studs | Victim can't dash or jump s | Attacker acts first by s | Hit area (reach x width) | Stagger |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -67,7 +67,7 @@ The arena starts 97 studs in radius and shrinks to 18; a fighter is out 60 studs
 | Dash punch, fastest dash | hold M1, tap Q (spends the dash) | - | - | - | 0.46 | 75 | 46 | 0.81 | - | 1.00 x 1.00 | 39 |
 | Dash punch, fastest dash, full charge | hold M1, tap Q (spends the dash) | - | - | - | 0.46 | 86 | 62 | 0.90 | - | 1.00 x 1.00 | 65 |
 
-## Tempest
+## Tempest (the Tempest kit)
 
 | Punch | What it takes | Set-up s | Startup s | Whole swing s | Victim stunned s | Launch studs/s | Slides studs | Victim can't dash or jump s | Attacker acts first by s | Hit area (reach x width) | Stagger |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -86,7 +86,7 @@ The arena starts 97 studs in radius and shrinks to 18; a fighter is out 60 studs
 | Dash punch, fastest dash | hold M1, tap Q (spends the dash) | - | - | - | 0.36 | 75 | 46 | 0.81 | - | 1.10 x 1.00 | 26 |
 | Dash punch, fastest dash, full charge | hold M1, tap Q (spends the dash) | - | - | - | 0.36 | 86 | 62 | 0.90 | - | 1.10 x 1.00 | 42 |
 
-## Trickster
+## Trickster (the Trickster kit)
 
 | Punch | What it takes | Set-up s | Startup s | Whole swing s | Victim stunned s | Launch studs/s | Slides studs | Victim can't dash or jump s | Attacker acts first by s | Hit area (reach x width) | Stagger |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -105,7 +105,7 @@ The arena starts 97 studs in radius and shrinks to 18; a fighter is out 60 studs
 | Dash punch, fastest dash | hold M1, tap Q (spends the dash) | - | - | - | 0.40 | 73 | 44 | 0.78 | - | 1.00 x 0.95 | 27 |
 | Dash punch, fastest dash, full charge | hold M1, tap Q (spends the dash) | - | - | - | 0.40 | 84 | 58 | 0.90 | - | 1.00 x 0.95 | 45 |
 
-## Beast
+## Beast (the Beast kit)
 
 | Punch | What it takes | Set-up s | Startup s | Whole swing s | Victim stunned s | Launch studs/s | Slides studs | Victim can't dash or jump s | Attacker acts first by s | Hit area (reach x width) | Stagger |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -124,7 +124,7 @@ The arena starts 97 studs in radius and shrinks to 18; a fighter is out 60 studs
 | Dash punch, fastest dash | hold M1, tap Q (spends the dash) | - | - | - | 0.40 | 78 | 51 | 0.88 | - | 0.90 x 1.30 | 33 |
 | Dash punch, fastest dash, full charge | hold M1, tap Q (spends the dash) | - | - | - | 0.40 | 90 | 68 | 0.90 | - | 0.90 x 1.30 | 55 |
 
-## Dragon
+## Dragon (the Dragon kit)
 
 | Punch | What it takes | Set-up s | Startup s | Whole swing s | Victim stunned s | Launch studs/s | Slides studs | Victim can't dash or jump s | Attacker acts first by s | Hit area (reach x width) | Stagger |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -143,7 +143,7 @@ The arena starts 97 studs in radius and shrinks to 18; a fighter is out 60 studs
 | Dash punch, fastest dash | hold M1, tap Q (spends the dash) | - | - | - | 0.40 | 82 | 57 | 0.90 | - | 1.15 x 1.00 | 30 |
 | Dash punch, fastest dash, full charge | hold M1, tap Q (spends the dash) | - | - | - | 0.40 | 95 | 75 | 0.90 | - | 1.15 x 1.00 | 50 |
 
-## Bruiser
+## Bruiser (the Bruiser kit)
 
 | Punch | What it takes | Set-up s | Startup s | Whole swing s | Victim stunned s | Launch studs/s | Slides studs | Victim can't dash or jump s | Attacker acts first by s | Hit area (reach x width) | Stagger |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -162,7 +162,7 @@ The arena starts 97 studs in radius and shrinks to 18; a fighter is out 60 studs
 | Dash punch, fastest dash | hold M1, tap Q (spends the dash) | - | - | - | 0.46 | 90 | 68 | 0.90 | - | 1.00 x 1.20 | 40 |
 | Dash punch, fastest dash, full charge | hold M1, tap Q (spends the dash) | - | - | - | 0.46 | 95 | 75 | 0.90 | - | 1.00 x 1.20 | 68 |
 
-## Sniper
+## Sniper (no kit wears this class today)
 
 | Punch | What it takes | Set-up s | Startup s | Whole swing s | Victim stunned s | Launch studs/s | Slides studs | Victim can't dash or jump s | Attacker acts first by s | Hit area (reach x width) | Stagger |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -181,7 +181,7 @@ The arena starts 97 studs in radius and shrinks to 18; a fighter is out 60 studs
 | Dash punch, fastest dash | hold M1, tap Q (spends the dash) | - | - | - | 0.36 | 67 | 37 | 0.68 | - | 1.29 x 1.00 | 24 |
 | Dash punch, fastest dash, full charge | hold M1, tap Q (spends the dash) | - | - | - | 0.36 | 77 | 49 | 0.85 | - | 1.29 x 1.00 | 40 |
 
-## Slayer
+## Slayer (no kit wears this class today)
 
 | Punch | What it takes | Set-up s | Startup s | Whole swing s | Victim stunned s | Launch studs/s | Slides studs | Victim can't dash or jump s | Attacker acts first by s | Hit area (reach x width) | Stagger |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -200,7 +200,7 @@ The arena starts 97 studs in radius and shrinks to 18; a fighter is out 60 studs
 | Dash punch, fastest dash | hold M1, tap Q (spends the dash) | - | - | - | 0.34 | 69 | 39 | 0.71 | - | 1.10 x 1.00 | 20 |
 | Dash punch, fastest dash, full charge | hold M1, tap Q (spends the dash) | - | - | - | 0.34 | 79 | 52 | 0.89 | - | 1.10 x 1.00 | 32 |
 
-## Berserker
+## Berserker (no kit wears this class today)
 
 | Punch | What it takes | Set-up s | Startup s | Whole swing s | Victim stunned s | Launch studs/s | Slides studs | Victim can't dash or jump s | Attacker acts first by s | Hit area (reach x width) | Stagger |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -219,37 +219,45 @@ The arena starts 97 studs in radius and shrinks to 18; a fighter is out 60 studs
 | Dash punch, fastest dash | hold M1, tap Q (spends the dash) | - | - | - | 0.50 | 94 | 74 | 0.90 | - | 1.20 x 1.25 | 45 |
 | Dash punch, fastest dash, full charge | hold M1, tap Q (spends the dash) | - | - | - | 0.50 | 95 | 75 | 0.90 | - | 1.20 x 1.25 | 75 |
 
-## The kits' skills (Config/CombatConfig.Specials), as set
+## The uppercut (hold M1, press Space, on the floor)
 
-| Name | Cooldown | Startup | Recovery | Launch | Hitstun | Stagger | Radius | Range | Speed | Seconds |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| AirShot | 0.80 | 0.05 | 0.20 | 55 | 0.30 | 18 | 3.20 | 25 | 260 | - |
-| ArrowRain | 9 | 0.16 | 0.20 | - | 0.20 | 9 | 5 | - | - | - |
-| Barrage | 6 | 0.20 | 0.22 | - | 0.18 | 5 | - | - | - | - |
-| BeastLeap | 7 | 0.10 | 0.20 | 45 | 0.45 | 30 | 8 | 50 | 62 | - |
-| BlinkCut | 7 | 0.18 | 0.27 | 50 | 0.35 | 20 | - | 8 | - | 0.08 |
-| Chop | 8 | 0.43 | 0.40 | 30 | 0.60 | 55 | - | 9.50 | - | - |
-| Combust | 7 | 0.12 | 0.20 | 80 | 0.30 | 18 | 9 | - | 50 | - |
-| DragonBreath | 9 | 0.35 | 0.30 | - | 0.12 | 3 | - | - | - | 0.80 |
-| Feint | 8 | 0.05 | 0.35 | 75 | 0.35 | 25 | - | - | - | - |
-| Fireball | 7 | 0.22 | 0.28 | 85 | 0.30 | 22 | 3 | 40 | 85 | - |
-| FlipTrap | 6 | 0.05 | 0.15 | - | 0.15 | 5 | 8 | 40 | 58 | - |
-| FrostDash | 8 | 0.06 | 0.12 | - | - | - | 6 | - | 110 | 0.36 |
-| GaleStep | 6 | 0.10 | 0.18 | - | 0.25 | 8 | 9 | - | - | 0.08 |
-| GutPunch | 7 | 0.15 | 0.26 | 95 | 0.35 | 25 | - | - | 75 | - |
-| IceWall | 8 | 0.30 | 0.35 | 25 | 0.40 | 25 | - | 26 | 70 | - |
-| Maul | 7 | 0.12 | 0.30 | - | 0.20 | 6 | - | 8 | - | - |
-| PowerArrow | 8 | 0.33 | 0.30 | 115 | 0.35 | 25 | 3.20 | 25 | 260 | - |
-| Quake | 9 | 0.40 | 0.40 | 70 | 0.35 | 28 | 16 | - | - | - |
-| Slash | 7 | 0.24 | 0.27 | 70 | 0.30 | 20 | - | 30 | 110 | - |
-| Spin | 9 | 0.28 | 0.35 | 80 | 0.30 | 22 | 6.50 | - | 45 | 0.60 |
-| Tackle | 8 | 0.12 | 0.26 | 85 | 0.35 | 22 | - | - | 75 | 0.60 |
-| Twister | 9 | 0.25 | 0.25 | - | 0.20 | 4 | 5 | - | 22 | 1.20 |
-| Wingbeat | 8 | 0.10 | 0.20 | - | 0.35 | 15 | 11 | - | - | - |
+No cooldown applies to it and no ceiling. A target frozen by the Frost kit takes 1.50 times the launch and the lift of the next hit. Stagger multiplies launches by 1.00 at most.
 
-## Other moves (top-level settings with a launch or a hitstun)
+| Class | Tap: launch | Tap: lift | Tap: slides | Full (1.05 s of Space): launch | Full: lift | Full: slides | Full, on a frozen target | Startup s |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Brawler | 69 | 55 | 39 | 150 | 120 | 188 | 225 | 0.14 |
+| Inferno | 74 | 59 | 46 | 161 | 129 | 217 | 242 | 0.14 |
+| Frost | 65 | 52 | 36 | 142 | 114 | 169 | 214 | 0.15 |
+| Tempest | 65 | 52 | 36 | 142 | 114 | 169 | 214 | 0.11 |
+| Trickster | 64 | 51 | 34 | 139 | 111 | 160 | 208 | 0.12 |
+| Beast | 69 | 55 | 39 | 150 | 120 | 188 | 225 | 0.13 |
+| Dragon | 72 | 58 | 43 | 158 | 126 | 207 | 236 | 0.16 |
+| Bruiser | 79 | 63 | 52 | 172 | 138 | 248 | 259 | 0.18 |
 
-| Name | Cooldown | Startup | Recovery | Launch | LaunchMin | LaunchMax | Hitstun | Stagger | Lift |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| DashPunch | - | - | - | - | - | - | 0.40 | 30 | - |
+## How long a slam locks the slammer
+
+A light or medium slam: 0.75 s. A heavy slam: 0.33 s. (Config/CombatConfig says the light one is meant to be 0.12 s.)
+
+## The kits' skills, as set
+
+| Kit | Key | Skill | Its numbers |
+| --- | --- | --- | --- |
+| Boxer | R | Barrage | BeatSeconds 0.12, Beats 6, Cooldown 6, ExitRecovery 0.20, Gain 2, HalfWidth 2.50, Hitstun 0.18, LastHitstun 0.30, LastLaunch 55, LastStagger 12, Length 12, Recovery 0.22, Stagger 5, Startup 0.20, Tall 6 |
+| Boxer | T | GutPunch | Contact 6.50, Cooldown 7, Gain 16, Hitstun 0.35, Launch 95, MaxSeconds 0.50, Recovery 0.26, Speed 75, Stagger 25, Startup 0.15 |
+| Tempest | R | Twister | Ahead 4, Cooldown 9, Every 0.15, Gain 2, Hitstun 0.20, LastHitstun 0.30, LastLaunch 80, LastStagger 15, LastUp 55, MaxHits 6, Pull 30, Radius 5, Recovery 0.25, Seconds 1.20, Speed 22, Stagger 4, Startup 0.25, Tall 7 |
+| Tempest | T | GaleStep | Cooldown 6, Distance 22, Gain 8, Hitstun 0.25, Pull 50, Radius 9, Recovery 0.18, Seconds 0.08, Stagger 8, Startup 0.10, Tall 6 |
+| Bruiser | R | Quake | Centre 4, Cooldown 9, Gain 20, Hitstun 0.35, Launch 70, Radius 16, Recovery 0.40, Spread 0.40, Stagger 28, Startup 0.40, Tall 4, Up 70 |
+| Bruiser | T | Tackle | ArmorSeconds 0.75, ArmorShare 0.20, CarryEvery 0.10, Contact 5, Cooldown 8, Gain 16, Hitstun 0.35, Launch 85, Recovery 0.26, Seconds 0.60, Speed 75, Stagger 22, Startup 0.12, Turn 0.35, Up 30 |
+| Inferno | R | Fireball | Blast 9, Cooldown 7, Gain 18, Hitstun 0.30, Launch 85, Radius 3, Range 40, Recovery 0.28, Speed 85, Stagger 22, Startup 0.22, Tall 6, Up 35 |
+| Inferno | T | Combust | Cooldown 7, Gain 14, Hitstun 0.30, Launch 80, Lift 45, Radius 9, Recovery 0.20, Speed 50, Stagger 18, Startup 0.12, Tall 6, Up 78 |
+| Frost | R | IceWall | BurstFrom 4, BurstHalfWidth 7, BurstTo 12, Cooldown 8, Gain 16, HalfWidth 2.50, Hitstun 0.40, Launch 25, Range 26, Recovery 0.35, Speed 70, SpikeSeconds 1.50, Stagger 25, Startup 0.30, Tall 6, Up 110 |
+| Frost | T | FrostDash | Cooldown 8, FreezeSeconds 1, Gain 8, Radius 6, Recovery 0.12, Seconds 0.36, ShatterBonus 1.50, Speed 110, Startup 0.06, Tall 6, Turn 0.15 |
+| Trickster | R | Feint | Behind 3, Cooldown 8, Gain 20, Hitstun 0.35, Launch 75, Punish 0.08, Recovery 0.35, Stagger 25, Startup 0.05, Up 20, Window 0.70 |
+| Trickster | T | FlipTrap | Cooldown 6, Fuse 0.45, Gain 3, Hitstun 0.15, LastHitstun 0.30, LastLaunch 55, LastStagger 12, LastUp 25, PopSeconds 0.08, Pops 3, Radius 8, Range 40, Recovery 0.15, Speed 58, Stagger 5, Startup 0.05, Tall 5, Up 56 |
+| Beast | R | Maul | Behind 3.50, Cooldown 7, Degrees 75, DragLift 8, DragPush 52, Gain 4, Hitstun 0.20, LastHitstun 0.35, LastLaunch 105, LastReach 11, LastStagger 22, LastUp 40, LungeSeconds 0.55, LungeSpeed 60, RakeSeconds 0.13, Rakes 4, Range 8, Recovery 0.30, Stagger 6, Startup 0.12, Tall 6 |
+| Beast | T | BeastLeap | Cooldown 7, Gain 18, Hang 1.60, Hitstun 0.45, Launch 45, Lift 50, MaxSpeed 120, Radius 8, Range 50, Recovery 0.20, Speed 62, Stagger 30, Startup 0.10, Tall 6, Up 46, WatchSeconds 1.60 |
+| Dragon | R | DragonBreath | Cooldown 9, EndWidth 9, Every 0.10, Gain 2, Hitstun 0.12, Length 24, MaxTicks 8, MouthWidth 2, Push 30, Recovery 0.30, Seconds 0.80, Stagger 3, Startup 0.35, Tall 6 |
+| Dragon | T | Wingbeat | Cooldown 8, Depth 30, Down 60, Drift 20, Gain 10, Hitstun 0.35, Radius 11, Recovery 0.20, Stagger 15, Startup 0.10, Up 92 |
+
+Set but worn by no kit today: AirShot, ArrowRain, BlinkCut, Chop, PowerArrow, Slash, Spin.
 
