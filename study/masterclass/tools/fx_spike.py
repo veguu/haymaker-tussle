@@ -6,7 +6,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import act, stage, eclipse, solid
 from solid import rot, slerp, EDGE, BLOCK
 from fx_moon import keyed, ease, out_
-TOSS,HIT,LAND,PULL,BURST,CATCH,END=24,75,113,167,176,318,345      # re-timed 2026-12-05 to the approved pacing test: was 24,75,100,111,118,165,192
+TOSS,HIT,LAND,PULL,BURST,CATCH,END=24,75,113,167,176,318,405      # re-timed 2026-12-05 to the approved pacing test: was 24,75,100,111,118,165,192
+DROP=CATCH-38                                                     # the little cube hangs high over the fighter until here, then FALLS
 HEAT=LAND+11                                                      # the block has landed and sprung back; from here to PULL it heats to white
 X,Z,D=-900.,500.,40.      # the target stood 20 studs off: the owner, 2026-12-05: "far too close ... theyd get caught up in the explosion ... no reason for such a dramtic throw"
 DZ=D-20.
@@ -14,7 +15,7 @@ PLACE="Cube in Eclipse.rbxl"
 FOOT=np.array([0,3.,0]); SPOT=np.array([0,0,-D-.95])
 BIG=11.
 def actors():
-    a,b=eclipse.clip(PLACE,"Fighter")[:END+1],eclipse.clip(PLACE,"Target")[:END+1]; fly=act.thrown(BURST+1,(-9,17),up=12,fall=66,spin=88)
+    a,b=eclipse.clip(PLACE,"Fighter")[:END+1],eclipse.clip(PLACE,"Target")[:END+1]; b=b+[b[-1]]*(END+1-len(b)); fly=act.thrown(BURST+1,(-9,17),up=12,fall=66,spin=88)
     b=[w if fly(t) is None else {p:fly(t)@m for p,m in w.items()} for t,w in enumerate(b)]; return a,b,fly.land
 # studs along each side. It breathes on the palm, is squashed flat by the hit, grows past its size on the way down, splats, springs back, swells, and is crushed small before it bursts
 SIZE=[(0,(1.0,1.0,1.0),0),(18,(1.15,.8,1.15),"io"),(TOSS,(.85,1.4,.85),"out"),(34,(1.1,1.1,1.1),"io"),(HIT-1,(1.35,1.35,1.35),"io"),(HIT+2,(2.7,.5,2.7),"out"),(HIT+6,(1.7,2.4,1.7),"out"),(HIT+14,(5.2,6.0,5.2),"io"),
@@ -34,7 +35,8 @@ def cube(a):
     back=[]; c=SPOT+[0,4.6,0]; h1=hand(CATCH)
     for t in range(BURST+2,END+1):
         u=(t-BURST-2)/(CATCH-BURST-2); s=np.ones(3)*(1.0+.5*np.exp(-u*6))
-        if u<1: p=c*(1-u)+h1*u+[0,46*u*(1-u),0]
+        if u<1:                                                                          # the owner: "i want to see the cube FALLING not just it traversing the sky"
+            g=ease((t-BURST-2)/(DROP-BURST-2)); p=c*(1-g)+h1*g; v=(t-DROP)/(CATCH-DROP); p[1]=c[1]+(h1[1]+14-c[1])*g if t<DROP else h1[1]+14*(1-v*v)
         else: p=hand(t); s=s*np.array([1+.35*np.exp(-(t-CATCH)/3),1-.4*np.exp(-(t-CATCH)/3),1+.35*np.exp(-(t-CATCH)/3)])*(1+.04*np.sin(t*.5))
         back.append((p,rot("y",(9 if u<1 else 4.5)*t)@rot("x",24+(11 if u<1 else 1.7)*(t if u<1 else t)),s))
     return out,back
@@ -42,15 +44,16 @@ CAM=[(0,(5.4,1.2,-5.8),(-.1,3.4,-.7),2),(18,(5.3,1.0,-6.2),(-.1,3.3,-.8),3),(29,
      (HIT+4,(4.2,.7,-31.5-DZ),(-.2,9.4,-15.5-DZ/2),5),(LAND-1,(3.4,.6,-30.6-DZ),(-.1,7.4,-18.5-DZ),8),
      (LAND,(24.0,2.6,-10.0-DZ),(0,5.0,-17.5-DZ),-4),(PULL,(22.0,2.4,-11.4-DZ),(0,5.2,-18.2-DZ),-2),(BURST-1,(18.5,2.2,-13.0-DZ),(0,4.8,-19.6-DZ),3),(BURST+22,(28.0,3.8,-8.0-DZ),(0,7.0,-17.0-DZ),-3),(235,(26.0,4.0,-6.0-DZ),(0,6.4,-14.5-DZ),-1)]
 def catchcam(back):
-    """the owner: follow the cube as it falls back to the player, show it caught by the HAND, then zoom out to the player holding it"""
-    at_=lambda f: np.array(back[f-BURST-2][0]); hand=at_(CATCH); keys=[]
-    for f in range(236,CATCH-10,6): c=at_(f); k=ease((f-236)/(CATCH-10-236)); off=np.array([5.5,-1.2,-4.5])*(1-k)+np.array([2.6,.3,-2.4])*k; keys.append((f,tuple(c+off),tuple(c),2))
-    return keys+[(CATCH-4,tuple(hand+[2.2,.25,-2.0]),tuple(hand+[0,-.2,0]),2),(CATCH+5,tuple(hand+[2.3,.3,-2.1]),tuple(hand+[0,-.2,0]),1),(END,tuple(hand+[5.6,.9,-6.2]),tuple(hand+[.5,.4,.3]),0)]
+    """the owner: show the cube FALLING back to the player (wide, the fighter and the sky in one picture), the HAND catching it, then out to the player holding it"""
+    at_=lambda f: np.array(back[f-BURST-2][0]); hand=at_(CATCH); far=hand+[10.,.2,-7.]; keys=[(236,tuple(far+[.6,0,-.4]),tuple(hand+[0,3.2,0]),2),(DROP,tuple(far),tuple(hand+[0,4.,0]),2)]      # the fighter stays in the picture and the cube drops into it from the top
+    keys.append((DROP+22,tuple(far),tuple(hand+[0,4.,0]),2))                             # wide until the cube is well on its way down; the push to the hand takes the last quarter second
+    for f in range(DROP+26,CATCH-3,3): k=ease((f-DROP-22)/(CATCH-3-DROP-22)); c=at_(f); keys.append((f,tuple(far*(1-k)+(hand+[3.6,.45,-3.3])*k),tuple(hand+[0,(4.*(1-k)+.1*k+max(0.,c[1]-hand[1])*.45*(1-k)),0]),2))
+    return keys+[(CATCH-2,tuple(hand+[3.6,.45,-3.3]),tuple(hand+[0,.1,0]),2),(CATCH+10,tuple(hand+[3.7,.5,-3.4]),tuple(hand+[0,.1,0]),1),(END,tuple(hand+[6.6,1.0,-7.6]),tuple(hand+[.5,.5,.3]),0)]
 def add(S):
     fx,P,A=S.fx,S.P,S.A; E,Gr=fx.E,fx.grow; x=X; I=S.I
     a,b,land=actors(); M,back=cube(a); S.clips["SpikeFighter"],S.clips["SpikeOther"]=act.rows(a),act.rows(b)
     S.clips["SpikeCam"]=stage.camera(CAM+catchcam(back),END+1,shake=[(HIT,.5,6),(LAND,1.1,12),(BURST,.9,14)]); L=stage.LOOK
-    S.looks["Spike"]=dict(Fov=L((0,44,"Sine InOut"),(22,50,"Sine InOut"),(34,60,"Sine InOut"),(46,60,"Sine InOut"),(70,46,"Quad Out"),(HIT+3,56),(HIT+4,74,"Sine In"),(LAND-1,60),(LAND,58,"Quad Out"),(LAND+6,64,"Sine InOut"),(PULL,54,"Sine InOut"),(BURST-1,44,"Quad Out"),(BURST+8,72,"Sine InOut"),(235,62),(236,50,"Sine InOut"),(CATCH-4,34,"Sine InOut"),(CATCH+5,34,"Sine InOut"),(END,54)),
+    S.looks["Spike"]=dict(Fov=L((0,44,"Sine InOut"),(22,50,"Sine InOut"),(34,60,"Sine InOut"),(46,60,"Sine InOut"),(70,46,"Quad Out"),(HIT+3,56),(HIT+4,74,"Sine In"),(LAND-1,60),(LAND,58,"Quad Out"),(LAND+6,64,"Sine InOut"),(PULL,54,"Sine InOut"),(BURST-1,44,"Quad Out"),(BURST+8,72,"Sine InOut"),(235,62),(236,62,"Sine InOut"),(DROP,70,"Sine InOut"),(DROP+22,70,"Sine InOut"),(CATCH-2,46,"Sine InOut"),(CATCH+10,46,"Sine InOut"),(END,50)),
         Saturation=L((0,-.03),(PULL,-.03),(BURST-1,-.45),(BURST+1,-.5,"Sine Out"),(BURST+5,.12),(END,.08)),Brightness=L((0,.02),(LAND,.02),(LAND+1,.1,"Quad Out"),(LAND+6,0),(HEAT,0,"Sine In"),(PULL,.06),(BURST-1,-.14),(BURST,.06,"Quad Out"),(BURST+8,0),(END,.02)),
         Contrast=L((0,.05),(BURST,.12),(END,.05)),Tint=L((0,(1,1,1)),(END,(1,1,1))),Blur=L((0,0),(LAND,0),(LAND+1,8,"Sine Out"),(LAND+8,0),(BURST,0),(BURST+2,9,"Sine Out"),(BURST+11,0)))
     cues={"0.1":["@Solids/Heart/HaloA"],"16":["@Fighter/Left Arm/Toss"],str(TOSS):["@Solids/Heart/Up"],"32":["@Fighter/Left Leg/Step"],"39":["@Fighter/Right Leg/Step"],"44":["@Fighter/Left Leg/Step"],"47":["Leap"],"58":["@Fighter/Right Arm/Charge"],str(HIT):["Hit","@Solids/Heart/HaloB"],str(HIT+3):["@Solids/Heart/Fall","Shade"],
