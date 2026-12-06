@@ -45,10 +45,12 @@ def add(S):
     # the X at 0.72 of his size, 1.5 studs behind the target and drawn 3 studs further back (ZOffset), as in the first Cross Burn
     # the owner liked: at full size its 20-stud slashes reach our fighter 9.4 studs away and burned over the fighter instead of behind.
     # His floor part is set on the ground on its own (scaled with the rest it would float 0.8 studs up)
-    K, mid = .72, (x, 3.6, -D + 1.5)
+    # without his sword cuts: the owner, on the take with the drawn X, "i dont think the sword slice vfx is fitting for the cross,
+    # looks skewed". Left: the fire round the body, the rings, smoke, rocks, flakes and the floor burn
+    K, mid = .72, (x, 3.6, -D + 1.5); SLICE = ("Shaded Slash 17", "Glowing Blurred Slash", "Chromatic Shaded Slash", "s3", "s4", "s5", "s6", "Spec", "Beam Slash 1", "Beam Slash 2")
     for name in ("Up", "Down"):
         g = ws.find(name); q = S.rbxw.new("Folder", name, f)
-        stage.place(S, [k for k in g.children if k.name != "Floor"], q, gh[:3], mid, R=R, size=K, z=-3.)
+        stage.place(S, [k for k in g.children if k.name != "Floor"], q, gh[:3], mid, R=R, size=K, z=-3., skip=SLICE)
         stage.place(S, [k for k in g.children if k.name == "Floor"], q, gh[:3], (mid[0], gh[1] * K, mid[2]), R=R, size=K, z=-3.)
     # the X itself, drawn as in the first Cross Burn (owner: "theres no X the old one was better"): the same file's beams, a dark
     # one under two bright ones, crossed behind the target and turned to face the camera; one stroke with each slash
