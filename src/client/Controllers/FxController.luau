@@ -97,6 +97,14 @@ function FxController:PropelGust(character: Model, seconds: number?, power: numb
 	-- the dash was charged.
 	local dashSize, dashShow = MoveFxScale.ofShare(MoveFxConfig, charge)
 	StepBurstFx.play(root.Position, dashSize, false, dashShow)
+	-- A dash charged at least this much sets off with a shockwave (Fx/AirFx), bigger and plainer the more it was
+	-- charged; a tap dash has none, so the two never look alike.
+	if charge >= MoveFxConfig.BoomFromCharge then
+		local velocity = root.AssemblyLinearVelocity
+		local level = Vector3.new(velocity.X, 0, velocity.Z)
+		local way = if level.Magnitude > 1 then level.Unit else root.CFrame.LookVector
+		AirFx.boom(root.Position, way, dashSize, dashShow)
+	end
 	-- A sharp gust of air, pitched up a little, over the old whoosh as a soft tail.
 	Sfx.play(
 		"dash",

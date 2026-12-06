@@ -33,6 +33,7 @@ local Tex = {
 	Glow = Lib.MxGlow.id, -- a soft round glow
 	Streak = Lib.PfStreak.id, -- one thin streak
 	Wisp = Lib.WispTornGrey.id, -- flipbook, 4 x 4: a torn wisp of fog
+	GlowRing = Lib.RingGlowWhite.id, -- one thick glowing ring
 }
 local Old = FxKit.Tex
 local fade, keys, curve = FxKit.fade, FxKit.keys, FxKit.curve
@@ -182,6 +183,77 @@ local arrivals = FxKit.pool("HT_AirBlinkInFx", 3, function(parent, add)
 
 	return { center = center, lines = lines }
 end)
+
+-- BOOM: the shockwave a fast dash leaves where it sets off, like a sonic boom (the owner, 2026-12-06: "for dashes
+-- i think its a good idea to have like a shockwave to show a sonic boom"; "shockwaves are good regardless of mesh
+-- or particle"). From ONE reference: the shock in Hazaze's "Frigid Rush" (YouTube 2fwT64lFtao, 2.2 to 2.5 s;
+-- study/refs/vfx_move/boom_ref_frigid_2.05s.jpg), which the owner named as the kind of shockwave wanted. What it
+-- is: rings standing upright and square to the rush, one inside the next like a tunnel, the middle one thick and
+-- bright; they open very fast, slow hard, thin out and are gone in about a quarter of a second. It stays where
+-- the dash began, so the body is seen to leave it behind.
+local booms = FxKit.pool("HT_AirBoomFx", 4, function(parent, add)
+	-- Its top face looks back along the dash, so a flat layer on it stands square to the dash.
+	local plate = FxKit.hiddenPart("HT_AirBoom", Vector3.new(0.2, 0.2, 0.2), parent)
+	local at = FxKit.attach(plate)
+
+	-- the thick bright ring: born about a body wide, out to two character heights in three frames
+	local ring = add(
+		at,
+		"Ring",
+		Tex.GlowRing,
+		1,
+		0,
+		keys(0, 3, 0.2, 8, 1, 9.5),
+		{ flat = true, tint = true, hot = 0.7 }
+	)
+	ring.Lifetime = NumberRange.new(0.24)
+	ring.LockedToPart = true
+	ring.LightEmission = 0.8
+	ring.Brightness = 3
+	ring.Transparency = fade(0, 0.1, 0.4, 0.35, 1, 1)
+
+	-- thin arcs inside and outside it, each a little later-lived, all turning one way: the tunnel
+	for index = 1, 3 do
+		local arc = add(
+			at,
+			"Arc" .. index,
+			Tex.Arc,
+			1,
+			0,
+			keys(0, 1.2 + index * 0.5, 0.2, 2.6 + index * 1.1, 1, 3.2 + index * 1.4),
+			{ flat = true }
+		)
+		arc.Lifetime = NumberRange.new(0.22 + index * 0.03)
+		arc.Rotation = NumberRange.new(index * 110)
+		arc.RotSpeed = NumberRange.new(140)
+		arc.LockedToPart = true
+		arc.LightEmission = 0.4
+		arc.Brightness = 3
+		arc.Transparency = fade(0, 0.05, 0.5, 0.25, 1, 1)
+	end
+
+	return { plate = plate }
+end)
+
+--- The shockwave of a dash setting off at `position` along `direction`. `scale` and `show` (both 1 if nil) are
+--- its size and how visible it is; `colour` tints its thick ring (white if nil).
+function AirFx.boom(
+	position: Vector3,
+	direction: Vector3,
+	scale: number?,
+	show: number?,
+	colour: Color3?
+)
+	if direction.Magnitude < 0.01 then
+		return
+	end
+	local back = -direction.Unit
+	local rig = booms.take()
+	local plate = rig.parts.plate :: Part
+	-- The plate's +Y is turned to look back along the dash.
+	plate.CFrame = CFrame.lookAt(position, position + back) * CFrame.Angles(-math.pi / 2, 0, 0)
+	FxKit.fire(rig, scale or 1, colour, nil, nil, show)
+end
 
 --- The gust behind a punch thrown in the air at `position`, the punch going along `direction`. `scale` and
 --- `show` (both 1 if nil) are its size and how visible it is, from how fast the puncher is moving.
@@ -379,6 +451,7 @@ end
 --- Builds every rig ahead of the first use, so the textures are loaded by then.
 function AirFx.preload()
 	gusts.preload()
+	booms.preload()
 	leaves.preload()
 	arrivals.preload()
 	bumps.preload()

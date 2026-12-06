@@ -54,5 +54,6 @@ return {
 		assert(CFG.SlowSpeed < CFG.FastSpeed)
 		assert(CFG.SmallSize > 0 and CFG.SmallSize <= CFG.BigSize)
 		assert(CFG.FaintShow > 0 and CFG.FaintShow <= CFG.FullShow and CFG.FullShow <= 1)
+		assert(CFG.BoomFromCharge > 0 and CFG.BoomFromCharge <= 1)
 	end,
 }
