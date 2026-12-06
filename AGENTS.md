@@ -66,19 +66,34 @@ When older documents disagree with the code, the code is right.
 
 ## The check before every commit
 
-Run all five from the folder root. A change is not done until all five pass. A missing tool, a skipped
-check or zero tests is a failure, not a pass.
+Run these four from the folder root. A change is not done until each gives the result below. A missing
+tool, a skipped check or zero tests is a failure, not a pass.
 
 ```
 rojo build default.project.json -o build-check.rbxl
 lune run test
 selene src
-stylua --check src lune tests
-& "C:\Program Files\Blender Foundation\Blender 5.2\5.2\python\bin\python.exe" tools\gen_config.py --check
+stylua --check --num-threads 1 src tests
 ```
 
-This PC has no system Python or Node: `python` only opens the Microsoft Store. Use the Blender Python
-path above for any `.py` file. Format only the files you changed with `stylua <paths>`.
+What each gave on 2026-12-05, before you changed anything. Your change must not make any of them worse.
+
+- `rojo build`: builds.
+- `lune run test`: 767 passed, 0 failed. The count never goes down: a removed or skipped test is a failure.
+- `selene src`: 0 errors and 1 warning (`FxController.luau`, a shadowed `folder` near line 1156), so it
+  exits 1 today. No new warnings. Leave the old one alone.
+- `stylua`: passes. Keep `--num-threads 1`: without it StyLua 0.20 hangs forever on
+  `src/shared/Config/KitMoves` on this PC. Four old scripts in `lune/` (`camera_scene`, `save_from_place`,
+  `export_hand_rbxm`, `script_hashes`) are not formatted. Leave them unless your task changes them.
+
+Format only the files you changed, with `stylua <paths>`.
+
+**Never run `tools/gen_config.py` without `--check`.** `GameConfig.luau` holds eight values that
+`design/game.json` does not have yet, so regenerating it would delete them from the game. Its `--check`
+fails today for that reason. That is known and is not yours to fix.
+
+This PC has no system Python or Node: `python` only opens the Microsoft Store. If a task needs a `.py`
+file, run it with `"C:\Program Files\Blender Foundation\Blender 5.2\5.2\python\bin\python.exe"`.
 
 These checks cannot see the game running. Never claim something "works in game" or "feels right":
 you cannot play it. Say "passes the checks, not play-tested".
@@ -86,7 +101,7 @@ you cannot play it. Say "passes the checks, not play-tested".
 ## Your report at the end of every job
 
 1. What you changed, file by file, in one line each.
-2. The result of each of the five checks, copied from the output.
+2. The result of each of the four checks, copied from the output.
 3. What you did not check or could not check.
 4. Anything you touched outside the task, and why.
 5. Open questions and design decisions you left for the owner.
