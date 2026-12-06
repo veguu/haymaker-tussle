@@ -305,6 +305,11 @@ function MoveService:KnitStart()
 	local moves: { [string]: (Player, Record, Model, { [string]: number }, Vector3?, number) -> () } =
 		{}
 
+	-- A PUNCH HOLDS BACK A JUMP AND A BLOCK (the owner, 2026-12-05; Core/Endlag.punchBusy, Input.PunchHoldsJumpBlock).
+	local function punching(character: Model, now: number): boolean
+		return (cfg.Input.PunchHoldsJumpBlock or 0) >= 0.5 and endlag:IsPunchBusy(character, now)
+	end
+
 	-- THE KNOCK LOCK (KnockbackService:KnockLocked): no dash and no jump out of a hit's slide.
 	local function knocked(player: Player, character: Model, now: number, move: string): boolean
 		if Knit.GetService("KnockbackService"):KnockLocked(character, now, speedOf(character)) then
@@ -318,6 +323,10 @@ function MoveService:KnitStart()
 		if
 			not nearFloor(character, JUMP_FLOOR_REACH) or knocked(player, character, now, "jump")
 		then
+			return
+		end
+		if punching(character, now) then
+			trace(`{player.Name} jump refused: still punching`)
 			return
 		end
 		local speed = speedOf(character)
@@ -635,9 +644,11 @@ function MoveService:KnitStart()
 				table.clear(record.down)
 				record.down.F = now
 				-- A guard opens unless a committed special is running (a barrage is stopped for it).
+				-- (Inside a punch the key is only noted: the step below raises the guard when the punch is over.)
 				if
 					canAct(character)
 					and now >= record.blockLockedUntil
+					and not punching(character, now)
 					and Knit.GetService("SpecialService"):GuardAsked(character)
 				then
 					setBlocking(record, character, true)
@@ -721,6 +732,7 @@ function MoveService:KnitStart()
 				and now >= record.blockLockedUntil
 				and character
 				and canAct(character)
+				and not punching(character, now)
 				and not Knit.GetService("SpecialService"):IsCasting(character)
 			then
 				setBlocking(record, character, true)

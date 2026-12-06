@@ -60,8 +60,9 @@ end
 return {
 	["every slider is a real number in the config, and the game's own value is on it"] = function()
 		local items = Feel.items(CFG)
-		-- the plan's fifteen, the dash's on-the-clock switch and the knock lock's speed (2026-12-05)
-		assert(#items == 17, `{#items} sliders`)
+		-- the plan's fifteen, and three from 2026-12-05: the dash's on-the-clock switch, the knock lock's speed, and
+		-- whether a punch holds back a jump and a block
+		assert(#items == 18, `{#items} sliders`)
 		for _, item in items do
 			local value = DEFAULTS[item.path]
 			assert(type(value) == "number", item.path)

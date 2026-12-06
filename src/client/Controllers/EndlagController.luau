@@ -34,6 +34,12 @@ function EndlagController:BusyUntil(): number
 	return if cfg.Enabled then busyUntil else -math.huge
 end
 
+--- When the PUNCH this player is recovering from stops locking (os.clock()); a time in the past when the lock in
+--- force is not a punch's, or there is none. A jump and a block wait for it (Core/Endlag.punchBusy).
+function EndlagController:PunchBusyUntil(): number
+	return if cfg.Enabled and Endlag.isPunch(lastMove) then busyUntil else -math.huge
+end
+
 --- Is this player still recovering from a move right now?
 function EndlagController:IsBusy(): boolean
 	return Endlag.busy(cfg, busyUntil, os.clock())

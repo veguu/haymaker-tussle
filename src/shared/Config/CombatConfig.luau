@@ -147,6 +147,11 @@ local CombatConfig = {
 		MoveSpeed = 8, -- real speed (studs/s) at or above which you count as "moving": Space jumps at once, Q bursts
 		TwoKeyWindow = 0.14, -- Q this soon after a running jump's Space is the aimed propulsion (Q + Space)
 		MaxHoldSeconds = 4, -- a held move goes off by itself after this long
+		-- 1: a jump and a block wait for a punch to finish, as a dash and the next punch do (the owner, 2026-12-05:
+		-- "Yes, make them wait"). Asked for in the last QueueSeconds of the punch, the jump goes the moment it can;
+		-- a block comes up then if F is still held. 0: both go at once, in the middle of a punch, as they used to.
+		-- On the Feel tab.
+		PunchHoldsJumpBlock = 1,
 	},
 
 	-- Space. Moving: a jump at once, carrying your speed in an arc. At rest: hold to charge, release to launch.

@@ -185,6 +185,17 @@ function MoveController:KnitStart()
 		return distance / seconds, seconds, charge
 	end
 
+	-- A PUNCH HOLDS BACK A JUMP AND A BLOCK (the owner, 2026-12-05): seconds until this player's punch stops
+	-- locking them; 0 when none does, or with the rule switched off (Input.PunchHoldsJumpBlock).
+	local function punchHolds(now: number): number
+		if (cfg.Input.PunchHoldsJumpBlock or 0) < 0.5 then
+			return 0
+		end
+		return math.max(endlag:PunchBusyUntil() - now, 0)
+	end
+	local blockWaiting = false -- F went down inside a punch: the guard comes up when the punch is over, if F is still held
+	local guardRetryAt = 0 -- when a held F is next tried again (the retry in the step below)
+
 	local function dashReady(now: number): boolean
 		return (player:GetAttribute("HT_TrainingFree") == true or now >= dashReadyAt)
 			and not endlag:IsBusy()
@@ -253,6 +264,17 @@ function MoveController:KnitStart()
 					move = "jump",
 					why = `knocked {string.format("%.2f", movement.Hud.knockWait)}`,
 				})
+			end
+			return
+		end
+		-- ... and none out of a punch: it waits for the punch to finish, as a dash does.
+		local held = punchHolds(os.clock())
+		if held > 0 then
+			if FeelTap.on then
+				FeelTap.note(
+					"refuse",
+					{ move = "jump", why = `punching {string.format("%.2f", held)}` }
+				)
 			end
 			return
 		end
@@ -533,13 +555,16 @@ function MoveController:KnitStart()
 	-- THE QUEUE: a dash, propulsion or uppercut asked for inside the last moment of a recovery (or of the dash's own
 	-- wait) is remembered and goes the first frame it can, like an M1. The server needs its keys still down when the
 	-- move arrives, so their releases wait with it.
-	local QUEUED = { dash = true, propulsion = true, uppercut = true }
+	local QUEUED = { dash = true, propulsion = true, uppercut = true, jump = true }
 	local queued: { action: ComboInput.Action, at: number }? = nil
 	local heldUps: { string } = {}
 
 	local function waitFor(move: string, now: number): number
 		if move == "uppercut" then
 			return combat:ReadyAt() - now
+		elseif move == "jump" then
+			-- (a jump has no wait of its own: only a punch's lock and a knock's hold it)
+			return math.max(punchHolds(now), movement.Hud.knockWait)
 		end
 		local ready = if player:GetAttribute("HT_TrainingFree") == true then now else dashReadyAt
 		-- (a dash asked for in the last moment of a knock's lock waits for it, as it does for a recovery)
@@ -621,6 +646,28 @@ function MoveController:KnitStart()
 	local function key(name: ComboInput.Key, down: boolean): ComboInput.Action?
 		local now = os.clock()
 		local ctx = context()
+		if down and name == "F" then
+			local held = punchHolds(now)
+			if held > 0 then
+				-- The guard waits for the punch. The key is physically down, so the held-F retry below raises it the
+				-- moment the punch is over; the server is told nothing until then.
+				if not blockWaiting and FeelTap.on then
+					FeelTap.note(
+						"refuse",
+						{ move = "block", why = `punching {string.format("%.2f", held)}` }
+					)
+				end
+				blockWaiting = true
+				guardRetryAt = now + math.min(held, 0.05)
+				return nil
+			end
+			blockWaiting = false
+		elseif not down and name == "F" and blockWaiting then
+			blockWaiting = false
+			if machine.down.F == nil then
+				return nil -- let go before the guard ever came up: nothing to end, nothing to tell the server
+			end
+		end
 		if down then
 			if queued then
 				endQueue() -- a new press: what was waiting is off
@@ -678,7 +725,6 @@ function MoveController:KnitStart()
 
 	-- Which keys are physically down right now, whatever the key rules have done with them since.
 	local physical: { [string]: boolean } = {}
-	local guardRetryAt = 0
 	local function bind(actionName: string, name: ComboInput.Key, title: string, ...: Enum.KeyCode)
 		ContextActionService:BindActionAtPriority(
 			actionName,

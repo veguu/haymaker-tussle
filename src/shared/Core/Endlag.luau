@@ -88,6 +88,25 @@ function Endlag.landed(cfg: Settings, move: string, busyUntil: number, hitAt: nu
 	return math.min(busyUntil, hitAt + Endlag.recovery(cfg, move, true))
 end
 
+--- Is this move a punch: any of the M1's punches (PunchLight, PunchFinisher, PunchMomentum, PunchCharged, the old
+--- Punch) or the Uppercut? A punch's lock also holds back a jump and a block (`punchBusy`).
+function Endlag.isPunch(move: any): boolean
+	return type(move) == "string" and (string.sub(move, 1, 5) == "Punch" or move == "Uppercut")
+end
+
+--- Is a fighter still inside a PUNCH's lock at `now`? `move` is the move the lock is for. A jump and a block wait
+--- for this, as a dash and the next punch always have (the owner, 2026-12-05: "Yes, make them wait"); a dash's
+--- own lock, a slam's or a skill's does not hold them back.
+function Endlag.punchBusy(
+	cfg: Settings,
+	move: any,
+	busyUntil: number?,
+	now: number,
+	tolerance: number?
+): boolean
+	return Endlag.isPunch(move) and Endlag.busy(cfg, busyUntil, now, tolerance)
+end
+
 --- Is a fighter still in endlag at `now`? `tolerance` is the slack the server gives a client's clock.
 function Endlag.busy(cfg: Settings, busyUntil: number?, now: number, tolerance: number?): boolean
 	if not cfg.Enabled or busyUntil == nil then

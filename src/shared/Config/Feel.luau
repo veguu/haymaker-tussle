@@ -159,6 +159,15 @@ local Feel = {
 					step = 0.01,
 				},
 				{
+					-- (Config/CombatConfig.Input.PunchHoldsJumpBlock says what it is)
+					path = "Input.PunchHoldsJumpBlock",
+					name = "Jump and block wait for a punch (0 no, 1 yes)",
+					unit = "",
+					min = 0,
+					max = 1,
+					step = 1,
+				},
+				{
 					-- (how much knock is left when dash and jump come back to a knocked fighter: CombatConfig.Knock)
 					path = "Knock.FreeSpeed",
 					name = "Knock lock ends below",
