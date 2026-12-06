@@ -429,21 +429,38 @@ function M1Play.hit(target: Model, attacker: Model?, _strength: number): boolean
 	-- anticlockwise (225 = from upper right down to lower left). The `cut` anchor throws along it, so sparks fly the way
 	-- the claws went. A clip with no entry (the counter, the dash punch) plays the kit's plain `hit`.
 	local layers = kit.hit
-	local cut = kit.cuts and kit.cuts[record.clip]
+	local cut = kit.cuts and (kit.cuts[record.clip] or kit.cuts.default)
 	if cut then
 		layers = cut.layers
 		local right = away:Cross(UP)
-		local angle = math.rad(cut.angle)
-		local way = right * math.cos(angle) + UP * math.sin(angle)
-		-- ALIGNED TO THE HAND: when the limb was really sweeping at the contact, pieces fly the way it was going,
-		-- whatever the clip. A limb that was hardly moving sideways keeps the clip's own direction.
-		local swept = record.tipVel
-		if swept and swept.Magnitude > CUT_SWEEP then
-			way = swept.Unit
+		for set, degrees in cut.angles do
+			local angle = math.rad(degrees)
+			local way = right * math.cos(angle) + UP * math.sin(angle)
+			-- ALIGNED TO THE HAND: a single cut follows the limb when it was really sweeping across the attacker's view
+			-- at the contact, whatever the clip. A limb going straight in (a punch) keeps the clip's own direction.
+			local swept = record.tipVel
+			if swept and #cut.angles == 1 then
+				local flat = swept - away * swept:Dot(away)
+				if flat.Magnitude > CUT_SWEEP then
+					way = flat.Unit
+				end
+			end
+			-- the three marks of this set: side by side across the cut, each shifted a little along it
+			local across = way:Cross(away).Unit
+			for i = 1, 3 do
+				local shift = (i - 2) * tall
+				anchors["mark" .. set .. i] = {
+					cframe = M1Fx.frame(
+						at + across * shift * cut.gap + way * shift * cut.lead,
+						way,
+						away
+					),
+				}
+			end
+			if set == 1 then
+				anchors.cut = { cframe = M1Fx.frame(at, way, away) }
+			end
 		end
-		anchors.cut = { cframe = M1Fx.frame(at, way, away) }
-	else
-		anchors.cut = anchors.torso
 	end
 	M1Fx.play(torso, layers, kit.palette, anchors, o)
 	return true

@@ -1340,38 +1340,103 @@ Sets.Beast = build({
 	ring = Lib.RingBurstInk,
 })
 
--- BEAST'S CLAWS, SECOND BUILD (2026-12-05), started again from the references and not edited from the first.
--- The owner on the first build: "they seem pretty hard to see, and im also unsure if the vfx is aligned", then "please
--- dont edit the claws, just keep remaking it until they look good like the references cuz right now its not it".
--- WHAT THE FIRST BUILD GOT WRONG. It put a flat drawing of three marks on the victim's chest, turned to a fixed
--- diagonal on the screen. Nothing tied it to the hand, so it could not be aligned, and a soft see-through drawing over
--- a lit body is faint. In every reference the marks are not a picture ON the target: they are the PATH the three claw
--- tips took THROUGH it. Marvel Rivals' Wolverine (the other session's study, plan "11 Beast claw string"): "each cut
--- leaves three thin parallel white arcs in the air". The owner's purple still: three ribbons passing through the body,
--- curving with the arm. Marani's R6 claw clip: the white crescent rides the swiping arm.
--- SO THE MARKS ARE THE RIBBONS. Three ribbons, one off each claw tip, drawn along the hand's real path (M1Play), shaped
--- like a claw mark (thin at the tip, full a quarter back, thin at the tail), each a red-orange ribbon with a thinner
--- white-hot one down its middle. The cut goes THROUGH: the ribbons keep drawing past the strike for as long as the
--- hand sweeps, and each bit stays about a fifth of a second, so the whole arc hangs in the air for a moment after the
--- hand has gone. They are aligned by construction: they are where the claws went.
--- THE HIT is then small, and each layer has a job:
---   flash      the contact itself, three frames
---   sparks     thrown the way the hand was really going, with heavy drag, half white and half in the claws' hue
---   embers     (last hit) a few hot specks drifting up
--- This needs the slash clips (the hand passing through the target; being keyed by the other session). On the old
--- punch clips the fist goes straight out and back, so the three ribbons are short straight lines.
+-- BEAST'S CLAWS, THIRD BUILD (2026-12-05), made by putting each render NEXT TO the owner's reference still and
+-- changing it until the two matched (the comparison: study/refs/vfx_m1/beast/claws/compare_v3_ref_left_ours_right.jpg).
+-- The owner on the second build (ribbons off the claw tips): "super glowy like a glow stick and it looks like weird
+-- line trails following the fist rather than a claw attack. please please please follow the references whenever you
+-- make something, dont just make it based off pure word advice or calculations".
+-- WHAT THE REFERENCE IS (the owner's first still, the pink set): three marks side by side, each VERY thin (its
+-- thickest point about a twenty-fifth of its length), white-hot only along its middle half, a saturated hue outside
+-- that, and dark hairline tails at both ends; the three are staggered along the cut and the middle one is longest.
+-- HOW EACH MARK IS BUILT: one crisp tapered streak drawn three times on the same spot at three lengths: a long deep-red
+-- one (the tails), a shorter one in the claws' hue, and a short white one (the centre). A fourth, fat and nearly
+-- see-through, is the halo. Each mark lies along the cut in the world (it points the way the cut travels), so it is
+-- aligned from every camera, and the three sit side by side across the cut.
+-- It does not depend on the swing clip: the marks stand across the victim at the contact, as in the references.
+-- EVERY LAYER HAS A JOB: tail, hue, core and halo are the mark; the flash is the contact; the sparks fly along the cut;
+-- the embers (last hit) drift up out of the cross. Nothing on the swing: a bare hand shows nothing in the references,
+-- and ribbons on a punch read as lines following the fist.
+-- Still different from the reference: its marks bow gently and these are straight (a particle cannot bend).
 do
 	local P = Sets.Beast.palette
-	P.claw = Color3.fromRGB(255, 84, 36) -- hot red-orange: the one hue round the white centre (the owner's third still)
-	P.clawDeep = Color3.fromRGB(190, 30, 12) -- the tail of a mark
+	P.claw = Color3.fromRGB(255, 70, 40) -- the one hue round the white centre
+	P.clawDeep = Color3.fromRGB(150, 16, 10) -- the dark tails
 	P.ember = Color3.fromRGB(255, 150, 60)
+	local THIN = { { 0, -0.15 }, { 1, -0.15 } } -- a little thinner and longer than the streak is drawn
+	local FAT = { { 0, 0.9 }, { 1, 0.9 } } -- the halo: the same streak, short and fat
+	-- one streak of a mark: `long` in torso heights; it snaps from just over half length to full in two frames, holds,
+	-- then fades
+	local function streak(name: string, at: string, colour: string, long: number, extra: any): any
+		local layer: any = {
+			name = name,
+			tex = Lib.PfStreak,
+			at = at,
+			orient = "along",
+			size = { { 0, long * 0.55 }, { 0.085, long }, { 1, long } },
+			life = { 0.38 },
+			count = 1,
+			colour = colour,
+			bright = 2.4,
+			emit = 0.5,
+			transp = { { 0, 0 }, { 0.45, 0 }, { 1, 1 } },
+			speed = { 0.02 }, -- only so the streak has a direction to lie along
+			spread = { 0, 0 },
+			squash = THIN,
+			z = 1.8,
+		}
+		for key, value in extra do
+			layer[key] = value
+		end
+		return layer
+	end
+	-- the three marks of one set (`set` is 1 or 2: M1Play places anchors "mark<set><1..3>" side by side across the cut)
+	local function marks(set: number, scale: number): { any }
+		local layers = {}
+		for i = 1, 3 do
+			local at = "mark" .. set .. i
+			local tag = " " .. set .. i
+			local k = scale * (if i == 2 then 1 else 0.9) -- the middle mark is the longest
+			table.insert(
+				layers,
+				streak("halo" .. tag, at, "claw", 2 * k, {
+					bright = 2,
+					emit = 1,
+					transp = { { 0, 0.8 }, { 0.45, 0.8 }, { 1, 1 } },
+					squash = FAT,
+					z = 1.4,
+				})
+			)
+			table.insert(
+				layers,
+				streak(
+					"tail" .. tag,
+					at,
+					"clawDeep",
+					2.75 * k,
+					{ bright = 1.4, emit = 0.1, z = 1.6 }
+				)
+			)
+			table.insert(layers, streak("hue" .. tag, at, "claw", 2.1 * k, {}))
+			table.insert(
+				layers,
+				streak(
+					"core" .. tag,
+					at,
+					"white",
+					1.4 * k,
+					{ bright = 4, emit = 1, z = 2, hot = true }
+				)
+			)
+		end
+		return layers
+	end
 	local function sparks(name: string, colour: string, count: number, cone: number): any
 		return {
 			name = name,
 			tex = Lib.PfStreak,
 			at = "cut",
 			orient = "along",
-			size = { { 0, 0.4, 0.05 }, { 0.1, 0.9, 0.1 }, { 0.45, 0.45, 0.06 }, { 1, 0 } },
+			size = { { 0, 0.3, 0.04 }, { 0.1, 0.6, 0.08 }, { 0.45, 0.3, 0.05 }, { 1, 0 } },
 			life = { 0.2, 0.34 },
 			count = count,
 			colour = colour,
@@ -1401,55 +1466,54 @@ do
 		}
 	end
 	local function slash(): { any }
-		return { flash(1), sparks("sparks", "white", 7, 24), sparks("sparks hot", "claw", 6, 24) }
+		local layers = marks(1, 1)
+		table.insert(layers, flash(1))
+		table.insert(layers, sparks("sparks", "white", 4, 20))
+		table.insert(layers, sparks("sparks hot", "claw", 4, 20))
+		return layers
 	end
+	-- the last hit: two sets crossed, a quarter bigger, sparks all round, a few embers
 	local function cross(): { any }
-		return {
-			flash(1.4),
-			sparks("sparks", "white", 10, 60),
-			sparks("sparks hot", "claw", 9, 60),
-			{
-				name = "embers",
-				tex = Lib.OffCenteredSpec17,
-				at = "torso",
-				size = { { 0, 0.1 }, { 0.2, 0.22, 0.07 }, { 1, 0 } },
-				life = { 0.4, 0.7 },
-				count = 8,
-				colour = "ember",
-				bright = 2.5,
-				emit = 0.6,
-				speed = { 14, 30 },
-				drag = 25,
-				accel = Vector3.new(0, 5, 0),
-				spread = { 180, 180 },
-				z = 1.5,
-			},
-		}
+		local layers = marks(1, 1.25)
+		for _, layer in marks(2, 1.25) do
+			table.insert(layers, layer)
+		end
+		table.insert(layers, flash(1.4))
+		table.insert(layers, sparks("sparks", "white", 8, 180))
+		table.insert(layers, sparks("sparks hot", "claw", 7, 180))
+		table.insert(layers, {
+			name = "embers",
+			tex = Lib.OffCenteredSpec17,
+			at = "torso",
+			size = { { 0, 0.1 }, { 0.2, 0.22, 0.07 }, { 1, 0 } },
+			life = { 0.4, 0.7 },
+			count = 8,
+			colour = "ember",
+			bright = 2.5,
+			emit = 0.6,
+			speed = { 14, 30 },
+			drag = 25,
+			accel = Vector3.new(0, 5, 0),
+			spread = { 180, 180 },
+			z = 1.5,
+		})
+		return layers
 	end
-	-- The string agreed in the other session's plan: left hand falling, right hand rising, left hand falling flatter,
-	-- both hands in an X. `angle` is only the fallback for a hand that is hardly moving: the way the cut travels as
-	-- the attacker sees it, degrees anticlockwise from their right. With a real slash the sparks follow the hand.
+	-- The string agreed in the other session's plan ("11 Beast claw string"): left hand falling, right hand rising,
+	-- left hand falling flatter, both hands in an X. `angles`: the way each set's cut travels as the attacker sees it,
+	-- degrees anticlockwise from their right (315 = from upper left down to lower right). `gap` and `lead` (torso
+	-- heights): how far apart the three marks sit across the cut, and how far each is shifted along it.
 	Sets.Beast.cuts = {
-		BstHit1 = { angle = 315, layers = slash() },
-		BstHit2 = { angle = 135, layers = slash() },
-		BstHit3 = { angle = 340, layers = slash() },
-		BstHit4 = { angle = 270, layers = cross() },
+		BstHit1 = { angles = { 315 }, gap = 0.32, lead = 0.2, layers = slash() },
+		BstHit2 = { angles = { 135 }, gap = 0.32, lead = 0.2, layers = slash() },
+		BstHit3 = { angles = { 340 }, gap = 0.32, lead = 0.2, layers = slash() },
+		BstHit4 = { angles = { 315, 225 }, gap = 0.36, lead = 0.2, layers = cross() },
 	}
-	Sets.Beast.hit = slash()
-	-- THE CLAW MARKS: three lens-shaped ribbons off the claw tips, each with a white-hot core.
-	Sets.Beast.trail = {
-		width = 0.44, -- at 0.34 the white core filled most of it and the marks read white with a thin orange edge
-		life = 0.2,
-		colours = { "claw", "claw", "clawDeep" },
-		bright = 2.6,
-		emit = 0.7,
-		transp = 0,
-		lens = true,
-		through = true,
-		core = { width = 0.1, colours = { "white", "white", "hot" }, bright = 4 },
-		tips = 3,
-		gap = 0.42,
-	}
+	-- any other M1 of the kit (the counter, the dash punch): M1Play gives it one cut straight across
+	Sets.Beast.cuts.default = { angles = { 0 }, gap = 0.32, lead = 0.2, layers = slash() }
+	Sets.Beast.hit = Sets.Beast.cuts.default.layers
+	Sets.Beast.trail = nil
+	Sets.Beast.swing = {}
 end
 
 -- DRAGON: an ember flare and a short fire arc; a gold flame burst and feathers of fire on the torso.
