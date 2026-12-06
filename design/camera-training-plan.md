@@ -252,6 +252,34 @@ One thing to keep apart from this: on 2026-11-18 the owner rejected a knockback 
 three quarters of a second of a near-still wide view with nothing happening. A sink-in is tight, alive, and ends
 in a release at full speed.
 
+## Motion ladders 4 and 5, made 2026-12-06 from the anime study (answers pending)
+
+The owner said yes to the two replacement ladders, and during the work removed a rule I had been carrying:
+"ultimates dont need to be 3 seconds pls remove that rule. it was just direction for a specific one". So the
+sink-in ladder runs longer than first planned.
+
+Same scene and bodies as before. Every version: the light-hit view through the wind-up, a push-in arriving on
+the close view at contact, then the SINK-IN: the fist stays on the target, the target does not travel, the camera
+creeps in about six percent, and the picture shakes hard on contact and dies away. Then the release. The shake
+and the flash are added by the playback script the way the game adds them; the cameras are keyed in Eclipse.
+Films: `study/masterclass/Camera motion ladder 4 - how long the hit sinks in.mp4` and
+`5 - three ways to release the hit.mp4`, rebuilt by `tools/camladder_films2.sh`.
+
+- Ladder 4, the length of the sink-in: 6, 15, 24, 36, 54, 84, 132 frames, which is 0.10, 0.25, 0.40, 0.60, 0.90,
+  1.4 and 2.2 seconds. The release is the same in all seven: a two-frame white flash and a cut to a locked wide
+  view about six times wider, which the target slides across.
+- Ladder 5, the release, with the sink-in fixed at 0.6 seconds. Version 1 is a smooth pull-out to the wide in 22
+  frames with no flash. Version 2 is the flash and a cut to the locked wide. Version 3 is the flash and a cut to
+  a shot that travels beside the target for 14 frames, then a cut to the wide for the stop.
+
+My guesses before the owner answers: sink-in best 4 (0.6 s), accepted 3 to 5; release best 3, then 2, with 1
+rejected.
+
+What these films cannot show, and it matters: in every anime sink-in something moves on every frame (redrawn
+lines, lightning, rain). These stand-ins have no effects, so the sink-in here is a close view with a shake and a
+slow creep and nothing else. A long sink-in will look emptier in these films than it would in a finished
+cutscene. I checked the cut frames and the release against sampled frames; I could not watch them at speed.
+
 ## The plan
 
 ### Part 1: one route for every cutscene camera, with your picture-based approval before any motion
