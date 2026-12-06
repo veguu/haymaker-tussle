@@ -7,7 +7,7 @@
 -- These replace effects made of solid sphere parts (the user, 2026-11-13: no solid 3D clouds; 2026-11-14:
 -- basic, plain, no rings with lines coming out of them).
 --
--- GUST (after the wind ring in Scrippage's "Weapon Switcher", YouTube UOoYfyJhQN8, frames 97-126: a
+-- GUST, as first built (after the wind ring in Scrippage's "Weapon Switcher", YouTube UOoYfyJhQN8, frames 97-126: a
 -- thin hollow ring that opens fast, slows, and fades as it widens): a thin ring standing square to the
 -- punch, a second smaller one two frames later, five thin lines trailing back, three small puffs.
 --
@@ -18,23 +18,36 @@
 --
 -- TRAIL: soft grey puffs left along the path of a body that has been launched, for a moment.
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Lib = require(ReplicatedStorage.Shared.Config.VfxLibrary)
 local FxKit = require(script.Parent.FxKit)
 
 local AirFx = {}
 
-local Tex = FxKit.Tex
+-- 2026-12-05, the remake of every effect: the gust, the bump, the trail and the drift puff are built from
+-- library textures. The blink still uses the old self-drawn ones (Old): it belongs to a skill and is
+-- remade with the skills.
+local Tex = {
+	Arc = Lib.VsGroundWind.id, -- a thin broken circle of tapered crescents
+	Glow = Lib.MxGlow.id, -- a soft round glow
+	Streak = Lib.PfStreak.id, -- one thin streak
+	Wisp = Lib.WispTornGrey.id, -- flipbook, 4 x 4: a torn wisp of fog
+}
+local Old = FxKit.Tex
 local fade, keys, curve = FxKit.fade, FxKit.keys, FxKit.curve
 
--- A plain smoke puff layer: plays the flipbook once, swelling a little and fading.
+-- A wisp layer: plays the flipbook once, swelling a little and fading. Faint on purpose (the owner,
+-- 2026-12-05: dust is "a foggy wisp", "transparent clouds ... they shouldnt be that visible").
 local function puffs(emitter: ParticleEmitter)
 	emitter.FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4
 	emitter.FlipbookMode = Enum.ParticleFlipbookMode.OneShot
 	emitter.Color = ColorSequence.new(FxKit.SMOKE_GREY)
-	emitter.LightEmission = 0.3
+	emitter.LightEmission = 0
 	emitter.Rotation = NumberRange.new(0, 360)
 	emitter.RotSpeed = NumberRange.new(-40, 40)
 	emitter.Drag = 3
-	emitter.Transparency = fade(0, 0.3, 0.6, 0.5, 1, 1)
+	emitter.Transparency = fade(0, 0.6, 0.6, 0.75, 1, 1)
 end
 
 -- A line layer shot from a part's front face, lying along its flight.
@@ -43,7 +56,6 @@ local function shot(emitter: ParticleEmitter)
 	emitter.EmissionDirection = Enum.NormalId.Front
 	emitter.Drag = 5
 	emitter.Brightness = 2
-	emitter.Squash = NumberSequence.new(-1.26)
 	emitter.Transparency = fade(0, 0.05, 0.6, 0.15, 1, 1)
 end
 
@@ -53,24 +65,33 @@ local gusts = FxKit.pool("HT_AirGustFx", 4, function(parent, add)
 	local at = FxKit.attach(plate)
 	local lines = FxKit.hiddenPart("HT_AirGustLines", Vector3.new(1.8, 2.4, 0.2), parent)
 
-	-- 0 f. The ring: opens fast, slows, fades as it widens. 2 f: a second, smaller one.
-	local ring = add(at, "Ring", Tex.Circle, 1, 0, keys(0, 0.8, 0.35, 2.2, 1, 3), { flat = true })
-	ring.Lifetime = NumberRange.new(0.2)
-	ring.Rotation = NumberRange.new(0, 360)
-	ring.Brightness = 1.8
-	ring.Transparency = fade(0, 0.1, 0.5, 0.4, 1, 1)
-	local second =
-		add(at, "SecondRing", Tex.Circle, 1, 2, keys(0, 0.5, 0.35, 1.4, 1, 1.9), { flat = true })
-	second.Lifetime = NumberRange.new(0.18)
-	second.Rotation = NumberRange.new(0, 360)
-	second.Brightness = 1.5
-	second.Transparency = fade(0, 0.2, 0.5, 0.5, 1, 1)
+	-- Thin arcs standing square to the punch, one inside the next, all turning the same way: each a
+	-- little wider and a little longer-lived, so they open as one ring and thin out (matched to the
+	-- reference's frames 10 to 15, study/refs/vfx_move/gust_ref_1.55s.jpg).
+	for index = 1, 4 do
+		local arc = add(
+			at,
+			"Arc" .. index,
+			Tex.Arc,
+			1,
+			0,
+			keys(0, 1 + index * 0.3, 0.2, 2 + index * 0.5, 1, 2.8 + index * 0.7),
+			{ flat = true }
+		)
+		arc.Lifetime = NumberRange.new(0.2 + index * 0.03)
+		arc.Rotation = NumberRange.new(index * 100)
+		arc.RotSpeed = NumberRange.new(120)
+		arc.LockedToPart = true
+		arc.LightEmission = 0.4
+		arc.Brightness = 3
+		arc.Transparency = fade(0, 0, 0.5, 0.2, 1, 1)
+	end
 
 	-- 1 f. Five thin lines trailing back (about 4 studs long).
 	local trail = add(
 		lines,
 		"Lines",
-		Tex.Needle,
+		Tex.Streak,
 		5,
 		1,
 		curve(0, 0.75, 0.25, 0.25, 0.9, 0.3, 1, 0.7, 0.2),
@@ -78,21 +99,6 @@ local gusts = FxKit.pool("HT_AirGustFx", 4, function(parent, add)
 	)
 	shot(trail)
 	trail.Lifetime = NumberRange.new(0.1, 0.16)
-
-	-- 1 f. Three small puffs drifting back.
-	local smoke = add(
-		lines,
-		"Puffs",
-		Tex.Smoke,
-		3,
-		1,
-		curve(0, 0.6, 0.2, 0.4, 1, 0.3, 1, 1.3, 0.4),
-		{ speed = NumberRange.new(3, 7) }
-	)
-	puffs(smoke)
-	smoke.EmissionDirection = Enum.NormalId.Front
-	smoke.SpreadAngle = Vector2.new(25, 25)
-	smoke.Lifetime = NumberRange.new(0.25, 0.35)
 
 	return { plate = plate, lines = lines }
 end)
@@ -102,7 +108,7 @@ local leaves = FxKit.pool("HT_AirBlinkOutFx", 3, function(parent, add)
 	local at = FxKit.attach(center)
 
 	-- 0 f. An upright line that grows tall and hair-thin: the body closing to nothing.
-	local line = add(at, "Line", Tex.Needle, 1, 0, keys(0, 1.6, 1, 2.2))
+	local line = add(at, "Line", Old.Needle, 1, 0, keys(0, 1.6, 1, 2.2))
 	line.Lifetime = NumberRange.new(0.12)
 	line.Rotation = NumberRange.new(90)
 	line.Squash = fade(0, -0.6, 1, -1.8) -- about 5 studs tall at first, 15 and hair-thin at the end
@@ -111,7 +117,7 @@ local leaves = FxKit.pool("HT_AirBlinkOutFx", 3, function(parent, add)
 	line.Transparency = fade(0, 0, 0.6, 0.1, 1, 1)
 
 	-- 0 f. A ring closing on it.
-	local ring = add(at, "Ring", Tex.Circle, 1, 0, keys(0, 2.6, 0.6, 1, 1, 0.3))
+	local ring = add(at, "Ring", Old.Circle, 1, 0, keys(0, 2.6, 0.6, 1, 1, 0.3))
 	ring.Lifetime = NumberRange.new(0.1)
 	ring.Rotation = NumberRange.new(0, 360)
 	ring.Brightness = 1.8
@@ -126,12 +132,12 @@ local arrivals = FxKit.pool("HT_AirBlinkInFx", 3, function(parent, add)
 	local lines = FxKit.hiddenPart("HT_AirBlinkLines", Vector3.new(1.2, 2.6, 0.2), parent)
 
 	-- 0 f. A white spot and an upright four-point star, gone in seven frames.
-	local core = add(at, "Core", Tex.Glow, 1, 0, keys(0, 1.4, 0.3, 2, 1, 0.8))
+	local core = add(at, "Core", Old.Glow, 1, 0, keys(0, 1.4, 0.3, 2, 1, 0.8))
 	core.Lifetime = NumberRange.new(0.07)
 	core.Brightness = 3
 	core.ZOffset = 1
 	core.Transparency = fade(0, 0, 0.5, 0.15, 1, 1)
-	local star = add(at, "Star", Tex.Star, 1, 0, keys(0, 2.6, 0.3, 2, 1, 0))
+	local star = add(at, "Star", Old.Star, 1, 0, keys(0, 2.6, 0.3, 2, 1, 0))
 	star.Lifetime = NumberRange.new(0.12)
 	star.Rotation = NumberRange.new(0)
 	star.Brightness = 3
@@ -139,7 +145,7 @@ local arrivals = FxKit.pool("HT_AirBlinkInFx", 3, function(parent, add)
 	star.Transparency = fade(0, 0, 0.8, 0.1, 1, 1)
 
 	-- 1 f. A ring opening from the spot.
-	local ring = add(at, "Ring", Tex.Circle, 1, 1, keys(0, 0.8, 0.4, 2.2, 1, 2.8))
+	local ring = add(at, "Ring", Old.Circle, 1, 1, keys(0, 0.8, 0.4, 2.2, 1, 2.8))
 	ring.Lifetime = NumberRange.new(0.14)
 	ring.Rotation = NumberRange.new(0, 360)
 	ring.Brightness = 1.8
@@ -150,20 +156,21 @@ local arrivals = FxKit.pool("HT_AirBlinkInFx", 3, function(parent, add)
 	local across = add(
 		lines,
 		"Across",
-		Tex.Needle,
+		Old.Needle,
 		3,
 		0,
 		curve(0, 1.2, 0.3, 0.25, 1.4, 0.4, 1, 1.1, 0.3),
 		{ speed = NumberRange.new(10, 25), flag = "across" }
 	)
 	shot(across)
+	across.Squash = NumberSequence.new(-1.26)
 	across.Lifetime = NumberRange.new(0.1, 0.14)
 
 	-- 2 f. Two small puffs where they arrive.
 	local smoke = add(
 		at,
 		"Puffs",
-		Tex.Smoke,
+		Old.Smoke,
 		2,
 		2,
 		curve(0, 0.6, 0.2, 0.4, 1.1, 0.3, 1, 1.4, 0.4),
@@ -176,8 +183,9 @@ local arrivals = FxKit.pool("HT_AirBlinkInFx", 3, function(parent, add)
 	return { center = center, lines = lines }
 end)
 
---- The gust behind a punch thrown in the air at `position`, the punch going along `direction`.
-function AirFx.gust(position: Vector3, direction: Vector3)
+--- The gust behind a punch thrown in the air at `position`, the punch going along `direction`. `scale` and
+--- `show` (both 1 if nil) are its size and how visible it is, from how fast the puncher is moving.
+function AirFx.gust(position: Vector3, direction: Vector3, scale: number?, show: number?)
 	if direction.Magnitude < 0.01 then
 		return
 	end
@@ -191,7 +199,7 @@ function AirFx.gust(position: Vector3, direction: Vector3)
 	-- The lines are about 4 studs long, so their source sits half a line along.
 	local from = behind + back * 2
 	lines.CFrame = CFrame.lookAt(from, from + back)
-	FxKit.fire(rig, 1)
+	FxKit.fire(rig, scale or 1, nil, nil, nil, show)
 end
 
 --- Where a blink leaves from: the body closes to an upright line.
@@ -230,7 +238,7 @@ function AirFx.trail(part: BasePart, seconds: number)
 	if not trailing or trailing.emitter.Parent ~= part then
 		local emitter = Instance.new("ParticleEmitter")
 		emitter.Name = "HT_AirTrail"
-		emitter.Texture = Tex.Smoke
+		emitter.Texture = Tex.Wisp
 		emitter.Enabled = false
 		emitter.Rate = 22
 		emitter.LightInfluence = 0
@@ -258,8 +266,8 @@ function AirFx.trail(part: BasePart, seconds: number)
 	end)
 end
 
--- BUMP: two fighters knocking into each other. A small white spot, one thin ring and four small
--- puffs. Nobody is hurt, so it is smaller and softer than a hit.
+-- BUMP: two fighters knocking into each other. A small white spot and a thin broken ring (the small
+-- puffs it had read as grey scraps and were taken out, 2026-12-05). Nobody is hurt, so it is smaller and softer than a hit.
 local bumps = FxKit.pool("HT_AirBumpFx", 4, function(parent, add)
 	local center = FxKit.hiddenPart("HT_AirBump", Vector3.new(0.2, 0.2, 0.2), parent)
 	local at = FxKit.attach(center)
@@ -270,24 +278,11 @@ local bumps = FxKit.pool("HT_AirBumpFx", 4, function(parent, add)
 	core.ZOffset = 1
 	core.Transparency = fade(0, 0.1, 0.5, 0.25, 1, 1)
 
-	local ring = add(at, "Ring", Tex.Circle, 1, 0, keys(0, 0.9, 0.4, 2, 1, 2.6))
-	ring.Lifetime = NumberRange.new(0.14)
+	local ring = add(at, "Ring", Tex.Arc, 2, 0, keys(0, 0.9, 0.2, 2, 1, 2.6))
+	ring.Lifetime = NumberRange.new(0.18)
 	ring.Rotation = NumberRange.new(0, 360)
 	ring.Brightness = 1.6
 	ring.Transparency = fade(0, 0.15, 0.5, 0.45, 1, 1)
-
-	local smoke = add(
-		at,
-		"Puffs",
-		Tex.Smoke,
-		4,
-		1,
-		curve(0, 0.7, 0.2, 0.4, 1.3, 0.4, 1, 1.7, 0.5),
-		{ speed = NumberRange.new(2, 6) }
-	)
-	puffs(smoke)
-	smoke.SpreadAngle = Vector2.new(180, 180)
-	smoke.Lifetime = NumberRange.new(0.28, 0.4)
 
 	return { center = center }
 end)
@@ -299,7 +294,7 @@ local drifts = FxKit.pool("HT_AirDriftFx", 8, function(parent, add)
 	local smoke = add(
 		center,
 		"Puff",
-		Tex.Smoke,
+		Tex.Wisp,
 		1,
 		0,
 		curve(0, 0.8, 0.2, 0.4, 1.6, 0.4, 1, 2.2, 0.5),
@@ -313,21 +308,22 @@ local drifts = FxKit.pool("HT_AirDriftFx", 8, function(parent, add)
 	return { center = center }
 end)
 
---- Two fighters bumping at `position`. `scale` is how hard (1 = an ordinary knock).
-function AirFx.bump(position: Vector3, scale: number)
+--- Two fighters bumping at `position`. `scale` is how hard (1 = an ordinary knock); `show` (1 if nil) is how
+--- visible it is.
+function AirFx.bump(position: Vector3, scale: number, show: number?)
 	local rig = bumps.take()
 	local center = rig.parts.center :: Part
 	center.CFrame = CFrame.new(position)
-	FxKit.fire(rig, scale)
+	FxKit.fire(rig, scale, nil, nil, nil, show)
 end
 
---- One puff of drift smoke at `position`, leaving along `drift`.
-function AirFx.puff(position: Vector3, drift: Vector3)
+--- One puff of drift smoke at `position`, leaving along `drift`. `scale` and `show` are 1 if nil.
+function AirFx.puff(position: Vector3, drift: Vector3, scale: number?, show: number?)
 	local rig = drifts.take()
 	local center = rig.parts.center :: Part
 	local way = FxKit.flat(drift)
 	center.CFrame = CFrame.lookAt(position, position + way)
-	FxKit.fire(rig, 1)
+	FxKit.fire(rig, scale or 1, nil, nil, nil, show)
 end
 
 -- RIBBON. A plain wide streak behind a part for a moment (the body an uppercut has thrown). One

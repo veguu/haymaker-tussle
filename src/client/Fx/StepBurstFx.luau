@@ -127,8 +127,9 @@ end)
 
 --- A burst on the floor under `position` (nothing if there's no floor within reach). `scale` is its
 --- size against the reference's (1 = 2.7 character heights wide at its widest). heavy is a body
---- slammed into the floor: lines thrown up and a few faint wisps.
-function StepBurstFx.play(position: Vector3, scale: number, heavy: boolean?)
+--- slammed into the floor: lines thrown up and a few faint wisps. `show` (0 to 1, 1 if nil) is how visible
+--- it is: a slow or weak movement gets a smaller, fainter burst (Core/MoveFxScale).
+function StepBurstFx.play(position: Vector3, scale: number, heavy: boolean?, show: number?)
 	local at = FxKit.floorUnder(position, FLOOR_REACH)
 	if not at then
 		return
@@ -137,7 +138,7 @@ function StepBurstFx.play(position: Vector3, scale: number, heavy: boolean?)
 	local floor = rig.parts.floor :: Part
 	floor.CFrame = CFrame.new(at + Vector3.new(0, LIFT, 0))
 	floor.Size = Vector3.new(WIDTH * scale, 0.2, WIDTH * scale)
-	FxKit.fire(rig, scale, nil, { heavy = heavy == true })
+	FxKit.fire(rig, scale, nil, { heavy = heavy == true }, nil, show)
 end
 
 --- Builds every rig ahead of the first burst, so the textures are loaded by then.

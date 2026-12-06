@@ -15,11 +15,22 @@
 -- (after Hazaze's "Frigid Rush", YouTube 2fwT64lFtao, frames 164-179), white lines thrown back the
 -- way the punch came from, and a few sparkles that sit and shrink.
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Lib = require(ReplicatedStorage.Shared.Config.VfxLibrary)
 local FxKit = require(script.Parent.FxKit)
 
 local ClashFx = {}
 
-local Tex = FxKit.Tex
+-- 2026-12-05, the remake of every effect: the same two effects from library textures instead of the
+-- self-drawn FxKit ones. Today PULSE is what a landed counter shows and REPEL what a blocked hit shows
+-- (MoveController, DefenceResult).
+local Tex = {
+	Arc = Lib.VsGroundWind.id, -- a thin broken circle of tapered crescents
+	Glow = Lib.MxGlow.id, -- a soft round glow
+	Streak = Lib.PfStreak.id, -- one thin streak
+	Star = Lib.PfSparkle.id, -- a small four-point star
+}
 local fade, keys, curve = FxKit.fade, FxKit.keys, FxKit.curve
 
 -- The pulse's spikes: angle (degrees), how far out the middle sits (studs), Size. Each is 2.55 times
@@ -47,9 +58,12 @@ local pulses = FxKit.pool("HT_ClashPulseFx", 6, function(parent, add)
 	-- 0 f. Six short spikes round it: full length at once, then shrinking away from the spot.
 	local spikes =
 		FxKit.placed(add, center, "Spike", PULSE_SPIKES, 0, -0.35, NumberRange.new(0.07, 0.12))
+	for _, spike in spikes do
+		spike.emitter.Texture = Tex.Streak
+	end
 
 	-- 1 f. The small thin ring, opening from the middle. A plain circle.
-	local ring = add(at, "Ring", Tex.Circle, 1, 1, keys(0, 1.2, 0.5, 2.6, 1, 3.2))
+	local ring = add(at, "Ring", Tex.Arc, 1, 1, keys(0, 1.2, 0.5, 2.6, 1, 3.2))
 	ring.Lifetime = NumberRange.new(0.1)
 	ring.Rotation = NumberRange.new(0, 360)
 	ring.Brightness = 1.5
@@ -65,14 +79,14 @@ local repels = FxKit.pool("HT_ClashRepelFx", 3, function(parent, add)
 	local lines = FxKit.hiddenPart("HT_ClashRepelLines", Vector3.new(1.6, 2.2, 0.2), parent)
 
 	-- 0 f. The cue: a cross flare, one long thin line across and a shorter upright one.
-	local across = add(at, "FlareAcross", Tex.Needle, 1, 0, keys(0, 2.6, 1, 2.2))
+	local across = add(at, "FlareAcross", Tex.Streak, 1, 0, keys(0, 2.6, 1, 2.2))
 	across.Lifetime = NumberRange.new(0.07)
 	across.Rotation = NumberRange.new(0)
 	across.Squash = NumberSequence.new(-1.5) -- about 15 studs long
 	across.Brightness = 3
 	across.ZOffset = 1.5
 	across.Transparency = fade(0, 0, 0.5, 0.1, 1, 1)
-	local upright = add(at, "FlareUp", Tex.Needle, 1, 0, keys(0, 1.6, 1, 1.3))
+	local upright = add(at, "FlareUp", Tex.Streak, 1, 0, keys(0, 1.6, 1, 1.3))
 	upright.Lifetime = NumberRange.new(0.07)
 	upright.Rotation = NumberRange.new(90)
 	upright.Squash = NumberSequence.new(-1.5) -- about 9 studs tall
@@ -81,7 +95,7 @@ local repels = FxKit.pool("HT_ClashRepelFx", 3, function(parent, add)
 	upright.Transparency = fade(0, 0.1, 0.5, 0.25, 1, 1)
 
 	-- 1 f. The ring: widens and thins while it fades. Kept small enough not to dip under the floor.
-	local ring = add(at, "Ring", Tex.Circle, 1, 1, keys(0, 2.2, 0.4, 3.6, 1, 4.6))
+	local ring = add(at, "Ring", Tex.Arc, 1, 1, keys(0, 2.2, 0.4, 3.6, 1, 4.6))
 	ring.Lifetime = NumberRange.new(0.27)
 	ring.Rotation = NumberRange.new(0, 360)
 	ring.Brightness = 2
@@ -99,7 +113,7 @@ local repels = FxKit.pool("HT_ClashRepelFx", 3, function(parent, add)
 	local back = add(
 		lines,
 		"Back",
-		Tex.Needle,
+		Tex.Streak,
 		6,
 		1,
 		curve(0, 1.4, 0.4, 0.25, 1.7, 0.5, 1, 1.2, 0.4),
