@@ -18,7 +18,9 @@ local RunService = game:GetService("RunService")
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local BumpPredict = require(ReplicatedStorage.Shared.BumpPredict)
+local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local Combat = require(ReplicatedStorage.Shared.Core.Combat)
+local Moves = require(ReplicatedStorage.Shared.Core.Moves)
 local Net = require(ReplicatedStorage.Shared.Net)
 local FeelTap = require(ReplicatedStorage.Shared.FeelTap)
 local Combatants = require(script.Parent.Parent.Combatants)
@@ -122,6 +124,11 @@ end
 -- Up in the air over nothing and not coming down, for FLY_SECONDS in a row.
 local FLY_SECONDS = 6
 local aloft: { [Player]: { y: number, seconds: number } } = setmetatable({}, { __mode = "k" }) :: any
+
+-- THE KNOCK LOCK (Core/Moves.knockLockShortest, Config/CombatConfig.Knock): the last hit's launch on each body.
+local lastHit: { [Model]: { at: number, speed: number } } = setmetatable({}, { __mode = "k" }) :: any
+local knockCfg: any = (CombatConfig :: any).Knock
+local moveCfg: any = (CombatConfig :: any).Movement
 local function watchFlying()
 	for _, player in Players:GetPlayers() do
 		local character = player.Character
@@ -151,6 +158,18 @@ local function watchFlying()
 		end
 		aloft[player] = { y = y, seconds = seconds }
 	end
+end
+
+--- Is this fighter still inside a hit's knock lock, so that a dash or a jump from them is refused? Only for as long
+--- as no fair client could be out of it, and only while the server still sees the body travelling (`speed`, its own
+--- measure): a body a wall has stopped is free. The body's owner keeps the real lock (MovementController).
+function KnockbackService:KnockLocked(model: Model, now: number, speed: number): boolean
+	local hit = lastHit[model]
+	if not hit or not (speed > knockCfg.FreeSpeed) then
+		return false
+	end
+	local fastest = moveCfg.KnockbackDecay + moveCfg.KnockbackResist * moveCfg.Acceleration
+	return now - hit.at < Moves.knockLockShortest(knockCfg, hit.speed, fastest)
 end
 
 --- Launches a target. `up` applies if it's on the ground, `airUp` if it's in the air.
@@ -184,6 +203,7 @@ function KnockbackService:Launch(
 		self._remote:FireClient(player, Vector3.new(x, up, z), airUp, speedKeep, selfRecoil)
 		if not selfRecoil then
 			watchLaunch(player, target, x, z)
+			lastHit[target] = { at = os.clock(), speed = math.sqrt(x * x + z * z) }
 		end
 	else
 		Knit.GetService("DummyService"):ApplyKnockback(target, x, z, up, airUp, speedKeep)

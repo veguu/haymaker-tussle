@@ -92,6 +92,35 @@ function Moves.propulsion(cfg: any, charge: number): (number, number)
 		lerp(cfg.StrengthMin, cfg.StrengthMax, share)
 end
 
+--- THE KNOCK LOCK: how long until a knocked fighter may dash or jump again, in seconds; 0 when they may now.
+--- `knockSpeed` is how much of the hit's knock is left (studs/s) and `decay` what it loses every second by itself.
+--- They are locked while more than `FreeSpeed` of it is left. (Holding against the knock fades it faster than this
+--- says, so the real wait can be shorter: ask again each step.)
+function Moves.knockWait(knock: { FreeSpeed: number }, knockSpeed: number, decay: number): number
+	if not (knockSpeed > knock.FreeSpeed) then
+		return 0 -- (written this way round so a speed that is not a number is "free", never a lock that can't end)
+	end
+	return (knockSpeed - knock.FreeSpeed) / math.max(decay, 0.001)
+end
+
+--- The SERVER's side of the knock lock: the shortest time after a launch of `launchSpeed` in which a fighter playing
+--- fair could be free of it. That is the knock fading as fast as it ever can (`fastestDecay`: its own fade plus what
+--- holding against it adds), less a little for lag. The server refuses a dash or jump only inside this time, so it
+--- never refuses a client that was right; the client itself keeps the real lock, from its own body's knock.
+function Moves.knockLockShortest(
+	knock: { FreeSpeed: number, ServerSlack: number },
+	launchSpeed: number,
+	fastestDecay: number
+): number
+	if not (launchSpeed > knock.FreeSpeed) then
+		return 0
+	end
+	return math.max(
+		(launchSpeed - knock.FreeSpeed) / math.max(fastestDecay, 0.001) - knock.ServerSlack,
+		0
+	)
+end
+
 --- How much of its length a dash has covered `u` of the way through its time (0 to 1), as a share from 0 to 1:
 --- what `dashSpeedAt`'s curve adds up to. Half way through its time a front-loaded dash is well past half way.
 function Moves.dashShareAt(mean: number, exit: number, taper: number, u: number): number

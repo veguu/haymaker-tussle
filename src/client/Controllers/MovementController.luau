@@ -92,6 +92,9 @@ local MovementController = Knit.CreateController({
 		meter = 0, -- the velocity meter, 0 to 100: the gear read against top gear (Core/VelocityMeter)
 		gear = 0, -- the same meter (kept under its old name for the readers that still use it)
 		coyote = false, -- just off an edge: a jump pressed now still goes (COYOTE_SECONDS)
+		-- THE KNOCK LOCK: seconds until a hit's knock has faded enough to dash or jump again (Moves.knockWait);
+		-- 0 when free. MoveController reads it.
+		knockWait = 0,
 	},
 })
 
@@ -288,6 +291,7 @@ function MovementController:_bind(
 	-- `id` is the skill to show and tell the server about; a lunge has none.
 	local skillMove: { id: string?, cfg: any, at: number }? = nil
 	local knockGraceUntil = 0
+	local knockLocks = false -- a hit's knock is on this body and has not yet faded to Knock.FreeSpeed
 	local thrownAt = -math.huge -- when a knockback last reached this body (a drag gives way to it)
 	-- The M1 lock holding this body: who, how far in front of them (fixed when it began), and when it was
 	-- last seen, so a string's next punch carries on the same lock rather than starting a new one.
@@ -453,6 +457,7 @@ function MovementController:_bind(
 		state = Momentum.applyKnock(state, cfg, velocity.X, velocity.Z, speedKeep)
 		knockGraceUntil = os.clock() + cfg.KnockbackGraceSeconds
 		thrownAt = os.clock()
+		knockLocks = true -- (a hit, not what your own punch costs you: that path returned above)
 		local grounded = humanoid.FloorMaterial ~= Enum.Material.Air
 		local current = root.AssemblyLinearVelocity
 		-- Never adds lift to someone already rising, so repeated hits can't fly them upward.
@@ -660,6 +665,9 @@ function MovementController:_bind(
 	-- The Dash skill (the Base kit's mobility, Q / B). AbilityController owns the key and calls
 	-- RequestDash; the dash goes on the next step.
 	self._requestDash = function()
+		if self.Hud.knockWait > 0 then
+			return -- the knock lock: no dash out of a slide
+		end
 		propelRequested = true
 	end
 	trove:Add(function()
@@ -864,6 +872,17 @@ function MovementController:_bind(
 		hud.propelLeft =
 			math.max(state.propelCooldownLeft or 0, (self._dashReadyAt or 0) - os.clock(), 0)
 		hud.jumpReadyAt = jumpReadyAt
+		if knockLocks then
+			local knockX, knockZ = state.knockX or 0, state.knockZ or 0
+			hud.knockWait = Moves.knockWait(
+				(CombatConfig :: any).Knock,
+				math.sqrt(knockX * knockX + knockZ * knockZ),
+				cfg.KnockbackDecay
+			)
+			knockLocks = hud.knockWait > 0
+		else
+			hud.knockWait = 0
+		end
 		-- The gear shift (Core/VelocityMeter): the gear sets the speed you can build toward; the 0 to 100
 		-- velocity meter is the gear read against top gear.
 		-- Shift held (never while typing): the meter fills; let go, it drains toward its floor.

@@ -232,6 +232,58 @@ return {
 		)
 	end,
 
+	["a knocked fighter is locked until the knock has faded to the free speed"] = function()
+		local knock, decay = C.Knock, C.Movement.KnockbackDecay
+		-- the string's last hit: locked well past its 0.3 s of hitstun, free before the slide is over
+		local finisher = C.Punch.FinisherLaunch
+		local wait = Moves.knockWait(knock, finisher, decay)
+		assert(near(wait, (finisher - knock.FreeSpeed) / decay), tostring(wait))
+		assert(wait > C.Punch.FinisherHitstun, "the lock adds nothing to the hitstun")
+		assert(wait < finisher / decay, "the lock outlasts the slide itself")
+		-- it runs down as the knock fades, and is over at the free speed
+		assert(Moves.knockWait(knock, finisher - 20, decay) < wait)
+		assert(Moves.knockWait(knock, knock.FreeSpeed, decay) == 0)
+		assert(
+			Moves.knockWait(knock, knock.FreeSpeed - 1, decay) == 0
+				and Moves.knockWait(knock, 0, decay) == 0
+		)
+		assert(Moves.knockWait(knock, knock.FreeSpeed + 0.5, decay) > 0)
+		-- a string's ordinary hit only nudges: it never locks
+		assert(
+			Moves.knockWait(knock, C.Overrides.Punch.Push, decay) == 0,
+			"an ordinary string hit locked the fighter"
+		)
+		-- a free speed of 0 is the whole slide
+		assert(near(Moves.knockWait({ FreeSpeed = 0 }, 60, decay), 60 / decay))
+		-- nonsense in is "free", never a lock that cannot end
+		assert(Moves.knockWait(knock, 0 / 0, decay) == 0)
+		assert(Moves.knockWait(knock, 80, 0) < math.huge)
+	end,
+
+	["the server's knock lock is never longer than a fair client's"] = function()
+		local knock, move = C.Knock, C.Movement
+		local fastest = move.KnockbackDecay + move.KnockbackResist * move.Acceleration
+		for _, launch in { 10, knock.FreeSpeed, 35, 70, 120, 250 } do
+			local server = Moves.knockLockShortest(knock, launch, fastest)
+			-- a client holding against the knock from the first instant: the soonest anyone can be free
+			local t, left = 0, launch
+			while Moves.knockWait(knock, left, move.KnockbackDecay) > 0 do
+				left -= fastest / 240
+				t += 1 / 240
+			end
+			assert(
+				server <= t + 1e-6,
+				`a {launch} launch: the server holds {server} s, a fair client is free at {t}`
+			)
+			-- and it is not so short as to be nothing, for a hit that really sends someone
+			if launch >= 120 then
+				assert(server > 0.3, `a {launch} launch is not held at all`)
+			end
+		end
+		assert(Moves.knockLockShortest(knock, knock.FreeSpeed, fastest) == 0)
+		assert(Moves.knockLockShortest(knock, 0 / 0, fastest) == 0)
+	end,
+
 	["the propulsion is one push, stronger with charge"] = function()
 		local slow, weak = Moves.propulsion(C.Propulsion, 0)
 		local fast, strong = Moves.propulsion(C.Propulsion, 1)

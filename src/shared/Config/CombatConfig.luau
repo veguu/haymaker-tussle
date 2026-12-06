@@ -187,6 +187,18 @@ local CombatConfig = {
 		BodyTall = 6, -- and how far above or below
 	},
 
+	-- THE KNOCK LOCK (the owner, 2026-12-05: "Yes, lock them"). A fighter knocked along the floor by a hit cannot
+	-- dash or jump out of the slide while the knock is still strong. Punching and blocking are not locked. A real
+	-- launching hit already locks every key for its hitstun (0.3 s for the string's last hit); this carries on from
+	-- there. Before it, a fighter hit by the last punch (70 studs/s) could dash away at 0.3 s, still sliding at 52.
+	Knock = {
+		-- studs/s of knock left under which dash and jump come back. 26 is half way, in time, between "free when the
+		-- hitstun ends" and "locked for the whole slide": 0.73 s after the string's last hit. 0 locks the whole slide.
+		-- Holding against the knock fades it faster, so it also frees you sooner. On the Feel tab.
+		FreeSpeed = 26,
+		ServerSlack = 0.1, -- seconds the server lets go early, so a client that was right is never refused for lag
+	},
+
 	-- F. Hold to block: slow, no ordinary knockback, no attacks. M1 while blocking tries a COUNTER: it must
 	-- be pressed within CounterWindow BEFORE the hit lands. A counter sends the hit back at whoever threw it.
 	Block = {

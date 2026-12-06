@@ -159,6 +159,15 @@ local Feel = {
 					step = 0.01,
 				},
 				{
+					-- (how much knock is left when dash and jump come back to a knocked fighter: CombatConfig.Knock)
+					path = "Knock.FreeSpeed",
+					name = "Knock lock ends below",
+					unit = "studs/s",
+					min = 0,
+					max = 80,
+					step = 2,
+				},
+				{
 					-- (every dash, the standing one too: Config/CombatConfig.Dash.OnTheClock says what it is)
 					path = "Dash.OnTheClock",
 					name = "Dash on the clock (0 old, 1 new)",

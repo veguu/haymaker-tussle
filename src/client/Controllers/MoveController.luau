@@ -189,11 +189,14 @@ function MoveController:KnitStart()
 		return (player:GetAttribute("HT_TrainingFree") == true or now >= dashReadyAt)
 			and not endlag:IsBusy()
 			and not movement:IsFlying()
+			and movement.Hud.knockWait <= 0 -- the knock lock: no dash out of a slide (Moves.knockWait)
 	end
 	-- Why a dash was not ready, in a word, for the feel recorder (shared/FeelTap). Only asked while it records.
 	local function dashWhy(ctx: ComboInput.Context?, now: number): string
 		if ctx and not ctx.grounded then
 			return "in the air"
+		elseif movement.Hud.knockWait > 0 then
+			return `knocked {string.format("%.2f", movement.Hud.knockWait)}`
 		elseif endlag:IsBusy() then
 			return `recovering {string.format("%.2f", endlag:BusyUntil() - now)}`
 		elseif movement:IsFlying() then
@@ -243,6 +246,16 @@ function MoveController:KnitStart()
 		{}
 
 	run.jump = function(action, ctx)
+		-- The knock lock: no jump out of a slide (Moves.knockWait).
+		if movement.Hud.knockWait > 0 then
+			if FeelTap.on then
+				FeelTap.note("refuse", {
+					move = "jump",
+					why = `knocked {string.format("%.2f", movement.Hud.knockWait)}`,
+				})
+			end
+			return
+		end
 		local running = ctx.moving
 		local charge = if running
 			then 0
@@ -529,7 +542,8 @@ function MoveController:KnitStart()
 			return combat:ReadyAt() - now
 		end
 		local ready = if player:GetAttribute("HT_TrainingFree") == true then now else dashReadyAt
-		return math.max(ready, endlag:BusyUntil()) - now
+		-- (a dash asked for in the last moment of a knock's lock waits for it, as it does for a recovery)
+		return math.max(math.max(ready, endlag:BusyUntil()) - now, movement.Hud.knockWait)
 	end
 
 	local function perform(

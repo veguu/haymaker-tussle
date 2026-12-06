@@ -305,8 +305,19 @@ function MoveService:KnitStart()
 	local moves: { [string]: (Player, Record, Model, { [string]: number }, Vector3?, number) -> () } =
 		{}
 
+	-- THE KNOCK LOCK (KnockbackService:KnockLocked): no dash and no jump out of a hit's slide.
+	local function knocked(player: Player, character: Model, now: number, move: string): boolean
+		if Knit.GetService("KnockbackService"):KnockLocked(character, now, speedOf(character)) then
+			trace(`{player.Name} {move} refused: still knocked`)
+			return true
+		end
+		return false
+	end
+
 	moves.jump = function(player, record, character, holds, _aim, now)
-		if not nearFloor(character, JUMP_FLOOR_REACH) then
+		if
+			not nearFloor(character, JUMP_FLOOR_REACH) or knocked(player, character, now, "jump")
+		then
 			return
 		end
 		local speed = speedOf(character)
@@ -329,7 +340,11 @@ function MoveService:KnitStart()
 	end
 
 	moves.dash = function(player, record, character, holds, aim, now)
-		if not dashReady(player, record, now) or endlag:IsBusy(character, now) then
+		if
+			not dashReady(player, record, now)
+			or endlag:IsBusy(character, now)
+			or knocked(player, character, now, "dash")
+		then
 			return
 		end
 		record.lastDash = now
@@ -343,7 +358,11 @@ function MoveService:KnitStart()
 	end
 
 	moves.propulsion = function(player, record, character, holds, aim, now)
-		if not dashReady(player, record, now) or endlag:IsBusy(character, now) then
+		if
+			not dashReady(player, record, now)
+			or endlag:IsBusy(character, now)
+			or knocked(player, character, now, "propulsion")
+		then
 			return
 		end
 		record.lastDash = now
@@ -440,6 +459,7 @@ function MoveService:KnitStart()
 			not root
 			or not dashReady(player, record, now)
 			or not combat:CanSwing(player, character, now)
+			or knocked(player, character, now, kind)
 		then
 			combat:RefuseSwing(player, character)
 			return
