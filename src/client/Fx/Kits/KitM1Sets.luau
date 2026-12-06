@@ -850,6 +850,138 @@ Sets.Tempest = build({
 	},
 })
 
+-- TEMPEST'S HIT (2026-12-05), built to the burst rules (vault: "M1 Hit Effects - Study ...", sections "Motion" and
+-- "Tempest") with pieces only wind has. The owner: "each class needs something to show its style".
+-- THE REFERENCES (study/refs/vfx_m1/tempest/): no battleground character is wind, so this reads two that move air.
+-- Wild Psychic's M1: thin bright curved lines on the arm's arc; at the contact a white-green flare with thin curved
+-- lines at full length on the first frame, then a soft pale green puff that fades over eight frames. Winged Assassin's
+-- M1: on the contact frame big curved blades stand round the victim at FULL size, then turn along their own curve and
+-- thin out over eight frames. The owner's downloaded wind blast (WindAndSmokeOS) gives the textures' handling: wind
+-- arcs face the camera at any rotation, turn slowly, are half see-through and fully additive; but it is a 25-stud,
+-- one-second swell, the opposite of a punch, so none of its motion is used.
+-- So wind here is CURVED and it TURNS: three arcs born at full size as a broken ring round the blow that spins about
+-- a third of a turn while it thins; thin slivers shot out of the centre. No star:
+-- that is the Boxer's.
+-- Tried in play and dropped: the round wind arc as the gust (three of them read as rings; the torn brush arc reads as
+-- wind) and torn wisps (they sat on the body as coloured blobs).
+do
+	Sets.Tempest.hit = {
+		{
+			-- the contact frame's light: full size at once, gone in three frames
+			name = "flash",
+			tex = Lib.MxGlow,
+			at = "torso",
+			size = { { 0, 1.6 }, { 1, 1.1 } },
+			life = { 0.05 },
+			count = 1,
+			colour = "hot",
+			bright = 3,
+			emit = 1,
+			transp = { { 0, 0.55 }, { 1, 1 } },
+			z = 1.9,
+		},
+		{
+			-- the soft pale green puff left behind
+			name = "glow",
+			tex = Lib.MxGlow,
+			at = "torso",
+			size = { { 0, 1.1 }, { 0.2, 1.6 }, { 1, 1.6 } },
+			life = { 0.28 },
+			count = 1,
+			colour = "light",
+			bright = 1.2,
+			emit = 1,
+			transp = { { 0, 0.7 }, { 0.3, 0.85 }, { 1, 1 } },
+			z = 0.5,
+		},
+		{
+			-- the gust: three green arcs at full size at once, a broken ring that turns as it thins
+			name = "gust",
+			tex = Lib.LibWindTorn,
+			at = "torso",
+			size = { { 0, 1.1 }, { 0.15, 1.35 }, { 1, 1.35 } },
+			life = { 0.2, 0.26 },
+			count = 3,
+			colour = "light",
+			bright = 2.2,
+			emit = 0.5,
+			transp = { { 0, 0 }, { 0.4, 0.25 }, { 1, 1 } },
+			rot = { -180, 180 },
+			spin = { 450, 700 },
+			z = 1.6,
+		},
+		{
+			-- its white-hot inside: one thin arc turning with it
+			name = "gust core",
+			tex = Lib.LibWindC,
+			at = "torso",
+			size = { { 0, 0.85 }, { 0.15, 1 }, { 1, 1 } },
+			life = { 0.14, 0.18 },
+			count = 1,
+			colour = "hot",
+			bright = 3,
+			emit = 0.8,
+			transp = { { 0, 0 }, { 0.5, 0.2 }, { 1, 1 } },
+			rot = { -180, 180 },
+			spin = { 500, 800 },
+			z = 1.8,
+			hot = true,
+		},
+		{
+			-- thin slivers shot out of the centre: half their way in two frames, then they hang and thin
+			name = "slivers",
+			tex = Lib.PfStreak,
+			at = "torso",
+			orient = "along",
+			size = { { 0, 0.45, 0.05 }, { 0.1, 1, 0.1 }, { 0.45, 0.5, 0.06 }, { 1, 0 } },
+			life = { 0.2, 0.32 },
+			count = 10,
+			colour = "hot",
+			bright = 4,
+			emit = 1,
+			speed = { 16, 22 },
+			drag = 25,
+			spread = { 180, 180 },
+			z = 1.5,
+			hot = true,
+		},
+		-- the last hit: one torn hoop wider than the gust, and more slivers thrown further
+		{
+			name = "hoop",
+			tex = Lib.LibWindTorn,
+			at = "torso",
+			size = { { 0, 1.5 }, { 0.15, 1.8 }, { 1, 1.8 } },
+			life = { 0.26, 0.32 },
+			count = 2,
+			colour = "light",
+			bright = 2.2,
+			emit = 0.5,
+			transp = { { 0, 0 }, { 0.4, 0.25 }, { 1, 1 } },
+			rot = { -180, 180 },
+			spin = { 400, 600 },
+			z = 1.5,
+			finisher = true,
+		},
+		{
+			name = "more slivers",
+			tex = Lib.PfStreak,
+			at = "torso",
+			orient = "along",
+			size = { { 0, 0.5, 0.05 }, { 0.1, 1.15, 0.1 }, { 0.45, 0.6, 0.06 }, { 1, 0 } },
+			life = { 0.24, 0.36 },
+			count = 8,
+			colour = "light",
+			bright = 4,
+			emit = 1,
+			speed = { 20, 28 },
+			drag = 25,
+			spread = { 180, 180 },
+			z = 1.5,
+			finisher = true,
+		},
+	}
+end
+
 -- TRICKSTER: a twinkle on the fist and card-thin streaks; a sparkle and confetti pop on the torso.
 Sets.Trickster = build({
 	palette = {

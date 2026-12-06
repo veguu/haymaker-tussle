@@ -65,7 +65,12 @@ local KitSets = load("src/client/Fx/Kits/KitM1Sets.luau", {
 	end,
 })
 -- the hits remade for motion (2026-12-05); the other kits still wear the old shared template
-local BURST_KITS = { Boxer = KITS.Boxer, Frost = KitSets.Frost, Inferno = KitSets.Inferno }
+local BURST_KITS = {
+	Boxer = KITS.Boxer,
+	Frost = KitSets.Frost,
+	Inferno = KitSets.Inferno,
+	Tempest = KitSets.Tempest,
+}
 local M1Fx = load("src/client/Fx/M1/M1Fx.luau", {
 	game = fakeGame,
 	require = function(x)
@@ -224,7 +229,7 @@ return {
 		-- slowly ... its not about the size or the particles but rather how they move". Numbers from the downloads'
 		-- settings and the reference videos (vault: "M1 Hit Effects - Study ...", section "Motion").
 		local FRAME = 1 / 60
-		for _, kitName in { "Boxer", "Frost", "Inferno" } do
+		for kitName in BURST_KITS do
 			for _, layer in BURST_KITS[kitName].hit do
 				assert((layer.delay or 0) == 0, `{kitName} {layer.name} arrives late`)
 				assert(
