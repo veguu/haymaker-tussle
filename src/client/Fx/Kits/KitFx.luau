@@ -1320,6 +1320,11 @@ end
 
 -- ---- BRUISER -------------------------------------------------------------------------------------------------------
 
+local QUAKE_SMOKE_AFTER = 0.18 -- seconds after the slam: when the flash has gone
+local QUAKE_SMOKE_SPOTS = 5 -- clouds in the ring
+local QUAKE_SMOKE_OUT = 0.42 -- of the move's radius: just outside the heaved floor
+local QUAKE_SMOKE_SIZE = 0.6 -- the size the owner picked the cloud at
+
 local function quake(_character: Model, root: BasePart, _look: Vector3)
 	local cfg = specials.Quake
 	sound("swing_heavy", root, { pitch = 0.7, volume = 0.9 })
@@ -1428,39 +1433,6 @@ local function quake(_character: Model, root: BasePart, _look: Vector3)
 				z = 1.5,
 			}),
 			L({
-				name = "smoke ball",
-				tex = Lib.VsCloudPuffs,
-				size = { { 0, 3 }, { 0.2, 5 }, { 1, 6.2 } },
-				life = { 1, 1.4 },
-				count = 12,
-				colour = "cream",
-				bright = 3,
-				emit = 0.15,
-				transp = { { 0, 0 }, { 0.45, 0.1 }, { 1, 1 } },
-				speed = { 10, 20 },
-				drag = 4,
-				spread = { 75, 75 },
-				rot = { -25, 25 },
-				z = 0.5,
-			}),
-			L({
-				name = "smoke low",
-				tex = Lib.VsCloudPuffs,
-				size = { { 0, 2.4 }, { 0.2, 3.8 }, { 1, 4.6 } },
-				life = { 1.1, 1.5 },
-				count = 12,
-				colour = "cream",
-				bright = 3,
-				emit = 0.15,
-				transp = { { 0, 0.05 }, { 0.45, 0.15 }, { 1, 1 } },
-				speed = { 34, 52 },
-				drag = 5,
-				spread = { 88, 88 },
-				accel = Vector3.new(0, -8, 0),
-				rot = { -25, 25 },
-				z = 0.3,
-			}),
-			L({
 				-- a few rocks tossed up. In the first try they were the palette's darkest colour and big, and read
 				-- as black blobs in front of the smoke: smaller and stone grey now.
 				name = "rocks",
@@ -1479,6 +1451,22 @@ local function quake(_character: Model, root: BasePart, _look: Vector3)
 				z = 1,
 			}),
 		}, 1, nil, 2.6)
+		-- the smoke: one layer of an artist's original (Fx/Pack/PackFx), a soft cloud in pale stone dust, in place
+		-- of two layers of cartoon cloud puffs. It is thrown out LOW, in a ring round the heaved floor, a moment
+		-- AFTER the flash, at the size the owner picked it at. (Played once at the middle at full size, its dense
+		-- opening was spent under the flash and behind the rubble, and only thin plumes rising showed.)
+		later(QUAKE_SMOKE_AFTER, function()
+			for index = 1, QUAKE_SMOKE_SPOTS do
+				local angle = math.rad(20 + (index - 1) * 360 / QUAKE_SMOKE_SPOTS)
+				local out = Vector3.new(math.cos(angle), 0, math.sin(angle))
+					* (cfg.Radius * QUAKE_SMOKE_OUT)
+				PackFx.play(
+					"StoneSmoke",
+					floorAt(floor + out + UP * 3) + UP * 0.4,
+					QUAKE_SMOKE_SIZE
+				)
+			end
+		end)
 		sound("bruiser_quake", root)
 	end)
 end
@@ -1509,11 +1497,16 @@ local function tackle(character: Model, root: BasePart, _look: Vector3)
 		end
 		-- the shoulder drives off (no contact cue reaches the client, so the thud lands on the drive)
 		sound("bruiser_tackle", root)
-		-- the drive-off: a white shock ring round the feet and a burst of cream dust
+		-- the drive-off: a white shock ring round the feet and a burst of pale smoke
 		burst("Tackle", CFrame.new(floorAt(root.Position) + UP * 0.2), {
 			groundRing(Lib.VsRingShock, 1, 7, "light", 0.3),
-			smoke(Lib.VsCloudPuffs, 2.6, "cream", 0.7, 5),
 		}, 1, nil, 0.8)
+		-- real smoke kicked up as it drives off (an artist's layer, small), not cartoon puffs: two small clouds side
+		-- by side just behind the feet, so it opens as a low wide bank and not as one round ball
+		local behind = floorAt(root.Position) - flat(root.CFrame.LookVector) * 0.8 + UP * 0.4
+		local across = root.CFrame.RightVector
+		PackFx.play("StoneSmoke", behind + across * 1.1, 0.36)
+		PackFx.play("StoneSmoke", behind - across * 1.1, 0.36)
 		-- the shockwave of a heavy body setting off (Fx/AirFx): white, as for every dash
 		AirFx.boom(root.Position, flat(root.CFrame.LookVector), 1.15, 1)
 		-- the wind lines and the after-images, for as long as it runs

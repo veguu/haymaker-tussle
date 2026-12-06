@@ -46,6 +46,9 @@ type Effect = {
 	ramp: { { any } }?, -- { how bright the original colour is, our colour }
 	swaps: { Swap }?, -- emitters whose name holds `name` get another texture
 	drop: { string }?, -- emitters whose name holds one of these are left out (colours painted in, or the wrong theme)
+	keep: { string }?, -- if given, ONLY emitters whose name holds one of these stay: one layer picked out of an original
+	count: number?, -- each layer releases this many times its own count
+	tint: Color3?, -- every layer is this one colour, in place of a ramp
 	glow: number?, -- no layer glows more than this: glowing smoke disappears on a bright floor
 	lead: number?, -- seconds of the original's own wind-up to skip: our move has its own
 	solids: { Solid }?,
@@ -184,6 +187,20 @@ local EFFECTS: { [string]: Effect } = {
 	FirePillar = { file = "FirePillar", scale = 0.8, lead = 1.1 },
 	-- "WindAndSmokeOS": dust thrown out over the floor with wind in it, for the Bruiser's Quake.
 	DustBlast = { file = "DustBlast", scale = 1, ramp = DUST, glow = 0 },
+	-- ONE layer of the same original, its soft clumpy cloud ("Cloud1"), in pale grey stone dust: the smoke of the
+	-- Bruiser's Quake and of its Charge setting off. In place of the cartoon cloud puffs, which the owner turned
+	-- down 2026-12-06: "looks too circular when they should really be able to be combined. probably best to abandon
+	-- the cartoon style for something more realistic looking". Picked by the owner from nine candidates filmed
+	-- side by side (study/refs/vfx_specials/smoke_candidates/smoke_board.jpg, number 2), shown there at twice the
+	-- layer's own count. The board's tan was turned down too ("kinda weird yellow"): neutral grey now.
+	StoneSmoke = {
+		file = "DustBlast",
+		scale = 1,
+		keep = { "cloud1" },
+		count = 2,
+		tint = Color3.fromRGB(205, 203, 199),
+		glow = 0,
+	},
 	-- "clorinde skill remake": a violet shot's impact, for the Trickster's counter.
 	VioletHit = { file = "VioletHit", scale = 1.3, drop = { "circle with a chunky" } },
 	-- redcube's spinning fire slash as wind, about 9 studs to each side.
@@ -285,6 +302,19 @@ local function make(effect: Effect): Model?
 			end
 		end
 	end
+	if effect.keep then
+		for _, item in model:GetDescendants() do
+			if item:IsA("ParticleEmitter") then
+				local name, wanted = item.Name:lower(), false
+				for _, word in effect.keep do
+					wanted = wanted or name:find(word, 1, true) ~= nil
+				end
+				if not wanted then
+					item:Destroy()
+				end
+			end
+		end
+	end
 	model:ScaleTo(effect.scale)
 	for _, item in model:GetDescendants() do
 		if item:IsA("ParticleEmitter") then
@@ -295,6 +325,13 @@ local function make(effect: Effect): Model?
 			if effect.lead then
 				local delay = tonumber(item:GetAttribute("EmitDelay")) or 0
 				item:SetAttribute("EmitDelay", math.max(delay - effect.lead, 0))
+			end
+			if effect.count then
+				local own = tonumber(item:GetAttribute("EmitCount")) or 1
+				item:SetAttribute("EmitCount", math.round(own * effect.count))
+			end
+			if effect.tint then
+				item.Color = ColorSequence.new(effect.tint)
 			end
 			if effect.glow then
 				item.LightEmission = math.min(item.LightEmission, effect.glow)
