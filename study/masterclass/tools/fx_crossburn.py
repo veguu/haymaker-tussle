@@ -27,7 +27,7 @@ def add(S):
         Saturation=L((0, 0), (PASS, 0), (FIST, -.12, "Sine InOut"), (XUP, -.12), (XUP + 1, .12, "Quad Out"), (XUP + 40, .05, "Sine InOut"), (END, 0)),
         Brightness=L((0, 0), (PASS, 0), (FIST, -.05, "Sine InOut"), (XUP, -.05), (XUP + 1, .08, "Quad Out"), (XUP + 8, 0, "Sine InOut"), (END, 0)),
         Contrast=L((0, 0), (FIST, .08, "Sine InOut"), (XUP, .1), (XUP + 2, .16, "Quad Out"), (END, .04)), Tint=L((0, (1, 1, 1)), (END, (1, 1, 1))), Blur=L((0, 0), (XUP, 0), (XUP + 1, 5, "Sine Out"), (XUP + 8, 0)))
-    cues = {"18": ["@Fighter/Right Arm/Burn"], str(PASS): ["Dash"], str(CUT1): ["@Other/Torso/Mark"], str(XUP): ["Up", "XUp"], str(XDOWN): ["Down", "XDown"]}
+    cues = {"18": ["@Fighter/Right Arm/Burn"], str(PASS): ["Dash"], str(CUT1): ["@Other/Torso/Mark"], str(XUP): ["Up", "XUp", "XDown"], str(XDOWN): ["Down"]}
     s = S.scene("CrossBurn", 90, END, cues, CamClip="CrossCam", Look="CrossBurn"); f = S.rbxw.new("Folder", "Fx", s); P(s, "Cam", (x, 0., 0.) + I)
     me = stage.person(S, s, "Fighter", "CrossFighter", (x, 3., 0.)); them = stage.person(S, s, "Other", "CrossOther", (x, 3., -D), "toward", grey=True)
     src = S.rbx.load(SRC)[0]; ws = next(r for r in src if r.cls == "Workspace"); gh = tuple(ws.find("SekiroGuy").find("HumanoidRootPart").props["CFrame"])
@@ -53,7 +53,7 @@ def add(S):
         stage.place(S, [k for k in g.children if k.name != "Floor"], q, gh[:3], mid, R=R, size=K, z=-3., skip=SLICE)
         stage.place(S, [k for k in g.children if k.name == "Floor"], q, gh[:3], (mid[0], gh[1] * K, mid[2]), R=R, size=K, z=-3.)
     # the X itself, drawn as in the first Cross Burn (owner: "theres no X the old one was better"): the same file's beams, a dark
-    # one under two bright ones, crossed on the target's chest and turned to face the camera; one stroke with each slash; the dark one dies with the colour (0.48 s) instead of hanging on after it
+    # one under two bright ones, crossed on the target's chest and turned to face the camera; both strokes at once (owner: "the 2 slashes should be simultaneous not 1 by one"); the dark one dies with the colour (0.48 s) instead of hanging on after it
     l = float(np.hypot(row[0], row[2] + D)); bx, bz = row[0] / l, (row[2] + D) / l; Rc = (bz, 0., bx, 0., 1., 0., -bx, 0., bz)
     for name, k in (("XUp", 1), ("XDown", -1)):
         # crossed on the chest: while the X burns the torso stands 0.5 in front of the root (owner: "the X doesnt seem centered on the torso")
