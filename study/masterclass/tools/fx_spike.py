@@ -36,9 +36,9 @@ def cube(a):
     for t in range(BURST+2,END+1):
         u=(t-BURST-2)/(CATCH-BURST-2); s=np.ones(3)*(1.0+.5*np.exp(-u*6))
         if u<1:                                                                          # the owner: "i want to see the cube FALLING not just it traversing the sky"
-            # the owner: "why does the cube look so slow when u zoom out and it falls?" Its one arc was spread over 2.3 s. It is carried up inside the burst first
-            # (hidden by it), then flies ONE arc in 1.6 s: 24 studs at the top, coming down at about 45 studs a second.
-            s0=c+[0,6.,0]; w=(t-FLY)/(CATCH-FLY); p=c+(s0-c)*ease((t-BURST-2)/(FLY-BURST-2)) if t<FLY else s0*(1-w)+h1*w+[0,4*16*w*(1-w),0]
+            # the owner: the arc looked "as if it was being dragged by something, like it floats up and THEN starts going up as if it wasnt boosted by the explosion".
+            # ONE throw from the burst itself: fastest on the frame it bursts (about 50 studs a second upward), 35 studs at the top, about 55 studs a second at the grab.
+            p=c*(1-u)+h1*u+[0,4*30*u*(1-u),0]
         else: p=hand(t); s=s*np.array([1+.35*np.exp(-(t-CATCH)/3),1-.4*np.exp(-(t-CATCH)/3),1+.35*np.exp(-(t-CATCH)/3)])*(1+.04*np.sin(t*.5))
         back.append((p,rot("y",(9 if u<1 else 4.5)*t)@rot("x",24+(11 if u<1 else 1.7)*(t if u<1 else t)),s))
     return out,back
@@ -47,14 +47,14 @@ CAM=[(0,(5.4,1.2,-5.8),(-.1,3.4,-.7),2),(18,(5.3,1.0,-6.2),(-.1,3.3,-.8),3),(29,
      (LAND,(24.0,2.6,-10.0-DZ),(0,5.0,-17.5-DZ),-4),(PULL,(22.0,2.4,-11.4-DZ),(0,5.2,-18.2-DZ),-2),(BURST-1,(18.5,2.2,-13.0-DZ),(0,4.8,-19.6-DZ),3),(BURST+22,(28.0,3.8,-8.0-DZ),(0,7.0,-17.0-DZ),-3),(235,(26.0,4.0,-6.0-DZ),(0,6.4,-14.5-DZ),-1)]
 def catchcam(back):
     """in FRONT of the fighter: wide while the cube flies, closing on him as it comes down, the cube in the picture the whole way; then eases back"""
-    at_=lambda f: np.array(back[f-BURST-2][0]); Fp=np.array([-.55,3.6,-4.7]); A=np.array([-26.,3.0,-27.]); Bc=Fp+[-5.6,-.7,-10.2]; keys=[]
-    for f in list(range(236,CATCH,6))+[CATCH]: k=ease((f-236)/(CATCH-236)); c=at_(f); keys.append((f,tuple(A*(1-k)+Bc*k),tuple(c*.52+(Fp+[0,.6,0])*.48),-2+3*k))
+    at_=lambda f: np.array(back[f-BURST-2][0]); Fp=np.array([-.55,3.6,-4.7]); A=np.array([-26.,3.0,-27.]); Bc=Fp+[-6.2,-.9,-11.6]; keys=[]
+    for f in list(range(236,CATCH,6))+[CATCH]: k=ease((f-236)/(CATCH-236)); c=at_(f); keys.append((f,tuple(A*(1-k)+Bc*k),tuple(c*.42+(Fp+[0,.9,0])*.58),-2+3*k))
     return keys+[(CATCH+16,tuple(Bc+[.1,0,-.1]),tuple(Fp+[-.2,.9,-.3]),1),(END,tuple(Bc+[-1.2,.4,-2.6]),tuple(Fp+[-.2,-.1,-.3]),0)]
 def add(S):
     fx,P,A=S.fx,S.P,S.A; E,Gr=fx.E,fx.grow; x=X; I=S.I
     a,b,land=actors(); M,back=cube(a); S.clips["SpikeFighter"],S.clips["SpikeOther"]=act.rows(a),act.rows(b)
     S.clips["SpikeCam"]=stage.camera(CAM+catchcam(back),END+1,shake=[(HIT,.5,6),(LAND,1.1,12),(BURST,.9,14)]); L=stage.LOOK
-    S.looks["Spike"]=dict(Fov=L((0,44,"Sine InOut"),(22,50,"Sine InOut"),(34,60,"Sine InOut"),(46,60,"Sine InOut"),(70,46,"Quad Out"),(HIT+3,56),(HIT+4,74,"Sine In"),(LAND-1,60),(LAND,58,"Quad Out"),(LAND+6,64,"Sine InOut"),(PULL,54,"Sine InOut"),(BURST-1,44,"Quad Out"),(BURST+8,72,"Sine InOut"),(235,62),(236,70,"Sine InOut"),(CATCH,66,"Sine InOut"),(CATCH+16,58,"Sine InOut"),(END,54)),
+    S.looks["Spike"]=dict(Fov=L((0,44,"Sine InOut"),(22,50,"Sine InOut"),(34,60,"Sine InOut"),(46,60,"Sine InOut"),(70,46,"Quad Out"),(HIT+3,56),(HIT+4,74,"Sine In"),(LAND-1,60),(LAND,58,"Quad Out"),(LAND+6,64,"Sine InOut"),(PULL,54,"Sine InOut"),(BURST-1,44,"Quad Out"),(BURST+8,72,"Sine InOut"),(235,62),(236,74,"Sine InOut"),(CATCH,70,"Sine InOut"),(CATCH+16,58,"Sine InOut"),(END,54)),
         Saturation=L((0,-.03),(PULL,-.03),(BURST-1,-.45),(BURST+1,-.5,"Sine Out"),(BURST+5,.12),(END,.08)),Brightness=L((0,.02),(LAND,.02),(LAND+1,.1,"Quad Out"),(LAND+6,0),(HEAT,0,"Sine In"),(PULL,.06),(BURST-1,-.14),(BURST,.06,"Quad Out"),(BURST+8,0),(END,.02)),
         Contrast=L((0,.05),(BURST,.12),(END,.05)),Tint=L((0,(1,1,1)),(END,(1,1,1))),Blur=L((0,0),(LAND,0),(LAND+1,8,"Sine Out"),(LAND+8,0),(BURST,0),(BURST+2,9,"Sine Out"),(BURST+11,0)))
     cues={"0.1":["@Solids/Heart/HaloA"],"16":["@Fighter/Left Arm/Toss"],str(TOSS):["@Solids/Heart/Up"],"32":["@Fighter/Left Leg/Step"],"39":["@Fighter/Right Leg/Step"],"44":["@Fighter/Left Leg/Step"],"47":["Leap"],"58":["@Fighter/Right Arm/Charge"],str(HIT):["Hit","@Solids/Heart/HaloB"],str(HIT+3):["@Solids/Heart/Fall","Shade"],
