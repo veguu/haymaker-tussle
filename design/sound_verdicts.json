@@ -14832,6 +14832,621 @@
    "reading": [],
    "files": [],
    "source": "chat 2026-12-05"
+  },
+  {
+   "id": "sort-land1-1",
+   "date": "2026-12-05",
+   "verdict": "mixed",
+   "theme": "land",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round land1, sound 1: Roblox audio id 97222243365143 (land ground hand plant sfx by Axellatic), judged for Cube Spike's new ending as the two-footed landing after the snatch",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/land1/land_97222243365143.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/land1/land_97222243365143.wav": {
+     "sub": -25.8,
+     "body": -6.3,
+     "lowmid": -2.9,
+     "mid": -10.4,
+     "high": -7.9,
+     "sub_minus_body": -19.5,
+     "body_minus_mid": 4.1,
+     "over_2k_pct": 18.0,
+     "low_tone": -3.8,
+     "crest": 21.9,
+     "seconds": 0.57,
+     "attack_ms": 30,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 100
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/land1/land_97222243365143.wav": [
+     "a punch 0.48",
+     "a heavy body blow 0.46",
+     "a wet splat 0.22"
+    ]
+   }
+  },
+  {
+   "id": "sort-land1-2",
+   "date": "2026-12-05",
+   "verdict": "rejected",
+   "theme": "land",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round land1, sound 2: Roblox audio id 133469751429902 (land sfx by Axellatic), judged for Cube Spike's new ending as the two-footed landing after the snatch",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/land1/land_133469751429902.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/land1/land_133469751429902.wav": {
+     "sub": -6.0,
+     "body": -6.3,
+     "lowmid": -5.7,
+     "mid": -7.9,
+     "high": -11.1,
+     "sub_minus_body": 0.3,
+     "body_minus_mid": 1.7,
+     "over_2k_pct": 11.8,
+     "low_tone": -3.6,
+     "crest": 15.5,
+     "seconds": 0.66,
+     "attack_ms": 50,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 300
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/land1/land_133469751429902.wav": [
+     "a fire explosion 0.46",
+     "a heavy body blow 0.44",
+     "an explosion 0.43"
+    ]
+   }
+  },
+  {
+   "id": "sort-land1-3",
+   "date": "2026-12-05",
+   "verdict": "liked",
+   "theme": "land",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round land1, sound 3: Roblox audio id 81710345021728 (Landing sound effect by EtherealAshes1), judged for Cube Spike's new ending as the two-footed landing after the snatch",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/land1/land_81710345021728.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/land1/land_81710345021728.wav": {
+     "sub": -1.9,
+     "body": -6.7,
+     "lowmid": -13.7,
+     "mid": -10.9,
+     "high": -17.0,
+     "sub_minus_body": 4.8,
+     "body_minus_mid": 4.2,
+     "over_2k_pct": 3.9,
+     "low_tone": -14.6,
+     "crest": 22.1,
+     "seconds": 1.01,
+     "attack_ms": 40,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 95
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/land1/land_81710345021728.wav": [
+     "a punch 0.52",
+     "a heavy body blow 0.45",
+     "a wet splat 0.31"
+    ]
+   }
+  },
+  {
+   "id": "sort-land1-4",
+   "date": "2026-12-05",
+   "verdict": "rejected",
+   "theme": "land",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round land1, sound 4: Roblox audio id 101145786221701 (Cloth Small Landing SFX by GleonoffG), judged for Cube Spike's new ending as the two-footed landing after the snatch",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/land1/land_101145786221701.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/land1/land_101145786221701.wav": {
+     "sub": -2.6,
+     "body": -6.4,
+     "lowmid": -8.7,
+     "mid": -11.2,
+     "high": -17.7,
+     "sub_minus_body": 3.8,
+     "body_minus_mid": 4.7,
+     "over_2k_pct": 3.2,
+     "low_tone": -7.1,
+     "crest": 16.2,
+     "seconds": 0.58,
+     "attack_ms": 130,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 275
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/land1/land_101145786221701.wav": [
+     "a heavy body blow 0.58",
+     "a punch 0.49",
+     "a wet splat 0.26"
+    ]
+   }
+  },
+  {
+   "id": "sort-land1-5",
+   "date": "2026-12-05",
+   "verdict": "rejected",
+   "theme": "land",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round land1, sound 5: Roblox audio id 112771435298919 (landing grass sfx by Axellatic), judged for Cube Spike's new ending as the two-footed landing after the snatch",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/land1/land_112771435298919.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/land1/land_112771435298919.wav": {
+     "sub": -6.1,
+     "body": -5.9,
+     "lowmid": -6.4,
+     "mid": -8.7,
+     "high": -8.6,
+     "sub_minus_body": -0.2,
+     "body_minus_mid": 2.8,
+     "over_2k_pct": 18.2,
+     "low_tone": -3.5,
+     "crest": 15.2,
+     "seconds": 0.78,
+     "attack_ms": 245,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 140
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/land1/land_112771435298919.wav": [
+     "a fire explosion 0.50",
+     "an explosion 0.44",
+     "a heavy body blow 0.40"
+    ]
+   }
+  },
+  {
+   "id": "sort-land1-6",
+   "date": "2026-12-05",
+   "verdict": "rejected",
+   "theme": "land",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round land1, sound 6: Roblox audio id 137906488817242 (Body Land SFX by GleonoffG), judged for Cube Spike's new ending as the two-footed landing after the snatch",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/land1/land_137906488817242.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/land1/land_137906488817242.wav": {
+     "sub": -3.1,
+     "body": -5.2,
+     "lowmid": -8.9,
+     "mid": -12.8,
+     "high": -14.8,
+     "sub_minus_body": 2.1,
+     "body_minus_mid": 7.6,
+     "over_2k_pct": 4.9,
+     "low_tone": -6.6,
+     "crest": 15.1,
+     "seconds": 0.85,
+     "attack_ms": 380,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 155
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/land1/land_137906488817242.wav": [
+     "a heavy body blow 0.42",
+     "a punch 0.39",
+     "a wet splat 0.22"
+    ]
+   }
+  },
+  {
+   "id": "sort-land1-7",
+   "date": "2026-12-05",
+   "verdict": "mixed",
+   "theme": "land",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round land1, sound 7: Roblox audio id 107674019694824 (heavy landing by Variable_Ast), judged for Cube Spike's new ending as the two-footed landing after the snatch",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/land1/land_107674019694824.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/land1/land_107674019694824.wav": {
+     "sub": -3.7,
+     "body": -5.7,
+     "lowmid": -6.1,
+     "mid": -15.1,
+     "high": -15.4,
+     "sub_minus_body": 2.0,
+     "body_minus_mid": 9.4,
+     "over_2k_pct": 3.8,
+     "low_tone": -6.1,
+     "crest": 23.3,
+     "seconds": 0.77,
+     "attack_ms": 10,
+     "lows_peak_after_ms": 5,
+     "lows_last_ms": 115
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/land1/land_107674019694824.wav": [
+     "a heavy body blow 0.44",
+     "a punch 0.35",
+     "a drum 0.16"
+    ]
+   }
+  },
+  {
+   "id": "sort-land1-8",
+   "date": "2026-12-05",
+   "verdict": "mixed",
+   "theme": "land",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round land1, sound 8: Roblox audio id 108587750505489 (landing1 by PlanMan18), judged for Cube Spike's new ending as the two-footed landing after the snatch",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/land1/land_108587750505489.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/land1/land_108587750505489.wav": {
+     "sub": -3.4,
+     "body": -5.1,
+     "lowmid": -8.2,
+     "mid": -12.0,
+     "high": -15.5,
+     "sub_minus_body": 1.7,
+     "body_minus_mid": 6.9,
+     "over_2k_pct": 4.1,
+     "low_tone": -11.7,
+     "crest": 20.0,
+     "seconds": 0.6,
+     "attack_ms": 20,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 140
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/land1/land_108587750505489.wav": [
+     "a heavy body blow 0.43",
+     "a punch 0.41",
+     "a wet splat 0.25"
+    ]
+   }
+  },
+  {
+   "id": "sort-land1-9",
+   "date": "2026-12-05",
+   "verdict": "mixed",
+   "theme": "land",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round land1, sound 9: Roblox audio id 112395141860979 (hero_landing by dewanddoritos1), judged for Cube Spike's new ending as the two-footed landing after the snatch",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/land1/land_112395141860979.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/land1/land_112395141860979.wav": {
+     "sub": -3.1,
+     "body": -4.3,
+     "lowmid": -11.1,
+     "mid": -14.9,
+     "high": -15.6,
+     "sub_minus_body": 1.3,
+     "body_minus_mid": 10.6,
+     "over_2k_pct": 4.1,
+     "low_tone": -7.3,
+     "crest": 16.0,
+     "seconds": 0.5,
+     "attack_ms": 80,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 40
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/land1/land_112395141860979.wav": [
+     "a heavy body blow 0.50",
+     "a punch 0.49",
+     "a wet splat 0.28"
+    ]
+   }
+  },
+  {
+   "id": "sort-land1-10",
+   "date": "2026-12-05",
+   "verdict": "mixed",
+   "theme": "land",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round land1, sound 10: Roblox audio id 135370882594044 (Landing Effect by InfiniteX_Stud), judged for Cube Spike's new ending as the two-footed landing after the snatch",
+   "words": "ok (too sharp)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/land1/land_135370882594044.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/land1/land_135370882594044.wav": {
+     "sub": -8.9,
+     "body": -7.6,
+     "lowmid": -3.2,
+     "mid": -9.4,
+     "high": -9.9,
+     "sub_minus_body": -1.3,
+     "body_minus_mid": 1.8,
+     "over_2k_pct": 10.8,
+     "low_tone": -2.5,
+     "crest": 21.2,
+     "seconds": 0.35,
+     "attack_ms": 0,
+     "lows_peak_after_ms": 120,
+     "lows_last_ms": 40
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/land1/land_135370882594044.wav": [
+     "a heavy body blow 0.25",
+     "a punch 0.23",
+     "a slap 0.08"
+    ]
+   }
+  },
+  {
+   "id": "sort-land1-11",
+   "date": "2026-12-05",
+   "verdict": "mixed",
+   "theme": "land",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round land1, sound 11: Roblox audio id 109849547441373 (Landing - Sound Effect by L0stFeelinqsx), judged for Cube Spike's new ending as the two-footed landing after the snatch",
+   "words": "ok (too sharp)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/land1/land_109849547441373.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/land1/land_109849547441373.wav": {
+     "sub": -9.1,
+     "body": -7.7,
+     "lowmid": -3.0,
+     "mid": -9.3,
+     "high": -10.4,
+     "sub_minus_body": -1.4,
+     "body_minus_mid": 1.6,
+     "over_2k_pct": 9.0,
+     "low_tone": -2.6,
+     "crest": 19.3,
+     "seconds": 0.3,
+     "attack_ms": 0,
+     "lows_peak_after_ms": 120,
+     "lows_last_ms": 60
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/land1/land_109849547441373.wav": [
+     "a heavy body blow 0.30",
+     "a punch 0.26",
+     "a whoosh 0.11"
+    ]
+   }
+  },
+  {
+   "id": "sort-land1-12",
+   "date": "2026-12-05",
+   "verdict": "rejected",
+   "theme": "settle",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round land1, sound 12: Roblox audio id 90752152489928 (Energy Burst 4 by GleonoffG), judged for Cube Spike's new ending as the cube settling in the fist",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/land1/settle_90752152489928.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/land1/settle_90752152489928.wav": {
+     "sub": -2.3,
+     "body": -7.5,
+     "lowmid": -6.8,
+     "mid": -16.2,
+     "high": -23.9,
+     "sub_minus_body": 5.2,
+     "body_minus_mid": 8.6,
+     "over_2k_pct": 1.0,
+     "low_tone": -7.8,
+     "crest": 18.5,
+     "seconds": 1.85,
+     "attack_ms": 190,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 60
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/land1/settle_90752152489928.wav": [
+     "a punch 0.39",
+     "an electric zap 0.32",
+     "a deep boom 0.32"
+    ]
+   }
+  },
+  {
+   "id": "sort-land1-13",
+   "date": "2026-12-05",
+   "verdict": "liked",
+   "theme": "settle",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round land1, sound 13: Roblox audio id 111341827543769 (Energy Burst Swing Magic SFX 3 by GleonoffG), judged for Cube Spike's new ending as the cube settling in the fist",
+   "words": "good (a little too impactful but pretty nice sfx)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/land1/settle_111341827543769.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/land1/settle_111341827543769.wav": {
+     "sub": -5.0,
+     "body": -4.8,
+     "lowmid": -9.8,
+     "mid": -10.3,
+     "high": -8.1,
+     "sub_minus_body": -0.1,
+     "body_minus_mid": 5.5,
+     "over_2k_pct": 18.7,
+     "low_tone": -10.3,
+     "crest": 14.2,
+     "seconds": 0.92,
+     "attack_ms": 65,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 70
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/land1/settle_111341827543769.wav": [
+     "a punch 0.51",
+     "a wet splat 0.33",
+     "an explosion 0.31"
+    ]
+   }
+  },
+  {
+   "id": "sort-land1-14",
+   "date": "2026-12-05",
+   "verdict": "rejected",
+   "theme": "settle",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round land1, sound 14: Roblox audio id 113718810906182 (Small energy burst by So_Huendriu), judged for Cube Spike's new ending as the cube settling in the fist",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/land1/settle_113718810906182.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/land1/settle_113718810906182.wav": {
+     "sub": -5.9,
+     "body": -4.4,
+     "lowmid": -9.1,
+     "mid": -9.1,
+     "high": -8.5,
+     "sub_minus_body": -1.5,
+     "body_minus_mid": 4.7,
+     "over_2k_pct": 18.0,
+     "low_tone": -4.2,
+     "crest": 14.2,
+     "seconds": 1.98,
+     "attack_ms": 615,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 890
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/land1/settle_113718810906182.wav": [
+     "a fire explosion 0.29",
+     "an electric zap 0.26",
+     "a whoosh 0.25"
+    ]
+   }
+  },
+  {
+   "id": "sort-land1-15",
+   "date": "2026-12-05",
+   "verdict": "liked",
+   "theme": "settle",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round land1, sound 15: Roblox audio id 84906457210393 (Energy Swing 4 by GleonoffG), judged for Cube Spike's new ending as the cube settling in the fist",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/land1/settle_84906457210393.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/land1/settle_84906457210393.wav": {
+     "sub": -4.6,
+     "body": -4.9,
+     "lowmid": -10.0,
+     "mid": -10.1,
+     "high": -8.7,
+     "sub_minus_body": 0.4,
+     "body_minus_mid": 5.2,
+     "over_2k_pct": 17.5,
+     "low_tone": -4.9,
+     "crest": 18.9,
+     "seconds": 1.92,
+     "attack_ms": 100,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 285
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/land1/settle_84906457210393.wav": [
+     "a punch 0.48",
+     "an electric zap 0.36",
+     "an explosion 0.29"
+    ]
+   }
   }
  ],
  "references": [
@@ -15072,8 +15687,8 @@
    "about": "sorting round land1 (11 landings and 4 small energy sounds for the cube settling in the fist, Cube Spike's new ending)",
    "expect": "Landing: 2 or 3 good of 11, likeliest the two by GleonoffG (Cloth Small Landing, Body Land), whose grabs and explosion were good before; the ones titled heavy or hero come back too big for a two-footed landing. Settle: 0 or 1 good of 4, with a note that it needs no sound or that they are bursts, not a settle.",
    "why": "Creator has been the best predictor so far; my own word choices for small moments have mostly missed",
-   "outcome": null,
-   "right": null
+   "outcome": "Landing: 1 good of 11 (3, 'Landing sound effect' by EtherealAshes1, a creator with no marks before), 6 ok, 4 bad; both by GleonoffG, my likeliest, were bad (4 and 6), and so were three of the four by Axellatic. The two I had called too big (heavy landing, hero_landing) were ok, and two others ok with the note 'too sharp'. Settle: 2 good of 4 (13 'a little too impactful but pretty nice sfx', 15 plain good), both whoosh-like energy swings by GleonoffG; the two plain bursts were bad. No 'needs no sound' note: the owner wants a sound there. So the creator predicted the energy sounds and failed for the body sounds: a creator is good at a KIND of sound, not at everything.",
+   "right": "wrong"
   }
  ],
  "limits": [

@@ -8,6 +8,7 @@
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
@@ -390,6 +391,45 @@ function FxController:BlockHit(target: Model, attacker: Model)
 	ClashFx.block(rootT.Position + back * math.min(line.Magnitude / 2, 2))
 	Sfx.play("punch_crack", rootT, PITCH_VARY, { volume = 0.8 })
 	Sfx.play("punch_hit", rootT, PITCH_VARY, { volume = 0.55 })
+end
+
+local GUARD_BREAK_TINT = Color3.fromRGB(255, 130, 160)
+local GUARD_BREAK_TINT_SECONDS = 0.35
+local GUARD_BREAK_DIZZY_SECONDS = 1 -- when the server sent no stun length
+
+--- `target`'s guard has been forced open and it is stunned for `stun` seconds: the whole body blooms soft
+--- pink for a moment, two thin pink-red rings show round the torso, and a yellow dizzy circle rides on the
+--- head until the stun is over (Fx/ClashFx, after the owner's Type Soul reference). It has no sound of its
+--- own here.
+function FxController:GuardBreak(target: Model, stun: number?)
+	local torso = target:FindFirstChild("Torso") or target:FindFirstChild("HumanoidRootPart")
+	if not torso or not torso:IsA("BasePart") then
+		return
+	end
+	ClashFx.guardBreak(torso.Position)
+	local head = target:FindFirstChild("Head")
+	if head and head:IsA("BasePart") then
+		ClashFx.dizzy(head, stun or GUARD_BREAK_DIZZY_SECONDS)
+	end
+	local old = target:FindFirstChild("HT_GuardBreakTint")
+	if old then
+		old:Destroy()
+	end
+	local tint = Instance.new("Highlight")
+	tint.Name = "HT_GuardBreakTint"
+	tint.FillColor = GUARD_BREAK_TINT
+	tint.FillTransparency = 0.25
+	tint.OutlineTransparency = 1
+	tint.DepthMode = Enum.HighlightDepthMode.Occluded
+	tint.Parent = target
+	TweenService:Create(
+		tint,
+		TweenInfo.new(GUARD_BREAK_TINT_SECONDS, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+		{ FillTransparency = 1 }
+	):Play()
+	task.delay(GUARD_BREAK_TINT_SECONDS + 0.05, function()
+		tint:Destroy()
+	end)
 end
 
 -- A camera hit that fades to exactly nothing: a shake and a quick widen of the view. This is the only
