@@ -1,6 +1,16 @@
 # Balance pass 2: the uppercut, frozen targets, stacked knocks, the slam and the skills (2026-12-06)
 
-**Not agreed yet. No number has been changed.** It follows `design/balance-plan.md` (pass 1, built) and uses the same
+**Agreed by the owner on 2026-12-06 ("Yes, ring-out uppercut": question 1's numbers, and the recommended answers to
+the rest) and built the same day.** The numbers are in `Config/CombatConfig` (each with what it was), the rules in
+`Core/Combat` (`uppercutArc`'s ceiling, `shatter`), and `tests/Balance.spec.luau` holds every class to them. The sheet
+before is `study/balance/sheet-before-pass-2.md`; the sheet now is `study/balance/sheet.md`.
+
+**Not checked in play.** The PC had seven Studio windows open and under 1 GB of memory free, and the test place would
+not start. What stands behind this pass is the tests (they fail on the old uppercut and the old frozen bonus), the
+five checks and the sheet. Still to see in play: the launch the server sends for an uppercut, its cooldown refusing a
+second one, and the slam's lock.
+
+What follows is the plan as it was agreed. It follows `design/balance-plan.md` (pass 1, built) and uses the same
 yardstick: the string's last hit, 70. The figures are from `study/balance/sheet.md`, which now also works the uppercut
 through the game's own rules and lists every skill by kit, and from a reading of the skills' server code
 (`SpecialService`, `CombatService:Strike`, `MoveService`), whose main claims I checked at the lines myself.
