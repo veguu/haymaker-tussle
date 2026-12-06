@@ -1,14 +1,15 @@
 --!strict
 -- FeelLogController - this player's half of the feel recorder (design/combat-feel-plan.md. Rules: Core/FeelLog).
 --
--- For someone who has the admin panel it keeps the last few seconds of the fight in memory: every drawn frame (where
+-- For someone who has the admin panel it keeps the last few seconds of the fight in memory: every physics step (where
 -- the body is, how it moves, how far its pose changed, where the other fighter is) and everything that happened (a
 -- key, what the game made of it or why it refused, a clip starting, a message from the server). The other scripts
 -- tell it through shared/FeelTap; it also watches the keys, the body's state flags and its animations itself.
 --
 -- A tap of X ("that felt bad") or C ("that felt good") keeps the moments round the tap as a numbered mark, asks the
--- server for its side of the same moments, and shows "marked 3". Marks are read out of the running game through
--- ReplicatedStorage.HT_FeelExport (a BindableFunction), or printed to the Output from the panel's Test tab.
+-- server for its side of the same moments, and shows "marked 3". In Studio each finished mark is printed to the
+-- Output, which Studio keeps in a log file on disk, so marks outlive pressing Stop (`lune run feel_pull` collects
+-- them). They can also be read out of the running game through ReplicatedStorage.HT_FeelExport (a BindableFunction).
 --
 -- It only listens. Nothing here changes a rule, a number or what anyone sees, apart from the small "marked" label.
 
@@ -29,9 +30,7 @@ local cfg: any = FeelLogConfig
 
 local ADMIN = "HT_Admin"
 local COMBATANT_TAG = "HT_Combatant"
-local STEP_NAME = "HT_FeelLog"
 local EXPORT_NAME = "HT_FeelExport"
-local PRINT_CHARS = 3000 -- a printed mark goes out in lines this long (the Output cuts long ones)
 local OTHER_EVERY = 0.25 -- seconds between looks for who the other fighter is
 local FLAGS_PER_SECOND = 30 -- the most state-flag changes written down per body each second
 -- The body parts whose turning against the root is the "pose" number, in Core/FeelLog.FRAME's order.
@@ -45,6 +44,7 @@ type Mark = {
 	server: { FeelLog.Entry }?, -- nil until the server has answered
 	stats: any,
 	parts: { string }?, -- its text, cut up, once it has been asked for
+	printed: boolean?,
 }
 
 local FeelLogController = Knit.CreateController({
@@ -61,6 +61,8 @@ local lastLine = "no marks yet"
 local markRemote: RemoteEvent? = nil
 local label: TextLabel? = nil
 local labelUntil = 0
+-- Which play session these marks are from, so marks of different sessions in one log file stay apart.
+local SESSION = string.format("%d-%04d", os.time(), math.random(0, 9999))
 
 local function r(value: number, places: number): number
 	return FeelLog.round(value, places)
@@ -132,6 +134,18 @@ local function partsOf(mark: Mark, size: number): { string }
 	return FeelLog.chunks(textOf(mark), size)
 end
 
+-- One mark to the Output, in pieces: `[MarkData] <session> <mark> <piece>/<pieces> <text>`.
+local function printMark(mark: Mark)
+	local parts = partsOf(mark, cfg.PrintChars)
+	mark.printed = true
+	for index, part in parts do
+		print(`[MarkData] {SESSION} {mark.id} {index}/{#parts} {part}`)
+		if index % 8 == 0 then
+			task.wait() -- a few lines a frame: printing a whole mark at once would stall the fight
+		end
+	end
+end
+
 --- Keep the moments round now as a mark. `kind` is "bad" or "good".
 function FeelLogController:Mark(kind: string)
 	if not running then
@@ -151,7 +165,7 @@ function FeelLogController:Mark(kind: string)
 	remember("mark", { id = mark.id, kind = kind })
 	lastLine = `last: {mark.id} ({kind})`
 	toast(`marked {mark.id}`)
-	print(`[Mark] {mark.id} {kind}`)
+	print(`[Mark] {mark.id} {kind} (session {SESSION})`)
 	if markRemote then
 		markRemote:FireServer(mark.id)
 	end
@@ -160,6 +174,14 @@ function FeelLogController:Mark(kind: string)
 		mark.client = FeelLog.slice(log, from, to)
 		mark.stats = FeelLog.frameStats(cfg, mark.client :: { FeelLog.Entry })
 	end)
+	-- Printed once the server's side is in, or without it if that never comes.
+	if RunService:IsStudio() and cfg.StudioPrint == true then
+		task.delay(cfg.ServerWaitSeconds, function()
+			if marks[mark.id] == mark and not mark.printed then
+				printMark(mark)
+			end
+		end)
+	end
 end
 
 --- Throw every mark away.
@@ -169,22 +191,25 @@ function FeelLogController:Clear()
 	lastLine = "no marks yet"
 end
 
---- Print every mark to the Output, in pieces: `[MarkData] <mark> <piece>/<pieces> <text>`.
+--- Print every mark to the Output again (each is printed by itself in Studio as it is made).
 function FeelLogController:Print()
 	for _, mark in marks do
-		local parts = partsOf(mark, PRINT_CHARS)
-		for index, part in parts do
-			print(`[MarkData] {mark.id} {index}/{#parts} {part}`)
-		end
+		printMark(mark)
 		task.wait() -- not all in one frame
 	end
-	print(`[MarkData] done: {#marks} mark(s)`)
+	print(`[Mark] printed {#marks} mark(s) of session {SESSION}`)
 end
 
--- What the Studio tools ask for: "count"; "mark", its number -> how many pieces; "chunk", its number, which piece.
+-- What the Studio tools ask for: "count"; "mark", its number -> how many pieces; "chunk", its number, which piece;
+-- "tap", "bad" or "good" -> make a mark now, as the key would (a scripted test run marks its own end with this).
 local function export(what: any, id: any, index: any): any
 	if what == "count" then
 		return #marks
+	elseif what == "tap" then
+		FeelLogController:Mark(if id == "good" then "good" else "bad")
+		return #marks
+	elseif what == "session" then
+		return SESSION
 	end
 	local mark = if type(id) == "number" then marks[id] else nil
 	if not mark then
@@ -382,7 +407,15 @@ function FeelLogController:KnitStart()
 		return best
 	end
 
-	-- ONE DRAWN FRAME, after movement and the camera have had theirs.
+	-- How long the latest drawn frame took. Physics keeps its own pace when the screen is drawn slowly (a Studio
+	-- window that is not in front draws at a quarter of its rate), and movement is stepped as the screen is drawn.
+	local lastDraw = 0
+	RunService.RenderStepped:Connect(function(dt: number)
+		lastDraw = dt
+	end)
+	local stepping: RBXScriptConnection? = nil
+
+	-- ONE PHYSICS STEP, after the bodies have moved.
 	local function frame(dt: number)
 		if label and label.Visible and os.clock() >= labelUntil then
 			label.Visible = false
@@ -463,6 +496,7 @@ function FeelLogController:KnitStart()
 			r(oSpeed.X, 1),
 			r(oSpeed.Y, 1),
 			r(oSpeed.Z, 1),
+			r(lastDraw, 4),
 		})
 	end
 
@@ -475,9 +509,12 @@ function FeelLogController:KnitStart()
 		if should then
 			FeelLog.clear(log)
 			FeelTap.listen(remember)
-			RunService:BindToRenderStep(STEP_NAME, Enum.RenderPriority.Last.Value + 1, frame)
+			stepping = RunService.Heartbeat:Connect(frame)
 		else
-			RunService:UnbindFromRenderStep(STEP_NAME)
+			if stepping then
+				stepping:Disconnect()
+				stepping = nil
+			end
 			FeelTap.listen(nil)
 			unwatch(mine)
 			unwatch(theirs)

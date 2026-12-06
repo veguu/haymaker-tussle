@@ -1,7 +1,7 @@
 --!strict
 -- FeelLog - the feel recorder's rules, as plain logic with no Roblox instances (design/combat-feel-plan.md).
 --
--- The recorder keeps a short rolling memory of a fight: one entry per drawn frame (where the body is and how it
+-- The recorder keeps a short rolling memory of a fight: one entry per physics step (where the body is and how it
 -- moves) and one per thing that happened (a key, a refused punch, a clip starting, a message from the server). A
 -- tap of the mark key cuts the moments round it out of that memory. This module is the memory, the cut, the join of
 -- the client's and the server's entries on one clock, and the checks on a mark. Numbers: Config/FeelLog.
@@ -34,7 +34,7 @@ export type Settings = {
 
 --- What a frame entry's numbers are, in order. The reader uses the same list, so the two cannot drift apart.
 FeelLog.FRAME = table.freeze({
-	"dt", -- seconds the frame took
+	"dt", -- seconds since the last entry (one physics step: the body is sampled after each)
 	"x", -- the body's position
 	"y",
 	"z",
@@ -52,6 +52,7 @@ FeelLog.FRAME = table.freeze({
 	"ovx", -- and velocity
 	"ovy",
 	"ovz",
+	"draw", -- seconds the latest DRAWN frame took (a window that is not in front draws at a quarter of its rate)
 })
 
 local function finite(value: any): boolean
@@ -187,13 +188,25 @@ function FeelLog.round(value: any, places: number): number
 	return math.floor(value * scale + 0.5) / scale
 end
 
---- What the frames of a mark say about the PC itself: how many frames, the average frames a second, the longest
---- frame, and how many were slow (longer than SlowFrameSeconds). A mark full of slow frames is the PC stuttering.
+local DRAW = table.find(FeelLog.FRAME, "draw") :: number
+
+--- What the frames of a mark say about the PC itself: how many frames, the average steps a second, the longest
+--- step, how many were slow (longer than SlowFrameSeconds), and the same two for what was DRAWN (`drawFps` is the
+--- rate the screen was drawn at, `drawSlow` how many steps fell in a slow drawn frame). A mark full of slow frames is
+--- the PC stuttering, or a window that was not in front.
 function FeelLog.frameStats(
 	cfg: Settings,
 	entries: { Entry }
-): { frames: number, fps: number, longest: number, slow: number }
+): {
+	frames: number,
+	fps: number,
+	longest: number,
+	slow: number,
+	drawFps: number,
+	drawSlow: number,
+}
 	local frames, total, longest, slow = 0, 0, 0, 0
+	local drawn, drawTotal, drawSlow = 0, 0, 0
 	for _, entry in entries do
 		if entry.k == "f" and type(entry.d) == "table" then
 			local dt = entry.d[1]
@@ -205,6 +218,14 @@ function FeelLog.frameStats(
 					slow += 1
 				end
 			end
+			local draw = entry.d[DRAW]
+			if finite(draw) and draw > 0 then
+				drawn += 1
+				drawTotal += draw
+				if draw > cfg.SlowFrameSeconds then
+					drawSlow += 1
+				end
+			end
 		end
 	end
 	return {
@@ -212,6 +233,9 @@ function FeelLog.frameStats(
 		fps = if total > 0 then frames / total else 0,
 		longest = longest,
 		slow = slow,
+		-- (each step carries the length of the drawn frame it fell in, so the mean of those is the mean frame length)
+		drawFps = if drawTotal > 0 then drawn / drawTotal else 0,
+		drawSlow = drawSlow,
 	}
 end
 

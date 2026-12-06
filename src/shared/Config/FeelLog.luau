@@ -25,6 +25,13 @@ local FeelLog = {
 	NearStuds = 80, -- the other fighter is only followed inside this distance
 	ToastSeconds = 1, -- how long "marked 3" shows
 	ChunkChars = 50000, -- a mark is read out of the game in pieces this long
+	-- In Studio every finished mark is also printed to the Output, which Studio keeps in a log file on disk
+	-- (%LOCALAPPDATA%/Roblox/logs): the marks outlive pressing Stop, and `lune run feel_pull` collects them.
+	StudioPrint = true,
+	-- in lines this long: the log cuts every line at 1022 characters, its own 70 of date and source included
+	-- (measured 2026-12-05 with a 3000-character line)
+	PrintChars = 800,
+	ServerWaitSeconds = 2.5, -- how long after the tap a mark waits for the server's side before it is printed without
 }
 
 return FeelLog

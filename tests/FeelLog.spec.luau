@@ -141,7 +141,21 @@ return {
 		assert(got.frames == 61 and got.slow == 1 and got.longest == 0.1)
 		assert(math.abs(got.fps - 61 / 1.1) < 0.01, tostring(got.fps))
 		local none = FeelLog.frameStats(CFG, {})
-		assert(none.frames == 0 and none.fps == 0)
+		assert(none.frames == 0 and none.fps == 0 and none.drawFps == 0)
+	end,
+
+	["a window drawn slowly shows as that, even when the steps are quick"] = function()
+		local draw = table.find(FeelLog.FRAME, "draw") :: number
+		local entries: { FeelLog.Entry } = {}
+		for i = 1, 60 do
+			local d = table.create(#FeelLog.FRAME, 0)
+			d[1] = 1 / 60
+			d[draw] = 1 / 15 -- not in front: drawn at a quarter of the rate
+			entries[#entries + 1] = { t = i / 60, k = "f", d = d }
+		end
+		local got = FeelLog.frameStats(CFG, entries)
+		assert(math.abs(got.fps - 60) < 0.01 and got.slow == 0)
+		assert(math.abs(got.drawFps - 15) < 0.01 and got.drawSlow == 60, tostring(got.drawFps))
 	end,
 
 	["a frame entry has one number for each named place"] = function()
