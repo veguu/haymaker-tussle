@@ -30,6 +30,7 @@ local KitClipBake = require(ReplicatedStorage.Shared.KitClipBake)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Moves = require(ReplicatedStorage.Shared.Core.Moves)
 local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
+local FeelTap = require(ReplicatedStorage.Shared.FeelTap)
 local LiveLegs = require(script.Parent.Parent.LiveLegs)
 
 local cfg = GameConfig.Animation
@@ -1137,6 +1138,16 @@ function AnimController:PlaySwing(
 	local fade = if last and not (last.IsPlaying and last.TimePosition < FOLLOWS_UNTIL)
 		then LATE_FADE
 		else SWING_FADE
+	if FeelTap.on then
+		FeelTap.note("swing", {
+			who = model.Name,
+			clip = chosen,
+			side = side,
+			step = step,
+			fade = fade,
+			windup = windupOverride,
+		})
+	end
 	-- Every other swing stops: the boxer's and the kits' alike (a swing clip is one with a strike).
 	local beside = blendPartner(chosen) -- a charge-blended swing keeps its full-power end playing beside it
 	for name, other in fighter.tracks do
@@ -1640,6 +1651,13 @@ function AnimController:ContactStop(attacker: Model, strength: number)
 	if fighter then
 		local share = clamp01(strength / cfg.HitStopFullStrength) * 0.5
 		freezePose(fighter, cfg.HitStopMin + (cfg.HitStopMax - cfg.HitStopMin) * share)
+		if FeelTap.on then
+			FeelTap.note("freeze", {
+				who = attacker.Name,
+				at = "contact",
+				seconds = cfg.HitStopMin + (cfg.HitStopMax - cfg.HitStopMin) * share,
+			})
+		end
 	end
 end
 
@@ -1716,6 +1734,17 @@ function AnimController:HitLanded(
 	local flinch = if (fighter.cutscene and fighter.clipName) or breaking
 		then nil
 		else fighter.tracks[name]
+	if FeelTap.on then
+		FeelTap.note("hit", {
+			attacker = if attacker then attacker.Name else nil,
+			target = target.Name,
+			strength = strength,
+			step = step,
+			freeze = stop,
+			flinch = if flinch then name else nil,
+			felt = felt or nil,
+		})
+	end
 	if flinch then
 		flinch:Play(cfg.FlinchFade, 1, cfg.HitStopCreep)
 		fighter.stopUntil = math.max(fighter.stopUntil, os.clock() + stop)

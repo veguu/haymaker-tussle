@@ -28,6 +28,7 @@ local HitRules = require(ReplicatedStorage.Shared.Core.HitRules)
 local Moves = require(ReplicatedStorage.Shared.Core.Moves)
 local VelocityMeter = require(ReplicatedStorage.Shared.Core.VelocityMeter)
 local Net = require(ReplicatedStorage.Shared.Net)
+local FeelTap = require(ReplicatedStorage.Shared.FeelTap)
 local DashPath = require(script.Parent.Parent.DashPath)
 
 local cfg: any = CombatConfig
@@ -35,6 +36,9 @@ local inputCfg: ComboInput.Settings = CombatConfig.Input
 local COMBATANT_TAG = "HT_Combatant"
 local LAND_GRACE = 0.25 -- a takeoff can't count as landed this soon
 local NOTE_SECONDS = 0.9
+-- The flags that lock the keys (the same ones `context` reads), for the feel recorder to name which one did.
+local LOCK_FLAGS =
+	{ "HT_Stunned", "HT_RoundHold", "HT_Spectating", "HT_Ultimate", "HT_Frozen", "HT_Clash" }
 local OPENING_NAME = "HT_FinisherOpening"
 
 export type BloodlustLine = { target: Model, value: number, open: number }
@@ -88,6 +92,9 @@ function MoveController:KnitStart()
 	local function send(kind: string, a: any, b: any?)
 		if input then
 			input:FireServer(kind, a, b)
+		end
+		if FeelTap.on then
+			FeelTap.note("send", { remote = "MoveInput", kind = kind, what = tostring(a) })
 		end
 	end
 
@@ -183,6 +190,19 @@ function MoveController:KnitStart()
 			and not endlag:IsBusy()
 			and not movement:IsFlying()
 	end
+	-- Why a dash was not ready, in a word, for the feel recorder (shared/FeelTap). Only asked while it records.
+	local function dashWhy(ctx: ComboInput.Context?, now: number): string
+		if ctx and not ctx.grounded then
+			return "in the air"
+		elseif endlag:IsBusy() then
+			return `recovering {string.format("%.2f", endlag:BusyUntil() - now)}`
+		elseif movement:IsFlying() then
+			return "already dashing"
+		elseif now < dashReadyAt and player:GetAttribute("HT_TrainingFree") ~= true then
+			return `cooldown {string.format("%.2f", dashReadyAt - now)}`
+		end
+		return "no body"
+	end
 
 	local function dashStarted(character: Model, now: number, seconds: number, charge: number)
 		dashReadyAt = now + cfg.Dash.Cooldown
@@ -239,6 +259,9 @@ function MoveController:KnitStart()
 	run.dash = function(action, ctx, now)
 		local character, _, root = body()
 		if not character or not root or not ctx.grounded or not dashReady(now) then
+			if FeelTap.on then
+				FeelTap.note("refuse", { move = "dash", why = dashWhy(ctx, now) })
+			end
 			movement.PropelBlocked:Fire()
 			return
 		end
@@ -250,6 +273,9 @@ function MoveController:KnitStart()
 			else (movement:Facing() or Vector3.new(0, 0, -1))
 		local distance = clip(root.Position, dir, speed * seconds)
 		if distance < 1 then
+			if FeelTap.on then
+				FeelTap.note("refuse", { move = "dash", why = "no room" })
+			end
 			movement.PropelBlocked:Fire()
 			return
 		end
@@ -276,6 +302,9 @@ function MoveController:KnitStart()
 		local character, _, root = body()
 		local camera = workspace.CurrentCamera
 		if not character or not root or not camera or not dashReady(now) then
+			if FeelTap.on then
+				FeelTap.note("refuse", { move = "propulsion", why = dashWhy(nil, now) })
+			end
 			movement.PropelBlocked:Fire()
 			return
 		end
@@ -403,6 +432,12 @@ function MoveController:KnitStart()
 			or not dashReady(now)
 			or not combat:CanSwing()
 		then
+			if FeelTap.on then
+				FeelTap.note("refuse", {
+					move = "dashPunch",
+					why = if combat:CanSwing() then dashWhy(ctx, now) else "cannot swing",
+				})
+			end
 			movement.PropelBlocked:Fire()
 			return
 		end
@@ -511,8 +546,14 @@ function MoveController:KnitStart()
 			local wait = waitFor(action.move, now)
 			if wait > 0 and wait <= cfg.Timing.QueueSeconds then
 				queued = { action = action, at = now + wait }
+				if FeelTap.on then
+					FeelTap.note("queue", { move = action.move, wait = wait })
+				end
 				return
 			end
+		end
+		if FeelTap.on then
+			FeelTap.note("do", { move = action.move, late = last or nil })
 		end
 		handler(action, ctx, now)
 	end
@@ -524,6 +565,41 @@ function MoveController:KnitStart()
 			send("up", name)
 		end
 		table.clear(heldUps)
+	end
+
+	-- For the feel recorder (shared/FeelTap): what the key rules made of one key edge, and if the body was locked,
+	-- by what. Only called while it records.
+	local function tapKey(
+		name: string,
+		down: boolean,
+		ctx: ComboInput.Context,
+		action: ComboInput.Action?,
+		wasUsed: boolean?
+	)
+		local why: string? = nil
+		if not ctx.canAct then
+			local character = player.Character
+			why = "no body"
+			for _, flag in LOCK_FLAGS do
+				if character and character:GetAttribute(flag) ~= nil then
+					why = flag
+					break
+				end
+			end
+			if why == "no body" and character and combat:IsCharging() then
+				why = "charging"
+			end
+		end
+		FeelTap.note("rule", {
+			key = name,
+			down = down,
+			made = if action then action.move else nil,
+			locked = why,
+			floor = ctx.grounded,
+			moving = ctx.moving,
+			spent = if down then machine.used[name] else wasUsed, -- this press was used up: its release makes nothing
+			combo = machine.combo,
+		})
 	end
 
 	-- One key edge. The key's move (if it made one) is told to the server BEFORE the edge that ends its
@@ -541,6 +617,9 @@ function MoveController:KnitStart()
 				ctx.grounded = true -- just off an edge: the jump still goes
 			end
 			local action = ComboInput.press(machine, inputCfg, name, now, ctx)
+			if FeelTap.on then
+				tapKey(name, true, ctx, action)
+			end
 			if action then
 				perform(action, ctx, now)
 			elseif name == "Space" then
@@ -553,7 +632,11 @@ function MoveController:KnitStart()
 			end
 			return action
 		end
+		local wasUsed = machine.used[name]
 		local action = ComboInput.release(machine, inputCfg, name, now, ctx)
+		if FeelTap.on then
+			tapKey(name, false, ctx, action, wasUsed)
+		end
 		if action and action.move ~= "punch" then
 			perform(action, ctx, now)
 		end

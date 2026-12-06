@@ -37,6 +37,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local AdminConfig = require(ReplicatedStorage.Shared.Config.Admin)
+local FeelLogConfig = require(ReplicatedStorage.Shared.Config.FeelLog)
 local Envs = require(ReplicatedStorage.Shared.Config.MapEnvironments)
 local Admin = require(ReplicatedStorage.Shared.Core.Admin)
 local Round = require(ReplicatedStorage.Shared.Core.Round)
@@ -1286,6 +1287,35 @@ function AdminController:_build(player: Player)
 		if not SoundPicker.toggle() then
 			say("the sound picker is Studio only, and only while sounds are still to be picked")
 		end
+	end)
+	-- THE FEEL RECORDER (design/combat-feel-plan.md): a tap of its key keeps the moments round it (FeelLogController)
+	heading(perfPage, "Feel recorder")
+	local feelLog = Knit.GetController("FeelLogController")
+	local feelLogCfg: any = FeelLogConfig
+	toggle(
+		perfPage,
+		`Record ({feelLogCfg.BadKey} = felt bad, {feelLogCfg.GoodKey} = felt good)`,
+		function()
+			return feelLog:Wanted()
+		end,
+		function(on)
+			feelLog:SetOn(on)
+			refresh()
+		end
+	)
+	info(perfPage, function()
+		local count, last = feelLog:Status()
+		return `{count} mark(s), {last}. Tell Claude "done" BEFORE pressing Stop: Stop throws the marks away.`
+	end)
+	button(perfPage, "Print marks to the Output", function()
+		say("printing the marks to the Output")
+		task.spawn(function()
+			feelLog:Print()
+		end)
+	end)
+	button(perfPage, "Clear marks", function()
+		feelLog:Clear()
+		refresh()
 	end)
 
 	local function stat(name: string): number?

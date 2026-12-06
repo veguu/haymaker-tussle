@@ -48,6 +48,7 @@ local Moves = require(ReplicatedStorage.Shared.Core.Moves)
 local Clash = require(ReplicatedStorage.Shared.Core.Clash)
 local Combat = require(ReplicatedStorage.Shared.Core.Combat)
 local Net = require(ReplicatedStorage.Shared.Net)
+local FeelTap = require(ReplicatedStorage.Shared.FeelTap)
 local Combatants = require(script.Parent.Parent.Combatants)
 
 local punchCfg = GameConfig.Punch
@@ -198,6 +199,9 @@ end
 local function trace(message: string)
 	if workspace:GetAttribute("HaymakerCombatDebug") then
 		print(`[Combat] {message}`)
+	end
+	if FeelTap.on then
+		FeelTap.note("trace", message) -- the feel recorder keeps these lines (FeelLogService)
 	end
 end
 
@@ -1275,6 +1279,7 @@ function CombatService:KnitStart()
 			record.refused += 1
 			-- Told, so the swing their client already shows stops (a swing that could never hit looked like one
 			-- passing through people). Through the presses' limit, so a flood isn't answered either.
+			trace(`{player.Name} refused: too many requests`)
 			if
 				player.Character
 				and Combat.takeToken(record.holdBucket, now, punchCfg.HoldsPerSecondLimit)
@@ -1301,6 +1306,7 @@ function CombatService:KnitStart()
 		end
 		-- In an ultimate (either side of it): nothing else.
 		if Knit.GetService("UltimateService"):IsBusy(attacker) then
+			trace(`{player.Name} refused: in an ultimate`)
 			self._punchResult:FireClient(player, attacker, "refused", record.answering)
 			return nil
 		end
@@ -1357,6 +1363,12 @@ function CombatService:KnitStart()
 		local now = os.clock()
 		record.sent += 1
 		record.answering = record.sent
+		if FeelTap.on then
+			FeelTap.note(
+				"heard",
+				{ remote = "PunchRequest", who = player.Name, serial = record.sent }
+			)
+		end
 		local attacker = acceptable(player, record, now, ...)
 		record.answering = nil
 		if not attacker then

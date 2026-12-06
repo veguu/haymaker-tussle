@@ -36,6 +36,7 @@ local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local Moves = require(ReplicatedStorage.Shared.Core.Moves)
 local SkillMove = require(ReplicatedStorage.Shared.Core.SkillMove)
 local Net = require(ReplicatedStorage.Shared.Net)
+local FeelTap = require(ReplicatedStorage.Shared.FeelTap)
 local Combatants = require(script.Parent.Parent.Combatants)
 
 local book: any = Abilities
@@ -95,6 +96,9 @@ local lastRequest: { [Player]: number } = {}
 local function trace(message: string)
 	if workspace:GetAttribute("HaymakerCombatDebug") then
 		print(`[Combat] {message}`)
+	end
+	if FeelTap.on then
+		FeelTap.note("trace", message) -- the feel recorder keeps these lines (FeelLogService)
 	end
 end
 

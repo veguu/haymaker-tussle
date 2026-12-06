@@ -23,6 +23,7 @@ local HitRules = require(ReplicatedStorage.Shared.Core.HitRules)
 local Moves = require(ReplicatedStorage.Shared.Core.Moves)
 local Combat = require(ReplicatedStorage.Shared.Core.Combat)
 local Net = require(ReplicatedStorage.Shared.Net)
+local FeelTap = require(ReplicatedStorage.Shared.FeelTap)
 
 local punchCfg = GameConfig.Punch
 local holdCfg = GameConfig.SkillHold
@@ -167,6 +168,23 @@ function CombatController:KnitStart()
 			-- (this player's own keys: the server's mark is a round trip behind, and ate the punch after a block)
 			and not Knit.GetController("MoveController").State.blocking
 	end
+	-- Which of those refused it, in a word, for the feel recorder (shared/FeelTap). Only asked while it records.
+	local function punchWhy(character: Model?): string
+		if character == nil then
+			return "no body"
+		end
+		for _, flag in { "HT_Stunned", "HT_RoundHold", "HT_Spectating", "HT_Clash" } do
+			if character:GetAttribute(flag) ~= nil then
+				return flag
+			end
+		end
+		if character:GetAttribute("HT_Air") ~= nil then
+			return "HT_Air"
+		elseif Knit.GetController("MoveController").State.blocking then
+			return "blocking"
+		end
+		return "charging a skill"
+	end
 
 	-- Could this punch land on `target`, as far as this screen can tell? The server has the real rules; a fighter it
 	-- is unsure of simply shows nothing until the server says so.
@@ -252,6 +270,9 @@ function CombatController:KnitStart()
 			end
 			if any then
 				anim:ContactStop(character, strength)
+				if FeelTap.on then
+					FeelTap.note("contact", { side = side, strength = strength })
+				end
 			end
 		end)
 	end
@@ -326,6 +347,18 @@ function CombatController:KnitStart()
 		sent += 1
 		latest = sent
 		request:FireServer()
+		if FeelTap.on then
+			FeelTap.note("punch", {
+				act = "thrown",
+				kind = kind,
+				step = step,
+				windup = windup,
+				held = held,
+				air = air or nil,
+				serial = sent,
+			})
+			FeelTap.note("send", { remote = "PunchRequest", serial = sent })
+		end
 		self.PunchEvent:Fire("thrown")
 		local outcome = Moves.classOutcome(
 			class,
@@ -401,12 +434,24 @@ function CombatController:KnitStart()
 		if not character or not canPunch(character) or charge then
 			buffered = nil
 			self.PunchEvent:Fire("blocked")
+			if FeelTap.on then
+				FeelTap.note("punch", { act = "release refused", why = punchWhy(character) })
+			end
 		elseif now >= readyAt() then
 			throw(now, character, now - heldSince)
 		elseif Combat.pressBuffers(punchCfg, now, readyAt()) then
 			buffered = now
+			if FeelTap.on then
+				FeelTap.note("punch", { act = "buffered", readyIn = readyAt() - now })
+			end
 		else
 			self.PunchEvent:Fire("blocked")
+			if FeelTap.on then
+				FeelTap.note(
+					"punch",
+					{ act = "release refused", why = "not ready", readyIn = readyAt() - now }
+				)
+			end
 		end
 	end
 	self._releaseHold = releaseHold
@@ -438,8 +483,14 @@ function CombatController:KnitStart()
 				buffered = nil
 				holdAt = nil
 				self.PunchEvent:Fire("blocked")
+				if FeelTap.on then
+					FeelTap.note("punch", { act = "press refused", why = punchWhy(character) })
+				end
 			else
 				holdAt = now
+				if FeelTap.on then
+					FeelTap.note("punch", { act = "hold", readyIn = math.max(readyAt() - now, 0) })
+				end
 				if holdRemote then
 					holdRemote:FireServer()
 				end
@@ -727,8 +778,18 @@ function CombatController:KnitStart()
 		end
 		if buffered then
 			if not Combat.bufferLive(punchCfg, now, buffered) or not canPunch(character) then
+				if FeelTap.on then
+					FeelTap.note("punch", {
+						act = "buffer lost",
+						why = if canPunch(character) then "ran out" else punchWhy(character),
+						readyIn = readyAt() - now,
+					})
+				end
 				buffered = nil
 			elseif character and now >= readyAt() then
+				if FeelTap.on then
+					FeelTap.note("punch", { act = "buffer fired", waited = now - buffered })
+				end
 				buffered = nil
 				throw(now, character)
 			end
@@ -737,6 +798,15 @@ function CombatController:KnitStart()
 
 	if result then
 		result.OnClientEvent:Connect(function(attacker: Model, kind: string, serial: any)
+			if FeelTap.on then
+				FeelTap.note("recv", {
+					remote = "PunchResult",
+					who = if attacker then attacker.Name else nil,
+					kind = kind,
+					serial = if type(serial) == "number" then serial else nil,
+					old = if attacker == player.Character and serial ~= latest then true else nil,
+				})
+			end
 			if attacker == player.Character then
 				if kind == "hit" or kind == "miss" or kind == "refused" or kind == "cancelled" then
 					self.PunchEvent:Fire(kind)
@@ -812,6 +882,15 @@ function CombatController:KnitStart()
 
 	confirmed.OnClientEvent:Connect(
 		function(attacker: Model, target: Model, strength: number, step: number?)
+			if FeelTap.on then
+				FeelTap.note("recv", {
+					remote = "HitConfirmed",
+					who = if attacker then attacker.Name else nil,
+					target = if target then target.Name else nil,
+					strength = strength,
+					step = step,
+				})
+			end
 			-- Hit while charging: the charge is gone (the server drops it too).
 			if target == player.Character and charge then
 				dropCharge(target, true)

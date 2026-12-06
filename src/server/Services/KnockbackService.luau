@@ -20,6 +20,7 @@ local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local BumpPredict = require(ReplicatedStorage.Shared.BumpPredict)
 local Combat = require(ReplicatedStorage.Shared.Core.Combat)
 local Net = require(ReplicatedStorage.Shared.Net)
+local FeelTap = require(ReplicatedStorage.Shared.FeelTap)
 local Combatants = require(script.Parent.Parent.Combatants)
 
 local cfg = GameConfig.Knockback
@@ -168,6 +169,16 @@ function KnockbackService:Launch(
 	local player = Combatants.playerOf(target)
 	if player and player:GetAttribute("HT_AdminGuard") == true then
 		return -- the admin panel's "no knockback" (AdminService sets it, the owner only)
+	end
+	if FeelTap.on then
+		FeelTap.note("launch", {
+			who = target.Name,
+			x = x,
+			z = z,
+			up = up,
+			airUp = airUp,
+			own = selfRecoil or nil, -- what a punch costs its own thrower, not a hit
+		})
 	end
 	if player then
 		self._remote:FireClient(player, Vector3.new(x, up, z), airUp, speedKeep, selfRecoil)

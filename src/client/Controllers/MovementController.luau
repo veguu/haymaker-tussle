@@ -43,6 +43,7 @@ local Momentum = require(ReplicatedStorage.Shared.Core.Momentum)
 local Moves = require(ReplicatedStorage.Shared.Core.Moves)
 local SkillMove = require(ReplicatedStorage.Shared.Core.SkillMove)
 local Net = require(ReplicatedStorage.Shared.Net)
+local FeelTap = require(ReplicatedStorage.Shared.FeelTap)
 
 local STEP_NAME = "HaymakerMovement"
 local STEP_PRIORITY = Enum.RenderPriority.Input.Value + 1
@@ -84,6 +85,7 @@ local MovementController = Knit.CreateController({
 	-- What the HUD reads, written once per movement step from the real state. Never read back by
 	-- movement itself. Times are os.clock().
 	Hud = {
+		mode = "run", -- what is moving the body this step, for the feel recorder: run, air, jump, knock, launch, flight, dive, glide, drag, held, clash
 		speed = 0, -- real flat speed, studs/s, from the root's velocity
 		propelLeft = 0, -- seconds of propel cooldown left
 		jumpReadyAt = 0, -- when Space can jump again
@@ -473,6 +475,9 @@ function MovementController:_bind(
 			humanoid:ChangeState(Enum.HumanoidStateType.Freefall)
 		end
 		root.AssemblyLinearVelocity = Vector3.new(vx, rise, vz)
+		if FeelTap.on then
+			FeelTap.note("knock", { vx = vx, vy = rise, vz = vz, air = not grounded })
+		end
 	end
 
 	-- The server has moved this body somewhere else. Nothing it was doing carries over, or the speed of
@@ -926,6 +931,7 @@ function MovementController:_bind(
 			if readout then
 				readout.Text = `Clash   Stagger {character:GetAttribute("HT_Stagger") or 0}`
 			end
+			hud.mode = "clash"
 			return
 		end
 
@@ -1016,6 +1022,7 @@ function MovementController:_bind(
 			endJump()
 			humanoid.WalkSpeed = 0
 			humanoid:Move(Vector3.zero, false)
+			hud.mode = "held"
 			return
 		end
 		-- Stunned by a punch of someone's M1 string (StatusService): LOCKED in front of them, facing them,
@@ -1097,6 +1104,7 @@ function MovementController:_bind(
 				local carried = if dt > 0 then stepped / dt else Vector3.zero
 				root.AssemblyLinearVelocity =
 					Vector3.new(carried.X, root.AssemblyLinearVelocity.Y, carried.Z)
+				hud.mode = "drag"
 				return
 			end
 		end
@@ -1189,6 +1197,7 @@ function MovementController:_bind(
 		end
 
 		if glide then
+			hud.mode = "glide"
 			glide.t += dt
 			propelRequested, punchRequested = false, false
 			pushX, pushZ, lift = 0, 0, 0
@@ -1245,6 +1254,7 @@ function MovementController:_bind(
 		-- (Moves.diveSteer), easing off in time not to overshoot. The first floor it meets ends it, once,
 		-- with the speed it was closing at just before contact.
 		if dive then
+			hud.mode = "dive"
 			local d = dive
 			d.t += dt
 			local moving = root.AssemblyLinearVelocity
@@ -1331,6 +1341,7 @@ function MovementController:_bind(
 		end
 
 		if flight then
+			hud.mode = "flight"
 			local f = flight
 			-- Its clock starts with the first step that moves it. (Measured 2026-11-29 at 9 frames a second: counting
 			-- the frame BEFORE it moved, a 0.14 s dash was called "blocked" and ended without ever moving.)
@@ -1767,6 +1778,13 @@ function MovementController:_bind(
 				else AirRecovery.fallVelocity(airCfg, workspace.Gravity, 1, velocity.Y, dt)
 			root.AssemblyLinearVelocity = Vector3.new(totalX, liftedFall(fall) + lift, totalZ)
 		end
+		hud.mode = if airRun
+			then "jump"
+			elseif state.knockX ~= nil or state.knockZ ~= nil then (if grounded
+				then "knock"
+				else "launch")
+			elseif grounded then "run"
+			else "air"
 		lift = 0
 		liftSet = false
 
@@ -1814,6 +1832,16 @@ end
 --- Carries the body along a line (a rework dash, the propulsion, the slam's dive). It replaces any flight
 --- or glide already running. False when there is no body.
 function MovementController:Fly(spec: Flight): boolean
+	if FeelTap.on then
+		FeelTap.note("fly", {
+			speed = spec.speed,
+			distance = spec.distance,
+			seconds = spec.seconds,
+			ground = spec.ground,
+			exact = spec.exact,
+			exit = spec.exitSpeed,
+		})
+	end
 	if self._fly then
 		self._fly(spec)
 		return true

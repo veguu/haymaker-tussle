@@ -72,6 +72,8 @@ export type EventName =
 	| "SpecialRequest" -- client to server: I pressed my kit's special ("attack" = R, "mobility" = T), with an aim (a Vector3 or nil). The server knows the kit.
 	| "SpecialStarted" -- server to all: this character began this special (a skill id), aimed this way (a Vector3)
 	| "SpecialEnded" -- server to all: this character's special (a skill id) is over: "done", "cancelled" (a counter or a hit) or "stopped" (by its owner)
+	| "FeelMark" -- client to server: I tapped the feel recorder's mark key: the mark's number (1 to Config/FeelLog.MaxMarks) and nothing else; only someone who may have the admin panel is answered
+	| "FeelMarkData" -- server to that client only: the mark's number and what the server did in the moments round it (a list of Core/FeelLog entries)
 
 local Net = {}
 

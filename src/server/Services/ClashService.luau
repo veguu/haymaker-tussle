@@ -20,6 +20,7 @@ local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local Clash = require(ReplicatedStorage.Shared.Core.Clash)
 local Combat = require(ReplicatedStorage.Shared.Core.Combat)
 local Net = require(ReplicatedStorage.Shared.Net)
+local FeelTap = require(ReplicatedStorage.Shared.FeelTap)
 local Combatants = require(script.Parent.Parent.Combatants)
 
 local cfg = GameConfig.Clash
@@ -56,6 +57,9 @@ local lastRepel: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
 local function trace(message: string)
 	if workspace:GetAttribute("HaymakerCombatDebug") then
 		print(`[Combat] {message}`)
+	end
+	if FeelTap.on then
+		FeelTap.note("trace", message) -- the feel recorder keeps these lines (FeelLogService)
 	end
 end
 
