@@ -260,9 +260,9 @@ function CombatService:SkillHit(
 	Knit.GetService("RoundService"):NoteHit(target, attacker)
 	if Knit.GetService("StatusService"):Shatter(target) then
 		local bonus = (CombatConfig.Specials :: any).FrostDash.ShatterBonus
-		out *= bonus
-		lift *= bonus
+		out, lift = Combat.shatter(out, lift, bonus, (rules :: any).SkillLaunchCeiling)
 	end
+	out = math.min(out, (rules :: any).SkillLaunchCeiling) -- the skills' ceiling
 	local armored = Knit.GetService("AbilityService"):TakeArmor(target)
 	if armored then
 		out *= armored
@@ -434,7 +434,12 @@ local function landHit(self: any, punch: Punch, target: Model, at: Vector3, from
 	-- reaches the defender. Either way the swing met a body, so the puncher's string carries on.
 	local incoming = if outcome
 		then outcome.launch
-		elseif heavy then (Combat.uppercutArc(heavy.cfg, 1, punch.power))
+		elseif heavy then (Combat.uppercutArc(
+			heavy.cfg,
+			1,
+			punch.power,
+			(rules :: any).LaunchCeiling
+		))
 		else strength
 	local defence = Knit.GetService("MoveService"):Defend(
 		punch.attacker,
@@ -477,8 +482,12 @@ local function landHit(self: any, punch: Punch, target: Model, at: Vector3, from
 	local up, airUp = Combat.swingLift(knockCfg, punch.side, strength)
 	if heavy then
 		-- An attack skill: an arc on its own numbers, times the charge and the target's stagger.
-		strength, up =
-			Combat.uppercutArc(heavy.cfg, Combat.staggerMultiplier(staggerCfg, before), punch.power)
+		strength, up = Combat.uppercutArc(
+			heavy.cfg,
+			Combat.staggerMultiplier(staggerCfg, before),
+			punch.power,
+			(rules :: any).LaunchCeiling
+		)
 		airUp = up
 	elseif
 		if outcome then outcome.launch <= 0 else not Combat.isFinisher(punchCfg :: any, punch.step)
@@ -507,8 +516,7 @@ local function landHit(self: any, punch: Punch, target: Model, at: Vector3, from
 	-- Frozen in ice (the Frost kit's Frostbite): the hit breaks it, and throws them harder for it.
 	if Knit.GetService("StatusService"):Shatter(target) then
 		local bonus = (CombatConfig.Specials :: any).FrostDash.ShatterBonus
-		strength *= bonus
-		up *= bonus
+		strength, up = Combat.shatter(strength, up, bonus, (rules :: any).SkillLaunchCeiling)
 		airUp *= bonus
 	end
 	-- Mid-Charge (the Bruiser's Q), the first hit is mostly shrugged off.
@@ -540,6 +548,9 @@ local function landHit(self: any, punch: Punch, target: Model, at: Vector3, from
 		-- Momentum's knockback fade) only starts working once this lets go.
 		if outcome and outcome.hitstun > 0 then
 			Knit.GetService("StatusService"):Stun(target, outcome.hitstun)
+		elseif punch.side == "Uppercut" and ((CombatConfig.Uppercut :: any).Hitstun or 0) > 0 then
+			-- (2026-12-06: an uppercut gave no hitstun at all, so the one it hit could act in the air at once)
+			Knit.GetService("StatusService"):Stun(target, (CombatConfig.Uppercut :: any).Hitstun)
 		end
 	end
 	-- BLOODLUST toward this target (UltimateService): a launch fills it, a heavy one more. A launch strong
@@ -1211,9 +1222,9 @@ function CombatService:Strike(attacker: Model, target: Model, spec: { [string]: 
 	-- Frozen in ice (the Frost kit's Frostbite): the hit breaks it, and throws them harder for it.
 	if status:Shatter(target) then
 		local bonus = (CombatConfig.Specials :: any).FrostDash.ShatterBonus
-		launch *= bonus
-		up *= bonus
+		launch, up = Combat.shatter(launch, up, bonus, (rules :: any).SkillLaunchCeiling)
 	end
+	launch = math.min(launch, (rules :: any).SkillLaunchCeiling) -- the skills' ceiling
 	-- In a move that shrugs one hit off (the Bruiser's charge): this one throws them only a share as hard.
 	local armored = Knit.GetService("AbilityService"):TakeArmor(target)
 	if armored then

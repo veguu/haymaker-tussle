@@ -229,9 +229,10 @@ return {
 		local light = Momentum.applyKnock(runner(50), MOVE, 0, -12)
 		local _, lightZ = Momentum.velocity(light)
 		assert(near(lightZ, -62, 0.001), `a light jab adds little, got {lightZ}`)
-		local strong = Momentum.applyKnock(runner(50), MOVE, 0, -130)
+		-- (100, not 130: since balance pass 2 a body carries at most Movement.KnockbackMaxSpeed, 120, of knock)
+		local strong = Momentum.applyKnock(runner(50), MOVE, 0, -100)
 		local _, strongZ = Momentum.velocity(strong)
-		assert(near(strongZ, -180, 0.001), `a strong hit adds a lot the same way, got {strongZ}`)
+		assert(near(strongZ, -150, 0.001), `a strong hit adds a lot the same way, got {strongZ}`)
 		assert(strong.speed == 50, "their own running is untouched")
 	end,
 

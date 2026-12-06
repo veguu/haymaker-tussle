@@ -495,9 +495,37 @@ end
 --- An attack skill's throw (R): outward speed ArcBase and lift Lift, both times `power` (1 unless a
 --- move sets it), the outward speed also times the target's stagger like any hit. How fast the thrower
 --- was going adds nothing. Returns outward speed, then lift.
-function Combat.uppercutArc(cfg: any, staggerMultiplier: number, power: number?): (number, number)
+--- `ceiling` is the hardest it may launch outward (the M1 family's, Config/CombatConfig.Punch.LaunchCeiling): the
+--- lift is not held by it. Left out, there is none.
+function Combat.uppercutArc(
+	cfg: any,
+	staggerMultiplier: number,
+	power: number?,
+	ceiling: number?
+): (number, number)
 	local scale = if power and power == power then math.max(power, 0) else 1
-	return cfg.ArcBase * staggerMultiplier * scale, cfg.Lift * scale
+	local outward = cfg.ArcBase * staggerMultiplier * scale
+	if type(ceiling) == "number" and ceiling == ceiling and ceiling >= 0 then
+		outward = math.min(outward, ceiling)
+	end
+	return outward, cfg.Lift * scale
+end
+
+--- A hit on a fighter frozen in ice breaks it and throws them harder: `bonus` times the launch and the lift, but the
+--- launch never above `ceiling` (the skills', Config/CombatConfig.Punch.SkillLaunchCeiling). A bonus under 1, or one
+--- that is not a number, is no bonus.
+function Combat.shatter(
+	launch: number,
+	lift: number,
+	bonus: number,
+	ceiling: number?
+): (number, number)
+	local times = if type(bonus) == "number" and bonus == bonus then math.max(bonus, 1) else 1
+	local out = launch * times
+	if type(ceiling) == "number" and ceiling == ceiling and ceiling >= 0 then
+		out = math.min(out, math.max(ceiling, launch)) -- (it never makes a hit WEAKER than it was unfrozen)
+	end
+	return out, lift * times
 end
 
 --- The swing to throw now: the next in the order, or back to the first after a pause.

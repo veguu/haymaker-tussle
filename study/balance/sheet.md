@@ -221,22 +221,22 @@ The arena starts 97 studs in radius and shrinks to 18; a fighter is out 60 studs
 
 ## The uppercut (hold M1, press Space, on the floor)
 
-No cooldown applies to it and no ceiling. A target frozen by the Frost kit takes 1.50 times the launch and the lift of the next hit. Stagger multiplies launches by 1.00 at most.
+Its cooldown is 2.50 s and it is held to the M1 family's ceiling of 95. A target frozen by the Frost kit takes 1.25 times the launch and the lift of the next hit, the launch never above 110. Stagger multiplies launches by 1.00 at most. A body carries at most 120 of knock, however many hits add to it.
 
 | Class | Tap: launch | Tap: lift | Tap: slides | Full (1.05 s of Space): launch | Full: lift | Full: slides | Full, on a frozen target | Startup s |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Brawler | 69 | 55 | 39 | 150 | 120 | 188 | 225 | 0.14 |
-| Inferno | 74 | 59 | 46 | 161 | 129 | 217 | 242 | 0.14 |
-| Frost | 65 | 52 | 36 | 142 | 114 | 169 | 214 | 0.15 |
-| Tempest | 65 | 52 | 36 | 142 | 114 | 169 | 214 | 0.11 |
-| Trickster | 64 | 51 | 34 | 139 | 111 | 160 | 208 | 0.12 |
-| Beast | 69 | 55 | 39 | 150 | 120 | 188 | 225 | 0.13 |
-| Dragon | 72 | 58 | 43 | 158 | 126 | 207 | 236 | 0.16 |
-| Bruiser | 79 | 63 | 52 | 172 | 138 | 248 | 259 | 0.18 |
+| Brawler | 37 | 55 | 11 | 80 | 120 | 54 | 100 | 0.14 |
+| Inferno | 40 | 59 | 13 | 86 | 129 | 62 | 108 | 0.14 |
+| Frost | 35 | 52 | 10 | 76 | 114 | 49 | 95 | 0.15 |
+| Tempest | 35 | 52 | 10 | 76 | 114 | 49 | 95 | 0.11 |
+| Trickster | 34 | 51 | 10 | 74 | 111 | 46 | 93 | 0.12 |
+| Beast | 37 | 55 | 11 | 80 | 120 | 54 | 100 | 0.13 |
+| Dragon | 39 | 58 | 12 | 84 | 126 | 59 | 106 | 0.16 |
+| Bruiser | 42 | 63 | 15 | 92 | 138 | 71 | 110 | 0.18 |
 
 ## How long a slam locks the slammer
 
-A light or medium slam: 0.75 s. A heavy slam: 0.33 s. (Config/CombatConfig says the light one is meant to be 0.12 s.)
+A light or medium slam: 0.40 s. A heavy slam: 0.50 s. (Config/CombatConfig sets them to 0.40 and 0.50.)
 
 ## The kits' skills, as set
 
@@ -251,7 +251,7 @@ A light or medium slam: 0.75 s. A heavy slam: 0.33 s. (Config/CombatConfig says 
 | Inferno | R | Fireball | Blast 9, Cooldown 7, Gain 18, Hitstun 0.30, Launch 85, Radius 3, Range 40, Recovery 0.28, Speed 85, Stagger 22, Startup 0.22, Tall 6, Up 35 |
 | Inferno | T | Combust | Cooldown 7, Gain 14, Hitstun 0.30, Launch 80, Lift 45, Radius 9, Recovery 0.20, Speed 50, Stagger 18, Startup 0.12, Tall 6, Up 78 |
 | Frost | R | IceWall | BurstFrom 4, BurstHalfWidth 7, BurstTo 12, Cooldown 8, Gain 16, HalfWidth 2.50, Hitstun 0.40, Launch 25, Range 26, Recovery 0.35, Speed 70, SpikeSeconds 1.50, Stagger 25, Startup 0.30, Tall 6, Up 110 |
-| Frost | T | FrostDash | Cooldown 8, FreezeSeconds 1, Gain 8, Radius 6, Recovery 0.12, Seconds 0.36, ShatterBonus 1.50, Speed 110, Startup 0.06, Tall 6, Turn 0.15 |
+| Frost | T | FrostDash | Cooldown 8, FreezeSeconds 1, Gain 8, Radius 6, Recovery 0.12, Seconds 0.36, ShatterBonus 1.25, Speed 110, Startup 0.06, Tall 6, Turn 0.15 |
 | Trickster | R | Feint | Behind 3, Cooldown 8, Gain 20, Hitstun 0.35, Launch 75, Punish 0.08, Recovery 0.35, Stagger 25, Startup 0.05, Up 20, Window 0.70 |
 | Trickster | T | FlipTrap | Cooldown 6, Fuse 0.45, Gain 3, Hitstun 0.15, LastHitstun 0.30, LastLaunch 55, LastStagger 12, LastUp 25, PopSeconds 0.08, Pops 3, Radius 8, Range 40, Recovery 0.15, Speed 58, Stagger 5, Startup 0.05, Tall 5, Up 56 |
 | Beast | R | Maul | Behind 3.50, Cooldown 7, Degrees 75, DragLift 8, DragPush 52, Gain 4, Hitstun 0.20, LastHitstun 0.35, LastLaunch 105, LastReach 11, LastStagger 22, LastUp 40, LungeSeconds 0.55, LungeSpeed 60, RakeSeconds 0.13, Rakes 4, Range 8, Recovery 0.30, Stagger 6, Startup 0.12, Tall 6 |

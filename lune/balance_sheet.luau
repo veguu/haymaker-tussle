@@ -335,9 +335,13 @@ local frozen: number = C.Specials.FrostDash.ShatterBonus
 say("## The uppercut (hold M1, press Space, on the floor)")
 say()
 say(
-	`No cooldown applies to it and no ceiling. A target frozen by the Frost kit takes {f2(frozen)} times the launch and the lift of the next hit. Stagger multiplies launches by {f2(
-		staggerMost
-	)} at most.`
+	`Its cooldown is {f2(C.Uppercut.Cooldown or 0)} s and it is held to the M1 family's ceiling of {f0(
+		RULES.LaunchCeiling
+	)}. A target frozen by the Frost kit takes {f2(frozen)} times the launch and the lift of the next hit, the launch never above {f0(
+		RULES.SkillLaunchCeiling
+	)}. Stagger multiplies launches by {f2(staggerMost)} at most. A body carries at most {f0(
+		C.Movement.KnockbackMaxSpeed
+	)} of knock, however many hits add to it.`
 )
 say()
 do
@@ -348,13 +352,17 @@ do
 			local row = { name }
 			for _, charge in { 0, 1 } do
 				local power = Moves.uppercutPower(C.Uppercut, charge) * class.Launch
-				local outward, lift = Combat.uppercutArc(game_.Uppercut, 1, power)
+				local outward, lift =
+					Combat.uppercutArc(game_.Uppercut, 1, power, RULES.LaunchCeiling)
 				row[#row + 1] = f0(outward)
 				row[#row + 1] = f0(lift)
 				row[#row + 1] = f0(slide(outward))
 			end
 			local full = Moves.uppercutPower(C.Uppercut, 1) * class.Launch
-			row[#row + 1] = f0((Combat.uppercutArc(game_.Uppercut, 1, full)) * frozen)
+			local fullOut, fullLift =
+				Combat.uppercutArc(game_.Uppercut, 1, full, RULES.LaunchCeiling)
+			row[#row + 1] =
+				f0((Combat.shatter(fullOut, fullLift, frozen, RULES.SkillLaunchCeiling)))
 			row[#row + 1] = f2(C.Timing.Uppercut.Startup * class.Windup)
 			rows[#rows + 1] = row
 		end
@@ -378,9 +386,11 @@ do
 	say("## How long a slam locks the slammer")
 	say()
 	say(
-		`A light or medium slam: {f2(Endlag.started(endlag, "Slam", 0, 0, nil))} s. A heavy slam: {f2(
-			Endlag.started(endlag, "SlamHeavy", 0, 0, nil)
-		)} s. (Config/CombatConfig says the light one is meant to be {f2(C.Overrides.Endlag.Slam)} s.)`
+		`A light or medium slam: {f2(Endlag.started(endlag, "DiveSlam", 0, 0, nil))} s. A heavy slam: {f2(
+			Endlag.started(endlag, "DiveSlamHeavy", 0, 0, nil)
+		)} s. (Config/CombatConfig sets them to {f2(C.Overrides.Endlag.DiveSlam)} and {f2(
+			C.Overrides.Endlag.DiveSlamHeavy
+		)}.)`
 	)
 	say()
 end

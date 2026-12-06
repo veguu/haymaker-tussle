@@ -4,7 +4,12 @@
 -- later: the M1 family (the string, the running punch, the charged punch, the dash punch) has a ceiling for every
 -- class; a punch with no cooldown never out-launches the string's last hit by much; a charge has to be held; and
 -- a landed running punch cannot be followed at once by another. Run on the game's real numbers.
+local Abilities = require("../src/shared/Config/Abilities")
+local Combat = require("../src/shared/Core/Combat")
 local CombatConfig = require("../src/shared/Config/CombatConfig")
+local Endlag = require("../src/shared/Core/Endlag")
+local GameConfig = require("../src/shared/Config/GameConfig")
+local Momentum = require("../src/shared/Core/Momentum")
 local HitRules = require("../src/shared/Core/HitRules")
 local Moves = require("../src/shared/Core/Moves")
 
@@ -12,7 +17,23 @@ local C: any = CombatConfig
 local RULES: any = C.Punch
 local HITS: number = C.Overrides.Punch.ComboHits
 local CEILING: number = RULES.LaunchCeiling
+local SKILL_CEILING: number = RULES.SkillLaunchCeiling
 local SPEEDS = { 0, 20, 36, 45, 59.9, 60, 75, 100, 115, 190, 9999 }
+
+-- GameConfig as the game runs it: with CombatConfig's numbers written over it (its own copy: other specs read
+-- GameConfig as it is generated).
+local function copyOf(value: any): any
+	if type(value) ~= "table" then
+		return value
+	end
+	local made = {}
+	for key, held in value do
+		made[key] = copyOf(held)
+	end
+	return made
+end
+local GAME: any = copyOf(GameConfig)
+CombatConfig.applyOverrides(GAME)
 local CHARGES = { 0, 0.01, 0.25, 0.5, 0.99, 1 }
 
 local function each(run: (name: string, class: any) -> ())
@@ -153,6 +174,117 @@ return {
 				`{name} launches at {class.Launch} times`
 			)
 		end)
+	end,
+
+	-- PASS 2 (design/balance-plan-2.md) -------------------------------------------------------------------
+
+	["the uppercut is under the M1 family's ceiling for every class, and is no free string-ender"] = function()
+		local plain = Moves.class(C.Classes, nil)
+		local yardstick = RULES.FinisherLaunch * plain.Launch
+		each(function(name, class)
+			for _, charge in CHARGES do
+				local power = Moves.uppercutPower(C.Uppercut, charge) * class.Launch
+				local outward, lift = Combat.uppercutArc(GAME.Uppercut, 1, power, CEILING)
+				assert(
+					outward <= CEILING,
+					`{name}: an uppercut charged {charge} launches {outward}`
+				)
+				assert(lift > 0)
+			end
+		end)
+		-- a quick one is well under the string's last hit: the string is worth landing
+		local quick = Combat.uppercutArc(
+			GAME.Uppercut,
+			1,
+			Moves.uppercutPower(C.Uppercut, 0) * plain.Launch,
+			CEILING
+		)
+		assert(
+			quick <= yardstick * 0.6,
+			`a quick uppercut launches {quick}, the string's last hit {yardstick}`
+		)
+		-- a full one may pass it a little, for a second of charging and its cooldown
+		local full = Combat.uppercutArc(
+			GAME.Uppercut,
+			1,
+			Moves.uppercutPower(C.Uppercut, 1) * plain.Launch,
+			CEILING
+		)
+		assert(full > yardstick and full <= yardstick * 1.2, `a full uppercut launches {full}`)
+		-- an uppercut sends someone up more than away
+		local out, lift =
+			Combat.uppercutArc(GAME.Uppercut, 1, Moves.uppercutPower(C.Uppercut, 1), CEILING)
+		assert(lift > out)
+		-- it waits and it stuns
+		assert(C.Uppercut.Cooldown >= 2 and C.Uppercut.Hitstun > 0)
+		-- with no ceiling given the rule is as it was (the old arc, for anything else that uses it)
+		assert((Combat.uppercutArc({ ArcBase = 125, Lift = 100 }, 1, 1.2)) == 150)
+	end,
+
+	["no hit on a frozen target passes the skills' ceiling, and none is made weaker by the ice"] = function()
+		local bonus: number = C.Specials.FrostDash.ShatterBonus
+		assert(bonus > 1 and bonus <= 1.3, `a frozen target takes {bonus} times a hit`)
+		assert(SKILL_CEILING > CEILING)
+		for _, launch in { 0, 37, 70, 80, 95, 105, 110 } do
+			local out, lift = Combat.shatter(launch, 50, bonus, SKILL_CEILING)
+			assert(out <= SKILL_CEILING, `a {launch} launch on a frozen target became {out}`)
+			assert(out >= launch and lift == 50 * bonus)
+		end
+		-- every skill as it is set today is under the ceiling by itself, so the ceiling changes none of them
+		for id, skill in C.Specials do
+			if type(skill) == "table" then
+				for _, key in { "Launch", "LastLaunch" } do
+					local value = skill[key]
+					-- (PowerArrow, 115, is worn by no kit today: it would be held to the ceiling if it came back)
+					assert(
+						value == nil or value <= SKILL_CEILING or id == "PowerArrow",
+						`{id}.{key} is {tostring(value)}`
+					)
+				end
+			end
+		end
+		-- nonsense in is no bonus, never a launch that is not a number
+		local out = Combat.shatter(70, 10, 0 / 0, SKILL_CEILING)
+		assert(out == 70)
+		assert((Combat.shatter(70, 10, 0.5, SKILL_CEILING)) == 70, "ice made a hit weaker")
+	end,
+
+	["a body never carries more knock than the stacking limit, however many hits add to it"] = function()
+		local move = CombatConfig.movementSettings(GAME.Movement)
+		assert(
+			move.KnockbackMaxSpeed == C.Movement.KnockbackMaxSpeed,
+			"the limit never reached the movement settings"
+		)
+		assert(
+			move.KnockbackMaxSpeed >= SKILL_CEILING,
+			"one skill alone is cut short by the stacking limit"
+		)
+		assert(
+			move.KnockbackMaxSpeed <= SKILL_CEILING * 1.2,
+			"two hits can still nearly double a launch"
+		)
+		local state = Momentum.new()
+		for _ = 1, 4 do
+			state = Momentum.applyKnock(state, move, SKILL_CEILING, 0)
+		end
+		local size = math.sqrt((state.knockX or 0) ^ 2 + (state.knockZ or 0) ^ 2)
+		assert(size <= move.KnockbackMaxSpeed + 1e-6, `four skills landed together: {size}`)
+		assert(size > SKILL_CEILING - 1e-6, "a second hit adds nothing at all")
+	end,
+
+	["a heavy slam never locks the slammer for less than a light one, under its own names"] = function()
+		local endlag: any = Endlag.with(GAME.Endlag, (Abilities :: any).Endlag)
+		local light = Endlag.started(endlag, "DiveSlam", 0, 0, nil)
+		local heavy = Endlag.started(endlag, "DiveSlamHeavy", 0, 0, nil)
+		assert(light == C.Overrides.Endlag.DiveSlam and heavy == C.Overrides.Endlag.DiveSlamHeavy)
+		assert(heavy >= light, `a heavy slam locks {heavy} s, a light one {light}`)
+		assert(light >= 0.3, "a light slam can be thrown twice a second")
+		-- the names collide with nothing: another move's Hit and Miss numbers must not decide a slam's lock
+		for _, name in { "DiveSlam", "DiveSlamHeavy" } do
+			assert(not Endlag.isAttack(name, endlag), `{name} is read as some other attack`)
+		end
+		-- (the collision this replaces: an old move's SlamMiss made a light slam lock for 0.75 s)
+		assert(Endlag.isAttack("Slam", endlag))
 	end,
 
 	["the knock lock never outlasts its ceiling, however hard the hit"] = function()

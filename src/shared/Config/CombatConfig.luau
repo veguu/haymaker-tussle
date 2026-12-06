@@ -55,6 +55,9 @@ local CombatConfig = {
 		-- near an edge. It only works once the hitstun has let go of you.
 		KnockbackDecay = 60,
 		KnockbackResist = 1.6,
+		-- The most knock a body carries, however many hits add to it (2026-12-06 balance pass 2; GameConfig says 250, which let
+		-- two launchers landed together send someone twice as far as either was meant to).
+		KnockbackMaxSpeed = 120,
 	},
 
 	-- Punches. M1 goes on RELEASE: a short tap is the light punch, a hold is the charged one. The server
@@ -89,6 +92,9 @@ local CombatConfig = {
 		-- harder than this, whatever the class, the speed and the charge. The skills, on their cooldowns, may.
 		-- tests/Balance.spec.luau holds every class to it.
 		LaunchCeiling = 95,
+		-- THE SKILLS' CEILING (2026-12-06 balance pass 2): no skill, and no hit on a frozen target, launches harder than this.
+		-- Nothing reaches it today (the Beast's last rake is 105): it is there so the next number can't.
+		SkillLaunchCeiling = 110,
 		FinisherHitstun = 0.3,
 		-- THE BEAT BEFORE A LAUNCH: seconds a fighter holds their place after a launching punch lands, before they
 		-- fly. 0 is none: they leave on the frame of the hit, as they always have. GPO and Heroes Battlegrounds both
@@ -251,6 +257,9 @@ local CombatConfig = {
 		Windup = 0.18,
 		PowerMin = 0.55, -- the quick uppercut, as a share of the kit Uppercut's arc (GameConfig.Uppercut) ...
 		PowerMax = 1.2, -- ... and the fully charged one
+		-- (2026-12-06 balance pass 2) Seconds between uppercuts. Its old settings said 5 and nothing applied them: it had none.
+		Cooldown = 2.5,
+		Hitstun = 0.25, -- seconds the one it hits is locked, like the other launchers (it gave none at all)
 	},
 
 	-- M1 first, then Q: the dash punch. Dashes at the aim point and punches on arrival or contact.
@@ -543,7 +552,7 @@ local CombatConfig = {
 			Tall = 6,
 			Recovery = 0.12,
 			FreezeSeconds = 1,
-			ShatterBonus = 1.5,
+			ShatterBonus = 1.25, -- was 1.5 (2026-12-06 balance pass 2: a full uppercut on a frozen target was 225)
 			Gain = 8,
 		},
 		-- TEMPEST R: a whirlwind crawls forward from Ahead studs in front; every Every seconds it hits everyone within
@@ -919,6 +928,12 @@ local CombatConfig = {
 	-- Numbers of the OLD game that the rework changes. They are written over GameConfig when the game
 	-- boots (applyOverrides), so every old script reads them without being edited.
 	Overrides = {
+		-- THE UPPERCUT'S OUTWARD LAUNCH (2026-12-06 balance pass 2): 67 x the charge's power (0.55 to 1.2) is 37 for a quick one
+		-- and 80 fully charged. It was 125: 69 and 150, and 172 for the Bruiser, with nothing to wait for. Its lift
+		-- (GameConfig.Uppercut.Lift) is as it was: an uppercut sends someone up more than away.
+		Uppercut = {
+			ArcBase = 67,
+		},
 		Punch = {
 			ComboHits = 4, -- DESIGN: the grounded chain is four hits
 			ComboResetSeconds = 1, -- a chain starts over this long after its last landed punch
@@ -963,8 +978,12 @@ local CombatConfig = {
 			Enabled = false, -- the tap-battle is retired: two punches that meet both land
 		},
 		Endlag = {
-			Slam = 0.12, -- the slammer's own recovery after a light landing (MoveController adds to it by tier)
-			SlamHeavy = 0.33, -- and after a heavy one
+			-- The slammer's own recovery after a light or medium landing, and after a heavy one (2026-12-06 balance pass 2).
+			-- These were "Slam" 0.12 and "SlamHeavy" 0.33, but an old Bruiser move's SlamMiss 0.75 in
+			-- Config/Abilities.Endlag won under the name "Slam", so the light slam really locked for 0.75 s and the
+			-- heavy one for 0.33. Their own names now, and the heavier slam costs the more.
+			DiveSlam = 0.4,
+			DiveSlamHeavy = 0.5,
 		},
 		-- Real gravity, the same going up as coming down, and no speed cap on a fall inside the arena: a jump
 		-- is a true arc (the old game fell at 1.3 x gravity and stopped speeding up at 90 studs/s, which made

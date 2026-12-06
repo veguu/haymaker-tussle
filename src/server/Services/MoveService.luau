@@ -75,6 +75,7 @@ type Record = {
 	selfAir: Takeoff?, -- a jump or propulsion of their own, not yet landed or used
 	slam: Takeoff?, -- a slam diving: its landing is still to come
 	lastDash: number,
+	lastUppercut: number,
 }
 -- A dash attack being followed along its path.
 type Dash = {
@@ -111,6 +112,7 @@ local function recordFor(player: Player): Record
 			lastCounter = -math.huge,
 			blockLockedUntil = 0,
 			lastDash = -math.huge,
+			lastUppercut = -math.huge,
 		}
 		records[player] = record
 	end
@@ -435,11 +437,22 @@ function MoveService:KnitStart()
 		)
 	end
 
-	moves.uppercut = function(player, _record, character, holds, _aim, now)
+	moves.uppercut = function(player, record, character, holds, _aim, now)
 		if not nearFloor(character, 4.5) or not combat:CanSwing(player, character, now) then
 			combat:RefuseSwing(player, character)
 			return
 		end
+		-- Its own cooldown (Config/CombatConfig.Uppercut.Cooldown; free practice has none, as for a dash).
+		if
+			player:GetAttribute("HT_TrainingFree") ~= true
+			and now - record.lastUppercut
+				< cfg.Uppercut.Cooldown - GameConfig.Punch.CooldownTolerance
+		then
+			trace(`{player.Name} uppercut refused: cooldown`)
+			combat:RefuseSwing(player, character)
+			return
+		end
+		record.lastUppercut = now
 		local profile = profileOf(player)
 		local charge =
 			Moves.charge(cfg.Uppercut.TapSeconds, cfg.Uppercut.ChargeSeconds, holds.Space)
@@ -612,7 +625,7 @@ function MoveService:KnitStart()
 				end
 			end
 		end
-		endlag:Start(character, if impact.tier == "heavy" then "SlamHeavy" else "Slam", now)
+		endlag:Start(character, if impact.tier == "heavy" then "DiveSlamHeavy" else "DiveSlam", now)
 		self._started:FireAllClients(character, "slamLand", impact.strength, root.Position)
 		trace(
 			`{player.Name} slam lands: {impact.tier}, strength {string.format(

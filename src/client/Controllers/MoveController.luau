@@ -85,6 +85,7 @@ function MoveController:KnitStart()
 	local pendingStrength = 0 -- the takeoff strength of the jump just asked for
 	local spaceAt: number? = nil -- Space pressed in the air, kept a moment in case the floor is about to be there
 	local dashReadyAt = 0
+	local uppercutReadyAt = 0 -- when the uppercut's own cooldown is over (Config/CombatConfig.Uppercut.Cooldown)
 	local dashUntil = 0 -- a dash is flying until then (for the camera)
 	local chargeFxOn = false
 	local viewOffset = 0
@@ -418,7 +419,7 @@ function MoveController:KnitStart()
 				-- One strength picks the reaction, the area, the sound, the camera and the effect.
 				local impact = Moves.slamImpact(cfg.Slam, strength, closingSpeed)
 				send("move", "slamLand")
-				endlag:Start(if impact.tier == "heavy" then "SlamHeavy" else "Slam")
+				endlag:Start(if impact.tier == "heavy" then "DiveSlamHeavy" else "DiveSlam")
 				state.lastSlam = {
 					tier = impact.tier,
 					strength = impact.strength,
@@ -446,10 +447,22 @@ function MoveController:KnitStart()
 	end
 
 	run.uppercut = function()
+		-- Its own cooldown (Config/CombatConfig.Uppercut.Cooldown; free practice has none, as for a dash).
+		local now = os.clock()
+		if now < uppercutReadyAt and player:GetAttribute("HT_TrainingFree") ~= true then
+			if FeelTap.on then
+				FeelTap.note("refuse", {
+					move = "uppercut",
+					why = `cooldown {string.format("%.2f", uppercutReadyAt - now)}`,
+				})
+			end
+			return
+		end
 		local windup = cfg.Uppercut.Windup * profile().Windup
 		if not combat:MoveSwing("Uppercut", windup) then
 			return
 		end
+		uppercutReadyAt = now + cfg.Uppercut.Cooldown
 		send("move", "uppercut")
 	end
 
@@ -561,7 +574,10 @@ function MoveController:KnitStart()
 
 	local function waitFor(move: string, now: number): number
 		if move == "uppercut" then
-			return combat:ReadyAt() - now
+			local own = if player:GetAttribute("HT_TrainingFree") == true
+				then 0
+				else uppercutReadyAt - now
+			return math.max(combat:ReadyAt() - now, own)
 		elseif move == "jump" then
 			-- (a jump has no wait of its own: only a punch's lock and a knock's hold it)
 			return math.max(punchHolds(now), movement.Hud.knockWait)
