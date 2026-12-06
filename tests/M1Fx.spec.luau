@@ -72,6 +72,7 @@ local BURST_KITS = {
 	Tempest = KitSets.Tempest,
 	Trickster = KitSets.Trickster,
 	Beast = KitSets.Beast,
+	Dragon = KitSets.Dragon,
 }
 local M1Fx = load("src/client/Fx/M1/M1Fx.luau", {
 	game = fakeGame,

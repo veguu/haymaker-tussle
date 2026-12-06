@@ -1680,6 +1680,126 @@ Sets.Dragon = build({
 	},
 })
 
+-- DRAGON'S HIT (2026-12-05), from ONE reference, matched side by side: the owner's own still of an orange impact
+-- (study/refs/vfx_m1/owner_stills/wisp_ref_1_orange_cracks.png; the comparison is kept beside the Dragon's references,
+-- study/refs/vfx_m1/dragon/compare_dragon_v2_ref_left_ours_right.jpg).
+-- The first try mixed that still with Azure Flames' last hit. The owner: "it looks pretty messy, some are so glowy
+-- while the others just look like full plain colors ... its better to focus on just 1 at a time. when u start
+-- combining them i notice that the result gets worse probably because the guidance gets blurry. restart!!"
+-- WHAT THE STILL IS: a compact web of glowing orange cracks, brightest at its middle knot; a soft dark haze behind it
+-- about twice as wide; two thin bright crescent arcs hugging it, one above and a doubled one at the lower left; small
+-- orange spark dashes flung far outside. Every bright piece glows the same way; the haze is the only dark thing.
+-- EVERY LAYER HAS A JOB: haze = the dark the glow sits on (without it the cracks wash out on the pale floor);
+-- core glow and cracks = the core; the arcs = the rim; sparks = the flying pieces.
+-- Still different from the still: its cracks are thicker with a hotter knot, and its top arc is shorter.
+do
+	local P = Sets.Dragon.palette
+	P.ember = Color3.fromRGB(255, 96, 16) -- the deep orange of the arcs and sparks
+	P.crack = Color3.fromRGB(255, 140, 30) -- the cracks: a little yellower, so the web reads brighter than the rim
+	P.haze = Color3.fromRGB(26, 22, 22)
+	local function arc(name: string, turn: number, wide: number, extra: any?): any
+		local layer: any = {
+			name = name,
+			tex = Lib.Crescent19,
+			at = "torso",
+			size = { { 0, wide * 0.55 }, { 0.12, wide }, { 1, wide * 1.02 } },
+			life = { 0.3 },
+			count = 2,
+			colour = "ember",
+			bright = 2.4,
+			emit = 0.9,
+			transp = { { 0, 0 }, { 0.5, 0.05 }, { 1, 1 } },
+			rot = { turn },
+			z = 1.8,
+		}
+		for key, value in extra or {} do
+			layer[key] = value
+		end
+		return layer
+	end
+	Sets.Dragon.hit = {
+		{
+			name = "haze",
+			tex = Lib.MxGlow,
+			at = "torso",
+			size = { { 0, 1.3 }, { 0.12, 2.1 }, { 1, 2.15 } },
+			life = { 0.4 },
+			count = 2,
+			colour = "haze",
+			bright = 1,
+			emit = 0,
+			transp = { { 0, 0.2 }, { 0.5, 0.35 }, { 1, 1 } },
+			z = 0.2,
+		},
+		{
+			name = "core glow",
+			tex = Lib.MxGlow,
+			at = "torso",
+			size = { { 0, 0.5 }, { 0.12, 1 }, { 1, 1 } },
+			life = { 0.3 },
+			count = 1,
+			colour = "ember",
+			bright = 1.6,
+			emit = 1,
+			transp = { { 0, 0.35 }, { 0.5, 0.5 }, { 1, 1 } },
+			z = 1.6,
+		},
+		{
+			name = "cracks",
+			tex = Lib.VsCrackWeb,
+			at = "torso",
+			size = { { 0, 0.45 }, { 0.12, 0.95 }, { 1, 0.95 } },
+			life = { 0.3 },
+			count = 2,
+			colour = "crack",
+			bright = 2.4,
+			emit = 0.9,
+			transp = { { 0, 0 }, { 0.5, 0.05 }, { 1, 1 } },
+			rot = { -180, 180 },
+			z = 2,
+			hot = true,
+		},
+		arc("arc top", 180, 1.5),
+		arc("arc low", -55, 1.7),
+		arc("arc low inner", -62, 1.5),
+		{
+			name = "sparks",
+			tex = Lib.PfStreak,
+			at = "torso",
+			orient = "along",
+			size = { { 0, 0.1, 0.02 }, { 0.1, 0.18, 0.05 }, { 0.6, 0.12, 0.03 }, { 1, 0 } },
+			life = { 0.3, 0.5 },
+			count = 20,
+			colour = "ember",
+			bright = 3,
+			emit = 0.9,
+			speed = { 26, 70 },
+			drag = 25,
+			spread = { 180, 180 },
+			z = 1.5,
+		},
+		-- the last hit (M1Fx also makes the whole hit a quarter bigger): a third arc on the right, and more sparks
+		arc("arc right", 70, 1.9, { finisher = true }),
+		{
+			name = "more sparks",
+			tex = Lib.PfStreak,
+			at = "torso",
+			orient = "along",
+			size = { { 0, 0.12, 0.02 }, { 0.1, 0.22, 0.05 }, { 0.6, 0.14, 0.03 }, { 1, 0 } },
+			life = { 0.35, 0.55 },
+			count = 14,
+			colour = "crack",
+			bright = 3,
+			emit = 0.9,
+			speed = { 34, 80 },
+			drag = 25,
+			spread = { 180, 180 },
+			z = 1.5,
+			finisher = true,
+		},
+	}
+end
+
 -- BRUISER: a heavy air smear and dust off the shoulder; a big chunk, rock chips and a ground ring on the torso.
 Sets.Bruiser = build({
 	palette = {
