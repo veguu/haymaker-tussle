@@ -1413,92 +1413,156 @@ local function quake(_character: Model, root: BasePart, _look: Vector3)
 		end
 		local floor = floorAt(root.Position)
 		local cf = CFrame.new(floor + UP * 0.2)
-		-- REDO v2 (owner 2026-12-03: the Bruiser's VFX "not very good at all"). Built from the references' ground
-		-- slams (design/kits/combat_research_v1.md section 2: HBG's explosion slam, the "Ground Slam" showcase
-		-- jLa_4IxpUxc, TSB's downslam): the FLOOR ITSELF heaves up in a ring of solid tilted chunks (Kits/Crater),
-		-- glowing cracks spread through it, puffy shaded smoke rolls out low, long rays shoot along the floor, a few
-		-- pieces are thrown, and the screen tints for a moment.
+		-- REMADE 2026-12-05 from ONE reference, layer by layer, filmed at real speed beside it: the "Ground Slam" of
+		-- the "Roblox Anime VFX Showcase" (YouTube jLa_4IxpUxc, 17.3 to 24 s; frames, both films and the comparison in
+		-- study/refs/vfx_specials/bruiser/). The owner: "yes build it from that reference".
+		-- WHAT THE REFERENCE IS: a white-hot burst with a narrow spray of long thin rays shooting UP, about two
+		-- character heights; a warm wash over the floor for a few frames; a ball of puffy shaded cream smoke, and more
+		-- of it rolling out low; glowing branching cracks across the floor that stay for seconds; heaved slabs and a
+		-- few rocks tossed up.
+		-- WHAT WAS HERE BEFORE (v2, mixed from three references): filmed at real speed it showed a ring of dark chunks
+		-- and a brown see-through dust swirl, and none of its flash, rays or glowing cracks.
+		-- KEPT from it: the floor heaving up in solid chunks (Kits/Crater) and the screen tint. GONE: the brown dust
+		-- swirl, which the reference does not have. Colours are the Bruiser's own gold and dust, not the reference's
+		-- orange-red.
 		Crater.ring(floor, 2.6, 9.5, 18, 1.8, 1.25)
 		Crater.throw(floor, 9, 34, 1)
 		Crater.tint(floor, Color3.fromRGB(255, 170, 90), 0.35, 0.3, 45)
 		burst("Quake", cf, {
 			L({
-				name = "glow cracks",
+				name = "floor wash",
+				tex = Lib.MxGlow,
+				orient = "flat",
+				size = { { 0, 10 }, { 0.2, 17 }, { 1, 18 } },
+				life = { 0.3 },
+				colour = "wash",
+				bright = 2,
+				emit = 1,
+				transp = { { 0, 0.25 }, { 1, 1 } },
+				z = -0.3,
+			}),
+			L({
+				-- the cracks: there at nearly full size at once, and the last thing to go
+				name = "cracks",
 				tex = Lib.VsCrackWeb,
 				orient = "flat",
-				size = { { 0, 9 }, { 0.15, 15 }, { 1, 15 } },
-				life = { 1.6 },
-				colour = "hot",
-				bright = 6,
-				emit = 1,
+				size = { { 0, 8 }, { 0.06, 14 }, { 1, 14 } },
+				life = { 2.4 },
+				count = 3,
+				colour = "crack",
+				bright = 3,
+				emit = 0.8,
 				static = true,
-				transp = { { 0, 0 }, { 0.5, 0.15 }, { 1, 1 } },
+				transp = { { 0, 0 }, { 0.6, 0.1 }, { 1, 1 } },
+				rot = { -180, 180 },
 				z = -0.4,
 			}),
 			L({
-				name = "floor rays",
-				orient = "along",
-				tex = Lib.CapsuleStreak,
-				size = { { 0, 0.5 }, { 1, 0 } },
-				life = { 0.18, 0.26 },
-				count = 14,
-				colour = "white",
-				bright = 8,
+				name = "crack core",
+				tex = Lib.VsCrackWeb,
+				orient = "flat",
+				size = { { 0, 5 }, { 0.06, 8 }, { 1, 8 } },
+				life = { 1.3 },
+				colour = "crackHot",
+				bright = 5,
 				emit = 1,
-				speed = { 80, 120 },
-				drag = 6,
-				spread = { 84, 180 },
-				squash = { { 0, 3 }, { 1, 2.5 } }, -- POSITIVE stretches along the flight (measured in Studio 2026-12-03: -3 gave short blobs); range -3..3
+				static = true,
+				transp = { { 0, 0 }, { 0.5, 0.1 }, { 1, 1 } },
+				rot = { -180, 180 },
+				z = -0.35,
+			}),
+			L({
+				name = "flash",
+				tex = Lib.MxGlow,
+				size = { { 0, 5 }, { 0.3, 9 }, { 1, 10 } },
+				life = { 0.14 },
+				colour = "white",
+				bright = 6,
+				emit = 1,
+				transp = { { 0, 0 }, { 0.5, 0.2 }, { 1, 1 } },
+				z = 2,
+			}),
+			L({
+				name = "burst",
+				tex = Lib.PfChunkStar,
+				size = { { 0, 5 }, { 0.25, 8.5 }, { 1, 9 } },
+				life = { 0.2 },
+				colour = "white",
+				bright = 6,
+				emit = 1,
+				transp = { { 0, 0 }, { 0.6, 0.1 }, { 1, 1 } },
+				rot = { -180, 180 },
+				z = 2.2,
+			}),
+			L({
+				-- the spray of rays straight up: long, thin, fast, in a narrow cone
+				name = "rays up",
+				tex = Lib.PfStreak,
+				orient = "along",
+				size = { { 0, 5 }, { 0.5, 4 }, { 1, 0 } },
+				squash = { { 0, 2.2 }, { 1, 1.6 } },
+				life = { 0.2, 0.38 },
+				count = 36,
+				colour = "hot",
+				bright = 6,
+				emit = 1,
+				speed = { 90, 170 },
+				drag = 7,
+				spread = { 11, 11 },
 				z = 1.5,
 			}),
-			flash(7),
 			L({
-				name = "crater crack",
-				tex = Lib.VsCrack,
-				orient = "flat",
-				size = 11,
-				life = { 1.6 },
-				colour = "dark",
-				bright = 0,
-				emit = 0,
-				static = true,
-				transp = { { 0, 0 }, { 0.7, 0.3 }, { 1, 1 } },
-				z = -0.6,
+				name = "smoke ball",
+				tex = Lib.VsCloudPuffs,
+				size = { { 0, 3 }, { 0.2, 5 }, { 1, 6.2 } },
+				life = { 1, 1.4 },
+				count = 12,
+				colour = "cream",
+				bright = 3,
+				emit = 0.15,
+				transp = { { 0, 0 }, { 0.45, 0.1 }, { 1, 1 } },
+				speed = { 10, 20 },
+				drag = 4,
+				spread = { 75, 75 },
+				rot = { -25, 25 },
+				z = 0.5,
 			}),
 			L({
+				name = "smoke low",
+				tex = Lib.VsCloudPuffs,
+				size = { { 0, 2.4 }, { 0.2, 3.8 }, { 1, 4.6 } },
+				life = { 1.1, 1.5 },
+				count = 12,
+				colour = "cream",
+				bright = 3,
+				emit = 0.15,
+				transp = { { 0, 0.05 }, { 0.45, 0.15 }, { 1, 1 } },
+				speed = { 34, 52 },
+				drag = 5,
+				spread = { 88, 88 },
+				accel = Vector3.new(0, -8, 0),
+				rot = { -25, 25 },
+				z = 0.3,
+			}),
+			L({
+				-- a few rocks tossed up. In the first try they were the palette's darkest colour and big, and read
+				-- as black blobs in front of the smoke: smaller and stone grey now.
 				name = "rocks",
 				tex = Lib.VsRocks,
-				size = { { 0, 1.1 }, { 1, 0.6 } },
-				life = { 0.6, 0.8 },
-				count = 12,
+				size = { { 0, 0.8 }, { 1, 0.5 } },
+				life = { 0.7, 0.9 },
+				count = 10,
 				colour = "mid",
 				bright = 1.5,
 				emit = 0,
-				speed = { 20, 34 },
+				speed = { 34, 50 },
 				drag = 1.5,
-				spread = { 45, 45 },
-				accel = Vector3.new(0, -70, 0),
-				static = true,
+				spread = { 35, 35 },
+				accel = Vector3.new(0, -80, 0),
 				spin = { 200, 420 },
 				z = 1,
 			}),
-			L({
-				name = "debris",
-				tex = Lib.VsDebris,
-				size = { { 0, 0.7 }, { 1, 0.3 } },
-				life = { 0.5 },
-				count = 8,
-				colour = "light",
-				bright = 1.5,
-				emit = 0.2,
-				speed = { 16, 26 },
-				drag = 2,
-				spread = { 60, 60 },
-				accel = Vector3.new(0, -60, 0),
-				z = 1,
-			}),
-		}, 1, nil, 1.2)
-		PackFx.play("DustBlast", floor + UP * 0.5, cfg.Radius / 16) -- an artist's original: dust and wind over the floor
+		}, 1, nil, 2.6)
 		sound("bruiser_quake", root)
 	end)
 end

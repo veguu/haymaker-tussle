@@ -1851,6 +1851,12 @@ do
 	local P = Sets.Bruiser.palette
 	P.stone = Color3.fromRGB(52, 48, 52)
 	P.dustSoft = Color3.fromRGB(150, 140, 130)
+	-- the Quake's colours (Kits/KitFx): the warm wash over the floor, the glowing cracks and their hot middle, and
+	-- the cream of its smoke
+	P.wash = Color3.fromRGB(255, 120, 60)
+	P.crack = Color3.fromRGB(255, 150, 30)
+	P.crackHot = Color3.fromRGB(255, 225, 150)
+	P.cream = Color3.fromRGB(245, 228, 196)
 	Sets.Bruiser.hit = {
 		{
 			name = "flash",
