@@ -33,6 +33,7 @@ local InfernoFx = require(script.Parent.Parent.Fx.InfernoFx)
 local SkillFx = require(script.Parent.Parent.Fx.SkillFx)
 local TricksterFx = require(script.Parent.Parent.Fx.TricksterFx)
 local PunchHitFx = require(script.Parent.Parent.Fx.PunchHitFx)
+local DashDetailFx = require(script.Parent.Parent.Fx.DashDetailFx)
 local StepBurstFx = require(script.Parent.Parent.Fx.StepBurstFx)
 local SwingTrailFx = require(script.Parent.Parent.Fx.SwingTrailFx)
 -- The four kits' M1 effects, library textures only (design/kits/m1_vfx_blueprint_v1.md).
@@ -99,12 +100,14 @@ function FxController:PropelGust(character: Model, seconds: number?, power: numb
 	StepBurstFx.play(root.Position, dashSize, false, dashShow)
 	-- A dash charged at least this much sets off with a shockwave (Fx/AirFx), bigger and plainer the more it was
 	-- charged; a tap dash has none, so the two never look alike.
+	local velocity = root.AssemblyLinearVelocity
+	local level = Vector3.new(velocity.X, 0, velocity.Z)
+	local way = if level.Magnitude > 1 then level.Unit else root.CFrame.LookVector
 	if charge >= MoveFxConfig.BoomFromCharge then
-		local velocity = root.AssemblyLinearVelocity
-		local level = Vector3.new(velocity.X, 0, velocity.Z)
-		local way = if level.Magnitude > 1 then level.Unit else root.CFrame.LookVector
 		AirFx.boom(root.Position, way, dashSize, dashShow)
 	end
+	-- What makes this kit's dash its own: its small coloured pieces (Fx/DashDetailFx). Nothing for a kit with none.
+	DashDetailFx.play(character, way, length, dashSize)
 	-- A sharp gust of air, pitched up a little, over the old whoosh as a soft tail.
 	Sfx.play(
 		"dash",
