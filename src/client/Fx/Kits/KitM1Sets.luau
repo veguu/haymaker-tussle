@@ -1362,6 +1362,8 @@ do
 	P.claw = Color3.fromRGB(255, 70, 40) -- the one hue round the white centre
 	P.clawDeep = Color3.fromRGB(150, 16, 10) -- the dark tails
 	P.ember = Color3.fromRGB(255, 150, 60)
+	P.speck = Color3.fromRGB(40, 8, 6) -- dark bits among the sparks
+	P.smoke = Color3.fromRGB(60, 50, 52) -- the ghost of the sweep
 	local THIN = { { 0, -0.15 }, { 1, -0.15 } } -- a little thinner and longer than the streak is drawn
 	local FAT = { { 0, 0.9 }, { 1, 0.9 } } -- the halo: the same streak, short and fat
 	-- one streak of a mark: `long` in torso heights; it snaps from just over half length to full in two frames, holds,
@@ -1465,11 +1467,96 @@ do
 			z = 1.9,
 		}
 	end
+	-- WHAT SURROUNDS THE MARKS, from MilkCup-VFX's "Claw Slash VFX" read frame by frame (the owner on the marks alone:
+	-- "the claws look nice but as vfx as a whole its a bit plain"). In that video a slash is: the thin lines through
+	-- the target; a bright white spiky burst where the claws LEAVE it, two or three frames; a spray of thin sparks and
+	-- small bits thrown onward from there, along the cut, for about six frames; dark specks among them; and a faint
+	-- grey ghost of the sweep left hanging. Compared side by side: study/refs/vfx_m1/beast/claws/
+	-- compare_full_milkcup_left_ours_right.jpg. M1Play gives the `exit` anchor: the far end of the cut.
+	local function spray(name: string, colour: string, count: number, long: number): any
+		return {
+			name = name,
+			tex = Lib.PfStreak,
+			at = "exit",
+			orient = "along",
+			size = {
+				{ 0, long * 0.5, 0.05 },
+				{ 0.1, long, 0.12 },
+				{ 0.5, long * 0.5, 0.06 },
+				{ 1, 0 },
+			},
+			life = { 0.18, 0.36 },
+			count = count,
+			colour = colour,
+			bright = if colour == "white" then 4 else 3,
+			emit = if colour == "white" then 1 else 0.7,
+			transp = { { 0, 0 }, { 0.5, 0 }, { 1, 1 } },
+			speed = { 22, 46 },
+			drag = 25,
+			spread = { 30, 30 },
+			squash = { { 0, -0.3 }, { 1, -0.3 } },
+			z = 1.5,
+			hot = colour == "white",
+		}
+	end
+	local function bits(name: string, colour: string, count: number, emit: number): any
+		return {
+			name = name,
+			tex = Lib.OffCenteredSpec17,
+			at = "exit",
+			size = { { 0, 0.08 }, { 0.2, 0.14, 0.05 }, { 1, 0 } },
+			life = { 0.3, 0.5 },
+			count = count,
+			colour = colour,
+			bright = if emit > 0 then 3 else 1,
+			emit = emit,
+			speed = { 14, 36 },
+			drag = 25,
+			spread = { 35, 35 },
+			z = 1.4,
+		}
+	end
 	local function slash(): { any }
 		local layers = marks(1, 1)
 		table.insert(layers, flash(1))
-		table.insert(layers, sparks("sparks", "white", 4, 20))
-		table.insert(layers, sparks("sparks hot", "claw", 4, 20))
+		table.insert(layers, {
+			-- the burst where the claws leave the body: under half size to full in a frame, gone in six
+			name = "exit burst",
+			tex = Lib.PfHitBurst,
+			at = "exit",
+			size = { { 0, 0.7 }, { 0.15, 1.5 }, { 1, 1.4 } },
+			life = { 0.1 },
+			count = 1,
+			colour = "hot",
+			bright = 4,
+			emit = 1,
+			transp = { { 0, 0 }, { 0.6, 0 }, { 1, 1 } },
+			rot = { -180, 180 },
+			z = 2,
+			hot = true,
+		})
+		table.insert(layers, spray("spray", "claw", 14, 0.7))
+		table.insert(layers, spray("spray white", "white", 10, 0.6))
+		table.insert(layers, bits("bits", "ember", 10, 0.7))
+		table.insert(layers, bits("specks", "speck", 8, 0))
+		table.insert(layers, {
+			-- the grey ghost of the sweep: faint torn fog behind the marks, mostly see-through
+			name = "ghost",
+			tex = Lib.WispTornGrey,
+			at = "cut",
+			size = { { 0, 0.8 }, { 0.15, 1.3, 0.2 }, { 1, 1.3, 0.2 } },
+			life = { 0.4, 0.55 },
+			count = 3,
+			colour = "smoke",
+			bright = 1,
+			emit = 0,
+			transp = { { 0, 0.55 }, { 0.5, 0.7 }, { 1, 1 } },
+			speed = { 8, 12 },
+			drag = 25,
+			spread = { 40, 40 },
+			rot = { -180, 180 },
+			z = 0.3,
+		})
 		return layers
 	end
 	-- the last hit: two sets crossed, a quarter bigger, sparks all round, a few embers
@@ -1479,8 +1566,39 @@ do
 			table.insert(layers, layer)
 		end
 		table.insert(layers, flash(1.4))
-		table.insert(layers, sparks("sparks", "white", 8, 180))
-		table.insert(layers, sparks("sparks hot", "claw", 7, 180))
+		table.insert(layers, {
+			-- where the two cuts cross: the same spiky burst, bigger
+			name = "cross burst",
+			tex = Lib.PfHitBurst,
+			at = "torso",
+			size = { { 0, 0.9 }, { 0.15, 1.9 }, { 1, 1.8 } },
+			life = { 0.12 },
+			count = 1,
+			colour = "hot",
+			bright = 4,
+			emit = 1,
+			transp = { { 0, 0 }, { 0.6, 0 }, { 1, 1 } },
+			rot = { -180, 180 },
+			z = 2,
+			hot = true,
+		})
+		table.insert(layers, sparks("sparks", "white", 10, 180))
+		table.insert(layers, sparks("sparks hot", "claw", 10, 180))
+		table.insert(layers, {
+			name = "specks",
+			tex = Lib.OffCenteredSpec17,
+			at = "torso",
+			size = { { 0, 0.08 }, { 0.2, 0.14, 0.05 }, { 1, 0 } },
+			life = { 0.3, 0.5 },
+			count = 10,
+			colour = "speck",
+			bright = 1,
+			emit = 0,
+			speed = { 14, 36 },
+			drag = 25,
+			spread = { 180, 180 },
+			z = 1.4,
+		})
 		table.insert(layers, {
 			name = "embers",
 			tex = Lib.OffCenteredSpec17,

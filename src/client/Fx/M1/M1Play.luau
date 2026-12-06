@@ -459,6 +459,8 @@ function M1Play.hit(target: Model, attacker: Model?, _strength: number): boolean
 			end
 			if set == 1 then
 				anchors.cut = { cframe = M1Fx.frame(at, way, away) }
+				-- where the claws leave the body: a torso height further along the cut
+				anchors.exit = { cframe = M1Fx.frame(at + way * tall, way, away) }
 			end
 		end
 	end
