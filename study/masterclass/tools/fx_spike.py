@@ -36,7 +36,7 @@ def cube(a):
     for t in range(BURST+2,END+1):
         u=(t-BURST-2)/(CATCH-BURST-2); s=np.ones(3)*(1.0+.5*np.exp(-u*6))
         if u<1:                                                                          # the owner: "i want to see the cube FALLING not just it traversing the sky"
-            p=c*(1-u)+h1*u+[0,4*11*u*(1-u),0]      # ONE plain arc, about 15 studs at its top, steady across the ground, about 20 studs a second where it is caught (the owner: not THAT high or THAT far, physically coherent; "dont jump to extremes")
+            p=c*(1-u)+h1*u+[0,4*20*u*(1-u),0]      # ONE plain arc, about 15 studs at its top, steady across the ground, about 20 studs a second where it is caught (the owner: not THAT high or THAT far, physically coherent; "dont jump to extremes")
         else: p=hand(t); s=s*np.array([1+.35*np.exp(-(t-CATCH)/3),1-.4*np.exp(-(t-CATCH)/3),1+.35*np.exp(-(t-CATCH)/3)])*(1+.04*np.sin(t*.5))
         back.append((p,rot("y",(9 if u<1 else 4.5)*t)@rot("x",24+(11 if u<1 else 1.7)*(t if u<1 else t)),s))
     return out,back
@@ -46,8 +46,8 @@ CAM=[(0,(5.4,1.2,-5.8),(-.1,3.4,-.7),2),(18,(5.3,1.0,-6.2),(-.1,3.3,-.8),3),(29,
 def catchcam(back):
     """one shot from the side that holds the fighter and the whole arc together and closes on the fighter as the cube arrives; then eases back a little"""
     at_=lambda f: np.array(back[f-BURST-2][0]); Fp=np.array([-.6,3.6,-4.6]); A=np.array([-30.,3.2,-22.]); Bc=Fp+[-7.2,-.9,-7.8]; keys=[]
-    for f in list(range(236,CATCH,7))+[CATCH]: k=ease((f-236)/(CATCH-236)); c=at_(f); keys.append((f,tuple(A*(1-k)+Bc*k),tuple((c+Fp)/2*(1-k)+(Fp+[-1.2,.2,.2])*k),-2+3*k))
-    return keys+[(CATCH+14,tuple(Bc+[.1,0,-.1]),tuple(Fp+[-1.3,.1,.2]),1),(END,tuple(Bc+[-1.8,.4,-2.4]),tuple(Fp+[-1.2,-.2,.2]),0)]
+    for f in list(range(236,CATCH,7))+[CATCH]: k=ease((f-236)/(CATCH-236)); c=at_(f); keys.append((f,tuple(A*(1-k)+Bc*k),tuple((c+Fp)/2*(1-k)+(Fp+[-.2,1.0,-.2])*k),-2+3*k))
+    return keys+[(CATCH+14,tuple(Bc+[.1,0,-.1]),tuple(Fp+[-.3,.5,-.3]),1),(END,tuple(Bc+[-1.8,.4,-2.4]),tuple(Fp+[-.3,-.2,-.3]),0)]
 def add(S):
     fx,P,A=S.fx,S.P,S.A; E,Gr=fx.E,fx.grow; x=X; I=S.I
     a,b,land=actors(); M,back=cube(a); S.clips["SpikeFighter"],S.clips["SpikeOther"]=act.rows(a),act.rows(b)
