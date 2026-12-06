@@ -8,7 +8,7 @@ the Boxer's approved recipe: the chest throws the limb, which is fastest as it l
 a short hold and comes home smoothly. Each hit starts in the pose the one before is holding when the next press comes. A kick goes up
 knee first. Standing legs are Core/Legs' in the game. `TUNE` is what a hit needs changed from the recipe.
 
-NOT THE TEMPEST'S, THE INFERNO'S, THE BRUISER'S OR THE FROST'S (study/masterclass/tools/inferno_boxer.luau): the Tempest's four are whole real clips (study/masterclass/tools/whole_clip.luau), and keying him here would overwrite them."""
+NOT THE TEMPEST'S, THE INFERNO'S, THE BRUISER'S, THE FROST'S OR THE TRICKSTER'S (study/masterclass/tools/inferno_boxer.luau): the Tempest's four are whole real clips (study/masterclass/tools/whole_clip.luau), and keying him here would overwrite them."""
 
 import glob
 import importlib
@@ -284,6 +284,8 @@ return "BAKE" .. H:JSONEncode(out)
 if __name__ == "__main__":
     if KIT == "tempest":
         sys.exit("the Tempest's string is whole real clips now: study/masterclass/tools/whole_clip.luau")
+    if KIT == "trickster":
+        sys.exit("the Trickster's string is the Boxer's four approved punches now: study/masterclass/tools/trickster_boxer.luau")
     if KIT == "frost":
         sys.exit("the Frost's string is the Boxer's approved punches and a real round kick now: study/masterclass/tools/frost_boxer.luau")
     if KIT == "bruiser":

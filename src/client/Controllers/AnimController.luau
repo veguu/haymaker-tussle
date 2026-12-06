@@ -281,6 +281,9 @@ local FOLLOWS: { [string]: string } = {
 	FrsHit2 = "FrsHit1",
 	FrsHit3 = "FrsHit2",
 	FrsHit4 = "FrsHit3",
+	TrkHit2 = "TrkHit1",
+	TrkHit3 = "TrkHit2",
+	TrkHit4 = "TrkHit3",
 }
 local FOLLOWS_UNTIL = 24 / 60 -- the one before has come down by here
 local LATE_FADE = 0.1
