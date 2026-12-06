@@ -220,7 +220,8 @@ end)
 local DIZZY_STARS = 5
 local DIZZY_RADIUS = 1.5 -- studs, from the middle of the head: wider than the head, as in the cartoon
 local DIZZY_TURNS = 1.1 -- turns a second
-local DIZZY_TILT = math.rad(8)
+local DIZZY_TILT = math.rad(20) -- how far the orbit is tipped over
+local DIZZY_WOBBLES = 0.45 -- how many times a second the tip goes round
 local DIZZY_YELLOW = Color3.fromRGB(255, 225, 40)
 local DIZZY_LINE = Color3.fromRGB(255, 238, 140)
 
@@ -239,25 +240,42 @@ function ClashFx.dizzy(head: BasePart, seconds: number)
 	seat.Parent = head
 	local pieces: { ParticleEmitter } = {}
 
-	for index, wide in { 1.6, 1.3 } do
-		local line = Instance.new("ParticleEmitter")
-		line.Name = "Swirl" .. index
-		line.Texture = Tex.Ring
-		line.Rate = 0
-		line.Speed = NumberRange.new(0.01)
-		line.Orientation = Enum.ParticleOrientation.VelocityPerpendicular
-		line.EmissionDirection = Enum.NormalId.Top
-		line.LockedToPart = true
-		line.Lifetime = NumberRange.new(life)
-		line.Size = NumberSequence.new(wide)
-		line.Color = ColorSequence.new(DIZZY_LINE)
-		line.LightEmission = 1
-		line.LightInfluence = 0
-		line.Brightness = 3
-		line.Transparency = fade(0, 1, 0.08, 0.1, 0.85, 0.1, 1, 1)
-		line.Parent = seat
-		table.insert(pieces, line)
+	-- The two circles the stars ride on. They are drawn on a thin unseen plate, not as particles: a particle
+	-- lying flat keeps the lie it was born with, so the first circles stayed level while the stars' orbit
+	-- tilted (the owner: "the ring looks too flat. needs to wobble like the ref"). The plate is put where the
+	-- stars' orbit is every frame, so circles and stars tilt and wobble as one.
+	local plate = Instance.new("Part")
+	plate.Name = "HT_DizzyRing"
+	plate.Anchored = true
+	plate.CanCollide = false
+	plate.CanQuery = false
+	plate.CanTouch = false
+	plate.CastShadow = false
+	plate.Transparency = 1
+	plate.Size = Vector3.new(DIZZY_RADIUS * 2, 0.05, DIZZY_RADIUS * 2)
+	plate.CFrame = head.CFrame * CFrame.new(0, height, 0)
+	local circles: { ImageLabel } = {}
+	for _, face in { Enum.NormalId.Top, Enum.NormalId.Bottom } do
+		local sheet = Instance.new("SurfaceGui")
+		sheet.Face = face
+		sheet.CanvasSize = Vector2.new(256, 256)
+		sheet.LightInfluence = 0
+		sheet.Brightness = 2.5
+		sheet.Parent = plate
+		for _, share in { 1, 0.8 } do
+			local circle = Instance.new("ImageLabel")
+			circle.BackgroundTransparency = 1
+			circle.AnchorPoint = Vector2.new(0.5, 0.5)
+			circle.Position = UDim2.fromScale(0.5, 0.5)
+			circle.Size = UDim2.fromScale(share, share)
+			circle.Image = Tex.Ring
+			circle.ImageColor3 = DIZZY_LINE
+			circle.ImageTransparency = 1
+			circle.Parent = sheet
+			table.insert(circles, circle)
+		end
 	end
+	plate.Parent = workspace
 
 	for index = 1, DIZZY_STARS do
 		local angle = index / DIZZY_STARS * math.pi * 2
@@ -275,7 +293,7 @@ function ClashFx.dizzy(head: BasePart, seconds: number)
 		star.Speed = NumberRange.new(0)
 		star.LockedToPart = true
 		star.Lifetime = NumberRange.new(life)
-		local big = 0.5 + (index % 2) * 0.14
+		local big = 0.36 + (index % 2) * 0.1 -- the first size, 0.5 to 0.64, was "a little too big"
 		star.Size = fade(0, 0, 0.08, big, 0.85, big, 1, 0)
 		star.Rotation = NumberRange.new(-20, 20)
 		star.RotSpeed = NumberRange.new(70)
@@ -297,18 +315,29 @@ function ClashFx.dizzy(head: BasePart, seconds: number)
 		end
 	end)
 
-	-- The stars are locked to their spots, so turning the seat carries them round.
+	-- The stars are locked to their spots, so turning the seat carries them round. The orbit is tipped over,
+	-- and the way it tips goes round too, more slowly than the stars: that is the wobble.
 	local started = os.clock()
 	local turning: RBXScriptConnection
 	turning = RunService.Heartbeat:Connect(function()
 		local age = os.clock() - started
-		if age > life + 0.3 or seat.Parent == nil then
+		if age > life + 0.3 or seat.Parent == nil or head.Parent == nil then
 			turning:Disconnect()
 			seat:Destroy()
+			plate:Destroy()
 			return
 		end
-		seat.CFrame = CFrame.new(0, height, 0)
-			* CFrame.Angles(DIZZY_TILT, age * math.pi * 2 * DIZZY_TURNS, 0)
+		local tip = age * math.pi * 2 * DIZZY_WOBBLES
+		local orbit = CFrame.new(0, height, 0)
+			* CFrame.Angles(0, tip, 0)
+			* CFrame.Angles(DIZZY_TILT, 0, 0)
+		seat.CFrame = orbit * CFrame.Angles(0, age * math.pi * 2 * DIZZY_TURNS - tip, 0)
+		plate.CFrame = head.CFrame * orbit
+		-- the circles come in over the first tenth of a second and go over the last half second
+		local shown = math.clamp(age / 0.1, 0, 1) * math.clamp((life - age) / 0.5, 0, 1)
+		for _, circle in circles do
+			circle.ImageTransparency = 1 - 0.9 * shown
+		end
 	end)
 end
 
