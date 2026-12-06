@@ -5,10 +5,12 @@ the rest) and built the same day.** The numbers are in `Config/CombatConfig` (ea
 `Core/Combat` (`uppercutArc`'s ceiling, `shatter`), and `tests/Balance.spec.luau` holds every class to them. The sheet
 before is `study/balance/sheet-before-pass-2.md`; the sheet now is `study/balance/sheet.md`.
 
-**Not checked in play.** The PC had seven Studio windows open and under 1 GB of memory free, and the test place would
-not start. What stands behind this pass is the tests (they fail on the old uppercut and the old frozen bonus), the
-five checks and the sheet. Still to see in play: the launch the server sends for an uppercut, its cooldown refusing a
-second one, and the slam's lock.
+**Checked in play later the same day** (the first try failed: the PC had seven Studio windows open and under 1 GB
+free). From the server's own lines and the recorder: a quick uppercut hit a practice dummy at strength 36 (launch 37,
+lift 55) and the dummy was stunned for 0.26 s; a full one hit at strength 80 (launch 80, lift 120); away from the
+practice area a second uppercut 1.07 s after the first was refused with "cooldown 1.43" left and a third at 2.99 s
+went through; after a light slam the next punch was allowed about 0.40 s after landing. Not checked in play: a hit on
+a frozen target, stacked knocks and a heavy slam, which the tests cover.
 
 What follows is the plan as it was agreed. It follows `design/balance-plan.md` (pass 1, built) and uses the same
 yardstick: the string's last hit, 70. The figures are from `study/balance/sheet.md`, which now also works the uppercut

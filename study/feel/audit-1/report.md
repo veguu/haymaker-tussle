@@ -57,7 +57,11 @@ clicked 0.10 s into a dash was held and came out 0.03 s after it was allowed. Th
 the buffer only keeps the last 0.12 s. To feel them: dash from standing and tap Q again a third of a second later;
 punch and click again a quarter of a second later.
 
-**5. Landing from a running jump killed the run.** Running at 36 with W held, the speed fell **36 to 5 in one step** at
+**5. (Withdrawn 2026-12-06: this was the map, not the game.) Landing from a running jump killed the run.** Run again
+on flat floor (the practice area, level before and after): 0.62 to 0.71 s in the air, no hanging, the forward speed
+held at 36 through the landing with no jump in speed at all. The first run had jumped off the practice platform's
+edge and caught it. What follows is the first wording.
+**Landing from a running jump killed the run.** Running at 36 with W held, the speed fell **36 to 5 in one step** at
 touchdown and took 0.4 s to climb back to 26. Measured at 13 frames a second, onto a floor 4 studs lower. **Not
 sure of the cause:** the body sat at 1.5 studs above that floor for 0.3 s after touching, so it may have caught the
 edge of the practice platform, which would be the map and not the landing code. To check on flat ground. To feel it:
@@ -85,9 +89,17 @@ three seconds underneath everything else. Whether that shows on the body needs a
 - **Running jump: a true arc in the air** (0.73 s, no hanging, forward speed held), then finding 5 on landing.
 - **Dash: its speed is written every step** (finding 1), so it starts and ends with a jump in speed by design. At 13
   frames a second a short dash is one or two steps long, which no rule can make smooth.
-- **Not measured:** the air punch, the dive, a stunned fighter being carried through a string, blinks, the Sniper's
-  hover, thrown and fired objects, debris, and whether bodies lean and turn. All need a fight in an arena or drawn
-  poses.
+- **Air punch in a launch: moves like a cursor** (measured 2026-12-06, 15 drawn frames a second). Carried up by a
+  launch at 19 studs a second across the floor, the punch took the body to 82 in one step, flew it 8.9 studs in
+  0.12 s at an even 80 or so in a dead straight line (bend 0.1 %) with its fall almost stopped, then dropped it to 12
+  in one step. Two speed jumps with nothing hit, and no arc. This is the one mover that plainly fails the realism
+  checks.
+- **Slam dive: a steep, steered fall** (same day). From the top of a running jump it dropped 11 studs in 0.25 s
+  while its forward speed faded from 31 to nothing, bending 9 % off a straight line; the only speed jump was the
+  floor. It stops the run, by design.
+- **Q then Space (the aimed launch):** one push from 0 to 92 in a step, then a short low arc and a landing at 66.
+- **Not measured:** a stunned fighter being carried through a string, blinks, thrown and fired objects, debris, and
+  whether bodies lean and turn. All need a fight in an arena or drawn poses.
 
 ## What I could not do, and what it needs
 
