@@ -1395,14 +1395,24 @@ function MovementController:_bind(
 				-- Never further in one step than what is left of it: a near-instant dash on a slow frame
 				-- would otherwise overshoot the stretch that was checked for walls.
 				local length = f.distance / math.max(f.speed, 0.001)
-				local asked = if f.taper
-					then Moves.dashSpeedAt(
+				local asked = if not f.taper
+					then f.speed
+					elseif (CombatConfig :: any).Dash.OnTheClock >= 0.5 then Moves.dashPace(
+						f.speed,
+						f.exitSpeed,
+						f.taper,
+						length,
+						f.distance,
+						f.t,
+						travelled,
+						dt
+					)
+					else Moves.dashSpeedAt(
 						f.speed,
 						f.exitSpeed,
 						f.taper,
 						f.t / math.max(length, 0.001)
 					)
-					else f.speed
 				-- A run that builds up (`ramp` seconds to its full speed) rather than starting at it: the gut
 				-- punch's first steps and the spin's wind-in. It starts at a quarter so the first frame moves.
 				if f.ramp and f.ramp > 0 then

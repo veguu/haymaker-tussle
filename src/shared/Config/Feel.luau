@@ -158,6 +158,15 @@ local Feel = {
 					max = 0.45,
 					step = 0.01,
 				},
+				{
+					-- (every dash, the standing one too: Config/CombatConfig.Dash.OnTheClock says what it is)
+					path = "Dash.OnTheClock",
+					name = "Dash on the clock (0 old, 1 new)",
+					unit = "",
+					min = 0,
+					max = 1,
+					step = 1,
+				},
 			},
 		},
 	},

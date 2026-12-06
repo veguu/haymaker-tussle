@@ -175,6 +175,12 @@ local CombatConfig = {
 		BoomCharge = 0.95, -- at or above this charge it is the sonic-boom dash
 		ExitSpeedShare = 0.3, -- share of the dash's speed kept as running speed afterwards (never above your gear)
 		Taper = 1.5, -- how front-loaded a dash is: 0 is one even speed; higher puts more of the push at the start
+		-- 0: the dash reads its speed curve at the start of each movement step, as it always has. That is too fast for
+		-- the whole step, so it arrives early: 0.18 s for a 0.22 s dash at 60 frames a second, 0.15 s at 13.
+		-- 1: it holds the speed that keeps it ON the curve (Moves.dashPace), so it takes its own time at any frame
+		-- rate. That is about a sixth longer than the dash has been in play, so the owner picks it by play (the Feel
+		-- tab's "Dash on the clock"); until then it stays 0.
+		OnTheClock = 0,
 		Cooldown = 1.2, -- seconds between dashes of any kind
 		WallMargin = 2.5, -- a dash stops this far short of a wall
 		BodyRadius = 3, -- how near its path a fighter must be for a dash attack to catch them

@@ -130,6 +130,108 @@ return {
 		)
 	end,
 
+	["a dash's share of its length adds up to its speed curve"] = function()
+		local mean, exit, taper = 83, 26, C.Dash.Taper
+		assert(
+			Moves.dashShareAt(mean, exit, taper, 0) == 0
+				and near(Moves.dashShareAt(mean, exit, taper, 1), 1)
+		)
+		assert(
+			Moves.dashShareAt(mean, exit, taper, 0.5) > 0.6,
+			"front-loaded: past half way at half time"
+		)
+		-- the curve's speed, added up in small steps, is the same thing
+		local total, steps = 0, 4000
+		for step = 1, steps do
+			total += Moves.dashSpeedAt(mean, exit, taper, (step - 0.5) / steps) / steps
+			if step == steps * 0.3 then
+				assert(near(total / mean, Moves.dashShareAt(mean, exit, taper, 0.3), 0.001))
+			end
+		end
+		assert(near(Moves.dashShareAt(mean, exit, 0, 0.25), 0.25), "no taper: an even pace")
+		assert(
+			Moves.dashShareAt(mean, exit, taper, -1) == 0
+				and Moves.dashShareAt(mean, exit, taper, 9) == 1
+		)
+	end,
+
+	["an on-the-clock dash takes its own time at any frame rate, and stays on its curve"] = function()
+		-- The flight loop of MovementController, with a body that moves exactly as fast as it is told.
+		local function fly(
+			mean: number,
+			exit: number,
+			distance: number,
+			frame: (number) -> number
+		): (number, number)
+			local taper = C.Dash.Taper
+			local seconds = distance / mean
+			local t, travelled, worst, step = 0, 0, 0, 0
+			while travelled < distance - 0.5 and t < seconds + 0.08 do
+				step += 1
+				local dt = frame(step)
+				local asked = Moves.dashPace(mean, exit, taper, seconds, distance, t, travelled, dt)
+				local pace = math.min(asked, math.max((distance - travelled) / dt, exit))
+				travelled += pace * dt
+				t += dt
+				local meant = distance * Moves.dashShareAt(mean, exit, taper, t / seconds)
+				worst = math.max(worst, math.abs(travelled - meant))
+			end
+			return t, worst
+		end
+		for _, dash in { { 83, 26, 18.3 }, { 73.3, 22, 22 }, { 190, 57, 41.8 } } do
+			local mean, exit, distance = dash[1], dash[2], dash[3]
+			local seconds = distance / mean
+			for _, fps in { 13, 20, 30, 60, 144 } do
+				local took, worst = fly(mean, exit, distance, function()
+					return 1 / fps
+				end)
+				-- it may arrive within the last half stud, so up to a frame early; never more than a frame late
+				assert(
+					math.abs(took - seconds) <= 1 / fps + 0.02,
+					`{distance} studs at {fps} fps took {took}, meant {seconds}`
+				)
+				assert(
+					worst <= distance * 0.12,
+					`{distance} studs at {fps} fps ran {worst} off its curve`
+				)
+			end
+			-- an uneven screen: every third frame takes three times as long
+			local took = fly(mean, exit, distance, function(step: number)
+				return if step % 3 == 0 then 3 / 60 else 1 / 60
+			end)
+			assert(math.abs(took - seconds) <= 0.07, `uneven frames took {took}, meant {seconds}`)
+		end
+	end,
+
+	["an on-the-clock dash is never slower than it leaves, never faster than its curve's top, and catches up"] = function()
+		local mean, exit, taper, distance = 83, 26, C.Dash.Taper, 18.3
+		local seconds = distance / mean
+		local peak = Moves.dashSpeedAt(mean, exit, taper, 0)
+		-- the first frame is below the curve's very first instant: it is that frame's average
+		local first = Moves.dashPace(mean, exit, taper, seconds, distance, 0, 0, 1 / 60)
+		assert(first < peak and first > mean, tostring(first))
+		-- held back by something (it has gone nowhere): it asks for no more than the curve's top speed
+		assert(Moves.dashPace(mean, exit, taper, seconds, distance, 0.15, 0, 1 / 60) == peak)
+		-- already past where it should be: it still leaves at its exit speed, not slower
+		assert(Moves.dashPace(mean, exit, taper, seconds, distance, 0.05, distance, 1 / 60) == exit)
+		-- behind by a little after a long frame: faster than the curve alone would ask, to make it up
+		local onCurve = distance * Moves.dashShareAt(mean, exit, taper, 0.1 / seconds)
+		local level = Moves.dashPace(mean, exit, taper, seconds, distance, 0.1, onCurve, 1 / 60)
+		local behind =
+			Moves.dashPace(mean, exit, taper, seconds, distance, 0.1, onCurve - 0.5, 1 / 60)
+		assert(behind > level)
+		-- a step of no length is treated as a very short one, not divided by
+		local zero = Moves.dashPace(mean, exit, taper, seconds, distance, 0, 0, 0)
+		assert(zero == zero and zero <= peak and zero >= exit)
+	end,
+
+	["the dash's on-the-clock rule stays off until the owner picks it"] = function()
+		assert(
+			C.Dash.OnTheClock == 0,
+			"it changes how long a dash takes: the owner picks it in play"
+		)
+	end,
+
 	["the propulsion is one push, stronger with charge"] = function()
 		local slow, weak = Moves.propulsion(C.Propulsion, 0)
 		local fast, strong = Moves.propulsion(C.Propulsion, 1)

@@ -92,6 +92,44 @@ function Moves.propulsion(cfg: any, charge: number): (number, number)
 		lerp(cfg.StrengthMin, cfg.StrengthMax, share)
 end
 
+--- How much of its length a dash has covered `u` of the way through its time (0 to 1), as a share from 0 to 1:
+--- what `dashSpeedAt`'s curve adds up to. Half way through its time a front-loaded dash is well past half way.
+function Moves.dashShareAt(mean: number, exit: number, taper: number, u: number): number
+	local done = math.clamp(u, 0, 1)
+	if mean <= 0 then
+		return done
+	end
+	local leave = math.min(math.max(exit, 0), mean)
+	local power = math.max(taper, 0)
+	return (leave * done + (mean - leave) * (1 - (1 - done) ^ (power + 1))) / mean
+end
+
+--- The speed a dash should HOLD for the coming `step` seconds so that it is where its curve says when they are
+--- over. The body moves at one speed between two movement steps, and those can be far apart on a slow screen;
+--- reading the curve at the start of each step (`dashSpeedAt`) is too fast for the whole step, so the dash ran
+--- ahead of its curve and arrived early, earlier the slower the screen (measured 2026-12-05: 0.18 s for a 0.22 s
+--- dash at 60 frames a second, 0.15 s at 13). This aims at the curve instead, from where the body REALLY is
+--- (`travelled`), so an uneven frame is made up on the next one.
+--- `seconds` is the dash's whole time, `distance` its whole length, `t` how long it has been going.
+--- Never slower than the speed it leaves at, never faster than the curve's own top speed.
+function Moves.dashPace(
+	mean: number,
+	exit: number,
+	taper: number,
+	seconds: number,
+	distance: number,
+	t: number,
+	travelled: number,
+	step: number
+): number
+	local leave = math.min(math.max(exit, 0), mean)
+	local peak = leave + (math.max(taper, 0) + 1) * (mean - leave)
+	local ahead = math.max(step, 1 / 240)
+	local target = distance
+		* Moves.dashShareAt(mean, exit, taper, (t + ahead) / math.max(seconds, 0.001))
+	return math.clamp((target - travelled) / ahead, leave, math.max(peak, leave))
+end
+
 --- A dash's speed `u` of the way through its time (0 to 1): most of its push at the start, easing down to
 --- the speed it leaves at. `mean` is its length over its seconds, and the curve's own mean is exactly that,
 --- so the dash covers its length in its time whatever the taper.

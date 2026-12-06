@@ -21,13 +21,17 @@ front, and that changes what the numbers mean.
 
 ## Findings, most important first
 
-**1. Movement depends on the frame rate, and at a low one the dash turns into a blip.** A running dash should carry
-about 18 studs over 0.22 s at about 83 studs a second. At 13 frames a second it went **7.6 studs in 0.06 s at 121 studs
-a second**: the speed jumped 26 to 121 in one physics step and 121 back to 27 in another. After a knock the same dash
-read 5 to 142 to 24. Cause: movement is stepped per drawn frame, the dash starts at its peak speed
-(`Moves.dashSpeedAt`), and the "never overshoot what is left" clamp (`MovementController.luau:1402-1405`) ends it on
-the second frame. Sure of the measurement. **Whether you see this depends on your own frame rate**, which every mark
-of yours will print. To feel it: put any other window in front of Studio so Studio is not the active window, and dash.
+**1. The dash arrives early, and earlier on a slow screen. (Corrected 2026-12-05: the first version of this finding
+was wrong.)** I first wrote that a dash meant to cover 18 studs went 7.6. That was my mistake: the practice area's
+wall had shortened those dashes to 9.3 and 13.5 studs before they began (the recorder's own `fly` line says so, and I
+had not read it). The dash covers the distance it is given. What is true, from the code and a simulation of it
+(`lune`, the flight loop's own arithmetic): each movement step reads the speed curve at the START of the step and holds
+that speed for the whole step, which is too fast, so the dash runs ahead of its curve and ends early. A 0.22 s running
+dash takes 0.18 s at 60 frames a second, 0.17 at 30 and 0.15 at 13; a 0.30 s standing dash takes 0.25, 0.23 and
+0.23. So the "Dash time" on the Feel tab has never been the time the dash takes, and the dash is a little different at
+every frame rate. A rule that keeps it on its curve is built (`Moves.dashPace`) and switched OFF
+(`CombatConfig.Dash.OnTheClock`), because switched on the dash lasts about a sixth longer than the one you have been
+playing: pick it on the Feel tab ("Dash on the clock").
 
 **2. Nothing happens when you press punch; it starts when you let go.** On a four-punch string the press itself showed
 nothing. From letting go, the hit showed after 0.17, 0.17 and 0.18 s for hits one to three and 0.25 s for the last
@@ -49,7 +53,9 @@ the buffer only keeps the last 0.12 s. To feel them: dash from standing and tap 
 punch and click again a quarter of a second later.
 
 **5. Landing from a running jump killed the run.** Running at 36 with W held, the speed fell **36 to 5 in one step** at
-touchdown and took 0.4 s to climb back to 26. Measured at 13 frames a second, onto a floor 4 studs lower. To feel it:
+touchdown and took 0.4 s to climb back to 26. Measured at 13 frames a second, onto a floor 4 studs lower. **Not
+sure of the cause:** the body sat at 1.5 studs above that floor for 0.3 s after touching, so it may have caught the
+edge of the practice platform, which would be the map and not the landing code. To check on flat ground. To feel it:
 run, jump, keep holding W.
 
 **6. The last punch's step-in is one frame of speed.** On hit four the body's speed read 0, 20, 2 over three steps.
@@ -72,7 +78,8 @@ three seconds underneath everything else. Whether that shows on the body needs a
 - **Launch (90 up, 60 along): moves like a pushed body.** 0.87 s in the air with no hanging at all, and the forward
   speed easing from 58 to 49 on the way.
 - **Running jump: a true arc in the air** (0.73 s, no hanging, forward speed held), then finding 5 on landing.
-- **Dash: moves like a cursor**, at this frame rate (finding 1). To measure again at 60.
+- **Dash: its speed is written every step** (finding 1), so it starts and ends with a jump in speed by design. At 13
+  frames a second a short dash is one or two steps long, which no rule can make smooth.
 - **Not measured:** the air punch, the dive, a stunned fighter being carried through a string, blinks, the Sniper's
   hover, thrown and fired objects, debris, and whether bodies lean and turn. All need a fight in an arena or drawn
   poses.
