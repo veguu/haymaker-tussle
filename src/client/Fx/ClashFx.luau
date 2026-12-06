@@ -221,8 +221,12 @@ end)
 local DIZZY_ORBITS = {
 	-- radius (studs), tilt (degrees), wobbles a second (negative = the other way), where the tip starts (degrees),
 	-- turns a second of its stars, how many stars
-	{ radius = 1.55, tilt = 22, wobbles = 0.5, phase = 0, turns = 1.1, stars = 3 },
-	{ radius = 1.25, tilt = 15, wobbles = -0.36, phase = 150, turns = -0.9, stars = 2 },
+	-- Both the same size and tipped nearly alike, a few degrees apart (the owner, of 22 and 15 degrees and two
+	-- sizes: "the rings should both be the same size, and the different tilts shouldnt be THAT different.
+	-- should be mostly horizontall aligned"; then, of 10 and 7 degrees, "dont make it TOO level ... make it like
+	-- the ref u can see its not that different").
+	{ radius = 1.45, tilt = 15, wobbles = 0.5, phase = 0, turns = 1.1, stars = 3 },
+	{ radius = 1.45, tilt = 11, wobbles = -0.36, phase = 150, turns = -0.9, stars = 2 },
 }
 local DIZZY_RING_SHARE = 0.56 -- how much of the ring picture's width the ring itself spans
 local DIZZY_YELLOW = Color3.fromRGB(255, 236, 80) -- the stars: a light, bright yellow ("too dark yellow" before)
