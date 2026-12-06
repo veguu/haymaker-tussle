@@ -19,6 +19,7 @@ local Lib = require(ReplicatedStorage.Shared.Config.VfxLibrary)
 local Sfx = require(ReplicatedStorage.Shared.Sfx)
 local FxKit = require(script.Parent.Parent.FxKit)
 local Crater = require(script.Parent.Crater)
+local AirFx = require(script.Parent.Parent.AirFx)
 local DashFx = require(script.Parent.Parent.DashFx)
 local StepBurstFx = require(script.Parent.Parent.StepBurstFx)
 local Tornado = require(script.Parent.Tornado)
@@ -1600,6 +1601,8 @@ local function tackle(character: Model, root: BasePart, _look: Vector3)
 			groundRing(Lib.VsRingShock, 1, 7, "light", 0.3),
 			smoke(Lib.VsCloudPuffs, 2.6, "cream", 0.7, 5),
 		}, 1, nil, 0.8)
+		-- the shockwave of a heavy body setting off (Fx/AirFx), in the kit's pale gold
+		AirFx.boom(root.Position, flat(root.CFrame.LookVector), 1.15, 1, paletteOf("Tackle").hot)
 		-- the wind lines and the after-images, for as long as it runs
 		DashFx.play(character, cfg.Seconds, TACKLE_DASH_POWER)
 		local nextAt = 0

@@ -11,4 +11,5 @@ return {
 	BigSize = 1.25, -- and at FastSpeed
 	FaintShow = 0.45, -- how visible it is at SlowSpeed (1 = as built)
 	FullShow = 1, -- and at FastSpeed
+	BoomFromCharge = 0.5, -- a dash charged at least this much (0 to 1) sets off with a shockwave
 }
