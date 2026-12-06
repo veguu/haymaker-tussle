@@ -280,6 +280,28 @@ lines, lightning, rain). These stand-ins have no effects, so the sink-in here is
 slow creep and nothing else. A long sink-in will look emptier in these films than it would in a finished
 cutscene. I checked the cut frames and the release against sampled frames; I could not watch them at speed.
 
+### The owner's answer, 2026-12-06: "sink 5, release 3"
+
+A sink-in of about 0.9 seconds, and a release by a flash and a cut to the shot that travels beside the target,
+then the wide. My guesses: the release right; the sink-in one step short (I guessed 0.6, with 0.9 inside the
+range I expected them to accept). Across the whole calibration my first guesses have leaned the same way each
+time: too wide, too low, too quick. The owner's taste for a heavy blow is closer, slightly from above, and held
+longer than I assume.
+
+## Where the calibration stands
+
+For a heavy blow between two fighters the starting values are now: the light-hit view (both from about the
+knees up) through the wind-up; a push-in to a close view of the fist and chest by contact; a sink-in of about
+0.9 seconds with the picture alive; a flash and a cut to a travelling shot beside the target; a cut to the wide
+for the stop. The camera sits just over head height, 10 to 28 degrees round from side toward behind the attacker,
+on a 40 to 52 degree lens, level or tilted up to 6 degrees. A light combo hit keeps the light-hit view and
+releases at once. All of it is where the first stills start, not a set of limits.
+
+Not answered: how fast the push-in arrives (motion ladder 2). Not laddered at all: wind-ups, travel, one fighter
+alone, following a thrown thing; those are chosen from stills of the real shot. Not built: the checker (part 2).
+The real test is still the one at the end of this plan: the next cutscene made this way, and how many rounds of
+camera feedback it takes.
+
 ## The plan
 
 ### Part 1: one route for every cutscene camera, with your picture-based approval before any motion
