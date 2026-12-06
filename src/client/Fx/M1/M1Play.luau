@@ -335,11 +335,14 @@ function M1Play.strike(character: Model, record: Record)
 	if record.ribbon then
 		return -- the ribbon drew this swing as the fist travelled; nothing is added at the end of the punch
 	end
+	local kit = KITS[record.kit]
+	if kit.swing and #kit.swing == 0 then
+		return -- a kit with no swing layers (the Beast): nothing to draw, so no carrier is taken for it
+	end
 	local root = rootOf(character)
 	if not root or not character.Parent then
 		return
 	end
-	local kit = KITS[record.kit]
 	local look = FxKit.flat(root.CFrame.LookVector)
 	local anchors: { [string]: any } = {}
 	-- where the fist or foot reached, square to the punch

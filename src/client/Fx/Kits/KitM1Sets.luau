@@ -1621,14 +1621,17 @@ do
 	-- left hand falling flatter, both hands in an X. `angles`: the way each set's cut travels as the attacker sees it,
 	-- degrees anticlockwise from their right (315 = from upper left down to lower right). `gap` and `lead` (torso
 	-- heights): how far apart the three marks sit across the cut, and how far each is shifted along it.
+	-- ONE list for every single cut: M1Fx keeps a pool of emitters per layer list, so a list each would keep four
+	-- identical pools. Only the direction differs from hit to hit, and that is on the entry, not in the layers.
+	local slashLayers = slash()
 	Sets.Beast.cuts = {
-		BstHit1 = { angles = { 315 }, gap = 0.32, lead = 0.2, layers = slash() },
-		BstHit2 = { angles = { 135 }, gap = 0.32, lead = 0.2, layers = slash() },
-		BstHit3 = { angles = { 340 }, gap = 0.32, lead = 0.2, layers = slash() },
+		BstHit1 = { angles = { 315 }, gap = 0.32, lead = 0.2, layers = slashLayers },
+		BstHit2 = { angles = { 135 }, gap = 0.32, lead = 0.2, layers = slashLayers },
+		BstHit3 = { angles = { 340 }, gap = 0.32, lead = 0.2, layers = slashLayers },
 		BstHit4 = { angles = { 315, 225 }, gap = 0.36, lead = 0.2, layers = cross() },
 	}
 	-- any other M1 of the kit (the counter, the dash punch): M1Play gives it one cut straight across
-	Sets.Beast.cuts.default = { angles = { 0 }, gap = 0.32, lead = 0.2, layers = slash() }
+	Sets.Beast.cuts.default = { angles = { 0 }, gap = 0.32, lead = 0.2, layers = slashLayers }
 	Sets.Beast.hit = Sets.Beast.cuts.default.layers
 	Sets.Beast.trail = nil
 	Sets.Beast.swing = {}
