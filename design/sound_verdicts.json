@@ -15447,6 +15447,1482 @@
      "an explosion 0.29"
     ]
    }
+  },
+  {
+   "id": "sort-thunder1-1",
+   "date": "2026-12-05",
+   "verdict": "mixed",
+   "theme": "lightning leap",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round thunder1, sound 1: Roblox audio id 93151948309429 (jump leap start sfx by Axellatic), judged for Thunder Fall as the leap straight up",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/thunder1/leap_93151948309429.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/thunder1/leap_93151948309429.wav": {
+     "sub": -9.2,
+     "body": -3.5,
+     "lowmid": -7.2,
+     "mid": -9.2,
+     "high": -9.0,
+     "sub_minus_body": -5.7,
+     "body_minus_mid": 5.7,
+     "over_2k_pct": 17.6,
+     "low_tone": -3.3,
+     "crest": 16.7,
+     "seconds": 1.51,
+     "attack_ms": 285,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 275
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/thunder1/leap_93151948309429.wav": [
+     "a punch 0.26",
+     "a fire explosion 0.26",
+     "a whoosh 0.26"
+    ]
+   }
+  },
+  {
+   "id": "sort-thunder1-2",
+   "date": "2026-12-05",
+   "verdict": "liked",
+   "theme": "lightning leap",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round thunder1, sound 2: Roblox audio id 70978330928603 (Heavy leap Woosh by Kiwy2021), judged for Thunder Fall as the leap straight up",
+   "words": "good (cuts off too short)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/thunder1/leap_70978330928603.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/thunder1/leap_70978330928603.wav": {
+     "sub": -8.7,
+     "body": -1.9,
+     "lowmid": -9.4,
+     "mid": -11.3,
+     "high": -14.1,
+     "sub_minus_body": -6.8,
+     "body_minus_mid": 9.3,
+     "over_2k_pct": 6.3,
+     "low_tone": -4.7,
+     "crest": 13.6,
+     "seconds": 0.57,
+     "attack_ms": 70,
+     "lows_peak_after_ms": 100,
+     "lows_last_ms": 265
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/thunder1/leap_70978330928603.wav": [
+     "a fire explosion 0.34",
+     "a heavy body blow 0.33",
+     "a punch 0.32"
+    ]
+   }
+  },
+  {
+   "id": "sort-thunder1-3",
+   "date": "2026-12-05",
+   "verdict": "rejected",
+   "theme": "lightning leap",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round thunder1, sound 3: Roblox audio id 114737980722682 (Jump Whoosh by gibzzosd), judged for Thunder Fall as the leap straight up",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/thunder1/leap_114737980722682.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/thunder1/leap_114737980722682.wav": {
+     "sub": -34.8,
+     "body": -5.8,
+     "lowmid": -1.4,
+     "mid": -23.3,
+     "high": -25.0,
+     "sub_minus_body": -29.0,
+     "body_minus_mid": 17.5,
+     "over_2k_pct": 0.4,
+     "low_tone": -10.9,
+     "crest": 17.6,
+     "seconds": 0.48,
+     "attack_ms": 35,
+     "lows_peak_after_ms": 25,
+     "lows_last_ms": 60
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/thunder1/leap_114737980722682.wav": [
+     "a whoosh 0.40",
+     "a punch 0.34",
+     "a heavy body blow 0.23"
+    ]
+   }
+  },
+  {
+   "id": "sort-thunder1-4",
+   "date": "2026-12-05",
+   "verdict": "mixed",
+   "theme": "lightning leap",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round thunder1, sound 4: Roblox audio id 102067938892621 (Dash SFX 1 by GleonoffG), judged for Thunder Fall as the leap straight up",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/thunder1/leap_102067938892621.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/thunder1/leap_102067938892621.wav": {
+     "sub": -1.7,
+     "body": -6.8,
+     "lowmid": -12.0,
+     "mid": -14.2,
+     "high": -17.2,
+     "sub_minus_body": 5.1,
+     "body_minus_mid": 7.3,
+     "over_2k_pct": 3.1,
+     "low_tone": -8.1,
+     "crest": 11.7,
+     "seconds": 1.36,
+     "attack_ms": 220,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 230
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/thunder1/leap_102067938892621.wav": [
+     "a fire explosion 0.52",
+     "an explosion 0.46",
+     "a deep boom 0.25"
+    ]
+   }
+  },
+  {
+   "id": "sort-thunder1-5",
+   "date": "2026-12-05",
+   "verdict": "rejected",
+   "theme": "lightning leap",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round thunder1, sound 5: Roblox audio id 140612763226642 (leap jump sfx by Axellatic), judged for Thunder Fall as the leap straight up",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/thunder1/leap_140612763226642.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/thunder1/leap_140612763226642.wav": {
+     "sub": -4.5,
+     "body": -5.1,
+     "lowmid": -8.6,
+     "mid": -9.7,
+     "high": -10.5,
+     "sub_minus_body": 0.6,
+     "body_minus_mid": 4.6,
+     "over_2k_pct": 12.6,
+     "low_tone": -5.0,
+     "crest": 15.1,
+     "seconds": 0.78,
+     "attack_ms": 245,
+     "lows_peak_after_ms": -65,
+     "lows_last_ms": 360
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/thunder1/leap_140612763226642.wav": [
+     "a fire explosion 0.41",
+     "a heavy body blow 0.36",
+     "a punch 0.32"
+    ]
+   }
+  },
+  {
+   "id": "sort-thunder1-6",
+   "date": "2026-12-05",
+   "verdict": "liked",
+   "theme": "lightning leap",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round thunder1, sound 6: Roblox audio id 111267269494887 (Cloth Burst Dash by GleonoffG), judged for Thunder Fall as the leap straight up",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/thunder1/leap_111267269494887.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/thunder1/leap_111267269494887.wav": {
+     "sub": -1.8,
+     "body": -7.2,
+     "lowmid": -11.3,
+     "mid": -14.1,
+     "high": -15.1,
+     "sub_minus_body": 5.4,
+     "body_minus_mid": 6.9,
+     "over_2k_pct": 4.3,
+     "low_tone": -7.9,
+     "crest": 12.7,
+     "seconds": 1.11,
+     "attack_ms": 380,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 75
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/thunder1/leap_111267269494887.wav": [
+     "a fire explosion 0.58",
+     "an explosion 0.54",
+     "a heavy body blow 0.33"
+    ]
+   }
+  },
+  {
+   "id": "sort-thunder1-7",
+   "date": "2026-12-05",
+   "verdict": "rejected",
+   "theme": "lightning leap",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round thunder1, sound 7: Roblox audio id 130550428118996 (Wind Burst Dash 1 by GleonoffG), judged for Thunder Fall as the leap straight up",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/thunder1/leap_130550428118996.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/thunder1/leap_130550428118996.wav": {
+     "sub": -3.5,
+     "body": -8.3,
+     "lowmid": -7.3,
+     "mid": -9.3,
+     "high": -10.0,
+     "sub_minus_body": 4.8,
+     "body_minus_mid": 1.0,
+     "over_2k_pct": 13.3,
+     "low_tone": -6.7,
+     "crest": 15.8,
+     "seconds": 1.78,
+     "attack_ms": 560,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 270
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/thunder1/leap_130550428118996.wav": [
+     "a fire explosion 0.33",
+     "a punch 0.24",
+     "an explosion 0.23"
+    ]
+   }
+  },
+  {
+   "id": "sort-thunder1-8",
+   "date": "2026-12-05",
+   "verdict": "liked",
+   "theme": "lightning cloud",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round thunder1, sound 8: Roblox audio id 118476866023708 (lightning charge by dekmai4), judged for Thunder Fall as the dark cloud gathering overhead",
+   "words": "good (best)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/thunder1/cloud_118476866023708.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/thunder1/cloud_118476866023708.wav": {
+     "sub": -2.8,
+     "body": -9.5,
+     "lowmid": -12.2,
+     "mid": -10.9,
+     "high": -6.5,
+     "sub_minus_body": 6.7,
+     "body_minus_mid": 1.4,
+     "over_2k_pct": 26.2,
+     "low_tone": -7.9,
+     "crest": 17.6,
+     "seconds": 2.2,
+     "attack_ms": 415,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 365
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/thunder1/cloud_118476866023708.wav": [
+     "a fire explosion 0.34",
+     "an electric zap 0.29",
+     "an explosion 0.25"
+    ]
+   }
+  },
+  {
+   "id": "sort-thunder1-9",
+   "date": "2026-12-05",
+   "verdict": "mixed",
+   "theme": "lightning cloud",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round thunder1, sound 9: Roblox audio id 123315198374953 ([SFX] Lightning Charge 3 by Just_Sear), judged for Thunder Fall as the dark cloud gathering overhead",
+   "words": "ok (good charge, but has a hit sound too)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/thunder1/cloud_123315198374953.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/thunder1/cloud_123315198374953.wav": {
+     "sub": -2.6,
+     "body": -8.9,
+     "lowmid": -8.0,
+     "mid": -11.6,
+     "high": -10.5,
+     "sub_minus_body": 6.4,
+     "body_minus_mid": 2.7,
+     "over_2k_pct": 11.7,
+     "low_tone": -8.0,
+     "crest": 15.2,
+     "seconds": 2.91,
+     "attack_ms": 1665,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 170
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/thunder1/cloud_123315198374953.wav": [
+     "a fire explosion 0.49",
+     "an explosion 0.40",
+     "an electric zap 0.29"
+    ]
+   }
+  },
+  {
+   "id": "sort-thunder1-10",
+   "date": "2026-12-05",
+   "verdict": "rejected",
+   "theme": "lightning cloud",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round thunder1, sound 10: Roblox audio id 116644751820648 ([SFX] Lightning Charge 2 by Just_Sear), judged for Thunder Fall as the dark cloud gathering overhead",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/thunder1/cloud_116644751820648.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/thunder1/cloud_116644751820648.wav": {
+     "sub": -1.7,
+     "body": -8.0,
+     "lowmid": -11.4,
+     "mid": -15.3,
+     "high": -11.6,
+     "sub_minus_body": 6.2,
+     "body_minus_mid": 7.3,
+     "over_2k_pct": 7.6,
+     "low_tone": -8.2,
+     "crest": 11.4,
+     "seconds": 1.76,
+     "attack_ms": 700,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 95
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/thunder1/cloud_116644751820648.wav": [
+     "a fire explosion 0.45",
+     "an explosion 0.37",
+     "a heavy body blow 0.32"
+    ]
+   }
+  },
+  {
+   "id": "sort-thunder1-11",
+   "date": "2026-12-05",
+   "verdict": "mixed",
+   "theme": "lightning cloud",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round thunder1, sound 11: Roblox audio id 120684673374264 (lightning_charge by WOWPOPGG Corp), judged for Thunder Fall as the dark cloud gathering overhead",
+   "words": "ok (weird rumbling sound)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/thunder1/cloud_120684673374264.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/thunder1/cloud_120684673374264.wav": {
+     "sub": -5.0,
+     "body": -3.1,
+     "lowmid": -13.6,
+     "mid": -15.1,
+     "high": -9.4,
+     "sub_minus_body": -1.9,
+     "body_minus_mid": 12.0,
+     "over_2k_pct": 13.1,
+     "low_tone": -5.5,
+     "crest": 13.0,
+     "seconds": 2.41,
+     "attack_ms": 520,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 960
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/thunder1/cloud_120684673374264.wav": [
+     "an electric zap 0.44",
+     "a fire explosion 0.37",
+     "a punch 0.29"
+    ]
+   }
+  },
+  {
+   "id": "sort-thunder1-12",
+   "date": "2026-12-05",
+   "verdict": "rejected",
+   "theme": "lightning cloud",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round thunder1, sound 12: Roblox audio id 100719595855360 (Dark Energy Charge Up by Hiyori_Komichi), judged for Thunder Fall as the dark cloud gathering overhead",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/thunder1/cloud_100719595855360.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/thunder1/cloud_100719595855360.wav": {
+     "sub": -3.0,
+     "body": -7.9,
+     "lowmid": -6.5,
+     "mid": -10.4,
+     "high": -17.7,
+     "sub_minus_body": 5.0,
+     "body_minus_mid": 2.5,
+     "over_2k_pct": 3.3,
+     "low_tone": -7.0,
+     "crest": 11.2,
+     "seconds": 1.67,
+     "attack_ms": 750,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 70
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/thunder1/cloud_100719595855360.wav": [
+     "a fire explosion 0.26",
+     "an electric zap 0.23",
+     "a drum 0.19"
+    ]
+   }
+  },
+  {
+   "id": "sort-thunder1-13",
+   "date": "2026-12-05",
+   "verdict": "rejected",
+   "theme": "lightning bolt",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round thunder1, sound 13: Roblox audio id 73812882720408 (Short lightning 1 by GleonoffG), judged for Thunder Fall as the first bolt onto the raised fist",
+   "words": "bad (toooo short)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/thunder1/bolt_73812882720408.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/thunder1/bolt_73812882720408.wav": {
+     "sub": -3.3,
+     "body": -8.5,
+     "lowmid": -10.5,
+     "mid": -12.6,
+     "high": -6.1,
+     "sub_minus_body": 5.3,
+     "body_minus_mid": 4.1,
+     "over_2k_pct": 26.7,
+     "low_tone": -8.5,
+     "crest": 8.6,
+     "seconds": 0.24,
+     "attack_ms": 50,
+     "lows_peak_after_ms": 70,
+     "lows_last_ms": 100
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/thunder1/bolt_73812882720408.wav": [
+     "a punch 0.52",
+     "a wet splat 0.44",
+     "a slap 0.38"
+    ]
+   }
+  },
+  {
+   "id": "sort-thunder1-14",
+   "date": "2026-12-05",
+   "verdict": "liked",
+   "theme": "lightning bolt",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round thunder1, sound 14: Roblox audio id 71871380893527 (combat_melee_electricmiss by BWMixezz), judged for Thunder Fall as the first bolt onto the raised fist",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/thunder1/bolt_71871380893527.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/thunder1/bolt_71871380893527.wav": {
+     "sub": -3.8,
+     "body": -5.7,
+     "lowmid": -11.3,
+     "mid": -10.3,
+     "high": -8.5,
+     "sub_minus_body": 1.9,
+     "body_minus_mid": 4.5,
+     "over_2k_pct": 19.0,
+     "low_tone": -8.4,
+     "crest": 13.7,
+     "seconds": 1.74,
+     "attack_ms": 75,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 375
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/thunder1/bolt_71871380893527.wav": [
+     "a fire explosion 0.40",
+     "an explosion 0.39",
+     "a punch 0.37"
+    ]
+   }
+  },
+  {
+   "id": "sort-thunder1-15",
+   "date": "2026-12-05",
+   "verdict": "mixed",
+   "theme": "lightning bolt",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round thunder1, sound 15: Roblox audio id 95944711869569 (dash zip lightning sfx by Axellatic), judged for Thunder Fall as the first bolt onto the raised fist",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/thunder1/bolt_95944711869569.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/thunder1/bolt_95944711869569.wav": {
+     "sub": -4.5,
+     "body": -7.2,
+     "lowmid": -8.6,
+     "mid": -10.0,
+     "high": -6.5,
+     "sub_minus_body": 2.7,
+     "body_minus_mid": 2.8,
+     "over_2k_pct": 26.1,
+     "low_tone": -4.7,
+     "crest": 16.6,
+     "seconds": 1.14,
+     "attack_ms": 30,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 250
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/thunder1/bolt_95944711869569.wav": [
+     "a punch 0.35",
+     "an electric zap 0.35",
+     "an explosion 0.28"
+    ]
+   }
+  },
+  {
+   "id": "sort-thunder1-16",
+   "date": "2026-12-05",
+   "verdict": "mixed",
+   "theme": "lightning bolt",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round thunder1, sound 16: Roblox audio id 97096310054904 (Quick Electric Zap by ConeExpierence), judged for Thunder Fall as the first bolt onto the raised fist",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/thunder1/bolt_97096310054904.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/thunder1/bolt_97096310054904.wav": {
+     "sub": -2.5,
+     "body": -7.7,
+     "lowmid": -12.7,
+     "mid": -12.6,
+     "high": -8.0,
+     "sub_minus_body": 5.1,
+     "body_minus_mid": 4.9,
+     "over_2k_pct": 18.1,
+     "low_tone": -10.8,
+     "crest": 10.3,
+     "seconds": 0.79,
+     "attack_ms": 490,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 165
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/thunder1/bolt_97096310054904.wav": [
+     "an explosion 0.32",
+     "a punch 0.32",
+     "a fire explosion 0.27"
+    ]
+   }
+  },
+  {
+   "id": "sort-thunder1-17",
+   "date": "2026-12-05",
+   "verdict": "rejected",
+   "theme": "lightning bolt",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round thunder1, sound 17: Roblox audio id 110156533667570 (Lightning Burst by GleonoffG), judged for Thunder Fall as the first bolt onto the raised fist",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/thunder1/bolt_110156533667570.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/thunder1/bolt_110156533667570.wav": {
+     "sub": -5.2,
+     "body": -3.9,
+     "lowmid": -8.7,
+     "mid": -10.1,
+     "high": -12.0,
+     "sub_minus_body": -1.3,
+     "body_minus_mid": 6.1,
+     "over_2k_pct": 7.7,
+     "low_tone": -5.9,
+     "crest": 13.5,
+     "seconds": 1.74,
+     "attack_ms": 135,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 415
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/thunder1/bolt_110156533667570.wav": [
+     "a fire explosion 0.34",
+     "a punch 0.32",
+     "an explosion 0.27"
+    ]
+   }
+  },
+  {
+   "id": "sort-thunder1-18",
+   "date": "2026-12-05",
+   "verdict": "rejected",
+   "theme": "lightning bolt",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round thunder1, sound 18: Roblox audio id 84464349460437 (lightning startup by GleonoffG), judged for Thunder Fall as the first bolt onto the raised fist",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/thunder1/bolt_84464349460437.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/thunder1/bolt_84464349460437.wav": {
+     "sub": -1.3,
+     "body": -7.8,
+     "lowmid": -12.4,
+     "mid": -18.1,
+     "high": -16.4,
+     "sub_minus_body": 6.5,
+     "body_minus_mid": 10.3,
+     "over_2k_pct": 2.8,
+     "low_tone": -10.6,
+     "crest": 11.4,
+     "seconds": 0.67,
+     "attack_ms": 115,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 330
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/thunder1/bolt_84464349460437.wav": [
+     "a punch 0.37",
+     "an electric zap 0.36",
+     "a fire explosion 0.30"
+    ]
+   }
+  },
+  {
+   "id": "sort-thunder1-19",
+   "date": "2026-12-05",
+   "verdict": "rejected",
+   "theme": "lightning bolt",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round thunder1, sound 19: Roblox audio id 80285009831115 (Short lightning 2 by GleonoffG), judged for Thunder Fall as the first bolt onto the raised fist",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/thunder1/bolt_80285009831115.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/thunder1/bolt_80285009831115.wav": {
+     "sub": -2.5,
+     "body": -7.9,
+     "lowmid": -11.5,
+     "mid": -12.0,
+     "high": -8.3,
+     "sub_minus_body": 5.4,
+     "body_minus_mid": 4.1,
+     "over_2k_pct": 17.8,
+     "low_tone": -9.3,
+     "crest": 6.5,
+     "seconds": 0.25,
+     "attack_ms": 115,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 125
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/thunder1/bolt_80285009831115.wav": [
+     "a punch 0.54",
+     "a wet splat 0.44",
+     "a heavy body blow 0.42"
+    ]
+   }
+  },
+  {
+   "id": "sort-thunder1-20",
+   "date": "2026-12-05",
+   "verdict": "rejected",
+   "theme": "lightning bolt",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round thunder1, sound 20: Roblox audio id 123620176154825 (lightning strike by shybrat), judged for Thunder Fall as the first bolt onto the raised fist",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/thunder1/bolt_123620176154825.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/thunder1/bolt_123620176154825.wav": {
+     "sub": -60.8,
+     "body": -42.2,
+     "lowmid": -5.0,
+     "mid": -2.2,
+     "high": -11.2,
+     "sub_minus_body": -18.6,
+     "body_minus_mid": -40.1,
+     "over_2k_pct": 11.6,
+     "low_tone": -33.6,
+     "crest": 12.5,
+     "seconds": 1.14,
+     "attack_ms": 155,
+     "lows_peak_after_ms": -165,
+     "lows_last_ms": 75
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/thunder1/bolt_123620176154825.wav": [
+     "a slap 0.11",
+     "ice or glass cracking 0.10",
+     "a punch 0.08"
+    ]
+   }
+  },
+  {
+   "id": "sort-thunder1-21",
+   "date": "2026-12-05",
+   "verdict": "mixed",
+   "theme": "lightning bolt",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round thunder1, sound 21: Roblox audio id 92886648430027 (Electric Burst by GleonoffG), judged for Thunder Fall as the first bolt onto the raised fist",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/thunder1/bolt_92886648430027.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/thunder1/bolt_92886648430027.wav": {
+     "sub": -0.9,
+     "body": -10.7,
+     "lowmid": -14.5,
+     "mid": -15.5,
+     "high": -15.2,
+     "sub_minus_body": 9.9,
+     "body_minus_mid": 4.8,
+     "over_2k_pct": 4.0,
+     "low_tone": -11.7,
+     "crest": 7.6,
+     "seconds": 0.94,
+     "attack_ms": 420,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 140
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/thunder1/bolt_92886648430027.wav": [
+     "a heavy body blow 0.44",
+     "a fire explosion 0.43",
+     "an explosion 0.43"
+    ]
+   }
+  },
+  {
+   "id": "sort-thunder1-22",
+   "date": "2026-12-05",
+   "verdict": "rejected",
+   "theme": "lightning smash",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round thunder1, sound 22: Roblox audio id 120129313022498 (lightning_explosion3 by Azrellie), judged for Thunder Fall as the landing as the second bolt",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/thunder1/smash_120129313022498.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/thunder1/smash_120129313022498.wav": {
+     "sub": -2.2,
+     "body": -6.8,
+     "lowmid": -9.2,
+     "mid": -13.3,
+     "high": -17.2,
+     "sub_minus_body": 4.6,
+     "body_minus_mid": 6.5,
+     "over_2k_pct": 3.1,
+     "low_tone": -7.5,
+     "crest": 12.5,
+     "seconds": 3.02,
+     "attack_ms": 715,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 205
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/thunder1/smash_120129313022498.wav": [
+     "a fire explosion 0.59",
+     "an explosion 0.54",
+     "a deep boom 0.33"
+    ]
+   }
+  },
+  {
+   "id": "sort-thunder1-23",
+   "date": "2026-12-05",
+   "verdict": "rejected",
+   "theme": "lightning smash",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round thunder1, sound 23: Roblox audio id 87776202398938 (nunchuck crater sfx by Axellatic), judged for Thunder Fall as the landing as the second bolt",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/thunder1/smash_87776202398938.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/thunder1/smash_87776202398938.wav": {
+     "sub": -1.6,
+     "body": -7.1,
+     "lowmid": -12.3,
+     "mid": -15.1,
+     "high": -17.4,
+     "sub_minus_body": 5.5,
+     "body_minus_mid": 8.0,
+     "over_2k_pct": 3.1,
+     "low_tone": -8.0,
+     "crest": 13.4,
+     "seconds": 0.77,
+     "attack_ms": 95,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 210
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/thunder1/smash_87776202398938.wav": [
+     "a fire explosion 0.54",
+     "an explosion 0.53",
+     "a heavy body blow 0.45"
+    ]
+   }
+  },
+  {
+   "id": "sort-thunder1-24",
+   "date": "2026-12-05",
+   "verdict": "liked",
+   "theme": "lightning smash",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round thunder1, sound 24: Roblox audio id 114410445924044 (Lightning Impact 1 by LumpUser1), judged for Thunder Fall as the landing as the second bolt",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/thunder1/smash_114410445924044.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/thunder1/smash_114410445924044.wav": {
+     "sub": -3.3,
+     "body": -6.1,
+     "lowmid": -8.4,
+     "mid": -11.8,
+     "high": -11.1,
+     "sub_minus_body": 2.8,
+     "body_minus_mid": 5.7,
+     "over_2k_pct": 9.9,
+     "low_tone": -6.5,
+     "crest": 12.9,
+     "seconds": 1.84,
+     "attack_ms": 205,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 770
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/thunder1/smash_114410445924044.wav": [
+     "an explosion 0.46",
+     "a fire explosion 0.42",
+     "a deep boom 0.23"
+    ]
+   }
+  },
+  {
+   "id": "sort-thunder1-25",
+   "date": "2026-12-05",
+   "verdict": "mixed",
+   "theme": "lightning smash",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round thunder1, sound 25: Roblox audio id 123736417543766 (Electric Explosion by nicozeus546), judged for Thunder Fall as the landing as the second bolt",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/thunder1/smash_123736417543766.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/thunder1/smash_123736417543766.wav": {
+     "sub": -1.6,
+     "body": -6.7,
+     "lowmid": -13.7,
+     "mid": -15.6,
+     "high": -16.2,
+     "sub_minus_body": 5.2,
+     "body_minus_mid": 8.9,
+     "over_2k_pct": 3.5,
+     "low_tone": -8.9,
+     "crest": 14.2,
+     "seconds": 3.94,
+     "attack_ms": 205,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 550
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/thunder1/smash_123736417543766.wav": [
+     "a fire explosion 0.52",
+     "an explosion 0.45",
+     "a deep boom 0.29"
+    ]
+   }
+  },
+  {
+   "id": "sort-thunder1-26",
+   "date": "2026-12-05",
+   "verdict": "liked",
+   "theme": "lightning smash",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round thunder1, sound 26: Roblox audio id 103538150600971 (Ground Slam + Lightning Burst by GleonoffG), judged for Thunder Fall as the landing as the second bolt",
+   "words": "good (a little soft, but sounds good)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/thunder1/smash_103538150600971.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/thunder1/smash_103538150600971.wav": {
+     "sub": -2.1,
+     "body": -6.6,
+     "lowmid": -11.1,
+     "mid": -13.3,
+     "high": -14.5,
+     "sub_minus_body": 4.5,
+     "body_minus_mid": 6.8,
+     "over_2k_pct": 4.9,
+     "low_tone": -8.0,
+     "crest": 10.3,
+     "seconds": 2.47,
+     "attack_ms": 670,
+     "lows_peak_after_ms": -390,
+     "lows_last_ms": 1105
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/thunder1/smash_103538150600971.wav": [
+     "a fire explosion 0.41",
+     "an explosion 0.32",
+     "a heavy body blow 0.26"
+    ]
+   }
+  },
+  {
+   "id": "sort-thunder1-27",
+   "date": "2026-12-05",
+   "verdict": "liked",
+   "theme": "lightning smash",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round thunder1, sound 27: Roblox audio id 118831161874739 (Lightning Impact by GleonoffG), judged for Thunder Fall as the landing as the second bolt",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/thunder1/smash_118831161874739.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/thunder1/smash_118831161874739.wav": {
+     "sub": -3.4,
+     "body": -7.7,
+     "lowmid": -11.9,
+     "mid": -8.7,
+     "high": -7.8,
+     "sub_minus_body": 4.3,
+     "body_minus_mid": 1.0,
+     "over_2k_pct": 23.2,
+     "low_tone": -8.7,
+     "crest": 16.3,
+     "seconds": 4.28,
+     "attack_ms": 215,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 250
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/thunder1/smash_118831161874739.wav": [
+     "a fire explosion 0.40",
+     "an explosion 0.36",
+     "a deep boom 0.26"
+    ]
+   }
+  },
+  {
+   "id": "sort-thunder1-28",
+   "date": "2026-12-05",
+   "verdict": "rejected",
+   "theme": "lightning smash",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round thunder1, sound 28: Roblox audio id 95047434460273 ([SFX] Lightning Impact by Just_Sear), judged for Thunder Fall as the landing as the second bolt",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/thunder1/smash_95047434460273.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/thunder1/smash_95047434460273.wav": {
+     "sub": -1.0,
+     "body": -8.5,
+     "lowmid": -18.8,
+     "mid": -19.5,
+     "high": -13.2,
+     "sub_minus_body": 7.5,
+     "body_minus_mid": 11.0,
+     "over_2k_pct": 5.3,
+     "low_tone": -12.7,
+     "crest": 13.5,
+     "seconds": 1.47,
+     "attack_ms": 275,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 145
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/thunder1/smash_95047434460273.wav": [
+     "an electric zap 0.47",
+     "a fire explosion 0.44",
+     "an explosion 0.38"
+    ]
+   }
+  },
+  {
+   "id": "sort-thunder1-29",
+   "date": "2026-12-05",
+   "verdict": "mixed",
+   "theme": "lightning smash",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round thunder1, sound 29: Roblox audio id 131548295746167 (SFX_Lightning_Ball_Explosion by Creativity1241), judged for Thunder Fall as the landing as the second bolt",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/thunder1/smash_131548295746167.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/thunder1/smash_131548295746167.wav": {
+     "sub": -1.8,
+     "body": -7.0,
+     "lowmid": -13.2,
+     "mid": -14.7,
+     "high": -12.7,
+     "sub_minus_body": 5.2,
+     "body_minus_mid": 7.8,
+     "over_2k_pct": 6.7,
+     "low_tone": -7.6,
+     "crest": 13.3,
+     "seconds": 2.37,
+     "attack_ms": 345,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 985
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/thunder1/smash_131548295746167.wav": [
+     "a fire explosion 0.50",
+     "an explosion 0.43",
+     "a deep boom 0.26"
+    ]
+   }
+  },
+  {
+   "id": "sort-thunder1-30",
+   "date": "2026-12-05",
+   "verdict": "liked",
+   "theme": "lightning smash",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round thunder1, sound 30: Roblox audio id 86615256771265 (impact flame lightning attack explode sfx by Axellatic), judged for Thunder Fall as the landing as the second bolt",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/thunder1/smash_86615256771265.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/thunder1/smash_86615256771265.wav": {
+     "sub": -2.5,
+     "body": -6.3,
+     "lowmid": -11.2,
+     "mid": -12.0,
+     "high": -11.6,
+     "sub_minus_body": 3.7,
+     "body_minus_mid": 5.7,
+     "over_2k_pct": 9.3,
+     "low_tone": -7.4,
+     "crest": 13.0,
+     "seconds": 2.86,
+     "attack_ms": 2630,
+     "lows_peak_after_ms": -5,
+     "lows_last_ms": 215
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/thunder1/smash_86615256771265.wav": [
+     "a fire explosion 0.65",
+     "an explosion 0.51",
+     "a heavy body blow 0.33"
+    ]
+   }
+  },
+  {
+   "id": "sort-thunder1-31",
+   "date": "2026-12-05",
+   "verdict": "rejected",
+   "theme": "lightning smash",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round thunder1, sound 31: Roblox audio id 119427963549746 (Unstable Electricity Sci-fi SFX by zarumilla13), judged for Thunder Fall as the landing as the second bolt",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/thunder1/smash_119427963549746.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/thunder1/smash_119427963549746.wav": {
+     "sub": -4.6,
+     "body": -8.0,
+     "lowmid": -10.8,
+     "mid": -9.0,
+     "high": -5.4,
+     "sub_minus_body": 3.4,
+     "body_minus_mid": 1.0,
+     "over_2k_pct": 34.3,
+     "low_tone": -9.5,
+     "crest": 16.8,
+     "seconds": 3.55,
+     "attack_ms": 2200,
+     "lows_peak_after_ms": -730,
+     "lows_last_ms": 705
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/thunder1/smash_119427963549746.wav": [
+     "a fire explosion 0.39",
+     "an electric zap 0.37",
+     "ice or glass cracking 0.34"
+    ]
+   }
+  },
+  {
+   "id": "sort-thunder1-32",
+   "date": "2026-12-05",
+   "verdict": "mixed",
+   "theme": "lightning smash",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round thunder1, sound 32: Roblox audio id 138132512434499 (sfx impactlightning by Axellatic), judged for Thunder Fall as the landing as the second bolt",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/thunder1/smash_138132512434499.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/thunder1/smash_138132512434499.wav": {
+     "sub": -5.3,
+     "body": -5.4,
+     "lowmid": -8.8,
+     "mid": -9.3,
+     "high": -7.8,
+     "sub_minus_body": 0.1,
+     "body_minus_mid": 3.9,
+     "over_2k_pct": 22.1,
+     "low_tone": -5.1,
+     "crest": 18.2,
+     "seconds": 2.69,
+     "attack_ms": 185,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 215
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/thunder1/smash_138132512434499.wav": [
+     "an explosion 0.45",
+     "a fire explosion 0.45",
+     "a deep boom 0.23"
+    ]
+   }
+  },
+  {
+   "id": "sort-thunder1-33",
+   "date": "2026-12-05",
+   "verdict": "rejected",
+   "theme": "lightning smash",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round thunder1, sound 33: Roblox audio id 117763758061521 (lightning_explosion4 by Azrellie), judged for Thunder Fall as the landing as the second bolt",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/thunder1/smash_117763758061521.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/thunder1/smash_117763758061521.wav": {
+     "sub": -3.4,
+     "body": -5.2,
+     "lowmid": -8.0,
+     "mid": -12.4,
+     "high": -15.8,
+     "sub_minus_body": 1.8,
+     "body_minus_mid": 7.2,
+     "over_2k_pct": 4.4,
+     "low_tone": -4.7,
+     "crest": 12.0,
+     "seconds": 3.71,
+     "attack_ms": 105,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 1100
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/thunder1/smash_117763758061521.wav": [
+     "a fire explosion 0.62",
+     "an explosion 0.60",
+     "a deep boom 0.43"
+    ]
+   }
+  },
+  {
+   "id": "sort-thunder1-34",
+   "date": "2026-12-05",
+   "verdict": "rejected",
+   "theme": "lightning spark",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round thunder1, sound 34: Roblox audio id 9114237705 (Electric Arcing 6 (SFX) by Pro Sound Effects), judged for Thunder Fall as the small sparks on the floor afterwards",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/thunder1/spark_9114237705.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/thunder1/spark_9114237705.wav": {
+     "sub": -31.4,
+     "body": -18.7,
+     "lowmid": -14.2,
+     "mid": -11.6,
+     "high": -0.6,
+     "sub_minus_body": -12.7,
+     "body_minus_mid": -7.1,
+     "over_2k_pct": 91.8,
+     "low_tone": -5.0,
+     "crest": 32.1,
+     "seconds": 0.97,
+     "attack_ms": 780,
+     "lows_peak_after_ms": -535,
+     "lows_last_ms": 25
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/thunder1/spark_9114237705.wav": [
+     "an electric zap 0.36",
+     "a wet splat 0.15",
+     "a burp 0.03"
+    ]
+   }
+  },
+  {
+   "id": "sort-thunder1-35",
+   "date": "2026-12-05",
+   "verdict": "mixed",
+   "theme": "lightning spark",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round thunder1, sound 35: Roblox audio id 122898241692939 (electric_spark1 by AH_64Apachie), judged for Thunder Fall as the small sparks on the floor afterwards",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/thunder1/spark_122898241692939.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/thunder1/spark_122898241692939.wav": {
+     "sub": -21.1,
+     "body": -10.0,
+     "lowmid": -15.6,
+     "mid": -7.5,
+     "high": -1.6,
+     "sub_minus_body": -11.1,
+     "body_minus_mid": -2.5,
+     "over_2k_pct": 78.3,
+     "low_tone": -4.9,
+     "crest": 11.5,
+     "seconds": 0.51,
+     "attack_ms": 160,
+     "lows_peak_after_ms": -15,
+     "lows_last_ms": 50
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/thunder1/spark_122898241692939.wav": [
+     "a punch 0.41",
+     "an electric zap 0.40",
+     "a wet splat 0.31"
+    ]
+   }
+  },
+  {
+   "id": "sort-thunder1-36",
+   "date": "2026-12-05",
+   "verdict": "rejected",
+   "theme": "lightning spark",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round thunder1, sound 36: Roblox audio id 101274385261875 (electric_spark 1 by daku_okarun), judged for Thunder Fall as the small sparks on the floor afterwards",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/thunder1/spark_101274385261875.wav"
+   ],
+   "source": "chat 2026-12-05, sort line, on headphones",
+   "numbers": {
+    "study/masterclass/out/sfx/thunder1/spark_101274385261875.wav": {
+     "sub": -31.2,
+     "body": -30.6,
+     "lowmid": -30.3,
+     "mid": -13.0,
+     "high": -0.2,
+     "sub_minus_body": -0.6,
+     "body_minus_mid": -17.6,
+     "over_2k_pct": 99.0,
+     "low_tone": -2.8,
+     "crest": 16.3,
+     "seconds": 0.91,
+     "attack_ms": 430,
+     "lows_peak_after_ms": 50,
+     "lows_last_ms": 300
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/thunder1/spark_101274385261875.wav": [
+     "an electric zap 0.30",
+     "ice or glass cracking 0.10",
+     "a wet splat 0.05"
+    ]
+   }
   }
  ],
  "references": [
@@ -15696,8 +17172,8 @@
    "about": "sorting round thunder1 (36 sounds for Thunder Fall in five beats: leap 7, cloud 5, first bolt 9, landing 12, sparks 3)",
    "expect": "Leap: 2 good of 7 (leap jump sfx by Axellatic, Wind Burst Dash 1 by GleonoffG). Cloud: 0 or 1 good of 5, likely a note that a charge-up is the wrong kind for a cloud. Bolt: 3 good of 9, all by GleonoffG (Lightning Burst, Electric Burst, one Short lightning); the plain 'lightning strike' recording bad as too real. Landing: 3 good of 12 (Ground Slam + Lightning Burst and Lightning Impact by GleonoffG, sfx impactlightning by Axellatic), the deep ones over the bright ones. Sparks: 0 or 1 of 3.",
    "why": "From land1: a creator is good at a KIND of sound (GleonoffG energy, Axellatic slams), so I predict by creator only inside that kind; from burst2: for a big hit the owner goes deep",
-   "outcome": null,
-   "right": null
+   "outcome": "9 good of 36. Leap: 2 good of 7 as counted, but neither of mine (both bad): the goods were Heavy leap Woosh ('cuts off too short') and Cloth Burst Dash by GleonoffG. Cloud: 1 good of 5 and it was 'best' (lightning charge by dekmai4), with no note that a charge is the wrong kind: the owner does want a sound under the cloud; one ok 'good charge, but has a hit sound too'. Bolt: 1 good of 9, combat_melee_electricmiss by BWMixezz; all five by GleonoffG were bad or ok, the two quarter-second ones 'toooo short'; the plain strike bad as guessed. Landing: 4 good of 12; two of my three (both by GleonoffG; the Axellatic one ok), plus Lightning Impact 1 by LumpUser1 and the flame-lightning explode by Axellatic. Sparks: 0 of 3 as guessed. So: counts close, names right only for the landing. 'Too short' came up three times (leap, bolt twice): the owner wants a sound with a body even for a two-frame flash.",
+   "right": "partly"
   }
  ],
  "limits": [

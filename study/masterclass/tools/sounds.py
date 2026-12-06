@@ -75,7 +75,17 @@ def cosmo():
 def cross():
     m=Mix(5); at(m,G("claw2",150,9000),60,-15); m.hush(95,112); at(m,L("ref/Roblox_Fire_Fury_FireHit"),116,-6); return m                            # the run; the fire hit the owner likes best
 def thunder():
-    m=Mix(5); at(m,G("claw1",150,7000),29,-20); at(m,T(G("thunder1",120),.4,.15),67,-12); m.hush(84,88); at(m,M("thunder2",60),91,-5); return m      # off the ground; the bolt; the landing
+    # Until 2026-12-05 (generated sounds, chosen without the picture): m=Mix(5); at(m,G("claw1",150,7000),29,-20); at(m,T(G("thunder1",120),.4,.15),67,-12); m.hush(84,88); at(m,M("thunder2",60),91,-5); return m
+    # Round thunder1, the owner's marks, on a beat plan read from the film's frames (plans/03 Thunder Fall.md). Leap: 6 good (id 111267269494887, "Cloth Burst Dash" by
+    # GleonoffG); 2 good but "cuts off too short". Cloud: 8 "best" (id 118476866023708, "lightning charge" by dekmai4). Bolt: 14 the only good of 9 (id 71871380893527,
+    # "combat_melee_electricmiss" by BWMixezz); the quarter-second ones "toooo short". Landing: four good; 27 is used (id 118831161874739, "Lightning Impact" by GleonoffG):
+    # its crack leads and a deep roll follows for two seconds, like thunder; THUNDER_SMASH=smash_114410445924044 is the deep short one. Sparks: none good, so none.
+    # Each sound ends with its picture: the leap is faded by frame 60, the cloud is cut dead at 64 (a hole before the bolt), the bolt is gone by 84 (a dip while the
+    # body curls), the landing rings out. Loudness against the landing: bolt 6 dB under, leap and cloud 12 under.
+    D=lambda n: L("thunder1/"+n); m=Mix(6.5); sm=D(os.environ.get("THUNDER_SMASH","smash_118831161874739")); sm=cutfade(sm,max(0.,loud_at(sm)-.07),len(sm)/48000,out=.05,inn=.01); boom(m,sm,90,-5)   # its crackle lead-in began on frame 82, over the curl: it now starts on 86, with the fall
+    lp=cutfade(D("leap_111267269494887"),0,.55,out=.22); boom(m,lp,27,as_loud(lp,sm,-5,-12))
+    cl=cutfade(D("cloud_118476866023708"),0,.5,out=.03); m.put(cl/np.abs(cl).max(),34,as_loud(cl,sm,-5,-12),at=0.)
+    bo=cutfade(D("bolt_71871380893527"),0,.3,out=.1); boom(m,bo,66,as_loud(bo,sm,-5,-6)); return m
 def tidal():
     m=Mix(5); at(m,G("claw1",150,7000),44,-19); at(m,G("waveb1",60),61,-6); return m
 def inkrise():
