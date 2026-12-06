@@ -196,21 +196,26 @@ local booms = FxKit.pool("HT_AirBoomFx", 4, function(parent, add)
 	local plate = FxKit.hiddenPart("HT_AirBoom", Vector3.new(0.2, 0.2, 0.2), parent)
 	local at = FxKit.attach(plate)
 
-	-- the thick bright ring: born about a body wide, out to two character heights in three frames
-	local ring = add(
-		at,
-		"Ring",
-		Tex.GlowRing,
-		1,
-		0,
-		keys(0, 3, 0.2, 8, 1, 9.5),
-		{ flat = true, tint = true, hot = 0.7 }
-	)
-	ring.Lifetime = NumberRange.new(0.24)
-	ring.LockedToPart = true
-	ring.LightEmission = 0.8
-	ring.Brightness = 3
-	ring.Transparency = fade(0, 0.1, 0.4, 0.35, 1, 1)
+	-- The thick bright ring: born about a body wide, out to two character heights in three frames. Drawn nearly
+	-- solid (LightEmission 0.5): the first try was fully additive and washed out to faint grey arcs against the
+	-- bright sky (filmed 2026-12-06). There are two, the second a little smaller and a frame later, so the ring
+	-- has weight.
+	for index, wide in { 1, 0.78 } do
+		local ring = add(
+			at,
+			"Ring" .. index,
+			Tex.GlowRing,
+			1,
+			index - 1,
+			keys(0, 3 * wide, 0.2, 8 * wide, 1, 9.5 * wide),
+			{ flat = true, tint = true, hot = 0.7 }
+		)
+		ring.Lifetime = NumberRange.new(0.3)
+		ring.LockedToPart = true
+		ring.LightEmission = 0.5
+		ring.Brightness = 4
+		ring.Transparency = fade(0, 0, 0.5, 0.2, 1, 1)
+	end
 
 	-- thin arcs inside and outside it, each a little later-lived, all turning one way: the tunnel
 	for index = 1, 3 do
@@ -223,13 +228,13 @@ local booms = FxKit.pool("HT_AirBoomFx", 4, function(parent, add)
 			keys(0, 1.2 + index * 0.5, 0.2, 2.6 + index * 1.1, 1, 3.2 + index * 1.4),
 			{ flat = true }
 		)
-		arc.Lifetime = NumberRange.new(0.22 + index * 0.03)
+		arc.Lifetime = NumberRange.new(0.26 + index * 0.03)
 		arc.Rotation = NumberRange.new(index * 110)
 		arc.RotSpeed = NumberRange.new(140)
 		arc.LockedToPart = true
-		arc.LightEmission = 0.4
-		arc.Brightness = 3
-		arc.Transparency = fade(0, 0.05, 0.5, 0.25, 1, 1)
+		arc.LightEmission = 0.5
+		arc.Brightness = 4
+		arc.Transparency = fade(0, 0, 0.5, 0.15, 1, 1)
 	end
 
 	return { plate = plate }
