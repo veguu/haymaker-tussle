@@ -1,0 +1,56 @@
+A WRITTEN DESIGN PROPOSAL ONLY. Change no files, run nothing that writes, commit nothing. Answer with the plan as your report.
+The owner (who designs this game) asked for this plan from you because they liked how you planned the greataxe model.
+Claude (another assistant) builds the model in Blender from your plan after the owner reviews it, so write for a builder.
+
+THE GAME AND THE PIECE
+Haymaker Tussle is a Roblox ring-out brawler with classic R6 blocky characters. Each R6 arm is a plain 1 x 2 x 1 stud block.
+There is no hand, no wrist and no fingers: the "hand" is the arm's bottom end face, 1 x 1 stud. The Beast kit fights with
+claws: its four basic attacks are now claw slashes (a falling cut, a rising cut, another falling cut, then both hands in an X).
+It needs ONE worn model, the same on both arms, welded to the end of each arm. The game puts the model's +Z up the arm.
+An existing worn piece of the same kind, the Boxer's glove (design/kits/boxer_gloves.py), is a 1.14-stud bevelled block
+plus a 0.2-stud band, 152 triangles, which the owner approved after six heavier builds were thrown away.
+
+WHAT THE OWNER HAS SAID (their words)
+- "for beast itd be better if the hits were like claws, ass if u were wovlerine or something. so like slashes with claws"
+- On my v1 (three blades out of the MIDDLE of the arm's end face): "the claws shouldnt be in the center, they are from the
+  fingers or knuckels", with the reference video https://www.youtube.com/watch?v=oRNGQYBS8Rs (Marani, "Claw (Roblox
+  animation)", an R6 character wearing claws; the close-ups are at about 1.6 to 2.0 s).
+- On my v2 (blades out of one edge, fanned 4 degrees apart and angled 8 degrees AWAY from the palm side): "the claws should
+  slightly curve inwards, not outwards".
+
+THE REFERENCE, as I read it frame by frame (still frames saved in the main project, which you may open read-only:
+C:\Users\spicy\OneDrive\Documents\Haymaker Tussle\design\kits\refs\beast_claw_ref_frame.png,
+beast_claw_ref_hand.png, beast_claw_ref_closeups.jpg; my v2 beside the reference: beast_claw_v2_vs_ref.png)
+- The white arm ends in a DARK SLATE KNUCKLE BLOCK about as wide as the arm and roughly 0.6 to 0.8 of its width long,
+  with a thin black band where it meets the white arm.
+- THREE long thin blades come out of ONE EDGE of that block (the knuckle edge), side by side across it, about 0.3 studs
+  apart, NOT from the middle of the end face. They run roughly along the arm's line, close to parallel.
+- The blades are near-black with bright silver points, each about 1.5 to 2 times the block's width long, thin enough to
+  read as blades but thick enough to see at a distance.
+
+THE OWNER'S STANDING ART RULES THAT APPLY (follow every one)
+1. Models are built in Blender only (no other tool), as a plain grey mesh; ALL colour comes from one texture made with a
+   Blender material and baked there (no vertex colours, no part tints). Never generate images with code.
+2. R6 worn pieces stay blocky and simple: bevelled boxes and simple tapered forms, not organic sculpts or subdivision blobs.
+   Start from the simplest thing that reads at gameplay distance and add only what the owner asks for.
+3. It must read at thumbnail size from the game camera (behind and above the character, about 10 studs away): one nameable
+   object, a few broad shapes, strong dark/light contrast.
+4. Judge the form against the reference picture, one view first, before any detail; keep the reference's style (chunky
+   Roblox, dark block, dark blades, silver points), not only its features.
+5. During the slashes the claws must reach into the target's torso on the hit frame, so their length matters (the target
+   stands about 3.5 to 4 studs from the attacker's shoulder; my animation puts the hand end about 2.9 to 3.3 studs out).
+6. Budget: a few hundred triangles at most.
+
+WHAT I NEED FROM YOU: a design plan in long prose (several paragraphs per part, numbers inside the sentences), covering:
+- The knuckle block: size, where it sits on the arm end (how far it covers the arm), bevels, the band.
+- The blades: how many, where exactly each root sits on the block (which edge, spacing, how deep inside), length of each,
+  cross-section and thickness, how they taper, and above all THE CURVE: what "slightly curve inwards" means here (toward the
+  palm side, like a talon hooking down, or converging toward each other, or both) with your reasoning from the reference
+  and real claws; how much curve in degrees or studs of bow over the length, and where the bend sits.
+- Which face of the block is the "knuckle" side and which the palm, stated in the build space: the END of the arm is z = 0,
+  the arm runs up +Z, x = y = 0 is the arm's axis, the blades point down -Z. (My v2 put the knuckle edge on -Y.)
+- Colours of each zone (block, band, blade body, silver point) as RGB values, and how the baked texture is laid out.
+- What to keep from my v2 and what to change, if you can see the images.
+- An acceptance check: exactly what to look at in which view to say it matches the reference.
+- Your open questions for the owner and anything you are unsure of. Say which parts come from the reference and which are
+  your own invention.
