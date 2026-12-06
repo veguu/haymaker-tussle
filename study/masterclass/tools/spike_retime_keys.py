@@ -27,7 +27,7 @@ out_ = lambda u: 1 - (1 - min(1., max(0., u))) ** 2.2
 
 red = next(x for x in json.load(open("out/clips.json", encoding="utf-8")) if x["id"] == "redcube.rbxl|dafadsf|Chewy_Good|4236")
 rc = R.Clip(red); RED = [mirror(rc.pose(t / 60)) for t in range(int(round(rc.length * 60)) + 1)]
-OLD = eclipse.clip("Cube in Eclipse.rbxl", "Fighter")
+OLD = eclipse.clip("out/Cube in Eclipse - before retime.rbxl", "Fighter")      # the fighter as it was before the re-time: the place itself now holds the new clip
 # the place: redcube's frame 64 (the top of its fall) stands where our fighter hangs after the hit
 HANG = OLD[75]["Torso"][:3, 3] + [0, -.12, -.3]
 BASE = np.array([HANG[0] - RED[64]["Torso"][0, 3], 0., HANG[2] - RED[64]["Torso"][2, 3]])

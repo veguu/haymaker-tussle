@@ -44,15 +44,15 @@ CAM=[(0,(5.4,1.2,-5.8),(-.1,3.4,-.7),2),(18,(5.3,1.0,-6.2),(-.1,3.3,-.8),3),(29,
      (HIT+4,(4.2,.7,-31.5-DZ),(-.2,9.4,-15.5-DZ/2),5),(LAND-1,(3.4,.6,-30.6-DZ),(-.1,7.4,-18.5-DZ),8),
      (LAND,(24.0,2.6,-10.0-DZ),(0,5.0,-17.5-DZ),-4),(PULL,(22.0,2.4,-11.4-DZ),(0,5.2,-18.2-DZ),-2),(BURST-1,(18.5,2.2,-13.0-DZ),(0,4.8,-19.6-DZ),3),(BURST+22,(28.0,3.8,-8.0-DZ),(0,7.0,-17.0-DZ),-3),(235,(26.0,4.0,-6.0-DZ),(0,6.4,-14.5-DZ),-1)]
 def catchcam(back):
-    """low behind the fighter, looking up the cube's steep path as it comes down fast; then round to the raised HAND for the catch, and out to the fighter holding it"""
-    at_=lambda f: np.array(back[f-BURST-2][0]); hand=at_(CATCH); behind=hand+[5.2,-2.6,7.8]; keys=[]
-    for f in range(236,CATCH-13,6): c=at_(f); d=c-hand; d=d*min(1.,11./np.linalg.norm(d)); keys.append((f,tuple(behind),tuple(hand+[0,-.6,0]+d*.62),2))
-    return keys+[(CATCH-13,tuple(behind+[-.4,.3,-.6]),tuple(hand+[0,1.6,-1.]),2),(CATCH-2,tuple(hand+[4.4,-.4,-4.2]),tuple(hand+[0,-.5,0]),2),(CATCH+10,tuple(hand+[4.5,-.3,-4.3]),tuple(hand+[0,-.9,0]),1),(END,tuple(hand+[7.2,-.4,-8.4]),tuple(hand+[.5,-1.6,.3]),0)]
+    """behind the fighter, who only watches, as the cube comes down the sky; a cut to the front for the scramble and the catch at full stretch; then slowly out"""
+    at_=lambda f: np.array(back[f-BURST-2][0]); Fp=np.array([-.51,3.,-4.65]); B=Fp+[3.6,-.7,9.2]; Sd=Fp+[4.8,-1.3,-8.6]; keys=[(236,tuple(B),tuple(Fp+[-1.,5.2,-6.]),2)]
+    for f in range(260,306,9): c=at_(f); d=c-Fp; d=d*min(1.,9./np.linalg.norm(d)); keys.append((f,tuple(B+[-.2,0,-.3]),tuple(Fp+[-1.,1.2,-2.]+d*.5),2))
+    return keys+[(305,tuple(B+[-.3,.1,-.5]),tuple(Fp+[-1.6,3.4,-1.]),2),(306,tuple(Sd),tuple(Fp+[-1.5,1.3,.6]),2),(332,tuple(Sd+[.2,0,-.2]),tuple(Fp+[-1.9,1.2,.7]),1),(END,tuple(Sd+[1.6,.5,-2.6]),tuple(Fp+[-1.9,.8,.7]),0)]
 def add(S):
     fx,P,A=S.fx,S.P,S.A; E,Gr=fx.E,fx.grow; x=X; I=S.I
     a,b,land=actors(); M,back=cube(a); S.clips["SpikeFighter"],S.clips["SpikeOther"]=act.rows(a),act.rows(b)
     S.clips["SpikeCam"]=stage.camera(CAM+catchcam(back),END+1,shake=[(HIT,.5,6),(LAND,1.1,12),(BURST,.9,14)]); L=stage.LOOK
-    S.looks["Spike"]=dict(Fov=L((0,44,"Sine InOut"),(22,50,"Sine InOut"),(34,60,"Sine InOut"),(46,60,"Sine InOut"),(70,46,"Quad Out"),(HIT+3,56),(HIT+4,74,"Sine In"),(LAND-1,60),(LAND,58,"Quad Out"),(LAND+6,64,"Sine InOut"),(PULL,54,"Sine InOut"),(BURST-1,44,"Quad Out"),(BURST+8,72,"Sine InOut"),(235,62),(236,72,"Sine InOut"),(CATCH-13,72,"Sine InOut"),(CATCH-2,50,"Sine InOut"),(CATCH+10,46,"Sine InOut"),(END,50)),
+    S.looks["Spike"]=dict(Fov=L((0,44,"Sine InOut"),(22,50,"Sine InOut"),(34,60,"Sine InOut"),(46,60,"Sine InOut"),(70,46,"Quad Out"),(HIT+3,56),(HIT+4,74,"Sine In"),(LAND-1,60),(LAND,58,"Quad Out"),(LAND+6,64,"Sine InOut"),(PULL,54,"Sine InOut"),(BURST-1,44,"Quad Out"),(BURST+8,72,"Sine InOut"),(235,62),(236,66,"Sine InOut"),(305,66),(306,58,"Sine InOut"),(332,56,"Sine InOut"),(END,52)),
         Saturation=L((0,-.03),(PULL,-.03),(BURST-1,-.45),(BURST+1,-.5,"Sine Out"),(BURST+5,.12),(END,.08)),Brightness=L((0,.02),(LAND,.02),(LAND+1,.1,"Quad Out"),(LAND+6,0),(HEAT,0,"Sine In"),(PULL,.06),(BURST-1,-.14),(BURST,.06,"Quad Out"),(BURST+8,0),(END,.02)),
         Contrast=L((0,.05),(BURST,.12),(END,.05)),Tint=L((0,(1,1,1)),(END,(1,1,1))),Blur=L((0,0),(LAND,0),(LAND+1,8,"Sine Out"),(LAND+8,0),(BURST,0),(BURST+2,9,"Sine Out"),(BURST+11,0)))
     cues={"0.1":["@Solids/Heart/HaloA"],"16":["@Fighter/Left Arm/Toss"],str(TOSS):["@Solids/Heart/Up"],"32":["@Fighter/Left Leg/Step"],"39":["@Fighter/Right Leg/Step"],"44":["@Fighter/Left Leg/Step"],"47":["Leap"],"58":["@Fighter/Right Arm/Charge"],str(HIT):["Hit","@Solids/Heart/HaloB"],str(HIT+3):["@Solids/Heart/Fall","Shade"],
@@ -128,7 +128,7 @@ def add(S):
     E(q,"Wisp",ENERGY,(.4,.8),Gr(3,10,.2,.6),H2,B=1.5,tr=[(0,.3),(.3,.5),(1,1)],rot=(0,360),spd=(20,80),spread=(180,180),drag=5,n=14,flip=8,env=3,z=-1,**hot)
     E(q,"Rain",SQ,(1.8,3.2),[(0,0),(.1,.36),(.8,.26),(1,0)],H1+GO,B=3,n=0,dur=1.3,rate=46,delay=.3,spd=(10,34),spread=(180,180),drag=2,acc=(0,-7,0),rot=(0,90),spin=(-90,90),env=.14,**hot); E(fl,"Sq",SQRING,.6,Gr(6,52,.15,.5),["ff9a60","a01408"],B=1.4,LE=1,tr=(.05,1,EV),rot=40,n=1); E(fl,"Light",GLOW,.8,Gr(14,56,.15,.5),["ff6a30","7a0c08"],B=.7,LE=1,tr=(.35,1,EV))
     g=A(them.find("Torso"),"Fly"); E(g,"Bit",SQ,(.4,1.0),[(0,0),(.1,.6),(1,0)],H1+GO,B=3,n=0,dur=.9,rate=60,env=.25,spd=(0,5),spread=(180,180),rot=(0,90),spin=(-200,200),**hot)
-    lh=next(c_ for c_ in B.box.children if c_.name=="LittleHeart"); q=A(lh,"Home"); E(q,"Bit",SQ,(.4,.9),[(0,0),(.1,.4),(1,0)],H1+GO,B=3,n=0,dur=(CATCH-BURST-2)/60,rate=50,spd=(0,3),spread=(180,180),rot=(0,90),spin=(-120,120),env=.15,**hot); E(q,"Glow",GLOW,(END-BURST)/60,3.6,["ff5a24"],B=1,LE=1,tr=.74,z=-1,locked=True,ori="FC")
+    lh=next(c_ for c_ in B.box.children if c_.name=="LittleHeart"); q=A(lh,"Home"); E(q,"Bit",SQ,(.4,.9),[(0,0),(.1,.4),(1,0)],H1+GO,B=3,n=0,dur=(CATCH-BURST-2)/60,rate=130,spd=(0,3),spread=(180,180),rot=(0,90),spin=(-120,120),env=.15,**hot); E(q,"Glow",GLOW,(END-BURST)/60,8.5,["ff7a34"],B=1,LE=1,tr=.5,z=-1,locked=True,ori="FC")
     p=at("Land",(9,.2,-D-18)); E(p,"Sq",SQRING,.4,Gr(2,14,.2,.6),["ff7846"],B=2,LE=1,tr=(.1,1,EV)); E(p,"Spark",RAY,(.2,.5),[(0,0),(.2,2),(1,0)],H1,B=4,LE=1,ori="PAR",rot=90,sq=2.2,spd=(12,40),spread=(80,80),drag=3,n=20,env=.5)
     B.done(); S.shift(f,(0.,0.,Z)); [S.shift(k,(0.,0.,Z)) for k in s.children if k.name in("Cam","Fighter","Other")]
 if __name__=="__main__":
