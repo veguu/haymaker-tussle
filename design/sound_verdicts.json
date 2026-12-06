@@ -14777,6 +14777,47 @@
      "a punch 0.45"
     ]
    }
+  },
+  {
+   "id": "film-cube-spike-pacing-burst12",
+   "date": "2026-12-05",
+   "verdict": "mixed",
+   "theme": "burst",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Cube Spike pacing test with burst 12 of round burst2 (id 133571008896378, 'Magic Heavy Explosion') whole on the burst, set 2 dB under the slam by loudness, which measured 3 to 5.5 dB under it by plain level; the slam as loudest beat was my plan, never put to the owner as a choice",
+   "words": "ok its not bad, but why is the explosion softer than the impact?",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/burst2/burst_133571008896378.wav"
+   ],
+   "source": "chat 2026-12-05",
+   "numbers": {
+    "study/masterclass/out/sfx/burst2/burst_133571008896378.wav": {
+     "sub": -4.0,
+     "body": -3.7,
+     "lowmid": -13.2,
+     "mid": -12.7,
+     "high": -11.2,
+     "sub_minus_body": -0.4,
+     "body_minus_mid": 9.0,
+     "over_2k_pct": 9.9,
+     "low_tone": -9.3,
+     "crest": 11.4,
+     "seconds": 3.24,
+     "attack_ms": 1040,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 405
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/burst2/burst_133571008896378.wav": [
+     "a fire explosion 0.55",
+     "an explosion 0.48",
+     "a deep boom 0.29"
+    ]
+   }
   }
  ],
  "references": [
