@@ -142,6 +142,28 @@ eye, aim and lens with speeds carried through each key; reads it back; projects 
 smoothness). What was learned about Eclipse's camera is in the vault note
 `56 Field Notes/Keying R6 Clips Through Eclipse Animator's MCP Bridge.md`.
 
+## The five still ladders, made 2026-12-05 (answers pending)
+
+Scene: the approved Boxer right straight at its contact frame (0.317 s into the clip) as the attacker in red, and
+a blue target placed on the fist in a recoil pose keyed in Eclipse. File `study/masterclass/Camera ladders in
+Eclipse.rbxl` (a copy of the M1 file). Sheets: `study/masterclass/Camera ladder 1 - size.jpg` to `5 - tilt.jpg`,
+rebuilt by `study/masterclass/tools/camladder_sheets.sh`. Every still is the 16:9 middle of the Studio view.
+
+The middle step of each ladder is the same base view: 15 degrees round from pure side toward behind the attacker,
+4 degrees above level, a 40 degree lens, the pair filling 55 percent of the frame's height, no tilt. Each ladder
+changes one thing:
+
+- Size, share of the frame's height the pair fills: 28, 36, 45, 55, 66, 80, 95 percent.
+- Height, degrees above level (aimed at the pair's middle): -10, -3, 4, 13, 24, 38, 55.
+- Around, degrees from pure side (negative = round toward the attacker's front, positive = behind him):
+  -45, -25, -8, 10, 28, 48, 70.
+- Lens, degrees, with the distance changed so the size stays the same: 16, 22, 30, 40, 52, 66, 84.
+- Tilt, degrees of roll: -20, -12, -6, 0, 6, 12, 20.
+
+My guesses before the owner answers, from their past rulings (to score myself afterwards, not shown to them):
+size best 5, accepted 4 to 6; height best 2, accepted 1 to 3; around best 4, accepted 3 to 5; lens best 4,
+accepted 3 to 5; tilt best 5 or 3, level accepted.
+
 ## The plan
 
 ### Part 1: one route for every cutscene camera, with your picture-based approval before any motion
