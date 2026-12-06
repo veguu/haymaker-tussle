@@ -83,14 +83,14 @@ def thunder():
     # Each sound ends with its picture: the leap is faded by frame 60, the cloud is cut dead at 64 (a hole before the bolt), the bolt is gone by 84 (a dip while the
     # body curls), the landing rings out. Loudness against the landing: bolt 6 dB under, leap and cloud 12 under.
     if os.environ.get("THUNDER_NEW"):
-        # The re-animated move (plans/03 Thunder Fall - retime.md, 2026-12-05): leap 30, cloud from 42, bolt 96, hold 100 to 160, fall 160, landing 166.
+        # The reworked move (plans/03 Thunder Fall - retime.md, 2026-12-06): cloud from 6, leap 30, bolt 46, he hangs and charges to 110, holds to 150, falls 152, lands 158.
         # The owner: "there should be like a crackling lightning sound as he holds the charged shot, so its not just silence": the crackling part of the charge
         # they marked best (from 0.5 s in) plays under the hold, 14 dB under the landing, and stops four frames before he lets go.
-        D=lambda n: L("thunder1/"+n); m=Mix(9.); sm=D("smash_118831161874739"); sm=cutfade(sm,max(0.,loud_at(sm)-.07),len(sm)/48000,out=.05,inn=.01); boom(m,sm,166,-5)
+        D=lambda n: L("thunder1/"+n); m=Mix(9.); sm=D("smash_118831161874739"); sm=cutfade(sm,max(0.,loud_at(sm)-.07),len(sm)/48000,out=.05,inn=.01); boom(m,sm,158,-5)
         lp=cutfade(D("leap_"+os.environ.get("THUNDER_LEAP","70978330928603")),0,.6,out=.2); boom(m,lp,30,as_loud(lp,sm,-5,-11))
-        ch=D("cloud_118476866023708"); cl=cutfade(ch,0,52/60,out=.03); m.put(cl/np.abs(cl).max(),42,as_loud(cl,sm,-5,-11),at=0.)
-        bo=cutfade(D("bolt_71871380893527"),0,.9,out=.4); boom(m,bo,96,as_loud(bo,sm,-5,-6))
-        cr=cutfade(ch,.5,.5+52/60,out=.05,inn=.2); m.put(cr/np.abs(cr).max(),104,as_loud(cr,sm,-5,-14),at=0.); return m
+        ch=D("cloud_118476866023708"); cl=cutfade(ch,0,38/60,out=.03); m.put(cl/np.abs(cl).max(),6,as_loud(cl,sm,-5,-13),at=0.)
+        bo=cutfade(D("bolt_71871380893527"),0,.9,out=.4); boom(m,bo,46,as_loud(bo,sm,-5,-6))
+        cr=cutfade(ch,.5,2.0,out=.05,inn=.2); m.put(cr/np.abs(cr).max(),56,as_loud(cr,sm,-5,-13),at=0.); return m      # the crackle runs from 56 to 146: the hang and the hold; four frames of quiet before the flash
     if os.environ.get("THUNDER_SLOW"):
         # A pacing test (2026-12-05). The owner on the film with their marks: "the thunder has the same problems as the cube, the whole move has toooo fast pacing and
         # feels no impact cuz it happens so quick" and "i think timing is VERY important in this". tools/retime.sh stretches the footage (pieces
@@ -227,6 +227,8 @@ def spike():
     swap(m,G("cslam2",190),100,-6,R("Combat_Impact_Impact19"),3); m.hush(112,117)        # the slam: a heavy low impact
     swap(m,G("starb3",300),118,-9,R("Roblox_Fire_Fury_Explosion3"),6)                    # it lands the size of a house
     m.put(R("Roblox_Fire_Fury_Rock_Debris"),130,-20); at(m,G("ccatch2",150,8000),165,-19); return m
+def crossburn():                                                                          # remade 2026-12-06: the pass, the fist, the X (the fire hit the owner likes best)
+    m=Mix(6); at(m,G("claw2",150,9000),82,-15); m.hush(110,158); at(m,G("ccatch2",150,8000),160,-21); at(m,L("ref/Roblox_Fire_Fury_FireHit"),162,-6); return m
 def mix():                                                                              # Bloom
     m=Mix(7); m.put(L("Button Arp Twinkle"),22,-20); m.put(L("leaf2"),98,-21); m.hush(150,180); m.put(L("b_magic3"),180,-8); m.put(L("Button Arp Twinkle"),280,-21); return m
 if __name__=="__main__":
