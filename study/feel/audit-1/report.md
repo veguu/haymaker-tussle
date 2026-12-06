@@ -96,7 +96,8 @@ three seconds underneath everything else. Whether that shows on the body needs a
    at 60. That is your Studio setting; I did not touch it.
 2. **A real round** (two fighters, an arena, ring-outs, a victim being hit). The arena is only in the real place,
    which another session was using.
-3. **The reference videos.** Not measured yet.
+3. **The reference videos.** Not measured at first. **Done later the same day** for GPO, Heroes Battlegrounds and
+   (in part) TSB: `../refs-1/targets.md`.
 4. **The sixty-situation grid.** Nine situations were run at first; three of those were lost to the round system
    taking the body (the recorder named the lock each time: `HT_RoundHold`). **Done later the same day for the keys:**
    54 situations, in `inputs.md`. The timing and pose half of the grid is still owed.
