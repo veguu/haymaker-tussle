@@ -1111,6 +1111,211 @@ Sets.Trickster = build({
 	},
 })
 
+-- TRICKSTER'S HIT AND SWING (2026-12-05), designed whole, to the burst rules and the owner's burst list (vault: "M1 Hit
+-- Effects - Study ...", sections "Motion", "The owner's burst list" and "Trickster").
+-- THE REFERENCES (study/refs/vfx_m1/trickster/): Lovesick Killer's M1s: a pink ribbon rides the blade from before the
+-- contact; on the contact a white-cored pink flash, then small sharp pink and dark red splinters thrown a short way
+-- that hang and fade over eight frames. Line, not mass; one strong hue with white only at the centre. Warp Portal's
+-- M1s: a bright magenta burst hugging the contact, a few small violet dashes flung out that hang, and behind it thin
+-- DARK wisps: the foggy-wisp smoke of the owner's three stills (vault reference library, eleventh batch).
+-- EVERY LAYER HAS A JOB:
+--   flash      the contact frame's light, three frames
+--   glow       the kit's colour behind everything
+--   wisps      thin dark violet fog behind the core, barely there: contrast for the bright centre
+--   star       the CORE: a long thin four-point star that expands in two frames and fades, with a magenta twin
+--   needles    the flying lines every burst needs, half white and half magenta: half their way in two frames, then
+--              they hang and fade
+--   cards      what only the Trickster has: thin card-like slivers, magenta and violet, spinning as they fly
+--   twinkles   the sparks: a few gold four-point stars
+do
+	local function cards(name: string, colour: string, count: number, extra: any?): any
+		local layer: any = {
+			name = name,
+			tex = Lib.Spec38, -- a plain square, squashed to a card (the confetti texture is a field of specks, not a card)
+			at = "torso",
+			size = { { 0, 0.2 }, { 0.1, 0.38, 0.06 }, { 0.7, 0.32 }, { 1, 0.24 } },
+			squash = { { 0, 0.35 }, { 1, 0.35 } },
+			life = { 0.25, 0.4 },
+			count = count,
+			colour = colour,
+			bright = 2.2,
+			emit = 0.3,
+			transp = { { 0, 0 }, { 0.6, 0.1 }, { 1, 1 } },
+			speed = { 14, 22 },
+			drag = 25,
+			spread = { 180, 180 },
+			rot = { -180, 180 },
+			spin = { 400, 900 },
+			z = 1.5,
+		}
+		for key, value in extra or {} do
+			layer[key] = value
+		end
+		return layer
+	end
+	Sets.Trickster.hit = {
+		{
+			name = "flash",
+			tex = Lib.MxGlow,
+			at = "torso",
+			size = { { 0, 1.5 }, { 1, 1.1 } },
+			life = { 0.05 },
+			count = 1,
+			colour = "white",
+			bright = 3,
+			emit = 1,
+			transp = { { 0, 0.55 }, { 1, 1 } },
+			z = 1.9,
+		},
+		{
+			name = "glow",
+			tex = Lib.MxGlow,
+			at = "torso",
+			size = { { 0, 1.1 }, { 0.2, 1.5 }, { 1, 1.5 } },
+			life = { 0.28 },
+			count = 1,
+			colour = "light",
+			bright = 1.2,
+			emit = 1,
+			transp = { { 0, 0.7 }, { 0.3, 0.85 }, { 1, 1 } },
+			z = 0.5,
+		},
+		{
+			-- thin dark fog behind the core, mostly see-through: there for contrast, not to be looked at
+			name = "wisps",
+			tex = Lib.WispTornGrey,
+			at = "torso",
+			size = { { 0, 0.6 }, { 0.15, 1, 0.15 }, { 1, 1, 0.15 } },
+			life = { 0.3, 0.4 },
+			count = 3,
+			colour = "dark",
+			bright = 1,
+			emit = 0,
+			transp = { { 0, 0.6 }, { 0.5, 0.75 }, { 1, 1 } },
+			speed = { 8, 12 },
+			drag = 25,
+			spread = { 180, 180 },
+			rot = { -180, 180 },
+			z = 0.3,
+		},
+		{
+			name = "star twin",
+			tex = Lib.VsLongStar,
+			at = "torso",
+			size = { { 0, 1 }, { 0.12, 2.2 }, { 1, 1.8 } },
+			life = { 0.18 },
+			count = 1,
+			colour = "light",
+			bright = 2,
+			emit = 0.3,
+			transp = { { 0, 0 }, { 0.35, 0.1 }, { 1, 1 } },
+			rot = { -40, 40 },
+			z = 1.8,
+		},
+		{
+			name = "star",
+			tex = Lib.VsLongStar,
+			at = "torso",
+			size = { { 0, 0.65 }, { 0.12, 1.45 }, { 1, 1.2 } },
+			life = { 0.18 },
+			count = 1,
+			colour = "white",
+			bright = 2.6,
+			emit = 0.6,
+			transp = { { 0, 0 }, { 0.35, 0.1 }, { 1, 1 } },
+			rot = { -40, 40 },
+			z = 2,
+			hot = true,
+		},
+		{
+			name = "needles",
+			tex = Lib.PfStreak,
+			at = "torso",
+			orient = "along",
+			size = { { 0, 0.5, 0.05 }, { 0.1, 1.1, 0.1 }, { 0.45, 0.55, 0.06 }, { 1, 0 } },
+			life = { 0.2, 0.32 },
+			count = 6,
+			colour = "white",
+			bright = 4,
+			emit = 1,
+			transp = { { 0, 0 }, { 0.5, 0 }, { 1, 1 } },
+			speed = { 16, 22 },
+			drag = 25,
+			spread = { 180, 180 },
+			z = 1.5,
+			hot = true,
+		},
+		{
+			-- the same lines in the kit's own magenta, so the burst is not all white
+			name = "needles pink",
+			tex = Lib.PfStreak,
+			at = "torso",
+			orient = "along",
+			size = { { 0, 0.5, 0.05 }, { 0.1, 1.1, 0.1 }, { 0.45, 0.55, 0.06 }, { 1, 0 } },
+			life = { 0.2, 0.32 },
+			count = 6,
+			colour = "light",
+			bright = 3,
+			emit = 0.5,
+			transp = { { 0, 0 }, { 0.5, 0 }, { 1, 1 } },
+			speed = { 16, 22 },
+			drag = 25,
+			spread = { 180, 180 },
+			z = 1.5,
+		},
+		cards("cards", "light", 5),
+		cards("cards violet", "mid", 4),
+		{
+			name = "twinkles",
+			tex = Lib.PfSparkle,
+			at = "torso",
+			size = { { 0, 0.14 }, { 0.093, 0.32, 0.13 }, { 1, 0 } },
+			life = { 0.2, 0.4 },
+			count = 5,
+			colour = "hot",
+			bright = 5,
+			emit = 1,
+			speed = { 12.5, 32.5 },
+			drag = 35,
+			spread = { 180, 180 },
+			rot = { -90, 90 },
+			spin = { -100, 100 },
+			z = 1.6,
+		},
+		-- the last hit: a second star crossed through the first, and more cards thrown further
+		{
+			name = "cross star",
+			tex = Lib.VsLongStar,
+			at = "torso",
+			size = { { 0, 0.9 }, { 0.12, 2 }, { 1, 1.7 } },
+			life = { 0.2 },
+			count = 1,
+			colour = "hot",
+			bright = 2.6,
+			emit = 0.6,
+			transp = { { 0, 0 }, { 0.35, 0.1 }, { 1, 1 } },
+			rot = { 50, 130 },
+			z = 1.9,
+			finisher = true,
+		},
+		cards(
+			"more cards",
+			"light",
+			6,
+			{ speed = { 20, 30 }, life = { 0.3, 0.45 }, finisher = true }
+		),
+	}
+	-- THE SWING: a thin ribbon the fist draws on its own path, white at the knuckles through magenta to violet.
+	Sets.Trickster.trail = {
+		width = 0.4,
+		life = 0.09,
+		colours = { "white", "light", "mid" },
+		bright = 2.2,
+		emit = 0.9,
+		transp = 0.1,
+	}
+end
+
 -- BEAST: bare-knuckle. A heavy burst, chips and dust on the torso; no claw marks (its hits are fists and a knee).
 Sets.Beast = build({
 	palette = {
