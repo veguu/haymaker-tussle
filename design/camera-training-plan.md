@@ -187,6 +187,15 @@ and the shot list must name each shot's kind of beat. Kinds of beat seen in the 
 hit or flurry; a heavy or final blow; the knockback after it; a wind-up or charge; travel (dash, leap, rush); one
 fighter alone; following a thrown or falling thing.
 
+Their picks on ladder 6, sent back with the sheet: "light hit 2, heavy hit 6. or something around that, theres no
+real strict bounds for camera work". Read from ladder 6, the only sheet attached: a light hit shows both fighters
+from about the knees up, heads just inside the top; a heavy hit is a close view of the fist and the chest it
+lands on. And the more important half: there are no strict bounds. That changes Part 2 below. The checker must
+not pass or fail a shot on size, height, angle, lens or tilt. Those are starting points for the first stills and
+it only reports them. It fails a shot on what is plainly broken: the subject out of the frame, the camera on the
+wrong side, a jolt, a dead stop, a body through another body. It also means fewer ladders are worth making: the
+stills stage of each cutscene, where the owner picks from pictures of the real shot, does the fine choosing.
+
 Not yet known: each ladder was judged with the other four at the base view, so the combination of all five picks
 has not been seen together, and size ended on its last step. A sixth ladder at the picked combination, running
 from the picked size to much closer, answers both.
