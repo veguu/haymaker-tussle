@@ -1,6 +1,20 @@
 # Balance pass 1: strength from skill, not from spam (2026-12-06)
 
-**Not agreed yet. No number has been changed.** The sheet this plan rests on is `study/balance/sheet.md`, made by
+**Agreed by the owner on 2026-12-06 ("Yes, build it", with the recommended answers) and built the same day.** The
+numbers are in `Config/CombatConfig` (each with what it was), the rules in `Core/HitRules` and `Core/Moves`, and
+`tests/Balance.spec.luau` holds every class to them. The sheet before is `study/balance/sheet-before.md`; the sheet
+now is `study/balance/sheet.md`.
+
+One thing was added while building: the most speed a punch is credited with went from 115 to 100 (the meter's top
+speed), because a punch thrown during a dash was being credited with more speed than running can reach.
+
+Checked in play (the server's own line for each throw): a tap standing or running at 36 is a string punch; holds of
+0.2 s and 0.3 s are now string punches, where both used to launch; a 0.7 s hold is a 34 % charge launching at 58;
+a 1.4 s hold is a full charge launching at 75. **Not checked in play:** a running punch at 60 or more. The test
+tools could not hold Shift in a window that is not in front, so the body never got past 36; that rule is covered by
+the tests and the sheet only. Whether any of it feels fair is the owner's to judge.
+
+What follows is the plan as it was agreed. The sheet this plan rests on is `study/balance/sheet.md`, made by
 `lune run balance_sheet` from the game's own rules and numbers, so every figure below is what the game does today,
 not an estimate. This plan covers the M1 family: the string, the running punch, the charged punch and the dash punch,
 and the class multipliers on them. The kits' skills, the uppercut, the slam and the ultimates are not changed here.
