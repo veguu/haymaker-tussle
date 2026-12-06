@@ -88,12 +88,11 @@ What each gave on 2026-12-05, before you changed anything. Your change must not 
 
 Format only the files you changed, with `stylua <paths>`.
 
-**Never run `tools/gen_config.py` without `--check`.** `GameConfig.luau` holds eight values that
-`design/game.json` does not have yet, so regenerating it would delete them from the game. Its `--check`
-fails today for that reason. That is known and is not yours to fix.
-
 This PC has no system Python or Node: `python` only opens the Microsoft Store. If a task needs a `.py`
 file, run it with `"C:\Program Files\Blender Foundation\Blender 5.2\5.2\python\bin\python.exe"`.
+
+A fifth check, `<that python> tools\gen_config.py --check`, passes today and must keep passing. Only
+run `tools/gen_config.py` without `--check` when the task changes `design/game.json`.
 
 These checks cannot see the game running. Never claim something "works in game" or "feels right":
 you cannot play it. Say "passes the checks, not play-tested".

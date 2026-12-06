@@ -225,6 +225,9 @@
    "HitSpeedKeep": 0,
    "VerticalLimit": 4.5,
    "RequestsPerSecondLimit": 8,
+   "HoldsPerSecondLimit": 20,
+   "ReleaseKeepSeconds": 0.35,
+   "TradeGrace": 0.04,
    "CooldownTolerance": 0.06,
    "MaxRewindSeconds": 0.15,
    "InterpolationSeconds": 0.05,
@@ -1210,7 +1213,8 @@
    "SpeedSampleWindow": 4,
    "SpeedTrustCap": 40,
    "HistorySeconds": 1,
-   "TeleportSpeed": 300
+   "TeleportSpeed": 300,
+   "TeleportStuds": 130
   },
   "AnimationIds": {
    "Idle": "",
@@ -1245,6 +1249,9 @@
    "MinAirSeconds": 0.1,
    "HitRecoilShare": 0.5,
    "PunchWhileLaunched": true,
+   "LaunchKeep": 0.7,
+   "LaunchMinSpeed": 15,
+   "LedgeSteerSpeed": 16,
    "LiftEnabled": true,
    "LiftSpeed": 42,
    "LiftSeconds": 0.33,
@@ -1416,6 +1423,7 @@
    "Fights": true,
    "AirSteers": true,
    "AirSteerShare": 0.3,
+   "TopSpeed": 45,
    "StopDistance": 4.5,
    "CloseInput": 0.1,
    "EdgeMargin": 14,
