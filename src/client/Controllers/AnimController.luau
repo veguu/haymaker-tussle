@@ -1683,7 +1683,7 @@ function AnimController:KnitStart()
 			animations[name] = animation
 		else
 			table.insert(missing, name)
-			if RunService:IsStudio() then
+			if RunService:IsStudio() and clip.frames then -- (sent as timings alone, Shared/ClipData: nothing to register)
 				local ok, result = pcall(function()
 					return KeyframeSequenceProvider:RegisterKeyframeSequence(
 						AnimSequence.build(name, clip)

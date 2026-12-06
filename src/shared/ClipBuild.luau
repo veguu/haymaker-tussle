@@ -6,7 +6,7 @@
 -- preview a clip that isn't uploaded yet. A live game plays the uploaded animations and reads a handful of timings
 -- from each clip (strike, hold, seconds, loop, ...). So in a live game the SERVER builds the table, keeps the
 -- keyframes and sends players the timings alone (Services/ClipInfoService); in Studio each client builds it whole,
--- as before (Client/ClipSource). Both come from build() below, so the two can't disagree.
+-- as before (Shared/ClipData). Both come from build() below, so the two can't disagree.
 --
 -- Pure: the clip modules are passed in.
 
