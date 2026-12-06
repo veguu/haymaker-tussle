@@ -34,7 +34,6 @@ local Tex = {
 	Star = Lib.PfSparkle.id, -- a small four-point star
 	Shock = Lib.MxBurstC.id, -- one soft blurred fan of strokes round an empty middle
 	GlowRing = Lib.RingGlowWhite.id, -- one thick glowing ring
-	Ring = Lib.LibRing.id, -- one thin circle
 	FiveStar = Lib.VsStarFive.id, -- one solid five-point star, the cartoon kind
 }
 local fade, keys, curve = FxKit.fade, FxKit.keys, FxKit.curve
@@ -208,22 +207,30 @@ local breaks = FxKit.pool("HT_GuardBreakFx", 3, function(parent, add)
 	return { center = center }
 end)
 
--- DIZZY: what rides on the head of a fighter whose guard is broken, for as long as the stun lasts. The
--- first build was one plain yellow ring. The owner: "the yellow ring is supposed to not be a solid ring but
--- like the dizzy thing thats in cartoons like tom n jerry where like the birds go around the top of ur
--- head", with two pictures for the general idea, the second from Tom and Jerry: yellow stars going round
--- the head on two thin pale lines, a circle wider than the head. Of the lines: "dont make the lines dark",
--- then "well yellow actually". So: five yellow stars carried round a tilted circle over the head, a little
--- over one turn a second, each turning as it goes, on two thin glowing yellow circles.
--- The stars are VFX Studio's solid five-point star (the four-point glint used first was wrong: the owner,
--- "i dont think the star texture is right").
-local DIZZY_STARS = 5
-local DIZZY_RADIUS = 1.5 -- studs, from the middle of the head: wider than the head, as in the cartoon
-local DIZZY_TURNS = 1.1 -- turns a second
-local DIZZY_TILT = math.rad(20) -- how far the orbit is tipped over
-local DIZZY_WOBBLES = 0.45 -- how many times a second the tip goes round
-local DIZZY_YELLOW = Color3.fromRGB(255, 225, 40)
-local DIZZY_LINE = Color3.fromRGB(255, 238, 140)
+-- DIZZY: what rides on the head of a fighter whose guard is broken, for as long as the stun lasts. From the
+-- owner's Tom and Jerry picture (2026-12-05): yellow five-point stars going round the head on two thin pale
+-- yellow circles, wider than the head. The owner, in order: "the yellow ring is supposed to not be a solid ring
+-- but like the dizzy thing thats in cartoons like tom n jerry"; of the lines, "well yellow actually"; "stars a
+-- little too big and the ring looks too flat. needs to wobble like the ref"; then "the rings shouldnt be
+-- alligned, look at the ref the wobble is different for the two rings. and also the rings are too faint and
+-- the stars are too dark yellow".
+-- So there are TWO orbits, each its own: its own size, its own tip, its own wobble (the way it tips goes round
+-- at its own speed, the second one the other way), with its own stars riding on it. They cross each other as
+-- they go, like the two ellipses in the picture. Each circle is drawn on a thin unseen plate that is put on
+-- its orbit every frame (a particle lying flat keeps the lie it was born with, so it cannot tip).
+local DIZZY_ORBITS = {
+	-- radius (studs), tilt (degrees), wobbles a second (negative = the other way), where the tip starts (degrees),
+	-- turns a second of its stars, how many stars
+	-- Both the same size and tipped nearly alike, a few degrees apart (the owner, of 22 and 15 degrees and two
+	-- sizes: "the rings should both be the same size, and the different tilts shouldnt be THAT different.
+	-- should be mostly horizontall aligned"; then, of 10 and 7 degrees, "dont make it TOO level ... make it like
+	-- the ref u can see its not that different").
+	{ radius = 1.45, tilt = 15, wobbles = 0.5, phase = 0, turns = 1.1, stars = 3 },
+	{ radius = 1.45, tilt = 11, wobbles = -0.36, phase = 150, turns = -0.9, stars = 2 },
+}
+local DIZZY_RING_SHARE = 0.56 -- how much of the ring picture's width the ring itself spans
+local DIZZY_YELLOW = Color3.fromRGB(255, 236, 80) -- the stars: a light, bright yellow ("too dark yellow" before)
+local DIZZY_LINE = Color3.fromRGB(255, 228, 90)
 
 --- The dizzy stars over `head` for `seconds`, riding on the head itself so they follow the body. They
 --- remove themselves.
@@ -234,75 +241,74 @@ function ClashFx.dizzy(head: BasePart, seconds: number)
 	end
 	local life = math.clamp(seconds, 0.2, 6)
 	local height = head.Size.Y / 2 + 0.45
-	local seat = Instance.new("Attachment")
-	seat.Name = "HT_Dizzy"
-	seat.Position = Vector3.new(0, height, 0)
-	seat.Parent = head
-	local pieces: { ParticleEmitter } = {}
+	local holder = Instance.new("Attachment")
+	holder.Name = "HT_Dizzy"
+	holder.Position = Vector3.new(0, height, 0)
+	holder.Parent = head
 
-	-- The two circles the stars ride on. They are drawn on a thin unseen plate, not as particles: a particle
-	-- lying flat keeps the lie it was born with, so the first circles stayed level while the stars' orbit
-	-- tilted (the owner: "the ring looks too flat. needs to wobble like the ref"). The plate is put where the
-	-- stars' orbit is every frame, so circles and stars tilt and wobble as one.
-	local plate = Instance.new("Part")
-	plate.Name = "HT_DizzyRing"
-	plate.Anchored = true
-	plate.CanCollide = false
-	plate.CanQuery = false
-	plate.CanTouch = false
-	plate.CastShadow = false
-	plate.Transparency = 1
-	plate.Size = Vector3.new(DIZZY_RADIUS * 2, 0.05, DIZZY_RADIUS * 2)
-	plate.CFrame = head.CFrame * CFrame.new(0, height, 0)
+	local pieces: { ParticleEmitter } = {}
 	local circles: { ImageLabel } = {}
-	for _, face in { Enum.NormalId.Top, Enum.NormalId.Bottom } do
-		local sheet = Instance.new("SurfaceGui")
-		sheet.Face = face
-		sheet.CanvasSize = Vector2.new(256, 256)
-		sheet.LightInfluence = 0
-		sheet.Brightness = 2.5
-		sheet.Parent = plate
-		for _, share in { 1, 0.8 } do
+	local seats: { Attachment } = {}
+	local plates: { Part } = {}
+	for index, orbit in DIZZY_ORBITS do
+		-- the circle: the library's thick glowing ring, so it is plain to see ("too faint" as a hairline)
+		local wide = orbit.radius * 2 / DIZZY_RING_SHARE
+		local plate = Instance.new("Part")
+		plate.Name = "HT_DizzyRing"
+		plate.Anchored = true
+		plate.CanCollide = false
+		plate.CanQuery = false
+		plate.CanTouch = false
+		plate.CastShadow = false
+		plate.Transparency = 1
+		plate.Size = Vector3.new(wide, 0.05, wide)
+		plate.CFrame = head.CFrame * CFrame.new(0, height, 0)
+		for _, face in { Enum.NormalId.Top, Enum.NormalId.Bottom } do
+			local sheet = Instance.new("SurfaceGui")
+			sheet.Face = face
+			sheet.CanvasSize = Vector2.new(256, 256)
+			sheet.LightInfluence = 0
+			sheet.Brightness = 2.2
+			sheet.Parent = plate
 			local circle = Instance.new("ImageLabel")
 			circle.BackgroundTransparency = 1
-			circle.AnchorPoint = Vector2.new(0.5, 0.5)
-			circle.Position = UDim2.fromScale(0.5, 0.5)
-			circle.Size = UDim2.fromScale(share, share)
-			circle.Image = Tex.Ring
+			circle.Size = UDim2.fromScale(1, 1)
+			circle.Image = Tex.GlowRing
 			circle.ImageColor3 = DIZZY_LINE
 			circle.ImageTransparency = 1
 			circle.Parent = sheet
 			table.insert(circles, circle)
 		end
-	end
-	plate.Parent = workspace
+		plate.Parent = workspace
+		plates[index] = plate
 
-	for index = 1, DIZZY_STARS do
-		local angle = index / DIZZY_STARS * math.pi * 2
-		local spot = Instance.new("Attachment")
-		spot.Position = Vector3.new(
-			math.cos(angle) * DIZZY_RADIUS,
-			math.sin(angle * 2) * 0.12,
-			math.sin(angle) * DIZZY_RADIUS
-		)
-		spot.Parent = seat
-		local star = Instance.new("ParticleEmitter")
-		star.Name = "Star"
-		star.Texture = Tex.FiveStar
-		star.Rate = 0
-		star.Speed = NumberRange.new(0)
-		star.LockedToPart = true
-		star.Lifetime = NumberRange.new(life)
-		local big = 0.36 + (index % 2) * 0.1 -- the first size, 0.5 to 0.64, was "a little too big"
-		star.Size = fade(0, 0, 0.08, big, 0.85, big, 1, 0)
-		star.Rotation = NumberRange.new(-20, 20)
-		star.RotSpeed = NumberRange.new(70)
-		star.Color = ColorSequence.new(DIZZY_YELLOW)
-		star.LightEmission = 0.25
-		star.LightInfluence = 0
-		star.Brightness = 1.8
-		star.Parent = spot
-		table.insert(pieces, star)
+		local seat = Instance.new("Attachment")
+		seat.Parent = holder
+		seats[index] = seat
+		for star = 1, orbit.stars do
+			local angle = star / orbit.stars * math.pi * 2
+			local spot = Instance.new("Attachment")
+			spot.Position =
+				Vector3.new(math.cos(angle) * orbit.radius, 0, math.sin(angle) * orbit.radius)
+			spot.Parent = seat
+			local made = Instance.new("ParticleEmitter")
+			made.Name = "Star"
+			made.Texture = Tex.FiveStar
+			made.Rate = 0
+			made.Speed = NumberRange.new(0)
+			made.LockedToPart = true
+			made.Lifetime = NumberRange.new(life)
+			local big = 0.36 + ((star + index) % 2) * 0.1
+			made.Size = fade(0, 0, 0.08, big, 0.85, big, 1, 0)
+			made.Rotation = NumberRange.new(-20, 20)
+			made.RotSpeed = NumberRange.new(70)
+			made.Color = ColorSequence.new(DIZZY_YELLOW)
+			made.LightEmission = 0.3
+			made.LightInfluence = 0
+			made.Brightness = 1.7
+			made.Parent = spot
+			table.insert(pieces, made)
+		end
 	end
 
 	-- Thrown a moment after they are made: an emitter asked to emit in the frame it was created can show
@@ -315,28 +321,30 @@ function ClashFx.dizzy(head: BasePart, seconds: number)
 		end
 	end)
 
-	-- The stars are locked to their spots, so turning the seat carries them round. The orbit is tipped over,
-	-- and the way it tips goes round too, more slowly than the stars: that is the wobble.
+	-- The stars are locked to their spots, so turning a seat carries its stars round. Each orbit is tipped
+	-- over, and the way it tips goes round at its own speed: that is its wobble.
 	local started = os.clock()
 	local turning: RBXScriptConnection
 	turning = RunService.Heartbeat:Connect(function()
 		local age = os.clock() - started
-		if age > life + 0.3 or seat.Parent == nil or head.Parent == nil then
+		if age > life + 0.3 or holder.Parent == nil or head.Parent == nil then
 			turning:Disconnect()
-			seat:Destroy()
-			plate:Destroy()
+			holder:Destroy()
+			for _, plate in plates do
+				plate:Destroy()
+			end
 			return
 		end
-		local tip = age * math.pi * 2 * DIZZY_WOBBLES
-		local orbit = CFrame.new(0, height, 0)
-			* CFrame.Angles(0, tip, 0)
-			* CFrame.Angles(DIZZY_TILT, 0, 0)
-		seat.CFrame = orbit * CFrame.Angles(0, age * math.pi * 2 * DIZZY_TURNS - tip, 0)
-		plate.CFrame = head.CFrame * orbit
+		for index, orbit in DIZZY_ORBITS do
+			local tip = math.rad(orbit.phase) + age * math.pi * 2 * orbit.wobbles
+			local lie = CFrame.Angles(0, tip, 0) * CFrame.Angles(math.rad(orbit.tilt), 0, 0)
+			seats[index].CFrame = lie * CFrame.Angles(0, age * math.pi * 2 * orbit.turns - tip, 0)
+			plates[index].CFrame = head.CFrame * CFrame.new(0, height, 0) * lie
+		end
 		-- the circles come in over the first tenth of a second and go over the last half second
 		local shown = math.clamp(age / 0.1, 0, 1) * math.clamp((life - age) / 0.5, 0, 1)
 		for _, circle in circles do
-			circle.ImageTransparency = 1 - 0.9 * shown
+			circle.ImageTransparency = 1 - shown
 		end
 	end)
 end
@@ -390,7 +398,7 @@ function ClashFx.preload()
 	-- The dizzy stars are made on the head when they are needed, so their textures are loaded here.
 	task.spawn(function()
 		pcall(function()
-			ContentProvider:PreloadAsync({ Tex.Ring, Tex.FiveStar })
+			ContentProvider:PreloadAsync({ Tex.GlowRing, Tex.FiveStar })
 		end)
 	end)
 end
