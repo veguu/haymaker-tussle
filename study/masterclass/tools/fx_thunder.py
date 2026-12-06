@@ -27,18 +27,19 @@ def add(S):
     a,b,land=actors(); S.clips["ThunderFighter"],S.clips["ThunderOther"]=act.rows(a),act.rows(b); S.clips["ThunderCam"],fov=camera(shake=[(UP,.1,4),(ZAP,.18,5),(HIT,.75,9)]); fist=lambda t: tuple(float(q) for q in FOOT+(a[t]["Right Arm"]@[0,-1.,0,1])[:3]); FZ,FH=fist(ZAP),fist(HIT+1)
     S.looks["Thunder"]=dict(Fov=stage.LOOK(*[(t,fov[t]) for t in range(END+1)]),
         Saturation=stage.LOOK((0,0),(CLOUD,0,"Sine InOut"),(CLOUD+36,-.25),(HIT-1,-.3,"Quad Out"),(HIT+2,.1,"Sine Out"),(HIT+60,0)),
-        Brightness=stage.LOOK((0,0),(CLOUD,0,"Sine InOut"),(CLOUD+36,-.13),(ZAP,-.13),(ZAP+1,.12,"Sine Out"),(ZAP+10,-.13),(HIT-1,-.13),(HIT+1,.06,"Sine Out"),(HIT+26,-.02),(HIT+80,0)),
+        Brightness=stage.LOOK((0,0),(CLOUD,0,"Sine InOut"),(CLOUD+36,-.13),(ZAP,-.13),(ZAP+1,.12,"Sine Out"),(ZAP+10,.03),(HIT-1,.03),(HIT+1,.06,"Sine Out"),(HIT+26,-.02),(HIT+80,0)),
         Contrast=stage.LOOK((0,0),(CLOUD,0,"Sine InOut"),(CLOUD+36,.14),(HIT-1,.16,"Quad Out"),(HIT+2,.32,"Sine Out"),(HIT+60,0)),
         Tint=stage.LOOK((0,(1,1,1)),(CLOUD,(1,1,1),"Sine InOut"),(CLOUD+36,(.9,.9,1)),(HIT+2,(.94,.88,1),"Sine Out"),(HIT+70,(1,1,1))),
         Blur=stage.LOOK((0,0),(HIT,0),(HIT+2,9,"Sine Out"),(HIT+14,0)))
-    cues={str(UP):["Leap"],str(CLOUD):["Cloud"],str(ZAP):["Bolt","@Fighter/Right Arm/Shock","@Fighter/Torso/Crawl"],str(HIT-1):["Fall"],str(HIT):["Smash"],str(int(land)):["Land"]}
+    cues={"12":["Gather"],str(UP):["Leap"],str(CLOUD):["Cloud"],str(ZAP):["Bolt","@Fighter/Right Arm/Shock","@Fighter/Torso/Crawl"],str(HIT-1):["Fall"],str(HIT):["Smash"],str(int(land)):["Land"]}
     s=S.scene("Thunder",0,END,cues,CamClip="ThunderCam",Look="Thunder",BloomSize=40,Bloom=.8); f=S.rbxw.new("Folder","Fx",s); P(s,"Cam",(x,0.,0.)+I)
     me=stage.person(S,s,"Fighter","ThunderFighter",(x,3.,0.)); stage.person(S,s,"Other","ThunderOther",(x,3.,-D),"toward",grey=True)
     at=lambda n,o,size=(1,1,1),R=I: P(f,n,(x+o[0],o[1],o[2])+tuple(R),size)
     GLOW,STAR,RING,SMOKE,DOT,RAY="284205403","14221498728","92824085650493","106849384492572","13887114225","14128173698"; VI=["e8d8ff","9a5cff","3a10b0"]; ASH=["8c8896","4a4656"]
     violet=lambda r,g,b:(min(1.,.25*r+.5*b),.38*g+.05*b,b); on=dict(locked=True,ori="FC")
     src=next(r for r in S.rbx.load(os.path.expanduser("~/Downloads/lightningblasts.rbxm"))[0] if r.name=="Thunder"); shock=src.find("ShockImpact"); elec=lambda d,e:"ightning" in e.name or e.name in("Charge1","Electric")
-    p=at("Leap",(0,.12,0)); E(p,"Dust",SMOKE,(.5,1.1),Gr(.8,4.5,.2,.6),ASH,B=1,tr=(.3,1,fx.EVEN),rot=(0,360),ori="FC",disc=True,dir="Front",spd=(14,50),spread=(12,180),drag=4,flip="4x4",n=22,env=1); E(p,"Ring",RING,.45,Gr(2,23,.16,.5),["d0ccdc"],B=1,tr=(.25,1,fx.EVEN),rot=(0,360),n=2)
+    p=at("Gather",(0,.15,-1.),(12,.2,12)); e=E(p,"In",RAY,(.3,.5),[(0,0),(.5,1.6),(1,0)],ASH,B=1,tr=(.35,1,fx.EVEN),ori="PAR",rot=90,sq=2.4,spd=(12,18),n=0,dur=.25,rate=60,env=.6); e.props.update(ShapeInOut=1,ShapeStyle=1,Shape=2)      # the wind-up pulls the dust in (the pull from Tidal Heel, in ash)
+    p=at("Leap",(0,.12,-1.4)); E(p,"Dust",SMOKE,(.5,1.1),Gr(.8,4.5,.2,.6),ASH,B=1,tr=(.3,1,fx.EVEN),rot=(0,360),ori="FC",disc=True,dir="Front",spd=(14,50),spread=(12,180),drag=4,flip="4x4",n=22,env=1); E(p,"Ring",RING,.45,Gr(2,23,.16,.5),["d0ccdc"],B=1,tr=(.25,1,fx.EVEN),rot=(0,360),n=2)
     # ---- 34: a dark lid over them
     p=at("Cloud",(0,31,-4)); E(p,"Storm","11355845008",(1.6,2.4),Gr(6,20,.3,.75),["9a96b4","5c587c"],B=1,tr=[(0,1),(.2,.05),(.7,.2),(1,1)],rot=(0,360),spin=(-10,10),ori="FC",disc=True,dir="Front",spd=(6,34),spread=(8,180),drag=2,flip="8x8",n=26,env=5,dur=1.3,rate=11)
     E(p,"Inside","11381706270",(.18,.4),(13,17,fx.EVEN),["d8b8ff","8a40ff"],B=2.4,LE=1,tr=[(0,.1),(1,.9)],rot=(0,360),ori="FC",disc=True,dir="Front",spd=(4,26),spread=(8,180),flip="4x4",n=3,dur=1.9,rate=15,env=4,z=2)
