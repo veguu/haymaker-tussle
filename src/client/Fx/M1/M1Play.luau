@@ -7,9 +7,6 @@
 --   hit         the hit on contact (FxController:HitBurst), on the victim's torso
 -- Every client plays them for every fighter. A body with no kit throws the shared hooks: the Boxer's look.
 
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-
-local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local FxKit = require(script.Parent.Parent.FxKit)
 local M1Fx = require(script.Parent.M1Fx)
 
@@ -168,7 +165,7 @@ end
 
 --- An M1 landing on `target` (FxController:HitBurst). False when `attacker` threw no M1 lately (the caller keeps its
 --- old effect: a kick, a bump, a clash).
-function M1Play.hit(target: Model, attacker: Model?, strength: number): boolean
+function M1Play.hit(target: Model, attacker: Model?, _strength: number): boolean
 	local record = attacker and records[attacker]
 	if not record or os.clock() - record.at > 3 then
 		return false
@@ -221,11 +218,11 @@ function M1Play.hit(target: Model, attacker: Model?, strength: number): boolean
 	local o = opts(kit, tall, record.finisher, record.charge, M1Fx.HIT_END, "HT_M1Hit")
 	o.screenWays = { default = away }
 	o.pooled = true
-	local emitters = M1Fx.play(torso, kit.hit, kit.palette, anchors, o)
-	-- the particles stop with the body through the hit-stop (AnimController:HitLanded's own sizing)
-	local cfg: any = GameConfig.Animation
-	local share = math.clamp(strength / cfg.HitStopFullStrength, 0, 1)
-	M1Fx.freeze(emitters, cfg.HitStopMin + (cfg.HitStopMax - cfg.HitStopMin) * share)
+	-- The hit's particles are NOT slowed through the hit-stop (they were until 2026-12-05, at 15 % speed for 0.05 to
+	-- 0.09 s). The bodies freeze; the burst must fly. Slowed at birth, every thrown piece crawled out of the centre for
+	-- its first four or five frames, and the owner saw exactly that: "they sorta just get bigger over time slowly".
+	-- None of the opened pro hits slows its particles.
+	M1Fx.play(torso, kit.hit, kit.palette, anchors, o)
 	return true
 end
 

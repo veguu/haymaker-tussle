@@ -58,6 +58,14 @@ end
 local KITS = {
 	Boxer = kit("Boxer"),
 }
+local KitSets = load("src/client/Fx/Kits/KitM1Sets.luau", {
+	game = fakeGame,
+	require = function(x)
+		return x
+	end,
+})
+-- the hits remade for motion (2026-12-05); the other kits still wear the old shared template
+local BURST_KITS = { Boxer = KITS.Boxer, Frost = KitSets.Frost, Inferno = KitSets.Inferno }
 local M1Fx = load("src/client/Fx/M1/M1Fx.luau", {
 	game = fakeGame,
 	require = function(x)
@@ -211,17 +219,45 @@ return {
 		end)
 	end,
 
-	["the Boxer's hit follows the studied pro hits"] = function()
-		-- vault: "M1 Hit Effects - Study of the Owner's References and Four Opened Pro Files" (2026-12-05)
-		for _, layer in KITS.Boxer.hit do
-			assert((layer.delay or 0) == 0, `{layer.name} arrives late`)
-			assert(not layer.world, `{layer.name} must ride the victim, not stay in the air`)
-			if layer.speed then
+	["a remade hit bursts: born big, thrown hard, never swelling"] = function()
+		-- The owner, 2026-12-05, after playing hits that had the right layers: "they sorta just get bigger over time
+		-- slowly ... its not about the size or the particles but rather how they move". Numbers from the downloads'
+		-- settings and the reference videos (vault: "M1 Hit Effects - Study ...", section "Motion").
+		local FRAME = 1 / 60
+		for _, kitName in { "Boxer", "Frost", "Inferno" } do
+			for _, layer in BURST_KITS[kitName].hit do
+				assert((layer.delay or 0) == 0, `{kitName} {layer.name} arrives late`)
 				assert(
-					layer.size[1][2] == 0,
-					`{layer.name}: a flying piece starts at nothing and grows`
+					not layer.world,
+					`{kitName} {layer.name} must ride the victim, not stay in the air`
 				)
-				assert(layer.size[#layer.size][2] == 0, `{layer.name} must shrink to nothing`)
+				local biggest, peakAt = 0, 0
+				for _, key in layer.size do
+					if key[2] > biggest * 1.03 then
+						biggest, peakAt = key[2], key[1]
+					end
+				end
+				assert(
+					layer.size[1][2] >= biggest * 0.4,
+					`{kitName} {layer.name}: born at under 40 % of its size, so it swells instead of bursting`
+				)
+				assert(
+					peakAt <= 0.3,
+					`{kitName} {layer.name}: still growing after 30 % of its life`
+				)
+				if layer.speed and layer.speed[#layer.speed] >= 8 then
+					local drag = layer.drag or 0
+					assert(
+						drag > 0,
+						`{kitName} {layer.name}: thrown with no drag, so it drifts instead of bursting`
+					)
+					local life = (layer.life[1] + layer.life[#layer.life]) / 2
+					local share = (1 - 2 ^ (-drag * 2 * FRAME)) / (1 - 2 ^ (-drag * life))
+					assert(
+						share >= 0.4,
+						`{kitName} {layer.name}: only {math.floor(share * 100)} % of its travel in two frames (the pro hits: 44 to 55 %)`
+					)
+				end
 			end
 		end
 	end,

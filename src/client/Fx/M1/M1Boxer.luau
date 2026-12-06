@@ -22,7 +22,7 @@
 -- that clips every layer into one white ball. The core shapes here are part-additive at 1.6 to 2.4 so their drawing
 -- survives; only the thin streaks and sparkles are bright. Checked layer by layer in a play test, not by guess.
 -- No orange, no smoke, no dark copies, no delays.
--- The game holds the hit's particles nearly still through the hit-stop (M1Fx.freeze).
+-- The hit is NOT slowed through the hit-stop: the bodies freeze, the burst flies (it swelled instead of bursting).
 -- Swing sizes are in studs, hit sizes in the victim's torso heights. Textures: Config/VfxLibrary.
 --
 -- A STREAK MUST BE TURNED A QUARTER TURN (`rot = { 90 }`) to lie along its flight: Lib.LibLight's line runs across the
@@ -125,67 +125,71 @@ return {
 	},
 
 	-- At the contact. Sizes x the torso height (R6: 2 studs, so 1 here is 2 studs); speeds in torso heights a second.
-	-- TENTH VERSION (2026-12-05), the first one built from a STUDY instead of a look: vault note "M1 Hit Effects - Study
-	-- of the Owner's References and Four Opened Pro Files". The layers and their numbers are the artists' own, read out
-	-- of two files in the owner's downloads: `Roblox_TSBG_Combat.rbxl` HitEffect1 (the simplest real M1 hit: a flipbook
-	-- burst and sixteen streaks) and `battlegroundsFile.rbxl` MainHit (the chunky star, the glow, the thin ring, the
-	-- sparkles). The textures are theirs too.
-	-- What every source agrees on, and nine earlier versions did not do: the core is a DRAWN impact shape, 3 to 4 studs
-	-- across, shown for under a fifth of a second and shrinking; thin lines shoot out of the centre and their size goes
-	-- UP and then down, so they read as flying out; a soft glow and a thin ring open behind; a few sparkles finish it;
-	-- no dark layers; everything is locked to the victim. The files are fully additive at brightness 10 to 18; here
-	-- that clipped to a white ball, so the core shapes are part-additive and far dimmer (see the header).
+	-- ELEVENTH VERSION (2026-12-05): the tenth had the pro files' layers but did not BURST. The owner, after playing it:
+	-- "the punch vfx dont really BURST or EXPLODE they sorta just get bigger over time slowly ... its not about the size
+	-- or the particles but rather how they move". So this version is built from MOTION NUMBERS, measured two ways
+	-- (vault: "M1 Hit Effects - Study ...", section "Motion"; tools gold/tools/motion.luau and burst_curve.py):
+	--   from the videos: the lit area is 62 to 94 % of its largest on the FIRST lit frame, then it only decays;
+	--   from the downloads' settings: the core is at 100 % of its size at birth and shrinks; thrown pieces have covered
+	--   44 to 55 % of their whole travel after two frames and about 85 % after six (Speed 20 to 65 into Drag 25 to 35).
+	-- What made the tenth swell: the game slowed these particles to 15 % speed through the hit-stop (removed in M1Play),
+	-- thrown lines were born at size 0 and used Drag 7 (24 % of travel after two frames), and the glow and ring grew
+	-- from a quarter of their size over their whole life.
+	-- THE RULES HERE (tests/M1Fx.spec.luau holds them): every layer is born at 40 % or more of its largest size and is
+	-- at its largest within the first 30 % of its life; every thrown piece covers 40 % or more of its travel in two
+	-- frames. Textures are the pro files' own; brightness is set for this game's light.
+	-- No ring: the thin ring texture draws as a filled dome and read as a soap bubble from the ninth frame on.
 	hit = {
 		{
-			-- MainHit "Flare"/"Bloom": one soft glow opening behind everything
+			-- the contact frame's light: full size at once, gone in three frames
+			name = "flash",
+			tex = Lib.MxGlow,
+			at = "torso",
+			size = { { 0, 1.7 }, { 1, 1.2 } },
+			life = { 0.05 },
+			count = 1,
+			colour = "hot",
+			bright = 3,
+			emit = 1,
+			transp = { { 0, 0.55 }, { 1, 1 } },
+			z = 1.9,
+		},
+		{
+			-- a soft glow behind everything: most of its size at once, then it only fades
 			name = "glow",
 			tex = Lib.MxGlow,
 			at = "torso",
-			size = { { 0, 0.4 }, { 1, 1.5 } },
-			life = { 0.25 },
+			size = { { 0, 1.1 }, { 0.2, 1.6 }, { 1, 1.6 } },
+			life = { 0.22 },
 			count = 1,
 			colour = "yellow",
-			bright = 1.2, -- the files run far brighter, but in this game's light and bloom that was one white ball (seen in the game)
+			bright = 1.2,
 			emit = 1,
-			transp = { { 0, 0.8 }, { 0.5, 0.9 }, { 1, 1 } },
+			transp = { { 0, 0.7 }, { 0.3, 0.85 }, { 1, 1 } },
 			z = 0.5,
 		},
 		{
-			-- MainHit "Ring": a thin ring, 0.8 to 2.5 studs over a third of a second
-			name = "ring",
-			tex = Lib.PfThinRing,
-			at = "torso",
-			size = { { 0, 0.4 }, { 0.57, 1.22 }, { 1, 1.25 } },
-			life = { 0.3 },
-			count = 1,
-			colour = "yellow",
-			bright = 2,
-			emit = 1,
-			transp = { { 0, 0 }, { 0.5, 0 }, { 1, 1 } },
-			z = 1,
-		},
-		{
-			-- TSBG "hit": the flipbook burst, four studs, played once in a fifth of a second
+			-- TSBG "hit": the flipbook burst, four studs, played once in eight frames
 			name = "burst",
 			tex = Lib.PfHitBurst,
 			at = "torso",
 			size = { { 0, 1.9 }, { 1, 1.9 } },
-			life = { 0.2 },
+			life = { 0.13 },
 			count = 1,
 			colour = "white",
 			bright = 1.6,
-			emit = 0.35, -- fully additive, the burst and the star added up to a white ball on the pale lobby (seen twice in the game)
+			emit = 0.35,
 			transp = { { 0, 0 }, { 0.75, 0 }, { 1, 1 } },
 			rot = { -180, 180 },
 			z = 2,
 		},
 		{
-			-- MainHit "Smol": the chunky fat-pointed star, three studs shrinking to nothing in a sixth of a second
+			-- MainHit "Smol": the chunky star, biggest on the contact frame, under half two frames later, gone in eight
 			name = "star",
 			tex = Lib.PfChunkStar,
 			at = "torso",
-			size = { { 0, 1.55 }, { 1, 0 } },
-			life = { 0.17 },
+			size = { { 0, 1.7 }, { 0.25, 0.75 }, { 1, 0 } },
+			life = { 0.13 },
 			count = 1,
 			colour = "hot",
 			bright = 2.4,
@@ -195,26 +199,20 @@ return {
 			hot = true,
 		},
 		{
-			-- TSBG "Shardes": sixteen thin streaks shooting out; size rises to full at 30 % of life, then falls
+			-- sixteen streaks thrown hard into a heavy drag: a stud out on the first frame, nearly stopped by the sixth
 			name = "streaks",
 			tex = Lib.PfStreak,
 			at = "torso",
 			orient = "along",
-			size = {
-				{ 0, 0 },
-				{ 0.22, 1.25, 0.14 },
-				{ 0.31, 2.1, 0.2 },
-				{ 0.47, 1.28, 0.15 },
-				{ 1, 0 },
-			},
-			life = { 0.1, 0.3 },
+			size = { { 0, 0.9, 0.1 }, { 0.1, 2.1, 0.2 }, { 0.45, 1, 0.12 }, { 1, 0 } },
+			life = { 0.14, 0.24 },
 			count = 16,
 			colour = "white",
 			bright = 4,
 			emit = 1,
 			transp = { { 0, 0 }, { 1, 0 } },
-			speed = { 15, 20 },
-			drag = 7,
+			speed = { 30, 40 },
+			drag = 25,
 			spread = { 180, 180 },
 			z = 1.5,
 			hot = true,
@@ -224,7 +222,7 @@ return {
 			name = "sparkles",
 			tex = Lib.PfSparkle,
 			at = "torso",
-			size = { { 0, 0 }, { 0.093, 0.28, 0.13 }, { 1, 0 } },
+			size = { { 0, 0.12 }, { 0.093, 0.28, 0.13 }, { 1, 0 } },
 			life = { 0.2, 0.4 },
 			count = 6,
 			colour = "yellow",
@@ -242,13 +240,13 @@ return {
 			name = "crack",
 			tex = Lib.PfCrack,
 			at = "torso",
-			size = { { 0, 1.1 }, { 1, 2.4 } },
-			life = { 0.3 },
+			size = { { 0, 1.6 }, { 0.2, 2.4 }, { 1, 2.4 } },
+			life = { 0.25 },
 			count = 1,
 			colour = "yellow",
 			bright = 3,
 			emit = 1,
-			transp = { { 0, 0 }, { 0.5, 0.2 }, { 1, 1 } },
+			transp = { { 0, 0 }, { 0.4, 0.2 }, { 1, 1 } },
 			rot = { 0, 180 },
 			z = 1.8,
 			finisher = true,
@@ -258,21 +256,15 @@ return {
 			tex = Lib.PfStreak,
 			at = "torso",
 			orient = "along",
-			size = {
-				{ 0, 0 },
-				{ 0.22, 1.4, 0.14 },
-				{ 0.31, 2.3, 0.2 },
-				{ 0.47, 1.4, 0.15 },
-				{ 1, 0 },
-			},
-			life = { 0.15, 0.35 },
+			size = { { 0, 1, 0.1 }, { 0.1, 2.3, 0.2 }, { 0.45, 1.1, 0.12 }, { 1, 0 } },
+			life = { 0.16, 0.28 },
 			count = 10,
 			colour = "yellow",
 			bright = 4,
 			emit = 1,
 			transp = { { 0, 0 }, { 1, 0 } },
-			speed = { 18, 24 },
-			drag = 7,
+			speed = { 36, 48 },
+			drag = 25,
 			spread = { 180, 180 },
 			z = 1.5,
 			finisher = true,
