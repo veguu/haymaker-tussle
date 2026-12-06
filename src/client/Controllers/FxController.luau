@@ -30,6 +30,7 @@ local DragonFx = require(script.Parent.Parent.Fx.DragonFx)
 local FrostFx = require(script.Parent.Parent.Fx.FrostFx)
 local FxKit = require(script.Parent.Parent.Fx.FxKit)
 local InfernoFx = require(script.Parent.Parent.Fx.InfernoFx)
+local KitSets = require(script.Parent.Parent.Fx.Kits.KitM1Sets)
 local SkillFx = require(script.Parent.Parent.Fx.SkillFx)
 local TricksterFx = require(script.Parent.Parent.Fx.TricksterFx)
 local PunchHitFx = require(script.Parent.Parent.Fx.PunchHitFx)
@@ -80,6 +81,9 @@ local CHARGE_PITCH_HIGH = 0.95
 --- and deepens its sound.
 --- A remade elemental kit's special on screen (Fx/Kits/KitFx): its thrower calls it at the press, everyone else on
 --- SpecialStarted. `way` is the flat way the body faces (for "FeintEvade", the evaded attacker's position).
+-- Defined further down, beside kitOf: the colour a fighter's movement effects carry.
+local kitColour: (character: Model?) -> Color3?
+
 function FxController:KitSpecial(character: Model, skillId: string, way: Vector3)
 	KitFx.play(character, skillId, way)
 end
@@ -103,7 +107,7 @@ function FxController:PropelGust(character: Model, seconds: number?, power: numb
 		local velocity = root.AssemblyLinearVelocity
 		local level = Vector3.new(velocity.X, 0, velocity.Z)
 		local way = if level.Magnitude > 1 then level.Unit else root.CFrame.LookVector
-		AirFx.boom(root.Position, way, dashSize, dashShow)
+		AirFx.boom(root.Position, way, dashSize, dashShow, kitColour(character))
 	end
 	-- A sharp gust of air, pitched up a little, over the old whoosh as a soft tail.
 	Sfx.play(
@@ -250,6 +254,15 @@ local function kitOf(character: Model?): string?
 	local player = character and Players:GetPlayerFromCharacter(character)
 	local kit = player and player:GetAttribute("HT_Kit")
 	return if typeof(kit) == "string" then kit else nil
+end
+
+-- The colour a fighter's movement effects carry: the light colour of its kit's palette (Fx/Kits/KitM1Sets), or
+-- nothing (white) for a fighter with no kit set.
+function kitColour(character: Model?): Color3?
+	local kit = kitOf(character)
+	local set = kit and (KitSets :: any)[kit]
+	local palette = set and set.palette
+	return palette and (palette.light or palette.hot)
 end
 
 -- The sound of an M1 landing: m1_hit, and for a strong hit (the launch) the finisher, with its long tail. One sound.

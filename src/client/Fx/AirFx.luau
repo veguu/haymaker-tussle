@@ -18,7 +18,9 @@
 --
 -- TRAIL: soft grey puffs left along the path of a body that has been launched, for a moment.
 
+local ContentProvider = game:GetService("ContentProvider")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
 
 local Lib = require(ReplicatedStorage.Shared.Config.VfxLibrary)
 local FxKit = require(script.Parent.FxKit)
@@ -33,7 +35,7 @@ local Tex = {
 	Glow = Lib.MxGlow.id, -- a soft round glow
 	Streak = Lib.PfStreak.id, -- one thin streak
 	Wisp = Lib.WispTornGrey.id, -- flipbook, 4 x 4: a torn wisp of fog
-	GlowRing = Lib.RingGlowWhite.id, -- one thick glowing ring
+	Torn = Lib.LibWindTorn.id, -- a torn streak of wind curling round
 }
 local Old = FxKit.Tex
 local fade, keys, curve = FxKit.fade, FxKit.keys, FxKit.curve
@@ -185,39 +187,39 @@ local arrivals = FxKit.pool("HT_AirBlinkInFx", 3, function(parent, add)
 end)
 
 -- BOOM: the shockwave a fast dash leaves where it sets off, like a sonic boom (the owner, 2026-12-06: "for dashes
--- i think its a good idea to have like a shockwave to show a sonic boom"; "shockwaves are good regardless of mesh
--- or particle"). From ONE reference: the shock in Hazaze's "Frigid Rush" (YouTube 2fwT64lFtao, 2.2 to 2.5 s;
--- study/refs/vfx_move/boom_ref_frigid_2.05s.jpg), which the owner named as the kind of shockwave wanted. What it
--- is: rings standing upright and square to the rush, one inside the next like a tunnel, the middle one thick and
--- bright; they open very fast, slow hard, thin out and are gone in about a quarter of a second. It stays where
--- the dash began, so the body is seen to leave it behind.
+-- i think its a good idea to have like a shockwave to show a sonic boom").
+-- THIRD BUILD, from ONE reference that is really a dash: the dash in Jujutsu Shenanigans, in the "Best Yuji combo"
+-- video of the owner's library (YouTube xXUZn_olv5U, 12.9 to 13.2 s from the front and 13.9 to 14.1 s from
+-- behind; frames in study/refs/vfx_move/dash_candidates/). The two before it copied the rings of Frigid Rush's
+-- finishing blow: plain, and the owner asked "are u sure that ref is good for a dash? seems more like a flying
+-- kick. maybe u need to look for another ref".
+-- WHAT THE REFERENCE DASH LEAVES BEHIND:
+--   band    a SOLID white band, a ring with real depth, square to the dash: about a body and a half wide when it
+--           appears, three times that a tenth of a second later, thinner and greyer as it goes, gone by 0.2 s.
+--           It is a mesh (VFX Studio's slim ring), because a flat picture has no depth from the side.
+--   arcs    thin brush-drawn arcs round it, tapered at both ends, a little later-lived
+--   swirl   grey see-through streaks of air circling the spot like a small whirl, behind the band
+-- The band and the arcs carry the dasher's kit colour (white if none is given); the swirl is always grey.
+local BAND_MESH = "rbxassetid://471124075" -- VFX Studio mesh 394: one slim ring, lying flat, about 170 studs wide
+local BAND_STUD = 0.006 -- mesh scale that makes the band one stud wide
+local BAND_SECONDS = 0.22
+local BAND_FROM = 5 -- studs wide when it appears
+local BAND_TO = 15 -- and when it is gone
+
 local booms = FxKit.pool("HT_AirBoomFx", 4, function(parent, add)
 	-- Its top face looks back along the dash, so a flat layer on it stands square to the dash.
 	local plate = FxKit.hiddenPart("HT_AirBoom", Vector3.new(0.2, 0.2, 0.2), parent)
 	local at = FxKit.attach(plate)
 
-	-- The thick bright ring: born about a body wide, out to two character heights in three frames. Drawn nearly
-	-- solid (LightEmission 0.5): the first try was fully additive and washed out to faint grey arcs against the
-	-- bright sky (filmed 2026-12-06). There are two, the second a little smaller and a frame later, so the ring
-	-- has weight.
-	for index, wide in { 1, 0.78 } do
-		local ring = add(
-			at,
-			"Ring" .. index,
-			Tex.GlowRing,
-			1,
-			index - 1,
-			keys(0, 3 * wide, 0.2, 8 * wide, 1, 9.5 * wide),
-			{ flat = true, tint = true, hot = 0.7 }
-		)
-		ring.Lifetime = NumberRange.new(0.3)
-		ring.LockedToPart = true
-		ring.LightEmission = 0.5
-		ring.Brightness = 4
-		ring.Transparency = fade(0, 0, 0.5, 0.2, 1, 1)
-	end
+	local band = FxKit.hiddenPart("HT_AirBoomBand", Vector3.new(1, 1, 1), parent)
+	band.Material = Enum.Material.Neon
+	local shape = Instance.new("SpecialMesh")
+	shape.MeshType = Enum.MeshType.FileMesh
+	shape.MeshId = BAND_MESH
+	shape.Scale = Vector3.zero
+	shape.Parent = band
 
-	-- thin arcs inside and outside it, each a little later-lived, all turning one way: the tunnel
+	-- thin arcs round the band, each a little later-lived, all turning one way
 	for index = 1, 3 do
 		local arc = add(
 			at,
@@ -225,23 +227,44 @@ local booms = FxKit.pool("HT_AirBoomFx", 4, function(parent, add)
 			Tex.Arc,
 			1,
 			0,
-			keys(0, 1.2 + index * 0.5, 0.2, 2.6 + index * 1.1, 1, 3.2 + index * 1.4),
-			{ flat = true }
+			keys(0, 1.6 + index * 0.6, 0.25, 3.4 + index * 1.2, 1, 4.2 + index * 1.5),
+			{ flat = true, tint = true, hot = 0.25 }
 		)
-		arc.Lifetime = NumberRange.new(0.26 + index * 0.03)
+		arc.Lifetime = NumberRange.new(0.24 + index * 0.03)
 		arc.Rotation = NumberRange.new(index * 110)
 		arc.RotSpeed = NumberRange.new(140)
 		arc.LockedToPart = true
-		arc.LightEmission = 0.5
-		arc.Brightness = 4
+		arc.LightEmission = 0.4
+		arc.Brightness = 2.6 -- at 4 the kit colour burned out to white
 		arc.Transparency = fade(0, 0, 0.5, 0.15, 1, 1)
 	end
 
-	return { plate = plate }
+	-- the whirl of air: grey, see-through, never glowing, turning fast as it opens
+	for index = 1, 3 do
+		local swirl = add(
+			at,
+			"Swirl" .. index,
+			Tex.Torn,
+			1,
+			0,
+			keys(0, 2.2 + index * 0.4, 0.3, 4.4 + index * 0.9, 1, 5.4 + index * 1.2),
+			{ flat = true }
+		)
+		swirl.Lifetime = NumberRange.new(0.28 + index * 0.03)
+		swirl.Rotation = NumberRange.new(index * 120)
+		swirl.RotSpeed = NumberRange.new(260)
+		swirl.LockedToPart = true
+		swirl.Color = ColorSequence.new(Color3.fromRGB(150, 152, 160))
+		swirl.LightEmission = 0
+		swirl.ZOffset = -0.5
+		swirl.Transparency = fade(0, 0.45, 0.5, 0.65, 1, 1)
+	end
+
+	return { plate = plate, band = band, shape = shape }
 end)
 
 --- The shockwave of a dash setting off at `position` along `direction`. `scale` and `show` (both 1 if nil) are
---- its size and how visible it is; `colour` tints its thick ring (white if nil).
+--- its size and how visible it is; `colour` is the dasher's kit colour (white if nil).
 function AirFx.boom(
 	position: Vector3,
 	direction: Vector3,
@@ -253,11 +276,33 @@ function AirFx.boom(
 		return
 	end
 	local back = -direction.Unit
+	local size = scale or 1
+	local seen = math.clamp(show or 1, 0, 1)
 	local rig = booms.take()
 	local plate = rig.parts.plate :: Part
 	-- The plate's +Y is turned to look back along the dash.
-	plate.CFrame = CFrame.lookAt(position, position + back) * CFrame.Angles(-math.pi / 2, 0, 0)
-	FxKit.fire(rig, scale or 1, colour, nil, nil, show)
+	local lie = CFrame.lookAt(position, position + back) * CFrame.Angles(-math.pi / 2, 0, 0)
+	plate.CFrame = lie
+	FxKit.fire(rig, size, colour, nil, nil, show)
+
+	-- The band: there at once, opens fast and slows, thins and fades. A pale tint of the kit colour, because a
+	-- dark or saturated Neon reads as cut paper.
+	local band = rig.parts.band :: Part
+	local shape = rig.parts.shape :: SpecialMesh
+	local tint = (colour or FxKit.WHITE):Lerp(FxKit.WHITE, 0.55)
+	band.CFrame = lie
+	band.Color = tint
+	band.Transparency = 1 - 0.95 * seen
+	local from = BAND_FROM * size * BAND_STUD
+	local to = BAND_TO * size * BAND_STUD
+	shape.Scale = Vector3.new(from, from * 2.2, from)
+	local opening = TweenInfo.new(BAND_SECONDS, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
+	TweenService:Create(shape, opening, { Scale = Vector3.new(to, to * 0.5, to) }):Play()
+	TweenService:Create(
+		band,
+		TweenInfo.new(BAND_SECONDS, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+		{ Transparency = 1, Color = tint:Lerp(FxKit.SMOKE_GREY, 0.6) }
+	):Play()
 end
 
 --- The gust behind a punch thrown in the air at `position`, the punch going along `direction`. `scale` and
@@ -457,6 +502,13 @@ end
 function AirFx.preload()
 	gusts.preload()
 	booms.preload()
+	-- The band's mesh is on screen for a fifth of a second: a copy whose mesh is still loading shows nothing at
+	-- all (filmed 2026-12-06), so it is loaded here, ahead of the first dash.
+	task.spawn(function()
+		pcall(function()
+			ContentProvider:PreloadAsync({ BAND_MESH })
+		end)
+	end)
 	leaves.preload()
 	arrivals.preload()
 	bumps.preload()
