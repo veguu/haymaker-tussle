@@ -230,3 +230,9 @@ the owner for one reference of a body thrown by a blast.
   at the `heat` cue, so the sink-in needs its cue times moved and one ember layer added. The library already holds the
   ember pieces: `GlowingEmbers` (a 4 by 4 flipbook) and `SmallEmberSpecs`. Their look is picked from real emitters in
   play, not on paper.
+- **The thrown body has no reference yet.** I cut the move's own reference (`tTUEM9KdxfQ`) at its release, 4.6 to 7.0 s
+  (`design/kits/out/flashover/reference - release, 4.6 to 7.0 s at 15 fps.jpg`): after the hand in the chest it goes to
+  blue rings and then a white screen with one small black shape held still. No body is ever shown being thrown. The
+  current game's throw is a typed pose, and neither clip list has one. So this one beat needs a reference from the
+  owner (a body blown backwards by a blast, from a Roblox game for preference); everything up to the release does not
+  wait for it.
