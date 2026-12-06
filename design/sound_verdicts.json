@@ -14736,6 +14736,47 @@
      "a drum 0.28"
     ]
    }
+  },
+  {
+   "id": "film-cube-spike-pacing-burst7",
+   "date": "2026-12-05",
+   "verdict": "rejected",
+   "theme": "burst",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Cube Spike pacing test with burst 7 of round burst2 (id 131794614393147, 'Energy Orb Blast 1', marked good alone) played whole on the burst. I had chosen it over the two real explosions because its length fitted the picture; its title already said what it is, a blast from an orb",
+   "words": "ok i think the explosion sound is more hitting for a heavy SHOT like from a laser gun or projectile but not an explosion",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/burst2/burst_131794614393147.wav"
+   ],
+   "source": "chat 2026-12-05",
+   "numbers": {
+    "study/masterclass/out/sfx/burst2/burst_131794614393147.wav": {
+     "sub": -1.7,
+     "body": -6.7,
+     "lowmid": -11.8,
+     "mid": -16.0,
+     "high": -17.4,
+     "sub_minus_body": 5.0,
+     "body_minus_mid": 9.3,
+     "over_2k_pct": 2.6,
+     "low_tone": -9.5,
+     "crest": 13.5,
+     "seconds": 2.65,
+     "attack_ms": 365,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 150
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/burst2/burst_131794614393147.wav": [
+     "an explosion 0.49",
+     "a fire explosion 0.47",
+     "a punch 0.45"
+    ]
+   }
   }
  ],
  "references": [

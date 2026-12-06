@@ -49,7 +49,7 @@ UP=float(sys.argv[2]) if len(sys.argv)>2 else 0.
 import ladder
 PUNCH=sys.argv[3] if len(sys.argv)>3 else ""
 CATCH=sys.argv[4] if len(sys.argv)>4 else ""                                           # Cube Spike pacing test only: a file in out/sfx/catch1 for the catch
-CATCH_DB=float(sys.argv[5]) if len(sys.argv)>5 else -14.                                # ... and how loud it is against the slam, in dB
+CATCH_DB=float(sys.argv[5]) if len(sys.argv)>5 else -11.                                # ... and how loud it is against the slam, in dB
 def ring(x,tail=1.,db=-3.,hi=9000):
     """A sound whose upload stops while it is still loud dies away instead of stopping: its own last 0.3 s smeared into a stereo tail that falls 60 dB
     in `tail` seconds, starting `db` against the level it ended at. Nothing before its end changes."""
@@ -149,7 +149,13 @@ def spike():
         # a big one fitting of an actual explosion". It was: every search had been capped at 2 s. Round burst2 (explosions of 2 to 5 s that die away on their
         # own): good = 7 (Energy Orb Blast 1), 12 (Magic Heavy Explosion), 13 (big heavy explosion weight). The burst is one of those, WHOLE, nothing added
         # or faded: BURST=<file in out/sfx/burst2> in the environment picks another (default 7, the one whose loud part lasts as long as the picture's burst).
-        bn=os.environ.get("BURST","burst_131794614393147"); b2=L("burst2/"+bn); lv=min(-1.,as_loud(b2,sl,-5,-2)); m.put(b2/np.abs(b2).max(),176,lv,at=loud_at(b2)); print(bn,"at %.1f dB peak, boom %.2f s in, %.2f s long"%(lv,loud_at(b2),len(b2)/48000))
+        # The owner on 7 in the film: "more hitting for a heavy SHOT like from a laser gun or projectile but not an explosion". It opens at full level with a
+        # bright crack and is then only sub: a shot (its title says so: "Energy Orb Blast"). I had picked it because its LENGTH fitted. Default is now 12,
+        # "Magic Heavy Explosion": it swells, peaks 0.6 to 1 s in and is 13 dB down after 1.8 s, so the footage gets a longer drift (retime pieces
+        # 0:75:1 75:100:1.5 100:115:4.2 115:148:2 148:165:4 165:192:1) and the catch moves to frame 310: CATCH_AT in the environment is the thump's frame.
+        # Measured in the film: with the catch 2 s after the boom and 14 dB under the slam it was only 3 to 6 dB over the explosion's rumble, which sits in
+        # the same low band; so the catch comes 2.2 s after the boom and is 11 dB under the slam.
+        bn=os.environ.get("BURST","burst_133571008896378"); b2=L("burst2/"+bn); lv=min(-1.,as_loud(b2,sl,-5,-2)); m.put(b2/np.abs(b2).max(),176,lv,at=loud_at(b2)); print(bn,"at %.1f dB peak, boom %.2f s in, %.2f s long"%(lv,loud_at(b2),len(b2)/48000))
         # Round catch1 (2026-12-05), the owner's marks: catch 4 "best" (id 136839397636533, "Grab" by GleonoffG), toss 18 "best" (id 132679887057202,
         # one whoosh, played whole with its peak on the flick). Another catch for comparison: a fourth word, e.g. catch_80748167104321.
         # The owner on that film: "the catch sound is a little delayed, and also maybe that wasnt the right sound it seems high pitched". Two faults of mine.
@@ -160,7 +166,7 @@ def spike():
         # The owner on that cut: "theres like a weird ramp up sound like vwaaaaa thats low right after the explosion before the catch, idk why its there".
         # Measured with the catch muted and not: it is the grab's own lead-in, 0.24 s of low sound (centre near 290 Hz) only 3 dB under its thump, starting
         # 14 frames before the catch just as the burst dies, so it reads as the explosion swelling back up. The catch now starts at its thump.
-        k=L("catch1/"+(CATCH or "catch_136839397636533")); t0=max(0.,heavy_at(k)-.015); lv=as_loud(k,sl,-5,CATCH_DB); pk=np.abs(k).max(); k=cutfade(k,t0,len(k)/48000,out=.02,inn=.012); m.put(k,258,lv+20*np.log10(np.abs(k).max()/pk),at=.015)   # the thump exactly as loud as it was
+        k=L("catch1/"+(CATCH or "catch_136839397636533")); t0=max(0.,heavy_at(k)-.015); lv=as_loud(k,sl,-5,CATCH_DB); pk=np.abs(k).max(); k=cutfade(k,t0,len(k)/48000,out=.02,inn=.012); m.put(k,float(os.environ.get("CATCH_AT","309")),lv+20*np.log10(np.abs(k).max()/pk),at=.015)   # the thump exactly as loud as it was
         # Frames from the picture itself (sheets cut from the film, 2026-12-05), for the pieces  0:75:1 75:100:1.5 100:115:4.2 115:148:2 148:192:1 :
         # the block starts to break up on source frame 115, three frames before the effect's BURST constant, so the slow stretch now ends there and the first
         # frame of the burst is film frame 176, where the boom already was; the cube touches the hand on 259 (source 165), and the thump is a frame before it.
