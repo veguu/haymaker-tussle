@@ -305,6 +305,10 @@ return {
 				`its punch {step} keeps the class's`
 			)
 		end
+		local frost = CombatConfig.Classes.Frost
+		local lightStartup = HitRules.timing(CombatConfig.Timing, "chain", 3, 4, 0).startup
+		local frostKick = HitRules.pace(frost, "chain", false, 3)
+		assert(math.abs(lightStartup * frostKick - 0.23) < 1e-6, "the Frost's kick lands in 0.23 s")
 	end,
 
 	["a class may pace its chain apart from its other attacks"] = function()
