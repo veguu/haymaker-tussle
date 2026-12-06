@@ -3,11 +3,11 @@ import os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import act, stage, eclipse
-UP,ZAP,FULL,FLASH,DROP,HIT,END=30,46,110,150,152,158,320      # reworked 2026-12-06 on the Thor reference (plans/03 Thunder Fall - retime.md): the bolt catches him as he arrives, he hangs from it and charges to FULL, holds the charged fist, FLASH, falls
+UP,ZAP,FULL,FLASH,DROP,HIT,END=30,46,110,150,152,158,292      # reworked 2026-12-06 on the Thor reference (plans/03 Thunder Fall - retime.md): the bolt catches him as he arrives, he hangs from it and charges to FULL, holds the charged fist, FLASH, falls
 CLOUD=6                                    # the cloud gathers during the wind-up, so the bolt can hit the moment he is up there
 FORKS=[52,58,64,70,76,82,88,94,100,106,114,119,124,129,134,139,144,148]
 STRIKES=[56,65,74,83,92,101]                    # the cloud strikes the raised fist again and again while he hangs (take 1: one thin standing bolt faded in half a second and the hang was bare)      # forks leave the fist sideways, more often once it is fully charged
-X,D,TOP=-460.,9.6,15.
+X,D,TOP=-460.,15.,15.      # the target stood 9.6 studs off and he landed 3.8 from it: "tooo close to the target so that it feels less impactful" (the owner, as on Cube Spike). 15 now, and he dives 9 of them
 PLACE="Thunder in Eclipse.rbxl"            # both bodies and the camera are keyed in Eclipse Animator there; this file only reads them
 FOOT=np.array([0,3.,0])
 def actors():
@@ -42,15 +42,17 @@ def add(S):
     GLOW,STAR,RING,SMOKE,DOT,RAY="284205403","14221498728","92824085650493","106849384492572","13887114225","14128173698"; VI=["e8d8ff","9a5cff","3a10b0"]; ASH=["8c8896","4a4656"]
     violet=lambda r,g,b:(min(1.,.25*r+.5*b),.38*g+.05*b,b); on=dict(locked=True,ori="FC")
     src=next(r for r in S.rbx.load(os.path.expanduser("~/Downloads/lightningblasts.rbxm"))[0] if r.name=="Thunder"); shock=src.find("ShockImpact"); elec=lambda d,e:"ightning" in e.name or e.name in("Charge1","Electric")
-    p=at("Gather",(0,.15,-1.),(12,.2,12)); e=E(p,"In",RAY,(.3,.5),[(0,0),(.5,1.6),(1,0)],ASH,B=1,tr=(.35,1,fx.EVEN),ori="PAR",rot=90,sq=2.4,spd=(12,18),n=0,dur=.25,rate=60,env=.6); e.props.update(ShapeInOut=1,ShapeStyle=1,Shape=2)      # the wind-up pulls the dust in (the pull from Tidal Heel, in ash)
-    p=at("Leap",(0,.12,-1.4)); E(p,"Dust",SMOKE,(.5,1.1),Gr(.8,4.5,.2,.6),ASH,B=1,tr=(.3,1,fx.EVEN),rot=(0,360),ori="FC",disc=True,dir="Front",spd=(14,50),spread=(12,180),drag=4,flip="4x4",n=22,env=1); E(p,"Ring",RING,.45,Gr(2,23,.16,.5),["d0ccdc"],B=1,tr=(.25,1,fx.EVEN),rot=(0,360),n=2)
+    p=at("Gather",(0,.15,-1.6),(12,.2,12)); e=E(p,"In",RAY,(.3,.5),[(0,0),(.5,1.6),(1,0)],ASH,B=1,tr=(.35,1,fx.EVEN),ori="PAR",rot=90,sq=2.4,spd=(12,18),n=0,dur=.25,rate=60,env=.6); e.props.update(ShapeInOut=1,ShapeStyle=1,Shape=2)      # the wind-up pulls the dust in (the pull from Tidal Heel, in ash)
+    p=at("Leap",(0,.12,-2.2)); E(p,"Dust",SMOKE,(.5,1.1),Gr(.8,4.5,.2,.6),ASH,B=1,tr=(.3,1,fx.EVEN),rot=(0,360),ori="FC",disc=True,dir="Front",spd=(14,50),spread=(12,180),drag=4,flip="4x4",n=22,env=1); E(p,"Ring",RING,.45,Gr(2,23,.16,.5),["d0ccdc"],B=1,tr=(.25,1,fx.EVEN),rot=(0,360),n=2)
     # ---- 34: a dark lid over them
     p=at("Cloud",(0,31,-4)); E(p,"Storm","11355845008",(1.6,2.4),Gr(6,20,.3,.75),["9a96b4","5c587c"],B=1,tr=[(0,1),(.2,.05),(.7,.2),(1,1)],rot=(0,360),spin=(-10,10),ori="FC",disc=True,dir="Front",spd=(6,34),spread=(8,180),drag=2,flip="8x8",n=26,env=5,dur=2.2,rate=9)
     E(p,"Inside","11381706270",(.18,.4),(13,17,fx.EVEN),["d8b8ff","8a40ff"],B=2.4,LE=1,tr=[(0,.1),(1,.9)],rot=(0,360),ori="FC",disc=True,dir="Front",spd=(4,26),spread=(8,180),flip="4x4",n=3,dur=2.5,rate=15,env=4,z=2)
     stage.adapt(S,[q for q in stage.layers(S,src.find("Clouds")) if q[2].name.startswith("Lightning")],p,size=1.3,hue=violet); 
     for q in p.children[-2:]: q.props["AttributesSerialize"]=S.rbxw.attrs(EmitCount=1,EmitDelay=.1,EmitDuration=2.5); q.props["Rate"]=6.
-    def bolt(c,a,b_,w,life,k=1.,a1=None):
+    def bolt(c,a,b_,w,life,k=1.,a1=None,dark=True):
         a0=A(c,"a",a); a1=a1 or A(c,"b",b_)
+        if not dark:      # a fork: only the bright layers, and the white one does not thin to a hair (with the dark layer they read as thin black lines)
+            fx.beam(c,"Violet","12385355989",a0,a1,((w*1.6,w*.8),(w*1.2,w*.5)),life,VI[1:],S.tbeam,B=8*k,LE=.4,z=.2,texlen=.5,speed=7,tr=[(0,0,0),(1,0,0)],fade=2.); fx.beam(c,"White","10362243977",a0,a1,((w,w*.5),(w*.8,w*.4)),life,["ffffff","d8c0ff"],S.tbeam,B=9*k,LE=.8,z=.5,texlen=1.4,speed=9,tr=[(0,0,0),(1,0,0)],fade=2.); fx.beam(c,"Glow","6578829503",a0,a1,((w*4,w*2),(w*3,w)),life,["8a40ff"],S.tbeam,B=1.6,LE=1,z=-.2,texlen=.6,speed=5,tr=[(0,.4,0),(1,.4,0)],fade=2.); return
         fx.beam(c,"Dark","6578829503",a0,a1,((w*2.6,w),(w*2.2,w*.6)),life,["0c0618"],S.tbeam,B=0,LE=0,z=-.5,texlen=1.2,speed=3,tr=[(0,0,0),(1,0,0)],fade=2.); fx.beam(c,"Violet","12385355989",a0,a1,((w*1.5,w*.4),(w*1.2,w*.2)),life,VI[1:],S.tbeam,B=8*k,LE=.2,z=.2,texlen=.5,speed=7,tr=[(0,0,0),(1,0,0)],fade=2.)
         fx.beam(c,"White","10362243977",a0,a1,((w,.1),(w*.8,.1)),life*.8,["ffffff","d8c0ff"],S.tbeam,B=9*k,LE=.7,z=.5,texlen=1.4,speed=9,tr=[(0,0,0),(1,0,0)],fade=2.); fx.beam(c,"Glow","6578829503",a0,a1,((w*5,w*2),(w*4,w)),life,["6a20ff"],S.tbeam,B=1.4,LE=1,z=-.2,texlen=.6,speed=5,tr=[(0,.45,0),(1,.45,0)],fade=2.)
     # ---- 66: the first bolt, onto the fist
@@ -63,7 +65,7 @@ def add(S):
     # the charge on the fist, small while it builds
     g=A(arm,"Shock",(0,-1,0)); stage.adapt(S,stage.layers(S,shock,elec),g,size=.28,hue=violet,count=.7)
     for q in g.children: q.props["LockedToPart"]=True
-    E(g,"Arc","13780092154",(.1,.2),(1.4,2.0,fx.EVEN),VI,B=8,LE=.4,rot=(0,360),flip="4x4",n=2,dur=hold,rate=18,env=.5,z=.6,**on); E(g,"Core",GLOW,.42,[(0,1.8),(.2,3.0),(1,1.8)],["8a40ff"],B=2,LE=1,z=.3,n=1,dur=hold,rate=2.6,**on); E(g,"Hot",GLOW,.3,[(0,.6),(.3,1.1),(1,.6)],["ffffff"],B=4,LE=1,z=.5,n=1,dur=hold,rate=4,**on)
+    E(g,"Arc","13780092154",(.1,.2),(1.4,2.0,fx.EVEN),VI,B=8,LE=.4,rot=(0,360),flip="4x4",n=2,dur=hold,rate=18,env=.5,z=.6,**on); E(g,"Core",GLOW,.42,[(0,2.6),(.2,4.0),(1,2.6)],["8a40ff"],B=2,LE=1,z=.3,n=1,dur=hold,rate=3.,**on); E(g,"Halo",GLOW,.5,[(0,4.5),(.5,6.),(1,4.5)],["6a30e0"],B=1,LE=1,tr=[(0,1),(.2,.55),(.8,.55),(1,1)],z=-.3,n=1,dur=hold,rate=2.4,**on); E(g,"Hot",GLOW,.3,[(0,.6),(.3,1.1),(1,.6)],["ffffff"],B=4,LE=1,z=.5,n=1,dur=hold,rate=4,**on)
     t=A(me.find("Torso"),"Crawl"); E(t,"Arc","13780092154",(.1,.22),(2.2,3.6,fx.EVEN),VI,B=7,LE=.3,rot=(0,360),flip="4x4",n=1,dur=hold,rate=8,env=.8,z=1.2,**on); E(t,"Speck",DOT,(.3,.6),[(0,0),(.1,.22),(1,0)],VI,B=8,LE=.5,ori="FC",spd=(4,16),spread=(180,180),drag=3,n=10,dur=.35,rate=40,env=.1)
     # ---- FULL: fully charged. A pulse in the air, then the fist and the whole body crackle harder until the flash
     p=at("Pulse",FF); E(p,"Flash",GLOW,.18,[(0,3),(.3,15),(1,2)],["f0e4ff","7a30ff"],B=3,LE=1,tr=gone,ori="FC",z=1); E(p,"Star",STAR,.22,[(0,4),(.3,13),(1,0)],["e8d8ff"],B=4,LE=1,ori="FC",rot=20,z=1.4); E(p,"Ring",RING,.4,Gr(2,20,.16,.5),["e8d8ff","7a30ff"],B=2,LE=.3,tr=(.1,1,fx.EVEN),rot=(0,360),ori="FC")
@@ -76,9 +78,9 @@ def add(S):
     frng=np.random.RandomState(11)
     for j,t_ in enumerate(FORKS):
         big=t_>=FULL; ang,el=frng.uniform(0,6.28),frng.uniform(-.6,.25); R_=frng.uniform(8,13) if big else frng.uniform(6,10); p0=np.array(fist(t_)); p1=p0+R_*np.array([np.cos(ang)*np.cos(el),np.sin(el),np.sin(ang)*np.cos(el)])
-        bolt(at("Fork%d"%j,(0,0,0)),tuple(p0),tuple(float(v) for v in p1),1.3 if big else 1.0,.16,1.)
+        bolt(at("Fork%d"%j,(0,0,0)),tuple(p0),tuple(float(v) for v in p1),1.3 if big else 1.0,.16,1.3,dark=False)
     # ---- FLASH: one flash before he lets go (the reference's screen-wide rays), and a ball of glow round the falling body
-    p=at("Flash",FL); E(p,"Flash",GLOW,.14,[(0,4),(.3,22),(1,3)],["ffffff","b890ff"],B=3,LE=1,tr=gone,ori="FC",z=1); E(p,"Star",STAR,.2,[(0,5),(.3,18),(1,0)],["f4ecff"],B=4,LE=1,ori="FC",rot=20,z=1.4); E(p,"Streak",RAY,(.12,.26),[(0,0),(.2,2.2),(1,0)],VI,B=6,LE=.6,ori="PAR",rot=90,sq=3,spd=(70,150),spread=(180,180),drag=3,n=20,env=.6)
+    p=at("Flash",FL); E(p,"Flash",GLOW,.14,[(0,3),(.3,11),(1,2)],["ffffff","b890ff"],B=2,LE=1,tr=[(0,.3),(1,1)],ori="FC",z=1); E(p,"Star",STAR,.2,[(0,5),(.3,18),(1,0)],["f4ecff"],B=4,LE=1,ori="FC",rot=20,z=1.4); E(p,"Streak",RAY,(.12,.26),[(0,0),(.2,2.2),(1,0)],VI,B=6,LE=.6,ori="PAR",rot=90,sq=3,spd=(70,150),spread=(180,180),drag=3,n=20,env=.6)
     tb=A(me.find("Torso"),"Ball"); E(tb,"Glow",GLOW,.16,[(0,6),(.5,9),(1,5)],["f0e4ff","8a40ff"],B=2,LE=1,tr=[(0,.2),(1,1)],z=-1,**on)
     # ---- 89: the second bolt is the fighter
     c=at("Fall",(0,0,0)); bolt(c,(-2.5,31,-5),(FH[0],.1,FH[2]),3.2,.26,1.1)

@@ -20,7 +20,7 @@ rc = R.Clip(red)
 # output frame -> source frame of the redcube clip. Between anchors the source plays at an even speed.
 # Reworked 2026-12-06 (the Thor reference): up by 44, arms fully raised by 60 and held there while he hangs from the bolt (46..110), the arm wound back
 # slowly while he holds the charged fist (110..150), fall 152..158, then the landing as the reference plays it.
-MAP = [(10, 14), (22, 24), (28, 33), (30, 36), (44, 50), (60, 57), (110, 60), (150, 66), (152, 66.5), (158, 75.5), (250, 167.5)]
+MAP = [(10, 14), (22, 24), (28, 33), (30, 36), (44, 50), (110, 60), (150, 66), (152, 66.5), (158, 75.5), (250, 167.5)]
 def src(f):
     for (a, s0), (b, s1) in zip(MAP, MAP[1:]):
         if f <= b: return s0 + (s1 - s0) * (f - a) / (b - a)
@@ -36,7 +36,7 @@ def pose(f):
         w = {p: M_ @ m for p, m in w.items()}
     t = w["Torso"][:3, 3].copy(); n = t.copy()
     n[1] = t[1] if t[1] < .3 else .3 + (t[1] - .3) * S
-    n[0] = 0.; n[2] = (t[2] - Z0[2]) * .75
+    n[0] = 0.; n[2] = (t[2] - Z0[2]) * 1.2      # the owner, 2026-12-06: "the player is tooo close to the target so that it feels less impactful": he now travels 9 studs to a target 15 away (was 6 of 9.6)
     for p in w: w[p][:3, 3] += n - t
     return w
 STAND = {p: REST[p][0] @ np.linalg.inv(REST[p][1]) for p in PARTS}                       # each part's place in a standing body, in the root's space
