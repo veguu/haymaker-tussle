@@ -30,6 +30,8 @@ local Tex = {
 	Glow = Lib.MxGlow.id, -- a soft round glow
 	Streak = Lib.PfStreak.id, -- one thin streak
 	Star = Lib.PfSparkle.id, -- a small four-point star
+	Shock = Lib.MxBurstC.id, -- one soft blurred fan of strokes round an empty middle
+	Ring = Lib.LibRing.id, -- one thin circle
 }
 local fade, keys, curve = FxKit.fade, FxKit.keys, FxKit.curve
 
@@ -150,30 +152,121 @@ end)
 
 -- BLOCK: a hit landing on a guard. From ONE reference, picked by the owner on 2026-12-05 ("C looks good
 -- for the block"): the block in Jujutsu Shenanigans (PhonyCide's "[JJS FUNDAMENTALS] Blocking", YouTube
--- RpJWFrhU63g, 0:44; study/refs/vfx_block/C_zoom.jpg). A fan of about a dozen short soft white dashes
--- round an empty middle, a torso wide, there at full size on the first frame; it hangs where it is and
--- fades in a fifth of a second. Nothing else: no ring, no star, no flash.
+-- RpJWFrhU63g, 0:44; study/refs/vfx_block/C_zoom.jpg).
+-- THE FIRST BUILD WAS WRONG: a fan of thirteen bright thin dashes. The owner: "the block fx looks nothing
+-- like the reference, supposed to be faded and shouldnt be like sparks but rather a shockwave". What the
+-- reference is: ONE soft, see-through puff of air shaped like a fan of blurred strokes round an empty
+-- middle, a torso wide, that swells a little and fades in a quarter of a second. So this is one drawing
+-- of exactly that (the library's soft radial burst), faded, and nothing else.
 local blocks = FxKit.pool("HT_BlockFx", 4, function(parent, add)
 	local center = FxKit.hiddenPart("HT_Block", Vector3.new(0.2, 0.2, 0.2), parent)
-	local dashes = add(
-		center,
-		"Dashes",
-		Tex.Streak,
-		13,
-		0,
-		keys(0, 0.9, 0.15, 1.1, 1, 1.2),
-		{ speed = NumberRange.new(30, 38) }
-	)
-	dashes.Orientation = Enum.ParticleOrientation.VelocityParallel
-	dashes.SpreadAngle = Vector2.new(180, 180)
-	dashes.Drag = 25 -- thrown hard and stopped at once: about a stud out, then it hangs
-	dashes.Lifetime = NumberRange.new(0.2, 0.26)
-	dashes.Squash = NumberSequence.new(0.2)
-	dashes.LightEmission = 0.6
-	dashes.Brightness = 3
-	dashes.Transparency = fade(0, 0.05, 0.4, 0.25, 1, 1)
+	local at = FxKit.attach(center)
+	local wave = add(at, "Wave", Tex.Shock, 1, 0, keys(0, 1.4, 0.2, 2.1, 1, 2.5))
+	wave.Lifetime = NumberRange.new(0.24)
+	wave.Rotation = NumberRange.new(0, 360)
+	wave.Color = ColorSequence.new(FxKit.SMOKE_GREY)
+	wave.LightEmission = 0.3
+	wave.Brightness = 2
+	wave.Transparency = fade(0, 0.1, 0.4, 0.3, 1, 1)
 	return { center = center }
 end)
+
+-- GUARD BREAK: a guard forced open. From ONE reference, sent by the owner on 2026-12-05 (rozie's "how to
+-- get guardbreaks off | TYPE://SOUL", YouTube AlFtuHVxtQE, 13.9 to 15.3 s; the frames are
+-- study/refs/vfx_block/gb_owner_moment_frames.jpg, gb_rings_zoom.jpg and gb_dizzy_zoom.jpg). The owner:
+-- "the gb part is like red, with a dizzy circle above the head"; "the rings r on the torso not the head
+-- btw, the dizzy circle is on the head".
+-- Frame by frame: the whole body blooms soft pink for about a third of a second; as that fades two thin
+-- pink-red rings show round the TORSO, one inside the other, and close in a little as they go. Those two
+-- pieces are here. The pink tint itself (a Highlight) and the yellow dizzy circle that rides on the head
+-- for as long as the stun lasts are made by FxController, because they follow the body.
+local breaks = FxKit.pool("HT_GuardBreakFx", 3, function(parent, add)
+	local center = FxKit.hiddenPart("HT_GuardBreak", Vector3.new(0.2, 0.2, 0.2), parent)
+	local chest = FxKit.attach(center)
+	local glow = add(chest, "Bloom", Tex.Glow, 1, 0, keys(0, 2.6, 1, 3.2))
+	glow.Lifetime = NumberRange.new(0.3)
+	glow.Color = ColorSequence.new(Color3.fromRGB(255, 170, 190))
+	glow.LightEmission = 0.8
+	glow.Brightness = 1.6
+	glow.ZOffset = 1
+	glow.Transparency = fade(0, 0.35, 0.5, 0.55, 1, 1)
+	for index, wide in { 1.7, 1.15 } do
+		local ring = add(chest, "Ring" .. index, Tex.Ring, 1, 8, keys(0, wide, 1, wide * 0.8))
+		ring.Lifetime = NumberRange.new(0.22)
+		ring.Color = ColorSequence.new(Color3.fromRGB(255, 80, 115))
+		ring.LightEmission = 0.5
+		ring.Brightness = 2.5
+		ring.ZOffset = 1.5
+		ring.Transparency = fade(0, 0.3, 0.5, 0.1, 1, 1)
+	end
+	return { center = center }
+end)
+
+--- The dizzy circle of a broken guard: a thin pale-yellow ring lying flat just over `head`, with a few
+--- small twinkles round it, riding on the head for `seconds` and then gone. Made on the head itself, so
+--- it follows the body; it removes itself.
+function ClashFx.dizzy(head: BasePart, seconds: number)
+	local old = head:FindFirstChild("HT_Dizzy")
+	if old then
+		old:Destroy()
+	end
+	local life = math.clamp(seconds, 0.2, 6)
+	local seat = Instance.new("Attachment")
+	seat.Name = "HT_Dizzy"
+	seat.Position = Vector3.new(0, head.Size.Y / 2 + 0.35, 0)
+	seat.Parent = head
+	local halo = Instance.new("ParticleEmitter")
+	halo.Name = "Halo"
+	halo.Texture = Tex.Ring
+	halo.Rate = 0
+	halo.Speed = NumberRange.new(0.01)
+	halo.Orientation = Enum.ParticleOrientation.VelocityPerpendicular
+	halo.EmissionDirection = Enum.NormalId.Top
+	halo.LockedToPart = true
+	halo.Lifetime = NumberRange.new(life)
+	halo.Size = NumberSequence.new(0.8)
+	halo.Color = ColorSequence.new(Color3.fromRGB(255, 208, 50))
+	halo.LightEmission = 0.2
+	halo.LightInfluence = 0
+	halo.Brightness = 2.5
+	halo.Transparency = fade(0, 1, 0.08, 0.1, 0.85, 0.1, 1, 1)
+	halo.Parent = seat
+	halo:Emit(1)
+	for index = 1, 4 do
+		local angle = index * math.pi / 2
+		local spot = Instance.new("Attachment")
+		spot.Position = Vector3.new(math.cos(angle) * 0.8, 0, math.sin(angle) * 0.8)
+		spot.Parent = seat
+		local twinkle = Instance.new("ParticleEmitter")
+		twinkle.Name = "Twinkle"
+		twinkle.Texture = Tex.Star
+		twinkle.Rate = 3
+		twinkle.Speed = NumberRange.new(0, 0.6)
+		twinkle.SpreadAngle = Vector2.new(180, 180)
+		twinkle.LockedToPart = true
+		twinkle.Lifetime = NumberRange.new(0.25, 0.4)
+		twinkle.Size = fade(0, 0, 0.3, 0.22, 1, 0)
+		twinkle.Color = ColorSequence.new(Color3.fromRGB(255, 244, 190))
+		twinkle.LightEmission = 1
+		twinkle.LightInfluence = 0
+		twinkle.Brightness = 3
+		twinkle.Parent = spot
+		task.delay(math.max(life - 0.3, 0), function()
+			twinkle.Enabled = false
+		end)
+	end
+	task.delay(life + 0.5, function()
+		seat:Destroy()
+	end)
+end
+
+--- A guard forced open, on a body whose chest is at `position`.
+function ClashFx.guardBreak(position: Vector3)
+	local rig = breaks.take()
+	local center = rig.parts.center :: Part
+	center.CFrame = CFrame.new(position)
+	FxKit.fire(rig, 1)
+end
 
 --- A hit landing on a guard at `position`. `scale` and `show` are 1 if nil.
 function ClashFx.block(position: Vector3, scale: number?, show: number?)
@@ -212,6 +305,7 @@ function ClashFx.preload()
 	pulses.preload()
 	repels.preload()
 	blocks.preload()
+	breaks.preload()
 end
 
 return ClashFx

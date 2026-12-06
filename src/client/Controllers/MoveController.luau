@@ -1018,6 +1018,7 @@ function MoveController:KnitStart()
 					-- A guard-breaking hit forced the block open: the same lock, and the stance is down. Everyone sees the
 					-- guard blown apart for the stun's length (design/kits/guard_break_blueprint_v1.md).
 					anim:GuardBreak(defender, if type(stun) == "number" then stun else nil)
+					fx:GuardBreak(defender, if type(stun) == "number" then stun else nil)
 					if mine then
 						note("GUARD BROKEN")
 						movement:SetBlocking(false)
