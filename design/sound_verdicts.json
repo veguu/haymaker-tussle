@@ -18358,6 +18358,703 @@
      "an explosion 0.23"
     ]
    }
+  },
+  {
+   "id": "sort-game_ui-1",
+   "date": "2026-12-06",
+   "verdict": "mixed",
+   "theme": "game ui",
+   "rung": "ui",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_ui, sound 1: the game's current round_go (synthesised by make_ui_sounds.py), shown without its name",
+   "words": "ok (not exciting, not fitting for a combat game)",
+   "reading": [],
+   "files": [
+    "assets/sfx/ui/round_go.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "assets/sfx/ui/round_go.wav": {
+     "sub": -19.5,
+     "body": -1.7,
+     "lowmid": -5.5,
+     "mid": -16.2,
+     "high": -23.8,
+     "sub_minus_body": -17.8,
+     "body_minus_mid": 14.5,
+     "over_2k_pct": 0.7,
+     "low_tone": -26.5,
+     "crest": 16.2,
+     "seconds": 0.57,
+     "attack_ms": 10,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 140
+    }
+   },
+   "heard": {
+    "assets/sfx/ui/round_go.wav": [
+     "a punch 0.26",
+     "a drum 0.20",
+     "a musical note 0.15"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_ui-2",
+   "date": "2026-12-06",
+   "verdict": "rejected",
+   "theme": "game ui",
+   "rung": "ui",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_ui, sound 2: the game's current ui_equip (synthesised by make_ui_sounds.py), shown without its name",
+   "words": "bad (too retro sounding)",
+   "reading": [],
+   "files": [
+    "assets/sfx/ui/ui_equip.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "assets/sfx/ui/ui_equip.wav": {
+     "sub": -23.0,
+     "body": -4.0,
+     "lowmid": -2.3,
+     "mid": -19.8,
+     "high": -23.2,
+     "sub_minus_body": -19.0,
+     "body_minus_mid": 15.8,
+     "over_2k_pct": 0.7,
+     "low_tone": -21.2,
+     "crest": 16.6,
+     "seconds": 0.27,
+     "attack_ms": 0,
+     "lows_peak_after_ms": 5,
+     "lows_last_ms": 35
+    }
+   },
+   "heard": {
+    "assets/sfx/ui/ui_equip.wav": [
+     "a musical note 0.09",
+     "a bell or chime 0.05",
+     "a drum 0.05"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_ui-3",
+   "date": "2026-12-06",
+   "verdict": "rejected",
+   "theme": "game ui",
+   "rung": "ui",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_ui, sound 3: the game's current cd_1 (synthesised by make_ui_sounds.py), shown without its name",
+   "words": "bad (too retro sounding)",
+   "reading": [],
+   "files": [
+    "assets/sfx/ui/cd_1.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "assets/sfx/ui/cd_1.wav": {
+     "sub": -22.4,
+     "body": -1.5,
+     "lowmid": -5.6,
+     "mid": -22.8,
+     "high": -26.0,
+     "sub_minus_body": -20.9,
+     "body_minus_mid": 21.3,
+     "over_2k_pct": 0.4,
+     "low_tone": -29.7,
+     "crest": 16.9,
+     "seconds": 0.24,
+     "attack_ms": 5,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 65
+    }
+   },
+   "heard": {
+    "assets/sfx/ui/cd_1.wav": [
+     "a drum 0.17",
+     "a musical note 0.15",
+     "an explosion 0.12"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_ui-4",
+   "date": "2026-12-06",
+   "verdict": "rejected",
+   "theme": "game ui",
+   "rung": "ui",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_ui, sound 4: the game's current skill_ready (synthesised by make_ui_sounds.py), shown without its name",
+   "words": "bad (too retro sounding)",
+   "reading": [],
+   "files": [
+    "assets/sfx/ui/skill_ready.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "assets/sfx/ui/skill_ready.wav": {
+     "sub": -53.9,
+     "body": -43.0,
+     "lowmid": -0.4,
+     "mid": -10.2,
+     "high": -26.9,
+     "sub_minus_body": -11.0,
+     "body_minus_mid": -32.7,
+     "over_2k_pct": 1.4,
+     "low_tone": -2.0,
+     "crest": 15.5,
+     "seconds": 0.3,
+     "attack_ms": 85,
+     "lows_peak_after_ms": -85,
+     "lows_last_ms": 15
+    }
+   },
+   "heard": {
+    "assets/sfx/ui/skill_ready.wav": [
+     "a musical note 0.23",
+     "a whoosh 0.11",
+     "a punch 0.10"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_ui-5",
+   "date": "2026-12-06",
+   "verdict": "mixed",
+   "theme": "game ui",
+   "rung": "ui",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_ui, sound 5: the game's current last_5 (synthesised by make_ui_sounds.py), shown without its name",
+   "words": "ok (idk what this is)",
+   "reading": [],
+   "files": [
+    "assets/sfx/ui/last_5.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "assets/sfx/ui/last_5.wav": {
+     "sub": -13.3,
+     "body": -0.3,
+     "lowmid": -19.4,
+     "mid": -36.8,
+     "high": -51.0,
+     "sub_minus_body": -13.1,
+     "body_minus_mid": 36.5,
+     "over_2k_pct": 0.0,
+     "low_tone": -11.2,
+     "crest": 14.5,
+     "seconds": 0.48,
+     "attack_ms": 5,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 100
+    }
+   },
+   "heard": {
+    "assets/sfx/ui/last_5.wav": [
+     "a musical note 0.21",
+     "a drum 0.17",
+     "a heavy body blow 0.10"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_ui-6",
+   "date": "2026-12-06",
+   "verdict": "mixed",
+   "theme": "game ui",
+   "rung": "ui",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_ui, sound 6: the game's current ui_press (synthesised by make_ui_sounds.py), shown without its name",
+   "words": "ok (too retro sounding)",
+   "reading": [],
+   "files": [
+    "assets/sfx/ui/ui_press.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "assets/sfx/ui/ui_press.wav": {
+     "sub": -17.0,
+     "body": -0.7,
+     "lowmid": -11.9,
+     "mid": -13.0,
+     "high": -17.0,
+     "sub_minus_body": -16.3,
+     "body_minus_mid": 12.2,
+     "over_2k_pct": 2.8,
+     "low_tone": -17.8,
+     "crest": 16.7,
+     "seconds": 0.06,
+     "attack_ms": 0,
+     "lows_peak_after_ms": 5,
+     "lows_last_ms": 20
+    }
+   },
+   "heard": {
+    "assets/sfx/ui/ui_press.wav": [
+     "a drum 0.06",
+     "a whoosh 0.02",
+     "a heavy body blow 0.01"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_ui-7",
+   "date": "2026-12-06",
+   "verdict": "rejected",
+   "theme": "game ui",
+   "rung": "ui",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_ui, sound 7: the game's current ui_page (synthesised by make_ui_sounds.py), shown without its name",
+   "words": "bad (idk what this is)",
+   "reading": [],
+   "files": [
+    "assets/sfx/ui/ui_page.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "assets/sfx/ui/ui_page.wav": {
+     "sub": -28.8,
+     "body": -21.7,
+     "lowmid": -0.9,
+     "mid": -13.7,
+     "high": -8.5,
+     "sub_minus_body": -7.2,
+     "body_minus_mid": -8.0,
+     "over_2k_pct": 16.7,
+     "low_tone": -25.5,
+     "crest": 17.6,
+     "seconds": 0.06,
+     "attack_ms": 0,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 15
+    }
+   },
+   "heard": {
+    "assets/sfx/ui/ui_page.wav": [
+     "a wet splat 0.06",
+     "a whoosh 0.06",
+     "a punch 0.03"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_ui-8",
+   "date": "2026-12-06",
+   "verdict": "rejected",
+   "theme": "game ui",
+   "rung": "ui",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_ui, sound 8: the game's current cd_3 (synthesised by make_ui_sounds.py), shown without its name",
+   "words": "bad (too retro sounding)",
+   "reading": [],
+   "files": [
+    "assets/sfx/ui/cd_3.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "assets/sfx/ui/cd_3.wav": {
+     "sub": -23.7,
+     "body": -1.4,
+     "lowmid": -5.8,
+     "mid": -21.9,
+     "high": -26.4,
+     "sub_minus_body": -22.3,
+     "body_minus_mid": 20.5,
+     "over_2k_pct": 0.5,
+     "low_tone": -19.9,
+     "crest": 17.4,
+     "seconds": 0.24,
+     "attack_ms": 0,
+     "lows_peak_after_ms": 5,
+     "lows_last_ms": 65
+    }
+   },
+   "heard": {
+    "assets/sfx/ui/cd_3.wav": [
+     "a musical note 0.17",
+     "a drum 0.16",
+     "a bell or chime 0.06"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_ui-9",
+   "date": "2026-12-06",
+   "verdict": "rejected",
+   "theme": "game ui",
+   "rung": "ui",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_ui, sound 9: the game's current ui_deny (synthesised by make_ui_sounds.py), shown without its name",
+   "words": "bad (idk what this is)",
+   "reading": [],
+   "files": [
+    "assets/sfx/ui/ui_deny.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "assets/sfx/ui/ui_deny.wav": {
+     "sub": -18.1,
+     "body": -0.3,
+     "lowmid": -13.9,
+     "mid": -25.8,
+     "high": -39.1,
+     "sub_minus_body": -17.9,
+     "body_minus_mid": 25.5,
+     "over_2k_pct": 0.0,
+     "low_tone": -8.5,
+     "crest": 15.6,
+     "seconds": 0.19,
+     "attack_ms": 115,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 30
+    }
+   },
+   "heard": {
+    "assets/sfx/ui/ui_deny.wav": [
+     "a drum 0.08",
+     "a musical note 0.07",
+     "a heavy body blow 0.03"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_ui-10",
+   "date": "2026-12-06",
+   "verdict": "rejected",
+   "theme": "game ui",
+   "rung": "ui",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_ui, sound 10: the game's current ui_open (synthesised by make_ui_sounds.py), shown without its name",
+   "words": "bad (idk what this is)",
+   "reading": [],
+   "files": [
+    "assets/sfx/ui/ui_open.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "assets/sfx/ui/ui_open.wav": {
+     "sub": -15.6,
+     "body": -0.3,
+     "lowmid": -18.0,
+     "mid": -19.5,
+     "high": -23.0,
+     "sub_minus_body": -15.3,
+     "body_minus_mid": 19.2,
+     "over_2k_pct": 0.9,
+     "low_tone": -12.9,
+     "crest": 16.4,
+     "seconds": 0.23,
+     "attack_ms": 90,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 50
+    }
+   },
+   "heard": {
+    "assets/sfx/ui/ui_open.wav": [
+     "a punch 0.30",
+     "a whoosh 0.26",
+     "a wet splat 0.17"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_ui-11",
+   "date": "2026-12-06",
+   "verdict": "rejected",
+   "theme": "game ui",
+   "rung": "ui",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_ui, sound 11: the game's current ui_buy (synthesised by make_ui_sounds.py), shown without its name",
+   "words": "bad (too retro sounding)",
+   "reading": [],
+   "files": [
+    "assets/sfx/ui/ui_buy.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "assets/sfx/ui/ui_buy.wav": {
+     "sub": -25.0,
+     "body": -5.0,
+     "lowmid": -10.2,
+     "mid": -2.4,
+     "high": -19.3,
+     "sub_minus_body": -20.0,
+     "body_minus_mid": -2.5,
+     "over_2k_pct": 1.8,
+     "low_tone": -22.2,
+     "crest": 18.3,
+     "seconds": 0.31,
+     "attack_ms": 0,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 40
+    }
+   },
+   "heard": {
+    "assets/sfx/ui/ui_buy.wav": [
+     "a bell or chime 0.05",
+     "a musical note 0.04",
+     "a heavy body blow 0.03"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_ui-12",
+   "date": "2026-12-06",
+   "verdict": "mixed",
+   "theme": "game ui",
+   "rung": "ui",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_ui, sound 12: the game's current last_3 (synthesised by make_ui_sounds.py), shown without its name",
+   "words": "ok (idk what this is)",
+   "reading": [],
+   "files": [
+    "assets/sfx/ui/last_3.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "assets/sfx/ui/last_3.wav": {
+     "sub": -13.4,
+     "body": -0.5,
+     "lowmid": -11.9,
+     "mid": -34.7,
+     "high": -49.5,
+     "sub_minus_body": -12.8,
+     "body_minus_mid": 34.2,
+     "over_2k_pct": 0.0,
+     "low_tone": -11.6,
+     "crest": 15.1,
+     "seconds": 0.47,
+     "attack_ms": 5,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 130
+    }
+   },
+   "heard": {
+    "assets/sfx/ui/last_3.wav": [
+     "a musical note 0.25",
+     "a drum 0.18",
+     "a heavy body blow 0.10"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_ui-13",
+   "date": "2026-12-06",
+   "verdict": "rejected",
+   "theme": "game ui",
+   "rung": "ui",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_ui, sound 13: the game's current last_2 (synthesised by make_ui_sounds.py), shown without its name",
+   "words": "bad (too retro sounding)",
+   "reading": [],
+   "files": [
+    "assets/sfx/ui/last_2.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "assets/sfx/ui/last_2.wav": {
+     "sub": -13.4,
+     "body": -0.7,
+     "lowmid": -9.7,
+     "mid": -31.0,
+     "high": -46.9,
+     "sub_minus_body": -12.6,
+     "body_minus_mid": 30.3,
+     "over_2k_pct": 0.0,
+     "low_tone": -16.2,
+     "crest": 14.2,
+     "seconds": 0.7,
+     "attack_ms": 5,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 125
+    }
+   },
+   "heard": {
+    "assets/sfx/ui/last_2.wav": [
+     "a drum 0.19",
+     "a musical note 0.17",
+     "a bell or chime 0.11"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_ui-14",
+   "date": "2026-12-06",
+   "verdict": "rejected",
+   "theme": "game ui",
+   "rung": "ui",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_ui, sound 14: the game's current ring_out (synthesised by make_ui_sounds.py), shown without its name",
+   "words": "bad (too retro sounding)",
+   "reading": [],
+   "files": [
+    "assets/sfx/ui/ring_out.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "assets/sfx/ui/ring_out.wav": {
+     "sub": -36.1,
+     "body": -0.5,
+     "lowmid": -10.0,
+     "mid": -26.1,
+     "high": -38.5,
+     "sub_minus_body": -35.6,
+     "body_minus_mid": 25.7,
+     "over_2k_pct": 0.0,
+     "low_tone": -19.8,
+     "crest": 15.5,
+     "seconds": 0.14,
+     "attack_ms": 5,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 50
+    }
+   },
+   "heard": {
+    "assets/sfx/ui/ring_out.wav": [
+     "a musical note 0.16",
+     "a drum 0.08",
+     "a punch 0.06"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_ui-16",
+   "date": "2026-12-06",
+   "verdict": "rejected",
+   "theme": "game ui",
+   "rung": "ui",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_ui, sound 16: the game's current ui_close (synthesised by make_ui_sounds.py), shown without its name",
+   "words": "bad (too retro sounding)",
+   "reading": [],
+   "files": [
+    "assets/sfx/ui/ui_close.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "assets/sfx/ui/ui_close.wav": {
+     "sub": -19.0,
+     "body": -0.4,
+     "lowmid": -14.5,
+     "mid": -17.5,
+     "high": -16.4,
+     "sub_minus_body": -18.6,
+     "body_minus_mid": 17.1,
+     "over_2k_pct": 3.3,
+     "low_tone": -8.2,
+     "crest": 14.8,
+     "seconds": 0.11,
+     "attack_ms": 15,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 35
+    }
+   },
+   "heard": {
+    "assets/sfx/ui/ui_close.wav": [
+     "a whoosh 0.18",
+     "a drum 0.14",
+     "a musical note 0.12"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_ui-17",
+   "date": "2026-12-06",
+   "verdict": "rejected",
+   "theme": "game ui",
+   "rung": "ui",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_ui, sound 17: the game's current cd_2 (synthesised by make_ui_sounds.py), shown without its name",
+   "words": "bad (too retro sounding)",
+   "reading": [],
+   "files": [
+    "assets/sfx/ui/cd_2.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "assets/sfx/ui/cd_2.wav": {
+     "sub": -23.0,
+     "body": -1.4,
+     "lowmid": -5.7,
+     "mid": -22.3,
+     "high": -26.1,
+     "sub_minus_body": -21.6,
+     "body_minus_mid": 20.9,
+     "over_2k_pct": 0.4,
+     "low_tone": -25.6,
+     "crest": 16.0,
+     "seconds": 0.25,
+     "attack_ms": 5,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 65
+    }
+   },
+   "heard": {
+    "assets/sfx/ui/cd_2.wav": [
+     "a drum 0.17",
+     "a musical note 0.17",
+     "an explosion 0.11"
+    ]
+   }
+  },
+  {
+   "id": "sort-game_ui-18",
+   "date": "2026-12-06",
+   "verdict": "mixed",
+   "theme": "game ui",
+   "rung": "ui",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round game_ui, sound 18: the game's current last_4 (synthesised by make_ui_sounds.py), shown without its name",
+   "words": "ok (idk what this is)",
+   "reading": [],
+   "files": [
+    "assets/sfx/ui/last_4.wav"
+   ],
+   "source": "chat 2026-12-06, sort line, on headphones",
+   "numbers": {
+    "assets/sfx/ui/last_4.wav": {
+     "sub": -13.4,
+     "body": -0.5,
+     "lowmid": -12.4,
+     "mid": -35.1,
+     "high": -50.1,
+     "sub_minus_body": -13.0,
+     "body_minus_mid": 34.6,
+     "over_2k_pct": 0.0,
+     "low_tone": -10.9,
+     "crest": 14.5,
+     "seconds": 0.48,
+     "attack_ms": 5,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 130
+    }
+   },
+   "heard": {
+    "assets/sfx/ui/last_4.wav": [
+     "a musical note 0.23",
+     "a drum 0.21",
+     "a heavy body blow 0.11"
+    ]
+   }
   }
  ],
  "references": [
@@ -18616,8 +19313,8 @@
    "about": "sorting rounds game_kits (12 kit skill sounds the game plays now, AI-generated, each beside up to three sounds from the approved bank, blind) and game_ui (17 synthesised menu and countdown sounds)",
    "expect": "Kits: in the eight groups that have bank candidates, the game's current sound is marked below the best bank candidate in at least six; of the four with no candidate, at most one current sound is good. UI: under a third good.",
    "why": "The AI-generated source scored 3 % in earlier rounds and the bank sounds were each marked good once; but a bank mark was for another moment, so a few will not fit",
-   "outcome": "Kits only so far (game_ui not yet marked). Of the eight roles with bank candidates the game's current sound was below the best candidate in five (fire_blast, beast_rake, trick_whoosh, wind_pop, dragon_wing), level in one (bruiser_quake: both good) and ABOVE in two (fire_launch, bruiser_tackle): I had said at least six. Three AI-generated current sounds were marked good, against that source's 3 % before. Of the four roles with no candidate, none was good, as guessed. The same bank sound got different marks in two moments twice (a fire burst good for the fireball, ok for the launch; an explosion good for the fireball, bad for the launch). Repeated notes: 'no impact' five times; a whoosh for a body movement 'too sharp and short, like a fist swing' four times.",
-   "right": null
+   "outcome": "Kits only so far (game_ui not yet marked). Of the eight roles with bank candidates the game's current sound was below the best candidate in five (fire_blast, beast_rake, trick_whoosh, wind_pop, dragon_wing), level in one (bruiser_quake: both good) and ABOVE in two (fire_launch, bruiser_tackle): I had said at least six. Three AI-generated current sounds were marked good, against that source's 3 % before. Of the four roles with no candidate, none was good, as guessed. The same bank sound got different marks in two moments twice (a fire burst good for the fireball, ok for the launch; an explosion good for the fireball, bad for the launch). Repeated notes: 'no impact' five times; a whoosh for a body movement 'too sharp and short, like a fist swing' four times. UI: 0 good of 17, 5 ok, 12 bad: 'too retro sounding' ten times, 'not exciting, not fitting for a combat game' once, and 'idk what this is' six times, because the page did not say what each sound is for.",
+   "right": "partly"
   }
  ],
  "limits": [
