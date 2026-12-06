@@ -1,0 +1,325 @@
+--!strict
+-- The balance sheet: `lune run balance_sheet [out file]` (default study/balance/sheet.md)
+--
+-- What every punch does, worked out by the game's own rules (Core/HitRules, Core/Moves) from the game's own
+-- numbers (Config/CombatConfig, Config/GameConfig), so it can never drift from what is played. For each punch:
+-- what it costs to throw (time to set up, time it commits you), what it does to whoever it lands on (how long they
+-- are locked, how hard they are thrown, how far that slides them), how big its hit area is, and who can act first
+-- afterwards. Then the same for each class, the arena it is thrown in, and the kits' skills as their settings
+-- stand. It changes nothing: it only reads and prints.
+
+local fs = require("@lune/fs")
+local process = require("@lune/process")
+local CombatConfig = require("../src/shared/Config/CombatConfig")
+local GameConfig = require("../src/shared/Config/GameConfig")
+local HitRules = require("../src/shared/Core/HitRules")
+local Moves = require("../src/shared/Core/Moves")
+
+local out = process.args[1] or "study/balance/sheet.md"
+local C: any = CombatConfig
+local game_: any = table.clone(GameConfig :: any)
+local RULES: any = C.Punch
+local HITS: number = C.Overrides.Punch.ComboHits
+local MOVE: any = C.Movement
+local DECAY: number = MOVE.KnockbackDecay
+local lines: { string } = {}
+
+local function say(text: string?)
+	lines[#lines + 1] = text or ""
+end
+local function f2(x: number): string
+	return string.format("%.2f", x)
+end
+local function f0(x: number): string
+	return string.format("%.0f", x)
+end
+
+-- How far a knock of `launch` studs/s slides someone along the floor before it has faded (nobody resisting).
+local function slide(launch: number): number
+	return launch * launch / (2 * DECAY)
+end
+-- How long until the knock lock lets a knocked fighter dash or jump (Moves.knockWait), from the hit.
+local function knockLock(launch: number): number
+	return Moves.knockWait(C.Knock, launch, DECAY)
+end
+
+type Row = {
+	name: string,
+	how: string, -- what it takes to throw it
+	setup: number, -- seconds of setting up before the throw (holding, or landing the hits before it)
+	kind: string,
+	step: number,
+	charge: number,
+	speed: number,
+}
+
+local function punchRow(class: any, row: Row): { string }
+	local kind: any = row.kind
+	local outcome = Moves.classOutcome(
+		class,
+		HitRules.outcome(RULES, kind, row.step, HITS, row.charge, row.speed),
+		kind == "charged"
+	)
+	local timing = HitRules.timing(C.Timing, kind, row.step, HITS, row.charge)
+	local windupPace, recoveryPace = HitRules.pace(class, kind, false, row.step)
+	local startup = timing.startup * windupPace
+	local recovery = (timing.recovery + timing.extra) * recoveryPace
+	-- From contact (the start of the active time): the attacker is free after the rest of the swing; the victim after
+	-- the hitstun. Positive: the attacker acts first by that long.
+	local attackerFree = timing.active + recovery
+	local advantage = outcome.hitstun - attackerFree
+	return {
+		row.name,
+		row.how,
+		f2(row.setup),
+		f2(startup),
+		f2(startup + timing.active + recovery),
+		f2(outcome.hitstun),
+		if outcome.launch > 0 then f0(outcome.launch) else "-",
+		if outcome.launch > 0 then f0(slide(outcome.launch)) else "-",
+		if outcome.launch > 0
+			then f2(math.max(knockLock(outcome.launch), outcome.hitstun))
+			else f2(outcome.hitstun),
+		(if advantage >= 0 then "+" else "") .. f2(advantage),
+		`{f2(outcome.reach)} x {f2(outcome.width)}`,
+		f0(outcome.stagger),
+	}
+end
+
+local HEAD = {
+	"Punch",
+	"What it takes",
+	"Set-up s",
+	"Startup s",
+	"Whole swing s",
+	"Victim stunned s",
+	"Launch studs/s",
+	"Slides studs",
+	"Victim can't dash or jump s",
+	"Attacker acts first by s",
+	"Hit area (reach x width)",
+	"Stagger",
+}
+local function table_(head: { string }, rows: { { string } })
+	say("| " .. table.concat(head, " | ") .. " |")
+	local rule = {}
+	for _ in head do
+		rule[#rule + 1] = "---"
+	end
+	say("| " .. table.concat(rule, " | ") .. " |")
+	for _, row in rows do
+		say("| " .. table.concat(row, " | ") .. " |")
+	end
+	say()
+end
+
+-- A string's three hits before the last: each can be thrown this soon after the one before.
+local function lightCycle(class: any): number
+	local t = HitRules.timing(C.Timing, "chain", 1, HITS, 0)
+	local w, r = HitRules.pace(class, "chain", false, 1)
+	return t.startup * w + t.active + t.recovery * r
+end
+-- Seconds of holding Shift and running, from a standstill at the starting meter, to reach `speed`.
+local function timeToSpeed(speed: number): number
+	local meter: any = C.Meter
+	local startTop = meter.MinSpeed + (meter.MaxSpeed - meter.MinSpeed) * meter.Start / meter.Max
+	local accel: number = MOVE.Acceleration
+	if speed <= startTop then
+		return speed / accel
+	end
+	-- the meter has to rise first: the top speed climbs with it, and the body can only follow as fast as it speeds up
+	local topPerSecond = (meter.MaxSpeed - meter.MinSpeed) * meter.FillPerSecond / meter.Max
+	local reachStart = startTop / accel
+	return reachStart + (speed - startTop) / math.min(accel, topPerSecond)
+end
+
+local function rowsFor(class: any): { Row }
+	local cycle = lightCycle(class)
+	local rows: { Row } = {
+		{
+			name = "String hit 1 to 3",
+			how = "tap M1",
+			setup = 0,
+			kind = "chain",
+			step = 1,
+			charge = 0,
+			speed = 0,
+		},
+		{
+			name = "String's last hit",
+			how = "land three hits first",
+			setup = cycle * (HITS - 1),
+			kind = "chain",
+			step = HITS,
+			charge = 0,
+			speed = 0,
+		},
+	}
+	for _, speed in { RULES.MomentumSpeed, 60, 75, 100 } do
+		rows[#rows + 1] = {
+			name = `Running punch at {speed}`,
+			how = "tap M1 while that fast",
+			setup = timeToSpeed(speed),
+			kind = "momentum",
+			step = HITS,
+			charge = 0,
+			speed = speed,
+		}
+	end
+	for _, share in { 0.02, 0.5, 1 } do
+		for _, speed in { 0, 100 } do
+			rows[#rows + 1] = {
+				name = `Charged {f0(share * 100)} %{if speed > 0
+					then ` at {speed}`
+					else ", standing"}`,
+				how = `hold M1 {f2(RULES.TapSeconds + RULES.ChargeSeconds * share)} s`,
+				setup = RULES.TapSeconds + RULES.ChargeSeconds * share + (if speed > 0
+					then timeToSpeed(speed)
+					else 0),
+				kind = "charged",
+				step = HITS,
+				charge = share,
+				speed = speed,
+			}
+		end
+	end
+	return rows
+end
+
+say("# The balance sheet")
+say()
+say(
+	"Made by `lune run balance_sheet` from the game's own rules and numbers. Do not edit: run it again."
+)
+say()
+say(
+	"How to read it. **Set-up** is what you must do before the punch is thrown (hold the button, build speed, or land"
+)
+say(
+	"the hits before it). **Startup** is from the throw to when it can hit. **Whole swing** is how long the throw"
+)
+say(
+	"commits you if it hits. **Slides** is how far the launch carries someone along the floor if they do nothing."
+)
+say(
+	"**Attacker acts first by** is counted from the hit: positive means whoever landed it moves first."
+)
+say()
+say(
+	`A string hit can follow the one before after {f2(lightCycle(Moves.class(C.Classes, nil)))} s. Knocks fade by {f0(
+		DECAY
+	)} studs/s every second.`
+)
+say(
+	`The arena starts {f0(game_.Arena and game_.Arena.StartRadius or 0)} studs in radius and shrinks to {f0(
+		game_.Arena and game_.Arena.FinalStageRadius or 0
+	)}; a fighter is out {f0(game_.Arena and game_.Arena.PlayAreaMargin or 0)} studs past its edge or on falling off it.`
+)
+say()
+
+for _, name in C.Classes.Order do
+	local class = Moves.class(C.Classes, name)
+	say(`## {name}`)
+	say()
+	local rows = {}
+	for _, row in rowsFor(class) do
+		rows[#rows + 1] = punchRow(class, row)
+	end
+	table_(HEAD, rows)
+end
+
+-- THE OTHER MOVES AND THE SKILLS, as their settings stand (not worked through rules: each has its own code).
+local function dump(title: string, value: any, keys: { string })
+	if type(value) ~= "table" then
+		return
+	end
+	local names = {}
+	for name, entry in value do
+		if type(entry) == "table" then
+			names[#names + 1] = name
+		end
+	end
+	table.sort(names)
+	if #names == 0 then
+		return
+	end
+	say(`## {title}`)
+	say()
+	local head = { "Name" }
+	for _, key in keys do
+		head[#head + 1] = key
+	end
+	local rows = {}
+	for _, name in names do
+		local entry = value[name]
+		local row = { name }
+		local any = false
+		for _, key in keys do
+			local v = entry[key]
+			if type(v) == "number" then
+				row[#row + 1] = if v == math.floor(v) then tostring(v) else f2(v)
+				any = true
+			else
+				row[#row + 1] = "-"
+			end
+		end
+		if any then
+			rows[#rows + 1] = row
+		end
+	end
+	table_(head, rows)
+end
+local SKILL_KEYS = {
+	"Cooldown",
+	"Startup",
+	"Recovery",
+	"Launch",
+	"Hitstun",
+	"Stagger",
+	"Radius",
+	"Range",
+	"Speed",
+	"Seconds",
+}
+dump("The kits' skills (Config/CombatConfig.Specials), as set", C.Specials, SKILL_KEYS)
+dump(
+	"Other moves (top-level settings with a launch or a hitstun)",
+	(function()
+		local found = {}
+		for name, entry in C do
+			if
+				type(entry) == "table"
+				and name ~= "Specials"
+				and name ~= "Classes"
+				and name ~= "Punch"
+			then
+				if
+					type(entry.Launch) == "number"
+					or type(entry.Hitstun) == "number"
+					or type(entry.LaunchMin) == "number"
+				then
+					found[name] = entry
+				end
+			end
+		end
+		return found
+	end)(),
+	{
+		"Cooldown",
+		"Startup",
+		"Recovery",
+		"Launch",
+		"LaunchMin",
+		"LaunchMax",
+		"Hitstun",
+		"Stagger",
+		"Lift",
+	}
+)
+
+local folder = out:match("^(.*)/[^/]+$")
+if folder and not fs.isDir(folder) then
+	fs.writeDir(folder)
+end
+fs.writeFile(out, table.concat(lines, "\n") .. "\n")
+print(`balance sheet written to {out} ({#lines} lines)`)
