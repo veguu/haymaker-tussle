@@ -1837,4 +1837,165 @@ Sets.Bruiser = build({
 	},
 })
 
+-- BRUISER'S HIT (2026-12-05), from ONE reference: Heroes Battlegrounds' Human Architect, the only true stone M1 found
+-- (study/refs/vfx_m1/bruiser/sheets/arch_h1..h4a; the comparison is kept there too).
+-- WHAT THAT REFERENCE DOES: hits one to three are plain. The victim flashes white, a few thin white dashes fly out,
+-- a thin arc opens round the body and small pale bits scatter; nothing says stone yet. THE LAST HIT is where the stone
+-- is: dark, solid, sharp spikes burst out of the floor just behind the victim, leaning away from the blow, the tallest
+-- about the victim's height; they stand for about a third of a second on a low skirt of dust and then go.
+-- So the plain hit here is small and pale, and the kit's own piece is the spikes on the last hit. They are SOLID
+-- (KitModels' erupt: Blender-made pieces that burst from the floor), placed by M1Play from `spikes` below.
+-- A STAND-IN, said plainly: there is no stone spike piece yet, so these are the ice kit's spike meshes with their ice
+-- skin taken off, in dark slate. A proper stone spike with its own Blender texture should replace them.
+do
+	local P = Sets.Bruiser.palette
+	P.stone = Color3.fromRGB(52, 48, 52)
+	P.dustSoft = Color3.fromRGB(150, 140, 130)
+	Sets.Bruiser.hit = {
+		{
+			name = "flash",
+			tex = Lib.MxGlow,
+			at = "torso",
+			size = { { 0, 1.5 }, { 1, 1.1 } },
+			life = { 0.05 },
+			count = 1,
+			colour = "white",
+			bright = 3,
+			emit = 1,
+			transp = { { 0, 0.55 }, { 1, 1 } },
+			z = 1.9,
+		},
+		{
+			-- the small pale burst at the contact
+			name = "pop",
+			tex = Lib.PfHitBurst,
+			at = "torso",
+			size = { { 0, 0.6 }, { 0.12, 1.4 }, { 1, 1.4 } },
+			life = { 0.18 },
+			count = 1,
+			colour = "hot",
+			bright = 2.2,
+			emit = 0.5,
+			transp = { { 0, 0 }, { 0.6, 0 }, { 1, 1 } },
+			rot = { -180, 180 },
+			z = 2,
+			hot = true,
+		},
+		{
+			-- the thin arc round the body: two tapered arcs at their own turns, not a ring
+			name = "arcs",
+			tex = Lib.Crescent19,
+			at = "torso",
+			size = { { 0, 0.95 }, { 0.12, 1.7 }, { 1, 1.72 } },
+			life = { 0.24 },
+			count = 2,
+			colour = "hot",
+			bright = 2.4,
+			emit = 0.8,
+			transp = { { 0, 0 }, { 0.5, 0.1 }, { 1, 1 } },
+			rot = { -180, 180 },
+			z = 1.6,
+		},
+		{
+			name = "dashes",
+			tex = Lib.PfStreak,
+			at = "torso",
+			orient = "along",
+			size = { { 0, 0.4, 0.05 }, { 0.1, 0.85, 0.1 }, { 0.5, 0.45, 0.06 }, { 1, 0 } },
+			life = { 0.2, 0.32 },
+			count = 10,
+			colour = "white",
+			bright = 4,
+			emit = 1,
+			transp = { { 0, 0 }, { 0.5, 0 }, { 1, 1 } },
+			speed = { 16, 24 },
+			drag = 25,
+			spread = { 180, 180 },
+			z = 1.5,
+			hot = true,
+		},
+		{
+			-- small sandy bits scattered with the dashes
+			name = "grit",
+			tex = Lib.OffCenteredSpec17,
+			at = "torso",
+			size = { { 0, 0.08 }, { 0.2, 0.16, 0.05 }, { 1, 0 } },
+			life = { 0.3, 0.5 },
+			count = 8,
+			colour = "light",
+			bright = 2,
+			emit = 0.4,
+			speed = { 14, 30 },
+			drag = 25,
+			accel = Vector3.new(0, -6, 0),
+			spread = { 180, 180 },
+			z = 1.4,
+		},
+		-- the last hit: the dust skirt the spikes stand on (the spikes themselves are `spikes`, below)
+		{
+			name = "skirt",
+			tex = Lib.WispTornGrey,
+			at = "feet",
+			size = { { 0, 0.8 }, { 0.15, 1.4, 0.2 }, { 1, 1.4, 0.2 } },
+			life = { 0.45, 0.6 },
+			count = 4,
+			colour = "dustSoft",
+			bright = 1,
+			emit = 0,
+			transp = { { 0, 0.45 }, { 0.5, 0.6 }, { 1, 1 } },
+			speed = { 8, 14 },
+			drag = 25,
+			spread = { 80, 80 },
+			rot = { -180, 180 },
+			z = 0.3,
+			finisher = true,
+		},
+	}
+	-- The spikes of the last hit. Each: which piece, how tall (studs), how far behind the victim and to the side
+	-- (studs), how far it leans away from the blow (degrees), its turn, and its delay (seconds).
+	Sets.Bruiser.spikes = {
+		hold = 0.34,
+		colour = P.stone,
+		material = Enum.Material.Slate,
+		pieces = {
+			{
+				name = "Ice_SpikeTall",
+				tall = 5.2,
+				back = 2.6,
+				side = 0,
+				lean = 26,
+				yaw = 10,
+				delay = 0,
+			},
+			{
+				name = "Ice_SpikeThick",
+				tall = 4,
+				back = 1.7,
+				side = 1.2,
+				lean = 30,
+				yaw = 70,
+				delay = 0.02,
+			},
+			{
+				name = "Ice_SpikeTall",
+				tall = 3.4,
+				back = 3.7,
+				side = -1,
+				lean = 34,
+				yaw = 140,
+				delay = 0.03,
+			},
+			{
+				name = "Ice_SpikeThick",
+				tall = 2.6,
+				back = 1.3,
+				side = -1.3,
+				lean = 38,
+				yaw = 200,
+				delay = 0.05,
+			},
+		},
+	}
+end
+
 return Sets

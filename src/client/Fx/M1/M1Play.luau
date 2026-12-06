@@ -10,6 +10,7 @@
 local RunService = game:GetService("RunService")
 
 local FxKit = require(script.Parent.Parent.FxKit)
+local KitModels = require(script.Parent.Parent.KitModels)
 local M1Fx = require(script.Parent.M1Fx)
 
 local KITS: { [string]: any } = {
@@ -521,6 +522,36 @@ function M1Play.hit(target: Model, attacker: Model?, _strength: number): boolean
 		end
 	end
 	M1Fx.play(torso, layers, kit.palette, anchors, o)
+	-- A kit's last hit may raise SOLID pieces out of the floor behind the victim (`spikes`: the Bruiser's stone).
+	-- Decoration only, and never allowed to stop the hit: a missing piece or floor just means no spikes.
+	local spikes = kit.spikes
+	if spikes and o.finisher and floor then
+		local side = away:Cross(UP)
+		for _, piece in spikes.pieces do
+			pcall(function()
+				local base = KitModels.rooted(
+					floor + away * piece.back + side * piece.side,
+					away,
+					piece.lean,
+					piece.yaw
+				)
+				KitModels.erupt(
+					piece.name,
+					piece.tall,
+					base,
+					piece.delay,
+					spikes.hold,
+					spikes.colour,
+					spikes.material,
+					0,
+					nil,
+					nil,
+					nil,
+					true
+				)
+			end)
+		end
+	end
 	return true
 end
 

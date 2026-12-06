@@ -605,7 +605,7 @@ end
 --- Bursts the piece `name` out of the floor. `base` is where its root sits, with +Y the way it
 --- points. It arrives `delay` seconds from now, stands `hold` seconds, then sinks. Between its two
 --- white flashes it has `colour`, `material` and `transparency`. With `breaks` it leaves by breaking
---- into flying chunks instead of sinking. With `glow` it glows from inside.
+--- into flying chunks instead of sinking. With `glow` it glows from inside. With `bare` it has no skin of its own.
 function KitModels.erupt(
 	name: string,
 	height: number,
@@ -617,9 +617,19 @@ function KitModels.erupt(
 	transparency: number?,
 	breaks: Break?,
 	glow: boolean?,
-	vanish: boolean?
+	vanish: boolean?,
+	bare: boolean?
 )
 	local part, size = KitModels.piece(name, height)
+	-- `bare`: the piece without its own skin, so `colour` and `material` are all it shows (the Bruiser's stone spikes
+	-- are the ice spikes' shapes with the ice taken off, until a stone piece exists)
+	if bare then
+		local skin = skins[part]
+		if skin then
+			skins[part] = nil
+			skin:Destroy()
+		end
+	end
 	if glow then
 		addGlow(part, size)
 	end
