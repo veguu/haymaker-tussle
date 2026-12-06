@@ -376,6 +376,22 @@ function FxController:ClashRepel(target: Model, attacker: Model)
 	Sfx.play("punch_hit", rootT, PITCH_VARY, { volume = 0.55 })
 end
 
+--- A hit landing on `target`'s guard: a small fan of white dashes between the two (Fx/ClashFx), with the
+--- sounds a blocked hit has always had.
+function FxController:BlockHit(target: Model, attacker: Model)
+	local rootT = target:FindFirstChild("HumanoidRootPart") :: BasePart? -- lihfolk-ignore: findfirstchild-chain (a type cast, nil-checked just below)
+	local rootA = attacker:FindFirstChild("HumanoidRootPart") :: BasePart? -- lihfolk-ignore: findfirstchild-chain (a type cast, nil-checked just below)
+	if not rootT or not rootA then
+		return
+	end
+	local line =
+		Vector3.new(rootA.Position.X - rootT.Position.X, 0, rootA.Position.Z - rootT.Position.Z)
+	local back = if line.Magnitude > 0.01 then line.Unit else rootA.CFrame.LookVector
+	ClashFx.block(rootT.Position + back * math.min(line.Magnitude / 2, 2))
+	Sfx.play("punch_crack", rootT, PITCH_VARY, { volume = 0.8 })
+	Sfx.play("punch_hit", rootT, PITCH_VARY, { volume = 0.55 })
+end
+
 -- A camera hit that fades to exactly nothing: a shake and a quick widen of the view. This is the only
 -- thing that moves the camera for effect, and it only adds to what's there.
 function FxController:CameraKick(size: number)

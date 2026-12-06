@@ -23,8 +23,8 @@ local FxKit = require(script.Parent.FxKit)
 local ClashFx = {}
 
 -- 2026-12-05, the remake of every effect: the same two effects from library textures instead of the
--- self-drawn FxKit ones. Today PULSE is what a landed counter shows and REPEL what a blocked hit shows
--- (MoveController, DefenceResult).
+-- self-drawn FxKit ones. Today PULSE is also what a landed counter shows (MoveController, DefenceResult);
+-- a blocked hit has its own effect, BLOCK.
 local Tex = {
 	Arc = Lib.VsGroundWind.id, -- a thin broken circle of tapered crescents
 	Glow = Lib.MxGlow.id, -- a soft round glow
@@ -148,6 +148,41 @@ local repels = FxKit.pool("HT_ClashRepelFx", 3, function(parent, add)
 	return { center = center, lines = lines }
 end)
 
+-- BLOCK: a hit landing on a guard. From ONE reference, picked by the owner on 2026-12-05 ("C looks good
+-- for the block"): the block in Jujutsu Shenanigans (PhonyCide's "[JJS FUNDAMENTALS] Blocking", YouTube
+-- RpJWFrhU63g, 0:44; study/refs/vfx_block/C_zoom.jpg). A fan of about a dozen short soft white dashes
+-- round an empty middle, a torso wide, there at full size on the first frame; it hangs where it is and
+-- fades in a fifth of a second. Nothing else: no ring, no star, no flash.
+local blocks = FxKit.pool("HT_BlockFx", 4, function(parent, add)
+	local center = FxKit.hiddenPart("HT_Block", Vector3.new(0.2, 0.2, 0.2), parent)
+	local dashes = add(
+		center,
+		"Dashes",
+		Tex.Streak,
+		13,
+		0,
+		keys(0, 0.9, 0.15, 1.1, 1, 1.2),
+		{ speed = NumberRange.new(30, 38) }
+	)
+	dashes.Orientation = Enum.ParticleOrientation.VelocityParallel
+	dashes.SpreadAngle = Vector2.new(180, 180)
+	dashes.Drag = 25 -- thrown hard and stopped at once: about a stud out, then it hangs
+	dashes.Lifetime = NumberRange.new(0.2, 0.26)
+	dashes.Squash = NumberSequence.new(0.2)
+	dashes.LightEmission = 0.6
+	dashes.Brightness = 3
+	dashes.Transparency = fade(0, 0.05, 0.4, 0.25, 1, 1)
+	return { center = center }
+end)
+
+--- A hit landing on a guard at `position`. `scale` and `show` are 1 if nil.
+function ClashFx.block(position: Vector3, scale: number?, show: number?)
+	local rig = blocks.take()
+	local center = rig.parts.center :: Part
+	center.CFrame = CFrame.new(position)
+	FxKit.fire(rig, scale or 1, nil, nil, nil, show)
+end
+
 --- Two of a clash's punches meeting at `position`.
 function ClashFx.pulse(position: Vector3)
 	local rig = pulses.take()
@@ -176,6 +211,7 @@ end
 function ClashFx.preload()
 	pulses.preload()
 	repels.preload()
+	blocks.preload()
 end
 
 return ClashFx

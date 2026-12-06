@@ -987,7 +987,7 @@ function MoveController:KnitStart()
 					-- The guard rocks under the blow (design/kits/block_rock_blueprint_v1.md), seen by everyone.
 					anim:BlockRock(defender)
 					if theirs then
-						fx:ClashRepel(defender, attacker)
+						fx:BlockHit(defender, attacker)
 					end
 					if mine then
 						note("BLOCKED")
