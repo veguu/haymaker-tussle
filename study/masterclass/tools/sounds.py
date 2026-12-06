@@ -88,10 +88,15 @@ def thunder():
         # 0:27:1.3 27:50:1.4 50:66:3 66:72:2 72:84:3 84:90:1 90:96:3 96:124:1.6 124:240:1), which puts the leap on film frame 35, the cloud from 45, the bolt on 115,
         # the curl 127 to 163, the fall 163 to 169 and the landing on 169. With that room the sounds play nearly whole: the leap all of it, the charge for 1.1 s and
         # cut dead two frames before the bolt, the bolt for 0.7 s, then a real silence of five frames before the landing.
-        D=lambda n: L("thunder1/"+n); m=Mix(8.5); sm=D("smash_118831161874739"); sm=cutfade(sm,max(0.,loud_at(sm)-.07),len(sm)/48000,out=.05,inn=.01); boom(m,sm,169,-5)
-        lp=D("leap_111267269494887"); boom(m,lp,35,as_loud(lp,sm,-5,-12))
-        cl=cutfade(D("cloud_118476866023708"),0,68/60,out=.03); m.put(cl/np.abs(cl).max(),45,as_loud(cl,sm,-5,-11),at=0.)
-        bo=cutfade(D("bolt_71871380893527"),0,.72,out=.25); boom(m,bo,115,as_loud(bo,sm,-5,-6)); return m
+        # The owner on that test: "u made the pacing for the startup too long; the leap is slow and the charge is also slow. what i mean is i want there to be more of
+        # a delay between the move finishing charging and the person attacking, to show that the power is heavy and cannot be thrown/handled easily".
+        # Version 2: the squat and the rise at their own speed, the hang 1.3 times; the time goes AFTER the bolt, into the curl (12 frames become 60: one second of
+        # holding the power). Pieces 0:50:1 50:66:1.3 66:72:1.5 72:84:5 84:90:1 90:96:3 96:124:1.6 124:240:1 : leap 27, cloud 34, bolt 71, curl 80 to 140, landing 146.
+        # The bolt plays whole and dies away over the hold; the last frames before the fall are silent.
+        D=lambda n: L("thunder1/"+n); m=Mix(8.5); sm=D("smash_118831161874739"); sm=cutfade(sm,max(0.,loud_at(sm)-.07),len(sm)/48000,out=.05,inn=.01); boom(m,sm,146,-5)
+        lp=cutfade(D("leap_111267269494887"),0,.62,out=.25); boom(m,lp,27,as_loud(lp,sm,-5,-12))
+        cl=cutfade(D("cloud_118476866023708"),0,35/60,out=.03); m.put(cl/np.abs(cl).max(),34,as_loud(cl,sm,-5,-11),at=0.)
+        bo=cutfade(D("bolt_71871380893527"),0,1.0,out=.35); boom(m,bo,71,as_loud(bo,sm,-5,-6)); return m
     D=lambda n: L("thunder1/"+n); m=Mix(6.5); sm=D(os.environ.get("THUNDER_SMASH","smash_118831161874739")); sm=cutfade(sm,max(0.,loud_at(sm)-.07),len(sm)/48000,out=.05,inn=.01); boom(m,sm,90,-5)   # its crackle lead-in began on frame 82, over the curl: it now starts on 86, with the fall
     lp=cutfade(D("leap_111267269494887"),0,.55,out=.22); boom(m,lp,27,as_loud(lp,sm,-5,-12))
     cl=cutfade(D("cloud_118476866023708"),0,.5,out=.03); m.put(cl/np.abs(cl).max(),34,as_loud(cl,sm,-5,-12),at=0.)
