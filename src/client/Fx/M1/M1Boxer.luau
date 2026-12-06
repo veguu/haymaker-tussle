@@ -55,7 +55,6 @@ return {
 		hot = C(255, 244, 205), -- cream
 		yellow = C(255, 214, 70), -- the burst's edge: a clear yellow, never orange
 		ink = C(36, 30, 26), -- the dark dashes
-		dust = C(226, 216, 200), -- pale warm grey: the puff of dust a blow knocks out
 	},
 
 	-- From the swing's start to its strike, on the punching hand. Only before the last hit of a string.
@@ -153,7 +152,9 @@ return {
 	-- THE OWNER'S OWN LIST of where the burst feel comes from (2026-12-05): "flying particles, quickly expanding cores,
 	-- bursting smoke/dust, extra flying particles (some shards, some sparks) and fading textures, flying particles
 	-- having drag so they dont go too far, flipbooks like wisps, smoke". So: the core EXPANDS in two frames (it was
-	-- born full and shrank), a dust burst and shards were added, and pieces fade out, not only shrink.
+	-- born full and shrank), shards were added, and pieces fade out, not only shrink. A dust burst was added too and
+	-- taken out the same day: "remove these weird grey blobs this is not what i meant by dust ... transparent clouds
+	-- that are just there for extrea flavor they shouldnt be that visible. dont just add stuff on for no reason".
 	-- No ring: the thin ring texture draws as a filled dome and read as a soap bubble from the ninth frame on.
 	hit = {
 		{
@@ -233,24 +234,6 @@ return {
 			spread = { 180, 180 },
 			z = 1.5,
 			hot = true,
-		},
-		{
-			-- BURSTING DUST: a few drawn puffs thrown out of the blow into a heavy drag, changing shape as they fade
-			name = "dust",
-			tex = Lib.VsCartoonSmoke,
-			at = "torso",
-			size = { { 0, 0.4 }, { 0.15, 0.7, 0.1 }, { 1, 0.72, 0.1 } },
-			life = { 0.3, 0.45 },
-			count = 5,
-			colour = "dust",
-			bright = 1,
-			emit = 0,
-			transp = { { 0, 0.25 }, { 0.5, 0.5 }, { 1, 1 } },
-			speed = { 8, 14 },
-			drag = 25,
-			spread = { 180, 180 },
-			rot = { -180, 180 },
-			z = 0.8,
 		},
 		{
 			-- SHARDS: a few small solid chips flying with the streaks, a second kind of flying piece

@@ -407,12 +407,13 @@ do
 			z = 0.5,
 		},
 		{
-			-- redcube's short hot star: the pop on the contact frame, gone in six frames
+			-- redcube's short hot star as a QUICKLY EXPANDING core: under half size to full in two frames, then it fades
 			name = "pop",
 			tex = Lib.PfChunkStar,
 			at = "torso",
-			size = { { 0, 1 }, { 1, 0 } },
-			life = { 0.15 },
+			size = { { 0, 0.45 }, { 0.12, 1 }, { 1, 0.8 } },
+			life = { 0.17 },
+			transp = { { 0, 0 }, { 0.35, 0.1 }, { 1, 1 } },
 			count = 1,
 			colour = "light",
 			bright = 2,
@@ -577,8 +578,10 @@ end
 do
 	local ALONG = { 90 }
 	local HAIR = { { 0, 2.5 }, { 1, 2 } }
-	-- full for two frames, a third on the fourth, gone: Frigid Rush's star, stretched just enough to be seen at our frame rate
-	local POP = { { 0, 1 }, { 0.25, 0.9 }, { 0.5, 0.33 }, { 1, 0 } }
+	-- A QUICKLY EXPANDING core (the owner's burst list, 2026-12-05): under half size to full in two frames, then it
+	-- fades out. It was born full and shrank, as Frigid Rush's star does, and read as a swell-less blink.
+	local POP = { { 0, 0.45 }, { 0.12, 1 }, { 1, 0.8 } }
+	local POP_FADE = { { 0, 0 }, { 0.35, 0.1 }, { 1, 1 } }
 	local function scaled(curve: { { number } }, by: number): { { number } }
 		local out = {}
 		for i, key in curve do
@@ -715,6 +718,7 @@ do
 				at = "torso",
 				size = scaled(POP, 1.6),
 				life = { 0.17 },
+				transp = POP_FADE,
 				count = 1,
 				colour = "cyan",
 				bright = 2.4,
@@ -729,6 +733,7 @@ do
 				at = "torso",
 				size = scaled(POP, 1.25),
 				life = { 0.17 },
+				transp = POP_FADE,
 				count = 1,
 				colour = "hot",
 				bright = 2.4,
@@ -930,7 +935,7 @@ do
 			name = "burst",
 			tex = Lib.PfHitBurst,
 			at = "torso",
-			size = { { 0, 1.7 }, { 1, 1.7 } },
+			size = { { 0, 0.8 }, { 0.12, 1.7 }, { 1, 1.7 } },
 			life = { 0.2 },
 			count = 1,
 			colour = "hot",
@@ -1027,6 +1032,45 @@ do
 		},
 	}
 end
+
+-- SWING RIBBONS for the Frost and the Tempest (the Boxer's and the Inferno's came first; M1Play draws them along the
+-- limb's own path, and while a kit has one its old one-instant `swing` layers are not played).
+-- Frost: a thin cold ribbon, white at the fist through pale blue to cyan, leaving a few small cyan chips hanging on
+-- the path, as Frigid Rush's hits leave squares in the air. Tempest: a green ribbon, pale at the limb to mid green
+-- at the tail; on its round kicks the foot's own arc makes it a crescent, like the kick arcs in Frigid Rush.
+Sets.Frost.trail = {
+	width = 0.45,
+	life = 0.1,
+	colours = { "white", "light", "cyan" },
+	bright = 2.2,
+	emit = 0.9,
+	transp = 0.1,
+	shed = {
+		name = "swing chips",
+		tex = Lib.Spec38,
+		at = "hand",
+		size = { { 0, 0.12 }, { 0.15, 0.3, 0.06 }, { 0.8, 0.24 }, { 1, 0 } },
+		life = { 0.2, 0.35 },
+		count = 1,
+		colour = "cyan",
+		bright = 3,
+		emit = 0.3,
+		speed = { 0.5, 2 },
+		drag = 3,
+		spread = { 180, 180 },
+		rot = { -45, 45 },
+		z = 1,
+		rate = 25,
+	},
+}
+Sets.Tempest.trail = {
+	width = 0.6,
+	life = 0.12,
+	colours = { "hot", "light", "mid" },
+	bright = 2.2,
+	emit = 0.8,
+	transp = 0.15,
+}
 
 -- TRICKSTER: a twinkle on the fist and card-thin streaks; a sparkle and confetti pop on the torso.
 Sets.Trickster = build({
