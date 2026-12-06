@@ -56,6 +56,8 @@ FEET = {leg: (world(leg, REST, STANCE[leg]) @ [0, -1, 0, 1])[:3] for leg in ("Ri
 
 # One cut: the chest (yaw, lean forward in degrees, sink, step in) and each arm's direction from its shoulder, by frame; a 4th
 # number slides the arm that far out of the shoulder along its way (R6: aesthetics over anatomy) to cut deep.
+# No arm keys after the follow-through: each hand flows from it straight into the stance in one eased move (keys that
+# held it there read as a stall and a second move: "the pull back animation at the end doesnt look smooth").
 # REMADE 2026-12-05 after "the swings look weak and shallow, not much momentum ... pls remake, dont bother trying to fix".
 # From the owner's R6 claw reference (Marani oRNGQYBS8Rs, the combo at 2.0-3.6 s): the cutting arm goes straight and far back
 # (overhead or wide), the hips whip round about 100 degrees, the body lunges in, the arm slides out to cut deep and the turn
@@ -67,7 +69,7 @@ CUTS = {
         chest={3: (0, 12, -0.26, 0.05), 6: (30, 8, -0.24, 0.08), 8: (5, 20, -0.4, -0.2), 10: (-48, 28, -0.52, -0.45),
                13: (-72, 29, -0.55, -0.55), 17: (-78, 27, -0.54, -0.55), 24: (-62, 22, -0.45, -0.42)},
         arm={"L": {3: (-0.5, 0.7, -0.5), 6: (-0.3, 0.9, 0.3), 8: (-0.3, 0.7, -0.65), 10: (0.25, 0.18, -0.95, 0.35),
-                   12: (0.75, -0.3, -0.58, 0.3), 15: (0.88, -0.45, 0.15, 0.1), 19: (0.8, -0.55, 0.25)},
+                   12: (0.75, -0.3, -0.58, 0.3), 15: (0.88, -0.45, 0.15, 0.1)},
         },
         rest={"R": (8, 17)},
     ),
@@ -76,7 +78,7 @@ CUTS = {
         chest={3: (-84, 24, -0.6, -0.45), 6: (-88, 26, -0.62, -0.4), 8: (-50, 24, -0.55, -0.5), 10: (20, 20, -0.46, -0.6),
                13: (50, 16, -0.4, -0.62), 17: (58, 14, -0.38, -0.62), 24: (44, 16, -0.38, -0.5)},
         arm={"R": {3: (0.5, -0.7, 0.4), 6: (0.35, -0.75, 0.55), 8: (0.55, -0.35, -0.75), 10: (-0.15, 0.22, -0.96, 0.35),
-                   12: (-0.65, 0.62, -0.45, 0.25), 15: (-0.7, 0.7, 0.1, 0.05), 19: (-0.6, 0.75, 0.25)},
+                   12: (-0.65, 0.62, -0.45, 0.25), 15: (-0.7, 0.7, 0.1, 0.05)},
         },
         rest={"L": (6, 17)},
     ),
@@ -85,16 +87,16 @@ CUTS = {
         chest={3: (62, 18, -0.42, -0.55), 6: (66, 16, -0.4, -0.5), 8: (30, 22, -0.48, -0.55), 10: (-40, 28, -0.55, -0.62),
                13: (-70, 28, -0.56, -0.64), 17: (-76, 26, -0.55, -0.64), 24: (-60, 22, -0.46, -0.5)},
         arm={"L": {3: (-0.7, 0.45, -0.45), 6: (-0.85, 0.35, 0.35), 8: (-0.6, 0.2, -0.75), 10: (0.2, 0.16, -0.96, 0.35),
-                   12: (0.8, -0.1, -0.55, 0.3), 15: (0.92, -0.15, 0.3, 0.1), 19: (0.85, -0.25, 0.4)},
+                   12: (0.8, -0.1, -0.55, 0.3), 15: (0.92, -0.15, 0.3, 0.1)},
         },
         rest={"R": (6, 17)},
     ),
     "BstHit4": dict(  # right hand, the power cut: rises and coils, lead hand out, then one big overhead cut down through the chest
         hit=14, end=58,
         chest={4: (-82, 14, -0.42, -0.5), 8: (-92, 4, -0.28, -0.35), 11: (-60, 14, -0.4, -0.5), 14: (25, 34, -0.68, -0.6),
-               17: (52, 36, -0.72, -0.66), 21: (60, 34, -0.7, -0.66), 28: (52, 30, -0.62, -0.58), 38: (20, 24, -0.45, -0.4)},
+               17: (52, 36, -0.72, -0.66), 21: (60, 34, -0.7, -0.66), 38: (20, 24, -0.45, -0.4)},
         arm={"R": {4: (0.45, 0.6, 0.5), 8: (0.25, 0.85, 0.45), 11: (0.3, 0.8, -0.45), 14: (-0.2, 0.26, -0.94, 0.45),
-                   16: (-0.6, -0.35, -0.7, 0.35), 19: (-0.72, -0.62, -0.1, 0.1), 24: (-0.68, -0.68, 0.2), 32: (-0.6, -0.7, 0.1)},
+                   16: (-0.6, -0.35, -0.7, 0.35), 19: (-0.72, -0.62, -0.1, 0.1)},
         },
         rest={"L": (6, 14, 24)},
     ),
@@ -213,15 +215,18 @@ def run(code):
 
 
 def key(name, n, K, h, end):
-    data = json.dumps(dict(name=name, x=1380, z=500 + 40 * n, end=end, hit=h, settle=1.3 if n == 4 else 0.9, keys=eased(K)))
+    data = json.dumps(dict(name=name, x=1380, z=500 + 40 * n, end=end, hit=h, settle=0 if name.endswith("Stance") else 1.3 if n == 4 else 0.9, keys=eased(K)))
     # the keying runs in the background in Studio (a long call is dropped); its bake is collected after
     body = APPLY.replace("DATA)", "[==[" + data + "]==])", 1)
-    run('_G.CLAWBAKE = nil task.spawn(function() local ok, r = pcall(function() ' + body + ' end) _G.CLAWBAKE = if ok then r else "ERR " .. tostring(r) end) return "started"')
     got = ""
-    for _ in range(90):
-        time.sleep(2)
-        got = run('return _G.CLAWBAKE or "wait"')
-        if "wait" not in got[:12]:
+    for _attempt in range(4):  # a dropped call leaves nothing to collect: key it again
+        run('_G.CLAWBAKE = nil task.spawn(function() local ok, r = pcall(function() ' + body + ' end) _G.CLAWBAKE = if ok then r else "ERR " .. tostring(r) end) return "started"')
+        for _ in range(90):
+            time.sleep(2)
+            got = run('return _G.CLAWBAKE or "wait"')
+            if "wait" not in got[:12]:
+                break
+        if "BAKE" in got:
             break
     if "BAKE" not in got:
         sys.exit(name + ": " + got[:600])
@@ -230,7 +235,57 @@ def key(name, n, K, h, end):
     return unspin.clean([[v for p in PARTS for v in rows[str(f)][p]] for f in range(end + 1)])
 
 
+# THE STANCE (remade 2026-12-05: "the stance looks super weird, the hands are like flat forward rather than like sideways as
+# theyd normally be. please remake that with a specific reference in mind"). Reference: Wolverine's guard in Marvel Rivals
+# (gameplay video 2NYfQWb3mnY, 48-64 s, from behind): hunched well forward, the fists held LOW and OUT beside the hips, the
+# hands turned sideways (knuckles out, so the three claws stack upright, not lying flat), claws pointing at the target.
+# The old Lethwei stance is kept in gold/anim/stance_beast_lethwei.json.
+STANCE_POSE = dict(
+    chest=(-15, 26, -0.42, 0.0),  # bladed a little (left foot forward), hunched 26 degrees, sunk
+    breath=(-15, 28, -0.45, 0.0),  # halfway through the 90-frame loop
+    arms={"L": ((-0.45, -0.2, -0.87), (-0.95, 0.2, -0.2)), "R": ((0.5, -0.28, -0.82), (0.95, 0.2, -0.2))},  # (way, knuckles)
+)
+
+
+def knuckled(tip, way, knuckles):
+    """An arm ending at `tip`, pointing along `way`, its knuckle face (-Z, where the claws are) turned toward `knuckles`."""
+    up = -unit(V(*way))
+    z = -unit(V(*knuckles))
+    z = unit(z - up * (z @ up))
+    r = unit(np.cross(up, z))
+    m = np.eye(4)
+    m[:3, 0], m[:3, 1], m[:3, 2], m[:3, 3] = r, up, np.cross(r, up), np.array(tip) + up
+    return m
+
+
+def build_stance():
+    K = {p: {} for p in PARTS}
+    for f, chest_v in ((0, STANCE_POSE["chest"]), (45, STANCE_POSE["breath"]), (90, STANCE_POSE["chest"])):
+        t = torso(*chest_v)
+        K["Torso"][f] = delta("Torso", np.eye(4), t)
+        a = math.radians(-15 * 0.3)
+        m = t.copy()
+        m[:3, :3] = np.array([[math.cos(a), 0, math.sin(a)], [0, 1, 0], [-math.sin(a), 0, math.cos(a)]])
+        d = delta("Head", t, m)
+        d[:3, 3] = 0
+        K["Head"][f] = d
+        for side, (way, kn) in STANCE_POSE["arms"].items():
+            s, part = (1 if side == "R" else -1), ("Right" if side == "R" else "Left") + " Arm"
+            shoulder = (t @ [1.3 * s, 0.5, 0, 1])[:3]
+            K[part][f] = delta(part, t, knuckled(shoulder + unit(V(*way)) * 2.1, way, kn))
+        for leg, s in (("Right Leg", 1), ("Left Leg", -1)):
+            hip = (t @ [0.5 * s, -1, 0, 1])[:3]
+            K[leg][f] = delta(leg, t, limb(FEET[leg], unit(FEET[leg] - hip), unit(t[:3, 0])))
+    return K
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["stance"]:  # key the stance in Eclipse, then write it as the Beast's stance (frame 0) and its loop
+        frames = key("BstStance", 0, build_stance(), 45, 90)
+        keys = [{"t": f / 60, "poses": {p: {"cf": v[i * 12 : i * 12 + 12], "style": "Linear", "dir": "In"} for i, p in enumerate(PARTS)}} for f, v in enumerate(frames)]
+        json.dump([{"id": "new", "name": "BstStance", "loop": True, "keys": keys}], open(S + "C0.json", "w"))
+        json.dump([{"id": "BstStance", "name": "BstStance", "loop": True, "keys": [{**keys[0], "t": 0}]}], open(os.environ["STANCE"], "w"))
+        sys.exit("BstStance keyed and baked: " + str(len(frames)) + " frames; gold/anim/stance_beast.json now holds its frame 0")
     wanted = [int(n) for n in sys.argv[1:]] or [1, 2, 3, 4]
     start = STANCE
     for n, name in enumerate(CUTS, 1):
