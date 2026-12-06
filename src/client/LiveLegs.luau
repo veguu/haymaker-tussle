@@ -129,7 +129,9 @@ function LiveLegs.update(model: Model, dt: number, stepping: boolean, kicking: s
 	if not body then
 		return
 	end
-	if camera then
+	-- Far or out of view, a body's legs aren't worked out, but never the player's own: its settle step moves it (below).
+	local own = Players.LocalPlayer ~= nil and model == Players.LocalPlayer.Character
+	if camera and not own then
 		local to = body.root.Position - camera.CFrame.Position
 		local away = to.Magnitude
 		if away > FAR or (away > NEAR and to:Dot(camera.CFrame.LookVector) < away * ASIDE) then
