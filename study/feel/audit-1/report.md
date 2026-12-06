@@ -97,8 +97,9 @@ three seconds underneath everything else. Whether that shows on the body needs a
 2. **A real round** (two fighters, an arena, ring-outs, a victim being hit). The arena is only in the real place,
    which another session was using.
 3. **The reference videos.** Not measured yet.
-4. **The sixty-situation grid.** Nine situations were run; three of those were lost to the round system taking the
-   body (the recorder named the lock each time: `HT_RoundHold`).
+4. **The sixty-situation grid.** Nine situations were run at first; three of those were lost to the round system
+   taking the body (the recorder named the lock each time: `HT_RoundHold`). **Done later the same day for the keys:**
+   54 situations, in `inputs.md`. The timing and pose half of the grid is still owed.
 
 ## Using the recorder yourself
 
