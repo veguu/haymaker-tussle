@@ -228,6 +228,11 @@ function HitRules.pace(class: any, kind: Kind, air: boolean?, step: number?): (n
 		local own = if step and class.StepWindup then class.StepWindup[step] else nil
 		return own or class.ChainWindup or class.Windup, class.ChainCooldown or class.Cooldown
 	end
+	-- The running punch goes at the class's string pace (2026-12-06 balance pass): a class whose string is slow
+	-- had a running punch that was not, so the way to play it was never to use the string.
+	if kind == "momentum" and not air then
+		return class.ChainWindup or class.Windup, class.ChainCooldown or class.Cooldown
+	end
 	return class.Windup, class.Cooldown
 end
 

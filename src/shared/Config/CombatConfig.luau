@@ -60,9 +60,9 @@ local CombatConfig = {
 	-- Punches. M1 goes on RELEASE: a short tap is the light punch, a hold is the charged one. The server
 	-- times the hold and measures the attacker's real speed itself (Core/HitRules).
 	Punch = {
-		MomentumSpeed = 45, -- real speed (studs/s) at or above which a tap is ONE momentum punch, not the chain
-		SpeedTrustCap = 115, -- the most attacker speed the server will credit, whatever a client does
-		TapSeconds = 0.18, -- M1 held no longer than this is a tap
+		MomentumSpeed = 60, -- real speed (studs/s) at or above which a tap is ONE momentum punch, not the chain [was 45: 2026-12-06 balance pass, ordinary running is 36; a landed running punch keeps 55 % and so drops under this line]
+		SpeedTrustCap = 100, -- the most attacker speed the server will credit, whatever a client does [was 115: 2026-12-06 balance pass, the meter's top speed; a dash no longer credits a punch with more than running can]
+		TapSeconds = 0.45, -- M1 held no longer than this is a tap [was 0.18: 2026-12-06 balance pass, a slightly slow click is a string punch, not a launcher]
 		-- The step-in: a chain punch thrown with someone in front (within StepRange, in the punch's lane) steps
 		-- toward them at StepSpeed and coasts off, so a chain thrown standing still keeps up with its own knock.
 		-- 2026-12-03 redo v2: 18 -> 26, so the puncher walks INTO every hit like GPO's strings (research v1 sect. 1).
@@ -74,7 +74,7 @@ local CombatConfig = {
 		-- and keep LockMaxDistance + Push inside the punch's reach (Range 7 + TargetRadius 2), or the next punch
 		-- of a standing chain misses for range (measured 2026-11-29 with the old 6.5 knock).
 		StepStop = 4.2,
-		ChargeSeconds = 1, -- held this much longer than a tap is a full charge
+		ChargeSeconds = 0.8, -- held this much longer than a tap is a full charge [was 1: 2026-12-06 balance pass, full at 1.25 s of hold]
 		-- The chain's setup punches (hits 1 to 3): no launch.
 		-- Seconds of action lock. 2026-12-03 redo v2: 0.2 -> 0.45. At 0.2 it ran out before the next chain hit
 		-- (0.31 s apart, plus the 0.12 s queue), so the victim was free between every hit; GPO's stun outlasts the
@@ -85,6 +85,10 @@ local CombatConfig = {
 		ChainStagger = 8, -- stagger each adds
 		-- The chain's last punch (hit 4).
 		FinisherLaunch = 70, -- knockback speed, studs/s
+		-- THE CEILING (2026-12-06 balance pass): no punch of the M1 family (string, running, charged, dash punch) launches
+		-- harder than this, whatever the class, the speed and the charge. The skills, on their cooldowns, may.
+		-- tests/Balance.spec.luau holds every class to it.
+		LaunchCeiling = 95,
 		FinisherHitstun = 0.3,
 		-- THE BEAT BEFORE A LAUNCH: seconds a fighter holds their place after a launching punch lands, before they
 		-- fly. 0 is none: they leave on the frame of the hit, as they always have. GPO and Heroes Battlegrounds both
@@ -94,8 +98,8 @@ local CombatConfig = {
 		LaunchHoldSeconds = 0,
 		FinisherStagger = 25,
 		-- The momentum punch: launch = base + per speed x the attacker's real speed.
-		MomentumLaunchBase = 35,
-		MomentumLaunchPerSpeed = 0.75,
+		MomentumLaunchBase = 30, -- was 35 (2026-12-06 balance pass: 57 at speed 60, 75 at 100)
+		MomentumLaunchPerSpeed = 0.45, -- was 0.75 (2026-12-06 balance pass: one tap no longer out-launches a whole string)
 		-- What a LANDED momentum or charged punch leaves of the puncher's own running speed: the rest went
 		-- into the hit, so they follow the fighter they launched instead of running through them. 1 = keep all.
 		LandedSpeedKeep = 0.55,
@@ -108,9 +112,9 @@ local CombatConfig = {
 		MomentumStaggerBase = 15,
 		MomentumStaggerPerSpeed = 0.2,
 		-- The charged punch, from just past a tap (Min) to a full charge (Max).
-		ChargedLaunchMin = 45,
-		ChargedLaunchMax = 80, -- was 130 (2026-11-30: the owner wants the specials, not a charged M1, to be the big hits)
-		ChargedLaunchPerSpeed = 0.2, -- plus this share of the attacker's real speed (was 0.4)
+		ChargedLaunchMin = 50, -- was 45 (2026-12-06 balance pass: a charge now takes 0.45 s to begin)
+		ChargedLaunchMax = 75, -- was 130 (2026-11-30: the owner wants the specials, not a charged M1, to be the big hits) [was 80: 2026-12-06 balance pass, a little above the string's last hit]
+		ChargedLaunchPerSpeed = 0, -- plus this share of the attacker's real speed (was 0.4) [was 0.2: 2026-12-06 balance pass, charging and running no longer add together]
 		ChargedHitstunMin = 0.25,
 		ChargedHitstunMax = 0.35, -- was 0.5
 		ChargedStaggerMin = 15,
@@ -134,7 +138,8 @@ local CombatConfig = {
 		-- Recovery grows with the charge, from Recovery (just past a tap) to RecoveryFull.
 		Charged = { Startup = 0.12, Active = 0.1, Recovery = 0.19, RecoveryFull = 0.34 },
 		-- The running hit: a miss recovers longer than a hit.
-		Momentum = { Startup = 0.1, Active = 0.09, Recovery = 0.2, RecoveryMiss = 0.27 },
+		-- RecoveryMiss was 0.27 (2026-12-06 balance pass): swinging at air while sprinting past can be punished
+		Momentum = { Startup = 0.1, Active = 0.09, Recovery = 0.2, RecoveryMiss = 0.45 },
 		Uppercut = { Startup = 0.14, Active = 0.09, Recovery = 0.22 },
 	},
 
@@ -209,6 +214,9 @@ local CombatConfig = {
 		-- slide.
 		-- Holding against the knock fades it faster, so it also frees you sooner. On the Feel tab.
 		FreeSpeed = 26,
+		-- The lock never lasts longer than this after the hit, however hard it was (a hit at the ceiling would lock for
+		-- 1.15 s by its fade alone; before the 2026-12-06 balance pass a 154 launch locked for 2.1 s).
+		MaxSeconds = 0.9,
 		ServerSlack = 0.1, -- seconds the server lets go early, so a client that was right is never refused for lag
 	},
 
@@ -251,10 +259,10 @@ local CombatConfig = {
 		Behind = 3.5, -- and the dash never carries the puncher closer than this
 		ContactSpeed = 10, -- the speed kept into the punch: a short glide, to where the fist reaches
 		Windup = 0.04,
-		LaunchBase = 55, -- launch = LaunchBase + LaunchPerSpeed x the dash's speed (credited to SpeedCredit) ...
-		LaunchPerSpeed = 0.35,
+		LaunchBase = 50, -- launch = LaunchBase + LaunchPerSpeed x the dash's speed (credited to SpeedCredit) ... [was 55: 2026-12-06 balance pass, 59 to 78 by the dash's speed]
+		LaunchPerSpeed = 0.15, -- was 0.35 (2026-12-06 balance pass: it could reach 171)
 		SpeedCredit = 190, -- the most dash speed the punch is credited with
-		ChargeLaunch = 50, -- ... plus this at a full M1 charge
+		ChargeLaunch = 12, -- ... plus this at a full M1 charge [was 50: 2026-12-06 balance pass, about 90 at the very most]
 		Hitstun = 0.4,
 		Stagger = 30,
 		ChargeStagger = 20,
@@ -776,7 +784,7 @@ local CombatConfig = {
 		Sniper = {
 			Windup = 1.1,
 			Cooldown = 1.1,
-			Launch = 0.7,
+			Launch = 0.85, -- was 0.7 (2026-12-06 balance pass: class launch differences halved)
 			Stagger = 0.8,
 			Hitstun = 0.9,
 			Reach = 1.29, -- about 9 studs: slightly longer than a sword (the owner, 2026-11-30; was 1.45)
@@ -796,7 +804,7 @@ local CombatConfig = {
 			Cooldown = 0.7,
 			ChainWindup = 2, -- x Timing.Light.Startup 0.1 and Timing.Finisher.Startup 0.18
 			ChainCooldown = 2, -- x Timing.Light.Recovery 0.14 and Timing.Finisher.Recovery 0.26
-			Launch = 0.75,
+			Launch = 0.875, -- was 0.75 (2026-12-06 balance pass: class launch differences halved)
 			Stagger = 0.65,
 			Hitstun = 0.85,
 			Reach = 1.1,
@@ -808,7 +816,7 @@ local CombatConfig = {
 		Berserker = {
 			Windup = 1.5,
 			Cooldown = 1.45,
-			Launch = 1.4,
+			Launch = 1.2, -- was 1.4 (2026-12-06 balance pass: class launch differences halved)
 			Stagger = 1.5,
 			Hitstun = 1.25,
 			Reach = 1.2,
@@ -823,7 +831,7 @@ local CombatConfig = {
 			-- Hit 4 is a round kick landing on frame 17 of its clip (its whole 13-frame whip, 2026-12-05): x Timing.Finisher.Startup
 			StepWindup = { [4] = 1.3 },
 			Cooldown = 1,
-			Launch = 1.15,
+			Launch = 1.075, -- was 1.15 (2026-12-06 balance pass: class launch differences halved)
 			Stagger = 1,
 			Hitstun = 1,
 			Reach = 1,
@@ -833,7 +841,7 @@ local CombatConfig = {
 		Frost = { -- slower, softer throws, much heavier stagger
 			Windup = 1.1,
 			Cooldown = 1.1,
-			Launch = 0.9,
+			Launch = 0.95, -- was 0.9 (2026-12-06 balance pass: class launch differences halved)
 			Stagger = 1.3,
 			Hitstun = 1.15,
 			Reach = 1,
@@ -846,7 +854,7 @@ local CombatConfig = {
 			-- so 0.13 s in place of 0.08
 			StepWindup = { 1.3, 1.3 },
 			Cooldown = 0.85,
-			Launch = 0.9,
+			Launch = 0.95, -- was 0.9 (2026-12-06 balance pass: class launch differences halved)
 			Stagger = 0.85,
 			Hitstun = 0.9,
 			Reach = 1.1,
@@ -856,7 +864,7 @@ local CombatConfig = {
 		Trickster = {
 			Windup = 0.85,
 			Cooldown = 0.8,
-			Launch = 0.85,
+			Launch = 0.925, -- was 0.85 (2026-12-06 balance pass: class launch differences halved)
 			Stagger = 0.9,
 			Hitstun = 1,
 			Reach = 1,
@@ -877,7 +885,7 @@ local CombatConfig = {
 		Dragon = { -- slow, long, solid
 			Windup = 1.15,
 			Cooldown = 1.1,
-			Launch = 1.1,
+			Launch = 1.05, -- was 1.1 (2026-12-06 balance pass: class launch differences halved)
 			Stagger = 1,
 			Hitstun = 1,
 			Reach = 1.15,
@@ -887,7 +895,7 @@ local CombatConfig = {
 		Bruiser = { -- the heaviest basics in the game
 			Windup = 1.3,
 			Cooldown = 1.25,
-			Launch = 1.3,
+			Launch = 1.15, -- was 1.3 (2026-12-06 balance pass: class launch differences halved)
 			Stagger = 1.35,
 			Hitstun = 1.15,
 			Reach = 1,

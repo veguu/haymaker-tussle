@@ -96,11 +96,25 @@ end
 --- `knockSpeed` is how much of the hit's knock is left (studs/s) and `decay` what it loses every second by itself.
 --- They are locked while more than `FreeSpeed` of it is left. (Holding against the knock fades it faster than this
 --- says, so the real wait can be shorter: ask again each step.)
-function Moves.knockWait(knock: { FreeSpeed: number }, knockSpeed: number, decay: number): number
+--- `sinceHit` is how long ago the hit was: the lock never outlasts `MaxSeconds` from the hit, however hard it was.
+function Moves.knockWait(
+	knock: { FreeSpeed: number, MaxSeconds: number? },
+	knockSpeed: number,
+	decay: number,
+	sinceHit: number?
+): number
 	if not (knockSpeed > knock.FreeSpeed) then
 		return 0 -- (written this way round so a speed that is not a number is "free", never a lock that can't end)
 	end
-	return (knockSpeed - knock.FreeSpeed) / math.max(decay, 0.001)
+	local wait = (knockSpeed - knock.FreeSpeed) / math.max(decay, 0.001)
+	local most = knock.MaxSeconds
+	if type(most) == "number" and most == most then
+		local gone = if type(sinceHit) == "number" and sinceHit == sinceHit
+			then math.max(sinceHit, 0)
+			else 0
+		wait = math.min(wait, math.max(most - gone, 0))
+	end
+	return wait
 end
 
 --- The SERVER's side of the knock lock: the shortest time after a launch of `launchSpeed` in which a fighter playing
@@ -108,17 +122,19 @@ end
 --- holding against it adds), less a little for lag. The server refuses a dash or jump only inside this time, so it
 --- never refuses a client that was right; the client itself keeps the real lock, from its own body's knock.
 function Moves.knockLockShortest(
-	knock: { FreeSpeed: number, ServerSlack: number },
+	knock: { FreeSpeed: number, ServerSlack: number, MaxSeconds: number? },
 	launchSpeed: number,
 	fastestDecay: number
 ): number
 	if not (launchSpeed > knock.FreeSpeed) then
 		return 0
 	end
-	return math.max(
-		(launchSpeed - knock.FreeSpeed) / math.max(fastestDecay, 0.001) - knock.ServerSlack,
-		0
-	)
+	local fair = (launchSpeed - knock.FreeSpeed) / math.max(fastestDecay, 0.001)
+	local most = knock.MaxSeconds
+	if type(most) == "number" and most == most then
+		fair = math.min(fair, most) -- the client's own lock ends there too
+	end
+	return math.max(fair - knock.ServerSlack, 0)
 end
 
 --- How much of its length a dash has covered `u` of the way through its time (0 to 1), as a share from 0 to 1:
@@ -474,9 +490,20 @@ function Moves.class(classes: any, name: any): any
 end
 
 --- A punch's outcome as this class throws it. A charged punch's reach also takes the class's ChargeReach.
-function Moves.classOutcome(profile: any, outcome: Outcome, charged: boolean?): Outcome
+--- `ceiling` (Config/CombatConfig.Punch.LaunchCeiling) is the hardest any punch of the M1 family may launch, after the
+--- class's own strength: left out, there is none.
+function Moves.classOutcome(
+	profile: any,
+	outcome: Outcome,
+	charged: boolean?,
+	ceiling: number?
+): Outcome
+	local launch = outcome.launch * profile.Launch
+	if type(ceiling) == "number" and ceiling == ceiling and ceiling >= 0 then
+		launch = math.min(launch, ceiling)
+	end
 	return {
-		launch = outcome.launch * profile.Launch,
+		launch = launch,
 		hitstun = outcome.hitstun * profile.Hitstun,
 		stagger = outcome.stagger * profile.Stagger,
 		reach = outcome.reach * profile.Reach * (if charged then profile.ChargeReach else 1),

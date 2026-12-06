@@ -322,10 +322,18 @@ return {
 				< 1e-6,
 			"and recovers in 0.28 s"
 		)
-		for _, kind in { "charged", "momentum" } do
-			local w, r = HitRules.pace(slayer, kind :: any, false)
-			assert(w == slayer.Windup and r == slayer.Cooldown, `{kind} keeps the class's pace`)
-		end
+		local chargedWindup, chargedRecovery = HitRules.pace(slayer, "charged", false)
+		assert(
+			chargedWindup == slayer.Windup and chargedRecovery == slayer.Cooldown,
+			"a charged punch keeps the class's pace"
+		)
+		-- The running punch goes at the STRING's pace since the 2026-12-06 balance pass (design/balance-plan.md):
+		-- with the class's general pace it was the Slayer's fast way round its own slow string.
+		local runWindup, runRecovery = HitRules.pace(slayer, "momentum", false)
+		assert(
+			runWindup == slayer.ChainWindup and runRecovery == slayer.ChainCooldown,
+			"a running punch goes at the string's pace"
+		)
 		local airWindup, airRecovery = HitRules.pace(slayer, "chain", true)
 		assert(
 			airWindup == slayer.Windup and airRecovery == slayer.Cooldown,
@@ -340,11 +348,14 @@ return {
 
 	["a tap that waited in the queue is still a tap"] = function()
 		local keep = GameConfig.Punch.ReleaseKeepSeconds
-		-- Held 0.09 s, let go at 10.09, thrown 0.12 s later: the server must see a 0.09 s hold, not 0.21.
-		local held, fromRelease = HitRules.held(nil, { held = 0.09, at = 10.09 }, 10.21, keep)
-		assert(held == 0.09 and fromRelease)
+		-- Held just short of a charge, let go, thrown 0.12 s later from the queue: the server must see the hold as it
+		-- was, not with the wait added. (The numbers follow Punch.TapSeconds, which the 2026-12-06 balance pass moved.)
+		local tap = RULES.TapSeconds - 0.05
+		local held, fromRelease =
+			HitRules.held(nil, { held = tap, at = 10 + tap }, 10 + tap + 0.12, keep)
+		assert(held == tap and fromRelease)
 		assert(HitRules.charge(RULES, held) == 0, "so it comes out as a tap")
-		assert(HitRules.charge(RULES, 0.21) > 0, "(it used to be a charged punch)")
+		assert(HitRules.charge(RULES, tap + 0.12) > 0, "(it used to be a charged punch)")
 		-- A new press held past an old release is its own hold.
 		local charged, old = HitRules.held(10.3, { held = 0.09, at = 10.09 }, 11.3, keep)
 		assert(not old and math.abs((charged :: number) - 1) < 1e-9)

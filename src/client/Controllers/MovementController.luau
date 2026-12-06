@@ -877,7 +877,8 @@ function MovementController:_bind(
 			hud.knockWait = Moves.knockWait(
 				(CombatConfig :: any).Knock,
 				math.sqrt(knockX * knockX + knockZ * knockZ),
-				cfg.KnockbackDecay
+				cfg.KnockbackDecay,
+				os.clock() - thrownAt
 			)
 			knockLocks = hud.knockWait > 0
 		else

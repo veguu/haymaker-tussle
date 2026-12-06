@@ -365,7 +365,8 @@ function CombatController:KnitStart()
 		local outcome = Moves.classOutcome(
 			class,
 			HitRules.outcome(rules, kind, step, punchCfg.ComboHits, held01, movement.Hud.speed),
-			kind == "charged"
+			kind == "charged",
+			(CombatConfig.Punch :: any).LaunchCeiling
 		)
 		showContact(
 			character,

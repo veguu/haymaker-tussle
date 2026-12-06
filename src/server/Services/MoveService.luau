@@ -486,7 +486,9 @@ function MoveService:KnitStart()
 			outcome = if kind == "dashPunch"
 				then Moves.classOutcome(
 					profileOf(player),
-					Moves.dashPunch(cfg.DashPunch, dashSpeed, punchCharge)
+					Moves.dashPunch(cfg.DashPunch, dashSpeed, punchCharge),
+					nil,
+					cfg.Punch.LaunchCeiling
 				)
 				else nil,
 			stagger = Moves.delayedStagger(cfg.DelayedStrike, punchCharge)

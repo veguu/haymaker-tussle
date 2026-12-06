@@ -40,7 +40,7 @@ local function slide(launch: number): number
 end
 -- How long until the knock lock lets a knocked fighter dash or jump (Moves.knockWait), from the hit.
 local function knockLock(launch: number): number
-	return Moves.knockWait(C.Knock, launch, DECAY)
+	return Moves.knockWait(C.Knock, launch, DECAY, 0)
 end
 
 type Row = {
@@ -58,7 +58,8 @@ local function punchRow(class: any, row: Row): { string }
 	local outcome = Moves.classOutcome(
 		class,
 		HitRules.outcome(RULES, kind, row.step, HITS, row.charge, row.speed),
-		kind == "charged"
+		kind == "charged",
+		RULES.LaunchCeiling
 	)
 	local timing = HitRules.timing(C.Timing, kind, row.step, HITS, row.charge)
 	local windupPace, recoveryPace = HitRules.pace(class, kind, false, row.step)
@@ -155,7 +156,13 @@ local function rowsFor(class: any): { Row }
 			speed = 0,
 		},
 	}
-	for _, speed in { RULES.MomentumSpeed, 60, 75, 100 } do
+	local speeds = { RULES.MomentumSpeed }
+	for _, speed in { 60, 75, 100 } do
+		if speed > RULES.MomentumSpeed then
+			speeds[#speeds + 1] = speed
+		end
+	end
+	for _, speed in speeds do
 		rows[#rows + 1] = {
 			name = `Running punch at {speed}`,
 			how = "tap M1 while that fast",
@@ -224,6 +231,35 @@ for _, name in C.Classes.Order do
 	local rows = {}
 	for _, row in rowsFor(class) do
 		rows[#rows + 1] = punchRow(class, row)
+	end
+	-- THE DASH PUNCH (Moves.dashPunch): by the dash's speed and the M1's charge. It has no timing of its own.
+	for _, spec in
+		{
+			{ 60, 0, "slowest dash" },
+			{ C.DashPunch.SpeedCredit, 0, "fastest dash" },
+			{ C.DashPunch.SpeedCredit, 1, "fastest dash, full charge" },
+		}
+	do
+		local o = Moves.classOutcome(
+			class,
+			Moves.dashPunch(C.DashPunch, spec[1], spec[2]),
+			false,
+			RULES.LaunchCeiling
+		)
+		rows[#rows + 1] = {
+			`Dash punch, {spec[3]}`,
+			"hold M1, tap Q (spends the dash)",
+			"-",
+			"-",
+			"-",
+			f2(o.hitstun),
+			f0(o.launch),
+			f0(slide(o.launch)),
+			f2(math.max(knockLock(o.launch), o.hitstun)),
+			"-",
+			`{f2(o.reach)} x {f2(o.width)}`,
+			f0(o.stagger),
+		}
 	end
 	table_(HEAD, rows)
 end

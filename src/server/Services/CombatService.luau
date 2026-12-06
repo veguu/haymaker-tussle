@@ -1416,7 +1416,8 @@ function CombatService:KnitStart()
 		local outcome = Moves.classOutcome(
 			profile,
 			HitRules.outcome(rules, kind, step, punchCfg.ComboHits, charge, speed),
-			kind == "charged"
+			kind == "charged",
+			(rules :: any).LaunchCeiling
 		)
 		-- Its startup, active time and recovery, by what kind of punch it is (Config/CombatConfig.Timing).
 		local timing = HitRules.timing(CombatConfig.Timing, kind, step, punchCfg.ComboHits, charge)
