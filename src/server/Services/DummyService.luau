@@ -1242,25 +1242,42 @@ local function stepDummy(
 end
 
 --- Builds fill bots at these spots (they wait there until a round places them). Yields while the rigs are
---- built. Each is one of the regulars (Core/BotLooks).
-function DummyService:SpawnFill(spots: { CFrame }, startIndex: number): { Model }
+--- built. Each is one of the regulars (Core/BotLooks), never the same one as a bot that is still here.
+local dealing: { [number]: boolean } = {} -- numbers of fill bots being built right now (SpawnFill yields)
+function DummyService:SpawnFill(spots: { CFrame }): { Model }
+	local taken = table.clone(dealing)
+	for model, dummy in dummies do
+		if dummy.spec.fill and dummy.spec.look and model.Parent then
+			taken[dummy.spec.look.number] = true
+		end
+	end
+	local numbers = BotLooks.free(taken, #spots)
+	for _, n in numbers do
+		dealing[n] = true
+	end
 	local made: { Model } = {}
 	for i, spot in spots do
-		local look = BotLooks.deal(BotLooksConfig, startIndex + i - 1)
-		table.insert(
-			made,
-			self:Spawn({
-				name = look.name,
-				look = look,
-				home = spot,
-				startStagger = 0,
-				resetSeconds = botCfg.ReturnSeconds,
-				fights = true,
-				fill = true,
-				colour = Color3.fromRGB(unpack(look.colour)),
-				fallY = arena.CenterY - arena.EliminationDepth,
-			})
-		)
+		local look = BotLooks.deal(BotLooksConfig, numbers[i])
+		local ok, model = pcall(self.Spawn, self, {
+			name = look.name,
+			look = look,
+			home = spot,
+			startStagger = 0,
+			resetSeconds = botCfg.ReturnSeconds,
+			fights = true,
+			fill = true,
+			colour = Color3.fromRGB(unpack(look.colour)),
+			fallY = arena.CenterY - arena.EliminationDepth,
+		})
+		-- the number is held until the bot is here to hold it (or it failed, and with it the rest of the batch)
+		dealing[numbers[i]] = nil
+		if not ok then
+			for j = i + 1, #numbers do
+				dealing[numbers[j]] = nil
+			end
+			error(model, 0)
+		end
+		table.insert(made, model)
 	end
 	return made
 end

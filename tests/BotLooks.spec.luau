@@ -6,6 +6,26 @@ local Config = require("../src/shared/Config/BotLooks")
 local ROUND = 24 -- a full round's bots, beside one player
 
 return {
+	["a bot dealt after one left never copies a bot still here (Codex review, 2026-12-06)"] = function()
+		-- Rook, Spike and Dock were dealt; Rook fell and was removed; one more bot comes
+		local alive = { [2] = true, [3] = true }
+		local numbers = BotLooks.free(alive, 1)
+		local new = BotLooks.deal(Config, numbers[1])
+		for n in alive do
+			local other = BotLooks.deal(Config, n)
+			assert(new.name ~= other.name, `{new.name} twice`)
+			assert(
+				`{new.id} {new.shirt}` ~= `{other.id} {other.shirt}`,
+				`{new.id} {new.shirt} twice`
+			)
+		end
+		assert(new.number == numbers[1], "a bot keeps its number")
+		-- a batch never reuses a number, and skips every one that is held
+		local held = { [1] = true, [4] = true, [5] = true }
+		local batch = BotLooks.free(held, 4)
+		assert(table.concat(batch, ",") == "2,3,6,7", table.concat(batch, ","))
+	end,
+
 	["no two bots of a full round look the same, or share a name"] = function()
 		local pairs_, names = {}, {}
 		for n = 1, ROUND do

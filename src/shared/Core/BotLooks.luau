@@ -9,6 +9,7 @@ export type Look = {
 	colour: { number }, -- its colour
 	skin: { number },
 	name: string,
+	number: number, -- which bot of the dealing this is (deal's n)
 }
 
 --- The bot numbered `n` (1, 2, 3 ...). Looks go round in order; shirts and skins step at their own rates, so any 24 in a
@@ -27,7 +28,22 @@ function BotLooks.deal(cfg: any, n: number): Look
 		colour = shirt.Colour,
 		skin = skins[(index * 5 + lap) % #skins + 1],
 		name = string.format(pattern, look.Id) .. (if round > 0 then ` {round + 1}` else ""),
+		number = index + 1,
 	}
+end
+
+--- The `count` lowest bot numbers nobody holds. `taken` holds the numbers of the bots still here (and any being built),
+--- so a new bot never repeats the name and look of one that is alive: a bot that left frees its number.
+function BotLooks.free(taken: { [number]: boolean }, count: number): { number }
+	local out = {}
+	local n = 0
+	while #out < count do
+		n += 1
+		if not taken[n] then
+			table.insert(out, n)
+		end
+	end
+	return out
 end
 
 --- What a bot with this look wears: the look's own pieces and the trim they all have. Nothing for an unknown look.
