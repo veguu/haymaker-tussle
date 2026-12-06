@@ -82,6 +82,16 @@ def thunder():
     # its crack leads and a deep roll follows for two seconds, like thunder; THUNDER_SMASH=smash_114410445924044 is the deep short one. Sparks: none good, so none.
     # Each sound ends with its picture: the leap is faded by frame 60, the cloud is cut dead at 64 (a hole before the bolt), the bolt is gone by 84 (a dip while the
     # body curls), the landing rings out. Loudness against the landing: bolt 6 dB under, leap and cloud 12 under.
+    if os.environ.get("THUNDER_SLOW"):
+        # A pacing test (2026-12-05). The owner on the film with their marks: "the thunder has the same problems as the cube, the whole move has toooo fast pacing and
+        # feels no impact cuz it happens so quick" and "i think timing is VERY important in this". tools/retime.sh stretches the footage (pieces
+        # 0:27:1.3 27:50:1.4 50:66:3 66:72:2 72:84:3 84:90:1 90:96:3 96:124:1.6 124:240:1), which puts the leap on film frame 35, the cloud from 45, the bolt on 115,
+        # the curl 127 to 163, the fall 163 to 169 and the landing on 169. With that room the sounds play nearly whole: the leap all of it, the charge for 1.1 s and
+        # cut dead two frames before the bolt, the bolt for 0.7 s, then a real silence of five frames before the landing.
+        D=lambda n: L("thunder1/"+n); m=Mix(8.5); sm=D("smash_118831161874739"); sm=cutfade(sm,max(0.,loud_at(sm)-.07),len(sm)/48000,out=.05,inn=.01); boom(m,sm,169,-5)
+        lp=D("leap_111267269494887"); boom(m,lp,35,as_loud(lp,sm,-5,-12))
+        cl=cutfade(D("cloud_118476866023708"),0,68/60,out=.03); m.put(cl/np.abs(cl).max(),45,as_loud(cl,sm,-5,-11),at=0.)
+        bo=cutfade(D("bolt_71871380893527"),0,.72,out=.25); boom(m,bo,115,as_loud(bo,sm,-5,-6)); return m
     D=lambda n: L("thunder1/"+n); m=Mix(6.5); sm=D(os.environ.get("THUNDER_SMASH","smash_118831161874739")); sm=cutfade(sm,max(0.,loud_at(sm)-.07),len(sm)/48000,out=.05,inn=.01); boom(m,sm,90,-5)   # its crackle lead-in began on frame 82, over the curl: it now starts on 86, with the fall
     lp=cutfade(D("leap_111267269494887"),0,.55,out=.22); boom(m,lp,27,as_loud(lp,sm,-5,-12))
     cl=cutfade(D("cloud_118476866023708"),0,.5,out=.03); m.put(cl/np.abs(cl).max(),34,as_loud(cl,sm,-5,-12),at=0.)
