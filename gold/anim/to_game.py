@@ -53,10 +53,10 @@ MOVES = {  # the clip's name in the game: its script, the hit frame and the fram
     "BstHit4": dict(script="beast.py", strike=14, limb="Right Arm"),
     # the Beast's stance, remade with its claw string (study/masterclass/tools/beast_claws.py): a looping idle
     "BstStance": dict(script="beast.py", loop=True),
-    "DrgHit1": dict(script="dragon.py", strike=11, limb="Left Leg"),
-    "DrgHit2": dict(script="dragon.py", strike=11, limb="Right Arm"),
-    "DrgHit3": dict(script="dragon.py", strike=11, limb="Left Arm"),
-    "DrgHit4": dict(script="dragon.py", strike=16, limb="Right Leg"),
+    "DrgHit1": dict(script="dragon.py", strike=10, limb="Left Arm"),
+    "DrgHit2": dict(script="dragon.py", strike=10, limb="Right Arm"),
+    "DrgHit3": dict(script="dragon.py", strike=10, limb="Left Arm"),
+    "DrgHit4": dict(script="dragon.py", strike=14, limb="Right Arm"),
 }
 # their other moves (<kit>_moves.py): what lands, and the skills, which land when the skill fires
 KITS = {

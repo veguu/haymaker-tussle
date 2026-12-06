@@ -67,6 +67,9 @@ Legs.TRAIL = 1.15 -- the other foot is left this far behind him, and from there 
 Legs.HIGH = 0.8 -- how far a long step lifts the foot
 Legs.BEHIND = 0.5 -- walking, the foot further behind than this is the next to step
 Legs.LOOSE = 0.3 -- standing, a foot this near its place in the stance is left where it is
+-- Settling into the stance after a string, a foot already ahead of its place stays planted: only a foot behind its place
+-- steps, and only forward (the owner, 2026-12-06: "the legs going back and forward at the end is a little weird, choose
+-- one, preferrable just ssticking to the walk forward").
 Legs.MOVING = 3 -- studs/s: slower than this is standing
 Legs.AIRBORNE = 0.6 -- a foot this far above the floor isn't standing anywhere
 -- AFTER A PUNCH he follows whoever he knocked back. The foot that stepped stays, the body carries on over it and the other foot
@@ -254,7 +257,16 @@ function Legs.update(
 			local hx, hz = turned(f.side * Legs.WIDTH, f.side * Legs.STANCE, heading)
 			local other = if f == right then left else right
 			local far = math.abs(x + hx - f.x) + math.abs(z + hz - f.z)
-			if not f.swing and far > Legs.LOOSE and (not other.swing or other.swing > 0.45) then
+			-- how far in front of its place it is, and whether it is still on its own side of him (turned round on the
+			-- spot, a foot can be "in front" on the wrong side: that one steps as before, or the legs would cross)
+			local ahead = (f.x - x - hx) * fx + (f.z - z - hz) * fz
+			local ownSide = f.side * ((f.x - x) * -fz + (f.z - z) * fx) > 0.1
+			if
+				not f.swing
+				and far > Legs.LOOSE
+				and (ahead < Legs.LOOSE or not ownSide)
+				and (not other.swing or other.swing > 0.45)
+			then
 				lift(f, 0.26)
 			end
 		end

@@ -112,6 +112,34 @@ return {
 		assert(furthest > Legs.STANCE + 0.1, "it still steps")
 		assert(furthest + w.left.z < 0.05, "and the foot stays where it landed")
 	end,
+	["settling after the string's last punch, no foot steps back"] = function()
+		-- the owner, 2026-12-06: the legs went back and forward at the end; they settle by stepping forward only
+		for _, side in { 1, -1 } do
+			local w = Legs.new(0, 0, 0)
+			Legs.punch(w, 0, -1.4, side, 0)
+			local at, worst = 0, 0
+			local last = { right = -w.right.z, left = -w.left.z }
+			for frame = 1, 150 do
+				local speed = if at < 1.4 then 26 else 0
+				at = math.min(at + speed / 60, 1.4)
+				Legs.watch(w, 1 / 60, CFrame.Angles(0, if frame < 26 then 1 else 0.2, 0))
+				Legs.update(w, 1 / 60, 0, -at, 0, -speed, 0)
+				if frame > 30 then
+					for name, foot in { right = w.right, left = w.left } do
+						worst = math.min(worst, -foot.z - last[name])
+					end
+				end
+				last.right, last.left = -w.right.z, -w.left.z
+			end
+			assert(worst > -0.02, `a foot stepped back {worst} while settling`)
+			assert(w.home, "it did settle")
+			-- the foot that was left behind came forward to its place under him
+			local trailing = if side == 1
+				then -w.left.z - (1.4 + Legs.STANCE)
+				else -w.right.z - (1.4 - Legs.STANCE)
+			assert(trailing > -0.35, `the foot left behind stepped up ({trailing})`)
+		end
+	end,
 	["a punch that cuts a kick short brings the kicking foot down under him"] = function()
 		local w = Legs.new(0, 0, 0)
 		local home = w.right.z
