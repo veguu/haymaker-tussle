@@ -1340,6 +1340,166 @@ Sets.Beast = build({
 	ring = Lib.RingBurstInk,
 })
 
+-- BEAST'S HIT AND SWING (2026-12-05), designed whole, to the burst rules and the owner's burst list (vault: "M1 Hit
+-- Effects - Study ...", sections "Motion", "The owner's burst list" and "Beast").
+-- THE REFERENCES (study/refs/vfx_m1/beast/): Mastered Green Hero's M1s: the victim goes flat white for three or four
+-- frames and white pointed rays stand round it at the contact, gone in eight frames; no hue at all. A strongest-hero
+-- last hit: a white flash, a thick white burst thrown along the blow, white dust at the feet. Strength is shown as
+-- MASS IN WHITE: thick, few, heavy. Never a symbol, never a colour of its own.
+-- So where the Boxer's hit is a thin sharp star, this one is BLUNT and THICK, and its pieces are heavy: they stop
+-- short and then drop.
+-- EVERY LAYER HAS A JOB:
+--   flash      the contact frame's light, a frame longer than the others' (a heavier blow)
+--   glow       warm cream behind everything
+--   dust       faint torn fog low behind the blast: weight, and contrast for the bright centre
+--   blast      the CORE: a chunky blunt blast drawing, cream-white, expanding in two frames, fading. (A rust twin
+--              behind it was tried in play and dropped: additive rust is an orange haze.)
+--   slabs      the flying lines, but few and fat
+--   chunks     what only the Beast has: small solid rust and tan lumps knocked out of the blow, that stop short and
+--              drop. Small and thrown clear of the body: bigger and slower, they sat on it like dirt.
+do
+	local DROP = Vector3.new(0, -9, 0)
+	local function chunks(name: string, colour: string, count: number, extra: any?): any
+		local layer: any = {
+			name = name,
+			tex = Lib.Rock6,
+			at = "torso",
+			size = { { 0, 0.14 }, { 0.1, 0.26, 0.06 }, { 0.8, 0.24, 0.05 }, { 1, 0.2 } },
+			life = { 0.3, 0.45 },
+			count = count,
+			colour = colour,
+			bright = 1.2,
+			emit = 0,
+			transp = { { 0, 0 }, { 0.7, 0 }, { 1, 1 } },
+			speed = { 16, 26 },
+			drag = 25,
+			accel = DROP,
+			spread = { 180, 180 },
+			rot = { -180, 180 },
+			spin = { -200, 200 },
+			z = 1.5,
+		}
+		for key, value in extra or {} do
+			layer[key] = value
+		end
+		return layer
+	end
+	Sets.Beast.hit = {
+		{
+			name = "flash",
+			tex = Lib.MxGlow,
+			at = "torso",
+			size = { { 0, 1.9 }, { 1, 1.3 } },
+			life = { 0.07 },
+			count = 1,
+			colour = "white",
+			bright = 3,
+			emit = 1,
+			transp = { { 0, 0.5 }, { 1, 1 } },
+			z = 1.9,
+		},
+		{
+			name = "glow",
+			tex = Lib.MxGlow,
+			at = "torso",
+			size = { { 0, 1.2 }, { 0.2, 1.7 }, { 1, 1.7 } },
+			life = { 0.28 },
+			count = 1,
+			colour = "hot",
+			bright = 1.2,
+			emit = 1,
+			transp = { { 0, 0.7 }, { 0.3, 0.85 }, { 1, 1 } },
+			z = 0.5,
+		},
+		{
+			name = "dust",
+			tex = Lib.WispTornGrey,
+			at = "torso",
+			size = { { 0, 0.7 }, { 0.15, 1.2, 0.15 }, { 1, 1.2, 0.15 } },
+			life = { 0.3, 0.4 },
+			count = 3,
+			colour = "light",
+			bright = 1,
+			emit = 0,
+			transp = { { 0, 0.6 }, { 0.5, 0.75 }, { 1, 1 } },
+			speed = { 8, 12 },
+			drag = 25,
+			spread = { 180, 180 },
+			rot = { -180, 180 },
+			z = 0.3,
+		},
+		{
+			name = "blast",
+			tex = Lib.ImpactPow,
+			at = "torso",
+			size = { { 0, 0.9 }, { 0.12, 2 }, { 1, 2 } },
+			life = { 0.2 },
+			count = 1,
+			colour = "hot",
+			bright = 2.2,
+			emit = 0.45,
+			transp = { { 0, 0 }, { 0.4, 0.1 }, { 1, 1 } },
+			rot = { -180, 180 },
+			z = 2,
+			hot = true,
+		},
+		{
+			name = "slabs",
+			tex = Lib.PfStreak,
+			at = "torso",
+			orient = "along",
+			size = { { 0, 0.9, 0.1 }, { 0.1, 1.9, 0.2 }, { 0.5, 1.1, 0.12 }, { 1, 0 } },
+			life = { 0.22, 0.34 },
+			count = 6,
+			colour = "white",
+			bright = 4,
+			emit = 1,
+			transp = { { 0, 0 }, { 0.5, 0 }, { 1, 1 } },
+			speed = { 11, 16 },
+			drag = 25,
+			spread = { 180, 180 },
+			z = 1.5,
+			hot = true,
+		},
+		chunks("chunks", "mid", 4),
+		chunks("chunks tan", "light", 3),
+		-- the last hit: more lumps thrown further and more slabs
+		chunks(
+			"more chunks",
+			"mid",
+			5,
+			{ speed = { 18, 28 }, life = { 0.35, 0.5 }, finisher = true }
+		),
+		{
+			name = "more slabs",
+			tex = Lib.PfStreak,
+			at = "torso",
+			orient = "along",
+			size = { { 0, 1, 0.1 }, { 0.1, 2.1, 0.2 }, { 0.5, 1.2, 0.12 }, { 1, 0 } },
+			life = { 0.26, 0.38 },
+			count = 5,
+			colour = "hot",
+			bright = 4,
+			emit = 1,
+			transp = { { 0, 0 }, { 0.5, 0 }, { 1, 1 } },
+			speed = { 15, 22 },
+			drag = 25,
+			spread = { 180, 180 },
+			z = 1.5,
+			finisher = true,
+		},
+	}
+	-- THE SWING: a thick short band of pushed air on the fist's own path, cream and half see-through. Wide and brief.
+	Sets.Beast.trail = {
+		width = 0.8,
+		life = 0.07,
+		colours = { "white", "hot", "light" },
+		bright = 1.6,
+		emit = 0.7,
+		transp = 0.35,
+	}
+end
+
 -- DRAGON: an ember flare and a short fire arc; a gold flame burst and feathers of fire on the torso.
 Sets.Dragon = build({
 	palette = {
