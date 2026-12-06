@@ -86,6 +86,12 @@ local CombatConfig = {
 		-- The chain's last punch (hit 4).
 		FinisherLaunch = 70, -- knockback speed, studs/s
 		FinisherHitstun = 0.3,
+		-- THE BEAT BEFORE A LAUNCH: seconds a fighter holds their place after a launching punch lands, before they
+		-- fly. 0 is none: they leave on the frame of the hit, as they always have. GPO and Heroes Battlegrounds both
+		-- hold for about 0.12 s (study/feel/refs-1/targets.md). The hit's effects show at contact either way, and the
+		-- hitstun counts from when they fly. For every launching punch (the string's last hit, the running punch, the
+		-- charged one). The owner picks it by play (the Feel tab's "Beat before a launch"); until then it is 0.
+		LaunchHoldSeconds = 0,
 		FinisherStagger = 25,
 		-- The momentum punch: launch = base + per speed x the attacker's real speed.
 		MomentumLaunchBase = 35,

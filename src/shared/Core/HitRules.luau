@@ -269,4 +269,17 @@ function HitRules.hitArea(base: { [string]: any }, outcome: Outcome): { [string]
 	return area
 end
 
+--- THE BEAT BEFORE A LAUNCH (Config/CombatConfig.Punch.LaunchHoldSeconds): how long the fighter who was hit holds
+--- their place before they fly, and how long they are stunned for in all. The hitstun still counts from the moment
+--- they fly, so the beat is added to it. A setting that is missing, negative or not a number is no beat; it is never
+--- longer than half a second, whatever is typed.
+function HitRules.launchHold(cfg: { [string]: any }, hitstun: number): (number, number)
+	local asked = cfg.LaunchHoldSeconds
+	local hold = if type(asked) == "number" and asked == asked then math.clamp(asked, 0, 0.5) else 0
+	local stun = if type(hitstun) == "number" and hitstun == hitstun
+		then math.max(hitstun, 0)
+		else 0
+	return hold, hold + stun
+end
+
 return HitRules

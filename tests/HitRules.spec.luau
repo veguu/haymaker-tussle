@@ -354,6 +354,32 @@ return {
 		assert((HitRules.held(nil, nil, 12, keep)) == nil, "nothing was held")
 	end,
 
+	["the beat before a launch is off until the owner picks it, and is added to the hitstun"] = function()
+		assert(
+			CombatConfig.Punch.LaunchHoldSeconds == 0,
+			"it changes how a launch feels: the owner picks it in play"
+		)
+		local hold, stun = HitRules.launchHold(RULES :: any, RULES.FinisherHitstun)
+		assert(
+			hold == 0 and stun == RULES.FinisherHitstun,
+			"with no beat set a launch is exactly as it was"
+		)
+		-- the references' beat: they hold for it, and are still stunned for the whole hitstun after they fly
+		hold, stun = HitRules.launchHold({ LaunchHoldSeconds = 0.12 }, 0.3)
+		assert(hold == 0.12 and math.abs(stun - 0.42) < 1e-9)
+		-- nonsense is no beat, and a beat is never longer than half a second
+		for _, bad in { -1, 0 / 0, "0.2", false } :: { any } do
+			hold, stun = HitRules.launchHold({ LaunchHoldSeconds = bad }, 0.3)
+			assert(hold == 0 and stun == 0.3, `{tostring(bad)} made a beat`)
+		end
+		hold = HitRules.launchHold({}, 0.3)
+		assert(hold == 0)
+		hold, stun = HitRules.launchHold({ LaunchHoldSeconds = 9 }, 0.3)
+		assert(hold == 0.5 and stun == 0.8)
+		hold, stun = HitRules.launchHold({ LaunchHoldSeconds = 0.12 }, 0 / 0)
+		assert(hold == 0.12 and stun == 0.12, "a hitstun that is not a number stunned for ever")
+	end,
+
 	["the old game's numbers are overridden in place, and the clash is retired"] = function()
 		local config: any = { Clash = { Enabled = true, Seconds = 2.5 }, Stagger = { Max = 100 } }
 		CombatConfig.applyOverrides(config)

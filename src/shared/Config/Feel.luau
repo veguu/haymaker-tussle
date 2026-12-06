@@ -159,6 +159,15 @@ local Feel = {
 					step = 0.01,
 				},
 				{
+					-- (how long a fighter holds their place after a launching punch lands: CombatConfig.Punch)
+					path = "Punch.LaunchHoldSeconds",
+					name = "Beat before a launch",
+					unit = "s",
+					min = 0,
+					max = 0.25,
+					step = 0.01,
+				},
+				{
 					-- (Config/CombatConfig.Input.PunchHoldsJumpBlock says what it is)
 					path = "Input.PunchHoldsJumpBlock",
 					name = "Jump and block wait for a punch (0 no, 1 yes)",

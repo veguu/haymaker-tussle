@@ -520,11 +520,27 @@ local function landHit(self: any, punch: Punch, target: Model, at: Vector3, from
 	end
 	-- Whatever stun the string left on them ends: they fly.
 	Knit.GetService("StatusService"):Unstun(target)
-	knockback:Launch(target, away.X * strength, away.Z * strength, up, airUp)
-	-- Hitstun on a launch: their actions stay locked while they fly, so holding against it (the resist in
-	-- Momentum's knockback fade) only starts working once this lets go.
-	if outcome and outcome.hitstun > 0 then
-		Knit.GetService("StatusService"):Stun(target, outcome.hitstun)
+	-- THE BEAT BEFORE A LAUNCH (Core/HitRules.launchHold): with one set, they hold their place stunned for that long,
+	-- then fly the way the hit sent them. The hit itself (its effects, the meter, the confirmation) is now.
+	local hold, stunFor = 0, 0
+	if outcome then
+		hold, stunFor = HitRules.launchHold(rules :: any, outcome.hitstun)
+	end
+	if hold > 0 then
+		Knit.GetService("StatusService"):Stun(target, stunFor)
+		local pushX, pushZ = away.X * strength, away.Z * strength
+		task.delay(hold, function()
+			if target.Parent and Combatants.isAlive(target) then
+				knockback:Launch(target, pushX, pushZ, up, airUp)
+			end
+		end)
+	else
+		knockback:Launch(target, away.X * strength, away.Z * strength, up, airUp)
+		-- Hitstun on a launch: their actions stay locked while they fly, so holding against it (the resist in
+		-- Momentum's knockback fade) only starts working once this lets go.
+		if outcome and outcome.hitstun > 0 then
+			Knit.GetService("StatusService"):Stun(target, outcome.hitstun)
+		end
 	end
 	-- BLOODLUST toward this target (UltimateService): a launch fills it, a heavy one more. A launch strong
 	-- enough opens the finisher on them, if the meter toward them is full.
