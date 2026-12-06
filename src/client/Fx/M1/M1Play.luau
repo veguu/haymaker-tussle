@@ -111,7 +111,9 @@ local function startRibbon(
 	root: BasePart,
 	limb: BasePart,
 	kit: any,
-	record: Record
+	record: Record,
+	offset: number, -- studs across the knuckles: a kit with several `tips` draws one ribbon off each
+	sheds: boolean
 )
 	local camera = workspace.CurrentCamera
 	if camera and (camera.CFrame.Position - limb.Position).Magnitude > RIBBON_FAR then
@@ -122,10 +124,10 @@ local function startRibbon(
 	local tipY = -1 - FIST_REACH * 0.5
 	local a0 = Instance.new("Attachment")
 	a0.Name = "HT_Ribbon0"
-	a0.Position = Vector3.new(half, tipY, 0)
+	a0.Position = Vector3.new(offset + half, tipY, 0)
 	local a1 = Instance.new("Attachment")
 	a1.Name = "HT_Ribbon1"
-	a1.Position = Vector3.new(-half, tipY, 0)
+	a1.Position = Vector3.new(offset - half, tipY, 0)
 	local trail = Instance.new("Trail")
 	trail.Name = "HT_M1Ribbon"
 	trail.Attachment0 = a0
@@ -147,7 +149,7 @@ local function startRibbon(
 	trail.Enabled = false
 	trail.Parent = a0
 	local shed: ParticleEmitter? = nil
-	if spec.shed then
+	if spec.shed and sheds then
 		local e = M1Fx.emitter(spec.shed, kit.palette, 1, 1)
 		e.LockedToPart = false -- shed pieces are left behind on the path
 		e.Rate = spec.shed.rate or 40
@@ -252,7 +254,12 @@ function M1Play.swingStart(character: Model, anim: any): boolean
 
 	if arm and kit.trail then
 		record.ribbon = true
-		startRibbon(character, root, arm, kit, record)
+		-- one ribbon, or one off each claw tip: `tips` ribbons spread `gap` studs apart across the hand
+		local tips = kit.trail.tips or 1
+		local gap = kit.trail.gap or 0
+		for i = 1, tips do
+			startRibbon(character, root, arm, kit, record, (i - (tips + 1) / 2) * gap, i == 1)
+		end
 	end
 
 	anim:AtStrike(character, function()
@@ -370,7 +377,22 @@ function M1Play.hit(target: Model, attacker: Model?, _strength: number): boolean
 	-- 0.09 s). The bodies freeze; the burst must fly. Slowed at birth, every thrown piece crawled out of the centre for
 	-- its first four or five frames, and the owner saw exactly that: "they sorta just get bigger over time slowly".
 	-- None of the opened pro hits slows its particles.
-	M1Fx.play(torso, kit.hit, kit.palette, anchors, o)
+	-- A kit whose hits CUT (the Beast's claws) names a set of layers and a direction for each clip: `cuts[clip]` =
+	-- { angle, layers }. The angle is the way the cut travels as the attacker sees it, in degrees from their right,
+	-- anticlockwise (225 = from upper right down to lower left). The `cut` anchor throws along it, so sparks fly the way
+	-- the claws went. A clip with no entry (the counter, the dash punch) plays the kit's plain `hit`.
+	local layers = kit.hit
+	local cut = kit.cuts and kit.cuts[record.clip]
+	if cut then
+		layers = cut.layers
+		local right = away:Cross(UP)
+		local angle = math.rad(cut.angle)
+		local way = right * math.cos(angle) + UP * math.sin(angle)
+		anchors.cut = { cframe = M1Fx.frame(at, way, away) }
+	else
+		anchors.cut = anchors.torso
+	end
+	M1Fx.play(torso, layers, kit.palette, anchors, o)
 	return true
 end
 
@@ -390,6 +412,11 @@ function M1Play.textures(): { string }
 		add(kit.windup)
 		add(kit.swing)
 		add(kit.hit)
+		if kit.cuts then
+			for _, cut in kit.cuts do
+				add(cut.layers)
+			end
+		end
 	end
 	return list
 end

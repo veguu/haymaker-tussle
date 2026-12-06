@@ -1340,163 +1340,172 @@ Sets.Beast = build({
 	ring = Lib.RingBurstInk,
 })
 
--- BEAST'S HIT AND SWING (2026-12-05), designed whole, to the burst rules and the owner's burst list (vault: "M1 Hit
--- Effects - Study ...", sections "Motion", "The owner's burst list" and "Beast").
--- THE REFERENCES (study/refs/vfx_m1/beast/): Mastered Green Hero's M1s: the victim goes flat white for three or four
--- frames and white pointed rays stand round it at the contact, gone in eight frames; no hue at all. A strongest-hero
--- last hit: a white flash, a thick white burst thrown along the blow, white dust at the feet. Strength is shown as
--- MASS IN WHITE: thick, few, heavy. Never a symbol, never a colour of its own.
--- So where the Boxer's hit is a thin sharp star, this one is BLUNT and THICK, and its pieces are heavy: they stop
--- short and then drop.
+-- BEAST'S CLAWS (2026-12-05). The owner: "we are gonna rework beast to make it like claw slashes instead of punches ...
+-- should be like wolverine claws slashing at the target". Plan agreed the same day; references and what they share are
+-- in the vault's VFX Reference Library, "Twelfth batch" (files: study/refs/vfx_m1/beast/claws/). The punch hit built
+-- earlier that day (a thick white burst) is gone: it could not be told from the Boxer's.
+-- WHAT A CLAW HIT IS in every reference: three parallel marks, each a long thin lens tapered at both ends with a
+-- white-hot centre and one hue of glow; they CROSS the target, about two body widths long; the whole set is at full
+-- length within a frame or two, along the swipe, and then fades; each hit of a string cuts on a different diagonal;
+-- sparks fly ALONG the cut; the hand's path is drawn off the claw tips.
 -- EVERY LAYER HAS A JOB:
---   flash      the contact frame's light, a frame longer than the others' (a heavier blow)
---   glow       warm cream behind everything
---   dust       faint torn fog low behind the blast: weight, and contrast for the bright centre
---   blast      the CORE: a chunky blunt blast drawing, cream-white, expanding in two frames, fading. (A rust twin
---              behind it was tried in play and dropped: additive rust is an orange haze.)
---   slabs      the flying lines, but few and fat
---   chunks     what only the Beast has: small solid rust and tan lumps knocked out of the blow, that stop short and
---              drop. Small and thrown clear of the body: bigger and slower, they sat on it like dirt.
+--   flash      the contact itself, small, three frames: the cut still lands as an impact
+--   marks      the SHAPE: three claw marks across the torso, half length to full in two frames, then they fade
+--   marks core the white-hot centre line of those marks
+--   sparks     thrown along the cut with heavy drag, half white and half in the claws' hue
+--   scratches  (last hit) the marks left glowing on the victim for half a second
+--   embers     (last hit) a few hot specks drifting up out of the cross
+-- No star, no ring, no smoke: the marks are the shape. The marks are VFX Studio's scratch drawing, which is three
+-- staggered tapered lines on a diagonal; turned a quarter turn it is the other diagonal, and turned an eighth turn
+-- BACK (-45) it lies flat (+45 stands it upright: seen in play).
+-- The swing is three thin ribbons, one off each claw tip (M1Play draws them along the hand's own path).
 do
-	local DROP = Vector3.new(0, -9, 0)
-	local function chunks(name: string, colour: string, count: number, extra: any?): any
-		local layer: any = {
+	local P = Sets.Beast.palette
+	P.claw = Color3.fromRGB(255, 84, 36) -- hot red-orange: the one hue round the white centre (the owner's third still)
+	P.ember = Color3.fromRGB(255, 150, 60)
+	local function marks(tag: string, turn: number, scale: number): { any }
+		return {
+			{
+				name = "marks" .. tag,
+				tex = Lib.VsScratch,
+				at = "torso",
+				size = { { 0, 1.05 * scale }, { 0.12, 2.1 * scale }, { 1, 2.1 * scale } },
+				life = { 0.26 },
+				count = 1,
+				colour = "claw",
+				bright = 2.2,
+				emit = 0.45, -- at 0.6 the hue washed out to pale peach on the lobby floor; at 0.3 the marks went thin
+				transp = { { 0, 0 }, { 0.4, 0.1 }, { 1, 1 } },
+				rot = { turn },
+				z = 1.8,
+			},
+			{
+				name = "marks core" .. tag,
+				tex = Lib.VsScratch,
+				at = "torso",
+				size = { { 0, 0.95 * scale }, { 0.12, 1.9 * scale }, { 1, 1.9 * scale } },
+				life = { 0.2 },
+				count = 1,
+				colour = "white",
+				bright = 2.4,
+				emit = 0.7,
+				transp = { { 0, 0.1 }, { 0.4, 0.2 }, { 1, 1 } },
+				rot = { turn },
+				z = 2,
+				hot = true,
+			},
+		}
+	end
+	local function sparks(name: string, colour: string, count: number, cone: number): any
+		return {
 			name = name,
-			tex = Lib.Rock6,
-			at = "torso",
-			size = { { 0, 0.14 }, { 0.1, 0.26, 0.06 }, { 0.8, 0.24, 0.05 }, { 1, 0.2 } },
-			life = { 0.3, 0.45 },
+			tex = Lib.PfStreak,
+			at = "cut",
+			orient = "along",
+			size = { { 0, 0.4, 0.05 }, { 0.1, 0.9, 0.1 }, { 0.45, 0.45, 0.06 }, { 1, 0 } },
+			life = { 0.2, 0.34 },
 			count = count,
 			colour = colour,
-			bright = 1.2,
-			emit = 0,
-			transp = { { 0, 0 }, { 0.7, 0 }, { 1, 1 } },
-			speed = { 16, 26 },
+			bright = if colour == "white" then 4 else 3,
+			emit = if colour == "white" then 1 else 0.6,
+			transp = { { 0, 0 }, { 0.5, 0 }, { 1, 1 } },
+			speed = { 18, 30 },
 			drag = 25,
-			accel = DROP,
-			spread = { 180, 180 },
-			rot = { -180, 180 },
-			spin = { -200, 200 },
+			spread = { cone, cone },
 			z = 1.5,
+			hot = colour == "white",
 		}
-		for key, value in extra or {} do
-			layer[key] = value
-		end
-		return layer
 	end
-	Sets.Beast.hit = {
-		{
+	local function flash(scale: number): any
+		return {
 			name = "flash",
 			tex = Lib.MxGlow,
 			at = "torso",
-			size = { { 0, 1.9 }, { 1, 1.3 } },
-			life = { 0.07 },
+			size = { { 0, 1.2 * scale }, { 1, 0.9 * scale } },
+			life = { 0.05 },
 			count = 1,
 			colour = "white",
 			bright = 3,
 			emit = 1,
 			transp = { { 0, 0.5 }, { 1, 1 } },
 			z = 1.9,
-		},
-		{
-			name = "glow",
-			tex = Lib.MxGlow,
+		}
+	end
+	-- one cut: the flash, one set of marks turned `turn` degrees, sparks thrown along the cut
+	local function slash(turn: number): { any }
+		local layers = { flash(1) }
+		for _, layer in marks("", turn, 1) do
+			table.insert(layers, layer)
+		end
+		table.insert(layers, sparks("sparks", "white", 7, 24))
+		table.insert(layers, sparks("sparks hot", "claw", 6, 24))
+		return layers
+	end
+	-- the last hit: both hands, two sets crossed in an X and a third bigger, sparks all round, scratches that stay
+	local function cross(): { any }
+		local layers = { flash(1.4) }
+		for _, set in { marks(" a", 0, 1.3), marks(" b", 90, 1.3) } do
+			for _, layer in set do
+				table.insert(layers, layer)
+			end
+		end
+		for _, turn in { 0, 90 } do
+			table.insert(layers, {
+				name = "scratches " .. turn,
+				tex = Lib.VsScratch,
+				at = "torso",
+				size = { { 0, 2.3 }, { 1, 2.3 } },
+				life = { 0.55 },
+				count = 1,
+				colour = "claw",
+				bright = 1.6,
+				emit = 0.4,
+				transp = { { 0, 0.45 }, { 0.6, 0.6 }, { 1, 1 } },
+				rot = { turn },
+				z = 1.6,
+			})
+		end
+		table.insert(layers, sparks("sparks", "white", 10, 180))
+		table.insert(layers, sparks("sparks hot", "claw", 9, 180))
+		table.insert(layers, {
+			name = "embers",
+			tex = Lib.OffCenteredSpec17,
 			at = "torso",
-			size = { { 0, 1.2 }, { 0.2, 1.7 }, { 1, 1.7 } },
-			life = { 0.28 },
-			count = 1,
-			colour = "hot",
-			bright = 1.2,
-			emit = 1,
-			transp = { { 0, 0.7 }, { 0.3, 0.85 }, { 1, 1 } },
-			z = 0.5,
-		},
-		{
-			name = "dust",
-			tex = Lib.WispTornGrey,
-			at = "torso",
-			size = { { 0, 0.7 }, { 0.15, 1.2, 0.15 }, { 1, 1.2, 0.15 } },
-			life = { 0.3, 0.4 },
-			count = 3,
-			colour = "light",
-			bright = 1,
-			emit = 0,
-			transp = { { 0, 0.6 }, { 0.5, 0.75 }, { 1, 1 } },
-			speed = { 8, 12 },
+			size = { { 0, 0.1 }, { 0.2, 0.22, 0.07 }, { 1, 0 } },
+			life = { 0.4, 0.7 },
+			count = 8,
+			colour = "ember",
+			bright = 2.5,
+			emit = 0.6,
+			speed = { 14, 30 },
 			drag = 25,
-			spread = { 180, 180 },
-			rot = { -180, 180 },
-			z = 0.3,
-		},
-		{
-			name = "blast",
-			tex = Lib.ImpactPow,
-			at = "torso",
-			size = { { 0, 0.9 }, { 0.12, 2 }, { 1, 2 } },
-			life = { 0.2 },
-			count = 1,
-			colour = "hot",
-			bright = 2.2,
-			emit = 0.45,
-			transp = { { 0, 0 }, { 0.4, 0.1 }, { 1, 1 } },
-			rot = { -180, 180 },
-			z = 2,
-			hot = true,
-		},
-		{
-			name = "slabs",
-			tex = Lib.PfStreak,
-			at = "torso",
-			orient = "along",
-			size = { { 0, 0.9, 0.1 }, { 0.1, 1.9, 0.2 }, { 0.5, 1.1, 0.12 }, { 1, 0 } },
-			life = { 0.22, 0.34 },
-			count = 6,
-			colour = "white",
-			bright = 4,
-			emit = 1,
-			transp = { { 0, 0 }, { 0.5, 0 }, { 1, 1 } },
-			speed = { 11, 16 },
-			drag = 25,
+			accel = Vector3.new(0, 5, 0),
 			spread = { 180, 180 },
 			z = 1.5,
-			hot = true,
-		},
-		chunks("chunks", "mid", 4),
-		chunks("chunks tan", "light", 3),
-		-- the last hit: more lumps thrown further and more slabs
-		chunks(
-			"more chunks",
-			"mid",
-			5,
-			{ speed = { 18, 28 }, life = { 0.35, 0.5 }, finisher = true }
-		),
-		{
-			name = "more slabs",
-			tex = Lib.PfStreak,
-			at = "torso",
-			orient = "along",
-			size = { { 0, 1, 0.1 }, { 0.1, 2.1, 0.2 }, { 0.5, 1.2, 0.12 }, { 1, 0 } },
-			life = { 0.26, 0.38 },
-			count = 5,
-			colour = "hot",
-			bright = 4,
-			emit = 1,
-			transp = { { 0, 0 }, { 0.5, 0 }, { 1, 1 } },
-			speed = { 15, 22 },
-			drag = 25,
-			spread = { 180, 180 },
-			z = 1.5,
-			finisher = true,
-		},
+		})
+		return layers
+	end
+	-- The four hits, as the attacker sees them (angle: the way the cut travels, degrees anticlockwise from their right):
+	-- 1 right hand, from upper right down to lower left; 2 left hand, the mirror; 3 straight across; 4 both hands, an X.
+	-- These are the plan's suggested string; the clips are still the old punches until the slashes are animated.
+	Sets.Beast.cuts = {
+		BstHit1 = { angle = 225, layers = slash(0) },
+		BstHit2 = { angle = 315, layers = slash(90) },
+		BstHit3 = { angle = 180, layers = slash(-45) },
+		BstHit4 = { angle = 270, layers = cross() },
 	}
-	-- THE SWING: a thick short band of pushed air on the fist's own path, cream and half see-through. Wide and brief.
+	-- any other M1 of the kit (the counter, the dash punch): one cut straight across
+	Sets.Beast.hit = slash(-45)
+	-- THE SWING: three thin ribbons, one off each claw tip, white at the tip through the claws' hue.
 	Sets.Beast.trail = {
-		width = 0.8,
-		life = 0.07,
-		colours = { "white", "hot", "light" },
-		bright = 1.6,
-		emit = 0.7,
-		transp = 0.35,
+		width = 0.16,
+		life = 0.1,
+		colours = { "white", "claw", "claw" },
+		bright = 2.4,
+		emit = 0.9,
+		transp = 0.05,
+		tips = 3,
+		gap = 0.3,
 	}
 end
 
