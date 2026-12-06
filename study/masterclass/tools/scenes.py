@@ -95,6 +95,11 @@ for n,src_ in(("Cube","cube2"),("Block","template")):
     q=rbxw.clone(red.find(src_),props); q.name=n; q.props["Name"]=n
     for k in q.walk():
         if k.cls in("Part","MeshPart"): k.props.update(Anchored=True,CanCollide=False,CanQuery=False,CanTouch=False,CastShadow=False)
+# ---- 4 the owner's DoubleFireSlash: Marcid's Ashina Cross with his own camera. Moon Animator's markers: 21 dash, 41 up, 51 down
+fire=rbx.load(D+"DoubleFireSlashVFXOSBy@Marcid.rbxl")[0]; fws=next(x for x in fire if x.cls=="Workspace"); bake("Ashina","AshinaCross",150)
+guy=fws.find("SekiroGuy"); gh=guy.find("HumanoidRootPart").props["CFrame"]; d=minus((450.,gh[1],0.),gh); fc=fws.find("Camera").props["CFrame"]
+s=scene("AshinaOriginal",4,150,{"21":["Dash"],"41":["Up"],"51":["Down"]},Clip="Ashina"); body(s,guy,d); effects(s,{n:fws.find(n) for n in("Dash","Up","Down")},d)
+cam(s,[fc[i]+d[i] for i in range(3)],[fc[i]+d[i]-10*fc[5+3*i] for i in range(3)])
 # ---- mine
 for m in("fx_ink","fx_prism","fx_cube","fx_bloom","fx_cosmo","fx_cross","fx_thunder","fx_tidal","fx_inkrise","fx_dawn","fx_claw","fx_moon","fx_spike","fx_copies"):
     if os.path.exists("tools/%s.py"%m): __import__(m).add(sys.modules[__name__])
@@ -109,4 +114,4 @@ script("ModuleScript","Looks",rs,J(looks)); cf=rbxw.new("Folder","Clips",rs)   #
 for n,c in clips.items(): script("ModuleScript",n,cf,J(c)); assert len(J(c))<195000,(n,len(J(c)))
 sps=sp.find("StarterPlayerScripts") or rbxw.new("StarterPlayerScripts","StarterPlayerScripts",sp); sps.children=[]
 script("LocalScript","Scenes",sps,read("show/Scenes.client.luau"))
-rbxw.save("Favourites.rbxl",base); print("saved",sum(1 for r in base for x in r.walk()))
+rbxw.save(os.environ.get("SCENES_OUT","Favourites.rbxl"),base); print("saved",sum(1 for r in base for x in r.walk()))

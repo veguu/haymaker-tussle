@@ -226,6 +226,32 @@ the speeds read back from Eclipse match what each version is meant to be, and on
 per film. Studio rendered about 9 frames a second while recording, so the films hold about 45 different pictures
 a second, not a full 60.
 
+## The owner's reply to the motion ladders, and the anime study it asked for (2026-12-06)
+
+The owner did not pick from the three films. They said: "with heavy hits, usually there will be some delay where
+the hit sinks in to show its impact. please do ur research with like popular anime clips, like from one piece,
+jjk, jojo, one punch man (season 1 only). i think that nuance is incredibly important and that can only be gaiend
+by actually studying how camera work goes". My ladders froze the hit for six frames, a tenth of a second, and
+then pulled the camera out.
+
+Nine heavy hits from eight clips were measured frame by frame. The study is in the vault,
+`63 VFX Creation/Anime Heavy Hits - How the Camera Lets a Hit Sink In, Measured From 9 Hits.md`, and the four raw
+reports with every beat table are in `design/cutscene-study/21-anime-heavy-hits/`. In short: the victim never
+travels on contact; the fist stays buried for 0.9 to 7.3 seconds, 3.0 in the middle, on a tight view where
+something keeps moving on every frame; one to seven-frame glimpses and colour changes mark the contact; and the
+release is a hard cut to a view 3 to 20 times wider, usually locked, in which the result does the moving. A
+smooth pull-out from the close view, which is what my first ladder varied, appears once in nine.
+
+So two of the three motion ladders tested the wrong thing and their answers are not needed: the pull-out speed
+and the ease shape of a pull-out. The push-in ladder still stands. What should replace them, if the owner agrees:
+one ladder for how long the sink-in lasts in a game-length cutscene (a tenth of a second up to about 1.8), and
+one that puts three kinds of release side by side: the smooth pull-out, a cut to a locked wide that the target
+flies across, and a cut to a shot that follows the target's flight before the wide.
+
+One thing to keep apart from this: on 2026-11-18 the owner rejected a knockback that was "delayed". That was
+three quarters of a second of a near-still wide view with nothing happening. A sink-in is tight, alive, and ends
+in a release at full speed.
+
 ## The plan
 
 ### Part 1: one route for every cutscene camera, with your picture-based approval before any motion
