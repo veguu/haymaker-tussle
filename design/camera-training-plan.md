@@ -178,6 +178,15 @@ about one shot as a rule: "both bodies in their entirety and the floor beneath" 
 2026-11-17, and "low and close" was picked for the dash. For a single hit they want it close and from slightly
 above. The latest answer wins for this kind of shot; the older remarks stay as rulings about those two shots.
 
+Corrected by the owner the same day: "the view depends on the moment in the cutscene. if its a heavy hit, like a
+final blow, it should be closer up (would zoom out after to show the knockback impact), and for just light regular
+hits like a combo it would be farther to show both players body". So size 7 is the size of a heavy or final blow,
+not of every hit, and the 2026-11-17 flurry ruling (both bodies whole, the floor beneath) was right for light
+hits all along. The taste record is therefore a table of kinds of beat against the dials, not one range per dial,
+and the shot list must name each shot's kind of beat. Kinds of beat seen in the cutscenes so far: a light combo
+hit or flurry; a heavy or final blow; the knockback after it; a wind-up or charge; travel (dash, leap, rush); one
+fighter alone; following a thrown or falling thing.
+
 Not yet known: each ladder was judged with the other four at the base view, so the combination of all five picks
 has not been seen together, and size ended on its last step. A sixth ladder at the picked combination, running
 from the picked size to much closer, answers both.
