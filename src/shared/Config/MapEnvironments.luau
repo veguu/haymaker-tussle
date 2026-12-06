@@ -1567,6 +1567,8 @@ MapEnvironments.Maps.castle = {
 	-- "yes this dragon is really good"): flags, the crowd's wave as the dragon passes, the joust, the maypole, the castle's
 	-- gate and watch, the stands' sails and gates, the yards, the dragon on its 24 s lap. Their OWN KEYS (Config/CastleLife,
 	-- castle_life_game.py + castle_life_luau.py) on the map's own parts in HT_Life, by Shared/MapLifeTracks.
+	-- the map's sound (map4s-6, his pick "Sound for this map now"): Config/CastleSounds, played by Shared/MapSounds
+	sounds = { data = "CastleSounds" },
 	life = {
 		near = 260,
 		far = 2000,
