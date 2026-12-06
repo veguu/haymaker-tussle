@@ -57,6 +57,17 @@ but the speed of it and how long the victim is out are separate from whether the
 
 **Our dash is about half as long in distance and in time**, at a similar speed. Both figures for the others are rough.
 
+## Built from this so far
+
+**The beat before a launch** (the owner: "ok"). `CombatConfig.Punch.LaunchHoldSeconds`, on the Feel tab as "Beat
+before a launch", 0 to 0.25 s. It is **0, off**: nothing changes until it is picked. With it set, a fighter hit by a
+launching punch (the string's last hit, the running punch, the charged one) stays where they are, stunned, for that
+long, then flies the way the hit sent them; the hit's effects still show at contact, and the hitstun counts from when
+they fly. Tried in play on a practice dummy, two strings each way: with it off the server launched on the hit (0.000 s)
+and the stun let go at 0.32 and 0.36 s; at 0.12 the server launched 0.12 and 0.18 s after the hit and the stun let go
+at 0.45 and 0.46 s. A practice dummy barely moves when launched and its movement reaches the screen late, so what
+the beat LOOKS like on a fighter who really flies has not been seen: that needs a real opponent.
+
 ## What this does not settle
 
 Whether any of these should be copied. They are where the games you named sit; your picks (the upright slide, a
