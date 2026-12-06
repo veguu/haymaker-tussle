@@ -210,3 +210,23 @@ flinches of a third of a second and a "stun" of two keys. The current game throw
 than act this beat out in numbers, I will first look at what the game's own ring-out flight does with the body after
 the cutscene hands over (it may already be a pose the owner has seen and accepted), and if that does not cover it, ask
 the owner for one reference of a body thrown by a blast.
+
+## Prepared without Studio (2026-12-06, while all three Studio slots were taken)
+
+- **The bodies as keys for Eclipse.** `study/masterclass/tools/flashover_keys.py` carries the two source clips onto the
+  beats and writes `study/masterclass/out/flashover/attacker_keys.luau` and `target_keys.luau`. Beats in frames at 60 a
+  second: he starts to lie into the dash at 18, arrives at 33, the fist is held back and still winding until 43 (the
+  coil deepest on its last frame), the arm is out at 47 (0.78 s; six source frames played in four), the boom is at 101,
+  the release at 119, the wide at 143, the end at 176. The target is knocked back 0.57 studs in four frames and then
+  comes back onto the fist at one slow speed until the boom, so it is still arriving when the white comes. What the
+  numbers show to watch for in Eclipse: his fist lands 0.5 studs below his own chest height (the clip dives), so it
+  meets an upright target low on the chest and his root may want raising a little; and his arm draws back 0.6 studs
+  over the long hold, which may need holding out. Neither has been seen moving yet. Nothing is keyed.
+- **The camera's road into the game.** Codex job: `Core/CameraTrack` and `lune/camera_track`, which turn a camera read
+  out of Eclipse (world space of the stage) into a baked track in the cutscene anchor's space, in a second generated
+  file so the Blender-made `CameraTracks.luau` is never overwritten. The camera checker (`Core/CameraCheck`,
+  `lune run lune/camera_check <file.json>`) is merged.
+- **The heat and embers.** `FlashoverFx` already puts a `heat` emitter on the chest at the hit and turns it white-blue
+  at the `heat` cue, so the sink-in needs its cue times moved and one ember layer added. The library already holds the
+  ember pieces: `GlowingEmbers` (a 4 by 4 flipbook) and `SmallEmberSpecs`. Their look is picked from real emitters in
+  play, not on paper.
