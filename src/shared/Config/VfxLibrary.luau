@@ -197,6 +197,9 @@ local VfxLibrary: { [string]: Texture } = {
 	VsRayStar = t(1033, "vfxstudio", "pureblast", 2512988643, 1, 1, 1),
 	-- The Boxer's burst (2026-12-05): four chunky, blunt, spiky blast drawings (the owner's pick 9 from the board).
 	ImpactPow = t(1034, "blue", "Impact15", 12800351103, 2, 2, 4),
+	-- The dizzy stars of a broken guard (2026-12-05): one solid five-point star, the cartoon kind. Number 2169 on the
+	-- vault's VFX Studio sheets. The owner, of the four-point star used first: "i dont think the star texture is right".
+	VsStarFive = t(1035, "vfxstudio", "Images/shape_star_1", 12362715122, 1, 1, 1),
 	-- From the pro M1 hit effects in the owner's downloads (2026-12-05; vault "M1 Hit Effects - Study of the Owner's
 	-- References and Four Opened Pro Files"). Numbered from 1201.
 	PfHitBurst = t(1201, "downloads", "TSBG HitEffect1 hit", 10198439352, 4, 4, 16), -- a small star burst, played once

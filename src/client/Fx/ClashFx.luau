@@ -35,7 +35,7 @@ local Tex = {
 	Shock = Lib.MxBurstC.id, -- one soft blurred fan of strokes round an empty middle
 	GlowRing = Lib.RingGlowWhite.id, -- one thick glowing ring
 	Ring = Lib.LibRing.id, -- one thin circle
-	BoldStar = Lib.Star149.id, -- a bold four-point star
+	FiveStar = Lib.VsStarFive.id, -- one solid five-point star, the cartoon kind
 }
 local fade, keys, curve = FxKit.fade, FxKit.keys, FxKit.curve
 
@@ -215,8 +215,8 @@ end)
 -- the head on two thin pale lines, a circle wider than the head. Of the lines: "dont make the lines dark",
 -- then "well yellow actually". So: five yellow stars carried round a tilted circle over the head, a little
 -- over one turn a second, each turning as it goes, on two thin glowing yellow circles.
--- A STAND-IN, said plainly: the library has no five-point cartoon star with a dark outline, so these are
--- its bold four-point star. A proper one is asked of the owner (see the reference library).
+-- The stars are VFX Studio's solid five-point star (the four-point glint used first was wrong: the owner,
+-- "i dont think the star texture is right").
 local DIZZY_STARS = 5
 local DIZZY_RADIUS = 1.5 -- studs, from the middle of the head: wider than the head, as in the cartoon
 local DIZZY_TURNS = 1.1 -- turns a second
@@ -270,19 +270,19 @@ function ClashFx.dizzy(head: BasePart, seconds: number)
 		spot.Parent = seat
 		local star = Instance.new("ParticleEmitter")
 		star.Name = "Star"
-		star.Texture = Tex.BoldStar
+		star.Texture = Tex.FiveStar
 		star.Rate = 0
 		star.Speed = NumberRange.new(0)
 		star.LockedToPart = true
 		star.Lifetime = NumberRange.new(life)
 		local big = 0.5 + (index % 2) * 0.14
 		star.Size = fade(0, 0, 0.08, big, 0.85, big, 1, 0)
-		star.Rotation = NumberRange.new(45)
-		star.RotSpeed = NumberRange.new(120)
+		star.Rotation = NumberRange.new(-20, 20)
+		star.RotSpeed = NumberRange.new(70)
 		star.Color = ColorSequence.new(DIZZY_YELLOW)
-		star.LightEmission = 0.4
+		star.LightEmission = 0.25
 		star.LightInfluence = 0
-		star.Brightness = 2.5
+		star.Brightness = 1.8
 		star.Parent = spot
 		table.insert(pieces, star)
 	end
@@ -361,7 +361,7 @@ function ClashFx.preload()
 	-- The dizzy stars are made on the head when they are needed, so their textures are loaded here.
 	task.spawn(function()
 		pcall(function()
-			ContentProvider:PreloadAsync({ Tex.Ring, Tex.BoldStar })
+			ContentProvider:PreloadAsync({ Tex.Ring, Tex.FiveStar })
 		end)
 	end)
 end
