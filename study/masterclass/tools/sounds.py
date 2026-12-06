@@ -82,6 +82,16 @@ def thunder():
     # its crack leads and a deep roll follows for two seconds, like thunder; THUNDER_SMASH=smash_114410445924044 is the deep short one. Sparks: none good, so none.
     # Each sound ends with its picture: the leap is faded by frame 60, the cloud is cut dead at 64 (a hole before the bolt), the bolt is gone by 84 (a dip while the
     # body curls), the landing rings out. Loudness against the landing: bolt 6 dB under, leap and cloud 12 under.
+    if os.environ.get("THUNDER_REBUILT"):
+        # The rebuilt move (plans/03 Thunder Fall - retime.md, "Thrown away; rebuild plan", 2026-12-06): crouch 0 to 30, launch 30, the ball grows 44 to 118 and holds,
+        # he throws himself down at 132, the fist hits the floor at 158. The owner: "a strong crouch jump with impact", "no boom for when the player slams down".
+        # So the launch has a thump under its whoosh, the ball has the charge sound for as long as it grows and holds (cut as he lets go), the release has the
+        # electric crack, and the landing is the loudest by a clear margin.
+        D=lambda n: L("thunder1/"+n); m=Mix(7.); sm=D("smash_118831161874739"); sm=cutfade(sm,max(0.,loud_at(sm)-.07),len(sm)/48000,out=.05,inn=.01); boom(m,sm,158,-5)
+        th=L("cube1/slam_81133751975280"); th=cutfade(th,0,loud_at(th)+.3,out=.2); boom(m,th,30,as_loud(th,sm,-5,-9))
+        lp=cutfade(D("leap_70978330928603"),0,.6,out=.2); boom(m,lp,31,as_loud(lp,sm,-5,-11))
+        ch=D("cloud_118476866023708"); cl=cutfade(ch,0,88/60,out=.04); m.put(cl/np.abs(cl).max(),44,as_loud(cl,sm,-5,-12),at=0.)
+        bo=cutfade(D("bolt_71871380893527"),0,.42,out=.14); boom(m,bo,132,as_loud(bo,sm,-5,-5)); return m
     if os.environ.get("THUNDER_NEW"):
         # The reworked move (plans/03 Thunder Fall - retime.md, 2026-12-06): cloud from 6, leap 30, bolt 46, he hangs and charges to 110, holds to 150, falls 152, lands 158.
         # The owner: "there should be like a crackling lightning sound as he holds the charged shot, so its not just silence": the crackling part of the charge
