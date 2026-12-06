@@ -179,3 +179,34 @@ Studio replay (`ReplicatedStorage.HT_UltReplay:Invoke(target, 0.3, nil, "Inferno
 So the footage agrees with the plan's reading of the timeline, and adds two things the numbers did not show: the punch pose
 itself is stiff (a straight arm and a wide split, held like a statue), and the last second and a half is a man standing
 still. Both are covered by keying the bodies again and by the travelling shot.
+
+## Where the two bodies start from (2026-12-06, searched before any keying)
+
+A body performance starts from one real clip, carried onto the new beats with a time map and then edited in Eclipse. I
+searched the studied clips by what each body does (`study/masterclass/out/clips.json`, 168 clips, and the toolbox
+catalogue `study/toolbox_anims/catalog.md`, 254 clips) before opening Eclipse.
+
+**The attacker: the owner's own `DashM1` (115849418704295), 0.67 s.** It is the same act as Flashover's first three
+quarters of a second: the body lies forward into a dash with the fist left behind, the right arm goes out at 0.25 s,
+and then the arm is held out for 0.42 s, which is the follow-through that stays out. Its torso turns 149 degrees
+through the punch, so the chest throws the arm. The time map: its lean-in plays over the dash (0.30 to 0.55); its
+wound-back frames, where the fist is furthest behind, are stretched over the cocked hold (0.55 to 0.75), which is
+safer than inventing a hold pose; its two or three frames of arm going out land on 0.75; and its held arm carries the
+sink-in, the white and the wide, with small keyed life on top (the shoulder pressing in, the head dropping) so it is
+not a statue. The light at the start (0.00 to 0.30) is the kit's own stance with the fist raised, which the game has.
+The earlier idea in this plan, building from the Boxer's standing right straight, is dropped: that clip has no dash and
+no held arm, and the footage showed the current pose's fault is exactly a straight arm on a body that never travelled
+into it.
+
+**The target, hit and held: `HeavyHitAnim` (Combat_System place), 1.17 s, 53 keys.** A real heavy-hit reaction: the
+torso tips about 10 degrees and is pushed back 0.6 studs in its first five frames, the head snaps back 25 degrees and
+then forward 20, the arms fly out and settle. Its first five frames land on the punch; its settle (frames 5 to 23),
+slowed to about a fifth of its speed, is what moves through the sink-in, so the body is still arriving the whole
+0.9 s instead of freezing. Its step back (the legs from frame 8 on) is NOT used: the target does not travel until the
+release, so both feet stay where they are.
+
+**The target, thrown: no clip found.** Neither list has a body being blown backwards off its feet: the nearest are
+flinches of a third of a second and a "stun" of two keys. The current game throws the target with a typed pose. Rather
+than act this beat out in numbers, I will first look at what the game's own ring-out flight does with the body after
+the cutscene hands over (it may already be a pose the owner has seen and accepted), and if that does not cover it, ask
+the owner for one reference of a body thrown by a blast.
