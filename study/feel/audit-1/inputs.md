@@ -47,6 +47,15 @@ against a 0.12 s queue). Causes: `CombatController.luau` (`releaseHold`, `Combat
 and F went through at once, every time, while Q and M1 had to wait or were thrown away. So any punch can be left by
 jumping or blocking, and none can be left by dashing. I can't tell from the code whether that is meant. It is a rule
 question, and yours.
+**Changed the same day** (the owner: "Yes, make them wait"): a punch now holds back a jump and a block as it does a
+dash. A jump released in the last 0.12 s of the punch waits and goes the moment it can; earlier than that it is
+refused. A block comes up when the punch is over if F is still held, and a tap let go before then does nothing. A
+dash's own recovery does not hold them. Switch: `CombatConfig.Input.PunchHoldsJumpBlock`, on the Feel tab. Tried in
+play on a practice dummy: a jump released 0.19 s after the throw was queued and went at 0.43 s in one run, and was
+refused in another where the punch had 0.12 s left; F tapped during the punch never raised the guard; F held from
+0.03 s raised it at 0.44 s (the server's guard at 0.51 s) and dropped it on release; jump and block during a dash
+still went at once. The test screen drew about 12 frames a second, so each of those times is late by up to a frame or
+two (0.08 s each).
 
 **3. A knocked fighter has every move back while still sliding fast. (Corrected and fixed the same day.)** In the
 grid the knock was a bare push sent by the test, and every move came out 0.2 s after it. A real launching hit also
