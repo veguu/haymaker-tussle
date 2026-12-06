@@ -172,6 +172,12 @@ def spike():
         # Measured with the catch muted and not: it is the grab's own lead-in, 0.24 s of low sound (centre near 290 Hz) only 3 dB under its thump, starting
         # 14 frames before the catch just as the burst dies, so it reads as the explosion swelling back up. The catch now starts at its thump.
         k=L("catch1/"+(CATCH or "catch_136839397636533")); t0=max(0.,heavy_at(k)-.015); lv=as_loud(k,sl,-5,CATCH_DB); pk=np.abs(k).max(); k=cutfade(k,t0,len(k)/48000,out=.02,inn=.012); m.put(k,float(os.environ.get("CATCH_AT","317")),lv+20*np.log10(np.abs(k).max()/pk),at=.015)   # the thump exactly as loud as it was
+        # Round land1 (2026-12-05), the owner's marks: landing 3 the only good of 11 (id 81710345021728, "Landing sound effect" by EtherealAshes1); settle 15 good
+        # (id 84906457210393, "Energy Swing 4" by GleonoffG) and 13 good but "a little too impactful". The feet touch on frame 328; the camera is in on the fist by 338.
+        # Both sit under the catch, which stays the event: the landing 17 dB under the slam (at 13 its peak matched the catch), its thump on the frame; the settle 15 under, its swell on 338.
+        if os.environ.get("LAND","1")=="1":
+            ld=L("land1/land_81710345021728"); t0=max(0.,heavy_at(ld)-.015); pk=np.abs(ld).max(); lv=as_loud(ld,sl,-5,float(os.environ.get("LAND_DB","-17"))); ld=cutfade(ld,t0,len(ld)/48000,out=.03,inn=.012); m.put(ld,328,lv+20*np.log10(np.abs(ld).max()/pk),at=.015)
+            st=L("land1/"+os.environ.get("SETTLE","settle_84906457210393")); boom(m,st,338,as_loud(st,sl,-5,float(os.environ.get("SETTLE_DB","-15"))))
         # Frames from the picture itself (sheets cut from the film, 2026-12-05), for the pieces  0:75:1 75:100:1.5 100:115:4.2 115:148:2 148:192:1 :
         # the block starts to break up on source frame 115, three frames before the effect's BURST constant, so the slow stretch now ends there and the first
         # frame of the burst is film frame 176, where the boom already was; the cube touches the hand on 259 (source 165), and the thump is a frame before it.
