@@ -601,6 +601,8 @@ local TRAIL_STEP = TRAIL_ACROSS * 0.866 -- studs between tile rows along the pat
 local TRAIL_THICK = 0.1 -- flat: "by thicker i dont mean vertically thick"
 local TRAIL_LANE = 1.0 -- studs to each side of the path's middle that stay clear of crystals
 local TRAIL_ROWS = 40 -- the most rows one dash lays (the dash covers about 36)
+local TRAIL_MOVING = 20 -- studs a second: slower than this, after sliding, the slide is over and the trail ends
+local TRAIL_LONGEST = 1.5 -- seconds: the trail gives up if the body somehow never slows
 local SPIKE_RISE = 0.15 -- KitModels: a crystal's rise and settle
 local SPIKE_HOLD = 0.5 -- seconds a crystal stands before it starts to dissolve
 local SPIKE_TURN = 0.25 -- seconds the triangles take to cover it (the reference); then the crystal is gone
@@ -786,19 +788,28 @@ local function trailRow(row: number, at: Vector3, way: Vector3, right: Vector3)
 	end
 end
 
--- Lays the trail behind `root` for `seconds`: a row each time the body has gone another row's length along
--- `way` from where it began, so the trail is as long as the dash really was.
+-- Lays the trail behind `root`: a row each time the body has gone another row's length along `way` from where it
+-- began, so the trail is as long as the dash really was. It runs until the body has slowed out of the slide (it
+-- used to stop `seconds` + 0.1 after the call, and the body, setting off late and coasting to a stop, slid on 16
+-- studs past the ice: "theres a gap", the owner, 2026-12-06), and never longer than TRAIL_LONGEST.
 local function trail(root: BasePart, way: Vector3, seconds: number)
 	local start = root.Position
 	local right = Vector3.new(-way.Z, 0, way.X)
-	local endAt = os.clock() + (seconds + 0.1) * FxKit.slowness()
+	local endAt = os.clock() + math.max(seconds, TRAIL_LONGEST) * FxKit.slowness()
 	task.spawn(function()
 		local rows = 0
+		local slid = false
 		while root.Parent and os.clock() < endAt and rows < TRAIL_ROWS do
 			local gone = (root.Position - start):Dot(way)
 			while rows < TRAIL_ROWS and (rows + 1) * TRAIL_STEP <= gone - 1 do
 				rows += 1
 				trailRow(rows, start + way * (rows * TRAIL_STEP), way, right)
+			end
+			local speed = (root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude
+			if speed > TRAIL_MOVING then
+				slid = true
+			elseif slid then
+				break -- slowed out of the slide: the trail ends where the body did
 			end
 			task.wait()
 		end
