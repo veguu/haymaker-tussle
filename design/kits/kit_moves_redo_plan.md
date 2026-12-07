@@ -50,8 +50,10 @@ for that beat instead of acting it out in numbers.
 **Where the clips come from, in this order:**
 1. A reference you sent for that kind of move (the library's "Heavy punch ANIMATION" row; TSB Garou's combos
    `55k1FFlAheI` for the uppercut, the downslam and the dash-in; redcube for jumps and landings).
-2. The Boxer string you approved, for any move that ends in a punch. Its shoulder, chest and hip curves are the
-   game's house style now, so a kit's uppercut should share them and still look like that kit.
+2. ~~The Boxer string~~ (struck by your answer 5, "dont use the boxer string to base the new anims"). Instead: footage
+   of Roblox games (Deepwoken, GPO, Type Soul, any battlegrounds game) for the beats, and the real clips in your
+   toolbox inventory (`study/toolbox_anims`, 254 clips) for the body: "m1 (uppercut)", "m1 (downslam)",
+   "Downslam_Downslam", "DashM1" and the others found by name.
 3. The 168 studied clips in `study/masterclass/out/clips.json`. They are mostly weapons, so they only help a fist move
    for its body and legs.
 
@@ -139,8 +141,11 @@ The feet stay planted, foot-locked in Eclipse, with the rear heel lifting at the
 
 **Reference.** T11 Boxing Zero (`qr-FfHXrIus`) for the uppercut's timing: a 6-frame wind-up, a 14-frame coil, a
 2-frame strike and a 14-frame hold at 60 fps. Our startup is shorter than that, so its coil is compressed into our 11
-frames. TSB Garou's uppercut (`55k1FFlAheI`, 0:23 to 0:28) for the body from the game camera. The approved Boxer
-string supplies the shoulder and chest curves.
+frames. TSB Garou's uppercut (`55k1FFlAheI`, 0:23 to 0:28) for the body from the game camera. **Updated 2026-12-06 after your answers:** Garou's footage was unreadable
+(a top-down camera, an all-black body). The beats come from Something Something Battlegrounds (`jURuDnqkyaM`,
+10:11.8, sheet `study/refs/kit_moves/bruiser/uppercut_jURuDnqkyaM_611.8s.jpg`, its planted frames 0 to 4). The body
+comes from the real clip "m1 (uppercut)" (133460444099385), carried onto our frames by `study/masterclass/tools/bruiser_keys.py`.
+The Boxer string is not used.
 
 **Effect.** The uppercut hit (`SkillFx.uppercutHit`, 11-15) and the swing trail (`SwingTrailFx`) are redone. Every
 kit's uppercut uses them, so they are built once here, from ONE pro original: a vertical burst for the hit, and a short
