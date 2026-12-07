@@ -11,6 +11,10 @@ A proposal for the owner to pick from. Nothing here is built or retuned until th
   be used to help yourself avoid bad situations or set up a kill by closing the distance"
 - "not everything needs to work in the air though, these are just examples not rules"
 - "one move for mobility focus, the other move for attack focus"
+- "also the blast off and pounce aarent really moves i like tbh. i think for mobility id want a bigger focus on
+  horizontal movement rather than vertical"
+- "i dont mean sideways, i mean like forwards" (so: mobility travels forwards along the ground, not up; my
+  earlier word "sideways" was wrong)
 
 How I read it: every kit's **T is its mobility move** and its **R is its attack move**, and the R's job is to send
 people off the map. A T move exists to get you out of trouble (away from the edge, out of a crowd, out of a combo's
@@ -70,9 +74,13 @@ for the owner whether armour stays.
 ### Inferno
 
 **T, Blastoff (now):** an explosion under your feet throws you up (78) and away (50, the keys' way), and everyone
-beside you 80. Already a strong escape, but it also launches others like an attack. **Mobility version:** keep the
-rocket jump, usable in the air as a recovery (it fits fire: a blast to push yourself back toward the arena). The
-blast on others goes or shrinks to a shove.
+beside you 80. **The owner does not like it** ("the blast off and pounce aarent really moves i like"), and it is
+mostly vertical. **Replaced. Options, both travelling forwards, both my invention for the owner to pick from or replace:**
+- (a) **Jet dash:** fire bursts from the hands behind you and drives you fast forwards along the floor,
+  about 25 to 30 studs, low to the ground. In the air it is the same flat push, so it can carry you back
+  toward the arena, but it gives no height.
+- (b) **Flame step:** two quick forward bursts, each about 14 studs, the second one steering a little toward
+  where the keys point. It leaves a short fire trail on the floor that is only a look.
 
 **R, Fireball (now):** a ball of fire down the facing; it explodes on the first thing it meets, launching 85 out
 and 35 up. Already a sender, the kit's ranged one. **Attack version:** keep it, and point the blast's push away
@@ -94,8 +102,9 @@ The freeze from Frostbite can still make the throw stronger (the shatter bonus).
 
 **T, Flip (now):** a back-flip leap away from the nearest fighter within 40 studs; firecrackers pop where you stood.
 Mobility, but the direction is chosen by where the nearest fighter is, not by the player, so it can flip you off the
-edge. **Mobility version:** the flip goes the way the keys point, or straight back from the facing if no key is
-held. The firecrackers stay as a small parting gift, or go (question 1).
+edge. It also goes high (up 56 against 58 along the ground). **Mobility version:** a low dive roll or cartwheel that travels
+forwards (about 20 to 25 studs, little height), keeping the Trickster slippery by going through or past a fighter
+(through a gap or past their side). The firecrackers stay as a small parting gift, or go (question 1).
 
 **R, Feint (now):** a taunting stance; whoever hits you in the 0.7 s window hits an afterimage, and you appear
 behind them and backfist them 75 out. That is a counter, and F already does counters. **Attack version, two
@@ -109,10 +118,12 @@ options for the owner:**
 ### Beast
 
 **T, Pounce (now):** a leap onto the nearest fighter within 50 studs; the landing crushes everyone within 8 studs
-(45 out, 50 up). Closing the distance is mobility, but it always goes at a fighter, so it can't get you out of
-anything, and the landing hit is an attack. **Mobility version:** a beast's leap aimed by the keys, long and low,
-which can still be used to jump onto someone. The landing hit goes or shrinks (question 1). Option: a wall or
-mid-air leap, the claws catching on.
+(45 out, 50 up). **The owner does not like it**, and it goes up as much as forwards. **Replaced. Options, both
+travelling forwards, my invention for the owner to pick from or replace:**
+- (a) **Prowl dash:** the Beast drops low and bounds forwards on all fours, about 25 to 30
+  studs, fast and flat. It is good for closing in on a target or slipping out of a crowd.
+- (b) **Claw drag:** a long forward lunge that the claws keep driving by digging into the floor, about 25
+  studs, ending in a skid that leaves claw scrapes on the floor (a look only).
 
 **R, Frenzy (now):** a lunge of four claw rakes that drag the target along, the last throwing them 105 out, 40 up.
 Already the strongest sender. **Attack version:** keep it as it is. It is the model for what an R should do.
@@ -121,8 +132,10 @@ Already the strongest sender. **Attack version:** keep it as it is. It is the mo
 
 **T, Wingbeat (now):** one wingbeat straight up, from the floor or the air, with a downdraft that slams everyone
 below and stuns them. The rise is mobility (and it already works in the air); the downdraft is an attack.
-**Mobility version:** the wingbeat goes up and the way the keys point (it drifts only 20 now), so a launched Dragon
-can beat its way back to the arena. The downdraft goes or becomes a small push (question 1).
+Its drift is only 20, so it goes mostly up, against the owner's wish for forward mobility. **Mobility
+version:** one wingbeat drives the Dragon **forwards** (about 28 studs), skimming low with only
+a little lift, from the floor or the air. A launched Dragon can beat its way back to the arena. The downdraft
+goes or becomes a small push (question 1).
 
 **R, Breath (now):** rooted, a cone of fire 24 studs long for 0.8 s, pushing everyone in it back at 30 studs a
 second each tick. A steady push, strong near the edge and weak in the middle. **Attack version:** keep the pour,
@@ -131,9 +144,10 @@ still in the cone outward.
 
 ## Summary of where each kit is now
 
-- T moves that are already mobility and need only their attack part decided: Gale Step, Frostbite, Wingbeat,
-  Blastoff.
-- T moves that are attacks now and need reshaping: Gut Punch, Charge, Pounce. Flip needs its direction fixed.
+- T moves that are already forward mobility and need only their side effect decided: Gale Step, Frostbite.
+- T moves to flatten: Wingbeat (straight up now), Flip (high, and aimed by the nearest fighter).
+- T moves that are attacks now and need reshaping: Gut Punch, Charge.
+- T moves replaced (the owner does not like them): Blastoff, Pounce. Two forward options each above.
 - R moves that already send people off: Frenzy, Fireball, Cyclone. Barrage, Quake, Glacier and Breath need more
   outward force. Feint is a counter and needs replacing or reshaping.
 
