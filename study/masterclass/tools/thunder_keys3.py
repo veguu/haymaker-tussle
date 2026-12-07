@@ -138,6 +138,21 @@ keys = {p: [] for p in PARTS}
 for f in FRAMES:
     j = joints(pose(f))
     for p in PARTS: keys[p].append((f, j[p]))
+# ---- the hammer stroke goes OVER THE FRONT: Air Down leaves the arm up and BEHIND, so the shortest turn to the floor would swing it down behind
+# and through the body (measured: the fist 0.5 studs inside him from 153 to 156). Two extra Right Arm keys, set relative to the chest, carry
+# it over the top: overhead and a little forward at 150, straight forward at 154, then into the floor at 158.
+def arm_at(angle):
+    """the right arm's joint with the arm swung `angle` degrees from hanging, forward and up (0 down, 90 forward, 180 overhead)"""
+    w = {q: m.copy() for q, m in STAND.items()}; sh = np.array([1., .5, 0])
+    for sgn in (1, -1):
+        r = rot_about(np.array([1., 0, 0]), sgn * angle, sh); m = r @ w["Right Arm"]
+        if angle < 1 or (m @ [0, -1, 0, 1])[2] < -.1 or angle > 179: break
+    w["Right Arm"] = m; return joints(w)["Right Arm"]
+def arm_angle(w):
+    t = np.linalg.inv(w["Torso"]); d = (t @ np.append(fist(w), 1))[:3] - (t @ np.append(shoulder(w), 1))[:3]
+    return math.degrees(math.atan2(-d[2], -d[1])) % 360
+print("right arm from the chest: at 146 %.0f deg, at 158 %.0f deg (0 down, 90 forward, 180 up, 270 back)" % (arm_angle(pose(146)), arm_angle(pose(158))))
+keys["Right Arm"] = sorted(keys["Right Arm"] + [(150, arm_at(168)), (154, arm_at(100))], key=lambda k: k[0])
 def comp(m): return ",".join("%.4f" % v for v in [*m[:3, 3], *m[:3, :3].flatten()])
 os.makedirs("out/ladder", exist_ok=True)
 with open("out/ladder/thunder_keys3.luau", "w", encoding="utf-8", newline="\n") as o:
