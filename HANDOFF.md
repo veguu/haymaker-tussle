@@ -7348,3 +7348,4 @@ Build stamp `cam-1+ice-17+jab-3+keys-1+kits-8t+melt-1+puff-1+village-4+ui-20e`. 
   - Roblox's chat window on a computer: "Move chat, row centred" (move it with TextChatService's chat window settings).
   - The phone feed: "Pictures with KO" (two small head pictures with KO between them, a bot's marked BOT).
   - Already settled: kit colours dropped; the arena lean kept (latest word 11-24, "lean is good, make sure its centered").
+- **2026-12-07: HUD area 1, third attempt** (`design/hud-area1-plan.md`, replacing the failed second attempt): written from the owner's words, the code, the mock and a new layout proof (`design/hud/area1_check.py`: 702 situations per touch screen and 1,404 per computer, built from the published round signals; real strings measured in Oswald Bold; 0 faults on six screens). Six questions for the owner in its section 10. Sent to the piece reviewer; nothing built.
