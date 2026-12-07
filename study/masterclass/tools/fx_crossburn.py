@@ -27,7 +27,7 @@ def add(S):
         Saturation=L((0, 0), (PASS, 0), (FIST, -.12, "Sine InOut"), (XUP, -.12), (XUP + 1, .12, "Quad Out"), (XUP + 40, .05, "Sine InOut"), (END, 0)),
         Brightness=L((0, 0), (PASS, 0), (FIST, -.05, "Sine InOut"), (XUP, -.05), (XUP + 1, .08, "Quad Out"), (XUP + 8, 0, "Sine InOut"), (END, 0)),
         Contrast=L((0, 0), (FIST, .08, "Sine InOut"), (XUP, .1), (XUP + 2, .16, "Quad Out"), (END, .04)), Tint=L((0, (1, 1, 1)), (END, (1, 1, 1))), Blur=L((0, 0), (XUP, 0), (XUP + 1, 5, "Sine Out"), (XUP + 8, 0)))
-    cues = {"18": ["@Fighter/Right Arm/Burn"], str(PASS): ["Dash"], str(CUT1): ["@Other/Torso/Mark"], str(XUP): ["Up", "XUp", "XDown"], str(XDOWN): ["Down"]}
+    cues = {"18": ["@Fighter/Right Arm/Burn", "@Fighter/Left Arm/Burn"], str(PASS): ["Dash"], str(CUT1): ["@Other/Torso/Mark"], str(XUP): ["Up", "XUp", "XDown"], str(XDOWN): ["Down"]}
     s = S.scene("CrossBurn", 90, END, cues, CamClip="CrossCam", Look="CrossBurn"); f = S.rbxw.new("Folder", "Fx", s); P(s, "Cam", (x, 0., 0.) + I)
     me = stage.person(S, s, "Fighter", "CrossFighter", (x, 3., 0.)); them = stage.person(S, s, "Other", "CrossOther", (x, 3., -D), "toward", grey=True)
     src = S.rbx.load(SRC)[0]; ws = next(r for r in src if r.cls == "Workspace"); gh = tuple(ws.find("SekiroGuy").find("HumanoidRootPart").props["CFrame"])
@@ -61,14 +61,16 @@ def add(S):
         fx.beam(c, "Edge", "13821091893", a0, a1, ((7.5, 1), (5.0, 0)), .48, ["180402", "0a0201"], S.tbeam, B=0, LE=0, z=3.2, texlen=1, speed=4, tr=[(0, 1, 0), (.12, 0, 0), (.85, 0, 0), (1, 1, 0)], fade=1.6)
         fx.beam(c, "Fire", "13821091893", a0, a1, ((6.0, .6), (4.2, 0)), .52, ["ff2a08", "ff6a20"], S.tbeam, B=5, LE=.1, z=3.9, texlen=1, speed=6, tr=[(0, 1, 0), (.15, 0, 0), (.8, 0, 0), (1, 1, 0)], fade=1.5)
         fx.beam(c, "Hot", "12991508490", a0, a1, ((2.6, 0), (1.8, 0)), .3, ["fff0d0", "ffb060"], S.tbeam, B=6, LE=.6, z=4.2, texlen=1, speed=8, tr=[(0, 1, 0), (.2, 0, 0), (.75, 0, 0), (1, 1, 0)], fade=1.5)
-    # his own dash flames on the forearm through the held stance, slow so they cling to the arm instead of flying off,
-    # and growing: a small lick from the stance, then a bigger, denser one joins halfway through the hold
-    fire = ws.find("Dash").find("DashFire"); burn = A(me.find("Right Arm"), "Burn", (0, -.6, 0)); firs = [l for l in stage.layers(S, fire) if l[2].name == "Fir"][:4]
-    for size, rate, start in ((.4, .7, 18), (.5, 1., 46)):
-        k = len(burn.children); stage.adapt(S, firs, burn, size=size, speed=.12, life=1.6)
-        for e in burn.children[k:]:
-            e.props["Rate"] = float(e.props["Rate"]) * rate; e.props["LockedToPart"] = False
-            e.props["AttributesSerialize"] = S.rbxw.attrs(EmitCount=1, EmitDelay=(start - 18) / 60, EmitDuration=(PASS - start) / 60)
+    # his own dash flames on BOTH forearms through the held stance (the cross is made with both arms), slow so they cling to the
+    # arms instead of flying off, and growing: a small lick from the stance, then a bigger, denser one joins halfway through the hold
+    fire = ws.find("Dash").find("DashFire"); firs = [l for l in stage.layers(S, fire) if l[2].name == "Fir"][:4]
+    for arm in ("Right Arm", "Left Arm"):
+        burn = A(me.find(arm), "Burn", (0, -.6, 0))
+        for size, rate, start in ((.4, .7, 18), (.5, 1., 46)):
+            k = len(burn.children); stage.adapt(S, firs, burn, size=size, speed=.12, life=1.6)
+            for e in burn.children[k:]:
+                e.props["Rate"] = float(e.props["Rate"]) * rate; e.props["LockedToPart"] = False
+                e.props["AttributesSerialize"] = S.rbxw.attrs(EmitCount=1, EmitDelay=(start - 18) / 60, EmitDuration=(PASS - start) / 60)
     # his own floor slash, small, crossed on the chest, getting brighter until the fist closes. His floor mark is two layers:
     # a dark scorch (a smear with a clear background) and a bright line on an opaque black square that only works as added
     # light. Laid the same way here, the line glows inside the burn; on the bare white chest added light would vanish
