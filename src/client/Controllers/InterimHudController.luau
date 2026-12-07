@@ -443,6 +443,8 @@ function InterimHudController:KnitStart()
 		)
 
 		-- The settings panel.
+		settings.panel.foot.Text = Look.Hint
+		settings.panel.foot.TextColor3 = colour(tone.Quiet)
 		for _, entry in spec.Switches do
 			local switch = settings.switches[entry.id]
 			local on = menu:GetSetting(entry.id) ~= false
