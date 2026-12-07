@@ -284,6 +284,22 @@ clip.
 - Real reference: a rocket or jet-pack push is not a human motion, so the "both hands shove back" beat is my
   invention. For the exit into the run: a sprinter coming out of the drive phase, real footage.
 
+**Reference study, done before keying (2026-12-07).** What each reference showed, read from 15 fps sheets:
+- `xMybWUghySg` side view, 5.2 to 7.2 s: a brace of about 2 frames, then a low lean of about 50 degrees with the front
+  leg out in front and the rear leg trailing; the travel pose is held with a slight bob, not run; it ends by rising onto
+  one leg. Confirms the carried legs and the low lean.
+- `Dbm6SBghSTk` (Jinwoo's flight): the body near horizontal and the arms swept back along the body, close to it. The
+  arms read as streamlined, not as a shove.
+- `HOuCj7gQB-c` (Bakugo's "Explosive Speed", 13.6 to 16 s): his arms are behind him and the blasts from the palms drive
+  him (the series' wiki says the same). The far shot shows him low over the ground, legs tucked under and trailing,
+  arms out behind and a little apart. This is the closest real match to "pushed from behind by its own hands"; it is
+  anime footage, so it shows the idea, not R6 joint values.
+- No Roblox fire-propelled dash was found in a search; the beats stay my invention built on these three.
+What changes in the beats from this: the hands go **behind and a little apart, elbows nearly straight, palms back**
+(Bakugo), not swept tight along the body (Jinwoo), so the palms can carry fire later; the front knee is tucked a little
+more under the chest than "out in front" in the frames before the arrival, like Bakugo's tuck, because it reads as
+carried rather than striding.
+
 **Unsure.**
 - Whether hands-behind reads as "pushed by fire" before the effects exist. Without fire coming out of them, the hands
   may look like a "ninja run". I will judge that from the film.
@@ -680,6 +696,19 @@ tested before Studio. A second spec ties the clips to the shapes: the frame numb
    check.
 
 ## 8. Questions for you
+
+**Answered 2026-12-07: "go with your suggestions, start the jet dash".** So:
+1. The Roll with no key held rolls **backwards**, still facing the enemy: a second clip and a small code change.
+2. The Wingbeat is **(a)**: the arms are the wings, body only, posed so feathers can be added later.
+3. **One clip each** for the floor and the air. An air clip only for a move that looks wrong in the film. The
+   Wingbeat keeps its falling ending.
+4. **The Jet Dash example is the body alone**, with only the dust puff. Effects and sound for all four get their own
+   plan after the bodies are seen in play.
+5. **Both Claw Drag bodies are keyed quickly** (all fours, and the low lunge with a claw raking a groove) and shown as a
+   pair in one film. The one picked is built.
+6. **The carry gets the dragging loop.** The carry change only if the drag feels too even with someone in it.
+
+The questions as they were asked:
 
 1. **The Roll with no key held.** The game turns every run to face its path, so today "straight back" means the
    Trickster turns round and rolls forwards away from the enemy. Should it instead roll **backwards** while still
