@@ -152,4 +152,67 @@ function Endlag.busy(cfg: Settings, busyUntil: number?, now: number, tolerance: 
 	return now < busyUntil - seconds(tolerance)
 end
 
+-- THE CANCEL DECISION, ONE COPY FOR BOTH SIDES. The server (EndlagService) and the client (EndlagController) each keep
+-- a fighter's lock, and both ask these, so a move the client lets through is never one the server turns down.
+
+--- What a lock needs to be judged: the move it is for, whether that attack landed, when it started and, for a dash,
+--- its flight seconds.
+export type Lock = { move: string?, landed: boolean?, startAt: number?, flies: number? }
+--- The two cancel lists (Config/CombatConfig.Input): HitCancels, and DashEndCancels with each move's share of a flight.
+export type Lists = { hit: { [string]: any }?, dashEnd: { [string]: any }? }
+
+--- From when `wanted` may cut this lock short: -math.huge when a landed punch lets it through at once (hitCancels), a
+--- plain dash's cut point for a move its list names (dashCancelAt), or nil when nothing lets it cut.
+function Endlag.cutAt(lock: Lock?, wanted: string?, lists: Lists): number?
+	if lock == nil or wanted == nil then
+		return nil
+	end
+	if Endlag.hitCancels(lock.move, lock.landed, wanted, lists.hit) then
+		return -math.huge
+	end
+	return Endlag.dashCancelAt(lock.move, lock.startAt, lock.flies, wanted, lists.dashEnd)
+end
+
+--- Does this lock let `wanted` cut it at `now`? `tolerance` is the server's slack, as for `busy`.
+function Endlag.cuts(
+	lock: Lock?,
+	wanted: string?,
+	lists: Lists,
+	now: number,
+	tolerance: number?
+): boolean
+	local at = Endlag.cutAt(lock, wanted, lists)
+	return at ~= nil and now + seconds(tolerance) >= at
+end
+
+--- Is a fighter too busy at `now` to start `wanted`? As `busy`, except where the lock lets that move cut it.
+function Endlag.busyFor(
+	cfg: Settings,
+	busyUntil: number?,
+	lock: Lock?,
+	wanted: string?,
+	lists: Lists,
+	now: number,
+	tolerance: number?
+): boolean
+	if Endlag.cuts(lock, wanted, lists, now, tolerance) then
+		return false
+	end
+	return Endlag.busy(cfg, busyUntil, now, tolerance)
+end
+
+--- From when `wanted` may start, as far as the lock goes: the earlier of its cut point and the lock's end; -math.huge
+--- when nothing holds it.
+function Endlag.freeAt(
+	cfg: Settings,
+	busyUntil: number?,
+	lock: Lock?,
+	wanted: string?,
+	lists: Lists
+): number
+	local ends = if cfg.Enabled and busyUntil ~= nil then busyUntil else -math.huge
+	local at = Endlag.cutAt(lock, wanted, lists)
+	return if at ~= nil then math.min(at, ends) else ends
+end
+
 return Endlag

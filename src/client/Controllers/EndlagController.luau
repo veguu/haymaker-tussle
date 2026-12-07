@@ -27,14 +27,15 @@ local EndlagController = Knit.CreateController({
 
 local busyUntil = -math.huge
 local before = -math.huge -- the lock as it was before the last Start, for Undo
-local lastMove: string? = nil
-local landed = false -- the last move was an attack that landed: the hit-confirm cancel may cut it
-local startedAt: number? = nil -- when the last move started, and a dash's flight seconds (its end may be cut)
-local flies: number? = nil
--- Which moves a landed punch's recovery lets through (Config/CombatConfig.Input.HitCancels, design/flow-plan.md).
-local cancels: { [string]: any } = (CombatConfig.Input :: any).HitCancels or {}
--- Which moves may cut the end of a plain dash, and from what share of its flight (Input.DashEndCancels).
-local dashCancels: { [string]: any } = (CombatConfig.Input :: any).DashEndCancels or {}
+-- The last move's lock as Core/Endlag judges a cancel: which move, whether that attack landed (the hit-confirm cancel
+-- may then cut it), when it started and, for a dash, its flight seconds (its end may be cut).
+local lock: Endlag.Lock = {}
+-- Which moves a landed punch's recovery lets through (Config/CombatConfig.Input.HitCancels, design/flow-plan.md), and
+-- which may cut the end of a plain dash, from what share of its flight (Input.DashEndCancels). The server's lists.
+local lists: Endlag.Lists = {
+	hit = (CombatConfig.Input :: any).HitCancels or {},
+	dashEnd = (CombatConfig.Input :: any).DashEndCancels or {},
+}
 
 --- When the current endlag ends (os.clock()); a time in the past when there's none.
 function EndlagController:BusyUntil(): number
@@ -44,7 +45,7 @@ end
 --- When the PUNCH this player is recovering from stops locking (os.clock()); a time in the past when the lock in
 --- force is not a punch's, or there is none. A jump and a block wait for it (Core/Endlag.punchBusy).
 function EndlagController:PunchBusyUntil(): number
-	return if cfg.Enabled and Endlag.isPunch(lastMove) then busyUntil else -math.huge
+	return if cfg.Enabled and Endlag.isPunch(lock.move) then busyUntil else -math.huge
 end
 
 --- Is this player still recovering from a move right now?
@@ -55,35 +56,23 @@ end
 --- Does the lock let `wanted` ("Dash", "Jump", "Skill") cut it because a punch LANDED (Core/Endlag.hitCancels)? That
 --- one also waives the punch's cooldown for a kit skill (CombatController).
 function EndlagController:CancelsByHit(wanted: string): boolean
-	return Endlag.hitCancels(lastMove, landed, wanted, cancels)
+	return Endlag.hitCancels(lock.move, lock.landed, wanted, lists.hit)
 end
 
--- When a plain dash's end may be cut by `wanted` (Core/Endlag.dashCancelAt), or nil.
-local function dashCutAt(wanted: string): number?
-	return Endlag.dashCancelAt(lastMove, startedAt, flies, wanted, dashCancels)
-end
-
---- Does the lock right now let `wanted` cut it: a landed punch's, or a plain dash's end for a kit skill?
+--- Does the lock right now let `wanted` cut it: a landed punch's, or a plain dash's end for a kit skill (Core/Endlag.cuts)?
 function EndlagController:Cancels(wanted: string): boolean
-	if self:CancelsByHit(wanted) then
-		return true
-	end
-	local at = dashCutAt(wanted)
-	return at ~= nil and os.clock() >= at
+	return Endlag.cuts(lock, wanted, lists, os.clock())
 end
 
 --- When `wanted` may start, as far as the lock goes: now after a landed punch that lets it through, the dash's cut
---- point for a kit skill during a dash, else when the lock ends.
+--- point for a kit skill during a dash, else when the lock ends (Core/Endlag.freeAt).
 function EndlagController:BusyUntilFor(wanted: string): number
-	if self:CancelsByHit(wanted) then
-		return -math.huge
-	end
-	local at = dashCutAt(wanted)
-	return if at then math.min(at, self:BusyUntil()) else self:BusyUntil()
+	return Endlag.freeAt(cfg, busyUntil, lock, wanted, lists)
 end
 
+--- Is this player too busy right now to start `wanted` (Core/Endlag.busyFor)?
 function EndlagController:IsBusyFor(wanted: string): boolean
-	return not self:Cancels(wanted) and self:IsBusy()
+	return Endlag.busyFor(cfg, busyUntil, lock, wanted, lists, os.clock())
 end
 
 --- A move of this player's started now. `lead` is how long until its strike is over (0 or nothing
@@ -91,44 +80,39 @@ end
 function EndlagController:Start(move: string, lead: number?, dashFlies: number?)
 	local now = os.clock()
 	before = busyUntil
-	flies = dashFlies
-	lastMove = move
-	landed = false
-	startedAt = now
+	lock = { move = move, landed = false, startAt = now, flies = dashFlies }
 	busyUntil = Endlag.started(cfg, move, now, lead, busyUntil)
 end
 
 --- The last attack landed (the server said so): its endlag is cut to the hit's.
 function EndlagController:Landed()
-	if lastMove then
-		busyUntil = Endlag.landed(cfg, lastMove, busyUntil, os.clock())
-		landed = true
+	if lock.move then
+		busyUntil = Endlag.landed(cfg, lock.move, busyUntil, os.clock())
+		lock.landed = true
 	end
 end
 
 --- The server refused the last move, so it never happened: the lock goes back to what it was. With `move`, only if
 --- that is still the last one.
 function EndlagController:Undo(move: string?)
-	if move and lastMove ~= move then
+	if move and lock.move ~= move then
 		return
 	end
 	busyUntil = before
-	lastMove = nil
-	landed = false
-	flies = nil
+	lock = {}
 end
 
 function EndlagController:KnitStart()
 	Knit.GetController("MovementController").Propelled:Connect(function()
 		-- (MoveController's dash tells this itself, with its flight: that one is kept, not replaced by this echo)
-		if lastMove == "Dash" and startedAt and os.clock() - startedAt < 0.1 then
+		if lock.move == "Dash" and lock.startAt and os.clock() - lock.startAt < 0.1 then
 			return
 		end
 		self:Start("Dash")
 	end)
 	-- A new body starts with nothing to recover from.
 	Players.LocalPlayer.CharacterAdded:Connect(function()
-		busyUntil, before, lastMove, flies = -math.huge, -math.huge, nil, nil
+		busyUntil, before, lock = -math.huge, -math.huge, {}
 	end)
 end
 

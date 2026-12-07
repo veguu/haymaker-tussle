@@ -30,10 +30,12 @@ type Lock = {
 	before: Lock?, -- the lock it replaced, for a punch upgraded into another move (Undo)
 }
 
--- Which moves a landed punch's recovery lets through (Config/CombatConfig.Input.HitCancels).
-local cancels: { [string]: any } = (CombatConfig.Input :: any).HitCancels or {}
--- Which moves may cut the end of a plain dash, and from what share of its flight (Input.DashEndCancels).
-local dashCancels: { [string]: any } = (CombatConfig.Input :: any).DashEndCancels or {}
+-- Which moves a landed punch's recovery lets through (Config/CombatConfig.Input.HitCancels), and which may cut the end
+-- of a plain dash, from what share of its flight (Input.DashEndCancels). The same lists the client judges by.
+local lists: Endlag.Lists = {
+	hit = (CombatConfig.Input :: any).HitCancels or {},
+	dashEnd = (CombatConfig.Input :: any).DashEndCancels or {},
+}
 
 local EndlagService = Knit.CreateService({
 	Name = "EndlagService",
@@ -50,39 +52,30 @@ end
 --- Is this fighter too busy at `now` to start `wanted` ("Dash", "Jump" or "Skill")? As IsBusy, except that a landed
 --- punch's recovery lets those moves cut it (the hit-confirm cancel, design/flow-plan.md).
 function EndlagService:IsBusyFor(model: Model, now: number, wanted: string): boolean
-	if self:Cancels(model, wanted, now) then
-		return false
-	end
-	return self:IsBusy(model, now)
+	local lock = locks[model]
+	return lock ~= nil
+		and Endlag.busyFor(cfg, lock.untilAt, lock, wanted, lists, now, cfg.Tolerance)
 end
 
 --- Does this fighter's lock let `wanted` cut it because a punch LANDED (Core/Endlag.hitCancels)? Only that one also
 --- waives the punch's cooldown for a kit skill (CombatService).
 function EndlagService:CancelsByHit(model: Model, wanted: string): boolean
 	local lock = locks[model]
-	return lock ~= nil and Endlag.hitCancels(lock.move, lock.landed, wanted, cancels)
+	return lock ~= nil and Endlag.hitCancels(lock.move, lock.landed, wanted, lists.hit)
 end
 
 --- Does this fighter's lock right now let `wanted` cut it? A landed punch's (Core/Endlag.hitCancels), or a plain
 --- dash's from part way through its flight, for a kit skill (Core/Endlag.dashCancelAt; with the server's slack, as
 --- it saw the dash start a moment after its player did).
 function EndlagService:Cancels(model: Model, wanted: string, now: number?): boolean
-	local lock = locks[model]
-	if not lock then
-		return false
-	end
-	if Endlag.hitCancels(lock.move, lock.landed, wanted, cancels) then
-		return true
-	end
-	local at = Endlag.dashCancelAt(lock.move, lock.startAt, lock.flies, wanted, dashCancels)
-	return at ~= nil and (now or os.clock()) + cfg.Tolerance >= at
+	return Endlag.cuts(locks[model], wanted, lists, now or os.clock(), cfg.Tolerance)
 end
 
 --- Is this fighter still inside a PUNCH's lock at `now`? A jump and a block wait for it (Core/Endlag.punchBusy).
 --- With `wanted`, a landed punch lets that move through (the hit-confirm cancel: "Jump").
 function EndlagService:IsPunchBusy(model: Model, now: number, wanted: string?): boolean
 	local lock = locks[model]
-	if lock and Endlag.hitCancels(lock.move, lock.landed, wanted, cancels) then
+	if lock and Endlag.hitCancels(lock.move, lock.landed, wanted, lists.hit) then
 		return false
 	end
 	return lock ~= nil and Endlag.punchBusy(cfg, lock.move, lock.untilAt, now, cfg.Tolerance)

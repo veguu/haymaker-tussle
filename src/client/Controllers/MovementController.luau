@@ -1256,7 +1256,7 @@ function MovementController:_bind(
 			and not rooted
 			and not jumping
 			and now >= jumpReadyAt
-			and not Knit.GetController("EndlagController"):IsBusy()
+			and not Knit.GetController("EndlagController"):IsBusyFor("Jump") -- a landed punch lets it through, as on the server
 		then
 			-- An ordinary jump: up, and forward with the speed you had. Not while still
 			-- recovering from another move (Core/Endlag).

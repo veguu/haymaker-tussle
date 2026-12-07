@@ -169,4 +169,61 @@ return {
 		)
 		assert(Endlag.dashCancelAt("Dash", 10, 0.22, "Skill", nil) == nil)
 	end,
+
+	["one cancel rule for both sides: a landed punch lets the listed moves through at once, a miss holds them"] = function()
+		local lists: any =
+			{ hit = { Dash = true, Jump = true, Skill = true }, dashEnd = { Skill = 0.5 } }
+		local lead = GameConfig.Punch.Windup + GameConfig.Punch.ActiveSeconds
+		local untilAt = Endlag.started(CFG, "PunchLight", 0, lead)
+		local missed: any = { move = "PunchLight", landed = false, startAt = 0 }
+		local hit: any = { move = "PunchLight", landed = true, startAt = 0 }
+		local mid = untilAt - 0.05
+		for _, wanted in { "Dash", "Jump", "Skill" } do
+			assert(
+				Endlag.busyFor(CFG, untilAt, missed, wanted, lists, mid),
+				`a miss let {wanted} through`
+			)
+			assert(not Endlag.busyFor(CFG, untilAt, hit, wanted, lists, mid), `a hit held {wanted}`)
+			assert(Endlag.freeAt(CFG, untilAt, hit, wanted, lists) == -math.huge)
+			assert(Endlag.freeAt(CFG, untilAt, missed, wanted, lists) == untilAt)
+		end
+		assert(
+			Endlag.busyFor(CFG, untilAt, hit, "Punch", lists, mid),
+			"a hit let another punch through"
+		)
+		-- nothing about a lock that isn't there, and the plain lock when no move is named
+		assert(not Endlag.cuts(nil, "Dash", lists, mid))
+		assert(Endlag.busyFor(CFG, untilAt, hit, nil, lists, mid))
+		assert(
+			not Endlag.busyFor(OFF, untilAt, missed, "Dash", lists, mid),
+			"switched off, nothing holds"
+		)
+		assert(Endlag.freeAt(OFF, untilAt, missed, "Dash", lists) == -math.huge)
+	end,
+
+	["one cancel rule for both sides: a kit skill cuts a dash from its cut point, the server's slack included"] = function()
+		local lists: any = { hit = { Skill = true }, dashEnd = { Skill = 0.5 } }
+		local dash: any = { move = "Dash", landed = false, startAt = 10, flies = 0.2 }
+		local untilAt = Endlag.started(CFG, "Dash", 10)
+		local cut = 10 + 0.2 * 0.5
+		assert(Endlag.cutAt(dash, "Skill", lists) == cut)
+		assert(
+			Endlag.busyFor(CFG, untilAt, dash, "Skill", lists, cut - 0.01),
+			"before the cut point"
+		)
+		assert(not Endlag.busyFor(CFG, untilAt, dash, "Skill", lists, cut), "at the cut point")
+		assert(
+			not Endlag.busyFor(CFG, untilAt, dash, "Skill", lists, cut - 0.01, 0.02),
+			"the server's slack lets a press a moment early through"
+		)
+		assert(
+			Endlag.busyFor(CFG, untilAt, dash, "Jump", lists, cut + 0.01),
+			"a jump still waits for the dash"
+		)
+		assert(Endlag.freeAt(CFG, untilAt, dash, "Skill", lists) == cut)
+		assert(Endlag.freeAt(CFG, untilAt, dash, "Jump", lists) == untilAt)
+		-- a dash with no flight known (the Propelled echo) is never cut
+		local plain: any = { move = "Dash", landed = false, startAt = 10 }
+		assert(Endlag.cutAt(plain, "Skill", lists) == nil)
+	end,
 }
