@@ -7,8 +7,9 @@ What is keyed, and by what (nothing here computes motion frame by frame):
   (study/masterclass/out/tempest/R4p_eclipse_bake.json, at its key frames 0, 3, 8, 10, 11, 12, 15, 18, 21, 44 and 48, plus
   28 and 36 to keep the shape of its slow settle). One bezier F-curve per channel through them. The hook (left) hand snaps
   back to the stance guard by frame 4 instead of drifting (the reviewer's "hook fist lingering" on R4p).
-- THE WEIGHT: an additive NLA layer on the torso: onto the right (kicking) foot once it is down (31 -> 38), onto the left as
-  the right steps in (45), centred at 48.
+- THE WEIGHT: an additive NLA layer on the torso: over the standing (left) foot while it stands alone (13 -> 34), centred
+  again as the right foot sets down (41 -> 48).
+- B6 (the owner, 2026-12-07: "A, hop in place", and M1s never step): each foot lands on its own stance spot and stays.
 - THE FEET: a control per foot (an empty), keyed only at land, held plant, lift, passing and plant, with bezier F-curves.
   Each leg is rigged to its control: it stands on the control (Copy Transforms) and aims its top at the hip (Damped Track to
   a point on the torso), like an IK foot. The rig solves the leg; the animator keys the foot.
@@ -30,7 +31,7 @@ import r6_rig  # noqa: E402
 from hand_actions import new_clip, key_values  # noqa: E402
 
 TAG = sys.argv[sys.argv.index("--") + 1] if "--" in sys.argv else "B4a"
-END, STRIKE = 48, 12
+END, STRIKE = 48, 12  # B6, the owner's pick 2026-12-07 ("A, hop in place"; M1s never step): no settle steps, the approved length
 SRC = json.load(open(os.path.join(ROOT, "study", "masterclass", "out", "tempest", "R4p_eclipse_bake.json")))
 SRC = next(x for x in SRC if x["id"] == "new")["keys"]
 PARTS = ("Torso", "Head", "Right Arm", "Left Arm", "Right Leg", "Left Leg")
@@ -48,8 +49,8 @@ def cfm(cf):
 def src(part, f):
     """The approved body (R4p) for the torso, head and arms; the clip's own legs (R4f) before the stance."""
     if "Leg" in part and f < 44:
-        return cfm(FKSRC[f]["poses"][part]["cf"])
-    return cfm(SRC[f]["poses"][part]["cf"])
+        return cfm(FKSRC[min(f, 48)]["poses"][part]["cf"])
+    return cfm(SRC[min(f, 48)]["poses"][part]["cf"])
 
 
 # ---------------------------------------------------------------- the rig and the body keys
@@ -67,7 +68,7 @@ KEYS = {
     "Right Arm": (0, 3) + BODY[1:],                # passes through the stance guard at 3, as the plan has it
     "Left Arm": (0, 4) + BODY[1:],                 # the hook hand: back to the guard by 4 (the stance's own left arm)
     "Right Leg": (0, 8, 10, 11, 12, 15, 18, 21, 28, 44, 48),  # FK until its foot control takes it (26-29)
-    "Left Leg": (0, 8, 10, 44, 48),                           # FK in the hop until its control takes it (8-11)
+    "Left Leg": (0, 4, 8, 10, 44, 48),                        # FK until its control takes it in the hop (4-6)
 }
 THROUGH = {10, 11, 12, 15, 18}  # the kick runs through these poses (Auto handles); the rest settle (Auto Clamped)
 memory = {}
@@ -89,10 +90,14 @@ rig.animation_data.action = None
 weight, wbag = new_clip(rig, "TmpHit4_weight")
 rig.animation_data.action = None
 # root-space shifts (x right, z back) -> the torso Transform's translation (RootJoint C0 maps t to root (-tx, tz, ty))
-WEIGHT = ((31, 0.0, 0.0), (38, 0.35, 0.10), (45, -0.15, -0.10), (48, 0.0, 0.0))
+# B6, weight first: the approved kick keeps its mass centre near the root all through (measured, hopmeasure.py); on the one
+# (left) foot it sits about 0.55 off that foot's stance spot, so the hips lean about 0.28 toward it (left and forward) as it
+# lands, sinking 0.15 to take the hop (13), hold over it through the kick (18 -> 34), sink a little as the right foot sets
+# down (41) and settle centred at the stance (48).
+WEIGHT = ((6, 0.0, 0.0, 0.0), (13, -0.10, -0.15, -0.10), (18, -0.20, -0.05, -0.20), (34, -0.20, -0.03, -0.20), (41, 0.0, -0.08, 0.0), (48, 0.0, 0.0, 0.0))
 from hand_actions import curve  # noqa: E402
-for f, sx, sz in WEIGHT:
-    for i, v in enumerate((-sx, sz, 0.0)):
+for f, sx, sy, sz in WEIGHT:
+    for i, v in enumerate((-sx, sz, sy)):
         curve(wbag, "Torso", "location", i).keyframe_points.insert(f, v)
 for fc in wbag.fcurves:
     for p in fc.keyframe_points:
@@ -103,6 +108,9 @@ wtrack.name = "Weight"
 wstrip = wtrack.strips.new("Weight", 0, weight)
 wstrip.action_slot = weight.slots[0]
 wstrip.blend_type = "ADD"
+for st in (strip, wstrip):  # a strip spans its action's range when it was made: set it to the whole clip (B4d lost its layer)
+    st.action_frame_start, st.action_frame_end = 0, END
+    st.frame_start, st.frame_end = 0, END
 
 # ---------------------------------------------------------------- the foot controls and the leg rig
 BASE = bpy.data.objects.new("RootSpace", None)  # Roblox root space: the rig's place, axes turned by r6_rig.M
@@ -150,7 +158,7 @@ for side, lg in (("L", "Left Leg"), ("R", "Right Leg")):
     hip = empty("Hip." + side, hipbase, Matrix.Identity(4), 0.2, "SPHERE")
     # keyed at the body's key frames: the top of the clip's OWN leg (its legs slide at the hip, as R6 legs do), in the
     # torso bone's frame, so the legged rig follows the approved clip and only the foot is held
-    for f in sorted(set(BODY) | {9, 26}):
+    for f in sorted(set(BODY) | {4, 6, 9, 26}):
         tj = JF["Torso"][0] @ src("Torso", f)
         hip.location = tj.inverted() @ (part_root(f)[lg] @ Vector((0, 1, 0)))
         hip.keyframe_insert("location", frame=f)
@@ -198,13 +206,17 @@ sole_of = lambda m: m @ Vector((0, -1, 0))
 L1 = sole_of(FK[12]["Left Leg"])
 R1 = sole_of(FK[34]["Right Leg"]) + Vector((0, 0, 0.7))
 HOME = {lg: sole_of(STANCE[lg]) for lg in FLOOR}
+# B6, hop in place: the standing (left) foot hops up (the clip's own height) and comes down ON ITS STANCE SPOT, and stands
+# there, turning with the body, to the end; the kicking (right) foot comes back from the kick in the air and sets down on ITS
+# stance spot. Neither foot steps after landing. ("toward", k): the clip's own sole at that frame, k of the way to the spot.
+HL, HR = HOME["Left Leg"], HOME["Right Leg"]
 PLAN = {
-    "Left Leg": [(10, "own", None), (12, L1, 0), (15, L1, 0), (18, L1, 0), (21, L1, 0), (28, L1, 0), (34, L1, 0), (38, L1, 0),
-                 (40, "pass", 0.2), (43, "home", 0), (44, "home", 0), (48, "home", 0)],
-    "Right Leg": [(28, "own", None), (31, "own", 0.4), (33, "down", 0.3), (36, R1, 0), (40, R1, 0), (44, R1, 0), (46, "pass", 0.2),
-                  (48, "home", 0)],
+    "Left Leg": [(6, "own", None), (8, ("toward", 0.6), 0.9), (10, ("toward", 0.9), 0.35), (12, HL, 0), (15, HL, 0), (18, HL, 0),
+                 (21, HL, 0), (28, HL, 0), (34, HL, 0), (40, HL, 0), (44, HL, 0), (48, HL, 0)],
+    "Right Leg": [(28, "own", None), (31, "own", 0.4), (34, ("toward", 0.55), 0.35), (37, ("toward", 0.85), 0.15), (40, HR, 0),
+                  (44, HR, 0), (48, HR, 0)],
 }
-LAND = {("Left Leg", 12), ("Left Leg", 43), ("Right Leg", 36), ("Right Leg", 48)}
+LAND = {("Left Leg", 12), ("Right Leg", 40)}
 for lg, keys in PLAN.items():
     last = None
     plant = L1 if lg == "Left Leg" else R1
@@ -213,6 +225,8 @@ for lg, keys in PLAN.items():
         yaw = heading(own)
         if isinstance(what, str) and what == "own":
             pos = sole_of(own)
+        elif isinstance(what, tuple):
+            a = sole_of(own); pos = a + (HOME[lg] - a) * what[1]
         elif isinstance(what, str) and what == "down":  # most of the way over, still up: it lands as it arrives (the 31 key is the clip's own, lifted to 0.4: the knee pulls the foot back high)
             a = sole_of(FK[31][lg]); pos = a + (plant - a) * 0.85
         elif isinstance(what, str) and what == "pass":  # half way home, turned half way to the stance
@@ -228,7 +242,7 @@ for lg, keys in PLAN.items():
             yaw = (last + h) / 2
         last = key_foot(lg, f, pos, yaw, last)
 # the lock comes on over a few frames as each foot's control takes the leg, and goes off on the stance's own leg keys
-for lg, on in (("Left Leg", ((8, 0.0), (11, 1.0), (43, 1.0), (44, 0.0))), ("Right Leg", ((26, 0.0), (29, 1.0), (47, 1.0), (48, 0.0)))):
+for lg, on in (("Left Leg", ((4, 0.0), (6, 1.0), (END - 1, 1.0), (END, 0.0))), ("Right Leg", ((26, 0.0), (29, 1.0), (END - 1, 1.0), (END, 0.0)))):
     c = ctl[lg][1]
     for f, v in on:
         c.influence = v
@@ -258,7 +272,7 @@ for _ in range(4):
         sole = ctl[lg][0]
         ys = [fc for fc in fcurves_of(sole) if fc.data_path == "location" and fc.array_index == 1][0]
         for f, what, lift in keys:
-            if lift is None or (lg == "Left Leg" and f >= 44):
+            if lift is None or f >= END:
                 continue
             scene.frame_set(f)
             low = min(c.y for c in corners(leg_now(lg)))
@@ -277,6 +291,14 @@ for lg in ctl:
                     p.handle_left_type = "VECTOR"
             fc.update()
 
+# ---------------------------------------------------------------- mute test: the weight layer must move the torso
+def torso_at(f):
+    scene.frame_set(f); return r6_rig.part_matrices(rig)["Torso"].translation.copy()
+on = {f: torso_at(f) for f, *_ in WEIGHT}
+wtrack.mute = True
+off = {f: torso_at(f) for f, *_ in WEIGHT}
+wtrack.mute = False
+print("MUTE TEST (torso moved by the weight layer, root x y z):", "  ".join("%d: %.2f %.2f %.2f" % (f, *(on[f] - off[f])) for f in on))
 # ---------------------------------------------------------------- bake the evaluated rig
 frames = []
 for f in range(END + 1):
