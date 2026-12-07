@@ -15,7 +15,9 @@
 --
 -- A panel is the only thing on screen while it is open: the world dims, the speed bar hides, the mouse is free even
 -- in shift lock, and a press anywhere outside it (or K, or Escape) closes it.
--- It only draws and asks: no rule lives here. The look is Ui/InterimHud. Delete both when the new HUD has these.
+-- The look and what each colour means are in Ui/InterimHud. It only draws and asks: no rule lives here.
+-- A developer who sets the local attribute HT_UiAsPlayer sees the kit panel as a player does (prices, the second
+-- press to buy, kits locked in a round), to check those states in Studio. Delete both files when the new HUD has these.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -33,13 +35,14 @@ local Icons = require(script.Parent.Parent.Ui.Icons)
 local InterimHud = require(script.Parent.Parent.Ui.InterimHud)
 
 local spec = InterimHud.Spec
+local tone = InterimHud.Tone
 local colour = InterimHud.colour
 local book: any = Abilities
 
 -- Why the server said no (AbilityResult's reasons), in words.
 local REASONS: { [string]: string } = {
 	coins = "Not enough Coins.",
-	inRound = "Wait for the round to end.",
+	inRound = "Kits change between rounds.",
 	loading = "Still loading, try again.",
 	busy = "Try again in a moment.",
 	notOwned = "You don't own that kit.",
@@ -56,12 +59,15 @@ end
 
 local function classColour(kitId: string): Color3
 	local ok, result = pcall(Tokens.colour, "class." .. artName(kitId))
-	return if ok then result else colour("stone.300")
+	return if ok then result else colour(tone.Quiet)
 end
 
 function InterimHudController:KnitStart()
 	local player = Players.LocalPlayer
-	local developer = RunService:IsStudio() or player:GetAttribute("HT_Admin") == true
+	local staff = RunService:IsStudio() or player:GetAttribute("HT_Admin") == true
+	local function developer(): boolean
+		return staff and player:GetAttribute("HT_UiAsPlayer") ~= true
+	end
 
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "HT_InterimHud"
@@ -69,12 +75,12 @@ function InterimHudController:KnitStart()
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.DisplayOrder = 5
 
-	-- Every piece that scales with the window gets one of these.
-	local scales: { UIScale } = {}
-	local function scaled(piece: Instance)
+	-- Every piece that scales with the window gets one of these; a panel's also shrinks to fit (its `fit` size).
+	local scales: { { scale: UIScale, fit: Vector2? } } = {}
+	local function scaled(piece: Instance, fit: Vector2?)
 		local scale = Instance.new("UIScale")
 		scale.Parent = piece
-		table.insert(scales, scale)
+		table.insert(scales, { scale = scale, fit = fit })
 	end
 
 	-- The dark behind an open panel. A press on it closes the panel.
@@ -83,7 +89,7 @@ function InterimHudController:KnitStart()
 	dim.Text = ""
 	dim.AutoButtonColor = false
 	dim.BorderSizePixel = 0
-	dim.BackgroundColor3 = colour("ink.950")
+	dim.BackgroundColor3 = colour(tone.Dim)
 	dim.BackgroundTransparency = spec.Dim
 	dim.Size = UDim2.fromScale(1, 1)
 	dim.ZIndex = 5
@@ -91,7 +97,7 @@ function InterimHudController:KnitStart()
 	dim:SetAttribute("UICheckIgnore", true) -- the whole screen on purpose
 	dim.Parent = gui
 
-	local bar = self:_speedBar(gui, developer)
+	local bar = self:_speedBar(gui, staff)
 	local open: string? = nil
 	local panels: { [string]: InterimHud.Panel } = {}
 	local function show(name: string?)
@@ -121,38 +127,34 @@ function InterimHudController:KnitStart()
 	strip.BackgroundTransparency = 1
 	strip.AnchorPoint = Vector2.new(0, 0.5)
 	strip.Position = UDim2.new(0, spec.Edge, spec.Strip.Height, 0)
-	strip.Size = UDim2.fromOffset(side, side * 3 + (spec.Gap + spec.Lip) * 2)
+	strip.Size = UDim2.fromOffset(side, side * 3 + spec.Gap * 2)
 	strip.ZIndex = 6 -- over the dim, so the other panel is one press away
 	strip.Parent = gui
+	scaled(strip)
 	local list = Instance.new("UIListLayout")
-	list.Padding = UDim.new(0, spec.Gap + spec.Lip)
+	list.Padding = UDim.new(0, spec.Gap)
 	list.SortOrder = Enum.SortOrder.LayoutOrder
 	list.Parent = strip
 
-	local function stripButton(
-		order: number,
-		name: string,
-		icon: string,
-		tip: string
-	): (Frame, TextButton)
-		local holder, face = InterimHud.raised(
+	local function stripButton(order: number, name: string, icon: string, tip: string): TextButton
+		local plate = InterimHud.plate(
 			strip,
 			name,
 			"TextButton",
 			Vector2.new(side, side),
-			"ink.800",
+			tone.Plate,
 			Tokens.radius.m
 		)
-		holder.LayoutOrder = order
+		local face = plate.face :: TextButton
+		face.LayoutOrder = order
 		Icons.image(face, icon, spec.Strip.Icon)
 		-- What the button is, beside it while the pointer is on it.
-		local hint = InterimHud.label(holder, "Hint", tip, spec.Text.Body, "ivory.50")
+		local hint = InterimHud.label(face, "Hint", tip, spec.Text.Body, tone.Text)
 		hint.AnchorPoint = Vector2.new(0, 0.5)
-		hint.Position = UDim2.new(1, spec.Gap, 0.5, 0)
+		hint.Position = UDim2.new(1, spec.Gap + 2, 0.5, 0)
 		hint.Size = UDim2.fromOffset(220, 20)
-		hint.ZIndex = 3
 		hint.TextStrokeTransparency = 0.3
-		hint.TextStrokeColor3 = colour("ink.950")
+		hint.TextStrokeColor3 = colour(tone.Dim)
 		hint.Visible = false
 		hint:SetAttribute("UICheckIgnore", true) -- only ever shown under the pointer
 		face.MouseEnter:Connect(function()
@@ -161,31 +163,28 @@ function InterimHudController:KnitStart()
 		face.MouseLeave:Connect(function()
 			hint.Visible = false
 		end)
-		return holder, face :: TextButton
+		return face
 	end
 
-	local _, kitsButton = stripButton(1, "Kits", "classes", `Kits ({spec.KitsKey})`)
-	local _, settingsButton = stripButton(2, "Settings", "toolSettings", "Settings")
-	kitsButton.Activated:Connect(function()
+	stripButton(1, "Kits", "classes", `Kits ({spec.KitsKey})`).Activated:Connect(function()
 		show("kits")
 	end)
-	settingsButton.Activated:Connect(function()
+	stripButton(2, "Settings", "toolSettings", "Settings").Activated:Connect(function()
 		show("settings")
 	end)
 
-	-- AFK
+	-- AFK: yellow while it is on.
 	local afkRemote = if (GameConfig :: any).Round.AfkEnabled then Net.client("AfkToggle") else nil
 	if afkRemote then
-		local afkHolder, afkButton =
-			stripButton(3, "Afk", "toolAfk", "AFK: sit out the next rounds")
+		local afkButton = stripButton(3, "Afk", "toolAfk", "AFK: sit out the next rounds")
 		local function redraw()
 			local on = player:GetAttribute("HT_AFK") == true
-			afkButton.BackgroundColor3 = colour(if on then "coral.500" else "ink.800")
+			afkButton.BackgroundColor3 = colour(if on then tone.On else tone.Plate)
 			local image = afkButton:FindFirstChild("Icon")
 			if image and image:IsA("ImageLabel") then
-				image.ImageColor3 = colour(if on then "ink.950" else "ivory.50")
+				image.ImageColor3 = colour(if on then tone.OnText else tone.Text)
 			end
-			afkHolder.Visible = player:GetAttribute("HT_InRound") ~= true
+			afkButton.Visible = player:GetAttribute("HT_InRound") ~= true
 		end
 		player:GetAttributeChangedSignal("HT_AFK"):Connect(redraw)
 		player:GetAttributeChangedSignal("HT_InRound"):Connect(redraw)
@@ -203,110 +202,149 @@ function InterimHudController:KnitStart()
 		local rows = math.ceil(#book.Order / k.Columns)
 		local gridWidth = k.Columns * k.Card.X + (k.Columns - 1) * spec.Gap
 		local gridHeight = rows * k.Card.Y + (rows - 1) * spec.Gap
+		local infoGap = 6
 		local panel = InterimHud.panel(
 			gui,
 			"Kits",
 			"KITS",
 			gridWidth + p.Pad * 2,
-			gridHeight + spec.Gap + k.Blurb + k.Skills + spec.Gap
+			gridHeight + spec.Gap + k.Blurb + infoGap + k.Skills + spec.Gap
 		)
 		panels.kits = panel
-		scaled(panel.holder)
+		scaled(panel.holder, panel.size)
 
-		-- Coins, at the header's right end.
-		local coins = InterimHud.label(panel.header, "Coins", "0", spec.Text.Name, "gold.400")
-		coins.Size = UDim2.fromScale(1, 1)
-		coins.TextXAlignment = Enum.TextXAlignment.Right
-		local coin = Icons.image(panel.header, "coin", 22)
+		-- Coins, at the header's right end: the coin icon, then the count in plain ivory.
+		local wallet = Instance.new("UIListLayout")
+		wallet.FillDirection = Enum.FillDirection.Horizontal
+		wallet.HorizontalAlignment = Enum.HorizontalAlignment.Right
+		wallet.VerticalAlignment = Enum.VerticalAlignment.Center
+		wallet.Padding = UDim.new(0, 6)
+		wallet.SortOrder = Enum.SortOrder.LayoutOrder
+		wallet.Parent = panel.header
+		local coin = Icons.image(panel.header, "coin", 20)
 		coin.Name = "Coin"
-		local function placeCoin()
-			coin.Position =
-				UDim2.new(1, -(coins.TextBounds.X / math.max(scales[1].Scale, 0.01) + 18), 0.5, 0)
-		end
+		coin.LayoutOrder = 1
+		local coins = InterimHud.label(panel.header, "Coins", "0", spec.Text.Name, tone.Text)
+		coins.LayoutOrder = 2
+		coins.AutomaticSize = Enum.AutomaticSize.X
+		coins.Size = UDim2.fromOffset(0, 22)
+		coins.TextTruncate = Enum.TextTruncate.None
 
-		-- The picked kit: what it is, then its two skills behind their keys.
-		local y = p.Header + gridHeight + spec.Gap
-		local blurb = InterimHud.label(
-			panel.face,
-			"Blurb",
-			"",
-			spec.Text.Body,
-			"ivory.50",
-			Enum.FontWeight.SemiBold
-		)
-		blurb.Position = UDim2.fromOffset(p.Pad, y)
-		blurb.Size = UDim2.fromOffset(gridWidth, k.Blurb)
+		-- The picked kit: what it is, then its two skills behind their keys, the row right under the text.
+		local info = Instance.new("Frame")
+		info.Name = "Info"
+		info.BackgroundTransparency = 1
+		info.Position = UDim2.fromOffset(p.Pad, p.Header + gridHeight + spec.Gap)
+		info.Size = UDim2.fromOffset(gridWidth, k.Blurb + infoGap + k.Skills)
+		info.Parent = panel.face
+		local stack = Instance.new("UIListLayout")
+		stack.Padding = UDim.new(0, infoGap)
+		stack.SortOrder = Enum.SortOrder.LayoutOrder
+		stack.Parent = info
+
+		local blurb =
+			InterimHud.label(info, "Blurb", "", spec.Text.Body, tone.Text, Enum.FontWeight.SemiBold)
+		blurb.LayoutOrder = 1
+		blurb.AutomaticSize = Enum.AutomaticSize.Y
+		blurb.Size = UDim2.fromOffset(gridWidth, 0)
 		blurb.TextWrapped = true
+		blurb.TextTruncate = Enum.TextTruncate.None
 		blurb.TextYAlignment = Enum.TextYAlignment.Top
 
 		local skills = Instance.new("Frame")
 		skills.Name = "Skills"
 		skills.BackgroundTransparency = 1
-		skills.Position = UDim2.fromOffset(p.Pad, y + k.Blurb)
+		skills.LayoutOrder = 2
 		skills.Size = UDim2.fromOffset(gridWidth, k.Skills)
-		skills.Parent = panel.face
+		skills.Parent = info
 		local row = Instance.new("UIListLayout")
 		row.FillDirection = Enum.FillDirection.Horizontal
 		row.VerticalAlignment = Enum.VerticalAlignment.Center
 		row.Padding = UDim.new(0, 8)
 		row.SortOrder = Enum.SortOrder.LayoutOrder
 		row.Parent = skills
+		-- A key letter on a light cap (the mock's key tab), then the skill's name.
 		local function skill(order: number, key: string): TextLabel
-			local cap = InterimHud.label(skills, "Key" .. key, key, spec.Text.Body, "coral.500")
+			local cap = InterimHud.label(
+				skills,
+				"Key" .. key,
+				key,
+				spec.Text.Body,
+				tone.OnText,
+				Enum.FontWeight.Heavy
+			)
 			cap.LayoutOrder = order
-			cap.Size = UDim2.fromOffset(24, 24)
+			cap.Size = UDim2.fromOffset(k.Key, k.Key)
 			cap.TextXAlignment = Enum.TextXAlignment.Center
 			cap.BackgroundTransparency = 0
-			cap.BackgroundColor3 = colour("ink.600")
+			cap.BackgroundColor3 = colour(tone.Text)
 			local corner = Instance.new("UICorner")
 			corner.CornerRadius = UDim.new(0, Tokens.radius.s)
 			corner.Parent = cap
-			local name = InterimHud.label(skills, "Skill" .. key, "", spec.Text.Body, "ivory.50")
+			local name = InterimHud.label(skills, "Skill" .. key, "", spec.Text.Body, tone.Text)
 			name.LayoutOrder = order + 1
 			name.AutomaticSize = Enum.AutomaticSize.X
-			name.Size = UDim2.fromOffset(0, 24)
+			name.Size = UDim2.fromOffset(0, k.Skills)
 			name.TextTruncate = Enum.TextTruncate.None
 			return name
 		end
 		local mobility = skill(1, "T")
-		local attack = skill(3, "R")
+		local spacer = Instance.new("Frame")
+		spacer.Name = "Spacer"
+		spacer.BackgroundTransparency = 1
+		spacer.LayoutOrder = 3
+		spacer.Size = UDim2.fromOffset(8, 1)
+		spacer.Parent = skills
+		local attack = skill(4, "R")
 
 		local buy = Net.client("AbilityBuy")
 		local equip = Net.client("AbilityEquip")
 		local result = Net.client("AbilityResult")
-		local classSelect = if developer then Net.client("ClassSelect") else nil
+		local classSelect = if staff then Net.client("ClassSelect") else nil
 
 		local selected: string? = nil
 		local armed: string? = nil -- the unowned kit pressed once: a second press buys it
-		local cards: { [string]: { face: TextButton, line: UIStroke, state: TextLabel } } = {}
+		local message: string? = nil
+		local refused = false
+		type Card = { plate: InterimHud.Plate, name: TextLabel, state: TextLabel, coin: ImageLabel }
+		local cards: { [string]: Card } = {}
 
-		local function say(text: string?)
-			panel.foot.Text = text or InterimHud.FootHint
-			panel.foot.TextColor3 = colour(if text then "coral.500" else "stone.300")
+		local function say(text: string?, no: boolean?)
+			message, refused = text, no == true
 		end
 
 		local function redraw()
+			local dev = developer()
 			local worn = player:GetAttribute("HT_Kit")
 			local owned = AbilityKit.decodeOwned(book, player:GetAttribute("HT_OwnedKits"))
-			local locked = not developer and player:GetAttribute("HT_InRound") == true
+			local locked = not dev and player:GetAttribute("HT_InRound") == true
 			coins.Text = tostring(player:GetAttribute("HT_Coins") or 0)
-			placeCoin()
 			for kitId, card in cards do
 				local kit = book.Kits[kitId]
-				local text, tone = `{kit.price} COINS`, "gold.400"
+				local text, textTone, priced = tostring(kit.price), tone.Text, true
 				if kitId == worn then
-					text, tone = "WORN", "coral.500"
+					text, textTone, priced = "WORN", tone.On, false
 				elseif kitId == armed then
-					text, tone = "PRESS AGAIN", "coral.300"
-				elseif owned[kitId] or developer then
-					text, tone = "OWNED", "stone.300"
+					text, textTone, priced = "PRESS AGAIN", tone.Text, false
+				elseif owned[kitId] or dev then
+					text, textTone, priced = "OWNED", tone.Quiet, false
+				end
+				if locked and kitId ~= worn then
+					textTone = tone.Faint
 				end
 				card.state.Text = text
-				card.state.TextColor3 = colour(tone)
-				card.line.Color =
-					colour(if kitId == worn or kitId == selected then "coral.500" else "line.300")
-				card.face.BackgroundColor3 = colour(if kitId == worn then "ink.500" else "ink.700")
-				card.face.BackgroundTransparency = if locked then 0.5 else 0
+				card.state.TextColor3 = colour(textTone)
+				card.state.Position = UDim2.fromOffset(if priced then 42 else 20, 29)
+				card.coin.Visible = priced
+				card.coin.ImageTransparency = if locked then 0.5 else 0
+				card.name.TextColor3 =
+					colour(if locked and kitId ~= worn then tone.Faint else tone.Text)
+				card.plate.setLine(
+					if kitId == worn
+						then tone.On
+						elseif kitId == selected and not locked then tone.Picked
+						else nil
+				)
 			end
 			local kit = book.Kits[selected or worn]
 			if kit then
@@ -314,6 +352,10 @@ function InterimHudController:KnitStart()
 				mobility.Text = kit.mobility.name
 				attack.Text = kit.attack.name
 			end
+			local standing = if locked then REASONS.inRound else InterimHud.FootHint
+			panel.foot.Text = message or standing
+			panel.foot.TextColor3 =
+				colour(if message then (if refused then tone.No else tone.Text) else tone.Quiet)
 		end
 
 		local function press(kitId: string)
@@ -325,10 +367,10 @@ function InterimHudController:KnitStart()
 			say(nil)
 			if kitId == worn then
 				armed = nil
-			elseif classSelect then
+			elseif developer() and classSelect then
 				classSelect:FireServer(kitId)
 			elseif player:GetAttribute("HT_InRound") == true then
-				say(REASONS.inRound)
+				say(REASONS.inRound, true)
 			elseif owned[kitId] then
 				if equip then
 					equip:FireServer(kitId)
@@ -340,7 +382,7 @@ function InterimHudController:KnitStart()
 				end
 			else
 				armed = kitId
-				say(`Press again to buy for {kit.price} Coins.`)
+				say(`Press again to buy {kit.name} for {kit.price} Coins.`)
 			end
 			redraw()
 		end
@@ -349,7 +391,15 @@ function InterimHudController:KnitStart()
 			local kit = book.Kits[kitId]
 			local column = (index - 1) % k.Columns
 			local line = (index - 1) // k.Columns
-			local face, stroke = InterimHud.flat(panel.face, "Kit" .. kitId, k.Card, "ink.700")
+			local plate = InterimHud.plate(
+				panel.face,
+				"Kit" .. kitId,
+				"TextButton",
+				k.Card,
+				tone.Plate,
+				Tokens.radius.m
+			)
+			local face = plate.face :: TextButton
 			face.Position = UDim2.fromOffset(
 				p.Pad + column * (k.Card.X + spec.Gap),
 				p.Header + line * (k.Card.Y + spec.Gap)
@@ -367,16 +417,18 @@ function InterimHudController:KnitStart()
 			corner.Parent = stripe
 
 			local emblem =
-				Icons.image(face, "class_" .. artName(kitId), 22, UDim2.new(1, -19, 0, 19))
+				Icons.image(face, "class_" .. artName(kitId), 22, UDim2.new(1, -19, 0, 18))
 			emblem.Name = "Emblem"
-			local name = InterimHud.label(face, "Name", kit.name, spec.Text.Name, "ivory.50")
-			name.Position = UDim2.fromOffset(20, 8)
-			name.Size = UDim2.new(1, -56, 0, 22)
-			local state = InterimHud.label(face, "State", "", spec.Text.Body, "gold.400")
-			state.Position = UDim2.fromOffset(20, 32)
-			state.Size = UDim2.new(1, -28, 0, 20)
+			local name = InterimHud.label(face, "Name", kit.name, spec.Text.Name, tone.Text)
+			name.Position = UDim2.fromOffset(20, 7)
+			name.Size = UDim2.new(1, -56, 0, 20)
+			local price = Icons.image(face, "coin", 16, UDim2.fromOffset(30, 38))
+			price.Name = "PriceCoin"
+			local state = InterimHud.label(face, "State", "", spec.Text.Body, tone.Quiet)
+			state.Position = UDim2.fromOffset(20, 29)
+			state.Size = UDim2.new(1, -48, 0, 18)
 
-			cards[kitId] = { face = face, line = stroke, state = state }
+			cards[kitId] = { plate = plate, name = name, state = state, coin = price }
 			face.Activated:Connect(function()
 				press(kitId)
 			end)
@@ -387,7 +439,7 @@ function InterimHudController:KnitStart()
 				if reason == "ok" then
 					say(if action == "buy" then "Bought. Press it to wear it." else nil)
 				else
-					say(REASONS[reason] or "The server said no.")
+					say(REASONS[reason] or "The server said no.", true)
 				end
 				redraw()
 			end)
@@ -399,7 +451,7 @@ function InterimHudController:KnitStart()
 				show(nil)
 			end
 		end)
-		for _, attribute in { "HT_OwnedKits", "HT_Coins", "HT_InRound" } do
+		for _, attribute in { "HT_OwnedKits", "HT_Coins", "HT_InRound", "HT_UiAsPlayer" } do
 			player:GetAttributeChangedSignal(attribute):Connect(redraw)
 		end
 		panel.holder:GetPropertyChangedSignal("Visible"):Connect(function()
@@ -407,18 +459,17 @@ function InterimHudController:KnitStart()
 			say(nil)
 			redraw()
 		end)
-		coins:GetPropertyChangedSignal("TextBounds"):Connect(placeCoin)
 		redraw()
 	end
 
 	---------------------------------------------------------------------------------------------------------------
-	-- SETTINGS
+	-- SETTINGS: a switch is yellow and reads ON, or dark and reads OFF.
 	do
 		local s = spec.Settings
 		local p = spec.Panel
 		local panel = InterimHud.panel(gui, "Settings", "SETTINGS", s.Width, #spec.Switches * s.Row)
 		panels.settings = panel
-		scaled(panel.holder)
+		scaled(panel.holder, panel.size)
 		local menu = Knit.GetController("MenuController") :: any
 		local remote = Net.client("SettingSet")
 		local draw: { [string]: (on: boolean) -> () } = {}
@@ -426,14 +477,29 @@ function InterimHudController:KnitStart()
 		for index, entry in spec.Switches do
 			local y = p.Header + (index - 1) * s.Row
 			local label =
-				InterimHud.label(panel.face, entry.id, entry.label, spec.Text.Name, "ivory.50")
+				InterimHud.label(panel.face, entry.id, entry.label, spec.Text.Name, tone.Text)
 			label.Position = UDim2.fromOffset(p.Pad, y)
 			label.Size = UDim2.new(1, -(p.Pad * 2 + s.Switch.X + spec.Gap), 0, s.Switch.Y)
 
-			local button = InterimHud.flat(panel.face, "Switch_" .. entry.id, s.Switch, "ink.600")
+			local plate = InterimHud.plate(
+				panel.face,
+				"Switch_" .. entry.id,
+				"TextButton",
+				s.Switch,
+				tone.Off,
+				Tokens.radius.m
+			)
+			local button = plate.face :: TextButton
 			button.AnchorPoint = Vector2.new(1, 0)
 			button.Position = UDim2.new(1, -p.Pad, 0, y)
-			local text = InterimHud.label(button, "Text", "ON", spec.Text.Name, "ink.950")
+			local text = InterimHud.label(
+				button,
+				"Text",
+				"ON",
+				spec.Text.Name,
+				tone.OnText,
+				Enum.FontWeight.Heavy
+			)
 			text.Size = UDim2.fromScale(1, 1)
 			text.TextXAlignment = Enum.TextXAlignment.Center
 
@@ -441,8 +507,9 @@ function InterimHudController:KnitStart()
 			draw[entry.id] = function(now: boolean)
 				on = now
 				text.Text = if on then "ON" else "OFF"
-				text.TextColor3 = colour(if on then "ink.950" else "stone.300")
-				button.BackgroundColor3 = colour(if on then "coral.500" else "ink.600")
+				text.TextColor3 = colour(if on then tone.OnText else tone.Quiet)
+				button.BackgroundColor3 = colour(if on then tone.On else tone.Off)
+				plate.setLine(if on then tone.On else nil)
 			end
 			draw[entry.id](menu:GetSetting(entry.id) ~= false)
 			button.Activated:Connect(function()
@@ -468,9 +535,10 @@ function InterimHudController:KnitStart()
 	end)
 
 	local function rescale()
-		local value = InterimHud.scaleFor(gui.AbsoluteSize)
-		for _, scale in scales do
-			scale.Scale = value
+		local view = gui.AbsoluteSize
+		local base = InterimHud.scaleFor(view)
+		for _, entry in scales do
+			entry.scale.Scale = if entry.fit then InterimHud.fitScale(view, entry.fit) else base
 		end
 	end
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(rescale)
@@ -479,8 +547,8 @@ function InterimHudController:KnitStart()
 end
 
 -- THE SPEED BAR and above it the developer's lines. One scale, 0 to the fastest speed: the fill is the speed the
--- meter sets, the red tick the real speed, the notch where the meter stops draining. Returns the bar (nil when
--- it is switched off in Config/CombatConfig.Placeholders).
+-- meter sets (blue at a full meter), the red tick the real speed, the notch where the meter stops draining.
+-- Returns the bar (nil when it is switched off in Config/CombatConfig.Placeholders).
 function InterimHudController:_speedBar(gui: ScreenGui, developer: boolean): Frame?
 	local placeholders: any = CombatConfig.Placeholders
 	if not placeholders.MeterBar then
@@ -490,20 +558,20 @@ function InterimHudController:_speedBar(gui: ScreenGui, developer: boolean): Fra
 	local moves = (Knit.GetController("MoveController") :: any).State
 	local meterCfg = CombatConfig.Meter
 	local b = spec.Bar
-	local plain, full = colour("ivory.50"), colour("coral.500")
+	local plain, full = colour(tone.Text), colour(tone.MeterFull)
 
 	local bar = Instance.new("Frame")
 	bar.Name = "SpeedBar"
 	bar.AnchorPoint = Vector2.new(0.5, 1)
 	bar.Position = UDim2.fromScale(0.5, b.Y)
 	bar.Size = UDim2.fromOffset(b.Width, b.Height)
-	bar.BackgroundColor3 = colour("ink.900")
+	bar.BackgroundColor3 = colour(tone.Panel)
 	bar.BackgroundTransparency = 0.2
 	bar.BorderSizePixel = 0
 	bar.Parent = gui
 	local line = Instance.new("UIStroke")
-	line.Thickness = spec.Stroke.Flat
-	line.Color = colour("ink.950")
+	line.Thickness = spec.Stroke
+	line.Color = colour(tone.Line)
 	line.Parent = bar
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = UDim.new(0, 3)
@@ -523,7 +591,7 @@ function InterimHudController:_speedBar(gui: ScreenGui, developer: boolean): Fra
 	notch.AnchorPoint = Vector2.new(0.5, 0)
 	notch.Position = UDim2.fromScale(meterCfg.DrainAboveSpeed / topSpeed, 0)
 	notch.Size = UDim2.new(0, 2, 1, 0)
-	notch.BackgroundColor3 = colour("ink.950")
+	notch.BackgroundColor3 = colour(tone.Dim)
 	notch.BorderSizePixel = 0
 	notch.ZIndex = 2
 	notch.Parent = bar
@@ -533,16 +601,16 @@ function InterimHudController:_speedBar(gui: ScreenGui, developer: boolean): Fra
 	tick.AnchorPoint = Vector2.new(0.5, 0.5)
 	tick.Position = UDim2.fromScale(0, 0.5)
 	tick.Size = UDim2.fromOffset(3, b.Height + 8)
-	tick.BackgroundColor3 = colour("danger.600")
+	tick.BackgroundColor3 = colour(tone.No)
 	tick.BorderSizePixel = 0
 	tick.ZIndex = 3
 	tick.Parent = bar
 
 	-- A developer's readout: Studio and admins only.
-	local function devLine(parent: Instance, name: string, tone: string): TextLabel
-		local label = InterimHud.label(parent, name, "", spec.Text.Body, tone)
+	local function devLine(parent: Instance, name: string, textTone: string): TextLabel
+		local label = InterimHud.label(parent, name, "", spec.Text.Body, textTone)
 		label.TextStrokeTransparency = 0.3
-		label.TextStrokeColor3 = colour("ink.950")
+		label.TextStrokeColor3 = colour(tone.Dim)
 		label.TextTruncate = Enum.TextTruncate.None
 		label.TextXAlignment = Enum.TextXAlignment.Center
 		label.Visible = developer
@@ -550,7 +618,7 @@ function InterimHudController:_speedBar(gui: ScreenGui, developer: boolean): Fra
 		return label
 	end
 
-	local numbers = devLine(bar, "MeterNumbers", "ivory.50")
+	local numbers = devLine(bar, "MeterNumbers", tone.Text)
 	numbers.AnchorPoint = Vector2.new(0.5, 1)
 	numbers.Position = UDim2.new(0.5, 0, 0, -4)
 	numbers.Size = UDim2.fromOffset(b.Width + 160, 18)
@@ -579,12 +647,12 @@ function InterimHudController:_speedBar(gui: ScreenGui, developer: boolean): Fra
 	end
 	-- THE MOVE LINE: what is charging and how far, blocking, your own airtime, and for a moment the last block,
 	-- counter or miss. BLOODLUST toward each fighter on the right edge, and "G!" while a finisher is open on them.
-	local status = devLine(bar, "MoveState", "coral.500")
+	local status = devLine(bar, "MoveState", tone.Text)
 	status.AnchorPoint = Vector2.new(0.5, 1)
 	status.Position = UDim2.new(0.5, 0, 0, -24)
 	status.Size = UDim2.fromOffset(b.Width + 160, 18)
 
-	local lust = devLine(gui, "Bloodlust", "danger.600")
+	local lust = devLine(gui, "Bloodlust", tone.No)
 	lust.AnchorPoint = Vector2.new(1, 0.5)
 	lust.Position = UDim2.new(1, -spec.Edge, 0.42, 0)
 	lust.Size = UDim2.fromOffset(190, 150)
