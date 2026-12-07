@@ -128,11 +128,11 @@ function CombatController:KnitStart()
 	local undoSide = "Right"
 	-- An attack skill being charged (R held): which, and since when on this clock.
 	local charge: { side: string, at: number }? = nil
-	-- M1 is down since this moment (this clock). The punch goes on RELEASE: a short tap is the light punch,
-	-- a hold is the charged one (Core/HitRules). The server times the hold itself; this copy is only for
+	-- M1 is down since this moment (this clock). The punch goes on RELEASE: how long it is held changes
+	-- nothing about the punch (Core/HitRules). The server times the hold itself; this copy is only for
 	-- what the puncher sees and feels at once.
 	local holdAt: number? = nil
-	local holdShown = false -- the charged punch's drawn-back hold is showing
+	local holdShown = false -- the air shot's hold pose is showing (the old Sniper only)
 	-- The Sniper's air shot: floating while it charges, and whether this time in the air has had its one.
 	local airShotCfg: any = CombatConfig.Specials.AirShot
 	local specialRequest = Net.client("SpecialRequest")
@@ -314,16 +314,15 @@ function CombatController:KnitStart()
 	local function throw(now: number, character: Model, held: number?)
 		local humanoid = character:FindFirstChildOfClass("Humanoid")
 		local air = humanoid ~= nil and humanoid.FloorMaterial == Enum.Material.Air
-		-- Its kind (a tap's chain or momentum punch, a hold's charged one) and so its timing: the same rule
-		-- the server uses (Core/HitRules, Config/CombatConfig.Timing).
+		-- Its kind (the chain or, at speed, the momentum punch; how long M1 was held changes nothing) and so its
+		-- timing: the same rule the server uses (Core/HitRules, Config/CombatConfig.Timing).
 		local class = profile()
-		local held01 = HitRules.charge(rules, held)
-		local kind = HitRules.kind(rules, movement.Hud.speed, held01)
+		local kind = HitRules.kind(rules, movement.Hud.speed)
 		if now - lastLanded > punchCfg.ComboResetSeconds then
 			nextStep = 1
 		end
 		local step = if kind ~= "chain" then punchCfg.ComboHits elseif air then 1 else nextStep
-		local timing = HitRules.timing(CombatConfig.Timing, kind, step, punchCfg.ComboHits, held01)
+		local timing = HitRules.timing(CombatConfig.Timing, kind, step, punchCfg.ComboHits)
 		local windupPace, recoveryPace = HitRules.pace(class, kind, air, step)
 		local windup = (if air then punchCfg.AirWindup else timing.startup) * windupPace
 		endlag:Start(timing.name, windup + HitRules.lead(timing, 0, recoveryPace))
@@ -345,22 +344,12 @@ function CombatController:KnitStart()
 		recovery = 0
 		buffered = nil
 		local swing = nextSide
-		-- A charged punch is its own move for kits that have one (the Boxer's overhand haymaker); it
-		-- carries on from the coil the hold was showing.
 		holdShown = false
-		if kind == "charged" then
-			anim:SetCharge(character, held01) -- a kit whose charged move is a blend throws it at this charge
-		end
-		anim:PlaySwing(
-			character,
-			if kind == "charged" and not air then "Charged" else swing,
-			windup,
-			if air then nil else step
-		)
+		anim:PlaySwing(character, swing, windup, if air then nil else step)
 		fx:Swing(character)
 		M1Play.step(character, if air then nil else step)
 		nextSide = Combat.nextSwing(nextSide)
-		-- A momentum or charged punch keeps the puncher's running speed: only the chain slows them to
+		-- A momentum punch keeps the puncher's running speed: only the chain slows them to
 		-- Punch.MoveSpeed. So a missed running punch carries them on past whoever they swung at.
 		-- A class that shoots (the Sniper) does not glide at its target in the air: it shoots while it falls.
 		movement:PunchThrown(swing, kind ~= "chain", class.AirShot == true, windup)
@@ -382,8 +371,7 @@ function CombatController:KnitStart()
 		self.PunchEvent:Fire("thrown")
 		local outcome = Moves.classOutcome(
 			class,
-			HitRules.outcome(rules, kind, step, punchCfg.ComboHits, held01, movement.Hud.speed),
-			kind == "charged",
+			HitRules.outcome(rules, kind, step, punchCfg.ComboHits, movement.Hud.speed),
 			(CombatConfig.Punch :: any).LaunchCeiling
 		)
 		showContact(
@@ -733,11 +721,9 @@ function CombatController:KnitStart()
 		then
 			holdAt = nil
 		end
-		-- While the charge builds, the held pose follows it (a kit whose charged move is a blend by the charge).
-		if holdAt and holdShown and character then
-			anim:SetCharge(character, HitRules.charge(rules, now - holdAt))
-		end
-		-- M1 held past a tap is a charge: the kit's charged punch draws back and waits (kits with one).
+		-- M1 held on the floor shows nothing: the body stays in its stance, since a hold makes the punch no stronger
+		-- (design/no-charge-plan.md; it used to draw the charged punch back). Only the old Sniper air shot below still
+		-- reads a hold, and no class has AirShot now.
 		if
 			holdAt
 			and not holdShown
@@ -745,10 +731,13 @@ function CombatController:KnitStart()
 			and now - holdAt > CombatConfig.Punch.TapSeconds
 		then
 			local humanoid = character:FindFirstChildOfClass("Humanoid")
-			if humanoid and humanoid.FloorMaterial ~= Enum.Material.Air then
-				holdShown = true
-				anim:HoldSwing(character, "Charged")
-			elseif humanoid and profile().AirShot and not airShotUsed and canPunch(character) then
+			if
+				humanoid
+				and humanoid.FloorMaterial == Enum.Material.Air
+				and profile().AirShot
+				and not airShotUsed
+				and canPunch(character)
+			then
 				-- In the air, a class that shoots floats while this charges: stopped dead, until it looses.
 				holdShown = true
 				floating = true

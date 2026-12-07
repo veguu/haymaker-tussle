@@ -67,7 +67,6 @@ type Row = {
 	setup: number, -- seconds of setting up before the throw (holding, or landing the hits before it)
 	kind: string,
 	step: number,
-	charge: number,
 	speed: number,
 }
 
@@ -75,11 +74,10 @@ local function punchRow(class: any, row: Row): { string }
 	local kind: any = row.kind
 	local outcome = Moves.classOutcome(
 		class,
-		HitRules.outcome(RULES, kind, row.step, HITS, row.charge, row.speed),
-		kind == "charged",
+		HitRules.outcome(RULES, kind, row.step, HITS, row.speed),
 		RULES.LaunchCeiling
 	)
-	local timing = HitRules.timing(C.Timing, kind, row.step, HITS, row.charge)
+	local timing = HitRules.timing(C.Timing, kind, row.step, HITS)
 	local windupPace, recoveryPace = HitRules.pace(class, kind, false, row.step)
 	local startup = timing.startup * windupPace
 	local recovery = (timing.recovery + timing.extra) * recoveryPace
@@ -134,7 +132,7 @@ end
 
 -- A string's three hits before the last: each can be thrown this soon after the one before.
 local function lightCycle(class: any): number
-	local t = HitRules.timing(C.Timing, "chain", 1, HITS, 0)
+	local t = HitRules.timing(C.Timing, "chain", 1, HITS)
 	local w, r = HitRules.pace(class, "chain", false, 1)
 	return t.startup * w + t.active + t.recovery * r
 end
@@ -161,7 +159,6 @@ local function rowsFor(class: any): { Row }
 			setup = 0,
 			kind = "chain",
 			step = 1,
-			charge = 0,
 			speed = 0,
 		},
 		{
@@ -170,7 +167,6 @@ local function rowsFor(class: any): { Row }
 			setup = cycle * (HITS - 1),
 			kind = "chain",
 			step = HITS,
-			charge = 0,
 			speed = 0,
 		},
 	}
@@ -187,27 +183,10 @@ local function rowsFor(class: any): { Row }
 			setup = timeToSpeed(speed),
 			kind = "momentum",
 			step = HITS,
-			charge = 0,
 			speed = speed,
 		}
 	end
-	for _, share in { 0.02, 0.5, 1 } do
-		for _, speed in { 0, 100 } do
-			rows[#rows + 1] = {
-				name = `Charged {f0(share * 100)} %{if speed > 0
-					then ` at {speed}`
-					else ", standing"}`,
-				how = `hold M1 {f2(RULES.TapSeconds + RULES.ChargeSeconds * share)} s`,
-				setup = RULES.TapSeconds + RULES.ChargeSeconds * share + (if speed > 0
-					then timeToSpeed(speed)
-					else 0),
-				kind = "charged",
-				step = HITS,
-				charge = share,
-				speed = speed,
-			}
-		end
-	end
+	-- (No charged rows: the charged punch was removed 2026-12-06, design/no-charge-plan.md.)
 	return rows
 end
 
@@ -254,22 +233,17 @@ for _, name in C.Classes.Order do
 	for _, row in rowsFor(class) do
 		rows[#rows + 1] = punchRow(class, row)
 	end
-	-- THE DASH PUNCH (Moves.dashPunch): by the dash's speed and the M1's charge. It has no timing of its own.
+	-- THE DASH PUNCH (Moves.dashPunch): by the dash's speed. It has no timing of its own.
 	for _, spec in
 		{
-			{ 60, 0, "slowest dash" },
-			{ C.DashPunch.SpeedCredit, 0, "fastest dash" },
-			{ C.DashPunch.SpeedCredit, 1, "fastest dash, full charge" },
+			{ 60, "slowest dash" },
+			{ C.DashPunch.SpeedCredit, "fastest dash" },
 		}
 	do
-		local o = Moves.classOutcome(
-			class,
-			Moves.dashPunch(C.DashPunch, spec[1], spec[2]),
-			false,
-			RULES.LaunchCeiling
-		)
+		local o =
+			Moves.classOutcome(class, Moves.dashPunch(C.DashPunch, spec[1]), RULES.LaunchCeiling)
 		rows[#rows + 1] = {
-			`Dash punch, {spec[3]}`,
+			`Dash punch, {spec[2]}`,
 			"hold M1, tap Q (spends the dash)",
 			"-",
 			"-",
@@ -327,7 +301,7 @@ local function dump(title: string, value: any, keys: { string })
 	end
 	table_(head, rows)
 end
--- THE UPPERCUT (M1 held, then Space): GameConfig.Uppercut's arc, times the charge's power, times the class's launch.
+-- THE UPPERCUT (M1 held, then Space): GameConfig.Uppercut's arc, times its one power, times the class's launch.
 -- Worked by Combat.uppercutArc and Moves.uppercutPower, the functions the server uses. Stagger multiplies nothing
 -- (Combat.staggerMultiplier is 1 at today's numbers, checked below).
 local staggerMost = Combat.staggerMultiplier(game_.Stagger, game_.Stagger.Max or 100)
@@ -350,32 +324,22 @@ do
 		if kitOfClass[name] then
 			local class = Moves.class(C.Classes, name)
 			local row = { name }
-			for _, charge in { 0, 1 } do
-				local power = Moves.uppercutPower(C.Uppercut, charge) * class.Launch
-				local outward, lift =
-					Combat.uppercutArc(game_.Uppercut, 1, power, RULES.LaunchCeiling)
-				row[#row + 1] = f0(outward)
-				row[#row + 1] = f0(lift)
-				row[#row + 1] = f0(slide(outward))
-			end
-			local full = Moves.uppercutPower(C.Uppercut, 1) * class.Launch
-			local fullOut, fullLift =
-				Combat.uppercutArc(game_.Uppercut, 1, full, RULES.LaunchCeiling)
-			row[#row + 1] =
-				f0((Combat.shatter(fullOut, fullLift, frozen, RULES.SkillLaunchCeiling)))
+			local power = Moves.uppercutPower(C.Uppercut) * class.Launch
+			local outward, lift = Combat.uppercutArc(game_.Uppercut, 1, power, RULES.LaunchCeiling)
+			row[#row + 1] = f0(outward)
+			row[#row + 1] = f0(lift)
+			row[#row + 1] = f0(slide(outward))
+			row[#row + 1] = f0((Combat.shatter(outward, lift, frozen, RULES.SkillLaunchCeiling)))
 			row[#row + 1] = f2(C.Timing.Uppercut.Startup * class.Windup)
 			rows[#rows + 1] = row
 		end
 	end
 	table_({
 		"Class",
-		"Tap: launch",
-		"Tap: lift",
-		"Tap: slides",
-		`Full ({f2(C.Uppercut.TapSeconds + C.Uppercut.ChargeSeconds)} s of Space): launch`,
-		"Full: lift",
-		"Full: slides",
-		"Full, on a frozen target",
+		"Launch",
+		"Lift",
+		"Slides",
+		"On a frozen target",
 		"Startup s",
 	}, rows)
 end

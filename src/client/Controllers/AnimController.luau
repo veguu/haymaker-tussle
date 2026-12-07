@@ -1734,21 +1734,13 @@ function AnimController:KnitStart()
 				_step: number?,
 				windup: number?,
 				kind: string?,
-				charge: number?
+				_power: number?
 			)
 				if
 					attacker
 					and attacker.Parent
 					and attacker ~= game:GetService("Players").LocalPlayer.Character
 				then
-					-- Someone else's charged M1 on the floor is their kit's charged move too, at their charge.
-					if kind == "charged" then
-						local humanoid = attacker:FindFirstChildOfClass("Humanoid")
-						if humanoid and humanoid.FloorMaterial ~= Enum.Material.Air then
-							side = "Charged"
-						end
-						self:SetCharge(attacker, if type(charge) == "number" then charge else 0)
-					end
 					-- The server calls a dash punch a "Right" with momentum. Their dash said which one it is.
 					local fighter = fighters[attacker]
 					if

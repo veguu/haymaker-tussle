@@ -65,7 +65,9 @@ local CombatConfig = {
 	Punch = {
 		MomentumSpeed = 60, -- real speed (studs/s) at or above which a tap is ONE momentum punch, not the chain [was 45: 2026-12-06 balance pass, ordinary running is 36; a landed running punch keeps 55 % and so drops under this line]
 		SpeedTrustCap = 100, -- the most attacker speed the server will credit, whatever a client does [was 115: 2026-12-06 balance pass, the meter's top speed; a dash no longer credits a punch with more than running can]
-		TapSeconds = 0.45, -- M1 held no longer than this is a tap [was 0.18: 2026-12-06 balance pass, a slightly slow click is a string punch, not a launcher]
+		-- (Read only by the old Sniper air shot now: since the charged punch went, every M1 release is the punch the string is
+		-- on, however long it was held. design/no-charge-plan.md.)
+		TapSeconds = 0.45,
 		-- The step-in: a chain punch thrown with someone in front (within StepRange, in the punch's lane) steps
 		-- toward them at StepSpeed and coasts off, so a chain thrown standing still keeps up with its own knock.
 		-- 2026-12-03 redo v2: 18 -> 26, so the puncher walks INTO every hit like GPO's strings (research v1 sect. 1).
@@ -77,7 +79,6 @@ local CombatConfig = {
 		-- and keep LockMaxDistance + Push inside the punch's reach (Range 7 + TargetRadius 2), or the next punch
 		-- of a standing chain misses for range (measured 2026-11-29 with the old 6.5 knock).
 		StepStop = 4.2,
-		ChargeSeconds = 0.8, -- held this much longer than a tap is a full charge [was 1: 2026-12-06 balance pass, full at 1.25 s of hold]
 		-- The chain's setup punches (hits 1 to 3): no launch.
 		-- Seconds of action lock. 2026-12-03 redo v2: 0.2 -> 0.45. At 0.2 it ran out before the next chain hit
 		-- (0.31 s apart, plus the 0.12 s queue), so the victim was free between every hit; GPO's stun outlasts the
@@ -120,17 +121,8 @@ local CombatConfig = {
 		MomentumHitstun = 0.3,
 		MomentumStaggerBase = 15,
 		MomentumStaggerPerSpeed = 0.2,
-		-- The charged punch, from just past a tap (Min) to a full charge (Max).
-		ChargedLaunchMin = 50, -- was 45 (2026-12-06 balance pass: a charge now takes 0.45 s to begin)
-		ChargedLaunchMax = 75, -- was 130 (2026-11-30: the owner wants the specials, not a charged M1, to be the big hits) [was 80: 2026-12-06 balance pass, a little above the string's last hit]
-		ChargedLaunchPerSpeed = 0, -- plus this share of the attacker's real speed (was 0.4) [was 0.2: 2026-12-06 balance pass, charging and running no longer add together]
-		ChargedHitstunMin = 0.25,
-		ChargedHitstunMax = 0.35, -- was 0.5
-		ChargedStaggerMin = 15,
-		ChargedStaggerMax = 28, -- was 45
-		ChargedReachMax = 1.15, -- hit area just short of a full charge, as a multiple of a normal punch's (was 1.6)
-		WaveReach = 1.3, -- at a FULL charge: this many times the normal reach (was 2.5, a shockwave) ...
-		WaveWidth = 1.15, -- ... and this many times its width (was 1.6)
+		-- (The charged punch and its Charged*/Wave* numbers were removed 2026-12-06: design/no-charge-plan.md. Its last
+		-- values were launch 50 to 75, hitstun 0.25 to 0.35, stagger 15 to 28, reach to 1.15, a 1.3 x 1.15 wave.)
 	},
 
 	-- STARTUP, ACTIVE, RECOVERY for the basic attacks, in seconds. Startup: from the commitment to the first
@@ -149,8 +141,6 @@ local CombatConfig = {
 		-- Hit 4 was 0.18 / 0.09 / 0.26: the puncher is now back to ready about 0.45 s after contact, as in GPO (0.45 s)
 		-- and Heroes Battlegrounds (0.47 s) (study/feel/refs-1/targets.md). Then the string rest (Overrides.Punch).
 		Finisher = { Startup = 0.22, Active = 0.09, Recovery = 0.36 }, -- chain hit 4
-		-- Recovery grows with the charge, from Recovery (just past a tap) to RecoveryFull.
-		Charged = { Startup = 0.12, Active = 0.1, Recovery = 0.19, RecoveryFull = 0.34 },
 		-- The running hit: a miss recovers longer than a hit.
 		-- RecoveryMiss was 0.27 (2026-12-06 balance pass): swinging at air while sprinting past can be punished
 		Momentum = { Startup = 0.1, Active = 0.09, Recovery = 0.2, RecoveryMiss = 0.45 },
@@ -166,8 +156,8 @@ local CombatConfig = {
 		ShakeHz = 11, -- how fast the shake wobbles
 	},
 
-	-- Which keys make a move, and in what order (Core/ComboInput). A key held no longer than its TapSeconds
-	-- is a tap; ChargeSeconds past that is a full charge. The server times every hold itself.
+	-- Which keys make a move, and in what order (Core/ComboInput). A key may be held so another can join it; how long
+	-- it is held makes no move stronger (design/no-charge-plan.md). The server times every hold itself.
 	Input = {
 		MoveSpeed = 8, -- real speed (studs/s) at or above which you count as "moving": Space jumps at once, Q bursts
 		TwoKeyWindow = 0.14, -- Q this soon after a running jump's Space is the aimed propulsion (Q + Space)
@@ -179,12 +169,13 @@ local CombatConfig = {
 		PunchHoldsJumpBlock = 1,
 	},
 
-	-- Space. Moving: a jump at once, carrying your speed in an arc. At rest: hold to charge, release to launch.
+	-- Space. Moving: a jump at once, carrying your speed in an arc. At rest: a jump on release (so Q can join a held
+	-- Space for the propulsion), always the same height.
 	Jump = {
-		TapSeconds = 0.15,
-		ChargeSeconds = 0.9,
-		ChargedUpMin = 55, -- standing jump's upward speed at a tap ...
-		ChargedUpMax = 125, -- ... and at a full charge
+		-- 2026-12-06, no charge (design/no-charge-plan.md, the owner: "just buff all the movement stuff to accomodate the
+		-- lack of boosting"): was 55 at a tap to 125 at a full 0.9 s charge. 110 is nearly the old full charge, at once.
+		StandingUp = 110,
+		StandingStrength = 0.8, -- the slam strength a standing jump's airtime counts as (was its charge, 0 to 1)
 		-- A running jump's lift is GameConfig.Jump (Overrides.Jump below): UpBase + UpPerStud x speed, to UpMax.
 		SelfAirSeconds = 6, -- a jump you started stays "yours" (for the slam) at most this long
 	},
@@ -199,20 +190,19 @@ local CombatConfig = {
 		NoCooldowns = 0,
 	},
 
-	-- Q. Moving: a burst the way you are travelling, bigger the faster you go. At rest: hold to charge,
-	-- release to dash the way you face; a full charge is almost instant, with a sonic boom.
+	-- Q. Moving: a burst the way you are travelling, bigger the faster you go. At rest: a dash the way you face on
+	-- release, always the same length. (The charged dash and its sonic boom were removed 2026-12-06: the owner, "were
+	-- removing that tp dash".)
 	Dash = {
-		TapSeconds = 0.15,
-		ChargeSeconds = 1,
-		BurstBase = 60, -- running burst speed = BurstBase + BurstPerSpeed x your real speed, up to BurstMax
+		-- was 60 (2026-12-06, no charge: the owner asked for every movement move to be stronger)
+		BurstBase = 70, -- running burst speed = BurstBase + BurstPerSpeed x your real speed, up to BurstMax
 		BurstPerSpeed = 0.9,
 		BurstMax = 190,
 		BurstSeconds = 0.22,
-		ChargedDistanceMin = 22, -- standing dash length at a tap ...
-		ChargedDistanceMax = 85, -- ... and at a full charge
-		ChargedSecondsSlow = 0.3, -- how long the standing dash takes at a tap ...
-		ChargedSecondsFast = 0.09, -- ... and at a full charge (almost instant)
-		BoomCharge = 0.95, -- at or above this charge it is the sonic-boom dash
+		-- The standing dash (2026-12-06, no charge): was 22 studs in 0.3 s at a tap to 85 in 0.09 s at a full charge.
+		StandingDistance = 50, -- studs
+		StandingSeconds = 0.2,
+		StandingFxPower = 0.5, -- how big its gust effect plays, 0 to 1 (it was the charge)
 		ExitSpeedShare = 0.3, -- share of the dash's speed kept as running speed afterwards (never above your gear)
 		Taper = 1.5, -- how front-loaded a dash is: 0 is one even speed; higher puts more of the push at the start
 		-- 0: the dash reads its speed curve at the start of each movement step, as it always has. That is too fast for
@@ -297,13 +287,12 @@ local CombatConfig = {
 		BreakClipSpeedMax = 1.4,
 	},
 
-	-- M1 first, then Space, at rest: the uppercut. A tap of Space is the quick one; holding both charges it.
+	-- M1 first, then Space, at rest: the uppercut. One power, however long the keys are held.
 	Uppercut = {
-		TapSeconds = 0.15,
-		ChargeSeconds = 0.9,
 		Windup = 0.18,
-		PowerMin = 0.55, -- the quick uppercut, as a share of the kit Uppercut's arc (GameConfig.Uppercut) ...
-		PowerMax = 1.2, -- ... and the fully charged one
+		-- A share of the kit Uppercut's arc (GameConfig.Uppercut). Was 0.55 at a tap to 1.2 at a full charge (balance
+		-- pass 2); 2026-12-06 no charge: 1.0, a launch of about 67, still a ring-out move without the old full 80.
+		Power = 1,
 		-- (2026-12-06 balance pass 2) Seconds between uppercuts. Its old settings said 5 and nothing applied them: it had none.
 		Cooldown = 2.5,
 		Hitstun = 0.25, -- seconds the one it hits is locked, like the other launchers (it gave none at all)
@@ -318,10 +307,8 @@ local CombatConfig = {
 		LaunchBase = 50, -- launch = LaunchBase + LaunchPerSpeed x the dash's speed (credited to SpeedCredit) ... [was 55: 2026-12-06 balance pass, 59 to 78 by the dash's speed]
 		LaunchPerSpeed = 0.15, -- was 0.35 (2026-12-06 balance pass: it could reach 171)
 		SpeedCredit = 190, -- the most dash speed the punch is credited with
-		ChargeLaunch = 12, -- ... plus this at a full M1 charge [was 50: 2026-12-06 balance pass, about 90 at the very most]
 		Hitstun = 0.4,
-		Stagger = 30,
-		ChargeStagger = 20,
+		Stagger = 30, -- (the M1 charge's +12 launch and +20 stagger went 2026-12-06: design/no-charge-plan.md)
 	},
 
 	-- M1 pressed during a jump YOU started (or the aimed propulsion): the slam. Dives at the aimed spot and
@@ -329,7 +316,7 @@ local CombatConfig = {
 	Slam = {
 		-- REACH, measured from the TAKEOFF. J is one ordinary running jump on level ground; A is this arena's cap.
 		-- An ordinary jump-slam may land up to min(J, A) from where the jump began; the strongest takeoff (a
-		-- fully charged dash-jump) up to min(2 x J, A); others in between by takeoff strength.
+		-- full-speed running jump) up to min(2 x J, A); others in between by takeoff strength.
 		JumpDistance = 37, -- J, studs: a running jump at 50 studs/s (gear 3). MEASURE in play and correct this.
 		MaxRange = 90, -- A, studs: about a quarter of the fighting floor's width (360)
 		LocalDive = 4, -- with the allowance already spent, a slam still moves this far along its aim
@@ -359,16 +346,14 @@ local CombatConfig = {
 
 	-- Q + Space: the aimed propulsion. A burst along the aim, upward too. It is voluntary airtime: M1 slams.
 	Propulsion = {
-		TapSeconds = 0.15,
-		ChargeSeconds = 1,
 		-- ONE push along the aim, then gravity has you: aim up for distance. Its reach follows from the arc.
-		LaunchSpeedMin = 85, -- studs/s at a tap ...
-		LaunchSpeedMax = 150, -- ... and fully charged
+		-- 2026-12-06, no charge: was 85 at a tap to 150 fully charged.
+		LaunchSpeed = 135, -- studs/s
+		FxPower = 0.75, -- how big its gust effect plays, 0 to 1 (it was the charge)
 		-- From the floor the aim is lifted to at least this (0.3 is about 17 degrees), so it is always a real
 		-- hop. (Measured 2026-11-29: at 0.12 a level aim never left the floor and slid 110 studs.)
 		MinUp = 0.3,
-		StrengthMin = 0.45, -- the slam strength this airtime counts as, at a tap ...
-		StrengthMax = 1, -- ... and fully charged
+		Strength = 0.85, -- the slam strength this airtime counts as (was 0.45 at a tap to 1 fully charged)
 	},
 
 	-- Q first, then M1 before letting go: the delayed strike. The dash stuns everyone it passes, then each
@@ -376,8 +361,7 @@ local CombatConfig = {
 	DelayedStrike = {
 		Stun = 0.5, -- each fighter caught is held this long
 		Delay = 0.35, -- then the impact lands
-		StaggerMin = 25, -- at an M1 tap ...
-		StaggerMax = 65, -- ... and a full M1 charge
+		Stagger = 45, -- (was 25 at an M1 tap to 65 at a full M1 charge; 2026-12-06 no charge)
 		ImpactHitstun = 0.25,
 	},
 
@@ -804,7 +788,8 @@ local CombatConfig = {
 		DecayPerSecond = 14,
 		SetupGain = 6, -- a hit that does not launch
 		LaunchGain = 16, -- a hit that launches
-		HeavyGain = 24, -- a full charge, a dash punch, a charged uppercut, a strong slam
+		HeavyGain = 24, -- a running punch, a launch of HeavyLaunch or more, a strong slam
+		HeavyLaunch = 75, -- a launch this strong counts as heavy (it was the charged punch's top launch, 75)
 		OpeningLaunch = 60, -- a launch at least this strong (or a slam-down) opens the finisher on that fighter
 		OpeningSeconds = 1.8, -- how long G stays open
 	},
@@ -834,7 +819,6 @@ local CombatConfig = {
 			Hitstun = 1,
 			Reach = 1,
 			Width = 1,
-			ChargeReach = 1,
 		},
 		-- Short-range projectile basics: reaches just past fist range, hits softer; a charge or a run gives the reach and force.
 		Sniper = {
@@ -849,7 +833,6 @@ local CombatConfig = {
 			AirShot = true,
 			Width = 1, -- was 0.7, which shrank what an arrow could touch
 			Arc = 70, -- degrees, centred on the facing
-			ChargeReach = 1.1, -- was 1.5
 		},
 		-- Knives and swords: faster swings, less per hit.
 		-- Its M1 CHAIN is paced on its own (the owner, 2026-11-30, on a string at the 0.7 pace: "it flows wayy too
@@ -869,7 +852,6 @@ local CombatConfig = {
 			Reach = 1.1,
 			Width = 1,
 			Arc = 110, -- degrees, centred: a cut crosses the whole body (the boxer's arc leans to the punching hand)
-			ChargeReach = 1,
 		},
 		-- Hammers, axes, greatswords: slow and committed, heavy.
 		Berserker = {
@@ -881,7 +863,6 @@ local CombatConfig = {
 			Reach = 1.2,
 			Width = 1.25,
 			Arc = 130, -- degrees, centred
-			ChargeReach = 1, -- was 1.1
 		},
 		-- THE REMADE ELEMENTAL KITS' OWN PROFILES (design/kits/elemental_kits_blueprint_v1.md): each kit's basics play
 		-- differently before any clip of its own exists.
@@ -896,7 +877,6 @@ local CombatConfig = {
 			Hitstun = 1,
 			Reach = 1,
 			Width = 1.1,
-			ChargeReach = 1,
 		},
 		Frost = { -- slower, softer throws, much heavier stagger
 			Windup = 1.1,
@@ -906,7 +886,6 @@ local CombatConfig = {
 			Hitstun = 1.15,
 			Reach = 1,
 			Width = 1,
-			ChargeReach = 1,
 		},
 		Tempest = { -- the fastest chain, a little longer, a little softer
 			Windup = 0.8,
@@ -916,7 +895,6 @@ local CombatConfig = {
 			Hitstun = 0.9,
 			Reach = 1.1,
 			Width = 1,
-			ChargeReach = 1,
 		},
 		Trickster = {
 			Windup = 0.85,
@@ -926,7 +904,6 @@ local CombatConfig = {
 			Hitstun = 1,
 			Reach = 1,
 			Width = 0.95,
-			ChargeReach = 1,
 		},
 		Beast = { -- short and wide: swipes, not punches
 			Windup = 0.9,
@@ -937,7 +914,6 @@ local CombatConfig = {
 			Reach = 0.9,
 			Width = 1.3,
 			Arc = 120,
-			ChargeReach = 1,
 		},
 		Dragon = { -- slow, long, solid
 			Windup = 1.15,
@@ -947,7 +923,6 @@ local CombatConfig = {
 			Hitstun = 1,
 			Reach = 1.15,
 			Width = 1,
-			ChargeReach = 1,
 		},
 		Bruiser = { -- the heaviest basics in the game
 			Windup = 1.3,
@@ -957,7 +932,6 @@ local CombatConfig = {
 			Hitstun = 1.15,
 			Reach = 1,
 			Width = 1.2,
-			ChargeReach = 1,
 		},
 	},
 
@@ -967,7 +941,6 @@ local CombatConfig = {
 		SpeedFovStart = 35, -- real speed at which the view starts to widen
 		SpeedFovFull = 100, -- ... and where it is widest
 		SpeedFovMax = 16, -- degrees added at SpeedFovFull
-		ChargeFovMax = 9, -- degrees taken off at a full dash charge
 		DashFov = 6, -- degrees taken off during a dash
 		Ease = 6, -- how fast the view follows, per second
 		HitShakeLaunch = 130, -- a hit this strong gives the full shake
@@ -1013,8 +986,8 @@ local CombatConfig = {
 		Jump = {
 			Cooldown = 0.35, -- the jump is a core move now: no long wait between jumps
 			UpBase = 50, -- a running jump's upward speed at no speed ...
-			UpPerStud = 0.45, -- ... plus this per stud/s of takeoff speed ...
-			UpMax = 95, -- ... up to this
+			UpPerStud = 0.5, -- ... plus this per stud/s of takeoff speed ... (was 0.45; 2026-12-06 no-charge buff)
+			UpMax = 105, -- ... up to this (was 95)
 			ForwardShare = 1, -- the flat speed is carried into the air as it is, with no boost
 			ForwardMax = 200,
 		},
@@ -1054,7 +1027,6 @@ local CombatConfig = {
 	EndlagNames = {
 		Light = "PunchLight",
 		Finisher = "PunchFinisher",
-		Charged = "PunchCharged",
 		Momentum = "PunchMomentum",
 		Uppercut = "Uppercut",
 	},

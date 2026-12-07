@@ -34,7 +34,8 @@ local function copyOf(value: any): any
 end
 local GAME: any = copyOf(GameConfig)
 CombatConfig.applyOverrides(GAME)
-local CHARGES = { 0, 0.01, 0.25, 0.5, 0.99, 1 }
+-- How long a key may be held, in seconds: since 2026-12-06 (design/no-charge-plan.md) none of these changes a move.
+local HOLDS = { 0, 0.05, 0.18, 0.3, 0.45, 0.5, 1, 1.25, 4 }
 
 local function each(run: (name: string, class: any) -> ())
 	local seen = 0
@@ -46,40 +47,29 @@ local function each(run: (name: string, class: any) -> ())
 end
 
 -- A punch's launch as the game works it out: the rule, the class's own strength, then the ceiling.
-local function launch(class: any, kind: any, step: number, charge: number, speed: number): number
+local function launch(class: any, kind: any, step: number, speed: number): number
 	local credited = HitRules.creditedSpeed(RULES, speed)
-	local outcome = HitRules.outcome(RULES, kind, step, HITS, charge, credited)
-	return Moves.classOutcome(class, outcome, kind == "charged", CEILING).launch
+	local outcome = HitRules.outcome(RULES, kind, step, HITS, credited)
+	return Moves.classOutcome(class, outcome, CEILING).launch
 end
 
 return {
-	["no punch of the M1 family launches above the ceiling, for any class at any speed or charge"] = function()
+	["no punch of the M1 family launches above the ceiling, for any class at any speed"] = function()
 		assert(type(CEILING) == "number" and CEILING > 0)
 		each(function(name, class)
-			assert(launch(class, "chain", HITS, 0, 0) <= CEILING, `{name}: the string's last hit`)
+			assert(launch(class, "chain", HITS, 0) <= CEILING, `{name}: the string's last hit`)
 			for _, speed in SPEEDS do
 				assert(
-					launch(class, "momentum", HITS, 0, speed) <= CEILING,
+					launch(class, "momentum", HITS, speed) <= CEILING,
 					`{name}: running at {speed}`
 				)
-				for _, charge in CHARGES do
-					assert(
-						launch(class, "charged", HITS, charge, speed) <= CEILING,
-						`{name}: charged {charge} at {speed}`
-					)
-					local dash = Moves.classOutcome(
-						class,
-						Moves.dashPunch(C.DashPunch, speed, charge),
-						false,
-						CEILING
-					)
-					assert(dash.launch <= CEILING, `{name}: dash punch at {speed}, charge {charge}`)
-				end
+				local dash = Moves.classOutcome(class, Moves.dashPunch(C.DashPunch, speed), CEILING)
+				assert(dash.launch <= CEILING, `{name}: dash punch at {speed}`)
 			end
 		end)
 		-- the ceiling is doing something for the heaviest classes, and nothing at all for the plain one
 		local plain = Moves.class(C.Classes, nil)
-		local top = Moves.dashPunch(C.DashPunch, 9999, 1).launch
+		local top = Moves.dashPunch(C.DashPunch, 9999).launch
 		assert(
 			top * plain.Launch <= CEILING,
 			"the plain class already hits the ceiling: the numbers under it are too high"
@@ -88,51 +78,57 @@ return {
 
 	["no punch without a cooldown out-launches the string's last hit by more than 15 %"] = function()
 		local plain = Moves.class(C.Classes, nil)
-		local yardstick = launch(plain, "chain", HITS, 0, 0)
+		local yardstick = launch(plain, "chain", HITS, 0)
 		assert(yardstick == RULES.FinisherLaunch * plain.Launch)
 		for _, speed in SPEEDS do
-			local running = launch(plain, "momentum", HITS, 0, speed)
+			local running = launch(plain, "momentum", HITS, speed)
 			assert(
 				running <= yardstick * 1.15,
 				`a running punch at {speed} launches {running}, the string's last hit {yardstick}`
 			)
-			for _, charge in CHARGES do
-				local charged = launch(plain, "charged", HITS, charge, speed)
-				assert(
-					charged <= yardstick * 1.15,
-					`charged {charge} at {speed} launches {charged}`
-				)
-			end
 		end
 		-- and the weakest running punch is weaker than the string's last hit: the string is worth landing
-		assert(launch(plain, "momentum", HITS, 0, RULES.MomentumSpeed) < yardstick)
+		assert(launch(plain, "momentum", HITS, RULES.MomentumSpeed) < yardstick)
 	end,
 
 	["the dash punch, which spends the dash, may go a little higher and no further"] = function()
 		local plain = Moves.class(C.Classes, nil)
 		local yardstick = RULES.FinisherLaunch * plain.Launch
-		local top = Moves.dashPunch(C.DashPunch, 9999, 1).launch
+		local top = Moves.dashPunch(C.DashPunch, 9999).launch
 		assert(top <= yardstick * 1.35, `the strongest dash punch launches {top}`)
 		assert(
-			Moves.dashPunch(C.DashPunch, 60, 0).launch < yardstick,
+			Moves.dashPunch(C.DashPunch, 60).launch < yardstick,
 			"a slow dash punch beats a whole string"
 		)
 	end,
 
-	["a charge has to be held: a slow click is a string punch"] = function()
-		assert(RULES.TapSeconds >= 0.4, "a hold this short is an ordinary click")
-		for _, held in { 0, 0.05, 0.18, 0.3, RULES.TapSeconds } do
-			local charge = HitRules.charge(RULES, held)
-			assert(charge == 0, `a {held} s hold counts as charged`)
-			assert(HitRules.kind(RULES, 0, charge) == "chain")
-		end
+	["a hold is never stronger than a tap (design/no-charge-plan.md)"] = function()
+		-- the M1: no setting is left that a hold could read, and what comes out is decided by speed alone
 		assert(
-			HitRules.kind(RULES, 0, HitRules.charge(RULES, RULES.TapSeconds + 0.05)) == "charged"
+			RULES.ChargeSeconds == nil and RULES.ChargedLaunchMax == nil,
+			"the charged punch is back"
 		)
-		assert(HitRules.charge(RULES, RULES.TapSeconds + RULES.ChargeSeconds) == 1)
-		-- running adds nothing to a charge
-		local plain = Moves.class(C.Classes, nil)
-		assert(launch(plain, "charged", HITS, 1, 100) == launch(plain, "charged", HITS, 1, 0))
+		assert(C.Timing.Charged == nil, "the charged punch's timing is back")
+		assert(HitRules.kind(RULES, 0) == "chain" and HitRules.kind(RULES, 100) == "momentum")
+		-- the moves take no hold at all: each is one number, whatever the hold was
+		for _, section in { C.Jump, C.Dash, C.Uppercut, C.Propulsion, C.DashPunch, C.DelayedStrike } do
+			for key in section do
+				assert(
+					not string.find(key, "Charge") and key ~= "TapSeconds",
+					`{key} reads a hold again`
+				)
+			end
+		end
+		local jump = Moves.standingJump(C.Jump)
+		local distance, seconds = Moves.standingDash(C.Dash)
+		local push, strength = Moves.propulsion(C.Propulsion)
+		for _ in HOLDS do
+			assert(Moves.standingJump(C.Jump) == jump)
+			local d, t = Moves.standingDash(C.Dash)
+			assert(d == distance and t == seconds)
+			local p2, s2 = Moves.propulsion(C.Propulsion)
+			assert(p2 == push and s2 == strength)
+		end
 	end,
 
 	["a landed running punch cannot be followed at once by another"] = function()
@@ -182,38 +178,26 @@ return {
 		local plain = Moves.class(C.Classes, nil)
 		local yardstick = RULES.FinisherLaunch * plain.Launch
 		each(function(name, class)
-			for _, charge in CHARGES do
-				local power = Moves.uppercutPower(C.Uppercut, charge) * class.Launch
-				local outward, lift = Combat.uppercutArc(GAME.Uppercut, 1, power, CEILING)
-				assert(
-					outward <= CEILING,
-					`{name}: an uppercut charged {charge} launches {outward}`
-				)
-				assert(lift > 0)
-			end
+			local power = Moves.uppercutPower(C.Uppercut) * class.Launch
+			local outward, lift = Combat.uppercutArc(GAME.Uppercut, 1, power, CEILING)
+			assert(outward <= CEILING, `{name}: an uppercut launches {outward}`)
+			assert(lift > 0)
 		end)
-		-- a quick one is well under the string's last hit: the string is worth landing
-		local quick = Combat.uppercutArc(
+		-- One power since the charge went (2026-12-06, design/no-charge-plan.md): a ring-out move with a 2.5 s
+		-- cooldown, so it may come near the string's last hit, and pass it by no more than the old full charge did.
+		local up = Combat.uppercutArc(
 			GAME.Uppercut,
 			1,
-			Moves.uppercutPower(C.Uppercut, 0) * plain.Launch,
+			Moves.uppercutPower(C.Uppercut) * plain.Launch,
 			CEILING
 		)
 		assert(
-			quick <= yardstick * 0.6,
-			`a quick uppercut launches {quick}, the string's last hit {yardstick}`
+			up >= yardstick * 0.6 and up <= yardstick * 1.2,
+			`the uppercut launches {up}, the string's last hit {yardstick}`
 		)
-		-- a full one may pass it a little, for a second of charging and its cooldown
-		local full = Combat.uppercutArc(
-			GAME.Uppercut,
-			1,
-			Moves.uppercutPower(C.Uppercut, 1) * plain.Launch,
-			CEILING
-		)
-		assert(full > yardstick and full <= yardstick * 1.2, `a full uppercut launches {full}`)
 		-- an uppercut sends someone up more than away
 		local out, lift =
-			Combat.uppercutArc(GAME.Uppercut, 1, Moves.uppercutPower(C.Uppercut, 1), CEILING)
+			Combat.uppercutArc(GAME.Uppercut, 1, Moves.uppercutPower(C.Uppercut), CEILING)
 		assert(lift > out)
 		-- it waits and it stuns
 		assert(C.Uppercut.Cooldown >= 2 and C.Uppercut.Hitstun > 0)
@@ -319,8 +303,8 @@ return {
 		)
 		local T = C.Timing
 		each(function(name, class)
-			local finisher = HitRules.timing(T, "chain", HITS, HITS, 0)
-			local light = HitRules.timing(T, "chain", 1, HITS, 0)
+			local finisher = HitRules.timing(T, "chain", HITS, HITS)
+			local light = HitRules.timing(T, "chain", 1, HITS)
 			local windup, recovery = HitRules.pace(class, "chain", false)
 			local lockEnds = finisher.startup * windup
 				+ HitRules.lead(finisher, 0, recovery)
@@ -331,7 +315,7 @@ return {
 				finisher.startup + finisher.recovery > light.startup + light.recovery,
 				`{name}: the last punch is the slowest`
 			)
-			for _, kind in { "momentum", "charged" } do
+			for _, kind in { "momentum" } do
 				assert(
 					Combat.stringRestEnds(punch, kind, false, HITS, 0) == nil,
 					`{name}: a {kind} punch owes no rest`

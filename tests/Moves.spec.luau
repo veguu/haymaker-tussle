@@ -14,32 +14,45 @@ local function near(a: number, b: number, tolerance: number?): boolean
 end
 
 return {
-	["a hold is a tap up to its tap time and full after its charge time"] = function()
-		assert(Moves.charge(0.15, 1, nil) == 0 and Moves.charge(0.15, 1, 0.15) == 0)
-		assert(near(Moves.charge(0.15, 1, 0.65), 0.5))
-		assert(Moves.charge(0.15, 1, 99) == 1 and Moves.charge(0.15, 1, 0 / 0) == 0)
+	["no move reads how long its key was held (design/no-charge-plan.md)"] = function()
+		assert(Moves.charge == nil and Moves.chargedDash == nil, "the charge maths is gone")
+		assert(
+			C.Dash.BoomCharge == nil,
+			'the sonic-boom dash is gone (the owner: "were removing that tp dash")'
+		)
+		assert(C.Camera.ChargeFovMax == nil, "and the view no longer narrows for a charge")
 	end,
 
-	["a standing jump grows with its charge, and a takeoff's strength is recorded"] = function()
-		assert(Moves.standingJump(C.Jump, 0) == C.Jump.ChargedUpMin)
-		assert(Moves.standingJump(C.Jump, 1) == C.Jump.ChargedUpMax)
-		assert(Moves.standingJump(C.Jump, 0.5) > Moves.standingJump(C.Jump, 0.2))
+	["a standing jump is one height, buffed past the old tap, and a takeoff's strength is recorded"] = function()
+		assert(Moves.standingJump(C.Jump) == C.Jump.StandingUp)
 		assert(
-			near(Moves.takeoffStrength(true, 50, 100, 0), 0.5),
+			C.Jump.StandingUp > 55,
+			"higher than the old tap's 55 (the owner: buff the movement)"
+		)
+		assert(
+			near(Moves.takeoffStrength(true, 50, 100, 0.8), 0.5),
 			"a running jump by its real speed"
 		)
-		assert(Moves.takeoffStrength(true, 500, 100, 0) == 1)
-		assert(Moves.takeoffStrength(false, 500, 100, 0.3) == 0.3, "a standing one by its charge")
+		assert(Moves.takeoffStrength(true, 500, 100, 0.8) == 1)
+		assert(
+			Moves.takeoffStrength(false, 500, 100, C.Jump.StandingStrength)
+				== C.Jump.StandingStrength,
+			"a standing one at its own fixed strength"
+		)
+		assert(Moves.takeoffStrength(false, 0, 100, 3) == 1, "never past 1")
 	end,
 
-	["the running burst grows with real speed; the standing dash with charge, to almost instant"] = function()
+	["the running burst grows with real speed; the standing dash is one length, past the old tap's"] = function()
 		assert(Moves.burstSpeed(C.Dash, 0) == C.Dash.BurstBase)
 		assert(Moves.burstSpeed(C.Dash, 75) > Moves.burstSpeed(C.Dash, 35))
 		assert(Moves.burstSpeed(C.Dash, 9999) == C.Dash.BurstMax)
-		local shortD, shortT = Moves.chargedDash(C.Dash, 0)
-		local longD, longT = Moves.chargedDash(C.Dash, 1)
-		assert(longD > shortD and longT < shortT, "a full charge goes further in less time")
-		assert(longT <= 0.12, `a full dash is almost instant, got {longT} s`)
+		local distance, seconds = Moves.standingDash(C.Dash)
+		assert(distance == C.Dash.StandingDistance and seconds == C.Dash.StandingSeconds)
+		assert(
+			distance > 22 and seconds < 0.3,
+			"further and quicker than the old tap's 22 studs in 0.3 s"
+		)
+		assert(distance / seconds <= C.Dash.BurstMax * 1.5, "and not a teleport")
 	end,
 
 	["a wall stops a dash short of it, and never sends it backwards"] = function()
@@ -57,14 +70,15 @@ return {
 		assert(Moves.pathGap(5, 5, 5, 5, 8, 9) == 5, "a path with no length is a point")
 	end,
 
-	["the dash punch carries the dash's speed, and the M1 charge adds to it"] = function()
-		local slow = Moves.dashPunch(C.DashPunch, 60, 0)
-		local fast = Moves.dashPunch(C.DashPunch, 180, 0)
-		local charged = Moves.dashPunch(C.DashPunch, 180, 1)
-		assert(fast.launch > slow.launch and charged.launch > fast.launch)
+	["the dash punch carries the dash's speed, and nothing for how long M1 was held"] = function()
+		local slow = Moves.dashPunch(C.DashPunch, 60)
+		local fast = Moves.dashPunch(C.DashPunch, 180)
+		assert(fast.launch > slow.launch)
+		assert(fast.stagger == C.DashPunch.Stagger, "its stagger is its own")
+		assert(C.DashPunch.ChargeLaunch == nil and C.DashPunch.ChargeStagger == nil)
 		assert(
-			Moves.dashPunch(C.DashPunch, 99999, 0).launch
-				== Moves.dashPunch(C.DashPunch, C.DashPunch.SpeedCredit, 0).launch
+			Moves.dashPunch(C.DashPunch, 99999).launch
+				== Moves.dashPunch(C.DashPunch, C.DashPunch.SpeedCredit).launch
 		)
 	end,
 
@@ -284,11 +298,11 @@ return {
 		assert(Moves.knockLockShortest(knock, 0 / 0, fastest) == 0)
 	end,
 
-	["the propulsion is one push, stronger with charge"] = function()
-		local slow, weak = Moves.propulsion(C.Propulsion, 0)
-		local fast, strong = Moves.propulsion(C.Propulsion, 1)
-		assert(slow == C.Propulsion.LaunchSpeedMin and fast == C.Propulsion.LaunchSpeedMax)
-		assert(strong > weak and strong == C.Propulsion.StrengthMax)
+	["the propulsion is one push, past the old tap's"] = function()
+		local speed, strength = Moves.propulsion(C.Propulsion)
+		assert(speed == C.Propulsion.LaunchSpeed and strength == C.Propulsion.Strength)
+		assert(speed > 85 and strength > 0.45, "stronger than the old tap (85, 0.45)")
+		assert(strength <= 1)
 	end,
 
 	["a slam's reach is one jump for a weak takeoff and two for the strongest, capped by the arena"] = function()
@@ -482,9 +496,10 @@ return {
 		assert(shove.result == "none", "the shove can't itself be countered: no chain")
 	end,
 
-	["the uppercut and the delayed strike grow with their charge"] = function()
-		assert(Moves.uppercutPower(C.Uppercut, 1) > Moves.uppercutPower(C.Uppercut, 0))
-		assert(Moves.delayedStagger(C.DelayedStrike, 1) > Moves.delayedStagger(C.DelayedStrike, 0))
+	["the uppercut and the delayed strike are one strength each"] = function()
+		assert(Moves.uppercutPower(C.Uppercut) == C.Uppercut.Power and C.Uppercut.Power > 0.55)
+		assert(Moves.delayedStagger(C.DelayedStrike) == C.DelayedStrike.Stagger)
+		assert(C.DelayedStrike.Stagger > 25, "past the old tap's 25")
 	end,
 
 	["Bloodlust: only a hit on that fighter fills the meter toward them"] = function()
@@ -517,7 +532,7 @@ return {
 
 	["the four classes: Slayer faster and lighter, Berserker slower and heavier, Sniper longer and softer"] = function()
 		local classes = C.Classes
-		local base = HitRules.outcome(C.Punch, "chain", 4, 4, 0, 0)
+		local base = HitRules.outcome(C.Punch, "chain", 4, 4, 0)
 		local brawler = Moves.classOutcome(Moves.class(classes, "Brawler"), base)
 		assert(
 			brawler.launch == base.launch and brawler.stagger == base.stagger,
@@ -538,14 +553,11 @@ return {
 			Moves.classOutcome(sniper, base).reach > 1,
 			"the Sniper's basic reaches past fist range"
 		)
+		assert(Moves.classOutcome(sniper, base).launch < base.launch, "and needs speed for force")
+		local running = HitRules.outcome(C.Punch, "momentum", 4, 4, 80)
 		assert(
-			Moves.classOutcome(sniper, base).launch < base.launch,
-			"and needs charge or speed for force"
-		)
-		local charged = HitRules.outcome(C.Punch, "charged", 4, 4, 0.5, 0)
-		assert(
-			Moves.classOutcome(sniper, charged, true).reach
-				> Moves.classOutcome(sniper, charged, false).reach
+			Moves.classOutcome(sniper, running).reach == running.reach * sniper.Reach,
+			"a running punch reaches as far as the class does, no further"
 		)
 		for _, name in classes.Order do
 			assert(type(classes[name]) == "table", `class {name} has a profile`)

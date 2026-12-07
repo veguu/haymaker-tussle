@@ -2,27 +2,24 @@
 -- HitRules - what an M1 is and what it does when it lands, as plain maths with no Roblox instances.
 -- (design/combat-rework-prompt.md, section 2. Numbers: Config/CombatConfig.Punch.)
 --
--- M1 goes on RELEASE. What comes out depends on two things the SERVER measures: how long the button was
--- held, and how fast the attacker is really travelling.
---   "chain"     a tap at rest or at low speed: the four-hit chain. Hits 1 to 3 are setup punches (hitstun
---               and a little stagger, no launch); the last one knocks the opponent away.
---   "momentum"  a tap at MomentumSpeed or faster: ONE punch that launches, harder the faster the attacker
---               is going. It never advances the chain.
---   "charged"   a hold: one punch that launches harder and reaches further the longer it was held. At a
---               full charge it is a short shockwave in front of the attacker.
+-- M1 goes on RELEASE (so M1 can be held while Space or Q joins it for a combined move). What comes out depends
+-- only on how fast the attacker is really travelling, which the SERVER measures. How long M1 was held changes
+-- nothing (design/no-charge-plan.md, the owner 2026-12-06: "remove the charging boost"):
+--   "chain"     at rest or at low speed: the four-hit chain. Hits 1 to 3 are setup punches (hitstun and a
+--               little stagger, no launch); the last one knocks the opponent away.
+--   "momentum"  at MomentumSpeed or faster: ONE punch that launches, harder the faster the attacker is going.
+--               It never advances the chain.
 --
 -- Hitstun, stagger and knockback are three separate results of a hit (Outcome): a hit can stun and stagger
 -- without launching.
 
 local HitRules = {}
 
-export type Kind = "chain" | "momentum" | "charged"
+export type Kind = "chain" | "momentum"
 
 export type Settings = {
 	MomentumSpeed: number,
 	SpeedTrustCap: number,
-	TapSeconds: number,
-	ChargeSeconds: number,
 	ChainHitstun: number,
 	ChainStagger: number,
 	FinisherLaunch: number,
@@ -33,16 +30,6 @@ export type Settings = {
 	MomentumHitstun: number,
 	MomentumStaggerBase: number,
 	MomentumStaggerPerSpeed: number,
-	ChargedLaunchMin: number,
-	ChargedLaunchMax: number,
-	ChargedLaunchPerSpeed: number,
-	ChargedHitstunMin: number,
-	ChargedHitstunMax: number,
-	ChargedStaggerMin: number,
-	ChargedStaggerMax: number,
-	ChargedReachMax: number,
-	WaveReach: number,
-	WaveWidth: number,
 }
 
 export type Outcome = {
@@ -51,27 +38,12 @@ export type Outcome = {
 	stagger: number, -- stagger added (the slowdown afterwards)
 	reach: number, -- the hit area's length, as a multiple of a normal punch's
 	width: number, -- and its width
-	wave: boolean, -- a full charge: the hit is a shockwave
+	wave: boolean, -- the hit is a shockwave (no M1 is one since the charged punch went; kept for the shape)
 	arc: number?, -- the class's own swing arc, degrees, centred on the facing (none: the punch's leaning arc)
 }
 
 local function isFinite(n: number): boolean
 	return n == n and n ~= math.huge and n ~= -math.huge
-end
-
-local function lerp(a: number, b: number, t: number): number
-	return a + (b - a) * t
-end
-
---- How charged a punch is after holding M1 this long: 0 for a tap, up to 1 at a full charge.
-function HitRules.charge(cfg: Settings, heldSeconds: number?): number
-	if heldSeconds == nil or not isFinite(heldSeconds) or heldSeconds <= cfg.TapSeconds then
-		return 0
-	end
-	if cfg.ChargeSeconds <= 0 then
-		return 1
-	end
-	return math.clamp((heldSeconds - cfg.TapSeconds) / cfg.ChargeSeconds, 0, 1)
 end
 
 -- An M1 let go: how long it had been held, and when that was (the server's clock).
@@ -101,11 +73,9 @@ function HitRules.creditedSpeed(cfg: Settings, measured: number): number
 	return math.clamp(measured, 0, cfg.SpeedTrustCap)
 end
 
---- Which punch comes out of this release.
-function HitRules.kind(cfg: Settings, speed: number, charge: number): Kind
-	if charge > 0 then
-		return "charged"
-	elseif speed >= cfg.MomentumSpeed then
+--- Which punch comes out of this release: by the attacker's credited speed only, never by the hold.
+function HitRules.kind(cfg: Settings, speed: number): Kind
+	if speed >= cfg.MomentumSpeed then
 		return "momentum"
 	end
 	return "chain"
@@ -118,22 +88,9 @@ function HitRules.outcome(
 	kind: Kind,
 	step: number,
 	comboHits: number,
-	charge: number,
 	speed: number
 ): Outcome
-	if kind == "charged" then
-		local share = math.clamp(charge, 0, 1)
-		local wave = share >= 1
-		return {
-			launch = lerp(cfg.ChargedLaunchMin, cfg.ChargedLaunchMax, share)
-				+ cfg.ChargedLaunchPerSpeed * speed,
-			hitstun = lerp(cfg.ChargedHitstunMin, cfg.ChargedHitstunMax, share),
-			stagger = lerp(cfg.ChargedStaggerMin, cfg.ChargedStaggerMax, share),
-			reach = if wave then cfg.WaveReach else lerp(1, cfg.ChargedReachMax, share),
-			width = if wave then cfg.WaveWidth else lerp(1, cfg.ChargedReachMax, share),
-			wave = wave,
-		}
-	elseif kind == "momentum" then
+	if kind == "momentum" then
 		return {
 			launch = cfg.MomentumLaunchBase + cfg.MomentumLaunchPerSpeed * speed,
 			hitstun = cfg.MomentumHitstun,
@@ -167,29 +124,13 @@ export type Timing = {
 	startup: number, -- seconds from the commitment to the first moment it can hit
 	active: number, -- seconds it can hit
 	recovery: number, -- seconds after that before normal actions resume (on a hit)
-	extra: number, -- recovery added on top for this throw (a charged punch's, by its charge)
+	extra: number, -- recovery added on top for this throw (none since the charged punch went: always 0)
 }
 
 --- An M1's startup, active time and recovery (`timings` is Config/CombatConfig.Timing). The chain's first
---- punches are Light and its last the Finisher; a running hit is Momentum; a hold is Charged, recovering
---- longer the more it was charged.
-function HitRules.timing(
-	timings: any,
-	kind: Kind,
-	step: number,
-	comboHits: number,
-	charge: number
-): Timing
-	if kind == "charged" then
-		local t = timings.Charged
-		return {
-			name = "PunchCharged",
-			startup = t.Startup,
-			active = t.Active,
-			recovery = t.Recovery,
-			extra = (t.RecoveryFull - t.Recovery) * math.clamp(charge, 0, 1),
-		}
-	elseif kind == "momentum" then
+--- punches are Light and its last the Finisher; a running hit is Momentum.
+function HitRules.timing(timings: any, kind: Kind, step: number, comboHits: number): Timing
+	if kind == "momentum" then
 		local t = timings.Momentum
 		return {
 			name = "PunchMomentum",
@@ -220,8 +161,7 @@ end
 
 --- A class's pace for one throw: what its startup and its recovery are multiplied by. A class may pace its
 --- M1 CHAIN on its own (ChainWindup, ChainCooldown) apart from its other attacks (Windup, Cooldown): the
---- Samurai's string has a startup and an endlag long enough to see, while its charged and running cuts keep
---- the class's quick pace. An air punch is not a chain hit for this. `StepWindup` gives single hits of the chain (by `step`)
+--- Samurai's string has a startup and an endlag long enough to see. An air punch is not a chain hit for this. `StepWindup` gives single hits of the chain (by `step`)
 --- a startup of their own: a kick needs longer to land than a jab.
 function HitRules.pace(class: any, kind: Kind, air: boolean?, step: number?): (number, number)
 	if kind == "chain" and not air then

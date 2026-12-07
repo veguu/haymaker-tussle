@@ -168,7 +168,7 @@ return {
 			"Timing.Light.Startup=0.2 Timing.Light.Recovery=0.3 Dash.BurstBase=100 Movement.Acceleration=90 Overrides.Punch.BufferSeconds=0.2 Overrides.Animation.HitStopMin=0.1"
 		) :: any
 		Feel.apply(CFG, combat, game_, DEFAULTS, set)
-		assert(HitRules.timing(combat.Timing, "chain", 1, 4, 0).startup == 0.2)
+		assert(HitRules.timing(combat.Timing, "chain", 1, 4).startup == 0.2)
 		assert(Endlag.recovery(endlag, "PunchLight", true) == 0.3)
 		assert(
 			Endlag.recovery(game_.Endlag, "PunchLight", false) == 0.22,
@@ -179,9 +179,9 @@ return {
 		assert(game_.Punch.BufferSeconds == 0.2)
 		assert(math.abs(game_.Animation.HitStopMax - 0.14) < 1e-6, "strong hits keep their extra")
 		back()
-		assert(HitRules.timing(combat.Timing, "chain", 1, 4, 0).startup == 0.12)
+		assert(HitRules.timing(combat.Timing, "chain", 1, 4).startup == 0.12)
 		assert(Endlag.recovery(endlag, "PunchLight", true) == 0.18)
-		assert(Moves.burstSpeed(combat.Dash, 0) == 60 and mover.Acceleration == 45)
+		assert(Moves.burstSpeed(combat.Dash, 0) == 70 and mover.Acceleration == 45)
 		assert(game_.Punch.BufferSeconds == 0.12 and game_.Animation.HitStopMax == 0.09)
 	end,
 

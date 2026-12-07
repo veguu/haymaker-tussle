@@ -712,15 +712,6 @@ function InterimHudController:_speedBar(gui: ScreenGui, developer: boolean): Fra
 			text = moves.note
 		elseif moves.blocking then
 			text = "BLOCKING   (M1 = counter)"
-		elseif moves.charging and next(moves.charges) ~= nil then
-			local parts = {}
-			for _, name in { "M1", "Q", "Space" } do
-				local share = moves.charges[name]
-				if share then
-					table.insert(parts, `{name} {math.floor(share * 100 + 0.5)}%`)
-				end
-			end
-			text = `CHARGING {moves.charging}   {table.concat(parts, "   ")}`
 		elseif moves.selfAir then
 			text = "YOUR JUMP   (M1 = slam)"
 		end

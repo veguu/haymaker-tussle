@@ -43,7 +43,6 @@ local FeelTap = require(ReplicatedStorage.Shared.FeelTap)
 local Combatants = require(script.Parent.Parent.Combatants)
 
 local cfg: any = CombatConfig
-local punchRules: HitRules.Settings = CombatConfig.Punch
 local KEYS = { M1 = true, Space = true, Q = true, F = true }
 local BLOCK_ATTRIBUTE = "HT_Blocking"
 local CLASS_ATTRIBUTE = "HT_Class"
@@ -177,14 +176,13 @@ local function profileOf(player: Player): any
 	return Moves.class(cfg.Classes, player:GetAttribute(CLASS_ATTRIBUTE))
 end
 
--- A dash's speed and length in seconds, for a body going `speed` with Q held `held` seconds: the running
--- burst at speed, the charged dash from rest.
-local function dashOf(speed: number, held: number): (number, number)
+-- A dash's speed and length in seconds, for a body going `speed`: the running burst at speed, the standing dash
+-- from rest. How long Q was held changes nothing (design/no-charge-plan.md).
+local function dashOf(speed: number): (number, number)
 	if speed >= cfg.Input.MoveSpeed then
 		return Moves.burstSpeed(cfg.Dash, speed), cfg.Dash.BurstSeconds
 	end
-	local distance, seconds =
-		Moves.chargedDash(cfg.Dash, Moves.charge(cfg.Dash.TapSeconds, cfg.Dash.ChargeSeconds, held))
+	local distance, seconds = Moves.standingDash(cfg.Dash)
 	return distance / seconds, seconds
 end
 
@@ -321,7 +319,7 @@ function MoveService:KnitStart()
 		return false
 	end
 
-	moves.jump = function(player, record, character, holds, _aim, now)
+	moves.jump = function(player, record, character, _holds, _aim, now)
 		if
 			not nearFloor(character, JUMP_FLOOR_REACH) or knocked(player, character, now, "jump")
 		then
@@ -333,10 +331,8 @@ function MoveService:KnitStart()
 		end
 		local speed = speedOf(character)
 		local running = speed >= cfg.Input.MoveSpeed
-		local charge = if running
-			then 0
-			else Moves.charge(cfg.Jump.TapSeconds, cfg.Jump.ChargeSeconds, holds.Space)
-		local strength = Moves.takeoffStrength(running, speed, cfg.Movement.MaxSpeed, charge)
+		local strength =
+			Moves.takeoffStrength(running, speed, cfg.Movement.MaxSpeed, cfg.Jump.StandingStrength)
 		local root = Combatants.rootOf(character)
 		if not root then
 			return
@@ -350,7 +346,7 @@ function MoveService:KnitStart()
 		)
 	end
 
-	moves.dash = function(player, record, character, holds, aim, now)
+	moves.dash = function(player, record, character, _holds, aim, now)
 		if
 			not dashReady(player, record, now)
 			or endlag:IsBusy(character, now)
@@ -360,15 +356,14 @@ function MoveService:KnitStart()
 		end
 		record.lastDash = now
 		endlag:Start(character, "Dash", now)
-		local speed = speedOf(character)
-		local charge = if speed >= cfg.Input.MoveSpeed
-			then 0
-			else Moves.charge(cfg.Dash.TapSeconds, cfg.Dash.ChargeSeconds, holds.Q)
-		self._started:FireAllClients(character, "dash", charge, flatAim(character, aim))
-		trace(`{player.Name} dash: charge {math.floor(charge * 100)}%`)
+		local running = speedOf(character) >= cfg.Input.MoveSpeed
+		-- (The third value is how big the dash's effect plays for those watching: it was the charge.)
+		local power = if running then 0 else cfg.Dash.StandingFxPower
+		self._started:FireAllClients(character, "dash", power, flatAim(character, aim))
+		trace(`{player.Name} dash: {if running then "running burst" else "standing"}`)
 	end
 
-	moves.propulsion = function(player, record, character, holds, aim, now)
+	moves.propulsion = function(player, record, character, _holds, aim, now)
 		if
 			not dashReady(player, record, now)
 			or endlag:IsBusy(character, now)
@@ -378,12 +373,7 @@ function MoveService:KnitStart()
 		end
 		record.lastDash = now
 		endlag:Start(character, "Dash", now)
-		local charge = Moves.charge(
-			cfg.Propulsion.TapSeconds,
-			cfg.Propulsion.ChargeSeconds,
-			math.min(holds.Q or 0, holds.Space or 0)
-		)
-		local _, strength = Moves.propulsion(cfg.Propulsion, charge)
+		local _, strength = Moves.propulsion(cfg.Propulsion)
 		local root = Combatants.rootOf(character)
 		if not root then
 			return
@@ -404,10 +394,10 @@ function MoveService:KnitStart()
 		self._started:FireAllClients(
 			character,
 			"propulsion",
-			charge,
+			cfg.Propulsion.FxPower,
 			aim or flatAim(character, nil)
 		)
-		trace(`{player.Name} propulsion: charge {math.floor(charge * 100)}%, strength {strength}`)
+		trace(`{player.Name} propulsion: strength {strength}`)
 	end
 
 	moves.slam = function(player, record, character, _holds, aim, now)
@@ -437,7 +427,7 @@ function MoveService:KnitStart()
 		)
 	end
 
-	moves.uppercut = function(player, record, character, holds, _aim, now)
+	moves.uppercut = function(player, record, character, _holds, _aim, now)
 		if not nearFloor(character, 4.5) or not combat:CanSwing(player, character, now) then
 			combat:RefuseSwing(player, character)
 			return
@@ -454,8 +444,6 @@ function MoveService:KnitStart()
 		end
 		record.lastUppercut = now
 		local profile = profileOf(player)
-		local charge =
-			Moves.charge(cfg.Uppercut.TapSeconds, cfg.Uppercut.ChargeSeconds, holds.Space)
 		combat:ThrowMove(
 			player,
 			character,
@@ -463,7 +451,7 @@ function MoveService:KnitStart()
 			cfg.Uppercut.Windup * profile.Windup,
 			nil,
 			nil,
-			Moves.uppercutPower(cfg.Uppercut, charge) * profile.Launch
+			Moves.uppercutPower(cfg.Uppercut) * profile.Launch
 		)
 	end
 
@@ -472,7 +460,7 @@ function MoveService:KnitStart()
 		player: Player,
 		record: Record,
 		character: Model,
-		holds: { [string]: number },
+		_holds: { [string]: number },
 		aim: Vector3?,
 		now: number
 	)
@@ -487,8 +475,7 @@ function MoveService:KnitStart()
 			return
 		end
 		record.lastDash = now
-		local dashSpeed, seconds = dashOf(speedOf(character), holds.Q or 0)
-		local punchCharge = HitRules.charge(punchRules, holds.M1)
+		local dashSpeed, seconds = dashOf(speedOf(character))
 		local dir = flatAim(character, aim)
 		dashes[character] = {
 			kind = kind,
@@ -499,21 +486,19 @@ function MoveService:KnitStart()
 			outcome = if kind == "dashPunch"
 				then Moves.classOutcome(
 					profileOf(player),
-					Moves.dashPunch(cfg.DashPunch, dashSpeed, punchCharge),
-					nil,
+					Moves.dashPunch(cfg.DashPunch, dashSpeed),
 					cfg.Punch.LaunchCeiling
 				)
 				else nil,
-			stagger = Moves.delayedStagger(cfg.DelayedStrike, punchCharge)
-				* profileOf(player).Stagger,
+			stagger = Moves.delayedStagger(cfg.DelayedStrike) * profileOf(player).Stagger,
 			caught = {},
 		}
-		self._started:FireAllClients(character, kind, punchCharge, dir)
+		self._started:FireAllClients(character, kind, 0, dir)
 		trace(
 			`{player.Name} {kind}: dash {math.floor(dashSpeed)} studs/s for {string.format(
 				"%.2f",
 				seconds
-			)} s, punch charge {math.floor(punchCharge * 100)}%`
+			)} s`
 		)
 	end
 	moves.dashPunch = function(player, record, character, holds, aim, now)

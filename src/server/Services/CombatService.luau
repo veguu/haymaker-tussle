@@ -560,7 +560,7 @@ local function landHit(self: any, punch: Punch, target: Model, at: Vector3, from
 	local ultimate = Knit.GetService("UltimateService")
 	local heavyHit = heavy ~= nil
 		or punch.kind == "momentum"
-		or (outcome ~= nil and outcome.launch >= rules.ChargedLaunchMax)
+		or (outcome ~= nil and outcome.launch >= CombatConfig.Bloodlust.HeavyLaunch)
 	ultimate:Gain(
 		punch.attacker,
 		target,
@@ -592,8 +592,8 @@ local function finishPunch(self: any, punch: Punch)
 		record.recovery = if punch.hits > 0 then 0 else punchCfg.MissRecovery
 	end
 	-- The string moves on after every swing, hit or miss (design/cooldowns-plan.md piece 2). Attack skills leave it
-	-- alone. A momentum or charged punch never advances the chain: it starts over.
-	if punch.kind == "momentum" or punch.kind == "charged" then
+	-- alone. A momentum punch never advances the chain: it starts over.
+	if punch.kind == "momentum" then
 		if record then
 			record.nextStep = 1
 		end
@@ -634,7 +634,7 @@ local function finishPunch(self: any, punch: Punch)
 	local heavy = HEAVY[punch.side]
 	local keepsMomentum = (heavy ~= nil and heavy.cfg.Roots == false)
 		or (heavy == nil and punch.step > 0)
-	-- A LANDED momentum or charged punch gives some of the puncher's speed to the hit (rework-13). Before
+	-- A LANDED momentum punch gives some of the puncher's speed to the hit (rework-13). Before
 	-- it the puncher kept all of it and ran straight through the fighter they had just launched (measured
 	-- 2026-11-29: 66 studs/s at the hit, 86 a moment later, past a target leaving at 63). A miss costs
 	-- nothing here: the puncher carries on, which is what makes a sidestep near an edge matter.
@@ -644,12 +644,7 @@ local function finishPunch(self: any, punch: Punch)
 	if traded then
 		return
 	end
-	if
-		punch.hits > 0
-		and not punch.repelled
-		and (punch.kind == "momentum" or punch.kind == "charged")
-		and landedKeep < 1
-	then
+	if punch.hits > 0 and not punch.repelled and punch.kind == "momentum" and landedKeep < 1 then
 		Knit.GetService("KnockbackService"):Launch(punch.attacker, 0, 0, 0, 0, landedKeep, true)
 	end
 	if not punch.repelled and not keepsMomentum then
@@ -1288,7 +1283,7 @@ function CombatService:PunchAs(model: Model, wild: boolean?)
 		nil,
 		-- Bots throw the chain only, on the same rules as a player's tap.
 		"chain",
-		HitRules.outcome(rules, "chain", step, punchCfg.ComboHits, 0, 0)
+		HitRules.outcome(rules, "chain", step, punchCfg.ComboHits, 0)
 	)
 end
 
@@ -1425,9 +1420,9 @@ function CombatService:KnitStart()
 		-- Everything is marked before the wait, so a second request can't pass the same check.
 		local side = Combat.comboSwing(punchCfg, record.nextSide, now, record.lastPunch)
 		local air = airborne(attacker)
-		-- What comes out (Core/HitRules) is decided here, from two things only the server measures: how
-		-- long M1 was held (PunchHold to this release, both on the server's clock) and how fast the
-		-- attacker is really travelling (SpeedAuditService, never the client's word).
+		-- What comes out (Core/HitRules) is decided here, from how fast the attacker is really travelling
+		-- (SpeedAuditService, never the client's word). How long M1 was held changes nothing
+		-- (design/no-charge-plan.md); the hold is still read so a newer press keeps its own.
 		local held, fromRelease =
 			HitRules.held(record.holdAt, record.released, now, punchCfg.ReleaseKeepSeconds)
 		record.released = nil
@@ -1436,9 +1431,8 @@ function CombatService:KnitStart()
 		end
 		local vx, vz = Knit.GetService("SpeedAuditService"):GetVelocity(attacker)
 		local speed = HitRules.creditedSpeed(rules, math.sqrt(vx * vx + vz * vz))
-		local charge = HitRules.charge(rules, held)
-		local kind = HitRules.kind(rules, speed, charge)
-		-- A momentum or charged punch is one launching punch. In the air a chain punch is the air punch,
+		local kind = HitRules.kind(rules, speed)
+		-- A momentum punch is one launching punch. In the air a chain punch is the air punch,
 		-- always the string's first.
 		local step = if kind ~= "chain"
 			then punchCfg.ComboHits
@@ -1447,23 +1441,23 @@ function CombatService:KnitStart()
 		local profile = profileOf(player)
 		local outcome = Moves.classOutcome(
 			profile,
-			HitRules.outcome(rules, kind, step, punchCfg.ComboHits, charge, speed),
-			kind == "charged",
+			HitRules.outcome(rules, kind, step, punchCfg.ComboHits, speed),
 			(rules :: any).LaunchCeiling
 		)
 		-- Its startup, active time and recovery, by what kind of punch it is (Config/CombatConfig.Timing).
-		local timing = HitRules.timing(CombatConfig.Timing, kind, step, punchCfg.ComboHits, charge)
+		local timing = HitRules.timing(CombatConfig.Timing, kind, step, punchCfg.ComboHits)
 		local windupPace, recoveryPace = HitRules.pace(profile, kind, air, step)
 		local windup = (if air then punchCfg.AirWindup else timing.startup) * windupPace
 		record.lastPunch = now
 		record.recovery = 0
 		record.nextSide = Combat.nextSwing(side)
-		self._punchStarted:FireAllClients(attacker, side, step, nil, kind, charge)
+		self._punchStarted:FireAllClients(attacker, side, step, nil, kind, 0)
 		self.PunchThrown:Fire(attacker, player)
 		trace(
-			`{player.Name} {side} thrown: {kind}, step {step}, speed {math.floor(speed)}, charge {math.floor(
-				charge * 100
-			)}%, launch {math.floor(outcome.launch)}{if air then " (air)" else ""}`
+			`{player.Name} {side} thrown: {kind}, step {step}, speed {math.floor(speed)}, held {string.format(
+				"%.2f",
+				held or 0
+			)} s, launch {math.floor(outcome.launch)}{if air then " (air)" else ""}`
 		)
 		-- (The lock leaves out a single hit's own longer startup: after a miss a client far away still counts the hits differently,
 		-- and its next punch was refused. It waits its full time itself.)

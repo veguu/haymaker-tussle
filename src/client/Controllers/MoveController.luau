@@ -24,7 +24,6 @@ local Knit = require(ReplicatedStorage.Packages.Knit)
 local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local ComboInput = require(ReplicatedStorage.Shared.Core.ComboInput)
-local HitRules = require(ReplicatedStorage.Shared.Core.HitRules)
 local Moves = require(ReplicatedStorage.Shared.Core.Moves)
 local VelocityMeter = require(ReplicatedStorage.Shared.Core.VelocityMeter)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -47,10 +46,6 @@ local MoveController = Knit.CreateController({
 	Name = "MoveController",
 	-- For the placeholder display, written every frame. Never read back by the moves themselves.
 	State = {
-		charging = nil :: string?, -- the move being charged
-		charge = 0, -- how far, 0 to 1
-		-- Each held key's OWN progress, 0 to 1 (M1, Q, Space): adding a second key never restarts the first.
-		charges = {} :: { [string]: number },
 		blocking = false,
 		selfAir = false, -- in the air by a jump or propulsion of your own (M1 slams)
 		note = "", -- the last block, counter or miss, for a moment
@@ -87,7 +82,6 @@ function MoveController:KnitStart()
 	local dashReadyAt = 0
 	local uppercutReadyAt = 0 -- when the uppercut's own cooldown is over (Config/CombatConfig.Uppercut.Cooldown)
 	local dashUntil = 0 -- a dash is flying until then (for the camera)
-	local chargeFxOn = false
 	local viewOffset = 0
 
 	local function send(kind: string, a: any, b: any?)
@@ -176,14 +170,14 @@ function MoveController:KnitStart()
 		return movement:Facing() or Vector3.new(0, 0, -1), nil
 	end
 
-	-- A dash's speed and seconds: the running burst at speed, the charged dash from rest (and its charge).
-	local function dashSpec(ctx: ComboInput.Context, held: number): (number, number, number)
+	-- A dash's speed and seconds: the running burst at speed, the standing dash from rest; and how big its gust
+	-- plays (0 to 1). How long Q was held changes nothing (design/no-charge-plan.md).
+	local function dashSpec(ctx: ComboInput.Context): (number, number, number)
 		if ctx.moving then
 			return Moves.burstSpeed(cfg.Dash, movement.Hud.speed), cfg.Dash.BurstSeconds, 0
 		end
-		local charge = Moves.charge(cfg.Dash.TapSeconds, cfg.Dash.ChargeSeconds, held)
-		local distance, seconds = Moves.chargedDash(cfg.Dash, charge)
-		return distance / seconds, seconds, charge
+		local distance, seconds = Moves.standingDash(cfg.Dash)
+		return distance / seconds, seconds, cfg.Dash.StandingFxPower
 	end
 
 	-- A PUNCH HOLDS BACK A JUMP AND A BLOCK (the owner, 2026-12-05): seconds until this player's punch stops
@@ -219,17 +213,14 @@ function MoveController:KnitStart()
 		return "no body"
 	end
 
-	local function dashStarted(character: Model, now: number, seconds: number, charge: number)
+	local function dashStarted(character: Model, now: number, seconds: number, power: number)
 		dashReadyAt = now + cfg.Dash.Cooldown
 		dashUntil = now + seconds
 		state.dashReadyAt = dashReadyAt
 		movement:SetDashReadyAt(dashReadyAt)
 		movement.Propelled:Fire()
 		endlag:Start("Dash")
-		fx:PropelGust(character, seconds, charge)
-		if charge >= cfg.Dash.BoomCharge then
-			fx:CameraKick(0.8) -- PROVISIONAL sonic boom: the strongest dash gust and a camera kick
-		end
+		fx:PropelGust(character, seconds, power)
 	end
 
 	-- Is anyone within reach just ahead of a dash punch?
@@ -257,7 +248,7 @@ function MoveController:KnitStart()
 	local run: { [string]: (action: ComboInput.Action, ctx: ComboInput.Context, now: number) -> () } =
 		{}
 
-	run.jump = function(action, ctx)
+	run.jump = function(_action, ctx)
 		-- The knock lock: no jump out of a slide (Moves.knockWait).
 		if movement.Hud.knockWait > 0 then
 			if FeelTap.on then
@@ -280,19 +271,20 @@ function MoveController:KnitStart()
 			return
 		end
 		local running = ctx.moving
-		local charge = if running
-			then 0
-			else Moves.charge(cfg.Jump.TapSeconds, cfg.Jump.ChargeSeconds, action.holds.Space)
-		pendingStrength =
-			Moves.takeoffStrength(running, movement.Hud.speed, cfg.Movement.MaxSpeed, charge)
-		movement:Jump(if running then nil else Moves.standingJump(cfg.Jump, charge))
+		pendingStrength = Moves.takeoffStrength(
+			running,
+			movement.Hud.speed,
+			cfg.Movement.MaxSpeed,
+			cfg.Jump.StandingStrength
+		)
+		movement:Jump(if running then nil else Moves.standingJump(cfg.Jump))
 		send("move", "jump")
 	end
 
 	-- Q on the ground: a burst along the travel (the way you face, from rest). Most of its push comes at
 	-- the start and it eases into its exit speed (Moves.dashSpeedAt). In the air Q alone does nothing: the
 	-- air move is Q + Space.
-	run.dash = function(action, ctx, now)
+	run.dash = function(_action, ctx, now)
 		local character, _, root = body()
 		if not character or not root or not ctx.grounded or not dashReady(now) then
 			if FeelTap.on then
@@ -301,7 +293,7 @@ function MoveController:KnitStart()
 			movement.PropelBlocked:Fire()
 			return
 		end
-		local speed, seconds, charge = dashSpec(ctx, action.holds.Q or 0)
+		local speed, seconds, power = dashSpec(ctx)
 		local moving = root.AssemblyLinearVelocity
 		local flat = Vector3.new(moving.X, 0, moving.Z)
 		local dir = if ctx.moving and flat.Magnitude > 1
@@ -327,14 +319,14 @@ function MoveController:KnitStart()
 				topSpeed()
 			),
 		})
-		dashStarted(character, now, distance / speed, charge)
+		dashStarted(character, now, distance / speed, power)
 		send("move", "dash", dir)
 	end
 
 	-- Q + Space: ONE push along the aim (up too), then gravity has the body. It is voluntary airtime, so it
 	-- may end in the flight's one slam. Taken in the air during a jump of your own it is the SAME flight:
 	-- the takeoff point and its slam budget stand, and only the takeoff's strength can rise.
-	run.propulsion = function(action, ctx, now)
+	run.propulsion = function(_action, ctx, now)
 		local character, _, root = body()
 		local camera = workspace.CurrentCamera
 		if not character or not root or not camera or not dashReady(now) then
@@ -350,12 +342,7 @@ function MoveController:KnitStart()
 			return
 		end
 		local dir = Vector3.new(x, y, z)
-		local charge = Moves.charge(
-			cfg.Propulsion.TapSeconds,
-			cfg.Propulsion.ChargeSeconds,
-			math.min(action.holds.Q or 0, action.holds.Space or 0)
-		)
-		local speed, strength = Moves.propulsion(cfg.Propulsion, charge)
+		local speed, strength = Moves.propulsion(cfg.Propulsion)
 		if takeoff and not ctx.grounded then
 			takeoff.strength = math.max(takeoff.strength, strength)
 		else
@@ -363,7 +350,7 @@ function MoveController:KnitStart()
 		end
 		selfAir, selfAirAt = not (takeoff :: any).slammed, now
 		movement:Launch(dir * speed)
-		dashStarted(character, now, 0.25, charge)
+		dashStarted(character, now, 0.25, cfg.Propulsion.FxPower)
 		send("move", "propulsion", dir)
 	end
 
@@ -468,7 +455,7 @@ function MoveController:KnitStart()
 
 	local function dashAttack(
 		kind: string,
-		action: ComboInput.Action,
+		_action: ComboInput.Action,
 		ctx: ComboInput.Context,
 		now: number
 	)
@@ -489,7 +476,7 @@ function MoveController:KnitStart()
 			movement.PropelBlocked:Fire()
 			return
 		end
-		local speed, seconds, charge = dashSpec(ctx, action.holds.Q or 0)
+		local speed, seconds, power = dashSpec(ctx)
 		local dir, spot = flatAim(root)
 		local distance = speed * seconds
 		if kind == "dashPunch" and spot then
@@ -536,7 +523,7 @@ function MoveController:KnitStart()
 				end
 			end,
 		})
-		dashStarted(character, now, distance / speed, charge)
+		dashStarted(character, now, distance / speed, power)
 		send("move", kind, dir)
 	end
 	run.dashPunch = function(action, ctx, now)
@@ -808,10 +795,6 @@ function MoveController:KnitStart()
 		movement:SetBlocking(false)
 		movement:SetDashReadyAt(0)
 		state.blocking = false
-		if chargeFxOn then
-			chargeFxOn = false
-			fx:PropelCharge(player.Character :: any, nil)
-		end
 	end
 	player.CharacterAdded:Connect(reset)
 	-- The server owns the guard (HT_Blocking on the body). When it opens or drops it without a key event
@@ -851,26 +834,9 @@ function MoveController:KnitStart()
 		end
 	end)
 
-	-- How charged the move being held is, 0 to 1, for what the player sees.
-	local function chargeOf(move: string, held: number, ctx: ComboInput.Context): number
-		if move == "punch" then
-			return HitRules.charge(cfg.Punch, held)
-		elseif move == "jump" then
-			return Moves.charge(cfg.Jump.TapSeconds, cfg.Jump.ChargeSeconds, held)
-		elseif move == "uppercut" then
-			return Moves.charge(cfg.Uppercut.TapSeconds, cfg.Uppercut.ChargeSeconds, held)
-		elseif move == "propulsion" then
-			return Moves.charge(cfg.Propulsion.TapSeconds, cfg.Propulsion.ChargeSeconds, held)
-		elseif ctx.moving then
-			return 0 -- a dash only charges at rest
-		end
-		return Moves.charge(cfg.Dash.TapSeconds, cfg.Dash.ChargeSeconds, held)
-	end
-
 	RunService.RenderStepped:Connect(function(dt: number)
 		local now = os.clock()
 		local ctx = context()
-		local character = body()
 
 		-- Pressed just before landing: the jump goes as the feet touch down.
 		if spaceAt then
@@ -922,76 +888,16 @@ function MoveController:KnitStart()
 			selfAir = false
 		end
 
-		-- What is charging, for the placeholder display and the dash's own charge effect.
-		local move, held = ComboInput.charging(machine, now)
-		local charge = if move and ctx.canAct then chargeOf(move, held, ctx) else 0
-		state.charging = if ctx.canAct then move else nil
-		state.charge = charge
-		-- Each key's own progress: M1 by the punch's charge, Q by the dash's (only at rest: on the run a
-		-- dash is a burst and has none), Space by whichever move it is part of.
-		local charges = state.charges
-		table.clear(charges)
-		if ctx.canAct then
-			for _, name in { "M1", "Q", "Space" } do
-				local downAt = machine.down[name]
-				if downAt and not machine.used[name] then
-					local time = now - downAt
-					charges[name] = if name == "M1"
-						then HitRules.charge(cfg.Punch, time)
-						elseif name == "Q" then (if move == "propulsion"
-							then Moves.charge(
-								cfg.Propulsion.TapSeconds,
-								cfg.Propulsion.ChargeSeconds,
-								time
-							)
-							elseif ctx.moving then 0
-							else Moves.charge(
-								cfg.Dash.TapSeconds,
-								cfg.Dash.ChargeSeconds,
-								time
-							))
-						elseif move == "uppercut" then Moves.charge(
-							cfg.Uppercut.TapSeconds,
-							cfg.Uppercut.ChargeSeconds,
-							time
-						)
-						elseif move == "propulsion" then Moves.charge(
-							cfg.Propulsion.TapSeconds,
-							cfg.Propulsion.ChargeSeconds,
-							time
-						)
-						else Moves.charge(cfg.Jump.TapSeconds, cfg.Jump.ChargeSeconds, time)
-				end
-			end
-		end
 		state.selfAir = selfAir
 		if now > state.noteUntil then
 			state.note = ""
 		end
-		local dashCharging = (
-			move == "dash"
-			or move == "dashPunch"
-			or move == "delayedStrike"
-			or move == "propulsion"
-		) and charge > 0
-		if character then
-			if dashCharging then
-				chargeFxOn = true
-				fx:PropelCharge(character, charge)
-			elseif chargeFxOn then
-				chargeFxOn = false
-				fx:PropelCharge(character, nil)
-			end
-		end
-
-		-- THE VIEW: wider with real speed, narrower while a dash is charged or flying, as ONE eased number
+		-- THE VIEW: wider with real speed, narrower while a dash is flying, as ONE eased number
 		-- (FxController adds it to its own kick and zoom), so sprint and dash never fight over the camera.
 		local view = cfg.Camera
 		local want
 		if now < dashUntil or movement:IsFlying() then
 			want = -view.DashFov
-		elseif dashCharging then
-			want = -view.ChargeFovMax * charge
 		else
 			local share = math.clamp(
 				(movement.Hud.speed - view.SpeedFovStart) / (view.SpeedFovFull - view.SpeedFovStart),

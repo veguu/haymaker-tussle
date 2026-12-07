@@ -54,7 +54,7 @@ for _, kit in { "Boxer", "Inferno", "Frost", "Tempest", "Trickster", "Beast", "D
 	for step = 1, 4 do
 		local name = if type(names) == "table" then names[step] else `{names}Hit{step}`
 		local data = clip(name)
-		local timing = HitRules.timing(CombatConfig.Timing, "chain", step, 4, 0)
+		local timing = HitRules.timing(CombatConfig.Timing, "chain", step, 4)
 		local pace = HitRules.pace(class, "chain", false, step)
 		local key = if step == 4 then "Finisher" else "Light"
 		local oldPace = pace

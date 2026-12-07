@@ -347,7 +347,7 @@ return {
 			return z
 		end
 
-		for _, launch in { combat.Punch.FinisherLaunch, combat.Punch.ChargedLaunchMax, 115 } do
+		for _, launch in { combat.Punch.FinisherLaunch, combat.Bloodlust.HeavyLaunch, 115 } do
 			local free, mashed = carried(launch, 1.2, false), carried(launch, 1.2, true)
 			assert(mashed < free * 0.85, `{launch}: it helps ({mashed} of {free})`)
 			assert(
