@@ -580,3 +580,12 @@ ignition 2:14.9, white 2:15.9). Latest word wins over the blue punch: builds 1-4
 and build 4's head nodded 55 degrees to the floor; the reference has neither. The attacker rebuild therefore drives a level
 arm into the target's chest (about 3 studs up), the head and eyes on the target, the body still and set through the hold
 (one slow weight settle, no sways). The target clip changes with it (struck at the chest, not folded over a gut blow).
+
+**Attacker build 5 (2026-12-07), from Benimaru `Ux5899n3pek`.** Build 4 thrown away: it followed the wrong reference
+(a dug-down fist at the stomach) and its sway layer and 55-degree head nod read as wobbling and looking at the floor.
+Build 5: upright (lean 10 at the hit), the right shoulder drives and the arm lands LEVEL in the chest at 47 (3.08 up,
+2.86 ahead), the off arm draws back to the hip with it, the eyes on the target's upper chest within 2 degrees sideways
+through the hold. The hold has no sway layer: a shove when the gold ring opens (60) and a steady press to the boom (100,
+lean 17, the hand 0.2 deeper), the boom jolts him back (104), the arm pushes through at 126, then lowers while the head
+lifts to follow the throw. Heights typed by hand about 0.06 above the nearer leg's reach (the pros' leg-top gap).
+Checks: no limb through another beyond 0.02, soles within 0.03, no still, rear leg top 0.26 into the hip over 35 frames.
