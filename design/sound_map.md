@@ -73,3 +73,12 @@ the owner's open answers (countdown as voice, sounds or both; soft and friendly 
 3. `beast_rake`: claw hits (a whole kit's M1 string depends on it).
 4. The interface set, after the owner answers its questions.
 5. `wind_twister`, `dragon_roar`, `dragon_wing`, `ice_wall`: one round each.
+
+## Where the sound study stopped (2026-12-06, 11:45 pm, wifi off at midnight)
+
+- Done today: rounds 2 and 3 (ladders), move1 (whooshes, 11 good), the fireball pick (Explosion3 in the game), hit1 (heavy
+  punch landing, 5 good, section 1b). Predictions logged: 25 (0 right, 15 partly).
+- Next, no Studio: (a) pick round, the five hit1 goods against the current `punch_hit` / `m1_finish` heard in the role;
+  (b) the gale step (`wind_pop`) and heavy swing (`swing_heavy`) round from move1 sounds already liked. Both were offered,
+  not yet answered.
+- Thunder Fall attempt 4 is on hold; when resumed it is keyed in Blender (Eclipse dropped), see its plan file.
