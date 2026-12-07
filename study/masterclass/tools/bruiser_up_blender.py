@@ -25,7 +25,7 @@ import bruiser_up as U  # noqa: E402
 move = sys.argv[sys.argv.index("--") + 1]
 spec = U.MOVES[move]
 end, strike = spec["end"], spec["strike"]
-THROUGH = {"BrzUp": {9, 10, 11, 12}}[move]
+THROUGH = {"BrzUp": {4, 9, 10, 11, 12, 18, 22}}[move]
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
