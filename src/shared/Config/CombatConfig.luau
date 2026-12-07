@@ -9,6 +9,9 @@ local CombatConfig = {
 	-- The velocity meter. HOLD Shift (L3 on a gamepad) and it fills; let go and it drains, but only the part
 	-- that sets more than DrainAboveSpeed: at or below that it stays where you left it.
 	-- The meter only sets the speed you can BUILD TOWARD. Real speed still has to be accelerated.
+	-- NOT USED IN THE GAME since 2026-12-06 (design/run-and-keys-plan.md, the owner: "remove the gear shift thing, i jusst
+	-- want a regular speed gained from holding W"). Running is Movement.RunSpeed now. Kept with Core/VelocityMeter and
+	-- their specs in case the meter comes back.
 	Meter = {
 		Max = 100, -- DESIGN: the meter reads 0 to 100
 		MinSpeed = 20, -- top running speed with the meter at 0, studs/s
@@ -34,10 +37,14 @@ local CombatConfig = {
 
 	-- Momentum: how real speed and direction change. These override the same names in GameConfig.Movement.
 	Movement = {
-		MaxSpeed = 100, -- keep equal to Meter.MaxSpeed (turning and body lean are measured against it)
+		-- Holding a movement key builds up to this and holds it: one running speed, nothing else to hold (2026-12-06,
+		-- design/run-and-keys-plan.md; 50 is what the old meter kept without Shift held). A dash goes past it for a moment
+		-- (Dash.BoostExit). On the Feel tab.
+		RunSpeed = 50,
+		MaxSpeed = 100, -- the scale turning, body lean and a running jump's strength are measured against
 		Acceleration = 45, -- studs/s gained per second while holding a direction
 		CoastDeceleration = 40, -- studs/s lost per second with every movement key released
-		OverspeedDeceleration = 25, -- lost per second after shifting to a slower gear: the natural coast
+		OverspeedDeceleration = 25, -- lost per second above RunSpeed (after a dash's boost): the natural coast
 		BrakeDeceleration = 110, -- lost per second while holding against your travel
 		ReverseAngle = 120, -- input this many degrees or more off your travel brakes first, then turns
 		-- Turning. At or below TurnBlendLowSpeed the travel bends at TurnRateLowSpeed: it feels immediate.
@@ -47,8 +54,8 @@ local CombatConfig = {
 		TurnRateHighSpeed = 125, -- degrees/s at MaxSpeed
 		TurnBlendLowSpeed = 50, -- studs/s: hard turning only starts above this
 		AirControl = 0.25, -- share of all of the above while airborne
-		-- Landing faster than your gear allows (out of a propulsion): traction takes the speed down to this
-		-- many times the gear's speed at once, and the rest coasts off as usual.
+		-- Landing faster than RunSpeed (out of a propulsion): traction takes the speed down to this many times RunSpeed at
+		-- once, and the rest coasts off as usual.
 		LandingCarry = 1.15,
 		-- Being knocked back. The launch fades by KnockbackDecay studs/s every second on its own. Holding
 		-- movement AGAINST the launch adds KnockbackResist x Acceleration to that: the way to save yourself
@@ -63,7 +70,7 @@ local CombatConfig = {
 	-- Punches. M1 goes on RELEASE: a short tap is the light punch, a hold is the charged one. The server
 	-- times the hold and measures the attacker's real speed itself (Core/HitRules).
 	Punch = {
-		MomentumSpeed = 60, -- real speed (studs/s) at or above which a tap is ONE momentum punch, not the chain [was 45: 2026-12-06 balance pass, ordinary running is 36; a landed running punch keeps 55 % and so drops under this line]
+		MomentumSpeed = 45, -- real speed (studs/s) at or above which a tap is ONE momentum punch, not the chain [60 after the 2026-12-06 balance pass; 45 again the same day, the owner: "plain running will have the running punch" (design/run-and-keys-plan.md): running speed is 50, and a landed running punch keeps 55 %, under this line]
 		SpeedTrustCap = 100, -- the most attacker speed the server will credit, whatever a client does [was 115: 2026-12-06 balance pass, the meter's top speed; a dash no longer credits a punch with more than running can]
 		-- (Read only by the old Sniper air shot now: since the charged punch went, every M1 release is the punch the string is
 		-- on, however long it was held. design/no-charge-plan.md.)
@@ -203,7 +210,11 @@ local CombatConfig = {
 		StandingDistance = 50, -- studs
 		StandingSeconds = 0.2,
 		StandingFxPower = 0.5, -- how big its gust effect plays, 0 to 1 (it was the charge)
-		ExitSpeedShare = 0.3, -- share of the dash's speed kept as running speed afterwards (never above your gear)
+		ExitSpeedShare = 0.3, -- share of the dash's speed kept as running speed afterwards ...
+		-- ... and never less than this many times Movement.RunSpeed: THE BOOST (2026-12-06, design/run-and-keys-plan.md, the
+		-- owner: "pressing shift will sorta boost your speed temporarily"). It eases back to RunSpeed at
+		-- Movement.OverspeedDeceleration: 75 to 50 in about a second. On the Feel tab.
+		BoostExit = 1.5,
 		Taper = 1.5, -- how front-loaded a dash is: 0 is one even speed; higher puts more of the push at the start
 		-- 0: the dash reads its speed curve at the start of each movement step, as it always has. That is too fast for
 		-- the whole step, so it arrives early: 0.18 s for a 0.22 s dash at 60 frames a second, 0.15 s at 13.
@@ -317,7 +328,7 @@ local CombatConfig = {
 		-- REACH, measured from the TAKEOFF. J is one ordinary running jump on level ground; A is this arena's cap.
 		-- An ordinary jump-slam may land up to min(J, A) from where the jump began; the strongest takeoff (a
 		-- full-speed running jump) up to min(2 x J, A); others in between by takeoff strength.
-		JumpDistance = 37, -- J, studs: a running jump at 50 studs/s (gear 3). MEASURE in play and correct this.
+		JumpDistance = 37, -- J, studs: a running jump at 50 studs/s (the running speed). MEASURE in play and correct this.
 		MaxRange = 90, -- A, studs: about a quarter of the fighting floor's width (360)
 		LocalDive = 4, -- with the allowance already spent, a slam still moves this far along its aim
 		-- THE DIVE. The velocity at the click is kept; extra downward pull blends in, and the path is steered

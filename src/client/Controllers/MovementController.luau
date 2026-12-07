@@ -29,7 +29,6 @@ local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
-local VelocityMeter = require(ReplicatedStorage.Shared.Core.VelocityMeter)
 local ActiveArena = require(ReplicatedStorage.Shared.ActiveArena)
 local Pond = require(ReplicatedStorage.Shared.Core.Pond)
 local AirPunch = require(ReplicatedStorage.Shared.Core.AirPunch)
@@ -58,7 +57,6 @@ local UNDO_SECONDS = 1 -- a refused punch's push is taken back only if the answe
 
 -- The rework's numbers (Config/CombatConfig) win over the generated GameConfig.Movement.
 local cfg = CombatConfig.movementSettings(GameConfig.Movement :: any)
-local meterCfg = CombatConfig.Meter
 local kickCfg = GameConfig.Kick
 local airCfg = GameConfig.AirRecovery
 local jumpCfg = GameConfig.Jump
@@ -92,8 +90,6 @@ local MovementController = Knit.CreateController({
 		speed = 0, -- real flat speed, studs/s, from the root's velocity
 		propelLeft = 0, -- seconds of propel cooldown left
 		jumpReadyAt = 0, -- when Space can jump again
-		meter = 0, -- the velocity meter, 0 to 100: the gear read against top gear (Core/VelocityMeter)
-		gear = 0, -- the same meter (kept under its old name for the readers that still use it)
 		coyote = false, -- just off an edge: a jump pressed now still goes (COYOTE_SECONDS)
 		-- THE KNOCK LOCK: seconds until a hit's knock has faded enough to dash or jump again (Moves.knockWait);
 		-- 0 when free. MoveController reads it.
@@ -312,10 +308,6 @@ function MovementController:_bind(
 	local flat = Vector3.new(look.X, 0, look.Z)
 	flat = if flat.Magnitude > 0.001 then flat.Unit else Vector3.new(0, 0, -1)
 	local state = Momentum.new(flat.X, flat.Z)
-	-- The velocity meter (Core/VelocityMeter): filled while Shift is held, drained when it is let go (only
-	-- above the speed it stops draining at). Stepped once a frame below. `gear` is its name from the gear
-	-- shift it replaced: it now holds the meter, 0 to Max.
-	local gear = VelocityMeter.start(meterCfg)
 	local lean = 0
 	-- The dash goes on the press, always a plain one: there is no charging it (user, 2026-11-12).
 	local propelRequested = false
@@ -987,21 +979,8 @@ function MovementController:_bind(
 		else
 			hud.knockWait = 0
 		end
-		-- The gear shift (Core/VelocityMeter): the gear sets the speed you can build toward; the 0 to 100
-		-- velocity meter is the gear read against top gear.
-		-- Shift held (never while typing): the meter fills; let go, it drains toward its floor.
-		local shiftHeld = UserInputService:GetFocusedTextBox() == nil
-			and (
-				UserInputService:IsKeyDown(Enum.KeyCode.LeftShift)
-				or UserInputService:IsKeyDown(Enum.KeyCode.RightShift)
-				or UserInputService:IsGamepadButtonDown(
-					Enum.UserInputType.Gamepad1,
-					Enum.KeyCode.ButtonL3
-				)
-			)
-		gear = VelocityMeter.step(meterCfg, gear, shiftHeld, dt)
-		hud.gear = gear
-		hud.meter = VelocityMeter.meter(meterCfg, gear)
+		-- (The gear shift's meter went 2026-12-06: the keys build up to one running speed, cfg.RunSpeed, and Shift is the
+		-- dash. design/run-and-keys-plan.md.)
 		local inputX, inputZ = worldInput(input)
 		-- Winding up a heavy kick: rooted to the spot, the keys do nothing.
 		local rooted = os.clock() < rootedUntil
@@ -1301,9 +1280,8 @@ function MovementController:_bind(
 			if grounded and airRun.t >= LAND_CHECK_SECONDS then
 				if airRun.keep then
 					state = Momentum.landed(state, cfg)
-					-- Traction: a landing faster than the gear allows is taken down to near the gear's speed.
-					local most = VelocityMeter.topSpeed(meterCfg, gear)
-						* CombatConfig.Movement.LandingCarry
+					-- Traction: a landing faster than running speed is taken down to near it.
+					local most = cfg.RunSpeed * CombatConfig.Movement.LandingCarry
 					if state.speed > most then
 						local held = table.clone(state)
 						held.speed = most
@@ -1403,12 +1381,7 @@ function MovementController:_bind(
 					then flatSpeed * flatSpeed / math.sqrt(flatSpeed * flatSpeed + into * into)
 					else 0
 				state = if carried > 1
-					then Momentum.moving(
-						state,
-						d.vx,
-						d.vz,
-						math.min(carried, VelocityMeter.topSpeed(meterCfg, gear))
-					)
+					then Momentum.moving(state, d.vx, d.vz, math.min(carried, cfg.RunSpeed))
 					else Momentum.stopped(state)
 				task.spawn(d.onLand, math.max(-d.vy, 0), root.Position)
 			else
@@ -1758,17 +1731,8 @@ function MovementController:_bind(
 			-- and the keys only get Movement.AirControl of the floor's turning, braking and speeding up. So
 			-- a small correction answers, and neither a hard turn nor S can reverse a flight (rework-13;
 			-- before it an air run steered, braked and sped up exactly as on the floor).
-			state = Momentum.step(
-				state,
-				cfg,
-				inputX,
-				inputZ,
-				grounded,
-				dt,
-				drive,
-				side,
-				VelocityMeter.topSpeed(meterCfg, gear)
-			)
+			state =
+				Momentum.step(state, cfg, inputX, inputZ, grounded, dt, drive, side, cfg.RunSpeed)
 			if rooted then
 				state = Momentum.rootSlow(state, cfg, dt)
 			end
@@ -2066,11 +2030,10 @@ function MovementController:_bind(
 			local propelText = if wait > 0
 				then string.format("Propel %.1f", wait)
 				else "Propel ready"
-			readout.Text = `Speed {math.floor(realSpeed + 0.5)} / {math.floor(
-				VelocityMeter.topSpeed(meterCfg, gear) + 0.5
-			)}   Meter {math.floor(gear + 0.5)}   {propelText}   Stagger {character:GetAttribute(
-				"HT_Stagger"
-			) or 0}`
+			readout.Text =
+				`Speed {math.floor(realSpeed + 0.5)} / {math.floor(cfg.RunSpeed + 0.5)}   {propelText}   Stagger {character:GetAttribute(
+					"HT_Stagger"
+				) or 0}`
 		end
 	end)
 end

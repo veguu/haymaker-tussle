@@ -30,8 +30,12 @@ return {
 			"higher than the old tap's 55 (the owner: buff the movement)"
 		)
 		assert(
-			near(Moves.takeoffStrength(true, 50, 100, 0.8), 0.5),
+			near(Moves.takeoffStrength(true, 90, 100, 0.8), 0.9),
 			"a running jump by its real speed"
+		)
+		assert(
+			Moves.takeoffStrength(true, 50, 100, 0.8) == 0.8,
+			"but never weaker than a standing jump"
 		)
 		assert(Moves.takeoffStrength(true, 500, 100, 0.8) == 1)
 		assert(
@@ -53,6 +57,21 @@ return {
 			"further and quicker than the old tap's 22 studs in 0.3 s"
 		)
 		assert(distance / seconds <= C.Dash.BurstMax * 1.5, "and not a teleport")
+	end,
+
+	["a dash leaves its body boosted past running speed, and never past the scale's top"] = function()
+		-- (design/run-and-keys-plan.md, the owner: "pressing shift will sorta boost your speed temporarily")
+		local run, top = C.Movement.RunSpeed, C.Movement.MaxSpeed
+		local boost = run * C.Dash.BoostExit
+		assert(boost > run, "the boost is above running speed")
+		assert(Moves.dashExit(C.Dash, run, run, Moves.burstSpeed(C.Dash, run), top) == boost)
+		assert(Moves.dashExit(C.Dash, run, 0, 0, top) == boost, "a standing dash too")
+		assert(Moves.dashExit(C.Dash, run, 90, 0, top) == 90, "never slower than it was going")
+		assert(Moves.dashExit(C.Dash, run, 9999, 9999, top) == top, "and never past the top")
+		assert(Moves.dashExit(C.Dash, run, 0 / 0, 0 / 0, top) == boost, "nonsense is a plain boost")
+		-- it fades: back to running speed within about a second and a half
+		local fade = (boost - run) / C.Movement.OverspeedDeceleration
+		assert(fade > 0.5 and fade <= 1.5, `the boost lasts {fade} s`)
 	end,
 
 	["a wall stops a dash short of it, and never sends it backwards"] = function()

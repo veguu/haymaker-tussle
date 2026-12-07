@@ -243,13 +243,13 @@ local function buildKits(parent: Instance): Kits
 		label.TextTruncate = Enum.TextTruncate.None
 		return label
 	end
-	local mobility = skill(1, "T")
+	local mobility = skill(1, "Q")
 	local space = Instance.new("Frame")
 	space.BackgroundTransparency = 1
 	space.LayoutOrder = 3
 	space.Size = UDim2.fromOffset(10, 1)
 	space.Parent = line
-	local attack = skill(4, "R")
+	local attack = skill(4, "E")
 
 	return {
 		panel = panel,
@@ -583,9 +583,10 @@ function InterimHudController:KnitStart()
 	render()
 end
 
--- THE SPEED BAR, by its rows in the state table: the track, the fill (blue at a full meter), the notch where the
--- meter stops draining (dark over the fill, stone over the empty track), and the ivory tick of the real speed with a
--- dark edge, kept inside the bar. Over it, the developer's readouts. Returns the bar (nil when switched off in
+-- THE SPEED BAR, by its rows in the state table: the track, the fill (blue while a dash's boost has you past running
+-- speed), the notch at the running speed (dark over the fill, stone over the empty track), and the ivory tick of the
+-- real speed with a dark edge, kept inside the bar. (It drew the gear shift's meter until 2026-12-06; there is no
+-- meter now, so the fill follows the real speed: design/run-and-keys-plan.md.) Over it, the developer's readouts. Returns the bar (nil when switched off in
 -- Config/CombatConfig.Placeholders) and the readouts that live outside it, so an open panel can hide them.
 function InterimHudController:_speedBar(
 	parent: Instance,
@@ -597,10 +598,10 @@ function InterimHudController:_speedBar(
 	end
 	local hud = (Knit.GetController("MovementController") :: any).Hud
 	local moves = (Knit.GetController("MoveController") :: any).State
-	local meter = CombatConfig.Meter
+	local movement: any = CombatConfig.Movement
 	local b = spec.Bar
-	local top = math.max(meter.MaxSpeed, 1)
-	local floorAt = meter.DrainAboveSpeed / top
+	local top = math.max(movement.MaxSpeed, 1)
+	local floorAt = math.clamp(movement.RunSpeed / top, 0, 1)
 
 	local track = Instance.new("Frame")
 	track.Name = "SpeedBar"
@@ -663,25 +664,24 @@ function InterimHudController:_speedBar(
 	numbers.Position = UDim2.new(0.5, 0, 0, -10)
 	numbers.Size = UDim2.fromOffset(b.Width + 160, 18)
 
-	local lastSet, lastSpeed = -1, -1
+	local lastSpeed = -1
 	RunService.RenderStepped:Connect(function()
-		local level = hud.meter or 0
-		local set =
-			math.floor(meter.MinSpeed + (meter.MaxSpeed - meter.MinSpeed) * level / meter.Max + 0.5)
 		local speed = math.floor((hud.speed or 0) + 0.5)
-		if set == lastSet and speed == lastSpeed then
+		if speed == lastSpeed then
 			return
 		end
-		lastSet, lastSpeed = set, speed
-		local filled = math.clamp(set / top, 0, 1)
+		lastSpeed = speed
+		local run = math.floor(movement.RunSpeed + 0.5)
+		local filled = math.clamp(speed / top, 0, 1)
 		fill.Size = UDim2.fromScale(filled, 1)
-		fill.BackgroundColor3 = colour(if level >= meter.Max then tone.Full else tone.Quiet)
+		fill.BackgroundColor3 = colour(if speed > run then tone.Full else tone.Quiet)
 		notch.BackgroundColor3 = colour(if filled > floorAt then tone.Ink else tone.Quiet)
-		local at = math.clamp(speed / top, 0, 1)
+		notch.Position = UDim2.fromScale(math.clamp(run / top, 0, 1), 0)
+		local at = filled
 		tick.AnchorPoint = Vector2.new(at, 0.5)
 		tick.Position = UDim2.fromScale(at, 0.5)
 		if developer then
-			numbers.Text = `METER {math.floor(level + 0.5)}   set {set}   speed {speed}`
+			numbers.Text = `SPEED {speed}   running {run}`
 		end
 	end)
 

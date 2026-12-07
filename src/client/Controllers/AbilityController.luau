@@ -379,10 +379,10 @@ function AbilityController:KnitStart()
 		end,
 		true,
 		Enum.ContextActionPriority.High.Value,
-		Enum.KeyCode.T,
+		Enum.KeyCode.Q, -- (T until 2026-12-06: design/run-and-keys-plan.md; the dash went to Shift)
 		Enum.KeyCode.ButtonB
 	)
-	-- R / L2: attack. HELD (2026-11-15): pressing winds it up, letting go throws it (by itself after
+	-- E / L2 (R until 2026-12-06: design/run-and-keys-plan.md): attack. HELD (2026-11-15): pressing winds it up, letting go throws it (by itself after
 	-- SkillHold.MaxHoldSeconds). How long it was held changes nothing (CombatController).
 	ContextActionService:BindAction(
 		SLOT_ACTIONS.attack,
@@ -411,7 +411,7 @@ function AbilityController:KnitStart()
 			return Enum.ContextActionResult.Pass
 		end,
 		true,
-		Enum.KeyCode.R,
+		Enum.KeyCode.E,
 		Enum.KeyCode.ButtonL2
 	)
 

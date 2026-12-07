@@ -154,6 +154,24 @@ local Feel = {
 			name = "Running",
 			items = {
 				{
+					-- (the one running speed holding W builds to: design/run-and-keys-plan.md)
+					path = "Movement.RunSpeed",
+					name = "Running speed",
+					unit = "studs/s",
+					min = 30,
+					max = 80,
+					step = 5,
+				},
+				{
+					-- (the speed a dash leaves you at, as a multiple of running speed; it fades back down)
+					path = "Dash.BoostExit",
+					name = "Boost after a dash",
+					unit = "x",
+					min = 1,
+					max = 2,
+					step = 0.1,
+				},
+				{
 					path = "Movement.Acceleration",
 					name = "Acceleration",
 					unit = "",

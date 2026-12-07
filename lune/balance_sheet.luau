@@ -136,18 +136,12 @@ local function lightCycle(class: any): number
 	local w, r = HitRules.pace(class, "chain", false, 1)
 	return t.startup * w + t.active + t.recovery * r
 end
--- Seconds of holding Shift and running, from a standstill at the starting meter, to reach `speed`.
+-- Seconds of holding W from a standstill to reach `speed`. Past the running speed only a dash's boost goes (the gear
+-- shift went 2026-12-06, design/run-and-keys-plan.md): that is counted as reaching running speed and dashing.
 local function timeToSpeed(speed: number): number
-	local meter: any = C.Meter
-	local startTop = meter.MinSpeed + (meter.MaxSpeed - meter.MinSpeed) * meter.Start / meter.Max
+	local run: number = C.Movement.RunSpeed
 	local accel: number = MOVE.Acceleration
-	if speed <= startTop then
-		return speed / accel
-	end
-	-- the meter has to rise first: the top speed climbs with it, and the body can only follow as fast as it speeds up
-	local topPerSecond = (meter.MaxSpeed - meter.MinSpeed) * meter.FillPerSecond / meter.Max
-	local reachStart = startTop / accel
-	return reachStart + (speed - startTop) / math.min(accel, topPerSecond)
+	return math.min(speed, run) / accel
 end
 
 local function rowsFor(class: any): { Row }

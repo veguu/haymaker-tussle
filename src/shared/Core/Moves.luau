@@ -37,20 +37,22 @@ function Moves.standingJump(cfg: any): number
 end
 
 --- How strong a takeoff was, 0 to 1, for the slam it may end in: a running jump by its real speed against
---- top speed, a standing one at `standing` (Jump.StandingStrength).
+--- top speed, a standing one at `standing` (Jump.StandingStrength). A running jump is never weaker than a standing
+--- one (2026-12-06: at the one running speed of 50 it read 0.5, under a standing jump's 0.8).
 function Moves.takeoffStrength(
 	running: boolean,
 	speed: number,
 	topSpeed: number,
 	standing: number
 ): number
+	local least = math.clamp(standing, 0, 1)
 	if running then
 		if not isFinite(speed) or topSpeed <= 0 then
-			return 0
+			return least
 		end
-		return math.clamp(speed / topSpeed, 0, 1)
+		return math.max(math.clamp(speed / topSpeed, 0, 1), least)
 	end
-	return math.clamp(standing, 0, 1)
+	return least
 end
 
 -- THE DASH ---------------------------------------------------------------------------------------------
@@ -64,6 +66,21 @@ end
 --- A standing dash: how far, and how long it takes. One length, however long Q was held.
 function Moves.standingDash(cfg: any): (number, number)
 	return cfg.StandingDistance, cfg.StandingSeconds
+end
+
+--- THE BOOST: the running speed a dash leaves its body at. The larger of the speed it had, the share of the dash's own
+--- speed it keeps (`cfg.ExitSpeedShare`), and `cfg.BoostExit` times the running speed; never above `most` (the scale's
+--- top). From there Momentum eases it back to the running speed, so the boost always fades.
+function Moves.dashExit(
+	cfg: any,
+	runSpeed: number,
+	ownSpeed: number,
+	dashSpeed: number,
+	most: number
+): number
+	local own = if isFinite(ownSpeed) then math.max(ownSpeed, 0) else 0
+	local kept = if isFinite(dashSpeed) then math.max(dashSpeed, 0) * cfg.ExitSpeedShare else 0
+	return math.min(math.max(own, kept, runSpeed * (cfg.BoostExit or 1)), most)
 end
 
 --- A dash's length once a wall `wallDistance` studs along it is counted (nil: nothing in the way). It stops

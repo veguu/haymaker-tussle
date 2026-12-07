@@ -16,9 +16,10 @@ The arena starts 97 studs in radius and shrinks to 18; a fighter is out 60 studs
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | String hit 1 to 3 | tap M1 | 0.00 | 0.12 | 0.37 | 0.63 | - | - | 0.63 | +0.38 | 1.00 x 1.00 | 8 |
 | String's last hit | land three hits first | 1.11 | 0.22 | 0.67 | 0.30 | 70 | 41 | 0.73 | -0.15 | 1.00 x 1.00 | 25 |
-| Running punch at 60 | tap M1 while that fast | 1.35 | 0.10 | 0.39 | 0.30 | 57 | 27 | 0.52 | +0.01 | 1.00 x 1.00 | 27 |
-| Running punch at 75 | tap M1 while that fast | 1.69 | 0.10 | 0.39 | 0.30 | 64 | 34 | 0.63 | +0.01 | 1.00 x 1.00 | 30 |
-| Running punch at 100 | tap M1 while that fast | 2.25 | 0.10 | 0.39 | 0.30 | 75 | 47 | 0.82 | +0.01 | 1.00 x 1.00 | 35 |
+| Running punch at 45 | tap M1 while that fast | 1.00 | 0.10 | 0.39 | 0.30 | 50 | 21 | 0.40 | +0.01 | 1.00 x 1.00 | 24 |
+| Running punch at 60 | tap M1 while that fast | 1.11 | 0.10 | 0.39 | 0.30 | 57 | 27 | 0.52 | +0.01 | 1.00 x 1.00 | 27 |
+| Running punch at 75 | tap M1 while that fast | 1.11 | 0.10 | 0.39 | 0.30 | 64 | 34 | 0.63 | +0.01 | 1.00 x 1.00 | 30 |
+| Running punch at 100 | tap M1 while that fast | 1.11 | 0.10 | 0.39 | 0.30 | 75 | 47 | 0.82 | +0.01 | 1.00 x 1.00 | 35 |
 | Dash punch, slowest dash | hold M1, tap Q (spends the dash) | - | - | - | 0.40 | 59 | 29 | 0.55 | - | 1.00 x 1.00 | 30 |
 | Dash punch, fastest dash | hold M1, tap Q (spends the dash) | - | - | - | 0.40 | 78 | 51 | 0.88 | - | 1.00 x 1.00 | 30 |
 
@@ -28,9 +29,10 @@ The arena starts 97 studs in radius and shrinks to 18; a fighter is out 60 studs
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | String hit 1 to 3 | tap M1 | 0.00 | 0.12 | 0.37 | 0.63 | - | - | 0.63 | +0.38 | 1.00 x 1.10 | 8 |
 | String's last hit | land three hits first | 1.11 | 0.23 | 0.68 | 0.30 | 75 | 47 | 0.82 | -0.15 | 1.00 x 1.10 | 25 |
-| Running punch at 60 | tap M1 while that fast | 1.35 | 0.10 | 0.39 | 0.30 | 61 | 31 | 0.59 | +0.01 | 1.00 x 1.10 | 27 |
-| Running punch at 75 | tap M1 while that fast | 1.69 | 0.10 | 0.39 | 0.30 | 69 | 39 | 0.71 | +0.01 | 1.00 x 1.10 | 30 |
-| Running punch at 100 | tap M1 while that fast | 2.25 | 0.10 | 0.39 | 0.30 | 81 | 54 | 0.90 | +0.01 | 1.00 x 1.10 | 35 |
+| Running punch at 45 | tap M1 while that fast | 1.00 | 0.10 | 0.39 | 0.30 | 54 | 24 | 0.47 | +0.01 | 1.00 x 1.10 | 24 |
+| Running punch at 60 | tap M1 while that fast | 1.11 | 0.10 | 0.39 | 0.30 | 61 | 31 | 0.59 | +0.01 | 1.00 x 1.10 | 27 |
+| Running punch at 75 | tap M1 while that fast | 1.11 | 0.10 | 0.39 | 0.30 | 69 | 39 | 0.71 | +0.01 | 1.00 x 1.10 | 30 |
+| Running punch at 100 | tap M1 while that fast | 1.11 | 0.10 | 0.39 | 0.30 | 81 | 54 | 0.90 | +0.01 | 1.00 x 1.10 | 35 |
 | Dash punch, slowest dash | hold M1, tap Q (spends the dash) | - | - | - | 0.40 | 63 | 34 | 0.62 | - | 1.00 x 1.10 | 30 |
 | Dash punch, fastest dash | hold M1, tap Q (spends the dash) | - | - | - | 0.40 | 84 | 59 | 0.90 | - | 1.00 x 1.10 | 30 |
 
@@ -40,9 +42,10 @@ The arena starts 97 studs in radius and shrinks to 18; a fighter is out 60 studs
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | String hit 1 to 3 | tap M1 | 0.00 | 0.13 | 0.40 | 0.72 | - | - | 0.72 | +0.46 | 1.00 x 1.00 | 10 |
 | String's last hit | land three hits first | 1.20 | 0.24 | 0.73 | 0.34 | 66 | 37 | 0.68 | -0.14 | 1.00 x 1.00 | 32 |
-| Running punch at 60 | tap M1 while that fast | 1.35 | 0.11 | 0.42 | 0.34 | 54 | 24 | 0.47 | +0.03 | 1.00 x 1.00 | 35 |
-| Running punch at 75 | tap M1 while that fast | 1.69 | 0.11 | 0.42 | 0.34 | 61 | 31 | 0.58 | +0.03 | 1.00 x 1.00 | 39 |
-| Running punch at 100 | tap M1 while that fast | 2.25 | 0.11 | 0.42 | 0.34 | 71 | 42 | 0.75 | +0.03 | 1.00 x 1.00 | 46 |
+| Running punch at 45 | tap M1 while that fast | 1.00 | 0.11 | 0.42 | 0.34 | 48 | 19 | 0.36 | +0.03 | 1.00 x 1.00 | 31 |
+| Running punch at 60 | tap M1 while that fast | 1.11 | 0.11 | 0.42 | 0.34 | 54 | 24 | 0.47 | +0.03 | 1.00 x 1.00 | 35 |
+| Running punch at 75 | tap M1 while that fast | 1.11 | 0.11 | 0.42 | 0.34 | 61 | 31 | 0.58 | +0.03 | 1.00 x 1.00 | 39 |
+| Running punch at 100 | tap M1 while that fast | 1.11 | 0.11 | 0.42 | 0.34 | 71 | 42 | 0.75 | +0.03 | 1.00 x 1.00 | 46 |
 | Dash punch, slowest dash | hold M1, tap Q (spends the dash) | - | - | - | 0.46 | 56 | 26 | 0.50 | - | 1.00 x 1.00 | 39 |
 | Dash punch, fastest dash | hold M1, tap Q (spends the dash) | - | - | - | 0.46 | 75 | 46 | 0.81 | - | 1.00 x 1.00 | 39 |
 
@@ -52,9 +55,10 @@ The arena starts 97 studs in radius and shrinks to 18; a fighter is out 60 studs
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | String hit 1 to 3 | tap M1 | 0.00 | 0.10 | 0.32 | 0.57 | - | - | 0.57 | +0.34 | 1.10 x 1.00 | 7 |
 | String's last hit | land three hits first | 0.96 | 0.18 | 0.57 | 0.27 | 66 | 37 | 0.68 | -0.13 | 1.10 x 1.00 | 21 |
-| Running punch at 60 | tap M1 while that fast | 1.35 | 0.08 | 0.34 | 0.27 | 54 | 24 | 0.47 | +0.01 | 1.10 x 1.00 | 23 |
-| Running punch at 75 | tap M1 while that fast | 1.69 | 0.08 | 0.34 | 0.27 | 61 | 31 | 0.58 | +0.01 | 1.10 x 1.00 | 26 |
-| Running punch at 100 | tap M1 while that fast | 2.25 | 0.08 | 0.34 | 0.27 | 71 | 42 | 0.75 | +0.01 | 1.10 x 1.00 | 30 |
+| Running punch at 45 | tap M1 while that fast | 1.00 | 0.08 | 0.34 | 0.27 | 48 | 19 | 0.36 | +0.01 | 1.10 x 1.00 | 20 |
+| Running punch at 60 | tap M1 while that fast | 1.11 | 0.08 | 0.34 | 0.27 | 54 | 24 | 0.47 | +0.01 | 1.10 x 1.00 | 23 |
+| Running punch at 75 | tap M1 while that fast | 1.11 | 0.08 | 0.34 | 0.27 | 61 | 31 | 0.58 | +0.01 | 1.10 x 1.00 | 26 |
+| Running punch at 100 | tap M1 while that fast | 1.11 | 0.08 | 0.34 | 0.27 | 71 | 42 | 0.75 | +0.01 | 1.10 x 1.00 | 30 |
 | Dash punch, slowest dash | hold M1, tap Q (spends the dash) | - | - | - | 0.36 | 56 | 26 | 0.50 | - | 1.10 x 1.00 | 26 |
 | Dash punch, fastest dash | hold M1, tap Q (spends the dash) | - | - | - | 0.36 | 75 | 46 | 0.81 | - | 1.10 x 1.00 | 26 |
 
@@ -64,9 +68,10 @@ The arena starts 97 studs in radius and shrinks to 18; a fighter is out 60 studs
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | String hit 1 to 3 | tap M1 | 0.00 | 0.10 | 0.32 | 0.63 | - | - | 0.63 | +0.42 | 1.00 x 0.95 | 7 |
 | String's last hit | land three hits first | 0.95 | 0.19 | 0.56 | 0.30 | 65 | 35 | 0.65 | -0.08 | 1.00 x 0.95 | 22 |
-| Running punch at 60 | tap M1 while that fast | 1.35 | 0.09 | 0.34 | 0.30 | 53 | 23 | 0.45 | +0.05 | 1.00 x 0.95 | 24 |
-| Running punch at 75 | tap M1 while that fast | 1.69 | 0.09 | 0.34 | 0.30 | 59 | 29 | 0.55 | +0.05 | 1.00 x 0.95 | 27 |
-| Running punch at 100 | tap M1 while that fast | 2.25 | 0.09 | 0.34 | 0.30 | 69 | 40 | 0.72 | +0.05 | 1.00 x 0.95 | 32 |
+| Running punch at 45 | tap M1 while that fast | 1.00 | 0.09 | 0.34 | 0.30 | 46 | 18 | 0.34 | +0.05 | 1.00 x 0.95 | 22 |
+| Running punch at 60 | tap M1 while that fast | 1.11 | 0.09 | 0.34 | 0.30 | 53 | 23 | 0.45 | +0.05 | 1.00 x 0.95 | 24 |
+| Running punch at 75 | tap M1 while that fast | 1.11 | 0.09 | 0.34 | 0.30 | 59 | 29 | 0.55 | +0.05 | 1.00 x 0.95 | 27 |
+| Running punch at 100 | tap M1 while that fast | 1.11 | 0.09 | 0.34 | 0.30 | 69 | 40 | 0.72 | +0.05 | 1.00 x 0.95 | 32 |
 | Dash punch, slowest dash | hold M1, tap Q (spends the dash) | - | - | - | 0.40 | 55 | 25 | 0.48 | - | 1.00 x 0.95 | 27 |
 | Dash punch, fastest dash | hold M1, tap Q (spends the dash) | - | - | - | 0.40 | 73 | 44 | 0.78 | - | 1.00 x 0.95 | 27 |
 
@@ -76,9 +81,10 @@ The arena starts 97 studs in radius and shrinks to 18; a fighter is out 60 studs
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | String hit 1 to 3 | tap M1 | 0.00 | 0.11 | 0.34 | 0.63 | - | - | 0.63 | +0.40 | 0.90 x 1.30 | 9 |
 | String's last hit | land three hits first | 1.02 | 0.20 | 0.61 | 0.30 | 70 | 41 | 0.73 | -0.11 | 0.90 x 1.30 | 28 |
-| Running punch at 60 | tap M1 while that fast | 1.35 | 0.09 | 0.36 | 0.30 | 57 | 27 | 0.52 | +0.03 | 0.90 x 1.30 | 30 |
-| Running punch at 75 | tap M1 while that fast | 1.69 | 0.09 | 0.36 | 0.30 | 64 | 34 | 0.63 | +0.03 | 0.90 x 1.30 | 33 |
-| Running punch at 100 | tap M1 while that fast | 2.25 | 0.09 | 0.36 | 0.30 | 75 | 47 | 0.82 | +0.03 | 0.90 x 1.30 | 38 |
+| Running punch at 45 | tap M1 while that fast | 1.00 | 0.09 | 0.36 | 0.30 | 50 | 21 | 0.40 | +0.03 | 0.90 x 1.30 | 26 |
+| Running punch at 60 | tap M1 while that fast | 1.11 | 0.09 | 0.36 | 0.30 | 57 | 27 | 0.52 | +0.03 | 0.90 x 1.30 | 30 |
+| Running punch at 75 | tap M1 while that fast | 1.11 | 0.09 | 0.36 | 0.30 | 64 | 34 | 0.63 | +0.03 | 0.90 x 1.30 | 33 |
+| Running punch at 100 | tap M1 while that fast | 1.11 | 0.09 | 0.36 | 0.30 | 75 | 47 | 0.82 | +0.03 | 0.90 x 1.30 | 38 |
 | Dash punch, slowest dash | hold M1, tap Q (spends the dash) | - | - | - | 0.40 | 59 | 29 | 0.55 | - | 0.90 x 1.30 | 33 |
 | Dash punch, fastest dash | hold M1, tap Q (spends the dash) | - | - | - | 0.40 | 78 | 51 | 0.88 | - | 0.90 x 1.30 | 33 |
 
@@ -88,9 +94,10 @@ The arena starts 97 studs in radius and shrinks to 18; a fighter is out 60 studs
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | String hit 1 to 3 | tap M1 | 0.00 | 0.14 | 0.41 | 0.63 | - | - | 0.63 | +0.36 | 1.15 x 1.00 | 8 |
 | String's last hit | land three hits first | 1.22 | 0.25 | 0.74 | 0.30 | 74 | 45 | 0.79 | -0.19 | 1.15 x 1.00 | 25 |
-| Running punch at 60 | tap M1 while that fast | 1.35 | 0.11 | 0.43 | 0.30 | 60 | 30 | 0.56 | -0.01 | 1.15 x 1.00 | 27 |
-| Running punch at 75 | tap M1 while that fast | 1.69 | 0.11 | 0.43 | 0.30 | 67 | 37 | 0.68 | -0.01 | 1.15 x 1.00 | 30 |
-| Running punch at 100 | tap M1 while that fast | 2.25 | 0.11 | 0.43 | 0.30 | 79 | 52 | 0.88 | -0.01 | 1.15 x 1.00 | 35 |
+| Running punch at 45 | tap M1 while that fast | 1.00 | 0.11 | 0.43 | 0.30 | 53 | 23 | 0.45 | -0.01 | 1.15 x 1.00 | 24 |
+| Running punch at 60 | tap M1 while that fast | 1.11 | 0.11 | 0.43 | 0.30 | 60 | 30 | 0.56 | -0.01 | 1.15 x 1.00 | 27 |
+| Running punch at 75 | tap M1 while that fast | 1.11 | 0.11 | 0.43 | 0.30 | 67 | 37 | 0.68 | -0.01 | 1.15 x 1.00 | 30 |
+| Running punch at 100 | tap M1 while that fast | 1.11 | 0.11 | 0.43 | 0.30 | 79 | 52 | 0.88 | -0.01 | 1.15 x 1.00 | 35 |
 | Dash punch, slowest dash | hold M1, tap Q (spends the dash) | - | - | - | 0.40 | 62 | 32 | 0.60 | - | 1.15 x 1.00 | 30 |
 | Dash punch, fastest dash | hold M1, tap Q (spends the dash) | - | - | - | 0.40 | 82 | 57 | 0.90 | - | 1.15 x 1.00 | 30 |
 
@@ -100,9 +107,10 @@ The arena starts 97 studs in radius and shrinks to 18; a fighter is out 60 studs
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | String hit 1 to 3 | tap M1 | 0.00 | 0.16 | 0.45 | 0.72 | - | - | 0.72 | +0.43 | 1.00 x 1.20 | 11 |
 | String's last hit | land three hits first | 1.35 | 0.29 | 0.83 | 0.34 | 80 | 54 | 0.90 | -0.19 | 1.00 x 1.20 | 34 |
-| Running punch at 60 | tap M1 while that fast | 1.35 | 0.13 | 0.47 | 0.34 | 66 | 36 | 0.66 | +0.01 | 1.00 x 1.20 | 36 |
-| Running punch at 75 | tap M1 while that fast | 1.69 | 0.13 | 0.47 | 0.34 | 73 | 45 | 0.79 | +0.01 | 1.00 x 1.20 | 40 |
-| Running punch at 100 | tap M1 while that fast | 2.25 | 0.13 | 0.47 | 0.34 | 86 | 62 | 0.90 | +0.01 | 1.00 x 1.20 | 47 |
+| Running punch at 45 | tap M1 while that fast | 1.00 | 0.13 | 0.47 | 0.34 | 58 | 28 | 0.53 | +0.01 | 1.00 x 1.20 | 32 |
+| Running punch at 60 | tap M1 while that fast | 1.11 | 0.13 | 0.47 | 0.34 | 66 | 36 | 0.66 | +0.01 | 1.00 x 1.20 | 36 |
+| Running punch at 75 | tap M1 while that fast | 1.11 | 0.13 | 0.47 | 0.34 | 73 | 45 | 0.79 | +0.01 | 1.00 x 1.20 | 40 |
+| Running punch at 100 | tap M1 while that fast | 1.11 | 0.13 | 0.47 | 0.34 | 86 | 62 | 0.90 | +0.01 | 1.00 x 1.20 | 47 |
 | Dash punch, slowest dash | hold M1, tap Q (spends the dash) | - | - | - | 0.46 | 68 | 38 | 0.70 | - | 1.00 x 1.20 | 40 |
 | Dash punch, fastest dash | hold M1, tap Q (spends the dash) | - | - | - | 0.46 | 90 | 68 | 0.90 | - | 1.00 x 1.20 | 40 |
 
@@ -112,9 +120,10 @@ The arena starts 97 studs in radius and shrinks to 18; a fighter is out 60 studs
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | String hit 1 to 3 | tap M1 | 0.00 | 0.13 | 0.40 | 0.57 | - | - | 0.57 | +0.30 | 1.29 x 1.00 | 6 |
 | String's last hit | land three hits first | 1.20 | 0.24 | 0.73 | 0.27 | 60 | 30 | 0.56 | -0.22 | 1.29 x 1.00 | 20 |
-| Running punch at 60 | tap M1 while that fast | 1.35 | 0.11 | 0.42 | 0.27 | 48 | 20 | 0.37 | -0.04 | 1.29 x 1.00 | 22 |
-| Running punch at 75 | tap M1 while that fast | 1.69 | 0.11 | 0.42 | 0.27 | 54 | 24 | 0.47 | -0.04 | 1.29 x 1.00 | 24 |
-| Running punch at 100 | tap M1 while that fast | 2.25 | 0.11 | 0.42 | 0.27 | 64 | 34 | 0.63 | -0.04 | 1.29 x 1.00 | 28 |
+| Running punch at 45 | tap M1 while that fast | 1.00 | 0.11 | 0.42 | 0.27 | 43 | 15 | 0.28 | -0.04 | 1.29 x 1.00 | 19 |
+| Running punch at 60 | tap M1 while that fast | 1.11 | 0.11 | 0.42 | 0.27 | 48 | 20 | 0.37 | -0.04 | 1.29 x 1.00 | 22 |
+| Running punch at 75 | tap M1 while that fast | 1.11 | 0.11 | 0.42 | 0.27 | 54 | 24 | 0.47 | -0.04 | 1.29 x 1.00 | 24 |
+| Running punch at 100 | tap M1 while that fast | 1.11 | 0.11 | 0.42 | 0.27 | 64 | 34 | 0.63 | -0.04 | 1.29 x 1.00 | 28 |
 | Dash punch, slowest dash | hold M1, tap Q (spends the dash) | - | - | - | 0.36 | 50 | 21 | 0.40 | - | 1.29 x 1.00 | 24 |
 | Dash punch, fastest dash | hold M1, tap Q (spends the dash) | - | - | - | 0.36 | 67 | 37 | 0.68 | - | 1.29 x 1.00 | 24 |
 
@@ -124,9 +133,10 @@ The arena starts 97 studs in radius and shrinks to 18; a fighter is out 60 studs
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | String hit 1 to 3 | tap M1 | 0.00 | 0.20 | 0.55 | 0.54 | - | - | 0.54 | +0.19 | 1.10 x 1.00 | 5 |
 | String's last hit | land three hits first | 1.65 | 0.36 | 1.01 | 0.26 | 61 | 31 | 0.59 | -0.40 | 1.10 x 1.00 | 16 |
-| Running punch at 60 | tap M1 while that fast | 1.35 | 0.17 | 0.57 | 0.26 | 50 | 21 | 0.40 | -0.15 | 1.10 x 1.00 | 18 |
-| Running punch at 75 | tap M1 while that fast | 1.69 | 0.17 | 0.57 | 0.26 | 56 | 26 | 0.50 | -0.15 | 1.10 x 1.00 | 20 |
-| Running punch at 100 | tap M1 while that fast | 2.25 | 0.17 | 0.57 | 0.26 | 66 | 36 | 0.66 | -0.15 | 1.10 x 1.00 | 23 |
+| Running punch at 45 | tap M1 while that fast | 1.00 | 0.17 | 0.57 | 0.26 | 44 | 16 | 0.30 | -0.15 | 1.10 x 1.00 | 16 |
+| Running punch at 60 | tap M1 while that fast | 1.11 | 0.17 | 0.57 | 0.26 | 50 | 21 | 0.40 | -0.15 | 1.10 x 1.00 | 18 |
+| Running punch at 75 | tap M1 while that fast | 1.11 | 0.17 | 0.57 | 0.26 | 56 | 26 | 0.50 | -0.15 | 1.10 x 1.00 | 20 |
+| Running punch at 100 | tap M1 while that fast | 1.11 | 0.17 | 0.57 | 0.26 | 66 | 36 | 0.66 | -0.15 | 1.10 x 1.00 | 23 |
 | Dash punch, slowest dash | hold M1, tap Q (spends the dash) | - | - | - | 0.34 | 52 | 22 | 0.43 | - | 1.10 x 1.00 | 20 |
 | Dash punch, fastest dash | hold M1, tap Q (spends the dash) | - | - | - | 0.34 | 69 | 39 | 0.71 | - | 1.10 x 1.00 | 20 |
 
@@ -136,9 +146,10 @@ The arena starts 97 studs in radius and shrinks to 18; a fighter is out 60 studs
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | String hit 1 to 3 | tap M1 | 0.00 | 0.18 | 0.51 | 0.79 | - | - | 0.79 | +0.46 | 1.20 x 1.25 | 12 |
 | String's last hit | land three hits first | 1.53 | 0.33 | 0.94 | 0.38 | 84 | 59 | 0.90 | -0.24 | 1.20 x 1.25 | 38 |
-| Running punch at 60 | tap M1 while that fast | 1.35 | 0.15 | 0.53 | 0.38 | 68 | 39 | 0.71 | -0.01 | 1.20 x 1.25 | 40 |
-| Running punch at 75 | tap M1 while that fast | 1.69 | 0.15 | 0.53 | 0.38 | 76 | 49 | 0.84 | -0.01 | 1.20 x 1.25 | 45 |
-| Running punch at 100 | tap M1 while that fast | 2.25 | 0.15 | 0.53 | 0.38 | 90 | 68 | 0.90 | -0.01 | 1.20 x 1.25 | 52 |
+| Running punch at 45 | tap M1 while that fast | 1.00 | 0.15 | 0.53 | 0.38 | 60 | 30 | 0.57 | -0.01 | 1.20 x 1.25 | 36 |
+| Running punch at 60 | tap M1 while that fast | 1.11 | 0.15 | 0.53 | 0.38 | 68 | 39 | 0.71 | -0.01 | 1.20 x 1.25 | 40 |
+| Running punch at 75 | tap M1 while that fast | 1.11 | 0.15 | 0.53 | 0.38 | 76 | 49 | 0.84 | -0.01 | 1.20 x 1.25 | 45 |
+| Running punch at 100 | tap M1 while that fast | 1.11 | 0.15 | 0.53 | 0.38 | 90 | 68 | 0.90 | -0.01 | 1.20 x 1.25 | 52 |
 | Dash punch, slowest dash | hold M1, tap Q (spends the dash) | - | - | - | 0.50 | 71 | 42 | 0.75 | - | 1.20 x 1.25 | 45 |
 | Dash punch, fastest dash | hold M1, tap Q (spends the dash) | - | - | - | 0.50 | 94 | 74 | 0.90 | - | 1.20 x 1.25 | 45 |
 

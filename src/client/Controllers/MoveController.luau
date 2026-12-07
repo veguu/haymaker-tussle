@@ -25,7 +25,6 @@ local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local ComboInput = require(ReplicatedStorage.Shared.Core.ComboInput)
 local Moves = require(ReplicatedStorage.Shared.Core.Moves)
-local VelocityMeter = require(ReplicatedStorage.Shared.Core.VelocityMeter)
 local Net = require(ReplicatedStorage.Shared.Net)
 local FeelTap = require(ReplicatedStorage.Shared.FeelTap)
 local DashPath = require(script.Parent.Parent.DashPath)
@@ -131,8 +130,16 @@ function MoveController:KnitStart()
 		return Moves.class(cfg.Classes, player:GetAttribute("HT_Class"))
 	end
 
-	local function topSpeed(): number
-		return VelocityMeter.topSpeed(cfg.Meter, movement.Hud.gear)
+	-- The speed a dash leaves its body at: THE BOOST (Moves.dashExit, Dash.BoostExit), eased back to the running speed
+	-- by Momentum.
+	local function exitSpeed(dashSpeed: number): number
+		return Moves.dashExit(
+			cfg.Dash,
+			cfg.Movement.RunSpeed,
+			movement.Hud.speed,
+			dashSpeed,
+			cfg.Movement.MaxSpeed
+		)
 	end
 
 	-- Solid things only: fighters are looked past.
@@ -314,10 +321,7 @@ function MoveController:KnitStart()
 			seconds = distance / speed + 0.08,
 			ground = true,
 			taper = cfg.Dash.Taper,
-			exitSpeed = math.min(
-				math.max(movement.Hud.speed, speed * cfg.Dash.ExitSpeedShare),
-				topSpeed()
-			),
+			exitSpeed = exitSpeed(speed),
 		})
 		dashStarted(character, now, distance / speed, power)
 		send("move", "dash", dir)
@@ -497,7 +501,7 @@ function MoveController:KnitStart()
 			seconds = distance / speed + 0.08,
 			ground = true,
 			taper = cfg.Dash.Taper,
-			exitSpeed = math.min(speed * cfg.Dash.ExitSpeedShare, topSpeed()),
+			exitSpeed = exitSpeed(speed),
 			-- a dash punch stops AT whoever it meets: it used to glide on through them
 			behind = if kind == "dashPunch" then cfg.DashPunch.Behind else nil,
 			contactSpeed = if kind == "dashPunch" then cfg.DashPunch.ContactSpeed else nil,
@@ -751,7 +755,16 @@ function MoveController:KnitStart()
 		ContextActionService:SetTitle(actionName, title)
 	end
 	bind("HaymakerJump", "Space", "Jump", Enum.KeyCode.Space, Enum.KeyCode.ButtonY)
-	bind("HaymakerDash", "Q", "Dash", Enum.KeyCode.Q, Enum.KeyCode.ButtonX)
+	-- The dash is Shift since 2026-12-06 (design/run-and-keys-plan.md): inside it keeps its key name "Q", so the combos
+	-- (Core/ComboInput), the server's hold timing and the feel recorder read it as before. Q is the kit's mobility skill.
+	bind(
+		"HaymakerDash",
+		"Q",
+		"Dash",
+		Enum.KeyCode.LeftShift,
+		Enum.KeyCode.RightShift,
+		Enum.KeyCode.ButtonX
+	)
 	bind("HaymakerBlock", "F", "Block", Enum.KeyCode.F, Enum.KeyCode.ButtonR1)
 
 	-- The body really left the floor in a jump of its own: this flight is recorded from here (where it took

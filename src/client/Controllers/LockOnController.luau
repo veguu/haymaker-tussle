@@ -23,8 +23,9 @@ local LockOn = require(ReplicatedStorage.Shared.Core.LockOn)
 local cfg = GameConfig.LockOn
 local ACTION = "HaymakerLockOn"
 -- A real Alt in Studio makes Windows activate Studio's menu bar, which takes the keyboard away from the game, so
--- Studio also gets a key that does the same job. It isn't bound anywhere else.
-local STUDIO_KEY = Enum.KeyCode.E
+-- Studio also gets a key that does the same job. It isn't bound anywhere else. (E until 2026-12-06, when E became the kit's
+-- attack skill: design/run-and-keys-plan.md. V is the Feel tab's swap key, so Z.)
+local STUDIO_KEY = Enum.KeyCode.Z
 local COMBATANT_TAG = "HT_Combatant"
 -- With Alt held, these are Windows or Roblox shortcuts rather than a press of Alt.
 local SHORTCUT_KEYS = {

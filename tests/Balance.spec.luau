@@ -132,18 +132,16 @@ return {
 	end,
 
 	["a landed running punch cannot be followed at once by another"] = function()
-		-- it keeps LandedSpeedKeep of the puncher's speed, and from the fastest anyone runs that is under the line
-		local top: number = C.Meter.MaxSpeed
+		-- it keeps LandedSpeedKeep of the puncher's speed, and from the fastest anyone runs (a dash's boost, since the
+		-- gear shift went on 2026-12-06) that is under the line
+		local run: number = C.Movement.RunSpeed
+		local top: number = run * C.Dash.BoostExit
 		assert(
 			top * RULES.LandedSpeedKeep < RULES.MomentumSpeed,
 			"the running punch chains into itself from top speed"
 		)
-		assert(
-			RULES.MomentumSpeed
-				> C.Meter.MinSpeed
-					+ (C.Meter.MaxSpeed - C.Meter.MinSpeed) * C.Meter.Start / C.Meter.Max,
-			"ordinary running, with no Shift held, is fast enough for a running punch"
-		)
+		-- plain running throws it (the owner, 2026-12-06: "plain running will have the running punch")
+		assert(RULES.MomentumSpeed <= run, "plain running is too slow for a running punch")
 		-- and missing with it costs more than landing it
 		assert(C.Timing.Momentum.RecoveryMiss >= C.Timing.Momentum.Recovery + 0.2)
 	end,

@@ -192,13 +192,13 @@ HudTheme.Actions = {
 	{
 		id = "uppercut",
 		name = "Uppercut",
-		keys = { mouse = "R", gamepad = "L2" },
+		keys = { mouse = "E", gamepad = "L2" },
 		touchAction = "HaymakerUppercut",
 	},
 	{
 		id = "propel",
 		name = "Dash",
-		keys = { mouse = "T", gamepad = "B" },
+		keys = { mouse = "Q", gamepad = "B" },
 		touchAction = "HaymakerPropel",
 	},
 	{
@@ -209,9 +209,9 @@ HudTheme.Actions = {
 	},
 }
 
--- The controls the window's Moves page lists. Lock-on is E in Studio, because Alt there opens Studio's
+-- The controls the window's Moves page lists. Lock-on is Z in Studio, because Alt there opens Studio's
 -- menu bar.
-local lockKey = if RunService:IsStudio() then "E" else "Alt"
+local lockKey = if RunService:IsStudio() then "Z" else "Alt"
 HudTheme.Guide = {
 	mouse = {
 		{
@@ -219,12 +219,16 @@ HudTheme.Guide = {
 			action = "Punch: a 4-hit string. The first three stun and drag them, the fourth knocks them away.",
 		},
 		{
-			key = "R",
+			key = "E",
 			action = "Your class's attack. Hold it for up to 3 seconds, let go to throw it.",
 		},
 		{
-			key = "T",
+			key = "Q",
 			action = "Your class's move. Can't be used while stunned.",
+		},
+		{
+			key = "Shift",
+			action = "Dash: a burst, then a moment of extra speed. Hold W to run.",
 		},
 		{
 			key = "Space",
