@@ -184,6 +184,10 @@ the one thing no trace can judge.
 - How the kits' own skills fit the cancel table. I'd start with all of them as "can be cancelled into after a landed
   hit, cannot be cancelled out of".
 - Bots: `Core/BotBrain` presses keys through the same rules, so it will need a pass to use the new links.
+  **Wrong (checked after the build):** bots don't press keys. `BotBrain` only steers and decides when to punch, and
+  `CombatService:PunchAs` throws the punch directly. They have never dashed, jumped, used the uppercut or used a
+  skill, so this pass changed nothing for them. Teaching them the links would be new bot behaviour, a design piece of
+  its own.
 
 ## How to judge it (your acceptance check)
 
