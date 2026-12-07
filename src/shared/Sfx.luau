@@ -338,4 +338,19 @@ function Sfx.stop(sound: Sound?)
 	end
 end
 
+--- Fade a playing sound out over `seconds` and then remove it: for a sound cut off by the next one of its kind,
+--- without the click of a dead stop. Does nothing to a sound that is already gone.
+function Sfx.fadeOut(sound: Sound?, seconds: number)
+	if not sound then
+		return
+	end
+	pcall(function()
+		if not sound.Parent or not sound.IsPlaying then
+			return
+		end
+		TweenService:Create(sound, TweenInfo.new(seconds), { Volume = 0 }):Play()
+		Debris:AddItem(sound, seconds + 0.05)
+	end)
+end
+
 return Sfx

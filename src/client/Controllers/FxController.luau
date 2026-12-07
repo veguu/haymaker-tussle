@@ -18,6 +18,7 @@ local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local MoveFxConfig = require(ReplicatedStorage.Shared.Config.MoveFxConfig)
 local MoveFxScale = require(ReplicatedStorage.Shared.Core.MoveFxScale)
+local SwingSound = require(ReplicatedStorage.Shared.Core.SwingSound)
 local Sfx = require(ReplicatedStorage.Shared.Sfx)
 local GroundBreak = require(ReplicatedStorage.Shared.Core.GroundBreak)
 local Abilities = require(ReplicatedStorage.Shared.Config.Abilities)
@@ -811,10 +812,16 @@ function FxController:LaunchTrail(target: Model)
 end
 
 local SWING_RIBBON_LIFE = 0.1 -- seconds each bit of a swing's ribbon lasts (the reference erases it in 4 to 6 frames)
+-- Each body has ONE swing voice: a new swing cuts off what is left of the one before (a punch taken back for an
+-- uppercut or a dash punch, the tail of the string's last swing), as each of the ultimate's punches cuts off the last
+-- (Fx/UltimateFx). The cut is a short fade, not a dead stop, so it never clicks.
+local swingVoices: { [Model]: Sound? } = setmetatable({}, { __mode = "k" }) :: any
+local SWING_CUT_SECONDS = 0.06
 
 --- A swing: its sound, played as soon as the punch starts, and the ribbon its fist or foot leaves in
---- the air (Fx/SwingTrailFx). The spark is kept for punches that land (HitBurst).
-function FxController:Swing(character: Model)
+--- the air (Fx/SwingTrailFx). The spark is kept for punches that land (HitBurst). `weight` (Core/SwingSound) says
+--- which ONE sound it makes; left out, it is a light one.
+function FxController:Swing(character: Model, weight: SwingSound.Weight?)
 	local anim = Knit.GetController("AnimController")
 	-- An M1 of one of the four kits shows its own windup tell and, at the strike, its own swing (Fx/M1/M1Play);
 	-- any other swing (the kits' specials) keeps the old ribbon.
@@ -840,10 +847,15 @@ function FxController:Swing(character: Model)
 	end
 	local root = character:FindFirstChild("HumanoidRootPart")
 	if root then
-		-- Heavy: a low whoosh with a thud in it that peaks as the punch goes active, over the old
-		-- swing's air, pitched down.
-		Sfx.play("swing_heavy", root, PITCH_VARY, { pitch = 0.88, volume = 0.5 })
-		Sfx.play("punch_swing", root, PITCH_VARY, { pitch = 0.85, volume = 0.55 })
+		-- ONE sound per swing (the owner, 2026-12-07: "Yes, one swing"); until then every punch layered both.
+		-- Heavy (the string's last punch, the moves and the skills): the owner's heavy woosh, at the pitch they picked
+		-- it at (it had been played at 0.88). Light (the string's first punches): the old punch swing, as it was,
+		-- until a light swing is picked for it.
+		Sfx.fadeOut(swingVoices[character], SWING_CUT_SECONDS)
+		local voice = if weight == "heavy"
+			then Sfx.play("swing_heavy", root, PITCH_VARY, { volume = 0.5 })
+			else Sfx.play("punch_swing", root, PITCH_VARY, { pitch = 0.85, volume = 0.55 })
+		swingVoices[character] = voice
 	end
 end
 
@@ -1221,8 +1233,14 @@ function FxController:KnitStart()
 				string.match(value, "^([^|]*)|([^|]*)|([^|]*)|?([^|]*)")
 			local anim = Knit.GetController("AnimController")
 			anim:SetCharge(character, tonumber(charge) or 0)
-			anim:PlaySwing(character, side or "Right", nil, tonumber(step))
-			self:Swing(character)
+			-- (an empty field matches as "", not nil)
+			local swingSide = if side and side ~= "" then side else "Right"
+			anim:PlaySwing(character, swingSide, nil, tonumber(step))
+			-- the same one swing sound a real one makes (Core/SwingSound)
+			self:Swing(
+				character,
+				SwingSound.weight(swingSide, tonumber(step), GameConfig.Punch.ComboHits)
+			)
 			local target = targetName
 				and targetName ~= ""
 				and workspace:FindFirstChild(targetName, true)

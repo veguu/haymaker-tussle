@@ -23,6 +23,7 @@ local HitRules = require(ReplicatedStorage.Shared.Core.HitRules)
 local M1Play = require(script.Parent.Parent.Fx.M1.M1Play)
 local Moves = require(ReplicatedStorage.Shared.Core.Moves)
 local Combat = require(ReplicatedStorage.Shared.Core.Combat)
+local SwingSound = require(ReplicatedStorage.Shared.Core.SwingSound)
 local Net = require(ReplicatedStorage.Shared.Net)
 local FeelTap = require(ReplicatedStorage.Shared.FeelTap)
 
@@ -350,7 +351,7 @@ function CombatController:KnitStart()
 		local swing = nextSide
 		holdShown = false
 		anim:PlaySwing(character, swing, windup, if air then nil else step)
-		fx:Swing(character)
+		fx:Swing(character, SwingSound.weight(swing, step, punchCfg.ComboHits))
 		M1Play.step(character, if air then nil else step)
 		nextSide = Combat.nextSwing(nextSide)
 		-- A momentum punch keeps the puncher's running speed: only the chain slows them to
@@ -424,7 +425,7 @@ function CombatController:KnitStart()
 		recovery = 0
 		endlag:Start("AirShot", CombatConfig.specialLead("AirShot"))
 		anim:PlaySwing(character, "Charged", 0.05)
-		fx:Swing(character)
+		fx:Swing(character, SwingSound.weight("Charged", nil, punchCfg.ComboHits))
 		if specialRequest then
 			specialRequest:FireServer("air", aim)
 		end
@@ -568,7 +569,7 @@ function CombatController:KnitStart()
 		holdAt = nil
 		holdShown = false -- this swing takes over the drawn-back arm; left on, the next frame would cancel it
 		anim:PlaySwing(character, side, windup)
-		fx:Swing(character)
+		fx:Swing(character, SwingSound.weight(side, nil, punchCfg.ComboHits))
 		self.PunchEvent:Fire("thrown")
 		return true
 	end
@@ -644,7 +645,7 @@ function CombatController:KnitStart()
 			windup + punchCfg.ActiveSeconds + (if move.cfg.Cast then move.cfg.Cast.Lead or 0 else 0)
 		)
 		anim:PlaySwing(character, side, windup)
-		fx:Swing(character)
+		fx:Swing(character, SwingSound.weight(side, nil, punchCfg.ComboHits))
 		if move.cfg.Roots ~= false then
 			movement:HeavyKickStarted(windup + move.cfg.RootAfter)
 		end
@@ -950,7 +951,14 @@ function CombatController:KnitStart()
 				-- read which clip it is (Fx/M1/M1Play), so they must run after it whichever listener fires first.
 				task.defer(function()
 					if attacker.Parent then
-						fx:Swing(attacker)
+						fx:Swing(
+							attacker,
+							SwingSound.weight(
+								side,
+								if type(step) == "number" then step else nil,
+								punchCfg.ComboHits
+							)
+						)
 						M1Play.step(attacker, if type(step) == "number" then step else nil)
 						fx:KitSwing(attacker, side)
 					end

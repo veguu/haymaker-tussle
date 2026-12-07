@@ -26,7 +26,7 @@ it is heard at the same level everywhere.
 
 ## What reading the code turned up (read these first)
 
-**1. Every punch plays TWO whooshes at once, and one of them is the heavy woosh.** `FxController:Swing` runs on every
+**1. DONE 2026-12-07 (the owner: "Yes, one swing"): each swing now plays ONE sound (`Core/SwingSound`), heavy for the string's last punch, momentum punches, the air shot, the uppercut, the dash punch, held releases and a clash win, light otherwise, and each body has one swing voice (a new swing fades the last over 0.06 s). The light sound is the old punch swing until a pick replaces it. What was found:** Every punch plays TWO whooshes at once, and one of them is the heavy woosh. `FxController:Swing` runs on every
 M1 of the string, the air shot, the held punch's release, the swing of a won clash and the kit swings. Each time it
 plays `swing_heavy` (the owner's pick from round swing_pick, "heavy woosh", 1.96 s long) at pitch 0.88 and volume 0.5,
 and `punch_swing` ("Punch Swing Special", 0.42 s, never judged) at pitch 0.85 and volume 0.55, together. The owner
