@@ -122,30 +122,30 @@ UP = {
     # (attempt 11. R, L: the fists; RE, LE: where the top of each arm goes, all in torso space.)
     # 4: the drop starts in the knees and the chest; the right hand sinks down the front, the left tucks in to the face
     4: dict(yaw=-24, lean=16, sink=-0.44, fwd=0.08, tip_=5, R=(1.45, -0.45, -0.95), RE=(1.55, 0.6, 0.35),
-            L=(-0.55, 1.05, -1.6), LE=(-1.3, -0.35, -0.55), look=(14, 12)),
+            L=(-0.4, 1.3, -1.45), LE=(-1.25, -0.3, -0.45), look=(14, 12)),
     # 7: the coil: turned away, folded over the front knee, the right fist low by the hip (never behind it), head down
-    7: dict(yaw=-33, lean=26, sink=-0.66, fwd=0.16, tip_=9, R=(1.45, -0.95, -0.45), RE=(1.6, 0.95, 0.1),
-            L=(-0.45, 1.1, -1.5), LE=(-1.25, -0.35, -0.45), look=(20, 16)),
+    7: dict(yaw=-33, lean=31, sink=-0.66, fwd=0.16, tip_=9, R=(1.45, -0.95, -0.45), RE=(1.6, 0.95, 0.1),
+            L=(-0.2, 1.45, -1.25), LE=(-1.2, -0.25, -0.3), look=(20, 16)),
     # 9: the legs drive and the hips turn through; the fist comes forward and up out of the low hook of the J (one curve from
     # the coil to the hit, no corner), the forearm tilting up
-    9: dict(yaw=-4, lean=13, sink=-0.52, fwd=0.12, tip_=3, R=(0.95, -0.15, -0.95), RE=(1.4, 0.85, 0.3),
-            L=(-0.6, 0.95, -1.4), LE=(-1.3, -0.4, -0.35), look=(4, 6)),
+    9: dict(yaw=-4, lean=13, sink=-0.52, fwd=0.12, tip_=3, R=(1.02, -0.55, -0.72), RE=(1.6, 0.9, -0.02),
+            L=(-0.55, 0.85, -1.3), LE=(-1.3, -0.5, -0.3), look=(4, 6)),
     # 11: THE HIT (attempt 13). one tall line, the chest still turning through it (18 of its 33 degrees; the rest carries the
     # fist on); the forearm stands up in front of the right shoulder, the fist at the target's chin; the left hand at the chest
     11: dict(yaw=18, lean=-3, sink=-0.56, fwd=0.05, tip_=-3, R=(0.85, 1.3, -1.45), RE=(1.3, -0.4, -0.45),
-             L=(-0.75, 0.7, -1.3), LE=(-1.35, -0.36, -0.25), look=(-12, -5)),
+             L=(-0.95, 0.15, -1.05), LE=(-1.5, 0.3, 0.6), look=(-12, -5)),
     # 14: the follow-through, one path on from the hit: the chest keeps turning (to 30) and leaning back, the body finishes its
     # rise, and the fist carries on up and on along its arc (attempt 14: about 1.9 studs in three frames, as the approved
     # uppercut's follow-through travels) to finish high above the head's front
-    14: dict(yaw=30, lean=-11, sink=-0.54, fwd=0.03, tip_=-6, R=(0.7, 2.7, -1.3), RE=(1.1, 0.75, -0.4),
-             L=(-0.77, 0.68, -1.28), LE=(-1.35, -0.33, -0.26), look=(-21, -9)),
+    14: dict(yaw=30, lean=-11, sink=-0.54, fwd=0.03, tip_=-6, R=(0.7, 2.65, -1.7), RE=(1.1, 0.7, -0.75),
+             L=(-1.0, 0.05, -0.95), LE=(-1.5, 0.25, 0.6), look=(-21, -9)),
     # 23: the hold drifts ONE way, slowly: the chest turns a little more, the fist goes a little higher and back, and the weight
     # sinks under it
-    23: dict(yaw=33, lean=-13, sink=-0.60, fwd=0.0, tip_=-7, R=(0.74, 2.85, -1.1), RE=(1.1, 0.88, -0.38),
-             L=(-0.8, 0.76, -1.34), LE=(-1.35, -0.4, -0.27), look=(-21, -7)),
+    23: dict(yaw=33, lean=-13, sink=-0.60, fwd=0.0, tip_=-7, R=(0.74, 2.8, -1.5), RE=(1.1, 0.83, -0.7),
+             L=(-0.98, 0.2, -1.05), LE=(-1.5, 0.3, 0.6), look=(-21, -7)),
     # 31: the recovery: the weight sinks back first (below the stance), the chest unwinds; the arm is still high
     31: dict(yaw=8, lean=6, sink=-0.50, fwd=0.03, tip_=-1, R=(0.95, 1.45, -1.45), RE=(1.3, -0.35, -0.5),
-             L=(-0.9, 0.95, -1.7), LE=(-1.4, -0.5, -0.5), look=(-6, 2)),
+             L=(-0.95, 0.75, -1.55), LE=(-1.45, 0.2, 0.3), look=(-6, 2)),
     # 38: nearly home; the body is there before the arm
     38: dict(yaw=-8, lean=8, sink=-0.30, fwd=0.0, tip_=0, R=(1.0, 1.2, -1.65), RE=(1.38, -0.32, -0.45), L=None, LE=None, look=(8, 4)),
 }
@@ -157,6 +157,12 @@ def between(a, b, u):
 # 12: the follow-through's breakdown: 55% of the way to 14 one frame after the hit, so the fist slows over three frames
 # (about 1.05, 0.55, 0.3 studs) as the approved uppercut's does, instead of braking on one curve
 UP[12] = between(UP[11], UP[14], 0.55)
+# 10: the drive's breakdown: a rigid arm swung from hanging (9) to standing (11) points straight forward half way, so the fist
+# would poke out past the target and then turn up (an L). Here the elbow drops and the fist rises close under the hit point
+# (a J). The arm's top slides about 1.4 off the shoulder for this one fast frame (vault: R6 parts may slide when it looks
+# more real); BREAKDOWNS may slide to 1.5.
+UP[10] = dict(between(UP[9], UP[11], 0.5), R=(0.95, 0.42, -1.22), RE=(1.45, -0.57, -0.33))
+BREAKDOWNS = {10, 12}
 UP = dict(sorted(UP.items()))
 UP_END = 44
 UP_SPEED = {9: (None, 1.5), 11: ('"carry"', None)}  # the drive arrives fast at the hit and leaves it as fast (E.key's speeds)
@@ -201,7 +207,7 @@ if __name__ == "__main__":
         dr = np.linalg.norm((t @ [0.5, -1, 0, 1])[:3] - FEET["Right Leg"]); dl = np.linalg.norm((t @ [-0.5, -1, 0, 1])[:3] - FEET["Left Leg"])
         inb = through(w)
         print("%3d   | %5.2f %5.0f %5.0f | %5.2f %5.2f %5.2f | %.2f %.2f | %.2f %.2f | " % (f, t[1, 3], math.degrees(math.atan2(t[0, 2], t[2, 2])), math.degrees(math.atan2(-t[2, 1], t[1, 1])), *h, m.get("R", 0), m.get("L", 0), dr, dl) + inb)
-        if max(dr, dl) > 2.0 or max(m.get("R", 0), m.get("L", 0)) > 1.15 or inb: bad.append(f)
+        if max(dr, dl) > 2.0 or max(m.get("R", 0), m.get("L", 0)) > (1.5 if f in BREAKDOWNS else 1.15) or inb: bad.append(f)
     if bad: sys.exit("REFUSED: a leg would leave its hip, or an elbow slides further off its shoulder than the stance's (1.15), or an arm is inside the body, at frames %s" % bad)
     os.makedirs(os.path.join(HERE, "out", "bruiser"), exist_ok=True)
     with open(os.path.join(HERE, "out", "bruiser", name + "_keys.luau"), "w", encoding="utf-8", newline="\n") as o:
