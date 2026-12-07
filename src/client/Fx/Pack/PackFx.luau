@@ -49,6 +49,7 @@ type Effect = {
 	keep: { string }?, -- if given, ONLY emitters whose name holds one of these stay: one layer picked out of an original
 	count: number?, -- each layer releases this many times its own count
 	tint: Color3?, -- every layer is this one colour, in place of a ramp
+	opacity: number?, -- every layer is this many times as opaque (its 1 - Transparency, never past solid)
 	speed: number?, -- every layer is thrown this many times as fast (below 1: it piles up near where it starts)
 	glow: number?, -- no layer glows more than this: glowing smoke disappears on a bright floor
 	lead: number?, -- seconds of the original's own wind-up to skip: our move has its own
@@ -202,17 +203,21 @@ local EFFECTS: { [string]: Effect } = {
 		tint = Color3.fromRGB(205, 203, 199),
 		glow = 0,
 	},
-	-- ONE layer of "fancyslash" (its ground smoke, "Pure White Fog"), in icy white: the low cold mist that follows
-	-- Frost's slide, one release every 1.5 studs. Picked by the owner from six fogs filmed along the real slide
-	-- (study/refs/vfx_specials/frost/mist_board/mist_board.jpg, A), 2026-12-06: "A follows the body". As on that board:
-	-- grown so its largest puff is 4.5 studs (its own is 2), one puff per release. NOT IN USE YET: two builds failed
-	-- review and the board was filmed with a rejected start cloud in shot (see KitFx frostDash).
+	-- ONE layer of "fancyslash" (its ground smoke, "Pure White Fog"): the low cold mist beside Frost's slide (KitFx
+	-- frostDash). The owner's pick from six fogs filmed along the real slide
+	-- (study/refs/vfx_specials/frost/mist_board/mist_board.jpg, A), 2026-12-06: "A follows the body"; then "A third
+	-- stronger" and "Beside the trail". As on that board it is grown so its largest puff is 4.5 studs (its own is 2) and
+	-- lets out one puff per release; each puff is a third more opaque than the artist's. It is thrown a quarter as fast
+	-- as the artist's, so the puffs stay by the trail's edge and drift out (grown, at full speed they flew up to 10 studs
+	-- off). Cold white with a blue lean: on the green grass a plain near-white read as grey-beige dust.
 	WhiteFog = {
 		file = "WhiteFog",
 		scale = 2.25,
 		keep = { "white fog" },
 		count = 0.1,
-		tint = Color3.fromRGB(226, 238, 247),
+		speed = 0.25,
+		tint = Color3.fromRGB(214, 232, 250),
+		opacity = 4 / 3,
 		glow = 0,
 	},
 	-- "clorinde skill remake": a violet shot's impact, for the Trickster's counter.
@@ -343,6 +348,17 @@ local function make(effect: Effect): Model?
 			if effect.count then
 				local own = tonumber(item:GetAttribute("EmitCount")) or 1
 				item:SetAttribute("EmitCount", math.round(own * effect.count))
+			end
+			if effect.opacity then
+				local keys = {}
+				for _, key in item.Transparency.Keypoints do
+					local shown = math.min((1 - key.Value) * effect.opacity, 1)
+					table.insert(
+						keys,
+						NumberSequenceKeypoint.new(key.Time, 1 - shown, key.Envelope)
+					)
+				end
+				item.Transparency = NumberSequence.new(keys)
 			end
 			if effect.tint then
 				item.Color = ColorSequence.new(effect.tint)

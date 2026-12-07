@@ -13,6 +13,7 @@ local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
 
 local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local Lib = require(ReplicatedStorage.Shared.Config.VfxLibrary)
@@ -588,6 +589,14 @@ local function glacier(_character: Model, root: BasePart, look: Vector3)
 	end)
 end
 
+-- The low cold mist beside Frost's slide (PackFx's WhiteFog, see frostDash).
+local FROST_MIST_STEP = 1.5 -- studs slid between puffs, as on the board the owner picked from
+local FROST_MIST_MOVING = 20 -- studs a second: the approved ice trail's own measure of the slide (FrostFx TRAIL_MOVING)
+local FROST_MIST_HOST = Vector3.new(2, 0.4, 2) -- the flat part each edge's fog sits on, as on the board
+local FROST_MIST_SIDE = 3 -- studs from the path's middle to where the mist rises: the ice trail is about 6 wide
+local FROST_MIST_HOSTS = 6 -- parts the puffs come off in turn: a slow frame (5 studs) lets out about 4 puffs
+local FROST_MIST_LONGEST = 1.5 -- seconds: the mist gives up if the slide somehow never ends
+
 local function frostDash(_character: Model, root: BasePart, look: Vector3)
 	local cfg = specials.FrostDash
 	sound("ice_freeze", root)
@@ -600,12 +609,83 @@ local function frostDash(_character: Model, root: BasePart, look: Vector3)
 	-- under any tint). The source is wrong for a cold white smoke; the owner picks one from the filmed fog board.
 	-- GONE 2026-12-06: three layers fired every 0.04 s along the path ("frost trail", "frost glints", "frost sheet",
 	-- added 2026-12-03 on top of the approved trail). With the wake in FrostFx they made the row of glowing blue balls
-	-- behind the body. NOT YET: the low cold mist the owner picked to follow the body ("A follows the body", from a
-	-- filmed board; the layer is PackFx's WhiteFog). Two builds failed review, and the board turned out to have been
-	-- filmed with a rejected start cloud still in the game, so most of the haze seen in A was that cloud. Fog A alone
-	-- barely reads. Two more builds, "a third stronger" as the owner asked, failed too: one twice as heavy as A, then
-	-- one lost over the ice, which now reaches the body, so white mist lies on white ice. It waits for the owner's word
-	-- on where the mist should sit.
+	-- behind the body.
+	-- The low cold mist: ONE layer of an artist's effect, fog A of the board the owner picked from ("A follows the
+	-- body", 2026-12-06), a third stronger ("A third stronger"), rising from the ice trail's two edges and drifting out
+	-- over the grass ("Beside the trail"), since on the white ice it cannot be seen. One puff for every FROST_MIST_STEP
+	-- studs slid, from the left and right edge in turn, from the moment the body starts sliding until it slows out of
+	-- the slide: the same measure the approved trail uses, so the mist runs the trail's whole length. Each puff comes
+	-- off a flat part on the floor at the edge, facing away from the path: its box spreads the puffs and its front
+	-- throws them outward. The parts take turns (odd ones the right edge, even ones the left), so no part is moved
+	-- twice in one frame even when a slow frame lets out several puffs, which would pile them where it last stood.
+	local edges: { BasePart } = {}
+	for _ = 1, FROST_MIST_HOSTS do
+		local fog = PackFx.layer("WhiteFog")
+		if not fog then
+			for _, edge in edges do
+				edge:Destroy()
+			end
+			return
+		end
+		local host = Instance.new("Part")
+		host.Name = "HT_FrostMist"
+		host.Anchored = true
+		host.CanCollide = false
+		host.CanQuery = false
+		host.CanTouch = false
+		host.Transparency = 1
+		host.Size = FROST_MIST_HOST
+		host.CFrame = CFrame.new(floorAt(root.Position) + UP * 0.4)
+		fog.Parent = host
+		host.Parent = Workspace
+		table.insert(edges, host)
+	end
+	-- Counted from where the body stood at the key, and each puff let out at its own point along the path: one frame
+	-- can carry the body 5 studs (measured at the start of the slide), and counting from the first frame's spot left
+	-- the slide's first stretch bare.
+	local last = root.Position
+	local owed = 0 -- studs along the path to the next puff
+	local slid = false
+	local turn = 1
+	every(FROST_MIST_LONGEST, function()
+		if not root.Parent then
+			return false
+		end
+		local moving = root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)
+		local at = root.Position
+		if moving.Magnitude <= FROST_MIST_MOVING then
+			if slid then
+				return false -- slowed out of the slide: the mist ends where the trail does
+			end
+			return
+		end
+		slid = true
+		local path = (at - last) * Vector3.new(1, 0, 1)
+		local length = path.Magnitude
+		local ahead = if length > 0.01 then path.Unit else moving.Unit
+		local right = ahead:Cross(UP)
+		while owed <= length do
+			local out = right * (if turn % 2 == 1 then 1 else -1)
+			local edge = floorAt(last + ahead * owed) + UP * 0.4 + out * FROST_MIST_SIDE
+			local host = edges[turn]
+			host.CFrame = CFrame.lookAt(edge, edge + out)
+			local fog = host:FindFirstChildWhichIsA("ParticleEmitter")
+			if fog then
+				fog:Emit(1)
+			end
+			turn = turn % FROST_MIST_HOSTS + 1
+			owed += FROST_MIST_STEP
+		end
+		owed -= length
+		last = at
+		return
+	end)
+	-- the last puffs live 1.3 s
+	later(FROST_MIST_LONGEST + 1.5, function()
+		for _, edge in edges do
+			edge:Destroy()
+		end
+	end)
 end
 
 -- ---- TEMPEST -------------------------------------------------------------------------------------------------------
