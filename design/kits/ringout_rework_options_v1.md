@@ -171,3 +171,14 @@ Each change touches `CombatConfig.Specials` (numbers), `SpecialService` (the ser
 (`tests/Balance.spec.luau`). Effects and animations follow the moves later: the effects remake waits for each kit's
 moves to settle. I can test that a move does what it says and measure how far it throws. I can't judge how it feels
 in a real fight: that is the owner's play test.
+
+## The owner's picks (2026-12-06)
+
+- **Side effects of a mobility move:** "anything is fine. i just want the FOCUS of the move to be mobility. whehter
+  or not the move does something offensively or not doesnt matter, i just want it to MAINLY be movement". So a T
+  move may keep a freeze, a pull, firecrackers or a hit, as long as the movement is the main thing. Gut Punch and
+  Charge can keep a smaller hit at the end; their run becomes the point of the move.
+- **Inferno T:** Jet dash.
+- **Beast T:** Claw drag.
+- **Trickster R:** Afterimage strike (option a).
+- Still open: whether the uppercut, slam, counter, dash punch and ultimates are part of this, and the order of work.
