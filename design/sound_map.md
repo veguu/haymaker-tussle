@@ -9,8 +9,8 @@ candidate for another until it is heard blind FOR that role: the same sound has 
 
 ## 1. Roles already settled by the owner's ear (leave alone)
 
-- `fire_blast` (Inferno's fireball burst): FireHit, swapped in on 2026-12-06 (commit edbfa46, marked good for this role).
-  FireBurst2 and Explosion3 were marked good for it too: the private "Fireball sound pick" page asks which one to keep.
+- `fire_blast` (Inferno's fireball burst): Explosion3 since 2026-12-06, the owner's pick heard blind beside FireHit,
+  FireBurst2 and the old sound ("probably the best"; FireHit good; FireBurst2 "more like a throw than a hit").
 - `trick_whoosh` (Trickster's feint): combat_weapon_whoosh4, swapped in the same day (marked good for this role).
 - `fire_launch`, `bruiser_quake`: the current sounds were marked good blind for their roles.
 - `m1_hit`, `m1_finish`, `ult_haymaker`: the owner's own picks from the punch rounds (2026-11-17).
