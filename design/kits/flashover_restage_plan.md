@@ -559,3 +559,12 @@ farther leg just reaches its hip. The fist rises from behind the hip at 41 and l
 carries on 0.25 into the press by 52. Quick checks: 0 sole errors over 0.03, no foot ahead of its leg top, no still of 6
 frames, roughness 0.014. A first film went out with the Life strip placed at frame 0 (its keys played 52 frames early);
 caught by a mute test before the reviewer finished, rebuilt with the strip at its own keys, and re-filmed.
+
+**Build 3 thrown away (reviewer RESTART, 2026-12-07).** Why it failed as a whole: the poses were solved by script
+(heights by bisection, feet snapped in a loop), never posed and judged from the film cameras. So the off arm still went
+forward and then into the torso and thigh, the rear leg lay out at 50 degrees with the torso cutting into its top, and the
+Auto handles on the contact looped the fist 0.6 over the stomach. Build 4 route: type every key's height and pose by hand,
+render each key pose from both review cameras and judge it before filming; the off arm starts low by the hip (never a
+guard) and keeps measured clearance outside the thigh; chest leads at 44, the arm lands at 47 on clamped handles and stays
+within 0.1 through 119; the rear foot sits nearer (leg near the pros' range); the body lifts a little at contact; the legs
+act (front toe pivot on the drive, the rear foot steps in on the recovery).

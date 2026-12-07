@@ -1,28 +1,24 @@
-"""InfUlt (Flashover), the ATTACKER, keyed in BLENDER (Eclipse dropped 2026-12-06; no copied clip). Build 3.
+"""InfUlt (Flashover), the ATTACKER, keyed in BLENDER (Eclipse dropped 2026-12-06; no copied clip). Build 4.
 
   blender.exe -b --factory-startup --python-exit-code 1 --python animations/hand/flashover_attacker.py -- <tag>
 
-Builds 1 and 2 were thrown away. Build 1 was a falling plank. Build 2 (reviewer RESTART) was typed pose sets with legs
-solved per frame and clamped stops on every key: the body stopped dead on contact, the holds were statues, and the off arm
-went forward into the belly.
+Builds 1-3 were thrown away: a falling plank (1); typed pose sets with per-frame legs that stopped dead and froze (2);
+poses solved by script (heights by bisection), so the off arm went forward and into the body, the rear leg lay out at 50
+degrees and Auto handles looped the fist over the stomach (3).
 
-What is keyed, and by what (nothing here computes motion frame by frame):
-- THE BODY (torso, head, arms): key poses in an animator's terms (punch_clip's lean, bank, turn, fwd, side; the fist aimed in
-  the world; the head's nod and turn). One bezier F-curve per channel. Through the strike and the press the handles are Auto
-  (the motion runs through the contact and carries into the press); elsewhere Auto Clamped.
-- THE LIFE: an additive NLA layer on the torso and head, hand-keyed swings through the sink-in (52-119) and the held
-  follow-through (128-176). Nothing in the body stands still.
-- THE FEET: a control per foot (an empty in root space), keyed at the stance and at the punch stance (they change at 30,
-  inside the vanish). Each leg stands on its control (Copy Transforms) and aims its top at the hip (Damped Track), like an IK
-  foot. Each key's foot is set down by snapping its lowest corner to the floor.
-- The torso's height at each key is set so the farther leg just reaches its hip (an R6 leg shows a knee bend by its top
-  sliding into the hip, never by a gap).
+Build 4: every key's height and pose is typed by hand and judged from renders of both review cameras before filming.
+- THE BODY: key poses on bezier F-curves, Auto Clamped everywhere (the fist lands at 47 and stays put). The chest leads at
+  44 (turned through while the arm is still under the shoulder); the arm lands at 47; the body lifts a little at contact.
+- THE OFF ARM: low by the left hip from the reappearance (never a guard), drawn back outside the thigh to peak at 47.
+- THE LIFE: an additive NLA layer on the torso and head through the press and the follow-through.
+- THE LEGS: foot controls the legs stand on (Copy Transforms) and aim from (Damped Track to the hip points). The rear foot
+  sits nearer than build 3 (a split near the pros' range). The front foot pivots on its ball through the drive (toe turn);
+  after the release the rear foot steps in (lifted mid-step). Keys on the floor are set down by their lowest corner.
 
 The plan: design/kits/flashover_restage_plan.md ("Build 6 plan: teleport and gut punch", "Counter-pull reference", the last
 sections). Beats at 60 fps: lit stance 0-18, GO 18, hidden 19-40, reappears coiled 41, HIT 47 (the target's stomach), BOOM
-101, RELEASE 119, END 176. References: the owner's blue punch (YSf3yNcJFyA 20.2-22.2 s) for the low bent body and the fist
-dug upward into the gut; the P1 cross punch (X1SlPWUjW3k) for the off arm snapping back past the ribs to finish behind the
-body line outside the thigh, peaking with the punch.
+101, RELEASE 119, END 176. References: the owner's blue punch (YSf3yNcJFyA 20.2-22.2 s): bent forward, head down at the
+target's chest, off arm low by the hip; the P1 cross (X1SlPWUjW3k): the off arm snaps back past the ribs with the punch.
 """
 import json
 import math
@@ -44,60 +40,76 @@ TAG = sys.argv[sys.argv.index("--") + 1] if "--" in sys.argv else "A3"
 GO, APPEAR, HIT, BOOM, RELEASE, END = 18, 41, 47, 101, 119, 176
 PARTS = ("Torso", "Head", "Right Arm", "Left Arm", "Right Leg", "Left Leg")
 
-# ---------------------------------------------------------------- the feet (root space: x right, z back) and the toes' turn
-FEET = {
-    "stance": {"Left Leg": ((-0.62, -0.02), 6), "Right Leg": ((0.62, 0.62), -18)},
-    # under the body: the front foot just behind its hip, the rear one back and out (the reviewer: feet near the hips)
-    "punch": {"Left Leg": ((-0.85, 0.32), 10), "Right Leg": ((0.95, 1.00), -22)},
+# ---------------------------------------------------------------- the feet (root space: x right, z back)
+# per leg: (frame, (x, z), toe turn, lift above the floor)
+STANCE = {"Left Leg": ((-0.62, -0.02), 6), "Right Leg": ((0.62, 0.62), -18)}
+LF, RF = (-0.88, 0.26), (0.95, 0.50)              # the punch stance
+FOOT_TRACK = {
+    "Left Leg": [(0, STANCE["Left Leg"][0], 6, 0), (GO, STANCE["Left Leg"][0], 6, 0), (29, STANCE["Left Leg"][0], 6, 0),
+                 (30, LF, 8, 0), (APPEAR, LF, 8, 0), (44, LF, 14, 0), (HIT, LF, 22, 0), (52, LF, 21, 0), (64, LF, 18, 0),
+                 (80, LF, 18, 0), (BOOM, LF, 19, 0), (RELEASE, LF, 18, 0),
+                 (140, LF, 14, 0), (END, LF, 12, 0)],
+    "Right Leg": [(0, STANCE["Right Leg"][0], -18, 0), (GO, STANCE["Right Leg"][0], -18, 0),
+                  (29, STANCE["Right Leg"][0], -18, 0), (30, RF, -12, 0), (APPEAR, RF, -12, 0), (44, RF, -14, 0), (HIT, RF, -17, 0),
+                  (52, RF, -16, 0), (64, RF, -15, 0), (80, RF, -15, 0), (BOOM, RF, -15, 0), (RELEASE, RF, -15, 0), (136, RF, -15, 0), (145, (0.84, 0.44), -14, 0.12),
+                  (154, (0.74, 0.36), -12, 0), (END, (0.74, 0.36), -12, 0)],
 }
 SWITCH = 30  # inside the vanish
 
-# ---------------------------------------------------------------- the key poses (punch_clip terms; rise = extra height)
+# ---------------------------------------------------------------- the key poses (punch_clip terms; h = the torso's height)
 G = P.GUARD
 POSES = {
-    0: dict(G, fist=("guard", (0, 0, -0.22)), head=(-3, 8)),
-    10: dict(G, lean=8, turn=-16, fist=("guard", (0.02, 0.12, -0.18)), head=(4, 12)),            # looks at the lit fist
-    GO: dict(G, lean=11, turn=-20, fwd=0.05, fist=("guard", (0, 0.02, -0.12)), head=(0, 12)),      # sinks to go
-    APPEAR: dict(lean=16, bank=5, turn=-38, fwd=0.05, side=0.06, fist=(150, -60, 0.9),            # coiled, fist back at the hip
-                 left=(0.05, 0.12, -0.08), head=(18, 30)),
-    HIT: dict(lean=18, bank=3, turn=18, fwd=0.22, side=-0.03, fist=(-4, -14, 1.32),               # dug in, the off arm back
-              left=("aim", 150, -50, 0.9), head=(20, -14)),
-    52: dict(lean=20, bank=3, turn=24, fwd=0.27, side=-0.04, fist=(-4, -12, 1.38),                # carried on: the press
-             left=("aim", 158, -48, 0.92), head=(24, -16), rise=0.04),
-    64: dict(lean=21, bank=2, turn=21, fwd=0.27, side=-0.03, fist=(-4, -12, 1.37), left=("aim", 150, -55, 0.9),
-             head=(27, -11), rise=0.03),
-    78: dict(lean=22, bank=4, turn=25, fwd=0.29, side=-0.05, fist=(-3, -12, 1.38), left=("aim", 156, -50, 0.92),
-             head=(25, -19), rise=0.03),
-    92: dict(lean=23.5, bank=3, turn=22, fwd=0.30, side=-0.04, fist=(-4, -11, 1.38), left=("aim", 152, -53, 0.9),
-             head=(30, -13), rise=0.02),
-    104: dict(lean=19, bank=6, turn=25, fwd=0.28, side=-0.05, fist=(-4, -9, 1.38), left=("aim", 145, -45, 0.95),
-              head=(14, -20), rise=0.05),                                                         # the boom: a jolt
-    112: dict(lean=22, bank=3, turn=23, fwd=0.29, side=-0.04, fist=(-4, -11, 1.38), left=("aim", 150, -52, 0.9),
-              head=(26, -15), rise=0.03),
-    RELEASE: dict(lean=22.5, bank=3, turn=24, fwd=0.29, side=-0.04, fist=(-4, -11, 1.39), left=("aim", 150, -52, 0.9),
-                  head=(24, -17), rise=0.03),
-    128: dict(lean=14, bank=2, turn=27, fwd=0.25, side=-0.04, fist=(-2, 14, 1.45), left=("aim", 140, -50, 0.92),
-              head=(6, -20), rise=0.05),                                                          # the fist carries on up
-    142: dict(lean=13, bank=1, turn=26, fwd=0.24, side=-0.03, fist=(-1, 11, 1.43), left=("aim", 138, -52, 0.9),
-              head=(0, -17), rise=0.04),
-    158: dict(lean=12.5, bank=2, turn=24, fwd=0.24, side=-0.03, fist=(0, 9, 1.42), left=("aim", 135, -52, 0.9),
-              head=(-5, -12), rise=0.03),                                                         # watches the throw
-    END: dict(lean=8, bank=-1, turn=19, fwd=0.17, side=-0.02, fist=(4, -6, 1.36), left=("aim", 112, -62, 0.88),
-              head=(-6, -4), rise=0.06),                                                          # the arm comes down
+    0: dict(G, fist=("guard", (0, 0, -0.22)), head=(-3, 8), h=-0.064),
+    10: dict(G, lean=8, turn=-16, fist=("guard", (0.02, 0.12, -0.18)), head=(4, 12), h=-0.07),   # looks at the lit fist
+    GO: dict(G, lean=11, turn=-20, fwd=0.05, fist=("guard", (0.14, 0.04, -0.16)), head=(0, 12), h=-0.1),
+    APPEAR: dict(lean=20, bank=5, turn=-36, fwd=0.06, side=0.05, fist=(164, -41, 0.97),           # coiled, fist behind the hip
+                 left=("aim", 94, -55, 0.98), head=(24, 26), h=-0.06),
+    44: dict(lean=22, bank=4, turn=6, fwd=0.14, side=0.0, fist=(95, -52, 0.95),                   # the chest leads
+             left=("aim", 118, -48, 0.98), head=(25, 21), h=-0.12),
+    46: dict(lean=21.5, bank=3, turn=16, fwd=0.22, side=-0.02, fist=(10, -30, 1.24),            # still arriving fast
+             left=("aim", 150, -34, 0.98), head=(28, -3), h=-0.075),
+    HIT: dict(lean=20.0, bank=3, turn=20, fwd=0.24, side=-0.03, fist=(-4, -24, 1.32),               # lands, body lifts
+              left=("aim", 159, -30, 0.98), head=(30, -10), h=-0.05),
+    52: dict(lean=21.0, bank=3, turn=22, fwd=0.26, side=-0.03, fist=(-4, -24, 1.35), left=("aim", 161, -30, 0.98),
+             head=(33, -13), h=-0.055),
+    64: dict(lean=21.5, bank=2, turn=21, fwd=0.26, side=-0.03, fist=(-4, -24, 1.35), left=("aim", 156, -29, 0.98),
+             head=(35, -9), h=-0.05),
+    78: dict(lean=22.0, bank=4, turn=23, fwd=0.27, side=-0.04, fist=(-4, -24, 1.36), left=("aim", 156, -27, 0.98),
+             head=(33, -15), h=-0.055),
+    92: dict(lean=22.5, bank=3, turn=21, fwd=0.27, side=-0.03, fist=(-4, -24, 1.36), left=("aim", 155, -27, 0.98),
+             head=(37, -11), h=-0.048),
+    104: dict(lean=22, bank=6, turn=23, fwd=0.25, side=-0.04, fist=(-4, -22, 1.36), left=("aim", 156, -23, 0.98),
+              head=(20, -18), h=-0.05),                                                 # the boom: a jolt
+    112: dict(lean=21.5, bank=3, turn=22, fwd=0.27, side=-0.03, fist=(-4, -24, 1.36), left=("aim", 160, -31, 0.98),
+              head=(33, -14), h=-0.058),
+    RELEASE: dict(lean=22.0, bank=3, turn=22, fwd=0.27, side=-0.03, fist=(-4, -24, 1.37), left=("aim", 160, -31, 0.98),
+                  head=(32, -15), h=-0.057),
+    128: dict(lean=17, bank=2, turn=26, fwd=0.24, side=-0.03, fist=(-2, 10, 1.42), left=("aim", 159, -38, 0.98),
+              head=(10, -20), h=-0.057),                                                 # the fist carries on up
+    142: dict(lean=14, bank=1, turn=24, fwd=0.21, side=-0.02, fist=(0, 4, 1.38), left=("aim", 152, -41, 0.98),
+              head=(2, -16), h=-0.015),
+    158: dict(lean=11, bank=-1, turn=20, fwd=0.17, side=-0.02, fist=(3, -12, 1.25), left=("aim", 142, -50, 0.98),
+              head=(-4, -10), h=-0.025),                                                 # watches the throw
+    END: dict(lean=9, bank=-1, turn=16, fwd=0.14, side=-0.01, fist=(4, -25, 1.1), left=("aim", 128, -56, 0.98),
+              head=(-4, -4), h=-0.02),                                                  # the arm comes down
 }
-THROUGH = {HIT, 52}   # the strike runs through the contact into the press (Auto handles)
 
 # ---------------------------------------------------------------- the life layer (additive: degrees, studs)
-# frame, lean (+ forward), turn, head nod, head turn, height
-LIFE = [(52, 0, 0, 0, 0, 0), (58, 1.5, -0.7, 3, 2, 0.01), (65, -1, 0.7, -2, -2, -0.01), (72, 1.8, -0.5, 3, 1.5, 0.015),
-        (80, -1.2, 1, -2.5, -2.5, -0.01), (88, 2, -0.7, 3.5, 2, 0.01), (95, -1, 0.5, -2, -1, 0), (101, 0, 0, 0, 0, 0),
-        (110, 1.2, -0.6, 2.5, 2, 0.01), (119, 0, 0, 0, 0, 0),
-        (128, 0, 0, 0, 0, 0), (136, -2.4, 2.4, -4.8, 4.8, 0.02), (146, 2.4, -1.6, 4, -4.8, -0.013),
-        (156, -2, 2, -4, 4.8, 0.016), (166, 2, -1.6, 3.2, -4, -0.013), (176, -0.8, 1.2, -2, 2.5, 0.008)]
+# frame, lean (+ forward), turn, head nod, head turn, height. Small turns in the press (the fist stays in the gut).
+LIFE = [(52, 0, 0, 0, 0, 0), (58, 1.0, -0.4, 3, 2, 0.008), (65, -0.8, 0.4, -2, -2, -0.008), (72, 1.2, -0.3, 3, 1.5, 0.01),
+        (80, -0.8, 0.5, -2.5, -2.5, -0.008), (88, 1.2, -0.4, 3.5, 2, 0.008), (95, -0.6, 0.3, -2, -1, 0),
+        (101, 0, 0, 0, 0, 0), (110, 0.8, -0.3, 2.5, 2, 0.008), (119, 0, 0, 0, 0, 0),
+        (128, 0, 0, 0, 0, 0), (136, -2.0, 2.0, -4, 4, 0.015), (146, 2.0, -1.4, 3.5, -4, -0.01),
+        (156, -1.6, 1.6, -3.5, 4, 0.012), (166, 1.6, -1.4, 3, -3.5, -0.01), (176, -0.6, 1.0, -1.5, 2, 0.006)]
+
+
+def foot_at(lg, frame):
+    keys = [k for k in FOOT_TRACK[lg] if k[0] <= frame]
+    return keys[-1]
 
 
 def feet_at(frame):
-    return FEET["stance" if frame < SWITCH else "punch"]
+    return {lg: (foot_at(lg, frame)[1], foot_at(lg, frame)[2]) for lg in FOOT_TRACK}
 
 
 def hip_point(torso_vals, leg):
@@ -106,10 +118,11 @@ def hip_point(torso_vals, leg):
 
 
 def fit_height(torso_vals, feet):
-    """the height at which the farther leg just reaches its hip (sole centre on the floor, leg length 2)"""
+    """READING: the height at which the NEARER leg just reaches its hip; the farther leg then shows a gap at its top
+    (as the pros' clips do) instead of the nearer leg cutting into the torso"""
     def far(h):
         t = tuple(torso_vals[:5]) + (h,)
-        return max(math.dist(hip_point(t, leg), (x, -3.0, z)) for leg, ((x, z), _) in feet.items())
+        return min(math.dist(hip_point(t, leg), (x, -3.0, z)) for leg, ((x, z), _) in feet.items())
     lo, hi = -1.5, 0.5
     for _ in range(40):
         mid = (lo + hi) / 2
@@ -139,7 +152,10 @@ report = {}
 for f in sorted(POSES):
     spec = POSES[f]
     tv = P.torso_values(spec)
-    h = fit_height(tv, feet_at(f)) + spec.get("rise", 0.0)
+    reach = fit_height(tv, feet_at(f))          # a READING: the highest the torso can stand over these feet
+    h = spec["h"] if spec.get("h") is not None else round(reach + spec.get("rise", 0.0), 3)
+    if abs(h - reach) > 0.01:
+        print("NOTE f%d typed height %.3f, nearer leg reaches at %.3f" % (f, h, reach))
     pose = {"Torso": tuple(tv[:5]) + (h,)}
     pose = P.arms_and_head(pose, spec, placers)
     for bone in ("Torso", "Head", "Right Arm", "Left Arm"):
@@ -148,7 +164,7 @@ for f in sorted(POSES):
     report[f] = (round(h, 3), round(tip[1] + 3, 2), round(-tip[2], 2))
 for fc in bag.fcurves:
     for p in fc.keyframe_points:
-        p.handle_left_type = p.handle_right_type = "AUTO" if int(round(p.co[0])) in THROUGH else "AUTO_CLAMPED"
+        p.handle_left_type = p.handle_right_type = "AUTO_CLAMPED"
     fc.update()
 
 # ---------------------------------------------------------------- the life layer (additive NLA strip)
@@ -221,10 +237,8 @@ for side, lg in (("L", "Left Leg"), ("R", "Right Leg")):
     c.target = joint
     ctl[lg] = sole
 
-FOOT_KEYS = (0, GO, SWITCH - 1, SWITCH, APPEAR, 44, HIT, 64, 92, BOOM, RELEASE, 142, END)
 for lg, sole in ctl.items():
-    for f in FOOT_KEYS:
-        (x, z), turn = feet_at(f)[lg]
+    for f, (x, z), turn, lift in FOOT_TRACK[lg]:
         sole.location = (x, -3.0, z)
         sole.rotation_euler = Euler((0, math.radians(turn), 0), "XYZ")
         sole.keyframe_insert("location", frame=f)
@@ -254,6 +268,15 @@ for _ in range(4):
             p.handle_left[1] += d
             p.handle_right[1] += d
         ys.update()
+for lg, sole in ctl.items():          # lifted keys (a step) go up from their set-down height
+    ys = [fc for fc in fcurves_of(sole) if fc.data_path == "location" and fc.array_index == 1][0]
+    lifts = {k[0]: k[3] for k in FOOT_TRACK[lg] if k[3]}
+    for p in ys.keyframe_points:
+        d = lifts.get(int(round(p.co[0])), 0)
+        p.co[1] += d
+        p.handle_left[1] += d
+        p.handle_right[1] += d
+    ys.update()
 
 # ---------------------------------------------------------------- bake the evaluated rig (for the checks and the films)
 frames = []
