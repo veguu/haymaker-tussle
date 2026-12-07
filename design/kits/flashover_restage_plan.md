@@ -355,3 +355,16 @@ What the reviewer found that is real:
 What was MY pipeline's fault, not the animation's: `tools/fk.py` `still()` recentres the torso on every frame. The film and the npz the reviewer judged therefore showed no travel, and the planted feet appeared to skate. The bake does travel 8 studs, and both feet hold still from 62 to 176. Film travelling bodies from `eclipse.clip()` directly, not through `fk.still`.
 
 Open decision for the owner before build 6: the reviewer's route (new keyed steps under DashM1's upper body) is two halves of different bodies, which the standing rule "one real body in motion, never halves of two poses" forbids. So the source itself must change (a real clip that steps into a punch), or DashM1's hop-dash must be accepted.
+
+## Build 6 source search (2026-12-06, the owner picked "1: change source")
+
+Punch: the toolbox clip "punch1" (114506863539612, 0.37 s) is the only clean stepping straight punch found. The body turns side-on
+and the right fist goes straight out while the right foot lunges 1.49 studs. Strict check: heel 0.02, leg top 0.06, the fist inside
+the body 0.25 only in its chamber (frames 0-8), flowcheck FLOWS, knees.py clean. Filmed with its travel (not fk.still): it reads
+as one real body. Its guard arm stays up at the face, so the P1 counter-pull (guard snaps back past the ribs from 42, peak 47)
+is still keyed in Eclipse on top.
+
+Approach: no clean clip carries 12 studs in 15 frames (18-33) on real steps. Rejected: Running 133027959830755 (on its heel 63 %
+of the time, heel 0.84), wd_RUn (heel 1.46), Dash 98797418926363 (leg top 0.96), Dash Forward 136261611954156 (heel 0.59),
+"dash move" (heel 0.99), DashM1 (no stepping legs, build 5). The game's own kit dashes are on the redo list (made before 12-04).
+The approach needs the owner's choice before keying.
