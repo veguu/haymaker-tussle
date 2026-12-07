@@ -42,7 +42,7 @@ The owner picked 1B before seeing the film, then said the angles flip. The lates
 
 These had no complaint in any version and stay as designs. They are rebuilt where they meet the new bodies, never copied from old keys.
 
-- **The story:** charge a crescent along the arm and hold it; throw it across a 26-stud gap; it slices into the target's chest and stays lodged; the fighter crashes in and punches it through; the fist stays buried about 0.9 s; it bursts into small moons.
+- **The story:** charge a crescent in the throwing hand and hold it; throw it across a 26-stud gap; it slices into the target's chest and stays lodged; the fighter crashes in and punches it through; the fist stays buried about 0.9 s; it bursts into small moons.
 - **The look:** a glowing solid mesh core with particles round it, size tweening, thick mesh rings, glowing particles for flying bits, drawn glow (play at graphics quality 2 has no bloom), a night sky.
 - **The sounds the owner picked:**
   - the wind-up: Cosmic Orb Charge 3;
@@ -84,7 +84,7 @@ The research note (shared notes, `Moonburst v5 research - wind-up and throw.md`)
 
 **The crescent in the hand.** It stands upright in the fist, gripped at its inner middle like a disc held on edge, with its points above and below the fist and its outer curve facing away from the target.
 - **Why this way.** The research's open question: a flat sidearm sweep naturally makes a horizontal crescent, and an upright crescent along the forearm would force a high arm. Held on edge in the fist, the crescent stays upright while the arm trails at shoulder height, so the throw is a true sidearm whip and the crescent leaves upright along the tangent. It never twists upright in the air, as the fourth version's did over 11 frames.
-- **Size.** It grows from a sliver at the fist (frame 14) to about 4 studs tall at full size in the hand (frame 44), half its flying size. With the fist at shoulder height (about 4.3 studs up in the hold), its lower point clears the floor by more than 2 studs.
+- **Size.** It grows from a sliver at the fist (frame 14) to about 4 studs tall at full size in the hand (frame 44), half its flying size. With the fist at shoulder height (about 3.4 studs up in the hold: the rig's root is 3 studs up and the shoulder joint half a stud above it, less the hold's sink), its lower point clears the floor by about 1.3 studs. It is checked on the blocked pose, and the in-hand size comes down before the fist is lowered.
 
 **Gather, 12 to 22.** The opposite move first, so the wind-up travels as a swing rather than a plain turn.
 - The chest turns 10 to 15 degrees toward the free (left) side.
@@ -377,6 +377,7 @@ These numbers are where the stills start, not limits.
 - each subject's place in the frame;
 - the camera's speed, with no jolt and no dead stop inside a shot;
 - the eye at least 1.5 studs from every body part;
+- through the sink-in, the line from shot 5's eye to the fist and to the crescent's middle passes through no body part on any frame. The target's near arm (its left, on the camera's side) curling in round the light is the likeliest thing to hide them;
 - for each shot's key frame, the glow's share of the frame, worked out from the crescent's size and the camera distance and checked on the stills: no single glow fills more than about 40 percent of the frame's height, except the burst.
 
 ## The sink-in contact, designed rather than left to the keys
@@ -408,11 +409,11 @@ The target is a grey dummy at 0.8 grey, nearly white. Every glow turns it into a
 **The colour.** It becomes a mid grey, about 0.42 with a slight cool tint. It stays a grey dummy, so it still reads as "the other one", but the effects' light can now brighten it without washing it out.
 
 **The glows.** Each glow that sits on or near a body gets a size and brightness budget for the shot that shows it:
-- the release flash over the fighter's chest (104 to 107);
+- the release flash at the fist as the crescent leaves (108 to 112, peaking on 109);
 - the slice's halo (136 to 142);
 - the gold squeeze in the sink-in.
 
-**Acceptance on the stills:** on 140 and 230 the target's outline and the fist can be traced by eye. Beyond the burst's own designed white frames, no frame is more than about a third white.
+**Acceptance on the stills:** on the stills of 143 and 235 the target's outline can be traced by eye, and on 235 the fist and the gold crescent too. Beyond the burst's own designed white frames, no frame is more than about a third white.
 
 ## The burst, and the fighter outside it
 
@@ -530,6 +531,8 @@ This PC renders the play test at 9 to 13 frames a second. At quarter speed that 
 
 They are joined exactly on that cut, so no seam shows.
 
+**Lengths.** At 0.15 the first take, 0 to about 167, records about 19 seconds. The second, about 163 to 412, records about 28 seconds, close to the 30-second stop. If the afterglow ends up longer than about frame 420, the second take is split again at the cut into shot 5 (210), making three takes joined on cuts.
+
 **Copy at once.** Each recording is copied out of the shared capture folder as soon as it stops.
 
 ## Studio visits
@@ -547,7 +550,8 @@ They are joined exactly on that cut, so no seam shows.
 
 **Studio visit 1** (one window through `studio.ps1`, closed after):
 - search and record the leap's sound candidates;
-- take the stills of every shot at Speed 0.02.
+- take the stills of every shot at Speed 0.02;
+- film the leap alone (165 to 215) once at 0.15, as the picture for the take-off sound's A/B/C film.
 
 **Owner:** picks the framings, and the take-off sound if they want to.
 
