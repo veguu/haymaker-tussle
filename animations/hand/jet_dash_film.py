@@ -5,7 +5,10 @@ vertical) following the body, and a side camera beside it.
 
   blender.exe -b --factory-startup --python animations/hand/jet_dash_film.py -- <out folder> sheet|film
 
-The ground is a grid of 4-stud squares, so the speed reads. Nothing here moves the body's parts: they are the bake's."""
+The ground is a grid of 4-stud squares, so the speed reads. Nothing here moves the body's parts: they are the bake's.
+In the film, from the clip's `free` frame (38) the game fades it out over 0.2 s (AnimController FREE_FADE) into the
+Sprint clip (Config AnimClips, played at its top stride 1.8x), because the body leaves at about 80 studs/s: the film
+does the same, so it shows what the game plays."""
 import json
 import math
 import os
@@ -23,6 +26,63 @@ OUT, MODE = A[0], A[1]
 os.makedirs(OUT, exist_ok=True)
 clip = R.Clip(next(c for c in json.load(open("animations/hand/out/jet_dash.json")) if c["id"] == "new"))
 END = int(round(clip.length * 60))
+FREE, FADE, STRIDE = 38, 12, 1.8
+
+
+def sprint_frames():
+    """The Sprint clip's frames (AnimClips.luau) as part matrices in the root's space, numpy, Roblox axes."""
+    import re
+    sys.path.insert(0, os.path.join(os.getcwd(), "animations", "hand"))
+    import r6_rig
+    src = open("src/shared/Config/AnimClips.luau", encoding="utf-8").read()
+    blk = src[src.index("\tSprint = {"):]
+    blk = blk[:blk.index("\n\t},\n")]
+    jf = r6_rig.joint_frames()
+    out = []
+    for line in blk.split("\n"):
+        m = re.search(r"t = ([\d.]+), pose = \{(.*)\} \}", line)
+        if not m:
+            continue
+        vals = {k: [float(x) for x in v.split(",")] for k, v in re.findall(r'\["([^"]+)"\] = \{ ([^}]*) \}', m.group(2))}
+        T = {}
+        for p in R.SIZES:
+            v = vals.get(p, [0.0] * 6)
+            mt = mathutils.Euler([math.radians(a) for a in v[:3]], "ZYX").to_matrix().to_4x4()
+            mt.translation = mathutils.Vector(v[3:6])
+            T[p] = mt
+        c0, c1 = jf["Torso"]
+        torso = c0 @ T["Torso"] @ c1.inverted()
+        parts = {"Torso": np.array(torso)}
+        for p in R.SIZES:
+            if p != "Torso":
+                c0, c1 = jf[p]
+                parts[p] = np.array(torso @ c0 @ T[p] @ c1.inverted())
+        out.append((float(m.group(1)), parts))
+    return out
+
+
+SPRINT = sprint_frames()
+SPRINT_LEN = SPRINT[-1][0]
+
+
+def sprint_at(t):
+    t = t % SPRINT_LEN
+    for (ta, a), (tb, b) in zip(SPRINT, SPRINT[1:]):
+        if ta <= t <= tb:
+            return blend(a, b, (t - ta) / max(1e-6, tb - ta))
+    return SPRINT[-1][1]
+
+
+def blend(a, b, k):
+    out = {}
+    for p in a:
+        qa = mathutils.Matrix(a[p].tolist()).to_quaternion()
+        qb = mathutils.Matrix(b[p].tolist()).to_quaternion()
+        m = np.eye(4)
+        m[:3, :3] = np.array(qa.slerp(qb, k).to_matrix())
+        m[:3, 3] = a[p][:3, 3] * (1 - k) + b[p][:3, 3] * k
+        out[p] = m
+    return out
 
 s = bpy.context.scene
 for o in list(bpy.data.objects):
@@ -94,10 +154,13 @@ def travelled(f):
     return d + 140 * 0.05 + 80 * (t - 0.47)
 
 
-def pose_at(f, z):
+def pose_at(f, z, run_off=False):
     W = np.eye(4)
     W[2, 3] = -z
-    for p, m in clip.pose(min(f / 60, clip.length)).items():
+    q = clip.pose(min(f / 60, clip.length))
+    if run_off and f > FREE:
+        q = blend(q, sprint_at((f - FREE) / 60 * STRIDE), min(1.0, (f - FREE) / FADE))
+    for p, m in q.items():
         place(parts[p], W @ m)
 
 
@@ -106,7 +169,7 @@ s.render.image_settings.quality = 90
 behind, side = cam("behind", 0, 0, 70 if MODE == "film" else 24), cam("side", 0, 0, 40)
 if MODE == "sheet":
     s.render.resolution_x, s.render.resolution_y = 360, 300
-    for f in (0, 2, 5, 11, 17, 24, 30, 33, 36, 39, 42, 45, 50, 54):
+    for f in (0, 3, 5, 7, 9, 13, 17, 19, 23, 26, 28, 32, 35, 38, 42, 46, 50, 54):
         pose_at(f, 0)
         for c, eye, look, tag in ((side, (9, 0.3, -0.3), (0, -0.7, -0.3), "s"), (behind, (0, 4.74, 12.07), (0, 1.5, 0), "b")):
             aim(c, eye, look)
@@ -117,9 +180,8 @@ else:
     s.render.resolution_x, s.render.resolution_y = 480, 360
     frames = list(range(-20, END + 30))
     for k, f in enumerate(frames):
-        ff = max(0, min(f, END))
         z = travelled(f) if f >= 0 else 0.0
-        pose_at(ff, z)
+        pose_at(max(0, f), z, run_off=True)
         for c, eye, look, tag in ((behind, (0, 4.74, 12.07 - z), (0, 1.5, -z), "b"), (side, (16, 0.5, -z), (0, -0.5, -z), "s")):
             aim(c, eye, look)
             s.camera = c

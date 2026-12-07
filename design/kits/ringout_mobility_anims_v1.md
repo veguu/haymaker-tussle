@@ -300,6 +300,19 @@ What changes in the beats from this: the hands go **behind and a little apart, e
 more under the chest than "out in front" in the frames before the arrival, like Bakugo's tuck, because it reads as
 carried rather than striding.
 
+**The rebuild after the owner's verdict on J3 (J5, 2026-12-07).** J3 and J4 grew one lean over the whole build, so
+nothing visibly drove the body: it tipped and glided. J5's beats: a coil of 3 frames (the chest dips and squares up,
+the hips sink about 0.17, both hands loaded forward and low); the blast on the set-off frame (the hands whip back past
+the hips, the rear foot still pushing on the floor, the front knee driving up); the body thrown to a 67 degree tip by
+frame 9, past its 55 degree flight pose, the hands reaching their furthest back a frame before the chest and the head
+two frames after it; the flight held as one shape (hands back and apart like swept wings, the front knee tucked, the
+rear leg trailing) with two thrusts as the speed builds, the second bigger (the hands give forward a little and shove
+back in 2 frames, the chest surges a frame later, the rear leg kicks two frames later), and a small judder of the hands
+all through; at the flight's end the jets cut, the hands swing down and forward and the legs scissor into a sprint
+stride that matches the Sprint clip's own pose at frame 38, where the game fades into the run. A run cut short plays a
+stop from 38: the lead foot lands on its stance spot, the chest rocks back past upright, and the body settles into the
+stance.
+
 **Unsure.**
 - Whether hands-behind reads as "pushed by fire" before the effects exist. Without fire coming out of them, the hands
   may look like a "ninja run". I will judge that from the film.
@@ -311,8 +324,11 @@ carried rather than striding.
 **Acceptance check.** Watch three Jet Dashes at real speed from behind and the side: one on the floor forwards, one
 aimed backwards with S, and one from the top of a jump. Watch a fourth with D held.
 - The hands go back on the first frames, before the body moves.
-- The body sets off gently and visibly tips further forward as it speeds up. The most tipped frame is at the end of
-  the build, not the start.
+- ~~The body sets off gently and visibly tips further forward as it speeds up. The most tipped frame is at the end of
+  the build, not the start.~~ Overruled by the owner after the J3 film (2026-12-07): "animation lacks oomph, reads like a
+  leaning slide". Now: the body is thrown into the flight on the set-off frames, past its flight pose, and settles back
+  (vault, `08 Animation/03 Authoring/Timing Spacing and Frame Charts.md`, "Dash": the early push past the travel pose
+  reads as momentum, not a slide). It must never read as the Sprint (a 36-40 degree lean, fists forward) leaned further.
 - The legs are carried, not running, until the arrival's strides.
 - It leaves into a run, with the first stride landing on the floor and not sliding.
 - With D held, the body turns with its path and the clip does not fight the turn.
