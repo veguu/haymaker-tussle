@@ -17,6 +17,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import act  # noqa: E402
 import eclipse  # noqa: E402
+import blendclip  # noqa: E402  (bodies keyed in Blender: give the .json the Blender script baked instead of a place)
 
 SIZE = act.SIZE
 PAIRS = [("Right Arm", "Left Arm", .12), ("Right Arm", "Head", .15), ("Left Arm", "Head", .15), ("Right Arm", "Right Leg", .15),
@@ -101,7 +102,7 @@ def main(argv):
             rigs.append(argv[i]); i += 1
     total = 0
     for rig in rigs:
-        frames = eclipse.clip(place, rig)
+        frames = (blendclip.clip if str(sys.argv[1]).endswith('.json') else eclipse.clip)(place, rig)
         total += check(frames, rig, lo, min(hi if hi is not None else len(frames) - 1, len(frames) - 1))
     return total
 
