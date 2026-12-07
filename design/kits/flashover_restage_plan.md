@@ -318,3 +318,17 @@ its end pose was set against the torso and on the leaning body lay flat along th
 time map gave the punch no build-up and a dead stop (flowcheck STIFF; the source FLOWS). Rebuild route: import DashM1 in
 Eclipse and retime its own keys (its keys at 10 and 15 are the coil and the contact), key the counter-pull inside the punch
 on a layer, judge each edited pose from the film camera, foot lock and root travel in Eclipse, film exactly what is keyed.
+
+### Counter-pull reference for the rebuild (written 2026-12-06, before keying)
+
+The guard arm's pull is based on the owner's P1 "cross punch" (wesley, `X1SlPWUjW3k`, VFX Reference Library, the power-straight row), read from `study/combat/03-speed-and-hitbox/data/punch_refs/cross_side_30fps.jpg` and `cross_front_30fps.jpg`. What the sheets show:
+
+- **Coil (0.13 to 0.40 s).** The torso turns away and the rear fist draws to the cheek. The off arm stays up in front of the face as a guard and does not drop.
+- **Contact (0.43 to 0.50 s).** The rear arm whips out straight and level. At the same frame the off arm snaps back past the ribs, and its elbow ends behind the body line. Both arms move together, driven by the chest turn, so neither arm has timing of its own.
+- **Hold (0.60 to 0.93 s).** In the side view the off arm is hidden behind the body. In the front view the off fist sits low at the hip. The head is tucked behind the punching shoulder.
+
+How this maps onto Flashover's frames:
+
+- The pull starts at the coil key (about 42) and peaks on the contact frame (47), on the same curve as the right arm.
+- The arm swings past the hip, outside the thigh.
+- It is judged in a screenshot from the film camera on the leaning body, not from numbers in torso space.
