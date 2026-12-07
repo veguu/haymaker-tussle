@@ -7,18 +7,25 @@ searched the owner's way (plain words, about 45 results deep), recorded, and sor
 "Good for X" below is the owner's own word in a mark, not my reading. A sound marked good for one moment is only a
 candidate for another until it is heard blind FOR that role: the same sound has been good in one role and bad in another.
 
+**Read `design/sound_moments.md` before any round** (2026-12-07): how the game plays each role, read from the code. It
+found that 22 roles are not played at all, among them `fire_launch` below, the whole menu and round set and the
+ring-out. It found that `swing_heavy` plays under EVERY punch, layered with `punch_swing`, and that every special's
+hit also plays `m1_hit` on top of the kit's own sound.
+
 ## 1. Roles already settled by the owner's ear (leave alone)
 
 - `fire_blast` (Inferno's fireball burst): Explosion3 since 2026-12-06, the owner's pick heard blind beside FireHit,
   FireBurst2 and the old sound ("probably the best"; FireHit good; FireBurst2 "more like a throw than a hit").
 - `trick_whoosh` (Trickster's feint): combat_weapon_whoosh4, swapped in the same day (marked good for this role).
-- `fire_launch`, `bruiser_quake`: the current sounds were marked good blind for their roles.
+- `fire_launch`, `bruiser_quake`: the current sounds were marked good blind for their roles. (`fire_launch` is no longer
+  played: its move, Blastoff, was replaced by the Jet Dash, which has no sound yet; see `design/sound_moments.md`.)
 - `m1_finish` (the strong M1 hit that launches): victim impact (96359585058783) since 2026-12-07, the owner's "best" heard
   blind beside the old HT M1 Finish ("dont like this sound ngl") and four heavy hits; heavy_hit_sfx4 also good.
 - `wind_pop` (Tempest's Gale Step): speed woosh cloth (79833203443837) since 2026-12-07, the owner's "best one, not perfect
   but has more impact/oomf" beside the old Firefly sound ("weird sound") and three leaps ("plain").
 - `swing_heavy` (a heavy punch being thrown): heavy woosh (82131389361395) since 2026-12-07, the owner's "best" beside the old
-  PSE whoosh ("terrible") and two swings ("too swift for a heavy blow").
+  PSE whoosh ("terrible") and two swings ("too swift for a heavy blow"). BUT the game plays it under every punch, light
+  jabs included, together with `punch_swing` (`design/sound_moments.md`, finding 1); proposed: one swing sound per punch.
 - `m1_hit`, `ult_haymaker`: the owner's own picks from the punch rounds (2026-11-17).
 
 ## 1b. The heavy punch landing (round hit1, 2026-12-06): five marked good, not yet in a role
@@ -61,7 +68,8 @@ In order of how often the game plays them and how strongly the owner reacted:
 2. `wind_twister`: bad, "no impact, sounds like a spinning twist thing rather than a strong tornado". Words: "tornado", "whirlwind".
 3. `dragon_roar`: bad, "sounds like ur breathing... we want it exaggerated". Words: "dragon roar", "roar", "monster roar".
 4. `ice_wall`: bad, "no impact". The moment is a wall of ice bursting up. Words: "ice", "ice break", "ice wall", "earth wall".
-5. `trick_pops`: ok, waiting for the owner's design answer (firecrackers become bombs, or only a bigger sound).
+5. `trick_pops`: ok. The owner, 2026-12-07: the firecrackers become real bombs. The round waits for the bombs' design
+   plan (how many, how far apart: three pops 0.08 s apart read as a crackle, not bombs).
 
 ## 5. Never judged blind (the owner has not heard these for their role)
 
@@ -76,15 +84,18 @@ In order of how often the game plays them and how strongly the owner reacted:
 ## 6. The interface: the biggest gap by count
 
 All 17 menu sounds offered were judged: 0 good, 5 ok, 12 bad, "too retro sounding" ten times. The game's own UI
-sounds (`ui_*`, `cd_*`, `round_go`, `last_*`, `skill_ready`) were made by script for the mockup. Before a round:
-the owner's open answers (countdown as voice, sounds or both; soft and friendly or sharp and punchy; a sound on hover?).
+sounds (`ui_*`, `cd_*`, `round_go`, `last_*`, `skill_ready`) were made by script for the mockup, and none of them is
+played since the old UI was removed. The owner, 2026-12-07: "its your call but generally yes for all": the countdown
+gets a voice AND sounds, hovering gets a sound, the style is my call (soft and physical for menus, punchy for the
+fight's calls; `design/sound_moments.md`).
 
 ## Suggested order of rounds
 
 1. Heavy punch landing: DONE (round hit1, then the pick: `m1_finish` is now victim impact).
 2. `wind_pop` and `swing_heavy`: DONE 2026-12-07 (section 1).
 3. `beast_rake`: rounds claw1 (single hits, wrong shape) and claw2 (barrages) done; one barrage good (jedah_flurry).
-4. The interface set, after the owner answers its questions.
+4. The interface set: answered 2026-12-07; first wire it into the new HUD (another session's work) and settle who
+   voices the countdown.
 5. `wind_twister`, `dragon_roar`, `dragon_wing`, `ice_wall`: one round each.
 
 ## Where the sound study stopped (2026-12-06, 11:45 pm, wifi off at midnight)
