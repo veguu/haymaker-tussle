@@ -3,6 +3,19 @@
 Asked for: "Kit moves first", after the decision to redo every animation, effect and sound made before 12-04 except the
 Boxer's M1 string (`design/triage-2026-12-06.md`). Nothing here is built until you agree the plan.
 
+**AGREED 2026-12-06, with the owner's answers** (these override anything below that disagrees):
+1. Review: "the second". The method here is agreed. The other kits are mine to plan. The owner sees each kit's
+   finished example and its sound round.
+2. Counter reference: "just find one from a roblox game, deepwoken gpo and type soul are good ones. and obviously all
+   battlegrounds".
+3. Charge reference: "i think deepwoken had something like that, called shoulder bash".
+4. The Beast's moves are claws: "yeah".
+5. **Not the Boxer string as a base:** "dont use the boxer string to base the new anims. im sure that the references in
+   the fodler, or just roblox game references are far better. the boxer anims are good enough for now but ill probbaly
+   imrpove them once everything else is up to par". So section 2's source list is now: (1) the references on file,
+   (2) Roblox game references (Deepwoken, GPO, Type Soul, every battlegrounds game), (3) the studied clips. The Boxer
+   string is never a source.
+
 Read before writing: the two kit blueprints (`elemental_kits_blueprint_v1.md`, `elemental_redo_blueprint_v2.md`), the
 move numbers in `Config/CombatConfig.luau` and `Config/Abilities.luau`, the vault's `56 Field Notes/Session Review -
 Beast claws, stance and claw string (2026-12-06).md` (its checklist is followed below), `63 VFX Creation/VFX Reference
