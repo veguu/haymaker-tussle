@@ -21702,6 +21702,15 @@
    "why": "all three were named heavy punch swing by the owner; the current is a crackly airy Doppler whoosh, not a thrown weight",
    "outcome": "heavy_woosh_h best; whoosh_lo_long04 only ok ('too swift, weak'); the current swing_heavy BAD ('terrible'), not ok",
    "right": "partly"
+  },
+  {
+   "n": 29,
+   "date": "2026-12-07",
+   "about": "claw1: a claw raking across someone and landing a hit (Beast's Frenzy rakes), 18 sounds",
+   "expect": "About 4 good, 6 ok, 8 bad. The two flagged (wolverine_claws, slash_hit_impact) not good. The thin airy swipes (claw_swipe01, ranga_slash2, fast_claw5) get 'swing, not a hit' again; the ones with a body thud under the scrape (lions_claw_hit1/2, raging_claws, claw_strike2) do best.",
+   "why": "The old marks for this role were all 'swing, doesnt feel like a hit'; the owner wants hits with impact",
+   "outcome": null,
+   "right": null
   }
  ],
  "limits": [
