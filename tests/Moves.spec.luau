@@ -622,4 +622,33 @@ return {
 		assert(Moves.breakClipSpeed(B, nil) == 1 and Moves.breakClipSpeed(B, 0 / 0) == 1)
 		assert(Moves.breakClipSpeed(B, -1) == 1 and Moves.breakClipSpeed(B, "x") == 1)
 	end,
+
+	["the push dash: added to the run up to a top, heavier drag the faster, and a third shorter at 100"] = function()
+		local D, run = C.Dash, C.Movement.RunSpeed
+		assert(Moves.pushSpeed(D, run, false) == math.min(run + D.Push, D.PushMax))
+		assert(Moves.pushSpeed(D, 100, false) == D.PushMax, "at speed it tops out")
+		assert(Moves.pushSpeed(D, 500, false) == 500, "but never slows a faster body")
+		assert(Moves.pushSpeed(D, 0, true) == D.StandingPush, "from rest, the standing push")
+		assert(Moves.pushSpeed(D, 0 / 0, false) == D.Push, "nonsense is a push from rest")
+		assert(
+			Moves.pushDrag(D, D.PushMax, run) > 4 * Moves.pushDrag(D, run + 1, run),
+			"heavy at the top"
+		)
+		-- the closed forms agree with a stepped simulation
+		local v, x, t, dt = D.PushMax, 0, 0, 1 / 2000
+		while v > run + 1 do
+			v -= Moves.pushDrag(D, v, run) * dt
+			x += v * dt
+			t += dt
+		end
+		assert(math.abs(Moves.pushSeconds(D, D.PushMax, run + 1, run) - t) < 0.01)
+		assert(math.abs(Moves.pushDistance(D, D.PushMax, run + 1, run) - x) < 0.5)
+		-- the owner's "a third shorter at 100" (yes, 2026-12-07): over the old 2.2 s, a push at 100 goes well
+		-- under the old dash's 185 studs
+		local from100 = Moves.pushSpeed(D, 100, false)
+		local back = Moves.pushSeconds(D, from100, run + 0.01, run)
+		local total = Moves.pushDistance(D, from100, run + 0.01, run) + run * (2.2 - back)
+		assert(total < 150 and total > 110, `{total} studs in 2.2 s from 100`)
+		assert(Moves.pushSeconds(D, 50, 60, run) == 0, "no time to speed up")
+	end,
 }

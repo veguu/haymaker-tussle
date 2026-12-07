@@ -82,9 +82,23 @@ export type State = {
 	dashTurn: number?,
 	-- Seconds until steering is fully back after a dash.
 	controlReturnLeft: number?,
+	-- A push dash in progress (Momentum.push): rising to `to`, then carried until the drag has it back at `run`.
+	push: Push?,
 	-- Knockback velocity, on top of normal travel. Normal movement never replaces it.
 	knockX: number?,
 	knockZ: number?,
+}
+
+-- A push dash (design/push-dash-plan.md): the speed it rises to, how fast it rises (studs/s per second), the
+-- running speed it ends at, and its drag (studs/s per second, plus `perSpeed` for every stud/s above the run).
+-- `carried` is set once it has risen: from then the keys steer and brake it like any running body.
+export type Push = {
+	to: number,
+	rate: number,
+	run: number,
+	drag: number,
+	perSpeed: number,
+	carried: boolean?,
 }
 
 -- What the input is doing relative to the camera: W is "forward", S is "back",
@@ -169,7 +183,8 @@ local function moveStep(
 	grounded: boolean,
 	dt: number,
 	topSpeed: number?,
-	turnScale: number?
+	turnScale: number?,
+	pushDecel: number? -- a push dash's drag this step: it replaces the coast and the overspeed ease, and adds to a brake
 ): State
 	if not (isFinite(inputX) and isFinite(inputZ)) then
 		inputX, inputZ = 0, 0
@@ -187,7 +202,7 @@ local function moveStep(
 
 	if amount < cfg.InputDeadzone then
 		return {
-			speed = math.max(speed - cfg.CoastDeceleration * control * dt, 0),
+			speed = math.max(speed - (pushDecel or cfg.CoastDeceleration) * control * dt, 0),
 			headingX = hx,
 			headingZ = hz,
 			turn = 0,
@@ -200,7 +215,7 @@ local function moveStep(
 	local off = math.abs(math.atan2(hx * wantZ - hz * wantX, hx * wantX + hz * wantZ))
 	if speed > cfg.RestSnapSpeed and off >= math.rad(cfg.ReverseAngle or DEFAULT_REVERSE_ANGLE) then
 		return {
-			speed = math.max(speed - cfg.BrakeDeceleration * control * dt, 0),
+			speed = math.max(speed - (cfg.BrakeDeceleration + (pushDecel or 0)) * control * dt, 0),
 			headingX = hx,
 			headingZ = hz,
 			turn = 0,
@@ -216,7 +231,7 @@ local function moveStep(
 	if speed < target then
 		speed = math.min(speed + cfg.Acceleration * control * dt, target)
 	else
-		local ease = cfg.OverspeedDeceleration or cfg.CoastDeceleration
+		local ease = pushDecel or cfg.OverspeedDeceleration or cfg.CoastDeceleration
 		speed = math.max(speed - ease * control * dt, target)
 	end
 
@@ -282,6 +297,7 @@ function Momentum.applyKnock(
 		return state
 	end
 	local nextState = table.clone(state)
+	nextState.push = nil -- a hit ends a push dash: from here the knock moves the body
 	if speedKeep == nil then
 		local hit = math.sqrt(x * x + z * z)
 		if hit > 0 then
@@ -415,6 +431,7 @@ function Momentum.stopped(state: State): State
 	nextState.forwardCoast = false
 	nextState.knockX, nextState.knockZ = nil, nil
 	nextState.propelLeft = nil
+	nextState.push = nil -- a stopped body's push dash is over
 	nextState.controlReturnLeft = nil
 	return nextState
 end
@@ -573,11 +590,66 @@ function Momentum.step(
 			local low = math.clamp(cfg.PropelTurnScale, 0, 1)
 			turnScale = low + (1 - low) * share
 		end
-		nextState = moveStep(state, cfg, inputX, inputZ, grounded, dt, topSpeed, turnScale)
+		local push = state.push
+		if push and not push.carried and state.speed < push.to then
+			-- The push going in: the speed climbs to its top along the push's heading, keys or not.
+			nextState = table.clone(state)
+			nextState.speed = math.min(state.speed + push.rate * dt, push.to)
+			nextState.coastElapsed = 0
+			nextState.braking = nil
+			if nextState.speed >= push.to then
+				local carried = table.clone(push)
+				carried.carried = true
+				nextState.push = carried
+			end
+		elseif push then
+			local decel = push.drag + push.perSpeed * math.max(state.speed - push.run, 0)
+			nextState =
+				moveStep(state, cfg, inputX, inputZ, grounded, dt, topSpeed, turnScale, decel)
+			-- Over once the drag (or a brake) has it back at the run: from there it is ordinary running.
+			if nextState.speed > push.run then
+				local carried = table.clone(push)
+				carried.carried = true
+				nextState.push = carried
+			end
+		else
+			nextState = moveStep(state, cfg, inputX, inputZ, grounded, dt, topSpeed, turnScale)
+		end
 		nextState.controlReturnLeft = if returning > 0 then returning else nil
 	end
 	nextState.propelCooldownLeft = cooldown
 	nextState.knockX, nextState.knockZ = knockX, knockZ
+	return nextState
+end
+
+--- A push dash along (dirX, dirZ): the body turns to it and its speed rises to `spec.to` at `spec.rate`, then it is
+--- carried (steered and braked by the keys) while the drag takes it back to `spec.run`. Never mutates.
+function Momentum.push(state: State, dirX: number, dirZ: number, spec: Push): State
+	local nextState = table.clone(state)
+	local size = if isFinite(dirX) and isFinite(dirZ)
+		then math.sqrt(dirX * dirX + dirZ * dirZ)
+		else 0
+	if size > 0.0001 then
+		nextState.headingX, nextState.headingZ = dirX / size, dirZ / size
+	end
+	local started = table.clone(spec)
+	started.carried = nil
+	nextState.push = started
+	nextState.propelLeft = nil
+	nextState.coastElapsed = 0
+	nextState.braking = nil
+	return nextState
+end
+
+--- Ends a push dash now (a kit skill takes over the end of a dash): no faster than its running speed.
+function Momentum.endPush(state: State): State
+	local push = state.push
+	if not push then
+		return state
+	end
+	local nextState = table.clone(state)
+	nextState.push = nil
+	nextState.speed = math.min(state.speed, push.run)
 	return nextState
 end
 

@@ -193,3 +193,86 @@ The cooldown stays 1.8 s.
    references before the next.
 3. Studio, one visit: measure the distances, try the steering and braking, film it at real speed from the game camera,
    and check the dash attacks, the skill cuts and the ring edge still work. Then close the window.
+
+---
+
+## 2026-12-07, second round: built, and the wider anime feel
+
+Your words after this plan: "ok also dont be afraid to change anything beyond the scope of my orders, change anything
+required to get this typa anime exaggerated feel", with three more references: Saitama vs Boros (`ErXfj3sbIfU`),
+Jinwoo vs Igris (`IQxr7-rXtUk`) and Jinwoo vs Baran (`l9Zd8gBZC-s`).
+
+### What is built (passes the checks, not play-tested)
+
+The push dash above, with the starting values above, behind a switch so you can compare: Feel tab, "Running dash",
+`Push dash (1 push, 0 old burst)`. It is on (1). Its five numbers are sliders on the same tab. The rule is
+`Core/Moves.pushSpeed / pushDrag / pushSeconds / pushDistance` and `Core/Momentum.push / endPush`, with specs. A hit or
+a stop ends a push; a kit skill that cuts a dash's end leaves you at running speed.
+
+I answered my own three questions, since you said not to hold back:
+
+1. **Direction:** along your travel (from rest, the way you face), as you said. Turning comes after, by steering.
+2. **Jumping out of a push keeps its speed:** the jump carries on at the pushed speed, as a long flying leap. That is
+   the anime choice; if it makes jumps too long, the jump should cap at the run instead.
+3. **The standing push** is 100 studs/s, and it too ends at running speed, so with W held after it you simply keep
+   running. The push itself covers about 40 studs in 0.57 s before you are back at running speed (today's standing
+   dash: 50 in 0.2 s); let go of every key and the ordinary coast adds about 30 more before you stop.
+
+Not yet changed for the push: the bots still dash along a line at the push's top speed (their timing follows the push),
+and the dash punch still upgrades into its old flight. The windup (the crouch) and the three Blender body pieces are
+not built yet. Each goes in once you have seen the push in play.
+
+### What the three new references show
+
+I scanned each fight at one frame every 3 s, then read the moments of travel and impact at 4 to 6 frames a second.
+
+**Jinwoo vs Igris, 3:29–3:43: the best dash reference of all five.** A close shot of his feet, knees bent and loaded
+(3:29). Then a smear and he is gone, a low, wide crouch outlined in cyan (3:30). In the wide shots he is a point of
+light with a **long cyan streak behind him across the floor, and the streak curves**: he arcs round Igris and the
+direction changes are sharp turns at the ends of the arcs (3:31–3:34). At a turn or an arrival, **radial speed lines
+burst out** round him (3:35.5). He pushes off a pillar with a dark ring burst (3:38) and comes at the camera arms
+swept back, then the punch: a black-and-white impact frame, and Igris skids back through flying debris (3:39–3:42).
+
+**Jinwoo vs Igris, 4:52–5:02: a heavy hit's end.** Jinwoo is slammed into the wall and **stays in it** for about 3 s,
+in a crater, with dust billowing out round him before he drops.
+
+**Saitama vs Boros, 2:22–2:30: scale and contrast.** The windup is a held close-up, almost still, for about a second
+and a half. The blow itself is then shown in a **wide shot where the bodies are specks**: a burst of energy at the
+contact far bigger than a body, and the victim crosses the screen in two or three frames with a trail behind him.
+3:06–3:14: impact frames (black, then white lines), then Saitama landing in a deep crouch, cape thrown up, dust
+lifting off the floor round his feet.
+
+**Jinwoo vs Baran:** mostly magic (lightning, flame, shadow soldiers). It shows the same staging (slow buildup, a
+sudden huge release), but no travel I could measure, so I take nothing else from it.
+
+**The principle across all five:** anime makes motion read by **contrast**. Long, still, readable loads; then a
+release so fast it is barely drawn (a smear, a streak, a speck crossing the frame); then a **long, heavy aftermath**
+(the skid, the crater hold, the dust that hangs). Effects sit at the *ends* of the motion (the push-off, the turn, the
+arrival, the impact), not along the middle, which is just a streak.
+
+### What else I would change for that feel (for your review: none of this is built)
+
+Each of these follows from the references above. They are proposals: you plan the moves, so anything that adds a
+mechanic (the wall push-off) is yours to say yes or no to.
+
+1. **The dash's streak and its end bursts.** A floor-level streak trail behind a pushed body for as long as it is fast,
+   bending with it when you steer (the Igris arcs), instead of puffs along the way. A radial speed-line burst when a
+   push starts and when you turn sharply in one. From the effects library, the streak as a trail and the burst as a
+   flipbook; if the library has no streak that fits, I write you a request for one rather than making it.
+2. **The push-off shows in the floor.** The dust kicked back at the shove, bigger at a bigger push (the short's
+   breaking floor, scaled down to a Roblox dash).
+3. **A wall push-off (a new mechanic, your call).** A push dash that meets a wall within a short window can be pushed
+   off it in the way you are steering, with a dark ring at the wall (the Igris pillar kick). This would give the
+   "controllable" side real depth in a ring-out game: you could save yourself off a pillar. I'd only build it if you
+   want it.
+4. **Hits: a long, heavy aftermath.** The launching hit's freeze from the other plan (0.1 to 0.14 s), then the victim
+   leaves fast (most of the distance in the first third, the Boros wide shot) and skids with dust and debris. A body
+   knocked into a wall **sticks in it** for a moment (about 0.4 s in a game, not anime's 3 s) with a crater decal and
+   dust billowing, then drops: the Igris crater. That would also make wall hits a reward worth aiming for.
+5. **Landing.** A hard landing (from a pushed jump or a launch) drops into a deep crouch for a beat with dust lifting
+   round the feet, the Saitama landing, instead of running on at once.
+6. **Camera.** On the shove, the FOV kick from the other plan. On a launching hit, a pull-back of the camera for the
+   victim's first few frames of flight, so you see them cross the screen (the Boros wide shot), then back.
+
+How you'd judge it all is the same check as above, at real speed from the game camera: does the release look
+*sudden* against a readable load, and does the end of every motion (the skid, the crater, the landing) take its time?

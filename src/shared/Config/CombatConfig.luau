@@ -231,6 +231,19 @@ local CombatConfig = {
 		-- Movement.OverspeedDeceleration: 75 to 50 in about a second. On the Feel tab.
 		BoostExit = 1.5,
 		Taper = 1.5, -- how front-loaded a dash is: 0 is one even speed; higher puts more of the push at the start
+		-- THE PUSH DASH (2026-12-07, design/push-dash-plan.md; Core/Moves.pushSpeed and pushDrag). 1: Q pushes the
+		-- body (adds speed along its travel, then the keys steer and brake it while a drag takes it back to a run).
+		-- 0: the old burst above (a path along a line, then the boost). On the Feel tab, to compare in play.
+		PushOn = 1,
+		Push = 80, -- studs/s added to a running body ...
+		PushMax = 130, -- ... never past this
+		StandingPush = 100, -- from rest, the way you face
+		PushOnset = 0.05, -- seconds the push takes to go in: a drive off the foot, not a teleport
+		Drag = 40, -- studs/s lost per second while pushed ...
+		DragPerSpeed = 2.5, -- ... plus this for every stud/s above the running speed: heavy at the top
+		-- The fast part, for the dash punch, the endlag and the effects: until the push has fallen to this many
+		-- times the running speed.
+		PushFastShare = 1.5,
 		-- 0: the dash reads its speed curve at the start of each movement step, as it always has. That is too fast for
 		-- the whole step, so it arrives early: 0.18 s for a 0.22 s dash at 60 frames a second, 0.15 s at 13.
 		-- 1: it holds the speed that keeps it ON the curve (Moves.dashPace), so it takes its own time at any frame

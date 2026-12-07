@@ -836,6 +836,15 @@ function MovementController:_bind(
 		if flight and flight.cuttable then
 			flight.cut = true
 		end
+		state = Momentum.endPush(state) -- a push dash too: back to the running speed
+	end
+	-- THE PUSH DASH (design/push-dash-plan.md): speed added along `dir`, then carried by the ordinary step, where
+	-- the keys steer and brake it and its drag takes it back to the run. It replaces any flight already running.
+	self._push = function(dir: Vector3, spec: Momentum.Push)
+		endFlight("knocked")
+		glide = nil
+		lunge = nil
+		state = Momentum.push(state, dir.X, dir.Z, spec)
 	end
 	-- ONE push: the body takes this velocity now, and from here it is an ordinary flight under gravity,
 	-- steered like any jump (the aimed propulsion). Nothing writes its speed again.
@@ -884,6 +893,7 @@ function MovementController:_bind(
 	trove:Add(function()
 		self._jump, self._fly, self._flying, self._aimSpot, self._facing = nil, nil, nil, nil, nil
 		self._launch, self._dive, self._diving, self._cutDash = nil, nil, nil, nil
+		self._push = nil
 	end)
 
 	-- BUMPS, the instant they happen (BumpPredict): in a round, this client watches its own body against
@@ -2088,6 +2098,18 @@ function MovementController:CutDash()
 	if self._cutDash then
 		self._cutDash()
 	end
+end
+
+--- A push dash along `dir` (flat): Momentum.push. False when there is no body.
+function MovementController:Push(dir: Vector3, spec: Momentum.Push): boolean
+	if FeelTap.on then
+		FeelTap.note("push", { to = spec.to, run = spec.run })
+	end
+	if self._push then
+		self._push(dir, spec)
+		return true
+	end
+	return false
 end
 
 --- ONE push (the aimed propulsion): the body takes this velocity now and flies on under gravity, steered

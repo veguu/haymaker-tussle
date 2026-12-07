@@ -83,6 +83,59 @@ function Moves.dashExit(
 	return math.min(math.max(own, kept, runSpeed * (cfg.BoostExit or 1)), most)
 end
 
+-- THE PUSH DASH (design/push-dash-plan.md, 2026-12-07). The owner: "the dash shouldnt be a speed boost, but
+-- rather a PUSH in the direction you are going as if you were suddenly propelled. the propulsion must be heavy and
+-- also controllable." A dash ADDS speed to the body along its travel; from there the body carries it like any
+-- running body (the keys steer and brake it) while a drag that is heavier the faster it goes takes it back to a run.
+
+--- The speed a push takes a body to. Running (`speed` above zero and `standing` false): the push is added to the
+--- speed it has, never past `cfg.PushMax` (but a body already faster than that keeps its own speed). From rest:
+--- `cfg.StandingPush`.
+function Moves.pushSpeed(cfg: any, speed: number, standing: boolean): number
+	local real = if isFinite(speed) then math.max(speed, 0) else 0
+	if standing then
+		return math.max(cfg.StandingPush, real)
+	end
+	return math.max(math.min(real + cfg.Push, cfg.PushMax), real)
+end
+
+--- How fast a pushed body sheds speed, in studs/s per second, going `speed` with a running speed of `run`:
+--- `cfg.Drag` plus `cfg.DragPerSpeed` for every stud/s above the run. Heavy at the top, a glide near the run.
+function Moves.pushDrag(cfg: any, speed: number, run: number): number
+	local over = if isFinite(speed) and isFinite(run) then math.max(speed - run, 0) else 0
+	return cfg.Drag + cfg.DragPerSpeed * over
+end
+
+--- Seconds for a pushed body (keys held along its travel, so only the drag acts) to fall from `from` to `to`,
+--- both above the run. Closed form of dv/dt = -(Drag + DragPerSpeed * (v - run)). 0 when `to` is not below `from`.
+function Moves.pushSeconds(cfg: any, from: number, to: number, run: number): number
+	if not (isFinite(from) and isFinite(to) and isFinite(run)) or to >= from then
+		return 0
+	end
+	local a, k = cfg.Drag, cfg.DragPerSpeed
+	local u0, u1 = math.max(from - run, 0), math.max(to - run, 0)
+	if k <= 1e-6 then
+		return if a > 0 then (u0 - u1) / a else math.huge
+	end
+	return math.log((u0 + a / k) / (u1 + a / k)) / k
+end
+
+--- How far a pushed body travels while it falls from `from` to `to` (keys held along its travel): what the push
+--- adds on top of the run, plus the run itself over that time.
+function Moves.pushDistance(cfg: any, from: number, to: number, run: number): number
+	local t = Moves.pushSeconds(cfg, from, to, run)
+	local a, k = cfg.Drag, cfg.DragPerSpeed
+	local u0 = math.max(from - run, 0)
+	local over: number
+	if k <= 1e-6 then
+		over = u0 * t - 0.5 * a * t * t
+	else
+		-- u(t) = (u0 + a/k) e^(-kt) - a/k
+		over = (u0 + a / k) * (1 - math.exp(-k * t)) / k - (a / k) * t
+	end
+	return run * t + math.max(over, 0)
+end
+
 --- A dash's length once a wall `wallDistance` studs along it is counted (nil: nothing in the way). It stops
 --- `margin` short of the wall and never goes backwards.
 function Moves.clipDash(distance: number, wallDistance: number?, margin: number): number

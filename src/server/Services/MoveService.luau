@@ -183,6 +183,13 @@ end
 -- A dash's speed and length in seconds, for a body going `speed`: the running burst at speed, the standing dash
 -- from rest. How long Q was held changes nothing (design/no-charge-plan.md).
 local function dashOf(speed: number): (number, number)
+	if (cfg.Dash.PushOn or 0) >= 0.5 then
+		-- THE PUSH DASH: its top speed, and its fast part (until it has fallen to PushFastShare x the run)
+		local run = cfg.Movement.RunSpeed
+		local to = Moves.pushSpeed(cfg.Dash, speed, speed < cfg.Input.MoveSpeed)
+		return to,
+			cfg.Dash.PushOnset + Moves.pushSeconds(cfg.Dash, to, run * cfg.Dash.PushFastShare, run)
+	end
 	if speed >= cfg.Input.MoveSpeed then
 		return Moves.burstSpeed(cfg.Dash, speed), cfg.Dash.BurstSeconds
 	end

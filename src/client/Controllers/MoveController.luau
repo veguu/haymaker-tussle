@@ -319,6 +319,34 @@ function MoveController:KnitStart()
 		local dir = if ctx.moving and flat.Magnitude > 1
 			then flat.Unit
 			else (movement:Facing() or Vector3.new(0, 0, -1))
+		if (cfg.Dash.PushOn or 0) >= 0.5 then
+			-- THE PUSH DASH (design/push-dash-plan.md): speed added along the travel; the body carries it.
+			if clip(root.Position, dir, 4) < 1 then
+				if FeelTap.on then
+					FeelTap.note("refuse", { move = "dash", why = "no room" })
+				end
+				movement.PropelBlocked:Fire()
+				return
+			end
+			local runSpeed = cfg.Movement.RunSpeed
+			local from = movement.Hud.speed
+			local to = Moves.pushSpeed(cfg.Dash, from, not ctx.moving)
+			local onset = math.max(cfg.Dash.PushOnset, 1 / 240)
+			movement:Push(dir, {
+				to = to,
+				rate = math.max(to - from, 1) / onset,
+				run = runSpeed,
+				drag = cfg.Dash.Drag,
+				perSpeed = cfg.Dash.DragPerSpeed,
+			})
+			-- the fast part: for the effects, the dash punch and its timing
+			local fast = onset
+				+ Moves.pushSeconds(cfg.Dash, to, runSpeed * cfg.Dash.PushFastShare, runSpeed)
+			dashStarted(character, now, fast, power, true)
+			plainDashUntil, plainDashSpeed = now + fast, to
+			send("move", "dash", dir)
+			return
+		end
 		local distance = clip(root.Position, dir, speed * seconds)
 		if distance < 1 then
 			if FeelTap.on then
