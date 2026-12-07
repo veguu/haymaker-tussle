@@ -149,13 +149,13 @@ def fighter(rig):
     # the fold: the fist presses into it, the body leaning in behind the arm and shaking with it
     for f, lean, sh in ((214, 6, 1.5), (218, 8, -2), (221, 9, 2.5), (223, 10, -2.5)):
         key(rig, f, limb(upper(P(20), pitch=lean), "Right Arm", z=sh))
-    # blown back out of the burst: the game's upright knockback slide, about 6 studs, slowing (the feet slide: that is the move)
+    # blown back out of the burst: the game's upright knockback slide, about 9 studs, slowing (the feet slide: that is the move)
     zs = float(P(20)["Torso"][2, 3]); xs = float(P(20)["Torso"][0, 3]); sk = facing_to(S.world("skid", 0), 0) - 360
-    for i, f, d in ((0, 225, .3), (3, 228, 1.6), (6, 233, 3.2), (9, 240, 4.6), (12, 248, 5.6), (12, 256, 6.0)):
+    for i, f, d in ((3, 228, 2.4), (6, 233, 4.8), (9, 240, 6.9), (12, 248, 8.4), (12, 256, 9.0)):
         key(rig, f, S.place(S.world("skid", i), turn=sk, at=(xs, 0, zs + d)))
     # up out of the slide into the stance (one step, the right foot lifted on the way), then watching the crescents fall: the whole body
     # looks up, the chest lifts and breathes
-    end = S.place(S.world("skid", 12), turn=sk, at=(xs, 0, zs + 6.0)); keep = S.sole(end, LF)
+    end = S.place(S.world("skid", 12), turn=sk, at=(xs, 0, zs + 9.0)); keep = S.sole(end, LF)
     key(rig, 261, S.pin(S.lift(S.place(st(261)), RF, .2), LF, keep))
     for f in (268, 278): key(rig, f, look(S.pin(st(f), LF, keep), tgt + [0, 4, 0]))
     for f, up_, br in ((290, 10, -4), (306, 18, -7), (322, 22, -8), (334, 20, -6), (344, 21, -7)):
@@ -198,12 +198,13 @@ def target(rig):
 # in slowly through the hold; 2 the throw goes past and the camera runs beside the crescent to the catch; 3 wide from the side, both
 # bodies and the whole gap for the run; 4 in on the fold; 5 behind the fighter's shoulder, the burst filling the sky as they skid back
 CAMKEYS = [(0, (5.2, 3.5, 8.8), (1.0, 4.0, -8), 50, 0), (42, (4.8, 3.3, 7.8), (.9, 4.0, -8), 48, 0), (98, (4.2, 3.1, 6.6), (.7, 4.1, -8), 44, 0),
-           (104, (4.4, 3.0, 5.6), (.5, 4.0, -6.5), 48, 0), (114, (6.4, 2.8, -4), (0, 3.9, -14), 52, 0), (126, (7.6, 2.9, -14), (0, 3.9, -22.5), 52, 0),
-           (136, (8.2, 3.0, -19.5), (0, 3.8, -26.2), 50, 0), (139, (8.2, 3.0, -19.9), (0, 3.7, -26.6), 50, 1),
+           (104, (4.4, 3.0, 5.6), (.5, 4.0, -6.5), 48, 0), (106, (4.5, 3.0, 5.3), (.4, 4.0, -7.0), 48, 1),
+           (107, (13, 3.2, -3), (0, 3.9, -8), 52, 0), (126, (13.5, 3.4, -13), (0, 3.9, -20), 52, 0),
+           (136, (13, 3.4, -19), (0, 3.8, -25.5), 50, 0), (139, (13, 3.4, -19.4), (0, 3.7, -26), 50, 1),
            (140, (21, 4.6, -12.5), (0, 3.2, -14.5), 56, 0), (175, (18.5, 4.3, -16), (0, 3.3, -18.5), 54, 0), (205, (14, 4.0, -20.5), (0, 3.6, -24.5), 50, 1),
            (206, (10.5, 3.9, -21.5), (0, 3.9, -25.3), 46, 0), (223, (10.0, 3.8, -21.9), (0, 3.9, -25.3), 44, 1),
-           (224, (6.0, 3.4, -9.5), (2.0, 5.0, -28), 62, 0), (250, (7.2, 3.8, -5.5), (2.4, 6.0, -32), 68, 0), (300, (7.4, 3.6, -4.5), (2.2, 5.4, -34), 64, 0),
-           (END, (7.0, 3.4, -4.2), (2.0, 5.0, -33), 60, 0)]
+           (224, (16, 3.8, -7), (-2, 5.0, -24), 62, 0), (250, (18.5, 4.2, -3.5), (-2, 6.0, -27), 68, 0), (300, (19, 4.0, -2), (-1.5, 5.4, -29), 64, 0),
+           (END, (18.5, 3.8, -1.5), (-1.5, 5.0, -28), 60, 0)]
 SENSOR = 24.0
 
 
@@ -221,6 +222,7 @@ def camera():
         for fc in curves_of(ob):
             for k in fc.keyframe_points:
                 k.interpolation = "CONSTANT" if round(k.co[0]) in cuts else "BEZIER"; k.handle_left_type = k.handle_right_type = "AUTO_CLAMPED"
+                if round(k.co[0]) - 1 in cuts: k.handle_left_type = k.handle_right_type = "VECTOR"   # a shot's first key takes no slope from the shot before the cut
             fc.update()
     # the shakes, keyed as Blender noise on the eye's curves (each its own frame range, fading out): the catch, the punch, the burst
     for fc in curves_of(c):
