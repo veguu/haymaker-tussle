@@ -35,6 +35,7 @@ local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local KitThrow = require(ReplicatedStorage.Shared.Core.KitThrow)
 local Moves = require(ReplicatedStorage.Shared.Core.Moves)
+local QShape = require(ReplicatedStorage.Shared.Core.QShape)
 local SkillMove = require(ReplicatedStorage.Shared.Core.SkillMove)
 local Net = require(ReplicatedStorage.Shared.Net)
 local FeelTap = require(ReplicatedStorage.Shared.FeelTap)
@@ -50,6 +51,7 @@ local BODY_LAG = 0.25 -- how much later still it can see that body on a slow fra
 local BLINK_ARRIVE_WAIT = 0.6 -- the longest the blink cut waits to see the body arrive
 local BLINK_SETTLE = 0.12 -- no new position for this long: the blink has arrived
 local RUN_SETS_OFF = 0.6 -- the longest a T run's sweep waits to see the body set off (setsOff)
+local CARRY_WAIT = 0.7 -- the longest the Claw Drag's client waits a step behind its catch (SpecialController's CARRY_WAIT)
 
 local SpecialService = Knit.CreateService({
 	Name = "SpecialService",
@@ -880,8 +882,10 @@ function SpecialService:KnitStart()
 		local shoved: { [Model]: boolean } = {}
 		local last = cast.from or (Combatants.rootOf(character) :: BasePart).Position
 		setsOff(character, last, RUN_SETS_OFF)
-		local untilAt = os.clock() + cfg.Distance / cfg.Speed + MOVE_LATENCY
-		while rushing(character, untilAt, cfg.Speed) and live(cast, character) do
+		local seconds = QShape.seconds(cfg)
+		local untilAt = os.clock() + seconds + MOVE_LATENCY
+		local average = QShape.distance(cfg) / seconds
+		while rushing(character, untilAt, average) and live(cast, character) do
 			local root = Combatants.rootOf(character)
 			if not root then
 				return
@@ -889,11 +893,19 @@ function SpecialService:KnitStart()
 			local here = root.Position
 			local path = passed(character, last, here, cfg.Radius, cfg.Tall)
 			last = here
+			-- the jet builds: a late pass shoves harder (measured here, from the body's own speed)
+			local launch = QShape.shove(
+				cfg.Launch,
+				flatVelocity(character).Magnitude,
+				cfg.ShoveRef,
+				cfg.ShoveLeast,
+				cfg.ShoveMost
+			)
 			for _, hit in path do
 				if not shoved[hit.model] and combat:CanFight(character, hit.model) then
 					shoved[hit.model] = true
 					strike(cast, character, hit.model, hit.out, {
-						launch = cfg.Launch,
+						launch = launch,
 						up = cfg.Lift,
 						hitstun = cfg.Hitstun,
 						stagger = cfg.Stagger,
@@ -1145,6 +1157,8 @@ function SpecialService:KnitStart()
 	-- TRICKSTER T. The flip is the client's; firecrackers pop where it took off.
 	run.FlipTrap = function(cast, character, _flat, _aim, cfg)
 		local spot = cast.from
+		-- the dive dodges every hit in the middle of the roll (timed from the press, as the client's roll is)
+		combat:Dodge(character, cfg.DodgeFrom, cfg.DodgeSeconds)
 		if not spot or not hold(cast, character, cfg.Startup) then
 			return
 		end
@@ -1234,15 +1248,17 @@ function SpecialService:KnitStart()
 		if not hold(cast, character, cfg.Startup) then
 			return
 		end
-		local runs = cfg.Distance / cfg.Speed
+		local runs = QShape.seconds(cfg)
+		local average = QShape.distance(cfg) / runs
 		local carried: Model? = nil
 		local last = cast.from or (Combatants.rootOf(character) :: BasePart).Position
 		setsOff(character, last, RUN_SETS_OFF)
-		local untilAt = os.clock() + runs + MOVE_LATENCY
+		local setOff = os.clock()
+		local untilAt = setOff + runs + MOVE_LATENCY
 		-- The keys aim the drag (backwards too) while the body may still face the old way: the drag goes the way the
 		-- body travels, the facing only before it has moved.
 		local way = flatLook(character)
-		while rushing(character, untilAt, cfg.Speed) and live(cast, character) and not carried do
+		while rushing(character, untilAt, average) and live(cast, character) and not carried do
 			local root = Combatants.rootOf(character)
 			if not root then
 				return
@@ -1257,7 +1273,7 @@ function SpecialService:KnitStart()
 			local look = way
 			for _, hit in passed(character, start, here, cfg.Contact, 6) do
 				if (hit.at - start):Dot(look) > 0 and combat:CanFight(character, hit.model) then
-					local result = shove(cast, character, hit.model, look * cfg.Speed, {
+					local result = shove(cast, character, hit.model, look * average, {
 						hitstun = runs + 0.2,
 						stagger = cfg.Stagger / 2,
 						gain = cfg.Gain / 2,
@@ -1273,10 +1289,35 @@ function SpecialService:KnitStart()
 		if not carried then
 			return
 		end
-		-- Carried: kept moving with the Beast until the drag is over, then thrown on.
-		while os.clock() < untilAt and live(cast, character) and Combatants.isAlive(carried) do
+		-- Carried: kept a step ahead of the Beast at the Beast's own speed, so each bite shoves it on, until the drag
+		-- is over, then thrown on. The Beast's client waits a step behind until it sees the carry, and its surges wait
+		-- with it (MovementController): the time it stood still is added to the drag here, up to CARRY_WAIT.
+		local still = 0
+		local stepAt = os.clock()
+		while
+			os.clock() < untilAt + math.min(still, CARRY_WAIT)
+			and live(cast, character)
+			and Combatants.isAlive(carried)
+		do
 			local look = way
-			local need = look * cfg.Speed - flatVelocity(carried)
+			local beastRoot = Combatants.rootOf(character)
+			local caughtRoot = Combatants.rootOf(carried)
+			if not beastRoot or not caughtRoot then
+				break
+			end
+			local now = os.clock()
+			local beastSpeed = math.max(flatVelocity(character):Dot(look), 0)
+			if beastSpeed < 5 then
+				still += now - stepAt
+			end
+			stepAt = now
+			local gap = (caughtRoot.Position - beastRoot.Position):Dot(look)
+			local catchUp = math.clamp((cfg.CarryGap - gap) * cfg.CarryCatchUp, -cfg.Low, cfg.Low)
+			-- never slower than the pace between bites: the Beast's client sees it late and waits a step behind where
+			-- it saw it, so a catch that stopped for a still Beast stalled the drag in pulses (measured in play
+			-- 2026-12-07: 14 studs in 2 s)
+			local pace = math.clamp(beastSpeed + catchUp, cfg.Low, cfg.Peak)
+			local need = look * pace - flatVelocity(carried)
 			if need.Magnitude > 2 then
 				knockback:Launch(carried, need.X, need.Z, 0, 0)
 			end

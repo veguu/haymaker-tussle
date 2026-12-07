@@ -13,6 +13,7 @@ local Momentum = require("../src/shared/Core/Momentum")
 local HitRules = require("../src/shared/Core/HitRules")
 local KitThrow = require("../src/shared/Core/KitThrow")
 local Moves = require("../src/shared/Core/Moves")
+local QShape = require("../src/shared/Core/QShape")
 
 local C: any = CombatConfig
 local RULES: any = C.Punch
@@ -363,8 +364,13 @@ return {
 		local S = C.Specials
 		for _, id in { "Combust", "BeastLeap", "Wingbeat", "FlipTrap" } do
 			local cfg = S[id]
-			assert(cfg.Distance and cfg.Speed and cfg.Distance >= 20, `{id} runs at least 20 studs`)
+			-- Each in its own shape (Core/QShape, design/kits/ringout_q_feel_plan_v1.md): the Roll is the short one
+			-- (about 16, agreed 2026-12-07), the rest go 25 or more.
+			local studs = QShape.distance(cfg)
+			assert(studs >= (if id == "FlipTrap" then 13 else 25), `{id} runs far enough ({studs})`)
 			assert(cfg.Up == nil, `{id} has no upward push`)
+			-- only the Wingbeat's glide rises, and only a few studs (the owner agreed about 4)
+			assert((cfg.Rise or 0) <= (if id == "Wingbeat" then 5 else 0), `{id} stays low`)
 		end
 	end,
 }

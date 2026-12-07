@@ -298,6 +298,23 @@ function DashFx.charge(character: Model, power: number?)
 	kit.charge.Enabled = true
 end
 
+--- Only the dust puff at the feet, if `character` is on the ground: a kit's Q move setting off (no lines or streaks,
+--- so it never looks like the Shift dash).
+function DashFx.puff(character: Model)
+	local root = character:FindFirstChild("HumanoidRootPart")
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	if not root or not root:IsA("BasePart") or not humanoid then
+		return
+	end
+	local camera = workspace.CurrentCamera
+	if camera and (camera.CFrame.Position - root.Position).Magnitude > cfg.DashFxRange then
+		return
+	end
+	if humanoid.FloorMaterial ~= Enum.Material.Air then
+		kitFor(character, root).dust:Emit(1)
+	end
+end
+
 --- Shows a dash on `character` for `seconds`: speed lines and wind streaks for as long as it runs, and dust at the
 --- feet if it starts on the ground. `power` is how
 --- charged it is, 0 to 1: it sets the colour, white for a tap to a fiery orange at full, and a charged

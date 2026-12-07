@@ -556,11 +556,23 @@ local CombatConfig = {
 		-- moves i like"): fire from the hands drives the Inferno Distance studs the way the keys point, low, on the
 		-- floor or flat in the air (the client's own run). Everyone it passes within Radius is shoved aside, away
 		-- from its path, once.
+		-- Its own feel (design/kits/ringout_q_feel_plan_v1.md, 2026-12-07; Core/QShape): a jet that BUILDS, the opposite
+		-- of the Shift dash's burst. From From to To studs/s over Seconds (about 40 studs), A and D steer it by up to
+		-- SteerDegrees a second, and it leaves the body at ExitRun times the running speed. Its shove grows with the speed
+		-- it has built (ShoveRef studs/s gives Launch; ShoveLeast to ShoveMost times that).
 		Combust = {
 			Cooldown = 7,
 			Startup = 0.08,
-			Speed = 95,
-			Distance = 28,
+			Shape = "build",
+			From = 50,
+			To = 140,
+			Seconds = 0.42,
+			SteerDegrees = 90,
+			ExitRun = 1.6,
+			FovPerSpeed = 0.06, -- the camera widens with the speed above running: a push-in as it builds
+			ShoveRef = 95,
+			ShoveLeast = 0.7,
+			ShoveMost = 1.3,
 			Radius = 4,
 			Tall = 5,
 			Recovery = 0.2,
@@ -671,11 +683,19 @@ local CombatConfig = {
 		-- from the nearest fighter, which could throw the Trickster off the edge). Where it set off, firecrackers pop
 		-- Fuse seconds later: Pops beats PopSeconds apart on everyone within Radius; the last throws them away from
 		-- that spot.
+		-- Its own feel (design/kits/ringout_q_feel_plan_v1.md, 2026-12-07; Core/QShape): a short front-loaded DIVE, From
+		-- falling to To studs/s over Seconds (about 16 studs), ending nearly stopped and ready to act. It dodges every
+		-- hit from DodgeFrom seconds after the press for DodgeSeconds (the owner picked the real dodge).
 		FlipTrap = {
 			Cooldown = 6,
 			Startup = 0.05,
-			Speed = 70,
-			Distance = 22,
+			Shape = "dive",
+			From = 135,
+			To = 10,
+			Seconds = 0.22,
+			DodgeFrom = 0.085,
+			DodgeSeconds = 0.15,
+			FovPerSpeed = 0,
 			Fuse = 0.45,
 			Pops = 3,
 			PopSeconds = 0.08,
@@ -719,13 +739,26 @@ local CombatConfig = {
 		-- BEAST T, the Claw Drag (replaced the Pounce leap, 2026-12-06): a low lunge Distance studs the way the keys
 		-- point, the claws driving it along the floor (flat in the air), the client's own run. The first fighter met
 		-- within Contact is raked and carried to the end of it, then thrown on.
+		-- Its own feel (design/kits/ringout_q_feel_plan_v1.md, 2026-12-07; Core/QShape): three SURGES, one per claw bite
+		-- (each from Peak easing to Low, Every seconds apart, about 9 studs), then a skid from Low to nothing over
+		-- SkidSeconds: about 31 studs in all, hugging the floor.
 		BeastLeap = {
 			Cooldown = 7,
 			Startup = 0.1,
-			Speed = 80,
-			Distance = 25,
+			Shape = "surges",
+			Count = 3,
+			Every = 0.13,
+			Peak = 148,
+			Low = 30,
+			SkidSeconds = 0.27,
+			FovPerSpeed = 0.04, -- each bite bumps the camera
 			Contact = 5,
-			CarryEvery = 0.1,
+			-- The catch is kept CarryGap studs ahead of the Beast at the Beast's own speed, so each bite shoves it on
+			-- (measured in play 2026-12-07: carried on the drag's own clock, it shot 37 studs ahead while the Beast
+			-- still waited a step behind for the carry to show). CarryCatchUp studs/s for each stud off that gap.
+			CarryEvery = 0.03,
+			CarryGap = 3.5,
+			CarryCatchUp = 8,
 			Recovery = 0.22,
 			Launch = 50, -- about 35 studs
 			Lift = 10,
@@ -761,11 +794,21 @@ local CombatConfig = {
 		-- DRAGON T: one wingbeat drives the Dragon Distance studs the way the keys point, low along the floor or flat
 		-- in the air (the client's own run; it was a beat straight up, 2026-12-06: "a bigger focus on horizontal
 		-- movement"). Its gust shoves everyone within Radius of where it beat, behind or beside it, away from there.
+		-- Its own feel (design/kits/ringout_q_feel_plan_v1.md, 2026-12-07; Core/QShape): one beat, then a GLIDE. Forward
+		-- From easing to To studs/s over Seconds (about 33 studs) along a shallow arc Rise studs high under
+		-- GravityShare of gravity (the owner agreed 4 over the plan's 3); in the air it resets the fall. A and D steer
+		-- it gently (SteerDegrees a second).
 		Wingbeat = {
 			Cooldown = 8,
 			Startup = 0.1,
-			Speed = 90,
-			Distance = 28,
+			Shape = "glide",
+			From = 90,
+			To = 25,
+			Seconds = 0.7,
+			Rise = 4,
+			GravityShare = 0.33,
+			SteerDegrees = 45,
+			FovPerSpeed = 0.05,
 			Radius = 9,
 			Tall = 6,
 			Recovery = 0.2,
@@ -1100,6 +1143,15 @@ function CombatConfig.applyOverrides(gameConfig: { [string]: any })
 	end
 end
 
+-- Each kit's Q move travels in its own shape (Core/QShape): its length decides how long it keeps the body busy.
+local QShape: any
+if script then
+	QShape = require((script :: any).Parent.Parent.Core.QShape)
+else
+	local beside = "../Core/QShape"
+	QShape = (require :: any)(beside)
+end
+
 --- How long a special runs from its press until its recovery starts: its startup plus its active time.
 function CombatConfig.specialLead(skillId: string): number
 	local special = (CombatConfig.Specials :: any)[skillId]
@@ -1130,8 +1182,8 @@ function CombatConfig.specialLead(skillId: string): number
 		or skillId == "Wingbeat"
 		or skillId == "FlipTrap"
 	then
-		-- the ring-out rework's runs (2026-12-06): busy for the length of the run itself
-		active = special.Distance / special.Speed
+		-- the ring-out rework's runs (2026-12-06): busy for the length of the run itself, its own shape (Core/QShape)
+		active = QShape.seconds(special)
 	elseif skillId == "Feint" then
 		active = special.Window + special.Punish
 	elseif skillId == "Maul" then

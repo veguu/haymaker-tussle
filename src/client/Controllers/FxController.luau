@@ -15,6 +15,7 @@ local RunService = game:GetService("RunService")
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local Net = require(ReplicatedStorage.Shared.Net)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
+local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local MoveFxConfig = require(ReplicatedStorage.Shared.Config.MoveFxConfig)
 local MoveFxScale = require(ReplicatedStorage.Shared.Core.MoveFxScale)
 local Sfx = require(ReplicatedStorage.Shared.Sfx)
@@ -76,7 +77,7 @@ local chargeShaking = false
 local CHARGE_PITCH_LOW = 0.5
 local CHARGE_PITCH_HIGH = 0.95
 
---- A dash starting: after-images, speed lines, wind streaks and dust (Fx/DashFx), and its gust of
+--- A dash starting: speed lines, wind streaks and dust (Fx/DashFx), and its gust of
 --- wind. `seconds` is how long that dash runs, `power` how charged it is (0 to 1), which colours it
 --- and deepens its sound.
 --- A remade elemental kit's special on screen (Fx/Kits/KitFx): its thrower calls it at the press, everyone else on
@@ -116,6 +117,45 @@ function FxController:PropelGust(character: Model, seconds: number?, power: numb
 		{ pitch = 1.15 - 0.2 * charge, volume = 0.8 + 0.25 * charge, cut = 0.5 }
 	)
 	Sfx.play("propel", root, PITCH_VARY, { volume = 0.4 })
+end
+
+--- A kit's Q move setting off: only the dust puff at the feet (Fx/DashFx), never the Shift dash's lines, streaks,
+--- burst and sound (design/kits/ringout_q_feel_plan_v1.md: the Q moves "feel the exact same as the shift dash").
+function FxController:DashPuff(character: Model)
+	DashFx.puff(character)
+end
+
+--- The view widens with a move's own speed while it lasts: `paceAt(t)` studs/s at `t` seconds in, `perSpeed` degrees
+--- for each stud/s above running speed. A jet that builds pushes in as it builds; claw surges bump with each bite.
+--- Shares the dash zoom's slot (one dash or Q move at a time).
+function FxController:MoveFov(seconds: number, paceAt: (number) -> number, perSpeed: number)
+	local camera = workspace.CurrentCamera
+	if not camera or seconds <= 0 or perSpeed <= 0 then
+		return
+	end
+	local name = "HT_DashZoom"
+	RunService:UnbindFromRenderStep(name)
+	local baseFov = self._baseFov or (camera.FieldOfView - kickFov - dashFov - speedFov)
+	self._baseFov = baseFov
+	local started = os.clock()
+	local run = (CombatConfig :: any).Movement.RunSpeed
+	local most = cfg.DashFovPunch * 1.5
+	local fade = 0.15 -- after the move, back to nothing
+	RunService:BindToRenderStep(name, Enum.RenderPriority.Camera.Value + 2, function()
+		local t = os.clock() - started
+		if t >= seconds + fade then
+			dashFov = 0
+			camera.FieldOfView = baseFov + kickFov + speedFov
+			RunService:UnbindFromRenderStep(name)
+			return
+		end
+		local wide = math.clamp((paceAt(math.min(t, seconds)) - run) * perSpeed, 0, most)
+		if t > seconds then
+			wide *= 1 - (t - seconds) / fade
+		end
+		dashFov = wide
+		camera.FieldOfView = baseFov + kickFov + dashFov + speedFov
+	end)
 end
 
 --- A blink (Tempest's Q): the body closes to nothing at `from`, a few thin streaks cross the gap, and

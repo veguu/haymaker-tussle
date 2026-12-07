@@ -19,6 +19,7 @@ local Knit = require(ReplicatedStorage.Packages.Knit)
 local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local KitThrow = require(ReplicatedStorage.Shared.Core.KitThrow)
 local Moves = require(ReplicatedStorage.Shared.Core.Moves)
+local QShape = require(ReplicatedStorage.Shared.Core.QShape)
 local Net = require(ReplicatedStorage.Shared.Net)
 
 local specials: any = CombatConfig.Specials
@@ -477,9 +478,10 @@ function SpecialController:KnitStart()
 			end
 		end)
 	end
-	-- THE RING-OUT REWORK'S RUNS (2026-12-06): the kits' mobility moves travel along the ground the way the keys
-	-- aim, or flat through the air, for `cfg.Distance` at `cfg.Speed`. Until each has its own clip and effects it
-	-- borrows a clip (`side`) and the dash gust.
+	-- THE RING-OUT REWORK'S RUNS (2026-12-06): the kits' mobility moves travel the way the keys aim, each in its own
+	-- shape (Core/QShape, design/kits/ringout_q_feel_plan_v1.md, 2026-12-07: they had felt "the exact same as the
+	-- shift dash"). Until each has its own clip and effects it borrows a clip (`side`). It no longer shows the Shift
+	-- dash's gust, only a dust puff where it sets off, and the camera widens with the speed the shape builds.
 	local function runT(
 		character: Model,
 		root: BasePart,
@@ -494,19 +496,27 @@ function SpecialController:KnitStart()
 		fx:KitSpecial(character, skillId, facing(root))
 		afterStartup(token, cfg.Startup, function()
 			local dir = aimed(root, backWithNoKeys)
-			local distance = clip(root.Position, dir, cfg.Distance)
+			local seconds = QShape.seconds(cfg)
+			local distance = clip(root.Position, dir, QShape.distance(cfg))
 			if distance < 1 then
 				return
 			end
-			fx:PropelGust(character, distance / cfg.Speed, 0)
+			local glides = QShape.rise(cfg, 0, workspace.Gravity) ~= nil
+			fx:DashPuff(character)
+			fx:MoveFov(seconds, function(t: number): number
+				return QShape.pace(cfg, t)
+			end, cfg.FovPerSpeed or 0)
 			local spec: any = {
 				dir = dir,
-				speed = cfg.Speed,
+				speed = distance / math.max(seconds, 0.01), -- the average: the shape sets the pace
 				distance = distance,
-				seconds = distance / cfg.Speed + 0.05 + RUN_RAMP * 0.4,
-				ramp = RUN_RAMP,
-				ground = onFloor(root),
-				exitSpeed = 12,
+				seconds = seconds + 0.05,
+				shape = cfg,
+				steer = if cfg.SteerDegrees then math.rad(cfg.SteerDegrees) else nil,
+				ground = onFloor(root) and not glides,
+				exitSpeed = if cfg.ExitRun
+					then CombatConfig.Movement.RunSpeed * cfg.ExitRun
+					else math.min(QShape.pace(cfg, seconds), 25),
 			}
 			for key, value in extra or {} do
 				spec[key] = value

@@ -895,10 +895,11 @@ function MoveController:KnitStart()
 			state.note = ""
 		end
 		-- THE VIEW: wider with real speed, narrower while a dash is flying, as ONE eased number
-		-- (FxController adds it to its own kick and zoom), so sprint and dash never fight over the camera.
+		-- (FxController adds it to its own kick and zoom), so sprint and dash never fight over the camera. A kit's Q
+		-- move is not narrowed like the Shift dash: its view follows its own speed (design/kits/ringout_q_feel_plan_v1.md).
 		local view = cfg.Camera
 		local want
-		if now < dashUntil or movement:IsFlying() then
+		if now < dashUntil or (movement:IsFlying() and not movement:IsShapedFlight()) then
 			want = -view.DashFov
 		else
 			local share = math.clamp(

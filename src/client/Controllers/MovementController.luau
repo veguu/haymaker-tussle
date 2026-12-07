@@ -41,6 +41,7 @@ local AimAssist = require(ReplicatedStorage.Shared.Core.AimAssist)
 local Jump = require(ReplicatedStorage.Shared.Core.Jump)
 local Momentum = require(ReplicatedStorage.Shared.Core.Momentum)
 local Moves = require(ReplicatedStorage.Shared.Core.Moves)
+local QShape = require(ReplicatedStorage.Shared.Core.QShape)
 local SkillMove = require(ReplicatedStorage.Shared.Core.SkillMove)
 local Net = require(ReplicatedStorage.Shared.Net)
 local FeelTap = require(ReplicatedStorage.Shared.FeelTap)
@@ -151,6 +152,11 @@ export type Flight = {
 	-- A blink: it ends at exactly `distance`. (At this speed one long frame is several studs: measured 2026-12-02, a
 	-- 22-stud step went anywhere from 12 to 30.)
 	exact: boolean?,
+	-- A kit's Q move (Core/QShape, design/kits/ringout_q_feel_plan_v1.md): its speed follows the shape over time
+	-- instead of `speed`, `ramp` and `taper`; a glide's shape also sets the rise and fall (the run's own height, from
+	-- the floor or the air).
+	shape: QShape.Shape?,
+	steer: number?, -- radians a second the movement keys may turn it while it lasts (none: it holds its line)
 	stopWhen: (() -> boolean)?, -- checked every step: true ends it ("contact")
 	-- Why it ended: "arrived", "landed", "contact", "blocked" (something solid), "stunned" or "knocked".
 	onEnd: ((reason: string) -> ())?,
@@ -398,6 +404,13 @@ function MovementController:_bind(
 	local function endFlight(reason: string)
 		local ended = flight
 		flight = nil
+		-- Why the last flight ended and how long it had flown, for play tests to read (on this client only).
+		if ended then
+			character:SetAttribute(
+				"HT_LastFlightEnd",
+				`{reason} t={math.floor(ended.t * 100 + 0.5) / 100} steps={ended.steps}`
+			)
+		end
 		if ended and ended.onEnd then
 			task.spawn(ended.onEnd, reason)
 		end
@@ -832,6 +845,9 @@ function MovementController:_bind(
 	self._flying = function(): boolean
 		return flight ~= nil
 	end
+	self._shaped = function(): boolean
+		return flight ~= nil and flight.shape ~= nil
+	end
 	-- ONE push: the body takes this velocity now, and from here it is an ordinary flight under gravity,
 	-- steered like any jump (the aimed propulsion). Nothing writes its speed again.
 	self._launch = function(velocity: Vector3)
@@ -886,6 +902,7 @@ function MovementController:_bind(
 	trove:Add(function()
 		self._keysAim = nil
 		self._jump, self._fly, self._flying, self._aimSpot, self._facing = nil, nil, nil, nil, nil
+		self._shaped = nil
 		self._launch, self._dive, self._diving = nil, nil, nil
 	end)
 
@@ -1455,16 +1472,39 @@ function MovementController:_bind(
 			-- the frame BEFORE it moved, a 0.14 s dash was called "blocked" and ended without ever moving.)
 			if f.steps > 0 then
 				f.t += dt
+				-- A shape's own clock stops while it waits a step behind a fighter it carries (the Claw Drag waiting
+				-- for the server's carry): its surges are not used up standing still.
+				if f.shape and not (f :: any).heldBehind then
+					(f :: any).shapeT = ((f :: any).shapeT or 0) + dt
+				end
 			end
 			f.steps += 1
 			propelRequested, punchRequested = false, false
 			pushX, pushZ, lift = 0, 0, 0
 			steerX, steerZ = 0, 0
+			if f.steer and f.steer > 0 and (inputX ~= 0 or inputZ ~= 0) then
+				local sx, sz = QShape.steer(f.dir.X, f.dir.Z, inputX, inputZ, f.steer * dt)
+				f.dir = Vector3.new(sx, 0, sz)
+			end
 			local level = Vector3.new(f.dir.X, 0, f.dir.Z)
 			local along = if level.Magnitude > 0.05 then level.Unit else nil
-			local travelled = (root.Position - f.from).Magnitude
+			-- a steered run's path bends, so its length is counted step by step, not as a straight line from the start
+			local here = root.Position
+			local open: any = f
+			if f.steer then
+				local stepped = if open.lastAt
+					then (here - open.lastAt) * Vector3.new(1, 0, 1)
+					else Vector3.zero
+				open.walked = (open.walked or 0) + stepped.Magnitude
+				open.lastAt = here
+			end
+			local travelled = if f.steer then open.walked else (here - f.from).Magnitude
+			local shapeT: number = open.shapeT or 0
+			local rising = if f.shape then QShape.rise(f.shape, shapeT, workspace.Gravity) else nil
 			local reason: string? = nil
-			if f.landEnds and grounded and f.t >= GLIDE_LAND_SECONDS then
+			-- an air dive touching down, or a glide that has come back down to the floor
+			local comesDown = f.landEnds or (rising ~= nil and rising < 0)
+			if comesDown and grounded and f.t >= GLIDE_LAND_SECONDS then
 				reason = "landed"
 			elseif travelled >= f.distance - 0.5 or f.t >= f.seconds then
 				reason = "arrived"
@@ -1504,8 +1544,9 @@ function MovementController:_bind(
 				-- Never further in one step than what is left of it: a near-instant dash on a slow frame
 				-- would otherwise overshoot the stretch that was checked for walls.
 				local length = f.distance / math.max(f.speed, 0.001)
-				local asked = if not f.taper
-					then f.speed
+				local asked = if f.shape
+					then QShape.pace(f.shape, shapeT)
+					elseif not f.taper then f.speed
 					elseif (CombatConfig :: any).Dash.OnTheClock >= 0.5 then Moves.dashPace(
 						f.speed,
 						f.exitSpeed,
@@ -1524,7 +1565,7 @@ function MovementController:_bind(
 					)
 				-- A run that builds up (`ramp` seconds to its full speed) rather than starting at it: the gut
 				-- punch's first steps and the spin's wind-in. It starts at a quarter so the first frame moves.
-				if f.ramp and f.ramp > 0 then
+				if f.ramp and f.ramp > 0 and not f.shape then
 					asked *= math.clamp(0.25 + 0.75 * f.t / f.ramp, 0.25, 1)
 				end
 				-- ... but never slower than the speed it leaves with: the last step used to crawl in at whatever
@@ -1564,8 +1605,14 @@ function MovementController:_bind(
 					-- A float holds its height: gravity pulls for the whole step after this is written, so
 					-- zero would sink (measured 2026-11-30: 2.9 studs lost over a 0.35 s float at 12 frames a
 					-- second). Half a step of gravity upward cancels the fall over the step that follows.
+					-- A glide (the Wingbeat) writes its own rise and fall, with the same half step of gravity added back.
 					root.AssemblyLinearVelocity = if f.hover
 						then Vector3.new(0, workspace.Gravity * dt / 2, 0)
+						elseif rising and along then Vector3.new(
+							along.X * pace,
+							rising + workspace.Gravity * dt / 2,
+							along.Z * pace
+						)
 						else f.dir * pace
 				end
 				if along then
@@ -2084,6 +2131,12 @@ end
 
 function MovementController:IsFlying(): boolean
 	return self._flying ~= nil and self._flying()
+end
+
+--- Is the body in a kit's Q move (a flight with its own shape, Core/QShape)? Its view follows its own speed, not the
+--- Shift dash's narrowing.
+function MovementController:IsShapedFlight(): boolean
+	return self._shaped ~= nil and self._shaped()
 end
 
 --- ONE push (the aimed propulsion): the body takes this velocity now and flies on under gravity, steered

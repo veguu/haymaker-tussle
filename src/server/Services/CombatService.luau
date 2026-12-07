@@ -161,6 +161,8 @@ local CombatService = Knit.CreateService({
 
 local records: { [Player]: PunchRecord } = {}
 local lastHitAt: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
+-- A dodge (the Trickster's Roll, design/kits/ringout_q_feel_plan_v1.md): until this server time nothing reaches them.
+local dodgeUntil: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
 local punches: { [Model]: Punch } = {}
 local botSides: { [Model]: string } = setmetatable({}, { __mode = "k" }) :: any
 local botLastSwing: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
@@ -283,8 +285,28 @@ function CombatService:SkillHit(
 	return true
 end
 
---- May these two fight each other right now? The round step adds its own rule for the 1v1 arena.
+--- `model` dodges everything from `from` seconds from now for `seconds` (the Roll's window).
+function CombatService:Dodge(model: Model, from: number, seconds: number)
+	local opens = os.clock() + from
+	task.delay(from, function()
+		if model.Parent then
+			dodgeUntil[model] = opens + seconds
+		end
+	end)
+end
+
+--- Is `model` dodging right now?
+function CombatService:IsDodging(model: Model): boolean
+	local untilAt = dodgeUntil[model]
+	return untilAt ~= nil and os.clock() < untilAt
+end
+
+--- May these two fight each other right now? The round step adds its own rule for the 1v1 arena. `b` is the one
+--- being hit: someone mid-dodge cannot be.
 function CombatService:CanFight(a: Model, b: Model): boolean
+	if self:IsDodging(b) then
+		return false
+	end
 	-- Nobody touches either side of an ultimate while it plays.
 	local ultimate = Knit.GetService("UltimateService")
 	if ultimate:IsBusy(a) or ultimate:IsBusy(b) then
