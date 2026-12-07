@@ -19446,6 +19446,70 @@
    "rung": "m1",
    "what": "HumanoidRoot punch2, how hard the start is (only its first 0.1 s changed); as it is: rise 26 ms, front 8.8 dB",
    "note": "Best one step SOFTER (rise 53 ms, front 8.8 dB), accepted 2 to 4; the spiky 6 and 7 refused."
+  },
+  {
+   "id": "sort-fire_pick-1",
+   "date": "2026-12-06",
+   "verdict": "rejected",
+   "theme": "fire",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Fireball pick, sound 1: the game's previous sound (Firefly burst), heard blind side by side for the game's role fire_blast (Inferno: the fireball bursts on a hit), asked which ONE goes in",
+   "words": "bad (doesnt suit an impact. not sure what this would be good for, its quite low pitched)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/game1/now_fire_blast.wav"
+   ],
+   "source": "chat 2026-12-06, sort line from the private 'Fireball sound pick' page, on headphones"
+  },
+  {
+   "id": "sort-fire_pick-2",
+   "date": "2026-12-06",
+   "verdict": "liked",
+   "theme": "fire",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Fireball pick, sound 2: Fire Fury FireHit (id 7128851174), in the game since earlier today, heard blind side by side for the game's role fire_blast (Inferno: the fireball bursts on a hit), asked which ONE goes in",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_FireHit.wav"
+   ],
+   "source": "chat 2026-12-06, sort line from the private 'Fireball sound pick' page, on headphones"
+  },
+  {
+   "id": "sort-fire_pick-3",
+   "date": "2026-12-06",
+   "verdict": "liked",
+   "theme": "fire",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Fireball pick, sound 3: Fire Fury Explosion3 (id 262562442), heard blind side by side for the game's role fire_blast (Inferno: the fireball bursts on a hit), asked which ONE goes in",
+   "words": "good (probably the best)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_Explosion3.wav"
+   ],
+   "source": "chat 2026-12-06, sort line from the private 'Fireball sound pick' page, on headphones"
+  },
+  {
+   "id": "sort-fire_pick-4",
+   "date": "2026-12-06",
+   "verdict": "mixed",
+   "theme": "fire",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Fireball pick, sound 4: Fire Fury FireBurst2, heard blind side by side for the game's role fire_blast (Inferno: the fireball bursts on a hit), asked which ONE goes in",
+   "words": "ok (sounds more like a throw rather than a hit)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ref/Roblox_Fire_Fury_FireBurst2.wav"
+   ],
+   "source": "chat 2026-12-06, sort line from the private 'Fireball sound pick' page, on headphones"
   }
  ],
  "references": [

@@ -428,10 +428,13 @@ local SoundBank: { [string]: Entry } = {
 	-- the steady loud ones (howl, roar) and higher on the quiet, thin ones (ice, shimmer), by their measured RMS.
 	-- 2026-12-06: the Firefly burst (marked "ok (a little low)") swapped for Fire Fury's FireHit, marked "good" when
 	-- heard blind FOR this role (design/sound_verdicts.json sort-game_kits-4). Its recording is as loud as the old one.
+	-- 2026-12-06, later: the owner's pick between the three marked good, heard blind side by side (sort-fire_pick-3):
+	-- Fire Fury Explosion3, "probably the best" (FireHit good, FireBurst2 "more like a throw than a hit", the old Firefly
+	-- burst bad). Recorded at the same Sound volume as FireHit and 1.4 dB quieter, so `volume` is 0.8 x 1.17.
 	["fire_blast"] = {
-		takes = { { id = 7128851174, length = 2.05, start = 0, volume = 0.8 } },
+		takes = { { id = 262562442, length = 2.28, start = 0, volume = 0.94 } },
 		looped = false,
-		name = "Fire Fury FireHit (Inferno fireball burst)",
+		name = "Fire Fury Explosion3 (Inferno fireball burst)",
 		creator = "Roblox Fire Fury kit",
 	},
 	["fire_launch"] = {
