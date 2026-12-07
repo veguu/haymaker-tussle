@@ -21388,6 +21388,744 @@
      "a whoosh 0.25"
     ]
    }
+  },
+  {
+   "id": "sort-claw1-1",
+   "date": "2026-12-07",
+   "verdict": "ok",
+   "theme": "claw",
+   "rung": "hit",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round claw1, sound 1: wolf_scratch (Roblox id 87551615795256), found by a plain-word library search, heard blind, shuffled, at matched loudness, on headphones, for a claw raking across someone and landing (Beast's Frenzy rakes: a hit, not a swing)",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/claw1/wolf_scratch.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/claw1/wolf_scratch.wav": {
+     "sub": -4.5,
+     "body": -4.7,
+     "lowmid": -10.5,
+     "mid": -11.6,
+     "high": -8.2,
+     "sub_minus_body": 0.2,
+     "body_minus_mid": 6.9,
+     "over_2k_pct": 17.5,
+     "low_tone": -7.0,
+     "crest": 14.5,
+     "seconds": 0.89,
+     "attack_ms": 95,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 155
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/claw1/wolf_scratch.wav": [
+     "a punch 0.47",
+     "a wet splat 0.43",
+     "a heavy body blow 0.39"
+    ]
+   }
+  },
+  {
+   "id": "sort-claw1-2",
+   "date": "2026-12-07",
+   "verdict": "rejected",
+   "theme": "claw",
+   "rung": "hit",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round claw1, sound 2: rake_claw (Roblox id 4888967032), found by a plain-word library search, heard blind, shuffled, at matched loudness, on headphones, for a claw raking across someone and landing (Beast's Frenzy rakes: a hit, not a swing)",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/claw1/rake_claw.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/claw1/rake_claw.wav": {
+     "sub": -2.5,
+     "body": -5.0,
+     "lowmid": -13.7,
+     "mid": -15.1,
+     "high": -13.3,
+     "sub_minus_body": 2.5,
+     "body_minus_mid": 10.1,
+     "over_2k_pct": 5.4,
+     "low_tone": -8.9,
+     "crest": 16.8,
+     "seconds": 1.11,
+     "attack_ms": 140,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 40
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/claw1/rake_claw.wav": [
+     "a punch 0.60",
+     "a heavy body blow 0.53",
+     "a wet splat 0.48"
+    ]
+   }
+  },
+  {
+   "id": "sort-claw1-3",
+   "date": "2026-12-07",
+   "verdict": "rejected",
+   "theme": "claw",
+   "rung": "hit",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round claw1, sound 3: raging_claws (Roblox id 80301779685223), found by a plain-word library search, heard blind, shuffled, at matched loudness, on headphones, for a claw raking across someone and landing (Beast's Frenzy rakes: a hit, not a swing)",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/claw1/raging_claws.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/claw1/raging_claws.wav": {
+     "sub": -4.1,
+     "body": -5.9,
+     "lowmid": -7.0,
+     "mid": -8.5,
+     "high": -23.3,
+     "sub_minus_body": 1.8,
+     "body_minus_mid": 2.6,
+     "over_2k_pct": 3.6,
+     "low_tone": -7.0,
+     "crest": 12.8,
+     "seconds": 1.87,
+     "attack_ms": 1120,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 20
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/claw1/raging_claws.wav": [
+     "a whoosh 0.23",
+     "a punch 0.21",
+     "a deep boom 0.18"
+    ]
+   }
+  },
+  {
+   "id": "sort-claw1-4",
+   "date": "2026-12-07",
+   "verdict": "ok",
+   "theme": "claw",
+   "rung": "hit",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round claw1, sound 4: claws_sound2 (Roblox id 83216983761731), found by a plain-word library search, heard blind, shuffled, at matched loudness, on headphones, for a claw raking across someone and landing (Beast's Frenzy rakes: a hit, not a swing)",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/claw1/claws_sound2.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/claw1/claws_sound2.wav": {
+     "sub": -2.3,
+     "body": -11.6,
+     "lowmid": -18.1,
+     "mid": -15.2,
+     "high": -5.3,
+     "sub_minus_body": 9.3,
+     "body_minus_mid": 3.6,
+     "over_2k_pct": 29.8,
+     "low_tone": -18.1,
+     "crest": 16.3,
+     "seconds": 1.02,
+     "attack_ms": 50,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 115
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/claw1/claws_sound2.wav": [
+     "a punch 0.60",
+     "an electric zap 0.47",
+     "a wet splat 0.43"
+    ]
+   }
+  },
+  {
+   "id": "sort-claw1-5",
+   "date": "2026-12-07",
+   "verdict": "rejected",
+   "theme": "claw",
+   "rung": "hit",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round claw1, sound 5: claw_hit_medium (Roblox id 109814678463301), found by a plain-word library search, heard blind, shuffled, at matched loudness, on headphones, for a claw raking across someone and landing (Beast's Frenzy rakes: a hit, not a swing)",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/claw1/claw_hit_medium.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/claw1/claw_hit_medium.wav": {
+     "sub": -4.3,
+     "body": -6.8,
+     "lowmid": -11.9,
+     "mid": -6.4,
+     "high": -8.9,
+     "sub_minus_body": 2.5,
+     "body_minus_mid": -0.5,
+     "over_2k_pct": 29.7,
+     "low_tone": -7.8,
+     "crest": 10.2,
+     "seconds": 0.28,
+     "attack_ms": 55,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 95
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/claw1/claw_hit_medium.wav": [
+     "a punch 0.57",
+     "a heavy body blow 0.50",
+     "a wet splat 0.46"
+    ]
+   }
+  },
+  {
+   "id": "sort-claw1-6",
+   "date": "2026-12-07",
+   "verdict": "rejected",
+   "theme": "claw",
+   "rung": "hit",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round claw1, sound 6: claw_strike2 (Roblox id 123208399792780), found by a plain-word library search, heard blind, shuffled, at matched loudness, on headphones, for a claw raking across someone and landing (Beast's Frenzy rakes: a hit, not a swing)",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/claw1/claw_strike2.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/claw1/claw_strike2.wav": {
+     "sub": -2.6,
+     "body": -5.2,
+     "lowmid": -13.7,
+     "mid": -14.3,
+     "high": -11.9,
+     "sub_minus_body": 2.6,
+     "body_minus_mid": 9.1,
+     "over_2k_pct": 7.5,
+     "low_tone": -8.9,
+     "crest": 14.1,
+     "seconds": 0.89,
+     "attack_ms": 130,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 40
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/claw1/claw_strike2.wav": [
+     "a punch 0.55",
+     "a heavy body blow 0.54",
+     "a wet splat 0.51"
+    ]
+   }
+  },
+  {
+   "id": "sort-claw1-7",
+   "date": "2026-12-07",
+   "verdict": "ok",
+   "theme": "claw",
+   "rung": "hit",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round claw1, sound 7: claw_swipe01 (Roblox id 75161361784323), found by a plain-word library search, heard blind, shuffled, at matched loudness, on headphones, for a claw raking across someone and landing (Beast's Frenzy rakes: a hit, not a swing)",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/claw1/claw_swipe01.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/claw1/claw_swipe01.wav": {
+     "sub": -4.4,
+     "body": -7.0,
+     "lowmid": -5.0,
+     "mid": -10.8,
+     "high": -14.0,
+     "sub_minus_body": 2.6,
+     "body_minus_mid": 3.8,
+     "over_2k_pct": 6.8,
+     "low_tone": -6.1,
+     "crest": 16.6,
+     "seconds": 0.66,
+     "attack_ms": 105,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 80
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/claw1/claw_swipe01.wav": [
+     "a heavy body blow 0.51",
+     "a punch 0.49",
+     "a wet splat 0.20"
+    ]
+   }
+  },
+  {
+   "id": "sort-claw1-8",
+   "date": "2026-12-07",
+   "verdict": "rejected",
+   "theme": "claw",
+   "rung": "hit",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round claw1, sound 8: claw_strike3 (Roblox id 117305585238425), found by a plain-word library search, heard blind, shuffled, at matched loudness, on headphones, for a claw raking across someone and landing (Beast's Frenzy rakes: a hit, not a swing)",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/claw1/claw_strike3.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/claw1/claw_strike3.wav": {
+     "sub": -2.0,
+     "body": -6.0,
+     "lowmid": -13.3,
+     "mid": -13.7,
+     "high": -14.9,
+     "sub_minus_body": 3.9,
+     "body_minus_mid": 7.7,
+     "over_2k_pct": 4.1,
+     "low_tone": -8.0,
+     "crest": 13.1,
+     "seconds": 0.59,
+     "attack_ms": 90,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 60
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/claw1/claw_strike3.wav": [
+     "a punch 0.66",
+     "a heavy body blow 0.57",
+     "a wet splat 0.52"
+    ]
+   }
+  },
+  {
+   "id": "sort-claw1-9",
+   "date": "2026-12-07",
+   "verdict": "rejected",
+   "theme": "claw",
+   "rung": "hit",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round claw1, sound 9: destrudos_claw (Roblox id 74699856591573), found by a plain-word library search, heard blind, shuffled, at matched loudness, on headphones, for a claw raking across someone and landing (Beast's Frenzy rakes: a hit, not a swing)",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/claw1/destrudos_claw.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/claw1/destrudos_claw.wav": {
+     "sub": -3.3,
+     "body": -7.1,
+     "lowmid": -10.2,
+     "mid": -8.3,
+     "high": -10.2,
+     "sub_minus_body": 3.8,
+     "body_minus_mid": 1.2,
+     "over_2k_pct": 16.8,
+     "low_tone": -6.7,
+     "crest": 13.2,
+     "seconds": 1.17,
+     "attack_ms": 360,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 405
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/claw1/destrudos_claw.wav": [
+     "an explosion 0.38",
+     "a fire explosion 0.38",
+     "a punch 0.37"
+    ]
+   }
+  },
+  {
+   "id": "sort-claw1-10",
+   "date": "2026-12-07",
+   "verdict": "liked",
+   "theme": "claw",
+   "rung": "hit",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round claw1, sound 10: drifter_claw_hit03 (Roblox id 133943067080826), found by a plain-word library search, heard blind, shuffled, at matched loudness, on headphones, for a claw raking across someone and landing (Beast's Frenzy rakes: a hit, not a swing)",
+   "words": "good (good, i want it to be more sharp though)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/claw1/drifter_claw_hit03.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/claw1/drifter_claw_hit03.wav": {
+     "sub": -3.0,
+     "body": -10.6,
+     "lowmid": -13.5,
+     "mid": -8.3,
+     "high": -6.6,
+     "sub_minus_body": 7.6,
+     "body_minus_mid": -2.2,
+     "over_2k_pct": 27.5,
+     "low_tone": -13.3,
+     "crest": 14.6,
+     "seconds": 0.79,
+     "attack_ms": 185,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 65
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/claw1/drifter_claw_hit03.wav": [
+     "a punch 0.52",
+     "a heavy body blow 0.35",
+     "a wet splat 0.34"
+    ]
+   }
+  },
+  {
+   "id": "sort-claw1-11",
+   "date": "2026-12-07",
+   "verdict": "liked",
+   "theme": "claw",
+   "rung": "hit",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round claw1, sound 11: slash_hit_impact (Roblox id 92188315735827), found by a plain-word library search, heard blind, shuffled, at matched loudness, on headphones, for a claw raking across someone and landing (Beast's Frenzy rakes: a hit, not a swing)",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/claw1/slash_hit_impact.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/claw1/slash_hit_impact.wav": {
+     "sub": -5.3,
+     "body": -7.2,
+     "lowmid": -11.1,
+     "mid": -10.6,
+     "high": -4.5,
+     "sub_minus_body": 1.9,
+     "body_minus_mid": 3.4,
+     "over_2k_pct": 28.2,
+     "low_tone": -6.1,
+     "crest": 19.7,
+     "seconds": 0.85,
+     "attack_ms": 100,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 15
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/claw1/slash_hit_impact.wav": [
+     "a punch 0.58",
+     "a wet splat 0.52",
+     "a slap 0.41"
+    ]
+   }
+  },
+  {
+   "id": "sort-claw1-12",
+   "date": "2026-12-07",
+   "verdict": "rejected",
+   "theme": "claw",
+   "rung": "hit",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round claw1, sound 12: lions_claw_hit1 (Roblox id 138476535225133), found by a plain-word library search, heard blind, shuffled, at matched loudness, on headphones, for a claw raking across someone and landing (Beast's Frenzy rakes: a hit, not a swing)",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/claw1/lions_claw_hit1.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/claw1/lions_claw_hit1.wav": {
+     "sub": -3.7,
+     "body": -4.7,
+     "lowmid": -8.8,
+     "mid": -12.7,
+     "high": -13.5,
+     "sub_minus_body": 1.1,
+     "body_minus_mid": 8.0,
+     "over_2k_pct": 6.2,
+     "low_tone": -5.2,
+     "crest": 15.0,
+     "seconds": 1.47,
+     "attack_ms": 1055,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 160
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/claw1/lions_claw_hit1.wav": [
+     "a fire explosion 0.50",
+     "an explosion 0.39",
+     "a heavy body blow 0.24"
+    ]
+   }
+  },
+  {
+   "id": "sort-claw1-13",
+   "date": "2026-12-07",
+   "verdict": "rejected",
+   "theme": "claw",
+   "rung": "hit",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round claw1, sound 13: lions_claw_hit2 (Roblox id 109118273976266), found by a plain-word library search, heard blind, shuffled, at matched loudness, on headphones, for a claw raking across someone and landing (Beast's Frenzy rakes: a hit, not a swing)",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/claw1/lions_claw_hit2.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/claw1/lions_claw_hit2.wav": {
+     "sub": -2.7,
+     "body": -5.9,
+     "lowmid": -9.1,
+     "mid": -13.3,
+     "high": -14.5,
+     "sub_minus_body": 3.2,
+     "body_minus_mid": 7.4,
+     "over_2k_pct": 5.3,
+     "low_tone": -7.0,
+     "crest": 15.1,
+     "seconds": 1.67,
+     "attack_ms": 1115,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 105
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/claw1/lions_claw_hit2.wav": [
+     "a fire explosion 0.47",
+     "an explosion 0.34",
+     "a heavy body blow 0.28"
+    ]
+   }
+  },
+  {
+   "id": "sort-claw1-14",
+   "date": "2026-12-07",
+   "verdict": "rejected",
+   "theme": "claw",
+   "rung": "hit",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round claw1, sound 14: fast_claw5 (Roblox id 116720925024786), found by a plain-word library search, heard blind, shuffled, at matched loudness, on headphones, for a claw raking across someone and landing (Beast's Frenzy rakes: a hit, not a swing)",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/claw1/fast_claw5.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/claw1/fast_claw5.wav": {
+     "sub": -0.3,
+     "body": -13.6,
+     "lowmid": -20.9,
+     "mid": -23.0,
+     "high": -20.4,
+     "sub_minus_body": 13.4,
+     "body_minus_mid": 9.4,
+     "over_2k_pct": 0.7,
+     "low_tone": -15.1,
+     "crest": 8.9,
+     "seconds": 0.24,
+     "attack_ms": 65,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 45
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/claw1/fast_claw5.wav": [
+     "a punch 0.52",
+     "a heavy body blow 0.45",
+     "a drum 0.30"
+    ]
+   }
+  },
+  {
+   "id": "sort-claw1-15",
+   "date": "2026-12-07",
+   "verdict": "rejected",
+   "theme": "claw",
+   "rung": "hit",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round claw1, sound 15: claw_strike1 (Roblox id 137592229104819), found by a plain-word library search, heard blind, shuffled, at matched loudness, on headphones, for a claw raking across someone and landing (Beast's Frenzy rakes: a hit, not a swing)",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/claw1/claw_strike1.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/claw1/claw_strike1.wav": {
+     "sub": -3.6,
+     "body": -3.8,
+     "lowmid": -13.0,
+     "mid": -12.0,
+     "high": -14.3,
+     "sub_minus_body": 0.2,
+     "body_minus_mid": 8.2,
+     "over_2k_pct": 6.8,
+     "low_tone": -10.0,
+     "crest": 15.4,
+     "seconds": 0.79,
+     "attack_ms": 180,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 55
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/claw1/claw_strike1.wav": [
+     "a punch 0.62",
+     "a heavy body blow 0.54",
+     "a wet splat 0.53"
+    ]
+   }
+  },
+  {
+   "id": "sort-claw1-16",
+   "date": "2026-12-07",
+   "verdict": "ok",
+   "theme": "claw",
+   "rung": "hit",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round claw1, sound 16: ranga_slash2 (Roblox id 119649752030605), found by a plain-word library search, heard blind, shuffled, at matched loudness, on headphones, for a claw raking across someone and landing (Beast's Frenzy rakes: a hit, not a swing)",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/claw1/ranga_slash2.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/claw1/ranga_slash2.wav": {
+     "sub": -2.4,
+     "body": -9.3,
+     "lowmid": -14.8,
+     "mid": -11.2,
+     "high": -7.1,
+     "sub_minus_body": 6.9,
+     "body_minus_mid": 1.9,
+     "over_2k_pct": 19.6,
+     "low_tone": -8.7,
+     "crest": 10.8,
+     "seconds": 0.48,
+     "attack_ms": 115,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 150
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/claw1/ranga_slash2.wav": [
+     "a punch 0.55",
+     "a wet splat 0.44",
+     "a heavy body blow 0.41"
+    ]
+   }
+  },
+  {
+   "id": "sort-claw1-17",
+   "date": "2026-12-07",
+   "verdict": "ok",
+   "theme": "claw",
+   "rung": "hit",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round claw1, sound 17: wolverine_claws (Roblox id 122808329652352), found by a plain-word library search, heard blind, shuffled, at matched loudness, on headphones, for a claw raking across someone and landing (Beast's Frenzy rakes: a hit, not a swing)",
+   "words": "ok (decent but sounds flat)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/claw1/wolverine_claws.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/claw1/wolverine_claws.wav": {
+     "sub": -45.4,
+     "body": -35.7,
+     "lowmid": -13.3,
+     "mid": -6.2,
+     "high": -1.5,
+     "sub_minus_body": -9.8,
+     "body_minus_mid": -29.4,
+     "over_2k_pct": 80.3,
+     "low_tone": -5.5,
+     "crest": 20.5,
+     "seconds": 0.56,
+     "attack_ms": 140,
+     "lows_peak_after_ms": -40,
+     "lows_last_ms": 75
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/claw1/wolverine_claws.wav": [
+     "a wet splat 0.40",
+     "ice or glass cracking 0.35",
+     "a punch 0.29"
+    ]
+   }
+  },
+  {
+   "id": "sort-claw1-18",
+   "date": "2026-12-07",
+   "verdict": "liked",
+   "theme": "claw",
+   "rung": "hit",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round claw1, sound 18: claw_tri3 (Roblox id 71234116852411), found by a plain-word library search, heard blind, shuffled, at matched loudness, on headphones, for a claw raking across someone and landing (Beast's Frenzy rakes: a hit, not a swing)",
+   "words": "good (sounds like a long heavy slash. could use more power though)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/claw1/claw_tri3.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/claw1/claw_tri3.wav": {
+     "sub": -4.4,
+     "body": -6.9,
+     "lowmid": -9.9,
+     "mid": -9.5,
+     "high": -6.5,
+     "sub_minus_body": 2.4,
+     "body_minus_mid": 2.6,
+     "over_2k_pct": 26.6,
+     "low_tone": -7.5,
+     "crest": 14.1,
+     "seconds": 1.71,
+     "attack_ms": 695,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 55
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/claw1/claw_tri3.wav": [
+     "a punch 0.40",
+     "a fire explosion 0.32",
+     "an explosion 0.28"
+    ]
+   }
   }
  ],
  "references": [
@@ -21709,6 +22447,15 @@
    "about": "claw1: a claw raking across someone and landing a hit (Beast's Frenzy rakes), 18 sounds",
    "expect": "About 4 good, 6 ok, 8 bad. The two flagged (wolverine_claws, slash_hit_impact) not good. The thin airy swipes (claw_swipe01, ranga_slash2, fast_claw5) get 'swing, not a hit' again; the ones with a body thud under the scrape (lions_claw_hit1/2, raging_claws, claw_strike2) do best.",
    "why": "The old marks for this role were all 'swing, doesnt feel like a hit'; the owner wants hits with impact",
+   "outcome": "3 good, 5 ok, 10 bad. Good: drifter_claw_hit03 ('more sharp'), slash_hit_impact (one of the two FLAGGED for weak low end), claw_tri3 ('long heavy slash, more power'). The ones I expected to win (lions_claw_hit1/2, raging_claws, claw_strike2) all bad; wolverine_claws (flagged) ok. The punch-trained weak-low-end flag does not hold for claws.",
+   "right": "wrong"
+  },
+  {
+   "n": 30,
+   "date": "2026-12-07",
+   "about": "claw_pick: which one sound for beast_rake (Beast's Frenzy rakes, several in a row), the current Firefly sound against the three claw1 goods",
+   "expect": "drifter_claw_hit03 is the pick (short enough to repeat in a row); claw_tri3 too long for a repeated rake; the current sound bad",
+   "why": "Frenzy plays the rake several times in quick succession, so a short sharp hit fits; claw_tri3 was heard as 'a long heavy slash'",
    "outcome": null,
    "right": null
   }

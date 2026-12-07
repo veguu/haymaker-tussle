@@ -48,8 +48,10 @@ heard blind for its role (one pick round, no new search).
 ## 4. Gaps: roles marked bad with nothing liked for that moment (each needs its own search and round)
 
 In order of how often the game plays them and how strongly the owner reacted:
-1. `beast_rake` (Beast's claw M1 string hit): bad; every swing offered was "swing, doesn't feel like a hit".
-   The moment is a claw HIT. Words: "claw", "claw hit", "scratch hit", "slash hit".
+1. `beast_rake` (Beast's Frenzy rakes, played on each rake): bad; every swing offered was "swing, doesn't feel like a hit".
+   Round claw1 (2026-12-07, 59 recorded, 18 sorted): 3 good, all candidates still to be picked in the role:
+   drifter_claw_hit03 (133943067080826, "i want it to be more sharp"), slash_hit_impact (92188315735827),
+   claw_tri3 (71234116852411, "a long heavy slash, could use more power"). The thudding claw hits I expected to win were bad.
 2. `wind_twister`: bad, "no impact, sounds like a spinning twist thing rather than a strong tornado". Words: "tornado", "whirlwind".
 3. `dragon_roar`: bad, "sounds like ur breathing... we want it exaggerated". Words: "dragon roar", "roar", "monster roar".
 4. `ice_wall`: bad, "no impact". The moment is a wall of ice bursting up. Words: "ice", "ice break", "ice wall", "earth wall".
@@ -75,7 +77,7 @@ the owner's open answers (countdown as voice, sounds or both; soft and friendly 
 
 1. Heavy punch landing: DONE (round hit1, then the pick: `m1_finish` is now victim impact).
 2. `wind_pop` and `swing_heavy`: DONE 2026-12-07 (section 1).
-3. `beast_rake`: claw hits (a whole kit's M1 string depends on it).
+3. `beast_rake`: round claw1 done, three goods; next a pick round against the current sound.
 4. The interface set, after the owner answers its questions.
 5. `wind_twister`, `dragon_roar`, `dragon_wing`, `ice_wall`: one round each.
 
