@@ -28,6 +28,7 @@ local AnimVariants = require(ReplicatedStorage.Shared.AnimVariants)
 local ClipData = require(ReplicatedStorage.Shared.ClipData)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Moves = require(ReplicatedStorage.Shared.Core.Moves)
+local QClip = require(ReplicatedStorage.Shared.Core.QClip)
 local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local FeelTap = require(ReplicatedStorage.Shared.FeelTap)
 local LiveLegs = require(script.Parent.Parent.LiveLegs)
@@ -173,6 +174,11 @@ for _, prefix in ELEMENTAL_PREFIX do
 		if clip and clip.hold then
 			WAITS[prefix .. name], FREE_AFTER[prefix .. name] = move, clip.free
 		end
+	end
+	-- A Q move's own clip (KitMoves/BlenderMoves) with an arrival: running off after it takes the legs back.
+	local q = Clips[prefix .. "T"]
+	if q and q.free then
+		FREE_AFTER[prefix .. "T"] = q.free
 	end
 	for hit = 1, 4 do -- a kick that keeps both its own legs: they go back to the run once it has landed
 		local clip = Clips[`{prefix}Hit{hit}`]
@@ -1362,6 +1368,27 @@ function AnimController:CancelSwing(model: Model?, fade: number?)
 		for _, callback in waiting do
 			callback(true)
 		end
+	end
+end
+
+--- A Q move's run ended (MovementController's flight, for `reason`). Its own clip is keyed to the run's shape, so a
+--- run that went its whole way plays on; one cut short jumps to the clip's arrival, and a stun or knock ends it
+--- (Core/QClip). Only the clip still playing as the swing is touched.
+function AnimController:QRunEnded(model: Model?, reason: string)
+	local fighter = model and fighters[model]
+	local name = fighter and fighter.swingName
+	if not fighter or not name or not Clips[name] then
+		return
+	end
+	local track = fighter.tracks[name]
+	if not track or not track.IsPlaying or Clips[name].free == nil then
+		return
+	end
+	local what, to = QClip.onRunEnd(Clips[name], reason, track.TimePosition)
+	if what == "jump" and to then
+		track.TimePosition = to
+	elseif what == "stop" then
+		self:CancelSwing(model)
 	end
 end
 

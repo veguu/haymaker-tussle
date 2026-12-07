@@ -20,6 +20,7 @@ local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local KitThrow = require(ReplicatedStorage.Shared.Core.KitThrow)
 local Moves = require(ReplicatedStorage.Shared.Core.Moves)
 local QShape = require(ReplicatedStorage.Shared.Core.QShape)
+local QClip = require(ReplicatedStorage.Shared.Core.QClip)
 local Net = require(ReplicatedStorage.Shared.Net)
 
 local specials: any = CombatConfig.Specials
@@ -510,7 +511,7 @@ function SpecialController:KnitStart()
 				dir = dir,
 				speed = distance / math.max(seconds, 0.01), -- the average: the shape sets the pace
 				distance = distance,
-				seconds = seconds + 0.05,
+				seconds = seconds + QClip.FlightExtra,
 				shape = cfg,
 				steer = if cfg.SteerDegrees then math.rad(cfg.SteerDegrees) else nil,
 				ground = onFloor(root) and not glides,
@@ -518,6 +519,12 @@ function SpecialController:KnitStart()
 					then CombatConfig.Movement.RunSpeed * cfg.ExitRun
 					else math.min(QShape.pace(cfg, seconds), 25),
 			}
+			if side == "KitT" then
+				-- the move's own clip, keyed to this shape: a run cut short jumps it to its arrival (Core/QClip)
+				spec.onEnd = function(reason: string)
+					anim:QRunEnded(character, reason)
+				end
+			end
 			for key, value in extra or {} do
 				spec[key] = value
 			end
@@ -531,9 +538,9 @@ function SpecialController:KnitStart()
 		end)
 	end
 
-	-- INFERNO T, the Jet Dash (stand-in clip: the kit's dash punch).
+	-- INFERNO T, the Jet Dash: its own clip (InfT, keyed in Blender to the build, design/kits/ringout_mobility_anims_v1.md).
 	play.Combust = function(character, root, cfg, token)
-		runT(character, root, "Combust", cfg, token, "DashPunch")
+		runT(character, root, "Combust", cfg, token, "KitT")
 		return nil
 	end
 	play.FrostDash = function(character, root, cfg, token)
@@ -747,7 +754,7 @@ function SpecialController:KnitStart()
 				if root and root:IsA("BasePart") then
 					local side = if skillId == "Feint"
 						then "KitRTell"
-						elseif skillId == "Combust" or skillId == "BeastLeap" then "DashPunch"
+						elseif skillId == "BeastLeap" then "DashPunch"
 						elseif SLOT[skillId] == "mobility" and skillId ~= "Maul" then "KitT"
 						else "KitR"
 					anim:PlaySwing(character, side, cfg.Startup)
