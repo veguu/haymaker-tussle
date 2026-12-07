@@ -279,3 +279,28 @@ this is one held pose on the reacting fighter, copied from the sheet, with a slo
 
 **The attacker meanwhile** holds his follow-through with the fist out (the One Piece shot), which the `DashM1` hold
 already gives.
+
+## The attacker judged: thrown away twice, the source clip is the blocker (2026-12-06)
+
+**Build 1** (the keys from the earlier session) was never filmed: the numbers already showed it wrong as a whole. Its hold
+played `DashM1`'s own tail (its frames 16 to 40) over the 2.2 s sink-in, so the guard arm sat in the chest the whole time,
+the fist slid 0.65 studs back out of the target and 0.58 down to the belly, the left foot slid 0.4, and frame 0 was a plain
+stand. Thrown away.
+
+**Build 2** landed the punch on `DashM1` frame 15 (full reach, 4.07) and held it, with small life keyed on top in
+Eclipse (head drops 7 to 10 degrees through the sink-in, flinches at the boom, comes up to watch the throw; the guard
+tightens 5 to 7 degrees; the punching arm presses 0.06 to 0.12 studs further in). Frame 0 holds `DashM1`'s own first frame:
+both Inferno stances failed the knee rule (the game's `InfStance` stands on its lead heel 0.85 in front of the knee, and
+its blend into the dash puts the right arm through the body; `ClassIdleClips`' Inferno, which the game never plays, 0.48).
+Offline it passed knees and smooth. Keyed in Eclipse (all 144 old keys deleted first), baked, saved and read back with
+`tools/eclipse.py`: roughness 0.020, but **the left forearm is inside the torso, 0.42 deep, from frame 45 to the end**.
+Thrown away.
+
+**Why no time map of `DashM1` can work.** Its guard forearm is inside the chest from its frame 12 to its last (0.20 to
+0.45 deep), which is its whole contact and hold. Its clean frames (7 to 10) hold that arm raised with the hand 2 studs above
+the shoulder line. So the decision that the attacker starts from `DashM1` now meets the rule that limbs never go through
+each other. That is the owner's to decide.
+
+The place holds build 2 (keyed and baked as "Flashover restage Baked"); it is not to be used. The target is not keyed: its
+keys pass knees except 2 frames (a heel 0.22 in front at the knock) and need the foot lock and root travel, which wait for
+the attacker's contact pose.

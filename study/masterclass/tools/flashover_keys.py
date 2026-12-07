@@ -21,6 +21,9 @@ P6 = [-1, 0, 0, 0, 0, 1, 0, 1, 0]; RS = [0, 0, 1, 0, 1, 0, -1, 0, 0]; LS = [0, 0
 REST = {"Torso": (cf((0, 0, 0), P6), cf((0, 0, 0), P6)), "Head": (cf((0, 1, 0), P6), cf((0, -.5, 0), P6)), "Right Arm": (cf((1, .5, 0), RS), cf((-.5, .5, 0), RS)),
         "Left Arm": (cf((-1, .5, 0), LS), cf((.5, .5, 0), LS)), "Right Leg": (cf((1, -1, 0), RS), cf((.5, 1, 0), RS)), "Left Leg": (cf((-1, -1, 0), LS), cf((-.5, 1, 0), LS))}
 STAND = {p: REST[p][0] @ np.linalg.inv(REST[p][1]) for p in PARTS}
+# The light (frames 0..18) holds DashM1's own first frame. Tried and dropped (2026-12-06): both Inferno stances. The game's
+# InfStance (Config/AnimClipsKitStyles) stands on its lead heel 0.85 studs in front of the knee and its blend into the dash
+# puts the right arm through the body; ClassIdleClips' Inferno (never played in the game) has the left foot 0.48 in front.
 T = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "toolbox_anims")
 tool = json.load(gzip.open(os.path.join(T, "anims.json.gz"), "rt", encoding="utf-8"))
 tool = list(tool.values()) if isinstance(tool, dict) else tool
@@ -31,13 +34,17 @@ HURT = R.Clip(next(x for x in json.load(open("out/clips.json", encoding="utf-8")
 GO, ARRIVE, COCKED, HIT, BOOM, RELEASE, WIDE, END = 18, 33, 43, 47, 101, 119, 143, 176
 settle = lambda u: 1 - (1 - min(1., max(0., u))) ** 2   # quick at first, slowest at the end: the coil is deepest on its last frame
 
+# Rebuild 2 (2026-12-06). The first map played DashM1's own tail (16..40) as the hold: there its left arm is inside the
+# torso and the fist sags back 0.65 studs and down 0.58, all through the sink-in. Frame 15 is the last clean frame (full
+# reach, left arm clear), so the punch lands on 15 and the body HOLDS 15; the life on top is keyed in Eclipse.
+CONTACT = 15.
 def attacker(f):
     """source frame of DashM1 for output frame f"""
     if f <= GO: return 0.
     if f <= ARRIVE: return 6. * (f - GO) / (ARRIVE - GO)                 # lies into the dash
     if f <= COCKED: return 6. + 4. * settle((f - ARRIVE) / (COCKED - ARRIVE))  # the fist held back, still winding
-    if f <= HIT: return 10. + 6. * (f - COCKED) / (HIT - COCKED)         # the punch: six source frames in four
-    return 16. + 24. * settle((f - HIT) / (END - HIT))                   # the arm stays out; the clip's own slow press, slower still
+    if f <= HIT: return 10. + (CONTACT - 10.) * (f - COCKED) / (HIT - COCKED)  # the punch: five source frames in four
+    return CONTACT                                                       # buried: the body holds the contact frame
 
 def target(f):
     """source frame of HeavyHitAnim for output frame f"""
@@ -69,5 +76,5 @@ def write(name, clip, source, frames, first_stand):
         t = w["Torso"]; fist = (w["Right Arm"] @ [0, -1, 0, 1])[:3]
         print("  f%3d src %5.1f torso y %5.2f z %5.2f yaw %6.1f | right fist %5.2f %5.2f %5.2f" % (f, source(f), t[1, 3], t[2, 3], np.degrees(np.arctan2(t[0, 2], t[2, 2])), *fist))
 
-write("attacker", DASH, attacker, [GO, 21, 24, 27, 30, ARRIVE, 35, 37, 39, 41, COCKED, 44, 45, 46, HIT, 52, 60, 72, 86, BOOM, RELEASE, WIDE, END], True)
+write("attacker", DASH, attacker, [0, GO, 21, 24, 27, 30, ARRIVE, 35, 37, 39, 41, COCKED, 44, 45, 46, HIT, BOOM, RELEASE, WIDE, END], False)
 write("target", HURT, target, [0, HIT, 48, 49, 50, 51, 55, 60, 68, 76, 84, 92, BOOM, RELEASE], False)
