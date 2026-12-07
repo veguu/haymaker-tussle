@@ -44,22 +44,6 @@ export type Entry = {
 	layers: { Layer }?,
 }
 
--- The sub thump's takes (ProSoundEffects "Boom Impact, Deep Distant Thumping Hit"), shared by punch_thump, m1_hit and
--- m1_finish: see punch_thump below.
-local THUMP_TAKES: { Take } = {
-	{ id = 9125402735, length = 2.9, start = 0.01, volume = 0.9 },
-	{ id = 9125401226, length = 2.9, start = 0.01, volume = 1.12 },
-	{ id = 9125401225, length = 2.9, start = 0.01, volume = 1.0 },
-	{ id = 9125402967, length = 2.9, start = 0.06, volume = 1.0 },
-	{ id = 9125401391, length = 2.9, start = 0.01, volume = 1.08 },
-	{ id = 9125401393, length = 2.9, start = 0.01, volume = 0.97 },
-	{ id = 9125403415, length = 2.9, start = 0.04, volume = 1.0 },
-	{ id = 9125403433, length = 3.0, start = 0.06, volume = 1.0 },
-	{ id = 9125401975, length = 2.9, start = 0.01, volume = 1.04 },
-	{ id = 9125402512, length = 3.0, start = 0.02, volume = 0.82 },
-	{ id = 9125404320, length = 3.0, start = 0.05, volume = 1.0 },
-}
-
 local SoundBank: { [string]: Entry } = {
 	-- Body bumps. Very quiet (peak 6 against a punch's 668): only a soft touch.
 	["bump"] = {
@@ -164,56 +148,6 @@ local SoundBank: { [string]: Entry } = {
 		name = "Heavy_punch_impact_#3-1770242809040",
 		creator = "MegaBloxxy",
 	},
-	-- A punch's WEIGHT (the user, 2026-11-16: "the punches are weak sounding and feel likes taps ... dont make
-	-- the punches sound like high pitched smacks either, i want them to sound like actual heavy blows", with
-	-- JoJo's "MUDA" rush as the reference, whose punches are nearly all under ~350 Hz). Gloves hitting a heavy
-	-- bag hard: whump and thud. Onsets and peaks measured in a play test 2026-11-16; volumes even out the peaks
-	-- (200, 75, 96, 177, 114). A fifth take (9113576289) was near silent and left out.
-	["punch_body"] = {
-		takes = {
-			{ id = 9113570289, length = 0.48, start = 0.02, volume = 0.75 },
-			{ id = 9113565281, length = 0.67, start = 0.07, volume = 2.0 },
-			{ id = 9113565276, length = 0.5, start = 0.07, volume = 1.55 },
-			{ id = 9113570179, length = 0.71, start = 0, volume = 0.85 },
-			{ id = 9113569029, length = 0.58, start = 0.02, volume = 1.3 },
-		},
-		looped = false,
-		name = "Boxing Hits, With Gloves, Hit Punching Bag Hard (SFX)",
-		creator = "ProSoundEffects",
-	},
-	-- THE PUNCH'S LAYERS, round 3 (kits-5e, 2026-11-16). The user's references (JJS hit sounds the closest; also
-	-- OPM, JoJo, Gojo): "every hit is mostly a huge, deep sub-bass thump (the loudest part), with a sharp crack on
-	-- top that reaches the very highest frequencies, and a crunchy meaty layer in the middle". Measured in the
-	-- JJS hits: all bands jump together on the hit, the sub becomes the loudest (~6 dB over the mids) from ~40 ms
-	-- and decays by ~0.35 s, its pitch sweeping DOWN; mids and highs are gone after ~0.12 s.
-	--
-	-- The sub: ProSoundEffects "Boom Impact, Deep Distant Thumping Hit" (Stings), 11 takes. Measured in Studio:
-	-- instant attack with its own mid transient (50 ms), the loudest low frequency falling from ~300 to ~70 Hz in
-	-- 0.1-0.15 s (the reference's sub drop), and a long low tail (cut short for an M1, left for a finisher).
-	-- `start` is each onset less 0.01 s; volumes even out RMS peaks (0.25-0.34).
-	["punch_thump"] = {
-		takes = THUMP_TAKES,
-		looped = false,
-		name = "Boom Impact Deep Distant Thumping Hits (SFX)",
-		creator = "ProSoundEffects",
-	},
-	-- The meaty middle: ProSoundEffects "Punch Kit, Whappy Chin Sock, Beefy Hit" 1-8 (Fight - Hits). Most of its
-	-- energy is 1.2-4.7 kHz, gone in 0.2-0.3 s (measured 2026-11-16).
-	["punch_smack"] = {
-		takes = {
-			{ id = 9117969584, length = 0.49, start = 0.015, volume = 0.62 },
-			{ id = 9117969687, length = 0.62, start = 0.01, volume = 0.63 },
-			{ id = 9117969717, length = 0.9, start = 0.02, volume = 0.5 },
-			{ id = 9117969878, length = 0.58, start = 0.005, volume = 0.57 },
-			{ id = 9117969892, length = 0.66, start = 0.02, volume = 0.51 },
-			{ id = 9117969990, length = 0.57, start = 0.005, volume = 0.46 },
-			{ id = 9117970193, length = 0.92, start = 0.005, volume = 0.44 },
-			{ id = 9117970227, length = 0.49, start = 0.01, volume = 0.52 },
-		},
-		looped = false,
-		name = "Punch Kit Beefy Hit (SFX)",
-		creator = "ProSoundEffects",
-	},
 	-- OUR OWN M1 SOUNDS (kits-7a, 2026-11-17): built from royalty-free Sonniss GDC 2026 recordings and picked by
 	-- the user ("the first combo is good"). Each take is ONE complete file, its transient at sample 0 (so
 	-- start = 0): a weapon swing-to-thud on a recorded body punch, dry (no gore). How each was built:
@@ -247,13 +181,6 @@ local SoundBank: { [string]: Entry } = {
 	-- HAYMAKER RUSH, the user's picks (2026-11-16, kits-6d, from the sound picker). One complete sound per
 	-- event (the user: never a punch stacked from layers). Community uploads of anime audio, chosen because they
 	-- match the user's references: they could be taken down.
-	-- Every blow of the ultimate (Fx/UltimateFx; each cuts off the last). Peak measured 0.13 s in.
-	["ult_rush"] = {
-		takes = { { id = 78880770029647, length = 0.97, start = 0.05, volume = 2 } },
-		looped = false,
-		name = "Itadori's punch JJK",
-		creator = "Terrelluniverse2005 (community)",
-	},
 	-- The haymaker = OUR heavy hit (kits-7a, 2026-11-17, the user's pick "K1" over two others): built on the
 	-- measured anime big-hit anatomy from Sonniss GDC 2026 recordings: dry snap + thud, a real explosion as the
 	-- wide roar (top swept 9 kHz -> 700 Hz), a mono trailer-boom sub held ~1 s, a sinking bass downer, ice debris.
@@ -499,11 +426,13 @@ local SoundBank: { [string]: Entry } = {
 	-- measurement (sfx-lab/firefly/PICKS.md), trimmed to start within 45 ms of the hit and evened to -14 LUFS, then
 	-- uploaded to the game's group. One complete sound per event, played by client Fx/Kits/KitFx. `volume` is lower on
 	-- the steady loud ones (howl, roar) and higher on the quiet, thin ones (ice, shimmer), by their measured RMS.
+	-- 2026-12-06: the Firefly burst (marked "ok (a little low)") swapped for Fire Fury's FireHit, marked "good" when
+	-- heard blind FOR this role (design/sound_verdicts.json sort-game_kits-4). Its recording is as loud as the old one.
 	["fire_blast"] = {
-		takes = { { id = 119526604373648, length = 1.4, start = 0, volume = 0.8 } },
+		takes = { { id = 7128851174, length = 2.05, start = 0, volume = 0.8 } },
 		looped = false,
-		name = "HT fire_blast (Inferno fireball burst)",
-		creator = "Haymaker Tussle (Adobe Firefly)",
+		name = "Fire Fury FireHit (Inferno fireball burst)",
+		creator = "Roblox Fire Fury kit",
 	},
 	["fire_launch"] = {
 		takes = { { id = 123086694309096, length = 1.6, start = 0, volume = 0.75 } },
@@ -543,11 +472,13 @@ local SoundBank: { [string]: Entry } = {
 		name = "HT trick_pops (Trickster Flip firecrackers)",
 		creator = "Haymaker Tussle (Adobe Firefly)",
 	},
+	-- 2026-12-06: the Firefly whoosh (marked "bad") swapped for combat_weapon_whoosh4, marked "good" when heard blind FOR
+	-- this role (sort-game_kits-22). Its recording is about 8 dB louder than the old one, hence the lower volume.
 	["trick_whoosh"] = {
-		takes = { { id = 113757506202963, length = 0.7, start = 0, volume = 1 } },
+		takes = { { id = 132679887057202, length = 0.46, start = 0, volume = 0.45 } },
 		looped = false,
-		name = "HT trick_whoosh (Trickster Feint evade)",
-		creator = "Haymaker Tussle (Adobe Firefly)",
+		name = "combat_weapon_whoosh4 (Trickster Feint evade)",
+		creator = "BWMixezz",
 	},
 	["beast_rake"] = {
 		takes = { { id = 77158742323702, length = 1.1, start = 0, volume = 0.75 } },
