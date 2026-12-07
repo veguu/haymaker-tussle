@@ -43,6 +43,7 @@ CLIPS = {
     "ink": R.Clip(next(x for x in _bank if x["id"].startswith("InkSwing"))),
     "hurt": R.Clip(next(x for x in _bank if x["name"] == "HeavyHitAnim")),
     "block": R.Clip(next(x for x in _tool if str(x.get("id")) == "103985516704489")),
+    "red": R.Clip(next(x for x in _bank if x["id"].startswith("redcube.rbxl|dafadsf|Chewy_Good"))),   # the owner's redcube download: its jump (Moonburst's leap)
 }
 for _n, _g in (("stance", "Stance"), ("sprint", "Sprint"), ("brake", "Brake"), ("skid", "HitSkid"), ("tumble", "AirTumble"), ("land", "Land")):
     CLIPS[_n] = game_clip(_g)

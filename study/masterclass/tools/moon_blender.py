@@ -24,8 +24,8 @@ OUT = os.path.join(HERE, "..", "out", "moon")
 os.makedirs(OUT, exist_ok=True)
 
 D = 26.0                     # the target stands 26 studs in front (was 17)
-THROW, CATCH, GO, PLANT, PUNCH, BURST, END = 104, 136, 142, 200, 210, 224, 344
-PUSH = 3.0                   # how far the crescent pushes the target back while it holds it
+THROW, CATCH, GO, PLANT, PUNCH, BURST, END = 104, 136, 160, 208, 208, 262, 382
+PUSH = 4.0                   # how far the crescent drives the target back as it slices in
 
 from moon_src import rot, about, copy, upper, limb, move, look, facing_to, fist_on_line  # noqa: E402  (the pose edits)
 
@@ -73,6 +73,11 @@ def finish(rig):
         fc.update()
 
 
+def grounded(w):
+    """the whole body lifted or lowered so the lower sole stands on the floor"""
+    return S.move(w, [0, -3 - min(S.sole(w, l)[1] for l in ("Left Leg", "Right Leg")), 0])
+
+
 # ------------------------------------------------------------------ the fighter (own space; the target 26 studs toward -z)
 def fighter(rig):
     tgt = np.array([0, 0, -D])
@@ -105,60 +110,75 @@ def fighter(rig):
         key(rig, 69 + i, S.pin(w, LF, LEAD))
     # it drifts on, slowing, back to the target, looking over the shoulder
     for i, f, off in ((56, 124, -15), (61, 128, -20), (66, 131, -28)): key(rig, f, look(S.pin(limb(S.world("ink", i), "Left Arm", x=off), LF, LEAD), tgt))
-    # and keeps turning the same way into the run: still on the lead foot, the right foot swings round in front, lands, and it goes
-    S.CLIPS["run"] = S.R.Clip(next(x for x in S._tool if str(x.get("id")) == "133027959830755"))
-    rw = lambda ph: S.world("run", ph, loop=True)
-    # The turn is staged so no key jumps pose: out of the low follow-through it straightens up into the stance while still pivoting
-    # (the stance turned on, 134..140), then the run's own push-off frames take over facing the target (143, 147). Pivot on the lead
-    # foot all the way; the right foot swings round lifted and comes down in front.
+    # and keeps turning the same way, round to face the target, sinking into the leap's crouch (fourth version: the run was rejected,
+    # "the speedwalk to the target is NOT it. should be like a crashing leap or dash"). Pivot on the lead foot; the right foot swings round.
     h0 = S.facing(S.world("ink", 66)); stw = lambda f, hd: (lambda w: S.place(w, turn=facing_to(w, hd)))(st(f))
+    RED = lambda i, rz=-24, lz=20, back=0: (lambda w: S.place(limb(limb(w, "Right Arm", z=rz, x=-back), "Left Arm", z=lz, x=-back), turn=facing_to(w, 0) - 360))(S.world("red", i))
+    # the redcube jump, turned to face the target; its arms turned out (it carries them through its head and legs)
     k131, k136 = S.place(limb(S.world("ink", 66), "Left Arm", x=-28)), limb(limb(stw(136, h0 - 35), "Right Leg", z=10), "Left Leg", z=-12)
     k134 = limb(limb(S.blend(k131, k136, .6), "Right Leg", z=14), "Left Leg", z=-10)   # the legs held apart while the hips swing round
-    turn = [(131, k131, 0), (134, k134, .24), (136, k136, .3), (140, stw(140, h0 - 80), .28),
-            (143, stw(143, h0 - 125), .14), (147, S.place(rw(24), turn=facing_to(rw(24), h0 - 170)), 0), (150, S.place(rw(28), turn=-360), 0)]
-    # foot-locked in-betweens: every frame from 132 to 149 is the joint-space blend of the two key poses round it, with the pivot foot
-    # held on its spot (what a foot lock does in Blender); a curve between keys this different swings the planted foot about
-    for f in range(132, 151):
+    turn = [(131, k131, 0), (134, k134, .24), (136, k136, .3), (140, stw(140, h0 - 80), .28), (143, stw(143, h0 - 125), .14), (147, RED(20), 0)]
+    for f in range(132, 147):
         i = max(j for j in range(len(turn) - 1) if turn[j][0] <= f); (fa, wa, la), (fb, wb, lb) = turn[i], turn[i + 1]
-        u = (f - fa) / (fb - fa)                       # no ease per key: the turn flows through its keys without stopping
+        u = (f - fa) / (fb - fa)
         w = S.lift(S.blend(wa, wb, u), RF, la + (lb - la) * u)
-        w = S.pin(w, LF, LEAD + [0, 0, -.4 * max(0, (f - 143) / 6)])
+        if f >= 143: k = min(1, max(0, 1.25 - abs(f - 145.5) / 3)); w = limb(w, "Left Arm", x=-18 * k, z=-30 * k)   # the free arm passes outside the thigh as the body sinks
+        w = S.pin(w, LF, LEAD)
         key(rig, f, S.move(w, [0, max(0, -3 - min(S.sole(w, l)[1] for l in (LF, RF))), 0]))   # the floor holds the soles up
-    # the run: the clip's planted foot travels 0.211 studs a clip frame, so the clip is played at the speed the body travels (no sliding)
-    w = S.pin(S.place(rw(28), turn=-360), LF, LEAD + [0, 0, -.4])
-    z, ph, f = float(w["Torso"][2, 3]), 29.0, 151
-    x0 = float(w["Torso"][0, 3])
-    v0 = lambda f: .16 + (.48 - .16) * min(1, (f - 151) / 16) ** .7 if f < 186 else max(.22, .48 - (f - 186) * .025)
-    # the run is as long as the gap: scaled so the punch (which steps 1.6 forward and reaches 2.5 past the chest) meets the crescent
-    # held at the target's guard (the guard at about -27.5 after the push, the crescent half a stud in front of it)
-    want = -(27.5 - .5 - 2.5 - 1.6); k = (want - z) / -sum(v0(g) * 2 for g in range(151, 196, 2)); v = lambda f: v0(f) * k
-    while f <= 195:
-        z -= v(f) * 2; ph += v(f) * 2 / .211; w = S.place(rw(ph), turn=-360, at=(x0 * (1 - min(1, (f - 145) / 20)), 0, z)); key(rig, f, w); f += 2
-    # plant: the punch's stance put down on the foot the run is standing on, and nothing slides from there to the blast. The cocked
-    # fist (the shock punch's load, 0..12) is held and burning, then the straight right lands on 210
+    # THE CROUCH, 147..160: the redcube jump's own load (its 20..34, a touch quicker), pinned on the lead foot, sinking low
+    # (its 28 and 31 carry the right arm through the thigh and the head, past what a turn of the arm can clear, so the load goes from
+    # its lowest point, 24, straight to the push-off, 34, the arms swinging forward and up as it rises)
+    load = [(f, limb(limb(limb(RED(i, back=back), "Head", x=head), "Right Leg", z=legs), "Left Leg", z=-legs))
+            for i, f, back, head, legs in ((20, 147, 0, 0, 0), (24, 152, 0, 15, 0), (34, 159, -60, 0, 10))]
+    # foot-locked in-betweens, every frame (as in the turn): the lead foot held on its spot, the arms kept out of the thighs on the way up
+    for f in range(147, 160):
+        j = max(k for k in range(len(load) - 1) if load[k][0] <= f); (fa, wa), (fb, wb) = load[j], load[j + 1]
+        u = (f - fa) / (fb - fa); w = S.blend(wa, wb, u)
+        if 152 < f < 159: w = limb(limb(w, "Right Arm", z=-14 * math.sin(math.pi * u)), "Left Arm", z=10 * math.sin(math.pi * u))
+        w = S.pin(w, LF, LEAD)
+        key(rig, f, S.move(w, [0, max(0, -3 - min(S.sole(w, l)[1] for l in (LF, RF))), 0]))
+    z0 = float(w["Torso"][2, 3]); x0 = float(w["Torso"][0, 3])
+    # THE LEAP, 160..208: off in six frames, up about 7.5 studs, a short hang at the top, then the crash. Each key is placed by hand
+    # (chest height over the standing chest, distance down the line); the redcube's own air poses at its own beats
+    def at(w, dz, y, x):
+        t = w["Torso"][:3, 3]; return move(w, [x - t[0], y - t[1], z0 + dz - t[2]])
+    for i, f, dz, y in ((36, 162, -1.0, .3), (38, 164, -2.2, 1.6), (40, 166, -3.6, 2.8), (44, 170, -6.4, 4.6), (48, 176, -10.0, 6.3),
+                        (54, 182, -13.4, 7.2), (60, 188, -16.6, 7.5), (64, 194, -19.6, 6.8)):
+        key(rig, f, at(RED(i, rz=-24 if f < 170 else -40, lz=20 if f < 170 else 28), dz, y, x0 * max(0, 1 - (f - 160) / 10)))
+    # THE CRASH (signs measured: chest pitch - leans forward; leg x + swings the foot forward): out of the hang the body tips forward
+    # and dives, the right fist cocked by the ear (the game's punch clip, its load), the lead leg reaching for the floor and the back
+    # leg trailing; the straight right fires as the lead foot slams down on 208, in a wide low lunge
     S.CLIPS["pun"] = S.R.Clip(next(x for x in S._tool if str(x.get("id")) == "7215056101"))
-    pu = lambda i: S.world("pun", i)
-    aim = fist_on_line(pu(20)) - 360                    # the whole punch turned so the fist lands straight down the line
-    # the plant: the punch's lead (left) foot goes down where the run's chest is (the weight settles a third of a stud back on it), and
-    # stays there; from it the punch steps through and the fist meets the back of the crescent held at the guard
-    P0 = S.place(pu(2), turn=aim); P0 = move(P0, [w["Torso"][0, 3] - P0["Torso"][0, 3], 0, w["Torso"][2, 3] + .3 - P0["Torso"][2, 3]])
-    foot, other = LF, RF; spot = S.sole(P0, LF)
-    P = lambda i: S.pin(S.place(pu(i), turn=aim), foot, spot)
-    key(rig, 198, S.lift(P(0), LF, .22))                # the lead foot reaches out and comes down on 200
-    for i, f in ((2, 200), (6, 202), (10, 204), (12, 205), (15, 207), (18, 209), (20, 210)): key(rig, f, S.lift(P(i), other, {12: .1, 15: .25}.get(i, 0)))
-    # the fold: the fist presses into it, the body leaning in behind the arm and shaking with it
-    for f, lean, sh in ((214, 6, 1.5), (218, 8, -2), (221, 9, 2.5), (223, 10, -2.5)):
-        key(rig, f, limb(upper(P(20), pitch=lean), "Right Arm", z=sh))
+    pu = lambda i: S.world("pun", i); aim = fist_on_line(pu(20)) - 360
+    Pp = lambda i: S.place(pu(i), turn=aim)
+    dive = lambda w, pitch, front, back: limb(limb(upper(w, pitch=pitch), LF, x=front), RF, x=back)
+    fist = lambda w: (w["Right Arm"] @ [0, -1, 0, 1])[:3]
+    # contact on 208: the fist on the back of the crescent lodged in the target's chest (the chest's front at about -(D + PUSH) + .5)
+    def on_blade(w, extra=0.0):
+        w = grounded(w); return move(w, [-fist(w)[0], 0, -(D + PUSH) + .75 + extra - fist(w)[2]])
+    land = on_blade(dive(Pp(20), -22, 28, -32))
+    ly, lz = float(land["Torso"][1, 3]), float(land["Torso"][2, 3])
+    for w, f, dz, y in ((dive(Pp(10), -34, 14, -30), 198, -20.6, 5.4),
+                        (dive(Pp(14), -38, 12, -32), 202, lz - z0 - 2.0, ly + 3.0), (dive(Pp(17), -30, 24, -32), 205, lz - z0 - .8, ly + 1.3)):
+        key(rig, f, at(w, dz, y, 0))
+    key(rig, PUNCH, land)
+    # THE SINK-IN, 208..262 (about 0.9 s, the owner's pick for a heavy blow): the fist stays buried, the body sinks into the lunge on 211
+    # and presses in behind the arm, shaking with it, never still
+    # (push: how far the target has been shoved on by the fist since 208; the fist follows it in)
+    for f, lean, sh, push, wide in ((211, -28, 1.5, .25, 6), (216, -27, -2, .38, 5), (222, -26, 2.5, .44, 5), (228, -26, -2.5, .47, 4), (235, -25, 3, .5, 4),
+                                    (242, -25, -3, .5, 4), (249, -24, 3.5, .5, 3), (255, -24, -3.5, .5, 3), (260, -24, 4, .5, 3)):
+        w = on_blade(limb(dive(Pp(20), lean, 28 + wide, -32 - wide), "Right Arm", z=sh), -push)
+        key(rig, f, w)
     # blown back out of the burst: the game's upright knockback slide, about 9 studs, slowing (the feet slide: that is the move)
-    zs = float(P(20)["Torso"][2, 3]); xs = float(P(20)["Torso"][0, 3]); sk = facing_to(S.world("skid", 0), 0) - 360
-    for i, f, d in ((3, 228, 2.4), (6, 233, 4.8), (9, 240, 6.9), (12, 248, 8.4), (12, 256, 9.0)):
+    zs = float(w["Torso"][2, 3]); xs = float(land["Torso"][0, 3]); sk = facing_to(S.world("skid", 0), 0) - 360
+    for i, f, d in ((3, 266, 2.4), (6, 271, 4.8), (9, 278, 6.9), (12, 286, 8.4), (12, 294, 9.0)):
         key(rig, f, S.place(S.world("skid", i), turn=sk, at=(xs, 0, zs + d)))
     # up out of the slide into the stance (one step, the right foot lifted on the way), then watching the crescents fall: the whole body
     # looks up, the chest lifts and breathes
     end = S.place(S.world("skid", 12), turn=sk, at=(xs, 0, zs + 9.0)); keep = S.sole(end, LF)
-    key(rig, 261, S.pin(S.lift(S.place(st(261)), RF, .2), LF, keep))
-    for f in (268, 278): key(rig, f, look(S.pin(st(f), LF, keep), tgt + [0, 4, 0]))
-    for f, up_, br in ((290, 10, -4), (306, 18, -7), (322, 22, -8), (334, 20, -6), (344, 21, -7)):
+    key(rig, 299, S.pin(S.lift(S.place(st(299)), RF, .2), LF, keep))
+    for f in (306, 316): key(rig, f, look(S.pin(st(f), LF, keep), tgt + [0, 4, 0]))
+    for f, up_, br in ((328, 10, -4), (344, 18, -7), (360, 22, -8), (372, 20, -6), (382, 21, -7)):
         w = upper(S.pin(st(f), LF, keep), pitch=br); w = limb(w, "Head", x=up_); w = limb(w, "Right Arm", x=br * -.8); key(rig, f, w)
 
 
@@ -166,30 +186,39 @@ def fighter(rig):
 def target(rig):
     me = np.array([0, 0, -D])
     st = lambda f: S.world("stance", f + 37, loop=True)
-    for f in range(0, 110, 12): key(rig, f, look(st(f), me))
-    # it sees the moon coming and brings the guard up, a step back into a brace
-    bl = lambda i: limb(limb(S.world("block", i), "Right Arm", x=-20, y=-20), "Left Arm", z=14)   # the clip's crossed forearms pulled apart
-    key(rig, 112, limb(limb(st(112), "Right Arm", x=-25, y=-25), "Left Arm", z=12))   # the arms rise apart, not through each other
-    for i, f in ((4, 116), (10, 124), (18, 131)): key(rig, f, bl(i))
-    # the catch on 136, and pushed back 3 studs over the floor, half of it in the first 12 frames, sinking and shaking
-    pushes = [(136, 0, 0, 0), (139, .55, 6, 2), (143, 1.1, 4, -2), (148, 1.6, 2, 2.5), (155, 2.1, 0, -2.5), (163, 2.5, -2, 3), (172, 2.75, -3, -3),
-              (181, 2.9, -4, 3.5), (190, 2.97, -5, -3.5), (198, 3.0, -5, 4), (205, 3.0, -6, -4)]
-    for f, d, lean, sh in pushes:
-        w = upper(bl(min(18 + (f - 136) // 4, 60)), pitch=-lean)
-        w = limb(limb(w, "Right Arm", z=sh), "Left Arm", z=-sh)
-        key(rig, f, move(w, [0, 0, d]))
-    # the punch drives the guard in, and the fold holds it there
-    hu = lambda i, d, up=0: move(S.world("hurt", i), [0, up, PUSH + d])
-    for i, f, d in ((2, 211, .2), (4, 214, .35), (5, 218, .45), (6, 223, .5)): key(rig, f, hu(i, d))
+    for f in range(0, 120, 12): key(rig, f, look(st(f), me))
+    # it sees the moon coming too late: a start, the chest pulling back (pitch + leans back), the guard only half up
+    st0 = lambda f: grounded(st(f))
+    key(rig, 124, limb(limb(upper(st0(124), pitch=4), "Right Arm", x=0, y=-12), "Left Arm", x=0, y=12))
+    key(rig, 132, limb(limb(upper(st0(132), pitch=7), "Right Arm", x=10, y=-20), "Left Arm", x=8, y=20))
+    # 136: the crescent slices into the chest and stays in it (fourth version: "the crescent should impale the target ... or like slice
+    # into the target"). The chest is thrown back, the arms flung wide; it is driven back 4 studs (half in the first 10 frames), the feet
+    # dragging into a wide stagger, and doubles over the wound, the hands coming in round the blade, shaking; at 184 the head comes up to
+    # the fighter dropping out of the sky. (arm z: right - / left + is outward; leg x + is forward)
+    hit = [(136, 0, 22, -20, 50, 0, 0, 0), (139, .8, 18, -15, 45, 2, -5, 4), (143, 1.6, 6, -8, 25, -2, -10, 8), (148, 2.4, -10, -5, 10, 2, -15, 12),
+           (155, 3.0, -22, -10, 0, -2.5, -18, 15), (163, 3.5, -28, -12, -4, 3, -18, 16), (172, 3.8, -30, -12, -4, -3, -15, 16),
+           (181, 3.95, -30, -12, -4, 3.5, 5, 16), (188, 4.0, -20, -10, 2, -3.5, 26, 16), (196, 4.0, -12, -8, 8, 4, 30, 16), (204, 4.0, -10, -6, 14, -4, 24, 16)]
+    for f, d, lean, fwd, out, sh, up_, split in hit:
+        w = upper(st(f), pitch=lean)
+        w = limb(limb(w, "Right Arm", x=fwd, y=-out + sh), "Left Arm", x=fwd, y=out + sh)   # (arm y: right - / left + spreads them)
+        w = limb(limb(w, "Left Leg", x=split * .8), "Right Leg", x=-split)
+        key(rig, f, move(grounded(limb(w, "Head", x=up_)), [0, 0, d]))
+    # the punch drives the blade in on 208: doubled further over it, shoved half a stud more, shaking through the sink-in
+    for f, d, lean, sh in ((208, 4.0, -12, 0), (211, 4.25, -32, 3), (216, 4.38, -36, -3), (222, 4.44, -37, 3.5), (228, 4.47, -38, -3.5), (235, 4.5, -38, 4),
+                           (242, 4.5, -39, -4), (249, 4.5, -39, 4.5), (255, 4.5, -39, -4.5), (261, 4.5, -39, 5)):
+        w = upper(st(f), pitch=lean)
+        w = limb(limb(w, "Right Arm", x=-10, y=-30 + sh), "Left Arm", x=-10, y=30 + sh)   # flung out by the punch
+        w = limb(limb(w, "Left Leg", x=14), "Right Leg", x=-20)
+        key(rig, f, move(grounded(limb(w, "Head", x=10)), [0, 0, d]))
     # thrown on the burst: one arc, about 30 studs back and 7 up, tumbling, then the landing and a slide to a stop
     tu = lambda f: S.world("tumble", f, loop=True)
     z0 = PUSH + .5
-    for f, d, h in ((225, .8, .4), (230, 5.5, 3.2), (238, 11.5, 5.8), (246, 17.0, 6.8), (254, 22.0, 5.9), (262, 26.5, 3.4), (269, 29.6, .5)):
-        key(rig, f, move(limb(tu(f - 225), "Right Arm", x=-25), [0, h, z0 + d]))   # its right arm kept off the face
-    for i, f, d in ((0, 271, 30.2), (6, 278, 32.0), (12, 288, 33.2), (17, 300, 33.6)): key(rig, f, move(S.world("land", i), [0, 0, z0 + d]))
+    for f, d, h in ((263, .8, .4), (268, 5.5, 3.2), (276, 11.5, 5.8), (284, 17.0, 6.8), (292, 22.0, 5.9), (300, 26.5, 3.4), (307, 29.6, .5)):
+        key(rig, f, move(limb(limb(tu(f - 263), "Right Arm", x=-25), "Left Arm", y=-25 if f == 263 else 0), [0, h, z0 + d]))   # its right arm kept off the face
+    for i, f, d in ((0, 309, 30.2), (6, 316, 32.0), (12, 326, 33.2), (17, 338, 33.6)): key(rig, f, move(S.world("land", i), [0, 0, z0 + d]))
     # it gets up and looks back at the fighter: the stance, rising out of the landing crouch
     home = np.array([0, 0, -D - z0 - 33.6])
-    for f in (318, 332, 344): key(rig, f, look(move(st(f), [0, 0, z0 + 33.6]), [0, 0, -D - 30] if f > 318 else home))
+    for f in (356, 370, 382): key(rig, f, look(move(st(f), [0, 0, z0 + 33.6]), [0, 0, -D - 30] if f > 356 else home))
 
 
 # ------------------------------------------------------------------ the camera, keyed on its own timeline (scene space, Roblox studs)
@@ -284,6 +313,11 @@ for f in range(0, END + 1, 6):
     sp = np.linalg.norm(np.array(bake["Cam"][min(f + 1, END)][:3]) - e)
     print("cam %3d  fighter %5.2f %5.2f  target %5.2f %5.2f  fov %2.0f  speed %.2f" % (f, *off(fp), *off(tp), 2 * half, sp))
 
+# the contact check: the fighter's fist against the front of the target's chest (where the crescent is lodged), through the sink-in
+for f in (205, 208, 211, 235, 260):
+    fm = np.array(bake["Fighter"][f]["Right Arm"]).reshape(4, 4) @ [0, -1, 0, 1]; fp = fm[:3] + [0, 3, 0]
+    T_ = flip @ np.array(bake["Target"][f]["Torso"]).reshape(4, 4); front = (T_ @ [0, 0, -.5, 1])[:3] + [0, 3, -D]
+    print("contact %d  fist %s  chest front %s  gap %s" % (f, fp.round(2), front.round(2), (fp - front).round(2)))
 if "sheet" in ARGS:
     floor = bpy.data.meshes.new("Floor"); floor.from_pydata([(-30, -70, 0), (30, -70, 0), (30, 20, 0), (-30, 20, 0)], [], [(0, 1, 2, 3)])
     sc.collection.objects.link(bpy.data.objects.new("Floor", floor))
