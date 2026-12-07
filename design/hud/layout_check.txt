@@ -1,0 +1,500 @@
+== Phone 667 x 375
+
+Phone 667 x 375, Fight, 6-25 standing:
+  Fighters' row, 6-25 heads, 28 px (in the top bar)          x    184 to    484   y    15 to    43
+  Settings cog (folded strip)                                x      8 to     52   y    62 to   106
+  Small sign (one at a time)                                 x    204 to    464   y   104 to   130
+  Feed (1 line, 12 px, 20 apart)                             x    489 to    659   y    62 to    78
+  Punch                                                      x    577 to    653   y   281 to   357
+  Jump                                                       x    517 to    569   y   301 to   353
+  Dash                                                       x    451 to    503   y   301 to   353
+  E skill                                                    x    589 to    641   y   201 to   253
+  E skill name                                               x    583 to    647   y   257 to   273
+  Q skill                                                    x    517 to    569   y   201 to   253
+  Q skill name                                               x    511 to    575   y   257 to   273
+  Block                                                      x    451 to    503   y   201 to   253
+  Ultimate                                                   x    589 to    641   y   121 to   173
+  Ultimate name                                              x    583 to    647   y   177 to   193
+  Lock on                                                    x    519 to    567   y   123 to   171
+  Lock on name                                               x    511 to    575   y   175 to   191
+
+Phone 667 x 375, Fight, 5 or fewer standing:
+  Top strip banner (in the top bar)                          x    204 to    464   y    14 to    44
+  Settings cog (folded strip)                                x      8 to     52   y    62 to   106
+  Fighters' row, 5 or fewer cards (5 x 65 x 34)              x    124 to    481   y    62 to    96
+  Small sign (one at a time)                                 x    204 to    464   y   104 to   130
+  Feed (1 line, 12 px, 20 apart)                             x    489 to    659   y    62 to    78
+  Punch                                                      x    577 to    653   y   281 to   357
+  Jump                                                       x    517 to    569   y   301 to   353
+  Dash                                                       x    451 to    503   y   301 to   353
+  E skill                                                    x    589 to    641   y   201 to   253
+  E skill name                                               x    583 to    647   y   257 to   273
+  Q skill                                                    x    517 to    569   y   201 to   253
+  Q skill name                                               x    511 to    575   y   257 to   273
+  Block                                                      x    451 to    503   y   201 to   253
+  Ultimate                                                   x    589 to    641   y   121 to   173
+  Ultimate name                                              x    583 to    647   y   177 to   193
+  Lock on                                                    x    519 to    567   y   123 to   171
+  Lock on name                                               x    511 to    575   y   175 to   191
+
+Phone 667 x 375, Fight, a clash:
+  Fighters' row, 6-25 heads, 28 px (in the top bar)          x    184 to    484   y    15 to    43
+  Settings cog (folded strip)                                x      8 to     52   y    62 to   106
+  Small sign (one at a time)                                 x    204 to    464   y   104 to   130
+  Clash bar (MASH PUNCH! over it)                            x    184 to    428   y   147 to   203
+  Feed (1 line, 12 px, 20 apart)                             x    489 to    659   y    62 to    78
+  Punch                                                      x    577 to    653   y   281 to   357
+  Jump                                                       x    517 to    569   y   301 to   353
+  Dash                                                       x    451 to    503   y   301 to   353
+  E skill                                                    x    589 to    641   y   201 to   253
+  E skill name                                               x    583 to    647   y   257 to   273
+  Q skill                                                    x    517 to    569   y   201 to   253
+  Q skill name                                               x    511 to    575   y   257 to   273
+  Block                                                      x    451 to    503   y   201 to   253
+  Ultimate                                                   x    589 to    641   y   121 to   173
+  Ultimate name                                              x    583 to    647   y   177 to   193
+  Lock on                                                    x    519 to    567   y   123 to   171
+  Lock on name                                               x    511 to    575   y   175 to   191
+
+Phone 667 x 375, Starting (buttons shown, held):
+  Top strip banner (in the top bar)                          x    204 to    464   y    14 to    44
+  Settings cog (folded strip)                                x      8 to     52   y    62 to   106
+  Countdown number (you are held: thumbstick idle)           x    288 to    378   y   115 to   225
+  Feed (1 line, 12 px, 20 apart)                             x    489 to    659   y    62 to    78
+  Punch                                                      x    577 to    653   y   281 to   357
+  Jump                                                       x    517 to    569   y   301 to   353
+  Dash                                                       x    451 to    503   y   301 to   353
+  E skill                                                    x    589 to    641   y   201 to   253
+  E skill name                                               x    583 to    647   y   257 to   273
+  Q skill                                                    x    517 to    569   y   201 to   253
+  Q skill name                                               x    511 to    575   y   257 to   273
+  Block                                                      x    451 to    503   y   201 to   253
+  Ultimate                                                   x    589 to    641   y   121 to   173
+  Ultimate name                                              x    583 to    647   y   177 to   193
+  Lock on                                                    x    519 to    567   y   123 to   171
+  Lock on name                                               x    511 to    575   y   175 to   191
+
+Phone 667 x 375, TUSSLE! as the fight starts:
+  Top strip banner (in the top bar)                          x    204 to    464   y    14 to    44
+  Settings cog (folded strip)                                x      8 to     52   y    62 to   106
+  TUSSLE! (200 wide on a phone)                              x    234 to    434   y   135 to   201
+  Feed (1 line, 12 px, 20 apart)                             x    489 to    659   y    62 to    78
+  Punch                                                      x    577 to    653   y   281 to   357
+  Jump                                                       x    517 to    569   y   301 to   353
+  Dash                                                       x    451 to    503   y   301 to   353
+  E skill                                                    x    589 to    641   y   201 to   253
+  E skill name                                               x    583 to    647   y   257 to   273
+  Q skill                                                    x    517 to    569   y   201 to   253
+  Q skill name                                               x    511 to    575   y   257 to   273
+  Block                                                      x    451 to    503   y   201 to   253
+  Ultimate                                                   x    589 to    641   y   121 to   173
+  Ultimate name                                              x    583 to    647   y   177 to   193
+  Lock on                                                    x    519 to    567   y   123 to   171
+  Lock on name                                               x    511 to    575   y   175 to   191
+
+Phone 667 x 375, Out, spectating (in the lobby):
+  Fighters' row, 6-25 heads, 28 px (in the top bar)          x    184 to    484   y    15 to    43
+  Spectate panel: SPECTATING, tab 96, prev 44, name 100, next 44 x     64 to    372   y    62 to   106
+  Feed (1 line, 12 px, 20 apart)                             x    489 to    659   y    62 to    78
+  Punch                                                      x    577 to    653   y   281 to   357
+  Jump                                                       x    517 to    569   y   301 to   353
+  Dash                                                       x    451 to    503   y   301 to   353
+  E skill                                                    x    589 to    641   y   201 to   253
+  E skill name                                               x    583 to    647   y   257 to   273
+  Q skill                                                    x    517 to    569   y   201 to   253
+  Q skill name                                               x    511 to    575   y   257 to   273
+  Block                                                      x    451 to    503   y   201 to   253
+  Ultimate                                                   x    589 to    641   y   121 to   173
+  Ultimate name                                              x    583 to    647   y   177 to   193
+  Lock on                                                    x    519 to    567   y   123 to   171
+  Lock on name                                               x    511 to    575   y   175 to   191
+  Settings cog (folded strip)                                x      8 to     52   y    62 to   106
+
+Phone 667 x 375, Round over, payout:
+  Top strip banner (in the top bar)                          x    204 to    464   y    14 to    44
+  Payout card                                                x    186 to    481   y    62 to    96
+  Small sign (one at a time)                                 x    204 to    464   y   104 to   130
+  Settings cog (folded strip)                                x      8 to     52   y    62 to   106
+  Feed (1 line, 12 px, 20 apart)                             x    489 to    659   y    62 to    78
+
+Phone 667 x 375, Lobby between rounds:
+  Top strip banner (in the top bar)                          x    204 to    464   y    14 to    44
+  Small sign (lobby)                                         x    164 to    424   y   104 to   130
+  Strip KITS                                                 x      8 to     52   y    62 to   106
+  Strip SETTINGS                                             x     60 to    104   y    62 to   106
+  Strip AFK                                                  x    112 to    156   y    62 to   106
+  Strip DAILY                                                x      8 to     52   y   114 to   158
+  Strip SPECTATE                                             x     60 to    104   y   114 to   158
+  Feed (1 line, 12 px, 20 apart)                             x    489 to    659   y    62 to    78
+  Punch                                                      x    577 to    653   y   281 to   357
+  Jump                                                       x    517 to    569   y   301 to   353
+  Dash                                                       x    451 to    503   y   301 to   353
+  E skill                                                    x    589 to    641   y   201 to   253
+  E skill name                                               x    583 to    647   y   257 to   273
+  Q skill                                                    x    517 to    569   y   201 to   253
+  Q skill name                                               x    511 to    575   y   257 to   273
+  Block                                                      x    451 to    503   y   201 to   253
+  Ultimate                                                   x    589 to    641   y   121 to   173
+  Ultimate name                                              x    583 to    647   y   177 to   193
+  Lock on                                                    x    519 to    567   y   123 to   171
+  Lock on name                                               x    511 to    575   y   175 to   191
+
+Phone 667 x 375, Lobby, tutorial:
+  Tutorial banner with SKIP (SKIP 44 x 44 at its right end)  x    164 to    464   y    62 to   106
+  Tutorial hint                                              x    164 to    424   y   114 to   130
+  Strip KITS                                                 x      8 to     52   y    62 to   106
+  Strip SETTINGS                                             x     60 to    104   y    62 to   106
+  Strip AFK                                                  x    112 to    156   y    62 to   106
+  Strip DAILY                                                x      8 to     52   y   114 to   158
+  Strip SPECTATE                                             x     60 to    104   y   114 to   158
+  Feed (1 line, 12 px, 20 apart)                             x    489 to    659   y    62 to    78
+  Punch                                                      x    577 to    653   y   281 to   357
+  Jump                                                       x    517 to    569   y   301 to   353
+  Dash                                                       x    451 to    503   y   301 to   353
+  E skill                                                    x    589 to    641   y   201 to   253
+  E skill name                                               x    583 to    647   y   257 to   273
+  Q skill                                                    x    517 to    569   y   201 to   253
+  Q skill name                                               x    511 to    575   y   257 to   273
+  Block                                                      x    451 to    503   y   201 to   253
+  Ultimate                                                   x    589 to    641   y   121 to   173
+  Ultimate name                                              x    583 to    647   y   177 to   193
+  Lock on                                                    x    519 to    567   y   123 to   171
+  Lock on name                                               x    511 to    575   y   175 to   191
+== Phone 844 x 390 (notch: 47 px each side, 21 px under)
+
+Phone 844 x 390 (notch: 47 px each side, 21 px under), Fight, 6-25 standing:
+  Fighters' row, 6-25 heads, 28 px (in the top bar)          x    272 to    572   y    15 to    43
+  Settings cog (folded strip)                                x     55 to     99   y    62 to   106
+  Small sign (one at a time)                                 x    292 to    552   y   104 to   130
+  Feed (2 lines, 12 px, 20 apart)                            x    619 to    789   y    62 to    98
+  Punch                                                      x    707 to    783   y   275 to   351
+  Jump                                                       x    647 to    699   y   295 to   347
+  Dash                                                       x    581 to    633   y   295 to   347
+  E skill                                                    x    719 to    771   y   195 to   247
+  E skill name                                               x    713 to    777   y   251 to   267
+  Q skill                                                    x    647 to    699   y   195 to   247
+  Q skill name                                               x    641 to    705   y   251 to   267
+  Block                                                      x    581 to    633   y   195 to   247
+  Ultimate                                                   x    719 to    771   y   115 to   167
+  Ultimate name                                              x    713 to    777   y   171 to   187
+  Lock on                                                    x    649 to    697   y   117 to   165
+  Lock on name                                               x    641 to    705   y   169 to   185
+
+Phone 844 x 390 (notch: 47 px each side, 21 px under), Fight, 5 or fewer standing:
+  Top strip banner (in the top bar)                          x    292 to    552   y    14 to    44
+  Settings cog (folded strip)                                x     55 to     99   y    62 to   106
+  Fighters' row, 5 or fewer cards (5 x 75 x 34)              x    171 to    578   y    62 to    96
+  Small sign (one at a time)                                 x    292 to    552   y   104 to   130
+  Feed (2 lines, 12 px, 20 apart)                            x    619 to    789   y    62 to    98
+  Punch                                                      x    707 to    783   y   275 to   351
+  Jump                                                       x    647 to    699   y   295 to   347
+  Dash                                                       x    581 to    633   y   295 to   347
+  E skill                                                    x    719 to    771   y   195 to   247
+  E skill name                                               x    713 to    777   y   251 to   267
+  Q skill                                                    x    647 to    699   y   195 to   247
+  Q skill name                                               x    641 to    705   y   251 to   267
+  Block                                                      x    581 to    633   y   195 to   247
+  Ultimate                                                   x    719 to    771   y   115 to   167
+  Ultimate name                                              x    713 to    777   y   171 to   187
+  Lock on                                                    x    649 to    697   y   117 to   165
+  Lock on name                                               x    641 to    705   y   169 to   185
+
+Phone 844 x 390 (notch: 47 px each side, 21 px under), Fight, a clash:
+  Fighters' row, 6-25 heads, 28 px (in the top bar)          x    272 to    572   y    15 to    43
+  Settings cog (folded strip)                                x     55 to     99   y    62 to   106
+  Small sign (one at a time)                                 x    292 to    552   y   104 to   130
+  Clash bar (MASH PUNCH! over it)                            x    272 to    516   y   147 to   203
+  Feed (2 lines, 12 px, 20 apart)                            x    619 to    789   y    62 to    98
+  Punch                                                      x    707 to    783   y   275 to   351
+  Jump                                                       x    647 to    699   y   295 to   347
+  Dash                                                       x    581 to    633   y   295 to   347
+  E skill                                                    x    719 to    771   y   195 to   247
+  E skill name                                               x    713 to    777   y   251 to   267
+  Q skill                                                    x    647 to    699   y   195 to   247
+  Q skill name                                               x    641 to    705   y   251 to   267
+  Block                                                      x    581 to    633   y   195 to   247
+  Ultimate                                                   x    719 to    771   y   115 to   167
+  Ultimate name                                              x    713 to    777   y   171 to   187
+  Lock on                                                    x    649 to    697   y   117 to   165
+  Lock on name                                               x    641 to    705   y   169 to   185
+
+Phone 844 x 390 (notch: 47 px each side, 21 px under), Starting (buttons shown, held):
+  Top strip banner (in the top bar)                          x    292 to    552   y    14 to    44
+  Settings cog (folded strip)                                x     55 to     99   y    62 to   106
+  Countdown number (you are held: thumbstick idle)           x    377 to    467   y   115 to   225
+  Feed (2 lines, 12 px, 20 apart)                            x    619 to    789   y    62 to    98
+  Punch                                                      x    707 to    783   y   275 to   351
+  Jump                                                       x    647 to    699   y   295 to   347
+  Dash                                                       x    581 to    633   y   295 to   347
+  E skill                                                    x    719 to    771   y   195 to   247
+  E skill name                                               x    713 to    777   y   251 to   267
+  Q skill                                                    x    647 to    699   y   195 to   247
+  Q skill name                                               x    641 to    705   y   251 to   267
+  Block                                                      x    581 to    633   y   195 to   247
+  Ultimate                                                   x    719 to    771   y   115 to   167
+  Ultimate name                                              x    713 to    777   y   171 to   187
+  Lock on                                                    x    649 to    697   y   117 to   165
+  Lock on name                                               x    641 to    705   y   169 to   185
+
+Phone 844 x 390 (notch: 47 px each side, 21 px under), TUSSLE! as the fight starts:
+  Top strip banner (in the top bar)                          x    292 to    552   y    14 to    44
+  Settings cog (folded strip)                                x     55 to     99   y    62 to   106
+  TUSSLE! (200 wide on a phone)                              x    322 to    522   y   135 to   201
+  Feed (2 lines, 12 px, 20 apart)                            x    619 to    789   y    62 to    98
+  Punch                                                      x    707 to    783   y   275 to   351
+  Jump                                                       x    647 to    699   y   295 to   347
+  Dash                                                       x    581 to    633   y   295 to   347
+  E skill                                                    x    719 to    771   y   195 to   247
+  E skill name                                               x    713 to    777   y   251 to   267
+  Q skill                                                    x    647 to    699   y   195 to   247
+  Q skill name                                               x    641 to    705   y   251 to   267
+  Block                                                      x    581 to    633   y   195 to   247
+  Ultimate                                                   x    719 to    771   y   115 to   167
+  Ultimate name                                              x    713 to    777   y   171 to   187
+  Lock on                                                    x    649 to    697   y   117 to   165
+  Lock on name                                               x    641 to    705   y   169 to   185
+
+Phone 844 x 390 (notch: 47 px each side, 21 px under), Out, spectating (in the lobby):
+  Fighters' row, 6-25 heads, 28 px (in the top bar)          x    272 to    572   y    15 to    43
+  Spectate panel: SPECTATING, tab 96, prev 44, name 100, next 44 x    111 to    419   y    62 to   106
+  Feed (2 lines, 12 px, 20 apart)                            x    619 to    789   y    62 to    98
+  Punch                                                      x    707 to    783   y   275 to   351
+  Jump                                                       x    647 to    699   y   295 to   347
+  Dash                                                       x    581 to    633   y   295 to   347
+  E skill                                                    x    719 to    771   y   195 to   247
+  E skill name                                               x    713 to    777   y   251 to   267
+  Q skill                                                    x    647 to    699   y   195 to   247
+  Q skill name                                               x    641 to    705   y   251 to   267
+  Block                                                      x    581 to    633   y   195 to   247
+  Ultimate                                                   x    719 to    771   y   115 to   167
+  Ultimate name                                              x    713 to    777   y   171 to   187
+  Lock on                                                    x    649 to    697   y   117 to   165
+  Lock on name                                               x    641 to    705   y   169 to   185
+  Settings cog (folded strip)                                x     55 to     99   y    62 to   106
+
+Phone 844 x 390 (notch: 47 px each side, 21 px under), Round over, payout:
+  Top strip banner (in the top bar)                          x    292 to    552   y    14 to    44
+  Payout card                                                x    274 to    570   y    62 to    96
+  Small sign (one at a time)                                 x    292 to    552   y   104 to   130
+  Settings cog (folded strip)                                x     55 to     99   y    62 to   106
+  Feed (2 lines, 12 px, 20 apart)                            x    619 to    789   y    62 to    98
+
+Phone 844 x 390 (notch: 47 px each side, 21 px under), Lobby between rounds:
+  Top strip banner (in the top bar)                          x    292 to    552   y    14 to    44
+  Small sign (lobby)                                         x    211 to    471   y   104 to   130
+  Strip KITS                                                 x     55 to     99   y    62 to   106
+  Strip SETTINGS                                             x    107 to    151   y    62 to   106
+  Strip AFK                                                  x    159 to    203   y    62 to   106
+  Strip DAILY                                                x     55 to     99   y   114 to   158
+  Strip SPECTATE                                             x    107 to    151   y   114 to   158
+  Feed (2 lines, 12 px, 20 apart)                            x    619 to    789   y    62 to    98
+  Punch                                                      x    707 to    783   y   275 to   351
+  Jump                                                       x    647 to    699   y   295 to   347
+  Dash                                                       x    581 to    633   y   295 to   347
+  E skill                                                    x    719 to    771   y   195 to   247
+  E skill name                                               x    713 to    777   y   251 to   267
+  Q skill                                                    x    647 to    699   y   195 to   247
+  Q skill name                                               x    641 to    705   y   251 to   267
+  Block                                                      x    581 to    633   y   195 to   247
+  Ultimate                                                   x    719 to    771   y   115 to   167
+  Ultimate name                                              x    713 to    777   y   171 to   187
+  Lock on                                                    x    649 to    697   y   117 to   165
+  Lock on name                                               x    641 to    705   y   169 to   185
+
+Phone 844 x 390 (notch: 47 px each side, 21 px under), Lobby, tutorial:
+  Tutorial banner with SKIP (SKIP 44 x 44 at its right end)  x    211 to    511   y    62 to   106
+  Tutorial hint                                              x    211 to    471   y   114 to   130
+  Strip KITS                                                 x     55 to     99   y    62 to   106
+  Strip SETTINGS                                             x    107 to    151   y    62 to   106
+  Strip AFK                                                  x    159 to    203   y    62 to   106
+  Strip DAILY                                                x     55 to     99   y   114 to   158
+  Strip SPECTATE                                             x    107 to    151   y   114 to   158
+  Feed (2 lines, 12 px, 20 apart)                            x    619 to    789   y    62 to    98
+  Punch                                                      x    707 to    783   y   275 to   351
+  Jump                                                       x    647 to    699   y   295 to   347
+  Dash                                                       x    581 to    633   y   295 to   347
+  E skill                                                    x    719 to    771   y   195 to   247
+  E skill name                                               x    713 to    777   y   251 to   267
+  Q skill                                                    x    647 to    699   y   195 to   247
+  Q skill name                                               x    641 to    705   y   251 to   267
+  Block                                                      x    581 to    633   y   195 to   247
+  Ultimate                                                   x    719 to    771   y   115 to   167
+  Ultimate name                                              x    713 to    777   y   171 to   187
+  Lock on                                                    x    649 to    697   y   117 to   165
+  Lock on name                                               x    641 to    705   y   169 to   185
+== Computer 1280 x 720 units
+
+Computer 1280 x 720 units, Fight, 25 standing:
+  Fighters' row, 25 heads (767 wide)                         x    256 to   1024   y    12 to    46
+  Small sign slot 1                                          x    540 to    740   y    62 to    96
+  Small sign slot 2                                          x    540 to    740   y   104 to   138
+  Small sign slot 3                                          x    540 to    740   y   146 to   180
+  Feed (4 lines, 13 units, 18 apart)                         x   1067 to   1267   y    15 to    83
+  Q chip                                                     x    489 to    551   y   620 to   682
+  E chip                                                     x    729 to    791   y   620 to   682
+  Dash chip                                                  x    964 to   1014   y   626 to   676
+  Block chip                                                 x   1036 to   1086   y   626 to   676
+  Jump chip                                                  x   1108 to   1158   y   626 to   676
+  Punch chip                                                 x   1174 to   1236   y   620 to   682
+  CONTROLS chip                                              x   1110 to   1228   y   583 to   603
+  ULT READY badge                                            x   1092 to   1246   y   544 to   570
+  Strip KITS                                                 x     13 to     61   y   259 to   307
+  Strip SETTINGS                                             x     13 to     61   y   315 to   363
+  Strip AFK                                                  x     13 to     61   y   371 to   419
+
+Computer 1280 x 720 units, Fight, 5 cards:
+  Fighters' row, 5 cards (5 x 132 x 41)                      x    290 to    990   y    12 to    52
+  Small sign slot 1                                          x    540 to    740   y    62 to    96
+  Small sign slot 2                                          x    540 to    740   y   104 to   138
+  Small sign slot 3                                          x    540 to    740   y   146 to   180
+  Feed (4 lines, 13 units, 18 apart)                         x   1067 to   1267   y    15 to    83
+  Q chip                                                     x    489 to    551   y   620 to   682
+  E chip                                                     x    729 to    791   y   620 to   682
+  Dash chip                                                  x    964 to   1014   y   626 to   676
+  Block chip                                                 x   1036 to   1086   y   626 to   676
+  Jump chip                                                  x   1108 to   1158   y   626 to   676
+  Punch chip                                                 x   1174 to   1236   y   620 to   682
+  CONTROLS chip                                              x   1110 to   1228   y   583 to   603
+  ULT READY badge                                            x   1092 to   1246   y   544 to   570
+  Strip KITS                                                 x     13 to     61   y   259 to   307
+  Strip SETTINGS                                             x     13 to     61   y   315 to   363
+  Strip AFK                                                  x     13 to     61   y   371 to   419
+
+Computer 1280 x 720 units, Fight, a clash:
+  Fighters' row, 25 heads (767 wide)                         x    256 to   1024   y    12 to    46
+  Small sign slot 1                                          x    540 to    740   y    62 to    96
+  Small sign slot 2                                          x    540 to    740   y   104 to   138
+  Small sign slot 3                                          x    540 to    740   y   146 to   180
+  Feed (4 lines, 13 units, 18 apart)                         x   1067 to   1267   y    15 to    83
+  Q chip                                                     x    489 to    551   y   620 to   682
+  E chip                                                     x    729 to    791   y   620 to   682
+  Dash chip                                                  x    964 to   1014   y   626 to   676
+  Block chip                                                 x   1036 to   1086   y   626 to   676
+  Jump chip                                                  x   1108 to   1158   y   626 to   676
+  Punch chip                                                 x   1174 to   1236   y   620 to   682
+  CONTROLS chip                                              x   1110 to   1228   y   583 to   603
+  ULT READY badge                                            x   1092 to   1246   y   544 to   570
+  Clash bar                                                  x    454 to    826   y   503 to   563
+  Strip KITS                                                 x     13 to     61   y   259 to   307
+  Strip SETTINGS                                             x     13 to     61   y   315 to   363
+  Strip AFK                                                  x     13 to     61   y   371 to   419
+
+Computer 1280 x 720 units, Out, spectating:
+  Fighters' row, 25 heads (767 wide)                         x    256 to   1024   y    12 to    46
+  Small sign slot 1                                          x    540 to    740   y    62 to    96
+  Small sign slot 2                                          x    540 to    740   y   104 to   138
+  Small sign slot 3                                          x    540 to    740   y   146 to   180
+  Feed (4 lines, 13 units, 18 apart)                         x   1067 to   1267   y    15 to    83
+  Dash chip                                                  x    964 to   1014   y   626 to   676
+  Block chip                                                 x   1036 to   1086   y   626 to   676
+  Jump chip                                                  x   1108 to   1158   y   626 to   676
+  Punch chip                                                 x   1174 to   1236   y   620 to   682
+  CONTROLS chip                                              x   1110 to   1228   y   583 to   603
+  ULT READY badge                                            x   1092 to   1246   y   544 to   570
+  Spectate panel (chips hidden while out)                    x    492 to    788   y   616 to   680
+  Strip KITS                                                 x     13 to     61   y   259 to   307
+  Strip SETTINGS                                             x     13 to     61   y   315 to   363
+  Strip AFK                                                  x     13 to     61   y   371 to   419
+  Strip DAILY                                                x     13 to     61   y   427 to   475
+  Strip SPECTATE                                             x     13 to     61   y   483 to   531
+
+Computer 1280 x 720 units, Round over, payout:
+  Small sign slot 1                                          x    540 to    740   y    62 to    96
+  Small sign slot 2                                          x    540 to    740   y   104 to   138
+  Small sign slot 3                                          x    540 to    740   y   146 to   180
+  Feed (4 lines, 13 units, 18 apart)                         x   1067 to   1267   y    15 to    83
+  Payout card (chips hidden in Round over)                   x    454 to    826   y   618 to   678
+  Strip KITS                                                 x     13 to     61   y   259 to   307
+  Strip SETTINGS                                             x     13 to     61   y   315 to   363
+  Strip AFK                                                  x     13 to     61   y   371 to   419
+  Strip DAILY                                                x     13 to     61   y   427 to   475
+  Strip SPECTATE                                             x     13 to     61   y   483 to   531
+== Computer 1920 x 1080 (1422 x 800 units)
+
+Computer 1920 x 1080 (1422 x 800 units), Fight, 25 standing:
+  Fighters' row, 25 heads (767 wide)                         x    328 to   1094   y    12 to    46
+  Small sign slot 1                                          x    611 to    811   y    62 to    96
+  Small sign slot 2                                          x    611 to    811   y   104 to   138
+  Small sign slot 3                                          x    611 to    811   y   146 to   180
+  Feed (4 lines, 13 units, 18 apart)                         x   1209 to   1409   y    15 to    83
+  Q chip                                                     x    560 to    622   y   700 to   762
+  E chip                                                     x    800 to    862   y   700 to   762
+  Dash chip                                                  x   1106 to   1156   y   706 to   756
+  Block chip                                                 x   1178 to   1228   y   706 to   756
+  Jump chip                                                  x   1250 to   1300   y   706 to   756
+  Punch chip                                                 x   1316 to   1378   y   700 to   762
+  CONTROLS chip                                              x   1252 to   1370   y   663 to   683
+  ULT READY badge                                            x   1234 to   1388   y   624 to   650
+  Strip KITS                                                 x     13 to     61   y   259 to   307
+  Strip SETTINGS                                             x     13 to     61   y   315 to   363
+  Strip AFK                                                  x     13 to     61   y   371 to   419
+
+Computer 1920 x 1080 (1422 x 800 units), Fight, 5 cards:
+  Fighters' row, 5 cards (5 x 132 x 41)                      x    361 to   1061   y    12 to    52
+  Small sign slot 1                                          x    611 to    811   y    62 to    96
+  Small sign slot 2                                          x    611 to    811   y   104 to   138
+  Small sign slot 3                                          x    611 to    811   y   146 to   180
+  Feed (4 lines, 13 units, 18 apart)                         x   1209 to   1409   y    15 to    83
+  Q chip                                                     x    560 to    622   y   700 to   762
+  E chip                                                     x    800 to    862   y   700 to   762
+  Dash chip                                                  x   1106 to   1156   y   706 to   756
+  Block chip                                                 x   1178 to   1228   y   706 to   756
+  Jump chip                                                  x   1250 to   1300   y   706 to   756
+  Punch chip                                                 x   1316 to   1378   y   700 to   762
+  CONTROLS chip                                              x   1252 to   1370   y   663 to   683
+  ULT READY badge                                            x   1234 to   1388   y   624 to   650
+  Strip KITS                                                 x     13 to     61   y   259 to   307
+  Strip SETTINGS                                             x     13 to     61   y   315 to   363
+  Strip AFK                                                  x     13 to     61   y   371 to   419
+
+Computer 1920 x 1080 (1422 x 800 units), Fight, a clash:
+  Fighters' row, 25 heads (767 wide)                         x    328 to   1094   y    12 to    46
+  Small sign slot 1                                          x    611 to    811   y    62 to    96
+  Small sign slot 2                                          x    611 to    811   y   104 to   138
+  Small sign slot 3                                          x    611 to    811   y   146 to   180
+  Feed (4 lines, 13 units, 18 apart)                         x   1209 to   1409   y    15 to    83
+  Q chip                                                     x    560 to    622   y   700 to   762
+  E chip                                                     x    800 to    862   y   700 to   762
+  Dash chip                                                  x   1106 to   1156   y   706 to   756
+  Block chip                                                 x   1178 to   1228   y   706 to   756
+  Jump chip                                                  x   1250 to   1300   y   706 to   756
+  Punch chip                                                 x   1316 to   1378   y   700 to   762
+  CONTROLS chip                                              x   1252 to   1370   y   663 to   683
+  ULT READY badge                                            x   1234 to   1388   y   624 to   650
+  Clash bar                                                  x    524 to    898   y   583 to   643
+  Strip KITS                                                 x     13 to     61   y   259 to   307
+  Strip SETTINGS                                             x     13 to     61   y   315 to   363
+  Strip AFK                                                  x     13 to     61   y   371 to   419
+
+Computer 1920 x 1080 (1422 x 800 units), Out, spectating:
+  Fighters' row, 25 heads (767 wide)                         x    328 to   1094   y    12 to    46
+  Small sign slot 1                                          x    611 to    811   y    62 to    96
+  Small sign slot 2                                          x    611 to    811   y   104 to   138
+  Small sign slot 3                                          x    611 to    811   y   146 to   180
+  Feed (4 lines, 13 units, 18 apart)                         x   1209 to   1409   y    15 to    83
+  Dash chip                                                  x   1106 to   1156   y   706 to   756
+  Block chip                                                 x   1178 to   1228   y   706 to   756
+  Jump chip                                                  x   1250 to   1300   y   706 to   756
+  Punch chip                                                 x   1316 to   1378   y   700 to   762
+  CONTROLS chip                                              x   1252 to   1370   y   663 to   683
+  ULT READY badge                                            x   1234 to   1388   y   624 to   650
+  Spectate panel (chips hidden while out)                    x    562 to    860   y   696 to   760
+  Strip KITS                                                 x     13 to     61   y   259 to   307
+  Strip SETTINGS                                             x     13 to     61   y   315 to   363
+  Strip AFK                                                  x     13 to     61   y   371 to   419
+  Strip DAILY                                                x     13 to     61   y   427 to   475
+  Strip SPECTATE                                             x     13 to     61   y   483 to   531
+
+Computer 1920 x 1080 (1422 x 800 units), Round over, payout:
+  Small sign slot 1                                          x    611 to    811   y    62 to    96
+  Small sign slot 2                                          x    611 to    811   y   104 to   138
+  Small sign slot 3                                          x    611 to    811   y   146 to   180
+  Feed (4 lines, 13 units, 18 apart)                         x   1209 to   1409   y    15 to    83
+  Payout card (chips hidden in Round over)                   x    524 to    898   y   698 to   758
+  Strip KITS                                                 x     13 to     61   y   259 to   307
+  Strip SETTINGS                                             x     13 to     61   y   315 to   363
+  Strip AFK                                                  x     13 to     61   y   371 to   419
+  Strip DAILY                                                x     13 to     61   y   427 to   475
+  Strip SPECTATE                                             x     13 to     61   y   483 to   531
+
+0 failures

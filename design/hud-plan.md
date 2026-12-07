@@ -1,594 +1,882 @@
-# The fight HUD: design plan, second version (2026-12-06, for the owner's review, nothing built)
+# The fight HUD: design plan, third version (2026-12-07, for the owner's review, nothing built)
 
-The first version of this plan was failed by the independent reviewer and thrown away, not repaired. It failed as a
-whole because it was written from the mock's summary and my own picture of a fight, without going board by board through
-the mock or checking each claim against the code. It dropped about fifteen pieces you designed without saying so (the
-clash bar, spectating, the last-players banners, the 0:08 countdown, the Fighter row switch, the lock-on marker, the
-quest clipboard and more) and said things about the game the code contradicts (the tutorial is switched off, the payout's
-words, bots have no kit). This version starts from a full inventory of the mock and of every live signal, places every
-piece at the smallest phone window before describing it, and describes how every state looks.
+## 0. Why there is a third version
+
+Two versions of this plan were failed by the independent reviewer and thrown away, not repaired.
+
+- **Version 1** was written from the mock's summary and my own picture of a fight. It dropped about fifteen pieces you
+  designed without saying so, and said things about the game that the code contradicts.
+- **Version 2** went through the mock board by board, but not through what changed in the game that same day. It
+  built on the charged punch you had just removed, used the kit colours you had just dropped from the controls ("Drop
+  kit colours"), and leaned on sounds that only ever existed as stand-ins in the mock's web page. It also placed the
+  pieces one by one in prose, so its sums never closed: cards wider than their row, signs touching, a clash bar on the
+  buttons, and a phone question to you that was a false choice.
+
+What is different this time:
+- Before any prose, I read every decision from the last two days that touches these screens, and checked every fact in
+  the code (section 2).
+- Every piece is a rectangle in a small script, `design/hud/layout_check.py`, that checks every pair of pieces in nine
+  phone scenes and five computer scenes, at both phone sizes and both computer sizes. It reports **0 failures**. Its full
+  table is `design/hud/layout_check.txt`. Every position in this plan comes from it, not from my arithmetic.
 
 ## 1. What is wrong now, and how to tell
 
-On 12-04 you had all the old UI removed ("delete ALL the ui currently in the game ... we're rebuilding it", pointing at the
-mock). On 12-06 you asked for interim controls, and got the strip of KITS, SETTINGS and AFK, the kit and settings panels and
-a speed bar. Nobody has rebuilt the fight's screens since. Start a round with bots in Studio and look: the only things on
-screen are the strip, the speed bar and Roblox's own grey touch circles. Every one of these is sent by the server today and
-drawn by nothing:
+On 12-04 you had all the old UI removed: "delete ALL the ui currently in the game ... we're rebuilding it". On 12-06 you
+asked for interim controls, and got the strip (KITS, SETTINGS, AFK), the kit and settings panels and a speed bar.
+Nobody has built the fight's own screens since.
 
-- the round's phase and countdown (`ReplicatedStorage.HT_RoundState`: Phase, Round, Alive, Total, CountdownEnd, Paused,
-  Winner); the only reader left is the admin panel;
-- who knocked out whom (the `RingOut` remote, fired to everyone with the victim, the attacker or nil, and "knocked",
-  "fell" or "left");
-- your Bloodlust toward each fighter (`BloodlustState`: a list of target, value 0 to 100 and seconds open), that your
-  ultimate is earned (`HT_UltReady`), and that a finisher just opened (`UltimateWindow`). A new player can never find out
-  that G exists;
-- the clash contest you are in (`ClashStarted`, `HT_ClashScore`, `ClashEnded`); `ClashController` says in its header that
-  the contest bar went with the old UI and "the new HUD brings its own". Clashes are switched on (`Clash.Enabled`), so
-  today two players mash M1 with no bar, no seconds and no result;
-- what a round paid you (`CoinsEarned`);
-- that you are out and can watch (`HT_Eliminated`, the `HT_Fighter` tag; the rules in `Core/Spectate` survive, the
-  SpectateController went);
-- your lock-on target (`LockOnController` still selects; its header says the marker went with the old UI);
-- your daily quests (`QuestState` arrives; the notice board's prompt opens nothing, because the NpcController went);
-- the first-join tutorial (its screens went; see section 8 for why it is also switched off).
+How to tell: start a round with bots in Studio. The only things on screen are the strip, the speed bar and Roblox's
+grey default touch circles. Each of the following is sent by the server today, and nothing draws it:
 
-## 2. What it is based on
+- **The round's phase and countdown.** `ReplicatedStorage.HT_RoundState` carries Phase, Round, Alive, Total,
+  CountdownEnd, Paused and Winner. The only reader left is the admin panel.
+- **Who knocked out whom.** The `RingOut` remote is fired to everyone with the victim, the attacker or nil, and
+  "knocked", "fell" or "left". Nothing listens.
+- **Your Bloodlust and the finisher.** `BloodlustState` lists your Bloodlust toward each fighter, `HT_UltReady` says one
+  is full, and `UltimateWindow` says a finisher just opened. A new player can never find out that G exists.
+- **The clash you are in.** `ClashStarted`, `HT_ClashScore` and `ClashEnded` arrive, and clashes are on
+  (`Clash.Enabled`). `ClashController`'s header says the contest bar went with the old UI and "the new HUD brings its
+  own". Today two players mash M1 with no bar, no seconds and no result.
+- **What a round paid you.** `CoinsEarned` arrives and is not shown.
+- **That you are out and can watch.** `HT_Eliminated` and the `HT_Fighter` tag still work, and the rules survive in
+  `Core/Spectate`, but there is no Spectate button any more.
+- **Your lock-on target.** `LockOnController` still selects one; its header says the marker went with the old UI.
+- **Your daily quests.** `QuestState` arrives with its toast line, and the notice board's prompt opens nothing.
+- **A tutorial.** It is switched off and out of date (section 6.18).
 
-- **Your mock** (artifact S46N1hQY5WgjDMvTdzQrUk, source `design/style/hud_page/hud.src.html`), board by board: Fight,
-  Pop-ups (its captions), Phone, Pieces and choices, Round change. Section 3 lists every piece on it. Your picks written on
-  it are kept unless section 4 asks you otherwise.
-- **The code** as it is on 12-06, read for every signal above, plus `Core/Payout`, `RewardService`, `QuestService`,
-  `TutorialService`, `Core/Tutorial`, `Config/Abilities`, `Config/BotLooks`, `Core/PlayerSettings`, `Ui/HudMotion`,
-  `Ui/InterimHud` and `UltimateController`.
-- **The vault**: `05 UI and UX/HUD Design.md` (a zone map first, stackable pieces as slot rows, 0 overlaps at five
-  window sizes), `Responsive UI for Phone Tablet Console and PC.md` (12 px text, 44 px taps, 8 px gaps; never use
-  `TouchEnabled` to mean "phone"), `Onboarding and FTUE` and `Tutorial Step Design Patterns` (first action in 10 to 20
-  seconds, one verb per step, 8 words or fewer, the server signals each step), `World-Space UI` and `Nametags and Overhead
-  Bars` (tag cost and distance), and `56 Field Notes/Code-Built UI - Lay Out the Whole Screen at the Smallest Window
-  First.md` (the interim HUD's six builds: everything placed together at the smallest window first, one meaning per colour,
-  a state table with a look for every state, the pointer on a different channel from selection, nothing over your own
-  character, every text slot written).
-- **Nothing of my own invention is added without being marked.** Where the plan goes past the mock it says "my
-  proposal" and asks.
+## 2. The facts this plan rests on (read on 2026-12-07)
 
-## 3. The inventory: every piece on the mock and every live signal
+**Your decisions from the last days that bind these screens:**
+- **"Drop kit colours"** (12-06), said about the interim controls: no kit colours, no coloured emblems, and the coin
+  drawn as an ivory ring. The interim look module, `Ui/InterimHud`, says so in its header. The session review of that
+  piece, `56 Field Notes/Session Review - Haymaker interim controls UI (2026-12-06).md`, records it as decided for
+  that piece.
+- **Yellow (`coral.500`) is the one "on" colour.** That review records it as a rule for game UI in Haymaker.
+- **The charge is gone** (`design/no-charge-plan.md`, 12-06): "remove the charging boost". A held punch is thrown on
+  release, no stronger. What stays, in your words, is "the hold to combine keys": hold Punch, then press Space for the
+  uppercut, or hold Punch and press Shift for the dash punch.
+- **The UI's sounds.** You turned down the game's 18 round and menu sounds ("too retro", "not exciting"). The
+  replacement set is a plan of its own, `design/ui-sounds-plan.md`, still waiting for your answers. The mock's "sound
+  mix I" was made inside the web page as a stand-in for the feel, so it is not real sound in the game.
+- **Eclipse is dropped** (12-06): anything animated or any camera move is keyed in Blender. Roblox plugins are only
+  for pulling ready-made pictures and meshes.
+- **The keys since 12-06** (`design/run-and-keys-plan.md`): Shift dashes, Q is the kit's mobility skill, E its attack
+  skill, F blocks, G uses the ultimate, Space jumps.
 
-Each line is kept, changed or dropped, with the reason. "Changed" lines are each a question in section 4.
+**The code, as it is:**
+- **The kits' skills** (`Config/Abilities`):
 
-| Piece (mock line) | Live data | Decision |
-|---|---|---|
-| Top strip: one banner, "NEXT ROUND 0:08" in purple, "LAST ONE", "ROUND OVER"; "18 / 25 STANDING" only with the row off | Phase, CountdownEnd, Paused, Alive, Total, Winner | Keep. Add "PAUSED 0:12" for the admin hold (new data since the mock) |
-| Fighters' row: heads in a ring of their colour above 5, cards at 5 or fewer, the last 5 a quarter bigger with one pop; crown on the leader; your white edge; red cross and sink when out | `HT_Fighter`, Players, bot portraits | Keep. The size step is at **5** (the mock's code, its "all 25" caption and its phone caption say 5; one Pop-ups caption says 8): Question 1 |
-| Knockout count on each piece | none published | Keep: needs one server attribute (section 9) |
-| Last players: "5 LEFT" ... "FINAL 2" under the row in your colour, deeper at 3 and 2 | Alive | Keep |
-| Countdown: white numbers from thin air, a bit over a third of the screen's height, then TUSSLE! white on red, letters slamming in | CountdownEnd, Phase | Keep |
-| Small signs under the row, stacking: toast, TRAINING AREA, LOBBY AREA, ARENA CLOSING, SPECTATING | area, Spectate, ShrinkActive | Keep. ARENA CLOSING kept but dormant: the live game never sets ShrinkActive true (only the Studio HUD preview does) |
-| Feed, top right: names in coloured lettering, no plates, "KO", "FELL", left; four rows at most | `RingOut` | Keep |
-| Name tags over fighters; your lock-on target with a chevron, name and a bar shaded by their stagger | `LockOnController`, the target's `HT_Stagger` | Keep |
-| Speed dial, bottom centre, with "STAGGER 12 · 1.7x" under it | the meter is gone (12-06); `HT_Stagger` remains | Changed: Question 2 |
-| Q and R chips flanking the dial | the kit skills are Q and E since 12-06 | Keep, with today's keys |
-| Punch (M1) and Jump (SPC) chips, bottom right | | Keep. Dash (Shift) and Block (F) got keys after the mock: Question 3 |
-| ULTIMATE READY banner under the row, key printed in it | `HT_UltReady` | Keep |
-| ULT READY badge over Jump and Punch; after a hit it says PRESS and a white line runs out with the window | `HT_UltReady`, `UltimateWindow`, `BloodlustState` | Keep, with two states the mock didn't have (several windows open; training) |
-| Your class's name card, lower left, as you use the ultimate | `UltimateStarted` | Keep (it needs to be shown inside the cutscene's own screen, section 6.9) |
-| Clash: "MASH M1!", a bar with you left and them right, the seconds between, above the dial; YOU WIN! | `ClashStarted`, `HT_ClashScore`, `ClashEnded` | Keep. Add YOU LOSE and TIE, which the mock named but didn't draw |
-| Big-hit flash | already in the game, with its Hit flash setting | Keep as it is |
-| CONTROLS chip on H and its see-through panel | | Keep, rows updated to today's keys |
-| Spectate panel, bottom centre: MY VIEW / FIGHTER POV tabs, previous, who, next | `Core/Spectate`, `HT_Eliminated` | Keep |
-| Round change S6 "rise and settle", clouds at three depths, about 0.8 s | the map-swap fade | Keep. Replaces the fade. Clouds from VFX Studio first (section 6.17) |
-| Settings: the Fighter row switch | the saved `roster` id still exists | Keep: put the switch back in the interim settings panel |
-| Reduced Motion switch | `HudMotion.reduced()` already follows Roblox's own Reduced Motion setting | Changed: Question 4 |
-| Tutorial: one banner with the step and its count ("2 / 6"), a hint line, SKIP, CLICK NOW! | `Core/Tutorial` (steps and `advice`), `TutorialService` | Keep the look; the steps are rewritten (section 8); the tutorial is off today |
-| Daily quests: your clipboard (board, clip, sheet), new lettering, tick boxes, CLAIM | `QuestState`, `QuestClaim`, the notice board | Keep |
-| Payout | `CoinsEarned` | Not on the mock: my proposal (section 6.15) |
-| Stats line in Roblox's top bar, the cog, the Bots button (F8) | | Cog kept (it is the interim SETTINGS); stats line and Bots button stay developer-only as today |
-| Lobby: six menu bars (Shop, Classes, Inventory, Ranked, Moves, More), Gems, level sketch | no systems behind most of them | Not in this plan (Question 6) |
-| Classes summon, rarities, Robux skip | kits are sold for Coins today | Not in this plan (Question 6) |
-| Training panel | | Not in this plan: training's own screens are a separate job |
+  | Kit | Q | E |
+  |---|---|---|
+  | Boxer | Gut Punch | Barrage |
+  | Tempest | Gale Step | Cyclone |
+  | Bruiser | Charge | Quake |
+  | Inferno | Jet Dash | Fireball |
+  | Frost | Frostbite | Glacier |
+  | Trickster | Roll | Mirage |
+  | Beast | Claw Drag | Frenzy |
+  | Dragon | Wingbeat | Breath |
 
-## 4. What clashes, and needs your word (also in section 12)
+  The longest names ("Claw Drag", "Frostbite", "Gale Step") are about 60 px at 12 px.
+- **Kit colours.** The `Tokens` class colours cover seven kits and the base. The Boxer, the free starting kit, has none.
+- **Bots have no kit.** Each wears a shirt dealt from eight colours, so that no colour reads as a team.
+- **The rules already exist for most of this:**
+  - `Core/HudLogic`: the top strip's words, the countdown's beats from server time (`countBeat`, `countLate`), a feed
+    line's words, and a tile's state and cooldown.
+  - `Core/RosterLogic`: the row's tile size and places (`fit`, `slot`), the crown (`leader`, with the same tie-break
+    as before), and the eased and spring motion.
+  - `Config/RosterFrames`: one frame style ("Poster"), whose coloured band is the fighter's class colour. That was your
+    rule on 11-18, and it now meets "Drop kit colours" (Question 2).
 
-1. **The row's size step:** 5 or 8 (above).
-2. **The speed dial:** it showed the gear meter, which is gone. Speed and stagger in a fight, or nothing there.
-3. **Dash and Block:** two keys the mock never drew.
-4. **Reduced Motion:** Roblox's own setting, or a switch of ours too.
-5. **The look:** your mock picked Tinted Glass (dark pieces with a bright edge, the Sky brawl print), Lilita One and the
-   arena lean. The interim controls you use today are flat plates with a lighter outline in Oswald and Titillium Web,
-   and passed review on 12-06. The fight HUD and the interim controls must match each other.
-6. **The lobby menu and the Classes summon:** later, in their own plan.
-7. **The interim strip on a phone:** folded in a fight, two columns between rounds (my proposal).
-8. **Your Bloodlust toward each fighter on the row:** my proposal, not on the mock.
-9. **Seven buttons on a phone:** they don't all fit beside your character with names under them (section 5).
+  This plan reuses all of them. It writes no rule twice.
+- **The payout** (`Core/Payout`, `Abilities.RoundPay`):
+  - The lines: "Played" 5, "N hits" at 1 each up to 25, "N ring-outs" at 10 each, "Win" 30.
+  - A round with fewer than 2 fighters, or a player who landed no hit, pays nothing, and no message is sent.
+- **The quests** count only at a round's end (rounds, hits, ring-outs, wins), or in the lobby's free practice
+  (training time). `QuestState` brings a line for the toast.
+- **Rounds.** A round ends with no winner once no real player is left (`EndWhenOnlyBots`). It ends the moment one
+  fighter is left standing, so the mock's "LAST ONE" never has a moment to show.
+- **Training.** The old training arena is switched off (`Training.Enabled` false). Practice happens in the lobby's
+  four zones (`LobbyService`): the dummy row, the clash dummy, the 1v1 bot arena, which scores ring-outs
+  (`watchRing`), and the recovery cliff.
+- **The tutorial.** It is switched off (`Tutorial.Enabled` false). "Done" is kept in memory only. Its steps still
+  teach "propel" and "fast". The bots leave a player alone until that player is done.
+- **Lock-on** has a touch button today (Roblox's grey circle).
+- **The dash** has a cooldown since 12-06.
+- **The ultimate's name card.** `UltimateController` hides every screen except its own during a finisher, and its
+  comment records that the "ULTIMATE" banners over the cutscene were taken out because every reference hides its HUD
+  (kits-7f).
 
-## 5. The layout, decided before any piece
+## 3. The inventory: every piece on the mock, and what happens to it
+
+| Mock piece | Decision |
+|---|---|
+| Top strip: "NEXT ROUND 0:08"; the standing count with the row switched off | Keep. Add "PAUSED 0:12" (admin hold, new since the mock) |
+| "LAST ONE", "ROUND OVER" in the top strip | ROUND OVER kept. LAST ONE dropped: the round ends the moment one is left (code) |
+| Fighters' row: heads, then cards at 5 or fewer, the last 5 bigger with one pop, the crown, your white edge, the red cross | Keep. The step is at 5, as the mock's code and two captions say (one caption says 8: Question 6) |
+| Knockouts on each piece | Keep (needs one server attribute, section 7) |
+| "5 LEFT" to "FINAL 2" under the row in your colour; FINAL TWO red in the top strip | Under-row banners kept, without colour (Question 1). The top-strip FINAL TWO dropped: the same news twice |
+| The countdown, white numbers, TUSSLE! white on red | Keep |
+| Small signs under the row: toast, TRAINING AREA, LOBBY AREA, ARENA CLOSING, SPECTATING | Keep. ARENA CLOSING kept but dormant (the live round never shrinks) |
+| Feed, top right, names in their colour, four rows | Keep, without colour (Question 1); two rows on a large phone, one on a small one |
+| Name tags (white lettering, a dot in the fighter's colour) and lock-on (chevron, name, an orange stagger bar) | Keep, without the dot and the orange (Question 1) |
+| Speed dial with the stagger tag | The meter it showed is gone (Question 7) |
+| Ability buttons: ready, cooling, can't use (red slash, the name becomes the reason) | Keep, all states |
+| Punch, Jump, Q, R and the ultimate on a phone, each named under it | Keep the buttons; add Dash, Block and Lock-on; names under all eight do not fit (Question 3) |
+| ULTIMATE READY banner; the ULT READY badge; PRESS and the running line | Keep |
+| Your class's name card as the ultimate starts | Dropped: later decision kits-7f (Question 8) |
+| Clash: MASH M1!, the bar, the seconds, YOU WIN! / YOU LOSE / TIE | Keep, without colour; "MASH PUNCH!" on a phone |
+| Big-hit flash | Already in the game: keep as it is |
+| CONTROLS chip and panel | Keep, today's keys |
+| Spectate: a lobby tool button; the panel with MY VIEW / FIGHTER POV, previous, who, next | Keep both |
+| Round change S6 | Keep; replaces the map-swap fade (section 6.17) |
+| Settings: Fighter row switch; Reduced Motion | Fighter row kept; Reduced Motion: Question 9 |
+| Tutorial banner, hint, SKIP, CLICK NOW! | Keep the look; steps rewritten (6.18) |
+| Daily quests clipboard | Keep |
+| Lobby menu bars, Gems, level, the Classes summon, Shop, Inventory, Ranked | Not in this plan (Question 10) |
+| Stats line, the Bots button (F8) | Developer-only, as today |
+
+## 4. The look
+
+Two of your decisions decide the look between them: the mock's picks (11-22 to 11-26) and the interim controls'
+(12-06), which are later and which you use today. This plan follows the later ones, and keeps from the mock everything
+that doesn't clash with them. If you want the mock's look instead, that is Question 1, and only the colours and fonts
+in this section change. The layout and the states don't.
+
+**From the interim controls, as they are:**
+- the plates: a flat dark face and a 2-unit lighter outline;
+- the tokens and the one meaning each colour has;
+- the dim, and press outside to close;
+- the fonts, Oswald for the big words and Titillium Web for the rest (Question 1 asks about Lilita One);
+- no kit colours anywhere.
+
+**From the mock:**
+- the arena lean: plates and cards lean forward like a fighting game's bars, and round buttons stay round;
+- banners slam in from the left, hold, and slide out to the right, each move under a fifth of a second;
+- "one spring, one hover, one press";
+- "nothing just vanishes": everything sinks a little, shrinks a little and fades;
+- "everything moves": a slow drift inside each plate, and a shine across the important pieces once every 11 to 17 s,
+  each on its own clock;
+- the countdown as lettering only;
+- the last five getting bigger, with no red and no beating;
+- the big-hit flash as the only thing under the HUD that fills the screen.
+
+The mock's printed Sky brawl pattern isn't in the game. A slow drift of the plate's own outline tone stands in for it
+until you decide on the print (Question 1).
+
+**What each colour means.** These are the interim table's meanings, extended to the fight. Nothing else may use them,
+and the build searches the code for every token name to prove it:
+
+- **Yellow `coral.500` is "on, ready":**
+  - the ULT READY badge;
+  - a skill's ring flashing once as it comes ready;
+  - your full Bloodlust ring toward a fighter;
+  - a finisher open on someone;
+  - the ON tab of the spectate panel;
+  - a quest ready to claim.
+- **Ivory `ivory.50` is text and icons.** As an outline it marks the picked or the open piece, and YOURS: your piece on
+  the row, your feed lines and your side of a clash.
+- **Red `danger.600` is "no, or out":**
+  - the cross over a knocked-out fighter;
+  - the slash over a move you can't use, and its reason;
+  - the server refusing something;
+  - ARENA CLOSING.
+
+  TUSSLE!'s red block shadow is the one decoration in red. It is lettering, never on a control, and it is your 11-25
+  pick.
+- **Stone `stone.300` is quiet:** hints, a fighter who left, FELL, YOU LOSE and TIE, and filling Bloodlust.
+  **`stone.500`** is locked.
+- **Ink `ink.600` to `ink.950` and `line.300`** are the faces, edges, dim and dark text, as in the interim table.
+
+**Not used:** kit colours, bots' shirt colours on the HUD, the gold coin, the mock's purple, orange, teal, pink and the
+"your colour" banners. Every one of those fails "Drop kit colours", or a colour meaning above.
+
+## 5. The layout
 
 ### Units, windows and zones
 
-Every size is in the interim HUD's design units, through its one scale: 1280 x 720 design units, scale = the smaller of
-width / 1280 and height / 720, kept between 0.92 and 1.35. On every phone the scale is at its floor of 0.92, so one unit
-is 0.92 px there. On a 1920 x 1080 window it is 1.35 (one unit = 1.35 px). The numbers below give units first and phone
-pixels in brackets.
+- **Phones are in pixels.** At the interim scale's floor (0.92), one design unit is 0.92 px on every phone.
+- **Computers are in the interim HUD's design units**, 1280 x 720. The scale is 1.0 at 1280 x 720 and 1.35 at
+  1920 x 1080, where the screen is 1422 x 800 units. A tablet at 1024 x 768 sits at the floor, 1113 x 835 units.
+- **The windows checked:**
+  - a small phone at 667 x 375, the smallest, with no notch;
+  - a large phone at 844 x 390, with a notch: 47 px safe insets on each side and 21 px under;
+  - a computer at 1280 x 720 and at 1920 x 1080.
 
-The windows every check runs at: a small phone at 667 x 375 (the smallest), a wide phone at 844 x 390 (the mock's
-phone), a tablet at 1024 x 768, a computer at 1280 x 720 and one at 1920 x 1080. Roblox's top bar takes about 58 px on a
-phone, which leaves about 317 px of the 375.
+  The tablet is laid out by the same edge anchors and is shot in the Studio visit.
+- **Roblox's top bar** is taken as 58 px tall on a phone. That number is measured first in the Studio visit; if it is
+  wrong, the script is re-run before anything is built.
 
-The zones:
+The zones the script enforces:
+- **Your character's box:** 35 to 65 % across and 35 to 80 % down. On the small phone that is x 233 to 433, y 131 to
+  300; on the large phone x 295 to 549, y 137 to 312; on a computer x 448 to 832, y 252 to 576 units. Nothing is placed
+  in it except three stated exceptions, all moments when you are held or locked: the countdown numbers, TUSSLE!, and the
+  clash bar.
+- **The thumbstick quarter on a phone:** x under 45 %, y over 55 %. Nothing is placed there except the countdown number,
+  shown only while you are held still.
+- **The safe area:** nothing outside it.
+- **Roblox's top bar:** nothing under it except what is meant to sit there (the row or the top strip, beside Roblox's
+  buttons, as the mock drew them).
 
-- **Top band, 0 to 22 % of the height.** The top strip or the fighters' row, the feed at the right, and the small signs
-  stacking down from under the row.
-- **Your character's box: 35 to 65 % of the width, 35 to 80 % of the height: empty in a fight.** The default camera
-  holds your own character here, a little off centre with its margin (the interim speed bar had to leave 74 % for this
-  reason). On a 667 x 375 phone the box is x 233 to 433, y 131 to 300. Nothing is placed in it except two short moments
-  where your character is held still and the piece IS the moment: the countdown numbers and TUSSLE! (before control is
-  given) and the clash bar (both fighters locked face to face). Both are stated exceptions.
-- **The bottom-right corner: your controls.** On a phone, the touch buttons; on a computer, the chips. The phone cluster
-  keeps out of the box: its buttons beside the box are all right of x 433, and those left of it are all below 80 %.
-- **The bottom-left quarter (x under 300, y over 55 %) on a phone: Roblox's thumbstick.** Nothing is placed there.
-- **The top band, 0 to about 35 %:** the top strip or the row, the feed at the top right, the small-sign stack under the
-  row, and on a phone the payout card and the spectate panel (they go to the bottom centre on a computer, as the mock has
-  them, but on a phone the bottom is the buttons').
+### The phone, piece by piece (small phone 667 x 375; the large phone is the same anchors in its safe area)
 
-### Every piece at the smallest window (667 x 375), together
+| Piece | Where (px) | Notes |
+|---|---|---|
+| Fighters' row, 6 to 25 standing | centre x 333, y 15 to 43, 300 wide | in the top bar, heads 28 px |
+| Top strip banner | centre x 333, y 14 to 44, 260 wide | in the top bar, instead of the row |
+| Fighters' row, 5 or fewer | x 124 to 481, y 62 to 96 | five cards of 65 x 34, 8 apart (75 wide on the large phone) |
+| Folded strip (the SETTINGS cog) | x 8 to 52, y 62 to 106 | in a fight |
+| Full strip | 3 columns of 44 px at x 8 to 156, y 62 to 158 | KITS, SETTINGS, AFK, DAILY, SPECTATE; in the lobby |
+| Feed | x 489 to 659, y 62 to 78 (one line); large phone two lines | names cut to fit 170 px |
+| Small sign | centre x 333, y 104 to 130, 260 wide | one at a time; more wait their turn |
+| Payout card | x 185 to 481, y 62 to 96 | after a round |
+| Spectate panel | x 64 to 372, y 62 to 106 | when you are out and press SPECTATE |
+| Tutorial banner, SKIP 44 x 44 at its right | x 164 to 464, y 62 to 106 | in the lobby |
+| Tutorial hint | x 164 to 424, y 114 to 130 | under the banner |
+| Countdown number | centre (333, 170), 90 x 110 | exception: you are held |
+| TUSSLE! | centre (333, 168), 200 x 66 | exception |
+| Clash bar with MASH PUNCH! | centre (305, 175), 244 x 56 | exception |
+| Touch buttons | see below | |
 
-All positions are centres in phone pixels at 667 x 375, anchored to the edge named.
+**The touch buttons** sit in three columns, all right of your character's box, anchored to the safe area's
+bottom-right corner. Centres are given as (px from the right edge, px from the bottom edge):
 
-- Roblox's top bar: 0 to 58 px, its buttons at the left (about 0 to 150) and right (about 600 to 667).
-- The fighters' row (or the top strip): centre x 333, y 30, at most 300 px wide (x 183 to 483), so it sits beside
-  Roblox's buttons in the top bar. Heads 28 px across (Question 1 covers more than 10). Cards at 5 or fewer: 84 x 32 px.
-- The feed: right edge 8 px in, top 64 px (under Roblox's right buttons), 12 px lettering, rows 16 px apart: one row
-  at 667 x 375 (64 to 80), two at 844 x 390 (64 to 96), so it always ends at least 8 px above the ultimate button.
-- The small-sign stack: centre x 333, first slot y 72, each slot 30 px further down, three slots at most (y 72, 102,
-  132: inside the top 35 %).
-- The touch buttons, on a grid anchored to the bottom-right corner (centres as x from the right edge, y from the bottom
-  edge, phone px). Each button's name is 12 px lettering 4 px under it, so a small button and its name take 76 px of
-  height (28 above its centre, 48 below), Punch 80 px across takes 64 below its centre.
-  - Bottom row, centres 72 px up (y 303 from the top; the small buttons reach from y 275 to 331): Punch (56, 72), Jump
-    (140, 72), Dash (220, 72), Block (300, 72).
-  - Second row, centres 168 px up (y 207 from the top, inside the box's height, so right of x 433 only): E (56, 168),
-    Q (136, 168). Q's left edge is x 503.
-  - Top: the ultimate, 52 px, at (56, 260): its top is 89 px from the top of the screen, its name 214 px up.
-  - The checks, worked by hand and to be proven by the layout checker: between rows, the second row's names end 120 px
-    up and Punch's top is 112 up (8 px); the ultimate's name ends 214 up and the second row's tops are 196 up (18 px);
-    across the bottom row the gaps are 16, 24 and 24 px; across the second row 24 px; the cluster's leftmost edge is Block
-    at x 339, clear of the thumbstick quarter (x under 300). **One conflict I can't remove at 667 x 375 with seven
-    buttons, names under them and 8 px gaps:** Block (x 339 to 395) and the left part of Dash (x 419 to 433) are inside the
-    box's width, and their tops at y 275 are 25 px above the box's bottom edge (300), over where your character's feet are.
-    Making them smaller doesn't fix it (a 48 px Block still reaches y 279), and lowering the row pushes the names off the
-    screen. Question 9 offers the ways out. At 844 x 390 the box is x 295 to 549 and Block sits at x 516 to 572: the same
-    conflict is 33 px across, still there.
-- The interim strip: on a phone in a fight it folds to its SETTINGS cog alone, 44 px, top left under Roblox's buttons at
-  (30, 80); the full strip (KITS, SETTINGS, AFK, DAILY) shows between rounds only, standing at the left edge from y 80,
-  four buttons of 44 px with 8 px gaps (to y 284). That is inside the thumbstick quarter's top edge (y 206 is 55 %), so
-  between rounds, when you walk the lobby, the strip's lower two buttons would be under the thumb. My proposal: between
-  rounds the strip stands in two columns of two at the top left (x 8 to 104, y 80 to 176) instead. Question 7.
-- The payout card: under the top strip after a round, centre (333, 96), 300 x 44 px (the small-sign stack's first two
-  slots, which are free then). The spectate panel: the same place, 300 x 44 px, while you are out; the SPECTATING sign
-  takes the third slot under it.
-- The countdown numbers: centre (333, 190), 130 px tall. TUSSLE!: centre (333, 190), 300 px wide. The middle band, by the
-  exception above.
-- The clash bar: centre (333, 270), 320 x 28 px (x 173 to 493, 10 px clear of Q's name), MASH M1! 20 px above it: the
-  exception above.
-- The tutorial banner: the small-sign stack's first slot (y 72), 300 x 30 px, its hint under it in the second slot.
+| Button | Centre | Size | Name under it |
+|---|---|---|---|
+| Punch | (52, 56) | 76 | none |
+| Jump | (124, 48) | 52 | none |
+| Dash | (190, 48) | 52 | none |
+| E skill | (52, 148) | 52 | named |
+| Q skill | (124, 148) | 52 | named |
+| Block | (190, 148) | 52 | none |
+| Ultimate | (52, 228) | 52 | named |
+| Lock on | (124, 228) | 48 | named |
 
-At 844 x 390 everything keeps its edge anchors and the row may run to 380 px wide. On a computer the mock's own
-placements are used (section 6, in 1920 x 1080 mock pixels, which are the mock's coordinates).
+The cluster's leftmost edge is x 451 on the small phone and x 581 on the large one. The ultimate's top is 43 px below
+the feed on the small phone (one feed line) and 17 px below it on the large one (two lines). A named button's name is 12 px lettering 4 px under it, in a box 64 px wide.
 
-The layout checker (the `roblox-ui-pipeline` skill's checker) runs this list at all five windows before any piece is
-drawn, with a fake data feed for 25, 8, 5 and 2 fighters, a clash, a payout and the spectate panel all on at once.
+**Why the four universal buttons have no name.** A name under every button doesn't fit. I searched every grid with
+names under all eight buttons, 8 px gaps, 12 px names, and nothing beside your character: none passes on the small
+phone. So Punch, Jump, Dash and Block, which are the same for everyone, carry only their icons. The kit's two skills,
+the ultimate and lock-on, which change and need learning, carry their names. Your mock said "each with its name under
+it", so this is Question 3, with the other way out (names inside the buttons) beside it.
+
+**What shows when.** The buttons show while you control a body: in a fight, in the lobby and in practice. They hide
+during Starting until TUSSLE!, while you watch in FIGHTER POV, and during a finisher's cutscene.
+
+### The computer (1280 x 720 units; anchored to the edges, so 1920 x 1080 is the same layout in 1422 x 800)
+
+| Piece | Where (units) |
+|---|---|
+| Fighters' row, 25 heads | centre x 640, y 13 to 46, 767 wide |
+| Five cards | 132 x 41 each, y 12 to 53 |
+| Small-sign slots | centre x 640, centres at y 79, 121 and 163, 200 x 33 each |
+| Feed | 200 wide, x 1067 to 1267, y 15 to 83, four lines |
+| Q chip | centre (520, 651), 62 |
+| E chip | centre (760, 651), 62 |
+| Dash chip | (989, 651), 50 |
+| Block chip | (1061, 651), 50 |
+| Jump chip | (1133, 651), 50 |
+| Punch chip | (1205, 651), 62 |
+| CONTROLS chip | (1169, 593), 117 x 20 |
+| ULT READY badge | (1169, 557), 153 x 27 |
+| Clash bar | centre (640, 533), 373 x 60 (exception) |
+| Spectate panel | centre (640, 648), 297 x 64 |
+| Payout card | centre (640, 648), 373 x 60 |
+| Strip | left edge, five buttons of 48 from y 259 |
+
+The spectate panel and the payout card share the bottom centre with the Q and E chips. So the chips hide while you are
+out of a round, and during Round over. Those are the only times those pieces show.
 
 ## 6. The pieces
 
 ### 6.1 The top strip
 
-**What it is.** One banner at the top centre with the words and the number together, as the mock drew it: between rounds
-"NEXT ROUND 0:08" in purple; while a round is being fought the fighters' row takes its place; at the end "ROUND OVER" and
-then the winner's line; with the Fighter row switched off, "18 / 25 STANDING" stays here through the fight. The seconds
-are always written as a clock (0:08), "so they never read as one [round number]" (your note on the mock).
+**What it is.** One banner across the top, with the words and the number together, as the mock drew it. It shows the
+round's state whenever the fighters' row isn't there:
+- between rounds;
+- during Starting;
+- through the fight when you have switched the row off;
+- at the end.
 
-**States and how each looks.** *Waiting for players* (fewer than `MinPlayers`, no CountdownEnd): the purple banner says
-"WAITING FOR PLAYERS" with no number. *Next round in N* (Intermission, CountdownEnd set): "NEXT ROUND 0:12", the seconds
-ticking down from the server's clock, so every screen counts together. *Paused* (an admin hold: Paused set, no
-CountdownEnd): the banner turns stone grey and says "PAUSED 0:12", the number frozen at the seconds left. This state is new
-since the mock: without it a paused countdown would read as "waiting for players". *Starting* (4 seconds): the banner
-slides out to the right as the countdown begins. *Fighting*: the fighters' row (6.2), or "18 / 25 STANDING" with the row
-off. *Last one standing*: "LAST ONE" slams in for 1.5 s. *Round over*: "ROUND OVER" slams in, holds 1.5 s, then the
-winner's line takes its place: "KAIRO WINS" in the winner's colour, or "NO WINNER" in stone when the server's Winner is
-"". *FightEnd* (an admin's time limit) is never shown, as the server intends.
+`HudLogic.strip` already turns the round state into its words. The seconds are always written as a clock, 0:08, "so
+they never read as one [round number]" (your note on the mock).
 
-**Motion.** Banners slam in from the left, hold and slide out to the right, each move under a fifth of a second (mock).
+**States, and how each looks.** Every one is an ink plate with a lighter outline, leaning forward, with ivory lettering
+unless said otherwise.
+- **Waiting:** fewer than `MinPlayers`, no CountdownEnd. "WAITING FOR PLAYERS", no number.
+- **Next round:** Intermission, CountdownEnd set. "NEXT ROUND 0:12". The seconds tick from the server's clock, so every
+  screen counts together.
+- **Paused:** an admin hold, so Paused is set and CountdownEnd is not. The plate turns to the locked stone face
+  (`stone.500`) and reads "PAUSED 0:12", the number held still. Without this state, a held countdown would read as
+  "waiting".
+- **Starting:** the banner slides out to the right as the round change ends (6.17).
+- **Fighting, row on:** no banner; the fighters' row is in its place.
+- **Fighting, row off:** "18 / 25 STANDING".
+- **Round over:** "ROUND OVER" slams in and holds 1.5 s, then the winner's line takes its place: "KAIRO WINS" in ivory,
+  or "NO WINNER" in stone when the server's Winner is "" (no winner, or the round ended with only bots left).
+- **FightEnd** (an admin's time limit) is never shown, as the server intends.
 
-**How to tell it works.** In Studio with two players or with bots, the banner's seconds on two clients differ by no
-more than one tick; an admin pause turns it grey with the number held.
+**What must be preserved.** The interim strip and its panels keep their own places.
+
+**Unsure.** Whether "WAITING FOR PLAYERS" ever shows in a live game: bots fill a round as soon as one player is ready.
+It shows in Studio's empty test.
+
+**How to judge it.**
+- Two clients in Studio show the same seconds, within one tick.
+- An admin pause turns the plate grey with the number held.
+- A round's end shows ROUND OVER, then the winner.
 
 ### 6.2 The fighters' row
 
-**What it is.** The "who is left" of the game, in the top strip's place while a round is fought. Every fighter still in
-the round (`HT_Fighter`) has one piece. Players show their Roblox head shot. Bots show their own portrait, already built
-on 12-03 (`Ui/BotPortrait`: the bot's head with its look piece, drawn once in a ViewportFrame). If a portrait can't be
-made (its head hasn't arrived) the piece shows the plain grey head-and-shoulders silhouette the old roster used.
+**What it is.** The "who is left" of the game. It takes the top strip's place while a round is fought, with one piece
+for every fighter still in (`HT_Fighter`):
+- **Players** show their Roblox head shot.
+- **Bots** show their own portrait, built on 12-03 (`Ui/BotPortrait`: the bot's head and its look piece, drawn once in
+  a ViewportFrame). It has had nowhere to show since the roster went.
+- **A portrait that can't be made** (its head hasn't arrived) shows the plain grey head-and-shoulders silhouette the
+  old roster used.
 
-**Sizes.** Above 5 standing (or above 8: Question 1): round head shots, each in a ring of the fighter's colour, the
-knockouts in a small tab that is part of the ring. As fighters fall the rest slide together and grow, never past the
-size they reach at 17. On a computer at 1920 x 1080 the row may run 1150 mock px wide, so 25 heads are 46 px apart and 39
-px across; at 17 they reach 54 px across and stop growing. On a phone the knockout tab is left off (it would be under 12
-px) and the heads are 28 px across, so ten fit in 300 px; with more than ten standing, Question 1 decides. At 5 or
-fewer: a card each in the fighter's colour with the head shot, the name and the knockouts, a quarter bigger and further
-apart, and the row pops in once as it gets there. "No red, no glow, no beating" (your rule, 11-24).
+Sizes and places come from `RosterLogic.fit` and `slot`, the crown from `RosterLogic.leader`, and every move from its
+spring, exactly as the old row did.
 
-**Colour of a fighter.** A player's colour is their kit's colour (Tokens class colours). A bot's colour is its shirt's
-colour (`HT_Shirt`, one of the eight in `Config/BotLooks`, dealt so no colour reads as a team). This is the fix for the
-first version's mistake: bots have no kit, so a kit ring would have painted 24 bots one Boxer colour.
+**Sizes, with 6 to 25 standing.** Round head shots in an ink ring with the lighter outline.
+- **Computer:** the row may be 767 units wide (the mock's 1150 at 1920). At 25 fighters each head is about 30 units
+  across. As fighters fall the rest slide together and grow, never past their size at 17. The knockouts sit in a small
+  tab that is part of the ring.
+- **Phone:** the row is 300 px wide inside the top bar. Ten heads of 28 px fit. With 11 to 25 standing the row shows
+  the ten fighters nearest you, plus a tab "+15" in the same shape as a head, which grows smaller as the others fall
+  (Question 6 offers "25 STANDING" instead). There is no knockout tab on a phone: it would be under 12 px.
 
-**States and how each looks.** *Alive*: head in its coloured ring. *Yours*: the same with a 3-unit white edge outside
-the ring (mock). *Leader* (most knockouts this round, ties broken by who got there first; nobody until the first
-knockout): a gold crown sitting on the ring's top, bobbing slowly (mock). *Bloodlust toward them* (my proposal, Question
-8): a second, thin inner ring in your colour fills clockwise from the top with your Bloodlust toward that fighter;
-empty is no ring; full is a closed ring that glows softly. *Finisher open on them*: the piece lifts 6 units and its outer
-ring flashes white twice a second for the window's seconds. *Knocked out*: a red cross is drawn over the piece in about
-0.15 s, it sinks and fades in 0.3 s, and the row closes up (mock). *Left the game*: the piece fades out without a cross,
-so "left" never reads as a knockout. *Portrait missing*: the grey silhouette in the same ring.
+**At 5 or fewer:** a card each. On a computer, 132 x 41 units with the head shot, the name and the knockouts; on a
+phone, 65 x 34 px (75 on the large phone) with the head and the name cut to fit, under the top bar. As the step is reached, the row pops in
+once and settles a quarter bigger and further apart (your rule: "no red, no glow, no beating").
 
-**Data it needs.** Knockouts per fighter: `RewardService` already counts them (each fighter's tally of ring-outs) but
-doesn't publish them. Section 9 adds one attribute.
+**States, and how each looks.**
+- **In the round:** the head in its ink ring, with a `line.300` outline.
+- **Yours:** the same with a 3-unit ivory outline.
+- **Leader:** an ivory crown sitting on the ring's top and bobbing slowly. Nobody wears it until the first knockout of
+  the round; a tie goes to whoever got there first (RosterLogic's rule). The crown is ivory, not gold, because gold
+  would be a second yellow.
+- **Your Bloodlust toward them** (my proposal: Question 4): a thin second ring inside the outline fills clockwise from
+  the top. It is stone while filling, and yellow and closed when full. With none there is no inner ring.
+- **A finisher open on them:** the piece lifts 6 units and its inner ring pulses yellow twice a second while the
+  window lasts. If several are open, the one G would take (`Bloodlust.aimed`) lifts 10 units instead of 6.
+- **Knocked out:** a red cross is drawn over it in about 0.15 s, it sinks and fades in 0.3 s, and the row closes up.
+- **Left the game:** it fades out without a cross, so "left" never reads as a knockout.
+- **Portrait missing:** the grey silhouette in the same ring.
+- **Cards:** the same states, with the outline and crown on the card's edge.
 
-**How to tell it works.** In a 24-bot round every bot's piece is its own shirt colour and no two look the same; the
-crown moves to whoever leads; the row turns into cards at the step, bigger and with one pop; a knocked-out fighter is
-crossed out and the row closes up; a bot that left (removed by an admin) fades without a cross.
+**What it needs.** Knockouts per fighter (section 7).
+
+**Unsure.** Whether 28 px head shots read on a phone in daylight on the snowy map. The Studio visit shows it.
+
+**How to judge it.**
+- In a round with bots, the row changes to cards at the step.
+- The crown moves to whoever leads.
+- A knocked-out fighter is crossed out and the row closes up.
+- A bot removed by an admin fades without a cross.
+- With the Fighter row switched off, the strip says how many are standing instead.
 
 ### 6.3 The last players
 
-**What it is.** When the number standing reaches 5, then 4 and 3, a banner slams in under the row for 1.8 s: "5 LEFT",
-"4 LEFT", "3 LEFT", and at 2 "FINAL 2", in YOUR colour's palette, deeper at 3 and 2 (mock). The number is part of the
-banner's lettering. It takes the first slot of the small-sign stack, so it never covers a sign.
+**What it is.** A banner in the first small-sign slot each time the count reaches 5, 4 and 3, then "FINAL 2" at 2.
+Each holds 1.8 s and slams in and out.
 
-**How to tell.** Knock bots out one by one with the admin panel: each count from 5 to 2 shows once, never twice.
+**Looks.** An ink plate with ivory lettering and the number inside the word ("5 LEFT"). At 3 and at 2 the plate is one
+step darker (`ink.950` face), "deeper" as the mock asked, without your colour (Question 1).
+
+**How to judge it.** Knock bots out one at a time with the admin panel: each of 5, 4, 3 and FINAL 2 shows once.
 
 ### 6.4 The countdown and TUSSLE!
 
-**What it is.** At Starting (4 seconds, `StartingSeconds`), as you drew it: a plain white number appears out of thin air
-in the middle of the screen, a bit over a third of the screen's height (about 130 phone px, 400 mock px on a computer),
-one at a time, settles, then swells and is gone. Then TUSSLE!, white on red, each letter slamming in 45 ms after the
-last and settling, the word a little tilted. No frame, no lines, no pills, no confetti.
+**What it is.** As you drew it.
+- At Starting, a plain white number appears out of thin air in the middle of the screen: on a computer a bit over a
+  third of the height (about 270 units), on a phone 110 px.
+- It settles, then swells and is gone.
+- Then TUSSLE!, white with a red block shadow (your 11-25 pick), each letter slamming in 45 ms after the last and
+  settling, the word a little tilted.
+- No frame, no lines, no pills, no confetti.
 
-**Timing against the server.** Starting lasts 4 seconds and the fight starts at its end (CountdownEnd). So: nothing for
-the first second (the round change's clouds are still settling, 6.17), then 3, 2 and 1 a second each from CountdownEnd
-minus 3, and TUSSLE! the moment Phase turns Fighting, which is the moment the server releases the hold. TUSSLE! is never
-shown early, so it never lies about when you can move.
+On a phone TUSSLE! is 200 px wide, so it stays clear of the buttons and the thumbstick.
 
-**Sound.** One sound per number and one for TUSSLE! from the UI sound mix you picked (I: Heavy clicks, Mallet for big
-moments); your note on menu and round sounds asks for the clean feel of Brawlhalla or similar simple fighting games, not
-retro or arcade. No new sounds in this plan; if the mix's sounds don't fit the countdown, that is a sound job of its own.
+**Timing.** Starting lasts 4 s (`StartingSeconds`) and the fight starts at CountdownEnd. `HudLogic.countBeat` and
+`countLate` give the beats:
+- the round change (6.17) fills the first 0.8 s;
+- 3, 2 and 1 come a second apart, from CountdownEnd minus 3;
+- TUSSLE! shows the moment Phase turns Fighting, when the server lets go of the hold. It never says "go" before you
+  can move.
+
+**States.** Number (3, 2, 1), TUSSLE!, nothing. A number first seen late is skipped, never shown for a sliver
+(`countLate`).
+
+**Sound.** None in this plan: the countdown's sound comes from the UI sound plan, which waits for your answers. The
+HUD plays the SoundBank's countdown roles, so filling them later changes no code.
+
+**How to judge it.** On two clients the numbers land together, and TUSSLE! appears exactly as movement comes back.
 
 ### 6.5 The small signs
 
-**What it is.** Short signs under the top row, sliding in from the left and out to the right, stacking without covering
-each other (mock): the last players (6.3), ARENA CLOSING (red plate, a yellow "!"; dormant today, as the live round never
-shrinks the arena), SPECTATING (6.13), the area signs TRAINING AREA and LOBBY AREA when you walk into one, the AFK toast
-("AFK: you'll sit out the next round") and the quest toast (6.16). Each takes the first free slot; at most three show; a
-fourth waits.
+**What they are.** Short signs that slide in from the left and out to the right, holding about 2 s:
+- the last-players banners (6.3);
+- ARENA CLOSING: dormant, since the live round never shrinks;
+- the area signs TRAINING AREA and LOBBY AREA, when you walk into one;
+- the AFK toast, "AFK: you'll sit out the next round";
+- the quest toasts (6.16);
+- "Press SPECTATE to watch", when you are knocked out.
 
-**Looks.** A leaning plate (the arena lean) 300 x 30 phone px in the sign's colour: the last players in yours, ARENA
-CLOSING red, SPECTATING and area signs stone, toasts ivory text on the dark plate.
+**Where.**
+- **Computer:** three slots stack under the row and never cover each other.
+- **Phone:** one sign at a time, in its slot under the row (the top band is too short for more). The others queue in
+  this order: last players, the tutorial hint, the quest toast, area signs and toasts.
+
+**Looks.** A leaning ink plate with ivory lettering. ARENA CLOSING is a red plate with ivory lettering and a "!".
+Toasts are stone lettering on the ink plate.
+
+**How to judge it.** Two signs at once never overlap; on a phone the second waits for the first to leave.
 
 ### 6.6 The feed
 
-**What it is.** Top right, as the mock drew it: one line per knockout, names in their colour's lettering (a lighter tint
-so they read on the sky), the verb in white between them, no plates. "KAIRO KO BOT ROOK" for a knock, "BOT DOCK FELL" in
-orange for a fall with no attacker, "ZED LEFT" in stone for someone quitting. Four rows on a computer (19 mock px
-lettering), two on a phone (12 px). The newest slides in at the top; the oldest slides out; each line leaves after 6 s,
-sinking and fading ("nothing just vanishes").
+**What it is.** One line per knockout at the top right, with no plates, as the mock drew it, but without the colours
+(Question 1). `HudLogic` already writes the words.
+- **A knock:** "KAIRO  KO  BOT ROOK", the names ivory and KO in ivory bold.
+- **A fall:** "BOT DOCK  FELL", FELL in stone.
+- **Someone leaving:** "ZED  LEFT", LEFT in stone.
 
-**Yours.** A line where you are the attacker or the victim gets your white edge round the line's lettering (a 2-unit
-dark outline turned white), so your own knockouts and your own fall stand out without a new colour.
+How much shows:
+- **Computer:** four lines in a 200-unit column.
+- **Large phone:** two lines; **small phone:** one line, in a 170 px column.
 
-### 6.7 Name tags and your lock-on target
+Names are cut with "..." to fit their share of the column, so a 20-character display name never pushes the line past it.
+The newest slides in at the top and the oldest slides out. Each line leaves after 6 s, sinking and fading.
 
-**What it is.** Over other fighters near you, their name in their colour's lettering, small (12 px on a phone, 15 on a
-computer), as the mock drew it. My proposal for cost: only fighters within 60 studs and on screen get a tag, at most six
-at once, nearest first, plus your lock-on target always (the vault's tag note: tags cost per frame).
+**Yours.** A line where you are the attacker or the victim gets the ivory outline round its lettering. That uses the
+"yours" channel, not a colour.
 
-**Your lock-on target** (`LockOnController`): over them a white chevron pointing down, their name and under it a thin
-leaning bar shaded by THEIR stagger (`HT_Stagger` on their body, 0 to 100), from empty to full in their colour (mock).
-The candidate (the fighter you are looking toward, not yet selected) gets only a faint chevron outline, so "looked at"
+**How to judge it.** Every ring-out shows with who did it, falls say FELL, your own are outlined, and the longest
+names stay inside the column.
+
+### 6.7 Name tags and lock-on
+
+**Name tags.** Over other fighters near you, the name in ivory lettering, small: 12 px on a phone, 15 units on a
+computer.
+- The mock's dot in the fighter's colour is left out (Question 1).
+- My proposal, for cost: tags only on fighters within 60 studs and on screen, at most six at once, nearest first. That
+  follows the vault's note on overhead tags, which cost per frame. Your lock-on target always has one.
+
+**Your lock-on target.** Above them:
+- an ivory chevron pointing down;
+- their name;
+- a thin leaning bar filled with their stagger (`HT_Stagger` on their body, 0 to 100): stone fill on an ink track. The
+  mock filled it orange (Question 1).
+
+The candidate, the fighter you are looking toward but haven't locked, gets only a faint chevron outline, so "looked at"
 and "locked" are different shapes.
+
+**On a phone,** lock-on is the "Lock" button in the cluster, replacing Roblox's grey circle.
+
+**How to judge it.**
+- Tags never pass six.
+- The locked target's bar rises as you hit them.
+- The candidate's outline and the locked chevron look different.
 
 ### 6.8 Your moves
 
-**On a computer** (mock positions, 1920 x 1080): Q at (780, 976) and E at (1140, 976), round 92 mock px across, each
-with its key in a tab and the skill's name under it (from `Config/Abilities`: the Boxer's Gut Punch and Barrage, the
-Tempest's Gale Step and Cyclone, and so on). Jump at (1700, 976) and Punch at (1808, 976), with Dash and Block if you
-say yes (Question 3) at (1484, 976) and (1592, 976). The CONTROLS chip at (1754, 890).
+**On a computer:** chips at the bottom, from section 5.
+- Q and E flank the centre. Each is a round ink face with the skill's icon, the key in a small ivory cap with ink
+  lettering (as the interim KEY CAP), and the skill's name under it.
+- Dash (Shift), Block (F), Jump (Space) and Punch (M1) sit at the bottom right, with their keys.
+- The CONTROLS chip sits above them.
 
-**On a phone** the same moves are the touch buttons placed in section 5, with no key and their name under them. They
-replace Roblox's grey default circles (each action stops asking Roblox for one). Holding Punch charges, as holding the
-mouse does.
+**On a phone:** the touch buttons from section 5, with no keys. They replace Roblox's grey circles: each action stops
+asking Roblox for one.
 
-**States and how each looks** (mock: "Ability buttons"). *Ready*: a bright ring in the kit's colour round a dark disc with
-the icon. *Cooling*: the ring drains clockwise and the seconds left show in the disc in white. *Ready again*: one pop (a
-little past full size and back) and one soft click. *Can't use* (stunned, held in a cutscene, out of the round): the disc
-goes dark, a red slash crosses the icon, and the name under it becomes the reason in red ("STUNNED", "HELD"). *Pressed*:
-the button squashes and a bright stripe slides across it (mock). *Punch held*: Punch's ring fills white as the charge
-builds and pulses once when full.
+**States, and how each looks.** The same for chips and buttons.
+- **Ready:** an ink face, an ivory ring, the ivory icon.
+- **Cooling** (a skill, the dash): the ring drains clockwise in stone, and the seconds left show in the disc in ivory
+  (`HudLogic.cooldownLeft`).
+- **Ready again:** the ring flashes yellow once, the button pops a little past full size and back.
+- **Can't use** (stunned, held at the start, in a cutscene): the face goes to `ink.950`, a red slash crosses the icon,
+  and the name under it, where there is one, becomes the reason in red ("STUNNED", "HELD"). `HudLogic.actionState`
+  decides this; a cooldown always shows over "can't use".
+- **Pressed:** the button squashes and an ivory stripe slides across it.
+- **Held (Block, and Punch held to combine):** the ring stays solid ivory for as long as it is held.
+
+**The held Punch on a phone.** "The hold to combine keys" needs Punch held while Jump or Shift is pressed. On a phone
+both are under the right thumb, and the left thumb is on the stick, so the uppercut and the dash punch can't be done.
+How phones get them is a controls decision, so it's yours (Question 5).
+
+**How to judge it.**
+- Each skill's cooldown is readable at a glance.
+- Coming ready is noticed without looking.
+- A stunned player sees why they can't act.
 
 ### 6.9 The ultimate
 
-How it works today (`UltimateService`): you build Bloodlust toward each fighter separately; when it is full toward
-someone, `HT_UltReady` turns on; when you then land a strong launch, knockback or slam-down on a fighter you are full
-toward, a finisher window opens on them for a few seconds (`UltimateWindow`), and G inside it starts the ultimate. Several
-windows can be open at once; G takes the fighter the camera is aimed at (`Bloodlust.aimed`). In training, everyone's
-meter counts as full (`HT_TrainingFree`).
+**How it works today** (`UltimateService`):
+- You build Bloodlust toward each fighter separately. When it is full toward someone, `HT_UltReady` turns on.
+- Landing a strong launch, knockback or slam-down on a fighter you are full toward opens a finisher window on them for
+  a few seconds (`UltimateWindow`). G inside the window starts the ultimate.
+- Several windows can be open at once; G takes the one the camera aims at.
+- In the lobby's free practice every meter counts as full (`HT_TrainingFree`).
 
-The pieces, as the mock drew them:
+The pieces, as the mock drew them, without colour:
 
-1. **ULTIMATE READY**: the moment `HT_UltReady` turns on, a banner slams into the small-sign stack under the row in your
-   palette, with the key G printed in it, for 1.6 s (mock). Not shown in training, where it is always on.
-2. **ULT READY badge**: then, while it waits, a gold badge "ULT READY  G" breathes over Jump and Punch at the bottom
-   right (computer: (1754, 844); phone: the ultimate button appears at its place in the cluster, gold, breathing). With
-   the names known (from `BloodlustState`, the fighters at 100), the badge's small second line says who: "ROOK", or "2
-   FIGHTERS". In training it says "TRAINING".
-3. **PRESS**: when a window opens, the badge says "PRESS  G" and a white line runs out along its bottom edge over the
-   window's seconds (mock). If several windows are open, it says the aimed fighter's name, and the row lifts that
-   fighter's piece (6.2) higher than the others, so you can see which one G will take; turning the camera moves it.
-4. **Your class's name card**: as your ultimate starts, a dark glass card with a bright edge in your colour slides in at
-   the lower left (computer (300, 780); phone (130, 300)): "ULTIMATE" small over the kit's name big, for 1.7 s (mock).
-   `UltimateController` hides every screen except the cutscene's own while it plays, so this card must be drawn inside the
-   cutscene's own screen (its list of guis it leaves on) or it would never be seen. That is one name added to that list.
+1. **ULTIMATE READY:** when `HT_UltReady` turns on, a banner slams into the first small-sign slot for 1.6 s, with the
+   key printed in it (G, or the button's icon on a phone). It is not shown in practice, where it is always on.
+2. **The ULT READY badge:** while you wait, a yellow badge "ULT READY  G" breathes slowly.
+   - **Computer:** above CONTROLS.
+   - **Phone:** the ultimate button turns yellow and breathes, with "ULT" under it.
 
-**States and how each looks.** *Nothing full*: no ultimate piece anywhere. *Ready, one name*: the gold badge, breathing,
-with the name. *Ready, several*: the same with "2 FIGHTERS". *Ready in training*: "TRAINING", no banner. *Window open*:
-"PRESS G" and the white line running out. *Several open*: "PRESS G" with the aimed name; the aimed row piece lifted
-highest. *Window closed unused*: the line reaches the end, the badge sinks back to "ULT READY". *Used*: the badge pops
-out, the name card slides in, and the cutscene takes the screen.
+   Its small second line says whom, from `BloodlustState` (the fighters at 100):
+   - "ROOK", or "2 FIGHTERS";
+   - "PRACTICE" in the lobby.
+3. **PRESS:** when a window opens, the badge's word becomes "PRESS G" (on a phone the button's name becomes "NOW"). An
+   ivory line runs out along its bottom edge over the window's seconds.
+   - **Several windows open:** the second line names the fighter G will take, and the row lifts that one highest
+     (6.2). Turning the camera changes it.
+
+**States, and how each looks.**
+- **Nothing full:** no ultimate piece; on a phone the button is hidden and its place stays empty.
+- **Ready, one:** the yellow badge, breathing, with the name.
+- **Ready, several:** the same, "2 FIGHTERS".
+- **Ready, practice:** "PRACTICE", and no banner.
+- **Window open:** "PRESS G" or "NOW", and the line running out.
+- **Several open:** the same, with the aimed name.
+- **Closed unused:** the line reaches the end and the badge goes back to ULT READY.
+- **Used:** the badge pops out, and the cutscene takes the screen (it hides the HUD and gives it back).
+
+**What it needs.** Nothing new from the server.
+
+**How to judge it.**
+- In a round, earning the ultimate shows the banner, then the badge with the name.
+- A strong hit on that fighter turns it to PRESS with the line.
+- With two open, the name and the lifted piece follow the camera.
 
 ### 6.10 The clash
 
-**What it is** (mock, "Clash"): for the two fighters in a clash only, centre (960, 800) on a computer and (333, 270) on a
-phone, "MASH M1!" over a leaning bar 560 mock px wide (320 phone px): you on the left in your colour, them on the right in
-theirs, the split moving with `HT_ClashScore`, and a round disc in the middle with the seconds left. At the end (`ClashEnded`)
-one banner for 1.2 s: "YOU WIN!" in gold, "YOU LOSE" in stone, "TIE" in white. Bystanders see nothing on screen (the
-clash's effects in the world already show it).
+**What it is.** For the two fighters in a clash only:
+- "MASH M1!" over a leaning bar (on a phone "MASH PUNCH!"), at the size and place in section 5;
+- the split of the bar moves with `HT_ClashScore`: your share filled ivory, theirs stone;
+- a round ink disc in the middle with the seconds left in ivory.
 
-**Why it sits in the middle band.** During a clash both fighters are locked face to face and mashing; the bar is the
-whole moment. It is one of the two stated exceptions to the middle-band rule.
+**At the end** (`ClashEnded`), one banner for 1.2 s:
+- "YOU WIN!" in big ivory lettering;
+- "YOU LOSE" in stone;
+- "TIE" in stone, smaller.
 
-### 6.11 Speed and stagger (Question 2)
+They are told apart by their words and size: the mock's gold, slate and purple are left out (Question 1).
 
-The mock's dial showed the gear meter, which is gone since 12-06. The interim HUD shows a plain speed bar at 92 % of the
-height. Your stagger (`HT_Stagger`) is also felt as blur, a slowdown and camera shake. Until you answer, the plan keeps the
-interim speed bar exactly as it is and adds nothing in the dial's place. If you want the dial back for speed, or a
-stagger tag, it goes at bottom centre as the mock drew it.
+A clash ended any other way (cancelled, or the other fighter gone) shows no banner: the bar sinks.
+
+Bystanders see nothing on screen; the clash's effects in the world already show it.
+
+**Why it is in your character's box.** During a clash both fighters are locked face to face and mashing, so the bar is
+the moment. It is a stated exception.
+
+**How to judge it.** In a clash you can see who is ahead and how long is left, and the result reads at once.
+
+### 6.11 Speed and stagger (Question 7)
+
+The mock's dial showed the gear meter, which went on 12-06. The interim HUD shows a plain speed bar at 92 % of the height
+on a computer. On a phone that bar would sit in the thumbstick quarter and under the buttons (section 5), so it is
+hidden on a phone. Nothing is added in the dial's place until you answer.
 
 ### 6.12 CONTROLS
 
-**What it is** (mock): a chip "H  CONTROLS" on a computer at (1754, 890); pressing H opens a small see-through panel of
-rows, the key in its tab and what it does: Click, Punch (hold to charge); Space, Jump; Shift, Dash; F, Block; Q, the kit's
-move by name; E, the kit's attack by name; G, Ultimate (when it says PRESS); Ctrl, Shift lock; Alt, Lock on; H, Controls.
-H again closes it. Not on a phone (the buttons are labelled) or a gamepad (6.18).
+A chip "H  CONTROLS" on a computer. H opens a small see-through panel; H again, or a press outside, closes it.
 
-### 6.13 When you are out: spectating
+Its rows, each with the key in an ivory cap and what it does:
 
-**What it is.** When you are knocked out (`HT_Eliminated`) or sit out on AFK while a round is fought, a SPECTATING sign
-shows in the small-sign stack, and the spectate panel rises at the bottom centre (mock): two tabs, MY VIEW and FIGHTER POV
-(the one that is on is gold and says ON), then previous, the name of who you watch in their colour, next. The rules are
-the ones in `Core/Spectate` (Fighter POV only exists while a round is fought; previous and next go round the fighters
-still in). On a computer the panel sits at the bottom centre as the mock has it; on a phone it sits under the top strip
-(section 5), because the bottom is the buttons'. The row stays at the top as for everyone. When the round ends, the panel sinks and you are back in the lobby
-view.
+| Key | Does |
+|---|---|
+| Click | Punch (hold to combine) |
+| Space | Jump |
+| Shift | Dash |
+| F | Block |
+| Q | the kit's move, by its name |
+| E | the kit's attack, by its name |
+| Click + Space | Uppercut |
+| Click + Shift | Dash punch |
+| G | Ultimate (when it says PRESS) |
+| Ctrl | Shift lock |
+| Alt | Lock on |
+| H | Controls |
 
-**States.** *Out, MY VIEW* (your own avatar, free): the MY VIEW tab gold, the arrows dimmed. *Out, FIGHTER POV*: that tab
-gold, the arrows lit, the name shown. *The watched fighter is knocked out*: the view moves to the next one and the name
-changes with one pop. *AFK during a round*: the same panel, and the sign says "AFK · SPECTATING".
+It isn't on a phone, where the buttons carry their icons and names. On a gamepad (6.19) the caps show the gamepad's
+buttons.
+
+### 6.13 Spectating
+
+**What it is.**
+- **The SPECTATE button.** It sits on the strip, between rounds and for anyone not fighting, as the mock drew it: a
+  lobby tool, not something that happens to you. When you are knocked out (`HT_Eliminated`), the sign "Press SPECTATE
+  to watch" shows once.
+- **The panel**, once SPECTATE is pressed:
+  - the SPECTATING word;
+  - one tab button that switches between MY VIEW and FIGHTER POV, with the one that is on marked ON in yellow;
+  - previous, the name of whom you watch, and next.
+
+  It sits at the bottom centre on a computer, as the mock has it, with the Q and E chips hidden while you are out. On a
+  phone it sits under the top bar.
+- **The rules** are `Core/Spectate`'s: Fighter POV only exists while a round is fought, and previous and next go round
+  the fighters still in.
+
+**States, and how each looks.**
+- **MY VIEW:** you control your own avatar. The tab says "MY VIEW  ON", the arrows are dimmed to stone, and the name
+  slot says "YOU".
+- **FIGHTER POV:** the tab says "FIGHTER POV  ON", the arrows are ivory, and the name slot is the fighter's name. The
+  touch buttons hide.
+- **The watched fighter is knocked out:** the view moves to the next fighter, and the name changes with one pop.
+- **The round ends:** the panel sinks and you are back in MY VIEW.
+- **AFK during a round:** the same panel. The SPECTATE button is there from the start.
+
+**How to judge it.** Knocked out with another player still fighting, you can press SPECTATE, switch to their view, step
+through the fighters, and come back.
 
 ### 6.14 The round's end
 
-`RoundOver` lasts 6 seconds (`RoundOverSeconds`). In order: "ROUND OVER" (6.1), then the winner's line in the top strip
-for the rest of the phase. Your payout card (6.15) rises 1.2 s after "ROUND OVER". When the phase turns to Intermission
-the round change (6.17) carries everyone back to the lobby.
+`RoundOver` lasts 6 s (`RoundOverSeconds`). In order:
+1. "ROUND OVER";
+2. the winner's line, for the rest of the phase;
+3. your payout card, 1.2 s after ROUND OVER, if you were paid;
+4. the quest toasts, after the card;
+5. at Intermission, the round change (6.17) carries everyone back to the lobby.
 
-### 6.15 The payout (my proposal; not on the mock)
+During RoundOver the chips and buttons for moves hide: nobody can fight.
 
-**What it is.** The server sends `CoinsEarned` only to a player it paid, with the total and its lines in its own words:
-"Played", "N hits" (capped at the payout's hit cap), "N ring-outs", "Win". A player who landed no hit, or a round with too
-few fighters, gets nothing and no message. The card, at the bottom centre on a computer (mock-sized, 560 x 90 mock px at
-(960, 960)) and under the top strip on a phone (300 x 44 px at (333, 96), section 5): a dark plate with the gold coin and
-the lines one after another in a single row ("Played 10 · 12 hits 24 · 1 ring-out 20 · Win 50"), each counting up from 0
-in 0.25 s with a soft tick, then the total "+104" in gold, held 2.5 s, then the card sinks. The KITS panel's Coins number
-updates as the total lands. When nothing is paid, no card.
+### 6.15 The payout (my proposal; it isn't on the mock)
 
-**Quests done this round** ride on the same moment (6.16).
+**What it is.** `CoinsEarned` arrives only for a player who was paid, with the server's own lines. The card is an ink
+plate with an ivory coin ring (the interim's drawing), as section 5 places it.
+
+**Computer:** the lines in one row, each counting up from 0 in 0.25 s:
+
+> Played 5 · 12 hits 12 · 1 ring-out 10 · Win 30
+
+then the total, "+57", in large ivory lettering, held 2.5 s, then the card sinks.
+
+**Phone:** the row doesn't fit, so the lines take turns in the same place ("Played +5", then "12 hits +12" ...), 0.4 s
+each, then the total.
+
+The KITS panel's Coins number updates as the total lands. No message, no card.
+
+**How to judge it.** A paid round shows every line and the right total. A round with no hit shows nothing.
 
 ### 6.16 Daily quests
 
-**What it is.** Your clipboard, as the mock keeps it ("the owner's own idea of 2026-11-20, kept"): a board with a clip at
-the top and a sheet, three rows (one Easy, one Medium, one Hard: rounds played, hits, ring-outs, wins, training time),
-each with its words, a tick box, a count ("2 / 3") and, when done, a green CLAIM button; claimed rows show CLAIMED faded;
-a line at the foot says when the new board comes ("New quests in 6 h"). It opens from the notice board's prompt in the
-lobby (which today opens nothing) and from a DAILY button on the interim strip; it follows the interim panels' rules
-(one open at a time, the world dims, press outside to close, the mouse freed).
+**What it is.** Your clipboard, as the mock keeps it ("the owner's own idea of 2026-11-20, kept"):
+- a board, a clip and a sheet;
+- three rows, one Easy, one Medium and one Hard;
+- each row has its words, a tick box and its count. The count is "2 / 3" for rounds, hits, ring-outs and wins, and
+  "1:20 / 3:00" for practice time.
 
-**When a quest finishes.** Progress is counted only at the round's end (rounds, hits, ring-outs and wins in
-`QuestService:RoundDone`) and in training (training time). So the toast "QUEST DONE: PLAY 3 ROUNDS" shows in the
-small-sign stack at the round's end, just after the payout card, or in training the moment the time is reached; never in
-the middle of a fight. The DAILY button carries a small gold dot while a quest waits to be claimed.
+It opens from the DAILY button on the strip, and from the notice board's prompt in the lobby, which opens nothing today.
+It follows the interim panels' rules: one open at a time, the world dims, press outside to close, the mouse freed.
 
-**States.** *Not started*: the count at 0, tick box empty. *In progress*: the count, tick box empty. *Done*: tick box
-ticked, CLAIM green. *Claimed*: the row faded, "CLAIMED". *All claimed*: the foot line only. *Board unavailable* (no
-`QuestState` yet): the sheet says "Loading quests" in stone.
+**States, and how each looks.**
+- **Not started:** count 0, tick box an empty ivory outline.
+- **In progress:** the count in ivory, box empty.
+- **Done:** the box ticked yellow and a CLAIM button with a yellow face and ink lettering.
+- **Claimed:** the row in stone with "CLAIMED".
+- **All claimed:** only the foot line, "New quests in 6 h".
+- **Not loaded yet:** "Loading quests" in stone.
+- **The DAILY button:** a small yellow dot while a quest waits to be claimed.
+- **The server's own toast line** (yesterday's quests paid, a new board): shown as a small-sign toast.
+
+**When a quest finishes.** Only at a round's end or in practice (section 2). The toast "QUEST DONE: PLAY 3 ROUNDS"
+follows the payout card, never mid-fight.
+
+**On a phone** the clipboard is the dimmed panel's size at the smallest window: about 300 x 240 px, its CLAIM buttons
+44 px tall. It is shot in the Studio visit.
+
+**How to judge it.**
+- Finishing a quest's round shows the toast after the payout.
+- The dot appears.
+- CLAIM pays and turns the row grey.
 
 ### 6.17 The round change (S6)
 
-**What it is** (your pick, 11-26): at the round's start and end, the camera rises through painted clouds at three depths
-(far ones small and slow, near ones big, soft and fast); at the change the clouds cover part of the screen and the rest is
-softened, never all of it; about 0.8 s; nothing stops at the change. It replaces the map-swap fade rather than stacking on
-it, and the 4 seconds of Starting begin after it.
+**What it is.** Your pick of 11-26, "rise and settle", for the round's start and its end. Clouds at three depths pass
+the screen: far ones small and slow, near ones big, soft and fast. At the change they cover part of the screen and the
+rest is softened, never all of it. It lasts about 0.8 s, and nothing stops at the change. It replaces the map-swap fade
+rather than stacking on it, and fills the first 0.8 s of Starting.
 
-**The clouds, by your VFX rule.** VFX Studio's catalogue lists 28 cloud pictures, among them a volumetric storm cloud (an
-8 x 8 flipbook). I'd put the likely ones on one sheet for you to pick from first. If none is right, I write you a request
-for the painted cloud layers (shape, soft edge, alpha, three sizes for the three depths, about 1024 px each) instead of
-making them. No cloud is drawn by a script.
+**How it is made.** My reading: the clouds are three layers of pictures sliding on the screen at their own speeds,
+over the world softened, while the map is swapped underneath. The 3D camera itself doesn't move, so nothing needs
+keying. If you want a real camera rise, it is keyed in Blender and carried into the game as a camera track (your art
+rule). That's part of Question 11.
 
-### 6.18 Gamepad
+**The clouds, by your VFX rule.**
+- **First, VFX Studio's catalogue.** It lists 28 cloud pictures, among them a volumetric storm cloud (an 8 x 8
+  flipbook, 11355845008). I'd put the likely ones on one sheet for you to pick from.
+- **Taste evidence to follow.** Your note "clouds realistic, not cartoon" was said about smoke and dust, not this
+  piece, so it is only an example of your taste: the clouds should merge into soft masses, not round cartoon puffs.
+- **If none fits,** I write you a request rather than make them: three soft-edged cloud layers with alpha, about
+  1024 px each, one for each depth.
 
-Every action already has a gamepad button (block on R1, the ultimate on D-pad up, and so on). On a gamepad the chips show
-the gamepad's button glyphs instead of keyboard keys, the CONTROLS chip says "CONTROLS" with the gamepad's view button,
-and no touch buttons show. A device is chosen by the last input used, never by `TouchEnabled` (vault).
+**How to judge it.** At the start and end of a round the clouds pass and the world changes behind them in under a
+second, never going fully dark.
 
-### 6.19 Settings additions
+### 6.18 The tutorial, rewritten
 
-The interim settings panel gets back the **Fighter row** switch (the `roster` setting is still saved for every player,
-on unless switched off); off, the top strip shows "18 / 25 STANDING" through the fight instead of the row. Reduced Motion:
-Question 4.
+**Today.** It is off, its "done" is forgotten each session, and its steps teach "propel" and "fast", which are gone.
+While it is unfinished, the bots in a round leave the new player alone (`CombatService`).
 
-## 7. The look
+**The new steps**, in the lobby's own practice zones (the training arena is off). Each step is one verb in 8 words or
+fewer, and is finished only by the server system that knows:
 
-**Kept from the mock regardless of Question 5:** the arena lean (plates and cards lean forward, round buttons stay round),
-banners slamming in and sliding out, one spring for arrivals, one hover, one press squash, "nothing just vanishes", the
-last five with no red, the big-hit flash as the only thing under the HUD that fills the screen, the countdown as lettering
-only.
+| # | Words | Finished by |
+|---|---|---|
+| 1 | "Walk to the dummies" | LobbyService: you enter the dummy row |
+| 2 | "Punch a dummy three times" | CombatService: three confirmed hits |
+| 3 | "Hold punch, press Space: uppercut" | CombatService: an uppercut lands |
+| 4 | "Dash with Shift" (phone: "Tap Dash") | MoveService: a dash |
+| 5 | "Block a punch with F" | CombatService: a confirmed block |
+| 6 | "Use your move: Q" | AbilityService: any use of the kit's mobility skill |
+| 7 | "Knock the bot out of the ring" | LobbyService: the 1v1 bot arena's ring-out |
 
-**The colour meanings, decided before drawing** (the field note's rule), and how each is used:
+Then "Join the next round", and the strip's KITS button pulses once.
 
-- **A fighter's own colour** (a player's kit colour; a bot's shirt colour): only ever on that fighter's own pieces (their
-  ring or card, their name in the feed and on tags, their side of a clash bar). Never on a control, never as "on" or
-  "refused". Your own banners (last players, ULTIMATE READY, the name card) are in your colour, as the mock draws them.
-- **White**: two jobs told apart by shape: the 3-unit edge that marks YOURS (a static outline), and the line that runs out
-  with a finisher window (a moving line). Countdown numbers are white lettering.
-- **Gold**: "ready to use": the ULT READY badge, CLAIM's tick dot, the ON tab, the leader's crown, the Coins total.
-- **Red**: "out or can't": the knocked-out cross, the can't-use slash, ARENA CLOSING, refused panels.
-- **Purple**: round timing (NEXT ROUND).
-- **Stone**: quiet (paused, NO WINNER, a fighter who left, area signs).
-- **Ivory**: text and Coins on the dark plates, as in the interim panels.
+- **Step 5 needs a punch to block.** The dummy row's dummies don't attack, so during this step only, one dummy throws a
+  slow punch at you every 3 s.
+- **Step 3 on a phone** depends on Question 5.
 
-Where a fighter's colour is the same as a meaning colour (the Crimson shirt is close to the "out" red, the Lemon shirt to
-the gold), it only ever appears as a ring or lettering on that fighter's own piece, never as a filled plate, so it can't
-be read as a meaning.
+**The look** (mock):
+- **The banner:** "3 / 7  HOLD PUNCH, PRESS SPACE", with SKIP, a 44 x 44 button, at its right end.
+- **The hint under it:** from `Tutorial.advice`, "Get closer" or "Face the dummy", in stone.
+- **CLICK NOW!** on a step that waits for a press (on a phone "TAP PUNCH!"), over the Punch chip or button.
+- **A finished step** ticks off with one pop, and the next slides in.
 
-## 8. The tutorial, rewritten
+**What it needs.**
+- the steps rewritten in `Core/Tutorial`, with its spec;
+- "done" saved in the player's profile;
+- the dummy's punch for step 5;
+- the signals above;
+- then the switch turned on.
 
-**Today.** `GameConfig.Tutorial.Enabled` is false, so nobody gets a tutorial. `TutorialService` keeps "done" in memory
-only, so even switched on it would come back every session. Its steps (run, punch, fast, bump, propel) teach moves that no
-longer exist. And bots leave a player alone until that player finishes the tutorial, and the training area's dummies never
-attack, so a step that needs to be hit can't happen without a server change.
+**How to judge it.** A fresh profile is told what to do within 20 s, and within about a minute has punched, uppercut,
+dashed, blocked, used its move and knocked the bot out. Skipping at any step works and is remembered.
 
-**The new steps**, each one verb, 8 words or fewer, finished only by the system that knows (the vault's rule), in the
-training area:
+### 6.19 Gamepad
 
-1. "Walk to the dummy" (MoveService: within 8 studs).
-2. "Punch the dummy three times" (CombatService: three confirmed hits).
-3. "Hold punch, then let go" (CombatService: a charged punch lands).
-4. "Dash with Shift" (MoveService: a dash). On a phone: "Tap Dash".
-5. "Block the dummy's punch with F" (CombatService: a confirmed block). The tutorial's dummy throws one slow punch at you,
-   every 3 s, during this step only.
-6. "Use your move: Q" (AbilityService: any use of the kit's mobility skill).
-7. "Knock the dummy out of the ring" (RoundService's training ring-out), or "Launch the dummy" if the training area has no
-   edge to knock it from (checked in the Studio visit).
+Every action already has a gamepad button: R1 blocks, D-pad up is the ultimate, and so on. On a gamepad the computer
+layout is used:
+- the caps show the gamepad's button glyphs instead of keys;
+- the CONTROLS chip uses the view button;
+- no touch buttons show.
 
-Then "Join the next round" and the strip's KITS button pulses once.
+The device is chosen by the last input used, never by `TouchEnabled` (vault rule).
 
-**The look** (mock): one banner with the step and its count, "3 / 7  HOLD PUNCH, THEN LET GO", in the small-sign stack's
-first slot; under it the hint from `Tutorial.advice` (click, closer, turn, wait: "Get closer", "Face the dummy"); SKIP at
-the banner's right end; and on a step that waits for a click, the "CLICK NOW!" prompt (on a phone "TAP PUNCH!") over the
-Punch button. A finished step ticks off with one pop and the next slides in.
+### 6.20 Settings
 
-**What it needs.** The steps rewritten in `Core/Tutorial` with its spec; "done" saved in the player's profile; the dummy's
-punch for step 5; the server's signals above; then the switch turned on in `design/game.json`. The whole loop takes about
-a minute, inside the vault's "first reward within 60 s". The ultimate isn't taught: 6.9's banner and badge teach it in the
-first real fight.
+The interim settings panel gets the **Fighter row** switch back. The `roster` setting is still saved for every player,
+on unless switched off. Reduced Motion: Question 9.
 
-## 9. What the server needs (small)
+## 7. What the server needs (small)
 
-- **Knockouts per fighter:** RewardService already counts each fighter's ring-outs; it would also set them on the fighter
-  as `HT_KOs` and clear it at Starting, so a late joiner and a spectator see the same numbers.
-- **The tutorial:** section 8's steps, the saved "done", the dummy's punch, the signals.
-- **Nothing for the clash, the ultimate, the payout or the quests:** their data already arrives.
-- **The quest board's prompt** opens the clipboard (client only).
+- **Knockouts per fighter.** RewardService already counts each fighter's ring-outs. It would also set them on the
+  fighter as `HT_KOs`, cleared at Starting, so a late joiner and a spectator see the same numbers.
+- **The tutorial.** The rewritten steps, the saved "done", the dummy's punch for step 5, and the signals in 6.18.
+- **Nothing else.** The clash, the ultimate, the payout, the quests and the round state already send what is needed.
 
-## 10. What must be preserved
+## 8. What must be preserved
 
-- The interim strip, kit panel and settings panel and their rules (one panel at a time, the dim, press outside to close,
-  the mouse freed through the shift lock's `FreeMouse`), apart from the fold on a phone (Question 7) and the DAILY button.
-- The admin panel and spicycaik's pieces (the class list, the sound picker, the shift-lock dot).
-- The big-hit flash and its setting; the screen shake setting.
-- Cutscenes hiding the fighters' HUD and giving it back (built as ordinary ScreenGuis, so `UltimateController` keeps
-  doing that); bystanders keep theirs.
-- Roblox's own chat and player list.
+- **The interim controls.** The strip, kit panel and settings panel, and their rules: one panel at a time, the dim,
+  press outside to close, the mouse freed through `ShiftLockController:FreeMouse`. The changes are:
+  - on a phone, the strip folds to the cog in a fight and stands in three columns in the lobby;
+  - DAILY and SPECTATE are added;
+  - the Fighter row switch comes back.
+- **Other people's pieces:** the admin panel, and spicycaik's class list, sound picker and shift-lock dot.
+- **Effects and their settings:** the big-hit flash and its setting; the screen-shake setting.
+- **Cutscenes.** They hide the fighters' HUD and give it back. The new HUD is built as ordinary ScreenGuis so that keeps
+  working, and bystanders keep theirs.
+- **Roblox's own** chat and player list.
 
-## 11. Studio time
+## 9. Studio time
 
-1. **No Studio:** the pure rules and their specs (the row's size steps and growth; the feed's queue; the sign stack's
-   slots; the countdown from server time; the phone cluster's placement at each window; the tutorial's steps); every piece
-   built against a fake data feed; the layout checker at the five windows with every piece on at once; the server's
-   `HT_KOs` and the tutorial's signals with specs.
-2. **No Studio:** the cloud sheet from VFX Studio's catalogue for your pick.
-3. **Studio, one visit, about 30 minutes,** after the first complete example (section 13) is built: check the font
-   (Question 5); play a full round with 24 bots at 667 x 375 and 1920 x 1080 and capture every state in this plan (the
-   round's own flow gives most; the rest by setting attributes on a test bot); a clash; spectating after a knockout; the
-   tutorial from a fresh profile; the frame cost of the HUD in a full round, shown and hidden, as was done for the bot
-   looks. Then the window is closed.
+1. **No Studio:**
+   - the pieces and the controller, built on `HudLogic`, `RosterLogic` and the interim look module;
+   - new pure rules with specs: the phone row's "+N" tab, the sign queue's order, and the phone payout's turns;
+   - the server's `HT_KOs` and the tutorial, with specs;
+   - `layout_check.py` re-run after any change of size.
+2. **No Studio:** the cloud sheet from VFX Studio's catalogue for your pick (read from the vault's texture sheets).
+3. **Studio, one visit, about 40 minutes**, after the first complete example (section 11) is built:
+   - measure Roblox's top bar on a phone emulator, and re-run the script if it isn't 58 px;
+   - check the fonts;
+   - run the `roblox-ui-pipeline` checker at five window sizes (it runs inside Studio);
+   - play a round with bots at 667 x 375, 844 x 390 and 1920 x 1080, capturing every state in this plan;
+   - a local server with **two players**, because `EndWhenOnlyBots` ends a round once no player is left, for
+     spectating and a clash between players;
+   - the tutorial from a fresh profile;
+   - the HUD's frame cost in a full round, shown and hidden, as was done for the bot looks.
 
-## 12. Questions for you
+   Then the window is closed.
 
-1. **The row's size step:** cards at 5 or fewer (the mock's code and two captions) or at 8 or fewer (one caption)? And on
-   a phone, where ten 28 px heads fit beside Roblox's buttons: with more than ten standing, show the ten nearest you and a
-   "+15" tab, or "25 STANDING" until ten are left? My suggestion: "25 STANDING" until ten are left.
-2. **Speed and stagger in a fight:** keep the interim speed bar as it is, bring back the mock's dial for speed with the
-   stagger tag under it, or show neither? My suggestion: neither, so the bottom centre stays clear for the clash and the
-   payout; the blur and the slowdown already say it.
-3. **Dash and Block:** chips on a computer like Punch and Jump? (On a phone they need buttons either way.) My suggestion:
-   yes, so the four everyone has are all shown.
-4. **Reduced Motion:** follow Roblox's own Reduced Motion setting only (the HUD already reads it, nothing to save), or also
-   a switch in our settings panel (a new saved setting)? My suggestion: Roblox's own only.
-5. **The look:** the fight HUD in your mock's Tinted Glass with Lilita One (and the interim controls changed to match),
-   or in the interim controls' flat plates with Oswald and Titillium Web (and the mock's lean and motion on top)? This
-   decides every plate in the plan.
-6. **The lobby menu and the Classes summon:** later, in their own plan? (The mock's summon and the game's Coin shop are
-   different economies; that decision belongs there.)
-7. **The interim strip on a phone:** in a fight, fold it to the SETTINGS cog; between rounds, stand it in two columns of
-   two at the top left, clear of the thumbstick?
-8. **Your Bloodlust on the row:** the inner ring in your colour filling toward each fighter (my proposal, not on the mock),
-   or nothing on the row and only the ULT READY badge's name?
-9. **Seven buttons on a phone:** with Punch, Jump, Dash, Block, Q, E and the ultimate all labelled, Block and part of Dash
-   sit 25 px into the bottom of your character's box (over the feet). Two ways out (changing the controls themselves is
-   yours to plan, not mine): (a) accept it: the box's bottom margin is mine, and the feet are the least important part of
-   the character; (b) put the names inside the buttons instead of under them on a phone (the icon with a short word,
-   still 12 px or more), which lets the bottom row drop below the box. This departs from your mock ("each with its name
-   under it"). My suggestion: (b), and I'll show you a shot of (a) and (b) side by side in the Studio visit.
+## 10. Questions for you
 
-## 13. My suggestions
+1. **The look.** Follow the interim controls: their plates, fonts and meanings, and no kit colours, as this plan does.
+   Or your mock's: Tinted Glass, Lilita One, fighter colours on the row and the feed, your colour on your banners. This
+   plan drops the mock's colours by your later "Drop kit colours", which you said about the controls. Does it hold for
+   the fight HUD too?
+2. **The row's frames.** On 11-18 your rule for the row was that each frame's band is the fighter's class colour
+   (`Config/RosterFrames`). With question 1's answer it either stays (and bots, which have no class, need a colour) or
+   goes (an ink ring for everyone).
+3. **Names on the phone's buttons.** Names under all eight don't fit at 667 x 375 (section 5). This plan names the four
+   that change (the two skills, the ultimate, lock-on) and gives the four everyone shares only their icons. The other
+   way out: every button with its icon and a short word inside it.
+4. **Your Bloodlust on the row** (my proposal): the inner ring filling toward each fighter, or nothing on the row and
+   only the badge's name?
+5. **The combined moves on a phone.** Holding Punch while pressing Jump or Dash can't be done with one right thumb.
+   Phones could get an uppercut and a dash-punch button of their own, a drag from Punch, or go without. That's yours to
+   design. Which way?
+6. **The row on a phone with more than ten standing:** the ten nearest you with a "+15" tab, or "25 STANDING" until ten
+   are left? And is the cards step at 5 (the mock's code) or 8 (one caption)?
+7. **Speed and stagger in a fight:** nothing, as now on a phone; the interim speed bar on a computer only, as now; or
+   the mock's dial back for speed with the stagger tag under it?
+8. **The ultimate's name card:** the mock's "ULTIMATE / class" card as yours starts was later taken out with the other
+   cutscene banners (kits-7f). Leave it out?
+9. **Reduced Motion:** the HUD already follows Roblox's own Reduced Motion setting. Is that enough, or do you want a
+   switch in our settings too (a new saved setting)?
+10. **The lobby menu, the Classes summon and the Coin shop:** later, in their own plan?
+11. **S6:** screen layers only, as I read it, or a real camera rise keyed in Blender?
 
-- Show you one complete example first, as your rule says for a new kind of thing: the top strip, the fighters' row, the
-  feed and the countdown, working in a real round at the phone's size and a computer's. Then the rest without stopping.
-- Count knockouts on the server, not in each client.
-- Keep the interim panels exactly as they are apart from the two changes asked about.
+## 11. My suggestions
 
-## 14. How to judge it (your acceptance check)
+- **Show you one complete example first,** as your rule says for a new kind of thing: the top strip, the fighters' row,
+  the feed and the countdown, working in a real round on a small phone and on a computer. Then the rest without
+  stopping.
+- **Answer questions 1 and 3 first:** they decide the most.
+- **Count knockouts on the server,** not in each client.
 
-Play a round with bots on a computer, and on a phone if you can.
+## 12. How to judge it (your acceptance check)
 
-1. Between rounds you can see how long until the next one, as a clock; an admin pause reads as paused.
-2. At the start the white numbers count down from 3 and TUSSLE! slams in, white on red, the moment you can move.
-3. In the fight you can see who is left: every bot in its own shirt colour, nobody looking like a team; the crown on the
-   leader; the row turning into cards at the step you chose, bigger, with one pop.
-4. 5 LEFT, 4 LEFT, 3 LEFT and FINAL 2 each show once, in your colour.
-5. Every knockout appears in the feed with who did it; a fall says FELL; your own are marked with the white edge; a
-   knocked-out fighter is crossed out on the row.
-6. When your ultimate is earned the banner tells you, and the badge says who; after a strong hit on them it says PRESS G
-   with the line running out, and with two windows open you can see which one G takes.
-7. In a clash you see MASH M1!, who is winning and the seconds, then YOU WIN!, YOU LOSE or TIE.
-8. Knocked out, you see SPECTATING and can switch views and fighters.
-9. At the end, the winner's line, then your payout counting up; and a finished quest's toast.
-10. Nothing covers your character in the middle of the screen, nothing overlaps anything, at any of the five windows.
-11. On a phone every action has a labelled button you can hit with your thumb, and none sits where your left thumb moves.
-12. A new account in training is told what to do within 20 seconds, and within about a minute has punched, charged,
-    dashed, blocked, used its move and knocked the dummy out.
+Play a round with bots, and with a second player if you can, on a computer and on a phone if you can.
 
-## 15. What I'm unsure of
+1. Between rounds you can see how long until the next one, as a clock, and an admin pause reads as paused.
+2. At the start the white numbers count down from 3, and TUSSLE! slams in the moment you can move.
+3. In the fight you can see who is left, the crown on the leader, and the row turning into cards at the step, bigger,
+   with one pop.
+4. 5 LEFT, 4 LEFT, 3 LEFT and FINAL 2 each show once.
+5. Every knockout appears in the feed with who did it, a fall says FELL, your own are outlined, and a knocked-out
+   fighter is crossed out.
+6. Earning your ultimate shows the banner and the badge with the name. A strong hit turns it to PRESS with the line,
+   and with two open you can see which one G takes.
+7. In a clash you see the bar, who is ahead and the seconds, then the result.
+8. Knocked out, you see "Press SPECTATE to watch", and can watch and step through the fighters.
+9. At the end: ROUND OVER, the winner, your payout counting up, and a finished quest's toast.
+10. Nothing covers your character, and nothing overlaps anything, at the sizes in section 5.
+11. On a phone every action has a button your right thumb can reach, and none sits where your left thumb moves.
+12. A new account is told what to do within 20 s, and within about a minute has punched, uppercut, dashed, blocked,
+    used its move and knocked the bot out.
 
-- Whether 28 px head shots read on a phone in daylight on the snow map. The first Studio visit shows it.
-- Whether seven buttons around the right thumb are comfortable on a small phone; the layout checker proves they fit, not
-  that they feel right. A real phone is the only judge.
-- Whether the training area has an edge for tutorial step 7.
-- Whether VFX Studio's clouds can look painted enough for S6, or whether it needs your request.
-- How the arena lean looks on the interim's flat plates (if Question 5 keeps them): the mock only drew it on Tinted Glass.
+## 13. What I'm unsure of, and what I couldn't check
+
+- **Roblox's top bar.** The 58 px is from an earlier note, not measured. Everything at the top of a phone moves if it
+  is different.
+- **Text widths.** The widths of names and lines are estimates at about 0.55 em a character, in a font not yet chosen.
+  The script uses the widest estimates.
+- **Readability and comfort:** whether 28 px heads read in daylight, and whether eight buttons are comfortable under
+  the thumb. The script proves they fit, not that they feel right; a real phone is the only judge.
+- **The clouds:** whether VFX Studio's pictures can look like painted clouds.
+- **The tablet window** is laid out by anchors but not in the script.
