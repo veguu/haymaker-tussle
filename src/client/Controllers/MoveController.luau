@@ -198,7 +198,7 @@ function MoveController:KnitStart()
 	local guardRetryAt = 0 -- when a held F is next tried again (the retry in the step below)
 
 	local function dashReady(now: number): boolean
-		return (player:GetAttribute("HT_TrainingFree") == true or now >= dashReadyAt)
+		return (player:GetAttribute("HT_NoCooldowns") == true or now >= dashReadyAt)
 			and not endlag:IsBusy()
 			and not movement:IsFlying()
 			and movement.Hud.knockWait <= 0 -- the knock lock: no dash out of a slide (Moves.knockWait)
@@ -213,7 +213,7 @@ function MoveController:KnitStart()
 			return `recovering {string.format("%.2f", endlag:BusyUntil() - now)}`
 		elseif movement:IsFlying() then
 			return "already dashing"
-		elseif now < dashReadyAt and player:GetAttribute("HT_TrainingFree") ~= true then
+		elseif now < dashReadyAt and player:GetAttribute("HT_NoCooldowns") ~= true then
 			return `cooldown {string.format("%.2f", dashReadyAt - now)}`
 		end
 		return "no body"
@@ -449,7 +449,7 @@ function MoveController:KnitStart()
 	run.uppercut = function()
 		-- Its own cooldown (Config/CombatConfig.Uppercut.Cooldown; free practice has none, as for a dash).
 		local now = os.clock()
-		if now < uppercutReadyAt and player:GetAttribute("HT_TrainingFree") ~= true then
+		if now < uppercutReadyAt and player:GetAttribute("HT_NoCooldowns") ~= true then
 			if FeelTap.on then
 				FeelTap.note("refuse", {
 					move = "uppercut",
@@ -574,7 +574,7 @@ function MoveController:KnitStart()
 
 	local function waitFor(move: string, now: number): number
 		if move == "uppercut" then
-			local own = if player:GetAttribute("HT_TrainingFree") == true
+			local own = if player:GetAttribute("HT_NoCooldowns") == true
 				then 0
 				else uppercutReadyAt - now
 			return math.max(combat:ReadyAt() - now, own)
@@ -582,7 +582,7 @@ function MoveController:KnitStart()
 			-- (a jump has no wait of its own: only a punch's lock and a knock's hold it)
 			return math.max(punchHolds(now), movement.Hud.knockWait)
 		end
-		local ready = if player:GetAttribute("HT_TrainingFree") == true then now else dashReadyAt
+		local ready = if player:GetAttribute("HT_NoCooldowns") == true then now else dashReadyAt
 		-- (a dash asked for in the last moment of a knock's lock waits for it, as it does for a recovery)
 		return math.max(math.max(ready, endlag:BusyUntil()) - now, movement.Hud.knockWait)
 	end

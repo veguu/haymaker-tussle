@@ -1432,7 +1432,7 @@ function SpecialService:KnitStart()
 			lastUse[player] = used
 		end
 		if
-			player:GetAttribute("HT_TrainingFree") ~= true
+			player:GetAttribute("HT_NoCooldowns") ~= true
 			and now - (used[id] or -math.huge)
 				< cfg.Cooldown - GameConfig.Punch.CooldownTolerance
 		then

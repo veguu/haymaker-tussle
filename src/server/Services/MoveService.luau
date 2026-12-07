@@ -189,7 +189,7 @@ local function dashOf(speed: number, held: number): (number, number)
 end
 
 local function dashReady(player: Player, record: Record, now: number): boolean
-	return player:GetAttribute("HT_TrainingFree") == true
+	return player:GetAttribute("HT_NoCooldowns") == true
 		or now - record.lastDash >= cfg.Dash.Cooldown - GameConfig.Punch.CooldownTolerance
 end
 
@@ -444,7 +444,7 @@ function MoveService:KnitStart()
 		end
 		-- Its own cooldown (Config/CombatConfig.Uppercut.Cooldown; free practice has none, as for a dash).
 		if
-			player:GetAttribute("HT_TrainingFree") ~= true
+			player:GetAttribute("HT_NoCooldowns") ~= true
 			and now - record.lastUppercut
 				< cfg.Uppercut.Cooldown - GameConfig.Punch.CooldownTolerance
 		then

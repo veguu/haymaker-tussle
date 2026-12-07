@@ -45,6 +45,12 @@ function EndlagService:IsPunchBusy(model: Model, now: number): boolean
 	return lock ~= nil and Endlag.punchBusy(cfg, lock.move, lock.untilAt, now, cfg.Tolerance)
 end
 
+--- When this fighter's lock ends (os.clock()), as it stands now; -math.huge for none.
+function EndlagService:BusyUntil(model: Model): number
+	local lock = locks[model]
+	return if lock then lock.untilAt else -math.huge
+end
+
 --- A move started at `startAt`. `lead` is how long until its strike is over (0 for a dash or blink).
 function EndlagService:Start(model: Model, move: string, startAt: number, lead: number?)
 	local lock = locks[model]

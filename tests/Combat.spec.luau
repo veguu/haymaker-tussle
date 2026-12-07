@@ -249,9 +249,9 @@ return {
 		)
 		assert(Combat.comboStep(punch, 9, 10, 9.9) == 1, "nonsense starts it over")
 		assert(Combat.comboStep(punch, 0 / 0, 10, 9.9) == 1, "NaN starts it over")
-		assert(Combat.comboAfter(punch, 1, 1) == 2 and Combat.comboAfter(punch, 3, 1) == 4)
-		assert(Combat.comboAfter(punch, 4, 1) == 1, "after the last, the first again")
-		assert(Combat.comboAfter(punch, 3, 0) == 1, "a miss starts it over")
+		assert(Combat.comboAfter(punch, 1) == 2 and Combat.comboAfter(punch, 3) == 4)
+		assert(Combat.comboAfter(punch, 4) == 1, "after the last, the first again")
+		assert(Combat.comboAfter(punch, 0 / 0) == 1, "NaN: the first again")
 		for step = 1, 3 do
 			assert(not Combat.isFinisher(punch, step), `punch {step} stuns`)
 		end
@@ -565,6 +565,64 @@ return {
 		assert(not Combat.cooldownReady(PUNCH, 10.2, 10), "too soon must be refused")
 		assert(Combat.cooldownReady(PUNCH, 10.27, 10), "within the tolerance must pass")
 		assert(Combat.cooldownReady(PUNCH, 10.32, 10), "the full cooldown must pass")
+	end,
+
+	["a miss counts as a swing: clicking at the air reaches the last punch"] = function()
+		local cfg = { ComboHits = 4, ComboResetSeconds = 1, LockDistance = 4 }
+		local step = 1
+		local seen = {}
+		for _ = 1, 4 do
+			table.insert(seen, step)
+			step = Combat.comboAfter(cfg :: any, step)
+		end
+		assert(table.concat(seen, ",") == "1,2,3,4", `four swings: {table.concat(seen, ",")}`)
+		assert(step == 1, "then the first again")
+		assert(
+			Combat.comboAfter(cfg :: any, 2.7) == 3,
+			"a stray fraction is read as its whole step"
+		)
+	end,
+
+	["the string rest: only the grounded string's last punch owes one"] = function()
+		local cfg = { ComboHits = 4, StringRestSeconds = 0.9 }
+		assert(
+			Combat.stringRestEnds(cfg, "chain", false, 4, 10) == 10.9,
+			"the last punch: 0.9 after its lock"
+		)
+		for step = 1, 3 do
+			assert(
+				Combat.stringRestEnds(cfg, "chain", false, step, 10) == nil,
+				`punch {step} owes none`
+			)
+		end
+		assert(Combat.stringRestEnds(cfg, "chain", true, 4, 10) == nil, "an air punch owes none")
+		assert(
+			Combat.stringRestEnds(cfg, "momentum", false, 4, 10) == nil,
+			"a running punch owes none"
+		)
+		assert(
+			Combat.stringRestEnds(cfg, "charged", false, 4, 10) == nil,
+			"a charged punch owes none"
+		)
+		assert(Combat.stringRestEnds(cfg, "chain", false, 0 / 0, 10) == nil, "NaN step owes none")
+		assert(
+			Combat.stringRestEnds({ ComboHits = 4, StringRestSeconds = 0 }, "chain", false, 4, 10)
+				== nil,
+			"0 is no rest"
+		)
+		assert(
+			Combat.stringRestEnds({ ComboHits = 4 }, "chain", false, 4, 10) == nil,
+			"no setting is no rest"
+		)
+		assert(
+			Combat.stringRestEnds({ ComboHits = 4, StringRestSeconds = 99 }, "chain", false, 4, 10)
+				== 15,
+			"never more than 5 s, whatever is typed"
+		)
+		assert(Combat.restOver(nil, 10), "nothing owed: over")
+		assert(not Combat.restOver(10.9, 10.5), "inside it: not over")
+		assert(Combat.restOver(10.9, 10.86, 0.06), "inside the tolerance: over")
+		assert(Combat.restOver(10.9, 10.9), "at its end: over")
 	end,
 
 	["the rate limit blocks floods and refills over time"] = function()

@@ -969,7 +969,7 @@ function MovementController:_bind(
 		local hud = self.Hud
 		local flatVelocity = root.AssemblyLinearVelocity
 		hud.speed = Vector3.new(flatVelocity.X, 0, flatVelocity.Z).Magnitude
-		if Players.LocalPlayer:GetAttribute("HT_TrainingFree") == true then
+		if Players.LocalPlayer:GetAttribute("HT_NoCooldowns") == true then
 			state.propelCooldownLeft = 0 -- free practice on the training grounds: no dash cooldown
 		end
 		hud.propelLeft =

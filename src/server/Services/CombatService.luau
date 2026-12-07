@@ -93,7 +93,8 @@ type PunchRecord = {
 	recovery: number,
 	nextSide: string,
 	nextStep: number, -- which punch of the string comes next
-	lastComboHit: number?, -- when a punch of the string last landed
+	lastComboHit: number?, -- when a punch of the string was last over, landed or not
+	restUntil: number?, -- the string rest: no punch of the M1 family before this (Combat.stringRestEnds)
 	refused: number,
 	holdAt: number?, -- when the server saw this player press M1 down (the punch goes on release)
 	released: HitRules.Released?, -- the last M1 let go: how long it was held, and when
@@ -163,6 +164,7 @@ local botSides: { [Model]: string } = setmetatable({}, { __mode = "k" }) :: any
 local botLastSwing: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
 local botSteps: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
 local botLastComboHit: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
+local botRestUntil: { [Model]: number? } = setmetatable({}, { __mode = "k" }) :: any -- the string rest (Combat.stringRestEnds)
 -- When a punch last landed between two fighters, either way round. A bump on the same pair at the same
 -- impact gives way to it (KnockbackService).
 local pairHits: { [Model]: { [Model]: number } } = setmetatable({}, { __mode = "k" }) :: any
@@ -589,24 +591,28 @@ local function finishPunch(self: any, punch: Punch)
 	if record then
 		record.recovery = if punch.hits > 0 then 0 else punchCfg.MissRecovery
 	end
-	-- The string moves on after a hit and starts over after a miss. Attack skills leave it alone.
-	-- A momentum or charged punch never advances the chain: it starts over.
+	-- The string moves on after every swing, hit or miss (design/cooldowns-plan.md piece 2). Attack skills leave it
+	-- alone. A momentum or charged punch never advances the chain: it starts over.
 	if punch.kind == "momentum" or punch.kind == "charged" then
 		if record then
 			record.nextStep = 1
 		end
 	elseif punch.step > 0 then
-		local after = Combat.comboAfter(punchCfg :: any, punch.step, punch.hits)
+		local after = Combat.comboAfter(punchCfg :: any, punch.step)
 		if record then
 			record.nextStep = after
-			if punch.hits > 0 then
-				record.lastComboHit = now
-			end
+			record.lastComboHit = now
 		elseif not punch.player then
 			botSteps[punch.attacker] = after
-			if punch.hits > 0 then
-				botLastComboHit[punch.attacker] = now
-			end
+			botLastComboHit[punch.attacker] = now
+			-- A bot's string rests too (its swings have no lock of their own here: the rest counts from now).
+			botRestUntil[punch.attacker] = Combat.stringRestEnds(
+				punchCfg :: any,
+				"chain",
+				false,
+				punch.step,
+				now + CombatConfig.Timing.Finisher.Recovery
+			)
 		end
 	end
 	sendResult(self, punch, if punch.hits > 0 then "hit" else "miss")
@@ -1259,6 +1265,10 @@ function CombatService:PunchAs(model: Model, wild: boolean?)
 	if model:GetAttribute("HT_Stunned") ~= nil then
 		return
 	end
+	-- Nor in the rest after its string's last punch.
+	if not Combat.restOver(botRestUntil[model], now) then
+		return
+	end
 	local side = Combat.comboSwing(punchCfg, botSides[model] or "Right", now, botLastSwing[model])
 	local step = Combat.comboStep(punchCfg :: any, botSteps[model], now, botLastComboHit[model])
 	botLastSwing[model] = now
@@ -1397,6 +1407,17 @@ function CombatService:KnitStart()
 			)
 		end
 		local attacker = acceptable(player, record, now, ...)
+		if
+			attacker
+			and player:GetAttribute("HT_NoCooldowns") ~= true -- free practice with the switch on: no rest either
+			and not Combat.restOver(record.restUntil, now, punchCfg.CooldownTolerance)
+		then
+			-- The rest after the string's last punch (design/cooldowns-plan.md piece 1): no punch of the M1 family.
+			record.refused += 1
+			trace(`{player.Name} refused: string rest`)
+			self._punchResult:FireClient(player, attacker, "refused", record.answering)
+			attacker = nil
+		end
 		record.answering = nil
 		if not attacker then
 			return
@@ -1453,6 +1474,14 @@ function CombatService:KnitStart()
 			now,
 			(if air then punchCfg.AirWindup else timing.startup) * lockPace
 				+ HitRules.lead(timing, 0, recoveryPace)
+		)
+		-- The string's last punch owes a rest once its lock is over (nil for every other punch).
+		record.restUntil = Combat.stringRestEnds(
+			punchCfg :: any,
+			kind,
+			air,
+			step,
+			Knit.GetService("EndlagService"):BusyUntil(attacker)
 		)
 		startPunch(
 			self,
@@ -1554,7 +1583,7 @@ function CombatService:KnitStart()
 		if
 			last
 			and now - last < move.cfg.Cooldown - punchCfg.CooldownTolerance
-			and player:GetAttribute("HT_TrainingFree") ~= true -- free practice: no cooldown
+			and player:GetAttribute("HT_NoCooldowns") ~= true -- free practice: no cooldown
 		then
 			record.refused += 1
 			trace(`{player.Name} refused: {side} cooldown`)

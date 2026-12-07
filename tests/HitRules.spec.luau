@@ -136,15 +136,18 @@ return {
 		local light = HitRules.timing(T, "chain", 1, HITS, 0)
 		band(light.startup, 0.080, 0.125, "light startup")
 		band(light.active, 0.055, 0.090, "light active")
-		band(light.recovery, 0.110, 0.175, "light recovery")
+		-- (upper bound 0.175 -> 0.2 on 2026-12-06: the owner asked for more endlag, design/cooldowns-plan.md piece 4)
+		band(light.recovery, 0.110, 0.2, "light recovery")
 		assert(
 			HitRules.timing(T, "chain", HITS - 1, HITS, 0).name == light.name,
 			"hits 1 to 3 share it"
 		)
 		local finisher = HitRules.timing(T, "chain", HITS, HITS, 0)
-		band(finisher.startup, 0.150, 0.210, "finisher startup")
+		-- (upper bounds 0.21 -> 0.25 and 0.31 -> 0.4 on 2026-12-06: design/cooldowns-plan.md piece 4)
+		band(finisher.startup, 0.150, 0.250, "finisher startup")
 		band(finisher.active, 0.070, 0.110, "finisher active")
-		band(finisher.recovery, 0.210, 0.310, "finisher recovery")
+		band(finisher.recovery, 0.210, 0.400, "finisher recovery")
+		assert(T.Light.RecoveryMiss > T.Light.Recovery, "a missed string punch recovers longer")
 		assert(finisher.name ~= light.name, "the fourth hit has its own, slower timing")
 		local tapCharge = HitRules.timing(T, "charged", HITS, HITS, 0)
 		local fullCharge = HitRules.timing(T, "charged", HITS, HITS, 1)
@@ -188,7 +191,7 @@ return {
 		local T = CombatConfig.Timing :: any
 		assert(
 			config.Endlag.PunchLightHit == T.Light.Recovery
-				and config.Endlag.PunchLightMiss == T.Light.Recovery
+				and config.Endlag.PunchLightMiss == T.Light.RecoveryMiss
 		)
 		assert(config.Endlag.PunchFinisherMiss == T.Finisher.Recovery)
 		assert(

@@ -308,4 +308,35 @@ return {
 				<= knock.MaxSeconds - knock.ServerSlack + 1e-9
 		)
 	end,
+
+	-- design/cooldowns-plan.md (the owner, 2026-12-06: "after 4 m1s u can still keep spamming m1"): after a string's last
+	-- punch, no class can start the next string sooner than a second later, and its last punch stays the slowest of the four.
+	["a string cannot follow a string at once: the rest holds for every class"] = function()
+		local punch: any = GAME.Punch
+		assert(
+			type(punch.StringRestSeconds) == "number" and punch.StringRestSeconds > 0,
+			"a rest is set"
+		)
+		local T = C.Timing
+		each(function(name, class)
+			local finisher = HitRules.timing(T, "chain", HITS, HITS, 0)
+			local light = HitRules.timing(T, "chain", 1, HITS, 0)
+			local windup, recovery = HitRules.pace(class, "chain", false)
+			local lockEnds = finisher.startup * windup
+				+ HitRules.lead(finisher, 0, recovery)
+				+ finisher.recovery
+			local restEnds = Combat.stringRestEnds(punch, "chain", false, HITS, lockEnds) :: number
+			assert(restEnds ~= nil and restEnds >= 1, `{name}: next string after {restEnds} s`)
+			assert(
+				finisher.startup + finisher.recovery > light.startup + light.recovery,
+				`{name}: the last punch is the slowest`
+			)
+			for _, kind in { "momentum", "charged" } do
+				assert(
+					Combat.stringRestEnds(punch, kind, false, HITS, 0) == nil,
+					`{name}: a {kind} punch owes no rest`
+				)
+			end
+		end)
+	end,
 }

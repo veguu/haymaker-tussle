@@ -147,19 +147,31 @@ local function write(combat: any, game: any, path: string, value: number)
 	at[parts[#parts]] = value
 	if parts[1] == "Overrides" then
 		game[parts[2]][parts[3]] = value
+		if parts[2] == "Endlag" then
+			-- (the endlag tables made from GameConfig.Endlag at boot read it too)
+			for copy in combat.Copies.Endlag do
+				copy[parts[3]] = value
+			end
+		end
 	elseif parts[1] == "Movement" then
 		for copy in combat.Copies.Movement do
 			copy[parts[2]] = value
 		end
-	elseif parts[1] == "Timing" and parts[3] == "Recovery" then
+	elseif parts[1] == "Timing" and (parts[3] == "Recovery" or parts[3] == "RecoveryMiss") then
+		-- A recovery is the hit's endlag, and the miss's too unless the attack has its own RecoveryMiss.
 		local name = combat.EndlagNames[parts[2]]
+		local timing = combat.Timing[parts[2]]
 		local tables = { game.Endlag }
 		for copy in combat.Copies.Endlag do
 			table.insert(tables, copy)
 		end
 		for _, endlag in tables do
-			endlag[name .. "Hit"] = value
-			endlag[name .. "Miss"] = value
+			if parts[3] == "Recovery" then
+				endlag[name .. "Hit"] = value
+				endlag[name .. "Miss"] = timing.RecoveryMiss or value
+			else
+				endlag[name .. "Miss"] = value
+			end
 		end
 	end
 end

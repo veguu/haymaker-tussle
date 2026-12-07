@@ -61,8 +61,10 @@ return {
 	["every slider is a real number in the config, and the game's own value is on it"] = function()
 		local items = Feel.items(CFG)
 		-- the plan's fifteen, and four from 2026-12-05: the dash's on-the-clock switch, the knock lock's speed,
-		-- whether a punch holds back a jump and a block, and the beat before a launch
-		assert(#items == 20, `{#items} sliders`)
+		-- whether a punch holds back a jump and a block, and the beat before a launch; and seven from 2026-12-06
+		-- (design/cooldowns-plan.md): the miss's recovery, the last hit's startup and recovery, the string rest, the dash's
+		-- cooldown and endlag, and free practice's no-cooldowns switch
+		assert(#items == 27, `{#items} sliders`)
 		for _, item in items do
 			local value = DEFAULTS[item.path]
 			assert(type(value) == "number", item.path)
@@ -102,7 +104,7 @@ return {
 	["bad text is refused whole"] = function()
 		for _, text in
 			{
-				"Dash.Cooldown=0",
+				"Dash.TapSeconds=0",
 				"Punch.SpeedTrustCap=9999",
 				"Dash.BurstBase",
 				"Dash.BurstBase=nan",
@@ -168,14 +170,17 @@ return {
 		Feel.apply(CFG, combat, game_, DEFAULTS, set)
 		assert(HitRules.timing(combat.Timing, "chain", 1, 4, 0).startup == 0.2)
 		assert(Endlag.recovery(endlag, "PunchLight", true) == 0.3)
-		assert(Endlag.recovery(game_.Endlag, "PunchLight", false) == 0.3)
+		assert(
+			Endlag.recovery(game_.Endlag, "PunchLight", false) == 0.22,
+			"a miss keeps its own recovery (Timing.Light.RecoveryMiss)"
+		)
 		assert(Moves.burstSpeed(combat.Dash, 0) == 100)
 		assert(mover.Acceleration == 90)
 		assert(game_.Punch.BufferSeconds == 0.2)
 		assert(math.abs(game_.Animation.HitStopMax - 0.14) < 1e-6, "strong hits keep their extra")
 		back()
-		assert(HitRules.timing(combat.Timing, "chain", 1, 4, 0).startup == 0.1)
-		assert(Endlag.recovery(endlag, "PunchLight", true) == 0.14)
+		assert(HitRules.timing(combat.Timing, "chain", 1, 4, 0).startup == 0.12)
+		assert(Endlag.recovery(endlag, "PunchLight", true) == 0.18)
 		assert(Moves.burstSpeed(combat.Dash, 0) == 60 and mover.Acceleration == 45)
 		assert(game_.Punch.BufferSeconds == 0.12 and game_.Animation.HitStopMax == 0.09)
 	end,

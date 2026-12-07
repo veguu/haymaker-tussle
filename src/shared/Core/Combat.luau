@@ -105,13 +105,50 @@ function Combat.comboStep(
 	return math.floor(nextStep)
 end
 
---- The step after a swing that was step `step` and landed `hits` hits: the next one on a hit (the
---- first again after the last), the first after a miss.
-function Combat.comboAfter(cfg: ComboSettings, step: number, hits: number): number
-	if hits <= 0 or step >= cfg.ComboHits then
+--- The step after a swing that was step `step`: the next one (the first again after the last). A miss
+--- counts as a swing (the owner, 2026-12-06, design/cooldowns-plan.md piece 2: "Looks good, build it"):
+--- before that a miss started the string over, so clicking at the air threw the quick first punch for
+--- ever and never reached the slow last one or the rest after it. A string left alone for
+--- ComboResetSeconds still starts over (comboStep).
+function Combat.comboAfter(cfg: ComboSettings, step: number): number
+	if step ~= step or step >= cfg.ComboHits then
 		return 1
 	end
-	return step + 1
+	return math.max(math.floor(step), 1) + 1
+end
+
+-- THE STRING REST (design/cooldowns-plan.md piece 1). When the string's last punch has been thrown, M1
+-- waits StringRestSeconds more after that punch's own lock is over before anything of the M1 family can
+-- go again. Dash, jump, block and the skills only wait for the lock, as before.
+
+export type RestSettings = {
+	ComboHits: number,
+	StringRestSeconds: number?,
+}
+
+--- When the rest after this swing ends, or nil if it owes none. Only the grounded string's last punch
+--- owes one (a running, charged or air punch never does, though the first two count as the last step).
+--- `lockEndsAt` is when the swing's own lock (startup, active time and recovery) is over.
+function Combat.stringRestEnds(
+	cfg: RestSettings,
+	kind: string,
+	air: boolean,
+	step: number,
+	lockEndsAt: number
+): number?
+	if kind ~= "chain" or air or step ~= step or step < cfg.ComboHits then
+		return nil
+	end
+	local rest = cfg.StringRestSeconds
+	if type(rest) ~= "number" or rest ~= rest or rest <= 0 then
+		return nil
+	end
+	return lockEndsAt + math.min(rest, 5)
+end
+
+--- Is the rest over at `now`? `tolerance` is the slack the server gives a client's clock.
+function Combat.restOver(restUntil: number?, now: number, tolerance: number?): boolean
+	return restUntil == nil or now >= restUntil - (tolerance or 0)
 end
 
 --- Does this step of the string knock back (the last one) rather than stun?

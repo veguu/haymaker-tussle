@@ -571,7 +571,7 @@ function SpecialController:KnitStart()
 			or movement:IsFlying()
 			or movement:IsDiving()
 			or (
-				player:GetAttribute("HT_TrainingFree") ~= true
+				player:GetAttribute("HT_NoCooldowns") ~= true
 				and now - (lastUse[skillId] or -math.huge) < cfg.Cooldown
 			)
 		then
@@ -601,7 +601,7 @@ function SpecialController:KnitStart()
 		if not cfg then
 			return 0, 1, false
 		end
-		local wait = if player:GetAttribute("HT_TrainingFree") == true then 0 else cfg.Cooldown
+		local wait = if player:GetAttribute("HT_NoCooldowns") == true then 0 else cfg.Cooldown
 		return (lastUse[skillId] or -math.huge) + wait,
 			cfg.Cooldown,
 			character ~= nil and canAct(character)

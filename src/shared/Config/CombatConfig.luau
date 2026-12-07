@@ -84,7 +84,10 @@ local CombatConfig = {
 		-- gap and is topped up by each hit (design/kits/combat_research_v1.md, section 1).
 		-- 0.45 -> 0.55 the same day: measured on a real four-hit string, 0.45 ended 0.01 s before the finisher landed
 		-- (its startup is 0.08 s longer), so the victim could slip out just before it.
-		ChainHitstun = 0.55,
+		-- 0.55 -> 0.63 (2026-12-06, design/cooldowns-plan.md piece 4): the string's hits got 0.08 s further apart (hit 1 to 3's
+		-- recovery +0.04, hit 4's startup +0.04), so the stun grows by the same 0.08 and the string holds together exactly
+		-- as it did (Feel.combo: 0.09 s to spare for the Brawler, as before).
+		ChainHitstun = 0.63,
 		ChainStagger = 8, -- stagger each adds
 		-- The chain's last punch (hit 4).
 		FinisherLaunch = 70, -- knockback speed, studs/s
@@ -139,8 +142,13 @@ local CombatConfig = {
 		-- THE INPUT QUEUE: an M1 let go inside the last QueueSeconds of a recovery is remembered and goes on
 		-- the first frame it legally can. Earlier than that it is dropped. It never shortens a recovery.
 		QueueSeconds = 0.12,
-		Light = { Startup = 0.1, Active = 0.07, Recovery = 0.14 }, -- chain hits 1 to 3
-		Finisher = { Startup = 0.18, Active = 0.09, Recovery = 0.26 }, -- chain hit 4
+		-- 2026-12-06 (design/cooldowns-plan.md piece 4, the owner: "we need cooldowns, endlag, startup"): moved a third of the
+		-- way to the references, not all of it. Hits 1 to 3 were 0.1 / 0.07 / 0.14: the pace between hits goes from about
+		-- 0.31 s to 0.37 s (GPO's is 0.32 to 0.33). A swing that hits nobody recovers in RecoveryMiss (piece 2).
+		Light = { Startup = 0.12, Active = 0.07, Recovery = 0.18, RecoveryMiss = 0.22 }, -- chain hits 1 to 3
+		-- Hit 4 was 0.18 / 0.09 / 0.26: the puncher is now back to ready about 0.45 s after contact, as in GPO (0.45 s)
+		-- and Heroes Battlegrounds (0.47 s) (study/feel/refs-1/targets.md). Then the string rest (Overrides.Punch).
+		Finisher = { Startup = 0.22, Active = 0.09, Recovery = 0.36 }, -- chain hit 4
 		-- Recovery grows with the charge, from Recovery (just past a tap) to RecoveryFull.
 		Charged = { Startup = 0.12, Active = 0.1, Recovery = 0.19, RecoveryFull = 0.34 },
 		-- The running hit: a miss recovers longer than a hit.
@@ -181,6 +189,16 @@ local CombatConfig = {
 		SelfAirSeconds = 6, -- a jump you started stays "yours" (for the slam) at most this long
 	},
 
+	-- FREE PRACTICE behind the training wall (LobbyService marks HT_TrainingFree). Since 2026-11-18 it had no cooldowns at
+	-- all ("the fight's limits are off"), which taught a rhythm the arena refuses (the owner, 2026-12-06: "u can also spam
+	-- dash too"). The owner agreed design/cooldowns-plan.md piece 3: real cooldowns there too, with this switch to turn
+	-- them off for practising a combo. 1: no cooldowns in free practice (the old way); 0: the arena's. LobbyService marks
+	-- HT_NoCooldowns from it, and every cooldown check reads that mark. The ultimate meter is still full there either way.
+	-- On the Feel tab.
+	Training = {
+		NoCooldowns = 0,
+	},
+
 	-- Q. Moving: a burst the way you are travelling, bigger the faster you go. At rest: hold to charge,
 	-- release to dash the way you face; a full charge is almost instant, with a sonic boom.
 	Dash = {
@@ -203,7 +221,9 @@ local CombatConfig = {
 		-- rate. That is about a sixth longer than the dash has been in play, so the owner picks it by play (the Feel
 		-- tab's "Dash on the clock"); until then it stays 0.
 		OnTheClock = 0,
-		Cooldown = 1.2, -- seconds between dashes of any kind
+		-- seconds between dashes of any kind. Was 1.2 (2026-12-06, design/cooldowns-plan.md piece 3, the owner: "u can also
+		-- spam dash too"): half again as long, not more. Its endlag is Overrides.Endlag.Dash. On the Feel tab.
+		Cooldown = 1.8,
 		WallMargin = 2.5, -- a dash stops this far short of a wall
 		BodyRadius = 3, -- how near its path a fighter must be for a dash attack to catch them
 		BodyTall = 6, -- and how far above or below
@@ -838,8 +858,11 @@ local CombatConfig = {
 		Slayer = {
 			Windup = 0.7,
 			Cooldown = 0.7,
-			ChainWindup = 2, -- x Timing.Light.Startup 0.1 and Timing.Finisher.Startup 0.18
-			ChainCooldown = 2, -- x Timing.Light.Recovery 0.14 and Timing.Finisher.Recovery 0.26
+			-- 2026-12-06 (design/cooldowns-plan.md): the basic timings grew, so these shrink to keep the owner's 0.2 s and 0.28 s
+			-- for a plain cut and 0.36 s of finisher startup exactly. The finisher's endlag comes out 0.56 s (was 0.52).
+			ChainWindup = 0.2 / 0.12, -- x Timing.Light.Startup 0.12 = 0.2 s
+			StepWindup = { [4] = 0.36 / 0.22 }, -- x Timing.Finisher.Startup 0.22 = 0.36 s
+			ChainCooldown = 0.28 / 0.18, -- x Timing.Light.Recovery 0.18 = 0.28 s; x Timing.Finisher.Recovery 0.36 = 0.56 s
 			Launch = 0.875, -- was 0.75 (2026-12-06 balance pass: class launch differences halved)
 			Stagger = 0.65,
 			Hitstun = 0.85,
@@ -865,7 +888,8 @@ local CombatConfig = {
 		Inferno = { -- the Boxer's speed, a notch harder
 			Windup = 1,
 			-- Hit 4 is a round kick landing on frame 17 of its clip (its whole 13-frame whip, 2026-12-05): x Timing.Finisher.Startup
-			StepWindup = { [4] = 1.3 },
+			-- (0.234 s: was 1.3 x 0.18, and stays 0.234 s now that the finisher's startup is 0.22, so the kick still lands on frame 17)
+			StepWindup = { [4] = 0.234 / 0.22 },
 			Cooldown = 1,
 			Launch = 1.075, -- was 1.15 (2026-12-06 balance pass: class launch differences halved)
 			Stagger = 1,
@@ -960,7 +984,13 @@ local CombatConfig = {
 		},
 		Punch = {
 			ComboHits = 4, -- DESIGN: the grounded chain is four hits
-			ComboResetSeconds = 1, -- a chain starts over this long after its last landed punch
+			ComboResetSeconds = 1, -- a chain starts over this long after its last punch, landed or not (a miss counts as a swing since 2026-12-06)
+			-- THE STRING REST (design/cooldowns-plan.md, the owner 2026-12-06: "after 4 m1s u can still keep spamming m1 ...
+			-- we need cooldowns"): seconds the whole M1 family waits after the string's last punch, counted from the end of that
+			-- punch's own lock. Dash, jump, block and the skills don't wait for it. 0.9 is my starting value, not measured (no
+			-- reference video shows two strings back to back): with the last punch's 0.36 s recovery a new string can start
+			-- about 1.2 s after the last hit, about when the fighter it launched stops sliding (1.17 s). On the Feel tab.
+			StringRestSeconds = 0.9,
 			-- Each attack's own startup + active + recovery (Timing above) is what paces punches now. This
 			-- is only a floor under them, and the queue's length.
 			Cooldown = 0.2,
@@ -1008,6 +1038,7 @@ local CombatConfig = {
 			-- heavy one for 0.33. Their own names now, and the heavier slam costs the more.
 			DiveSlam = 0.4,
 			DiveSlamHeavy = 0.5,
+			Dash = 0.25, -- was GameConfig's 0.2 (2026-12-06, design/cooldowns-plan.md piece 3)
 		},
 		-- Real gravity, the same going up as coming down, and no speed cap on a fall inside the arena: a jump
 		-- is a true arc (the old game fell at 1.3 x gravity and stopped speeding up at 90 studs/s, which made

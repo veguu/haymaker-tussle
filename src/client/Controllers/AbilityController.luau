@@ -82,7 +82,7 @@ local function blink(): boolean
 		or not root:IsA("BasePart")
 		or not canAct(character)
 		or (
-			not (Players.LocalPlayer:GetAttribute("HT_TrainingFree") == true)
+			not (Players.LocalPlayer:GetAttribute("HT_NoCooldowns") == true)
 			and not Blink.ready(blinkCfg, now, lastBlink)
 		)
 	then
@@ -142,7 +142,7 @@ local HANDLERS: { [string]: () -> boolean } = {
 local TIMINGS: { [string]: () -> (number, number, boolean) } = {
 	Blink = function()
 		local character = Players.LocalPlayer.Character
-		return lastBlink + (if Players.LocalPlayer:GetAttribute("HT_TrainingFree") == true
+		return lastBlink + (if Players.LocalPlayer:GetAttribute("HT_NoCooldowns") == true
 			then 0
 			else blinkCfg.Cooldown),
 			blinkCfg.Cooldown,
@@ -166,7 +166,7 @@ local function kitMove(skillId: string): boolean
 		not move
 		or not character
 		or not canAct(character)
-		or (not (Players.LocalPlayer:GetAttribute("HT_TrainingFree") == true) and not SkillMove.ready(
+		or (not (Players.LocalPlayer:GetAttribute("HT_NoCooldowns") == true) and not SkillMove.ready(
 			move,
 			now,
 			lastKitMove[skillId]
@@ -186,7 +186,7 @@ for skillId, move in book.KitMoves :: { [string]: any } do
 	TIMINGS[skillId] = function()
 		local character = Players.LocalPlayer.Character
 		return (lastKitMove[skillId] or -math.huge) + (if Players.LocalPlayer:GetAttribute(
-				"HT_TrainingFree"
+				"HT_NoCooldowns"
 			) == true
 			then 0
 			else move.Cooldown),

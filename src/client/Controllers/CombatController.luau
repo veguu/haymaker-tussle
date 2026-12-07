@@ -143,6 +143,9 @@ function CombatController:KnitStart()
 	-- longer startup, or a setup punch's.
 	local nextStep = 1
 	local undoStep = 1
+	-- The string rest (Core/Combat.stringRestEnds): no punch of the M1 family before this, on this clock.
+	local restUntil: number? = nil
+	local undoRest: number? = nil
 	local lastLanded = -math.huge
 	-- How many punches this client has asked for. The server counts them too and says which one each answer is for:
 	-- at a medium ping the answer to one punch comes after the next has been thrown, and must not be taken for its.
@@ -287,11 +290,22 @@ function CombatController:KnitStart()
 			endlag:BusyUntil()
 		)
 	end
+	-- When the next M1 can go: that, and after the string's last punch the string rest as well (design/cooldowns-plan.md
+	-- piece 1), unless free practice has its cooldowns off. The uppercut and the kits' swings only wait for readyAt.
+	local function m1ReadyAt(): number
+		local rest = if restUntil and player:GetAttribute("HT_NoCooldowns") ~= true
+			then restUntil
+			else -math.huge
+		return math.max(readyAt(), rest)
+	end
 
-	-- The HUD's view of the punch: when it can swing again, the whole wait that started, and whether
-	-- the body is in a state to swing at all.
+	-- The HUD's view of the punch: when it can swing again, the whole wait that started (the rest's too), and
+	-- whether the body is in a state to swing at all.
 	self._timing = function(): (number, number, boolean)
-		return readyAt(), punchCfg.Cooldown + recovery, canPunch(player.Character)
+		local ready = m1ReadyAt()
+		return ready,
+			math.max(punchCfg.Cooldown + recovery, ready - lastPress),
+			canPunch(player.Character)
 	end
 
 	-- A punch goes on the RELEASE of M1 (the rework, 2026-11-29). `held` is how long it was down; left out
@@ -313,10 +327,13 @@ function CombatController:KnitStart()
 		local windupPace, recoveryPace = HitRules.pace(class, kind, air, step)
 		local windup = (if air then punchCfg.AirWindup else timing.startup) * windupPace
 		endlag:Start(timing.name, windup + HitRules.lead(timing, 0, recoveryPace))
-		-- The chain moves on AS THE PUNCH IS THROWN, expecting it to land (rework-13). It used to wait for the
-		-- server's "hit", which a quick chain outruns: the fourth press was still "hit 3" here, so the
-		-- finisher played the jab's clip and the jab's timing (measured 2026-11-29). A miss still starts
-		-- the chain over, and a refused punch puts it back.
+		-- The string's last punch owes a rest once its lock is over; any other punch owes none.
+		undoRest = restUntil
+		restUntil = Combat.stringRestEnds(punchCfg :: any, kind, air, step, endlag:BusyUntil())
+		-- The chain moves on AS THE PUNCH IS THROWN (rework-13). It used to wait for the server's "hit", which a
+		-- quick chain outruns: the fourth press was still "hit 3" here, so the finisher played the jab's clip and
+		-- the jab's timing (measured 2026-11-29). A miss counts as a swing too (2026-12-06); a refused punch puts
+		-- it back.
 		undoStep = nextStep
 		if kind == "chain" and not air then
 			nextStep = if step >= punchCfg.ComboHits then 1 else step + 1
@@ -441,19 +458,19 @@ function CombatController:KnitStart()
 			if FeelTap.on then
 				FeelTap.note("punch", { act = "release refused", why = punchWhy(character) })
 			end
-		elseif now >= readyAt() then
+		elseif now >= m1ReadyAt() then
 			throw(now, character, now - heldSince)
-		elseif Combat.pressBuffers(punchCfg, now, readyAt()) then
+		elseif Combat.pressBuffers(punchCfg, now, m1ReadyAt()) then
 			buffered = now
 			if FeelTap.on then
-				FeelTap.note("punch", { act = "buffered", readyIn = readyAt() - now })
+				FeelTap.note("punch", { act = "buffered", readyIn = m1ReadyAt() - now })
 			end
 		else
 			self.PunchEvent:Fire("blocked")
 			if FeelTap.on then
 				FeelTap.note(
 					"punch",
-					{ act = "release refused", why = "not ready", readyIn = readyAt() - now }
+					{ act = "release refused", why = "not ready", readyIn = m1ReadyAt() - now }
 				)
 			end
 		end
@@ -493,7 +510,10 @@ function CombatController:KnitStart()
 			else
 				holdAt = now
 				if FeelTap.on then
-					FeelTap.note("punch", { act = "hold", readyIn = math.max(readyAt() - now, 0) })
+					FeelTap.note(
+						"punch",
+						{ act = "hold", readyIn = math.max(m1ReadyAt() - now, 0) }
+					)
 				end
 				if holdRemote then
 					holdRemote:FireServer()
@@ -561,7 +581,7 @@ function CombatController:KnitStart()
 		return character ~= nil
 			and canPunch(character)
 			and now >= readyAt()
-			and now - move.last >= (if Players.LocalPlayer:GetAttribute("HT_TrainingFree")
+			and now - move.last >= (if Players.LocalPlayer:GetAttribute("HT_NoCooldowns")
 					== true
 				then 0
 				else move.cfg.Cooldown)
@@ -666,7 +686,7 @@ function CombatController:KnitStart()
 
 	-- For the HUD: when the uppercut can be thrown again, and whether the body can swing at all.
 	self._uppercutTiming = function(): (number, number, boolean)
-		local wait = if Players.LocalPlayer:GetAttribute("HT_TrainingFree") == true
+		local wait = if Players.LocalPlayer:GetAttribute("HT_NoCooldowns") == true
 			then 0
 			else upperCfg.Cooldown
 		return math.max(heavies.Uppercut.last + wait, readyAt()),
@@ -682,7 +702,7 @@ function CombatController:KnitStart()
 		if not move then
 			return 0, 1, false
 		end
-		local wait = if Players.LocalPlayer:GetAttribute("HT_TrainingFree") == true
+		local wait = if Players.LocalPlayer:GetAttribute("HT_NoCooldowns") == true
 			then 0
 			else move.cfg.Cooldown
 		return math.max(move.last + wait, readyAt()), move.cfg.Cooldown, canPunch(player.Character)
@@ -786,11 +806,11 @@ function CombatController:KnitStart()
 					FeelTap.note("punch", {
 						act = "buffer lost",
 						why = if canPunch(character) then "ran out" else punchWhy(character),
-						readyIn = readyAt() - now,
+						readyIn = m1ReadyAt() - now,
 					})
 				end
 				buffered = nil
-			elseif character and now >= readyAt() then
+			elseif character and now >= m1ReadyAt() then
 				if FeelTap.on then
 					FeelTap.note("punch", { act = "buffer fired", waited = now - buffered })
 				end
@@ -823,8 +843,8 @@ function CombatController:KnitStart()
 					return
 				end
 				if kind == "miss" then
+					-- (a miss no longer starts the string over: it counts as a swing, design/cooldowns-plan.md piece 2)
 					recovery = punchCfg.MissRecovery
-					nextStep = 1
 				elseif kind == "hit" then
 					endlag:Landed()
 					movement:PunchLanded()
@@ -836,6 +856,7 @@ function CombatController:KnitStart()
 					lastPress = undoPress or lastPress
 					nextSide = undoSide
 					nextStep = undoStep
+					restUntil = undoRest
 					movement:PunchRefused()
 				elseif kind == "clash" then
 					buffered = nil
@@ -863,28 +884,41 @@ function CombatController:KnitStart()
 	end
 
 	-- Attackers are characters, not players, because the test bot punches too.
-	started.OnClientEvent:Connect(function(attacker: Model, side: string, step: any)
-		if attacker == player.Character then
-			-- Our swing already played. Follow the server's side in case they differ, and its place in
-			-- the chain.
-			if not heavies[side] then
-				nextSide = Combat.nextSwing(side)
-			end
-			if type(step) == "number" and step >= 1 then
-				nextStep = if step >= punchCfg.ComboHits then 1 else step + 1
-			end
-		elseif attacker and attacker.Parent then
-			-- Deferred: AnimController starts this swing's clip from the same remote, and the kits' M1 effects
-			-- read which clip it is (Fx/M1/M1Play), so they must run after it whichever listener fires first.
-			task.defer(function()
-				if attacker.Parent then
-					fx:Swing(attacker)
-					M1Play.step(attacker, if type(step) == "number" then step else nil)
-					fx:KitSwing(attacker, side)
+	started.OnClientEvent:Connect(
+		function(attacker: Model, side: string, step: any, _: any, kind: any)
+			if attacker == player.Character then
+				-- Our swing already played. Follow the server's side in case they differ, and its place in
+				-- the chain.
+				if not heavies[side] then
+					nextSide = Combat.nextSwing(side)
 				end
-			end)
+				if type(step) == "number" and step >= 1 then
+					nextStep = if step >= punchCfg.ComboHits then 1 else step + 1
+					-- The server counted it as the string's last punch where this screen didn't: its rest starts here too.
+					-- (An air punch is always step 1 on the server, so a chain step 4 is a grounded one.)
+					if kind == "chain" and step >= punchCfg.ComboHits and restUntil == nil then
+						restUntil = Combat.stringRestEnds(
+							punchCfg :: any,
+							"chain",
+							false,
+							step,
+							endlag:BusyUntil()
+						)
+					end
+				end
+			elseif attacker and attacker.Parent then
+				-- Deferred: AnimController starts this swing's clip from the same remote, and the kits' M1 effects
+				-- read which clip it is (Fx/M1/M1Play), so they must run after it whichever listener fires first.
+				task.defer(function()
+					if attacker.Parent then
+						fx:Swing(attacker)
+						M1Play.step(attacker, if type(step) == "number" then step else nil)
+						fx:KitSwing(attacker, side)
+					end
+				end)
+			end
 		end
-	end)
+	)
 
 	confirmed.OnClientEvent:Connect(
 		function(attacker: Model, target: Model, strength: number, step: number?)

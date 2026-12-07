@@ -199,7 +199,7 @@ function AbilityService:KnitStart()
 		end
 		local now = os.clock()
 		if
-			player:GetAttribute("HT_TrainingFree") ~= true -- free practice: no cooldown
+			player:GetAttribute("HT_NoCooldowns") ~= true -- free practice: no cooldown
 			and not Blink.ready(
 				book.Blink,
 				now,
@@ -246,7 +246,7 @@ function AbilityService:KnitStart()
 		end
 		local now = os.clock()
 		if
-			player:GetAttribute("HT_TrainingFree") ~= true
+			player:GetAttribute("HT_NoCooldowns") ~= true
 			and not SkillMove.ready(move, now, lastMove[player], GameConfig.Punch.CooldownTolerance)
 		then
 			return

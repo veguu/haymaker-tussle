@@ -41,6 +41,15 @@ local Feel = {
 					step = 0.01,
 				},
 				{
+					-- (a swing that hits nobody: design/cooldowns-plan.md piece 2)
+					path = "Timing.Light.RecoveryMiss",
+					name = "Recovery after a miss",
+					unit = "s",
+					min = 0.06,
+					max = 0.5,
+					step = 0.01,
+				},
+				{
 					path = "Overrides.Punch.BufferSeconds",
 					name = "Input buffer",
 					unit = "s",
@@ -55,6 +64,37 @@ local Feel = {
 					unit = "x",
 					min = 1,
 					max = 2,
+					step = 0.05,
+				},
+			},
+		},
+		{
+			-- design/cooldowns-plan.md (the owner, 2026-12-06: "we need cooldowns, endlag, startup")
+			name = "Last hit and the string rest",
+			items = {
+				{
+					path = "Timing.Finisher.Startup",
+					name = "Last hit startup",
+					unit = "s",
+					min = 0.1,
+					max = 0.4,
+					step = 0.01,
+				},
+				{
+					path = "Timing.Finisher.Recovery",
+					name = "Last hit recovery",
+					unit = "s",
+					min = 0.1,
+					max = 0.7,
+					step = 0.01,
+				},
+				{
+					-- (M1 waits this long after the last hit's recovery: CombatConfig.Overrides.Punch.StringRestSeconds)
+					path = "Overrides.Punch.StringRestSeconds",
+					name = "String rest",
+					unit = "s",
+					min = 0,
+					max = 2.5,
 					step = 0.05,
 				},
 			},
@@ -142,6 +182,32 @@ local Feel = {
 		{
 			name = "Running dash",
 			items = {
+				{
+					-- (seconds between dashes of any kind: CombatConfig.Dash.Cooldown)
+					path = "Dash.Cooldown",
+					name = "Dash cooldown",
+					unit = "s",
+					min = 0.3,
+					max = 4,
+					step = 0.05,
+				},
+				{
+					path = "Overrides.Endlag.Dash",
+					name = "Dash endlag",
+					unit = "s",
+					min = 0,
+					max = 0.6,
+					step = 0.01,
+				},
+				{
+					-- (CombatConfig.Training.NoCooldowns says what it is)
+					path = "Training.NoCooldowns",
+					name = "Training area: no cooldowns (0 no, 1 yes)",
+					unit = "",
+					min = 0,
+					max = 1,
+					step = 1,
+				},
 				{
 					path = "Dash.BurstBase",
 					name = "Dash speed",
