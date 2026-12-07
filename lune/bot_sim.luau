@@ -14,6 +14,7 @@ local process = require("@lune/process")
 local BotBrain = require("../src/shared/Core/BotBrain")
 local CombatConfig = require("../src/shared/Config/CombatConfig")
 local GameConfig = require("../src/shared/Config/GameConfig")
+local Combat = require("../src/shared/Core/Combat")
 local HitRules = require("../src/shared/Core/HitRules")
 local Moves = require("../src/shared/Core/Moves")
 
@@ -39,7 +40,6 @@ local RUN: number = C.Movement.RunSpeed
 local DASH_COOLDOWN: number = C.Dash.Cooldown
 local JUMP_COOLDOWN: number = G.Jump.Cooldown
 local UPPERCUT_COOLDOWN: number = C.Uppercut.Cooldown
-local RESET: number = RULES.ComboResetSeconds or 1.5
 
 -- How far a dash carries the bot from `speed` (MoveService.DashReach, by the same Core/Moves rules).
 local function dashReach(speed: number): number
@@ -75,7 +75,7 @@ local function run(levelName: string, radius: number): Counts
 		local reachSince: number? = nil
 		local lastDash, lastJump, lastUppercut = -99, -99, -99
 		local landedAt: number? = nil
-		local step, lastStepAt = 1, -99
+		local step, lastStepAt, restUntil = 1, -99, 0
 		local busyUntil = 0 -- the bot's own swing or dash in progress
 		local thinkAt = 0
 		local speed = 0
@@ -166,40 +166,50 @@ local function run(levelName: string, radius: number): Counts
 				end
 			end
 
-			-- the punch, as DummyService throws it
-			if t >= busyUntil and BotBrain.shouldPunch(cfg, t, reachSince, lastPunch) then
+			-- the punch, as DummyService throws it (CombatService:PunchAs: not inside the string rest)
+			if
+				t >= busyUntil
+				and t >= restUntil
+				and BotBrain.shouldPunch(cfg, t, reachSince, lastPunch)
+			then
 				local judged = BotBrain.judgedPunch({ Range = REACH }, cfg.MisjudgeStuds, roll())
 				if distance <= judged.Range then
-					if t - lastStepAt > RESET then
-						step = 1
-					end
+					-- the string's step, by the game's rule: it starts over a whole reset after the last swing ENDED
+					step = Combat.comboStep(G.Punch, step, t, lastStepAt)
 					local upgraded = BotBrain.upgrade(
 						links,
 						mind,
 						speed < C.Input.MoveSpeed,
 						true,
-						t - lastUppercut >= UPPERCUT_COOLDOWN,
+						t - lastUppercut >= UPPERCUT_COOLDOWN and t >= restUntil,
 						step >= HITS,
 						roll()
 					)
+					local over = t + G.Punch.Windup + BOT.ExtraWindup + G.Punch.ActiveSeconds
 					lastPunch = t
-					busyUntil = t + 0.3
+					busyUntil = over
 					if upgraded then
 						mind.lastUpgrade = "uppercut"
 						lastUppercut = t
 						count("uppercut")
-						step = 1
+						step = 1 -- (CombatService:ThrowMove starts the string over)
 					else
 						mind.lastUpgrade = nil
 						count("punch")
+						if step >= HITS then
+							count("string's last hit thrown")
+						end
 					end
 					local wild = BotBrain.isWildSwing(cfg, roll())
-					if not wild and distance <= REACH then
+					local hit = not wild and distance <= REACH
+					if hit then
 						count(if upgraded then "uppercut landed" else "punch landed")
 						landedAt = t
-						local kind = "chain"
-						local outcome = HitRules.outcome(RULES, kind :: any, step, HITS, speed)
+						local outcome = HitRules.outcome(RULES, "chain" :: any, step, HITS, speed)
 						local launch = if upgraded then 70 else outcome.launch
+						if not upgraded and step >= HITS then
+							count("string's last hit landed")
+						end
 						if launch > 0 then
 							local slide = launch * launch / (2 * DECAY)
 							tx += dirX * slide
@@ -210,16 +220,23 @@ local function run(levelName: string, radius: number): Counts
 								tx, tz = 0, 0
 							end
 						end
-						if not upgraded then
-							if step >= HITS then
-								count("string finished")
-							end
-							step = if step >= HITS then 1 else step + 1
-							lastStepAt = t
-						end
 					else
 						landedAt = nil
 						count(if wild then "wild swing" else "whiff (misjudged reach)")
+					end
+					-- every swing moves the string on, hit or miss (design/cooldowns-plan.md piece 2), from its end
+					if not upgraded then
+						if step >= HITS then
+							restUntil = Combat.stringRestEnds(
+								G.Punch,
+								"chain",
+								false,
+								step,
+								over + C.Timing.Finisher.Recovery
+							) or over
+						end
+						step = Combat.comboAfter(G.Punch, step)
+						lastStepAt = over
 					end
 				end
 			end
@@ -233,7 +250,8 @@ local ORDER = {
 	"punch landed",
 	"wild swing",
 	"whiff (misjudged reach)",
-	"string finished",
+	"string's last hit thrown",
+	"string's last hit landed",
 	"uppercut",
 	"uppercut landed",
 	"dash",
