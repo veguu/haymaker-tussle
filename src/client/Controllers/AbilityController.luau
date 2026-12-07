@@ -13,6 +13,7 @@ local CollectionService = game:GetService("CollectionService")
 local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local Signal = require(ReplicatedStorage.Packages.Signal)
@@ -282,6 +283,21 @@ function AbilityController:Use(slot: string): boolean
 		self._queue = (self._queue or 0) + 1
 		local mine = self._queue
 		task.delay(wait, function()
+			if self._queue == mine then
+				self:Use(slot)
+			end
+		end)
+		return true
+	end
+	-- Pressed on the contact this screen showed, before the server's "hit" (Core/Endlag.holdsForAnswer): held for that
+	-- answer, then pressed again, so a landed punch's cancel isn't thrown away for arriving early.
+	if wait > 0 and endlag:HoldsForAnswer("Skill") then
+		self._queue = (self._queue or 0) + 1
+		local mine = self._queue
+		task.spawn(function()
+			while self._queue == mine and endlag:HoldsForAnswer("Skill") do
+				RunService.Heartbeat:Wait()
+			end
 			if self._queue == mine then
 				self:Use(slot)
 			end

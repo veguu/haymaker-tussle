@@ -75,12 +75,27 @@ function EndlagController:IsBusyFor(wanted: string): boolean
 	return Endlag.busyFor(cfg, busyUntil, lock, wanted, lists, os.clock())
 end
 
+--- Should a press of `wanted` that the lock turns down now be held until the server says whether the punch landed
+--- (Core/Endlag.holdsForAnswer)? The keys' owners hold it, and judge it again once Answered or Landed.
+function EndlagController:HoldsForAnswer(wanted: string): boolean
+	return Endlag.holdsForAnswer(lock, wanted, lists, os.clock())
+end
+
 --- A move of this player's started now. `lead` is how long until its strike is over (0 or nothing
---- for a dash or blink). `dashFlies` is a dash's flight seconds (a kit skill may cut its end).
+--- for a dash or blink). `dashFlies` is a dash's flight seconds (a kit skill may cut its end). A punch's answer
+--- (hit or miss) is expected until its strike plus Input.AnswerWaitSeconds.
 function EndlagController:Start(move: string, lead: number?, dashFlies: number?)
 	local now = os.clock()
 	before = busyUntil
-	lock = { move = move, landed = false, startAt = now, flies = dashFlies }
+	lock = {
+		move = move,
+		landed = false,
+		startAt = now,
+		flies = dashFlies,
+		answerBy = if Endlag.isPunch(move)
+			then now + (lead or 0) + ((CombatConfig.Input :: any).AnswerWaitSeconds or 0)
+			else nil,
+	}
 	busyUntil = Endlag.started(cfg, move, now, lead, busyUntil)
 end
 
@@ -89,7 +104,13 @@ function EndlagController:Landed()
 	if lock.move then
 		busyUntil = Endlag.landed(cfg, lock.move, busyUntil, os.clock())
 		lock.landed = true
+		lock.answerBy = nil
 	end
+end
+
+--- The server answered the last punch (a miss, say): nothing more is expected, so a held press is judged now.
+function EndlagController:Answered()
+	lock.answerBy = nil
 end
 
 --- The server refused the last move, so it never happened: the lock goes back to what it was. With `move`, only if

@@ -172,6 +172,11 @@ local CombatConfig = {
 		-- THE HIT-CONFIRM CANCEL (design/flow-plan.md, agreed 2026-12-06): once a punch LANDS, these may cut its recovery
 		-- short (Core/Endlag.hitCancels). A missed punch still waits its recovery out. "Skill" is both kit skills.
 		HitCancels = { Dash = true, Jump = true, Skill = true },
+		-- A press one of those would let through, made before the server has said whether the punch landed (this screen
+		-- shows its own fist's contact first), is held until that answer comes, for at most this long after the punch's
+		-- strike (Core/Endlag.holdsForAnswer). A hit lets it go at once; a miss refuses or queues it as before. Studio,
+		-- 2026-12-06: Space 0.05 s before the answer was thrown away.
+		AnswerWaitSeconds = 0.35,
 		-- THE DASH'S END (design/flow-plan.md rule C3, the owner 2026-12-06: "Yes, build it"): from this share of a plain
 		-- dash's flight on, a kit skill may cut it, replacing the rest of the flight and its recovery (Core/Endlag.
 		-- dashCancelAt). A click during the dash was already the dash punch.

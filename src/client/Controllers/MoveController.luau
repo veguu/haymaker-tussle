@@ -595,7 +595,10 @@ function MoveController:KnitStart()
 	-- wait) is remembered and goes the first frame it can, like an M1 (Timing.QueueSeconds). The newest press wins.
 	-- (The upgrades, the uppercut and the dash punch, are never queued: they only exist while their punch or dash does.)
 	local QUEUED = { dash = true, propulsion = true, jump = true }
-	local queued: { action: ComboInput.Action, at: number }? = nil
+	-- Which cancel each of them is, in Config/CombatConfig.Input.HitCancels.
+	local CANCEL_AS = { dash = "Dash", propulsion = "Dash", jump = "Jump" }
+	-- `answer`: held for the server's word on the punch out now, not for a time (Core/Endlag.holdsForAnswer).
+	local queued: { action: ComboInput.Action, at: number, answer: boolean? }? = nil
 
 	local function waitFor(move: string, now: number): number
 		if move == "jump" then
@@ -623,6 +626,15 @@ function MoveController:KnitStart()
 				queued = { action = action, at = now + wait }
 				if FeelTap.on then
 					FeelTap.note("queue", { move = action.move, wait = wait })
+				end
+				return
+			end
+			-- Pressed on the contact this screen showed, before the server's "hit": held for that answer, so a landed
+			-- punch's cancel isn't thrown away for arriving 50 ms early.
+			if wait > 0 and endlag:HoldsForAnswer(CANCEL_AS[action.move]) then
+				queued = { action = action, at = now, answer = true }
+				if FeelTap.on then
+					FeelTap.note("queue", { move = action.move, wait = "answer" })
 				end
 				return
 			end
@@ -864,6 +876,14 @@ function MoveController:KnitStart()
 		end
 		if queued and (not ctx.canAct or machine.blocking) then
 			endQueue()
+		elseif queued and queued.answer then
+			-- The answer is in (or overdue): judged afresh, as if pressed now. A miss may still queue it into the end of
+			-- its recovery, or turn it down.
+			if not endlag:HoldsForAnswer(CANCEL_AS[queued.action.move]) then
+				local action = queued.action
+				endQueue()
+				perform(action, ctx, now)
+			end
 		elseif queued and now >= queued.at then
 			perform(queued.action, ctx, now, true)
 			endQueue()

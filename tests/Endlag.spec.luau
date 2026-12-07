@@ -226,4 +226,33 @@ return {
 		local plain: any = { move = "Dash", landed = false, startAt = 10 }
 		assert(Endlag.cutAt(plain, "Skill", lists) == nil)
 	end,
+
+	["a press a hit would let through is held while the punch's answer is on its way, and only then"] = function()
+		local lists: any = { hit = { Dash = true, Jump = true, Skill = true } }
+		local waiting: any = { move = "PunchLight", landed = false, startAt = 10, answerBy = 10.6 }
+		assert(Endlag.holdsForAnswer(waiting, "Jump", lists, 10.3), "the answer is still expected")
+		assert(Endlag.holdsForAnswer(waiting, "Skill", lists, 10.6), "up to its last moment")
+		assert(not Endlag.holdsForAnswer(waiting, "Jump", lists, 10.61), "overdue: judged as it is")
+		local landed: any = { move = "PunchLight", landed = true, startAt = 10, answerBy = 10.6 }
+		assert(
+			not Endlag.holdsForAnswer(landed, "Jump", lists, 10.3),
+			"landed: it goes at once instead"
+		)
+		local answered: any = { move = "PunchLight", landed = false, startAt = 10 }
+		assert(
+			not Endlag.holdsForAnswer(answered, "Jump", lists, 10.3),
+			"a miss is in: nothing to wait for"
+		)
+		assert(
+			not Endlag.holdsForAnswer(waiting, "Block", lists, 10.3),
+			"a move no hit lets through is never held"
+		)
+		local dash: any = { move = "Dash", landed = false, startAt = 10, answerBy = 10.6 }
+		assert(
+			not Endlag.holdsForAnswer(dash, "Skill", lists, 10.3),
+			"only a punch has an answer to wait for"
+		)
+		assert(not Endlag.holdsForAnswer(nil, "Jump", lists, 10.3))
+		assert(not Endlag.holdsForAnswer(waiting, "Jump", {}, 10.3), "no cancel list, nothing held")
+	end,
 }

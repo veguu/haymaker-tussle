@@ -156,8 +156,15 @@ end
 -- a fighter's lock, and both ask these, so a move the client lets through is never one the server turns down.
 
 --- What a lock needs to be judged: the move it is for, whether that attack landed, when it started and, for a dash,
---- its flight seconds.
-export type Lock = { move: string?, landed: boolean?, startAt: number?, flies: number? }
+--- its flight seconds. `answerBy` (the client only): until when the server's word on whether this punch landed is
+--- still expected.
+export type Lock = {
+	move: string?,
+	landed: boolean?,
+	startAt: number?,
+	flies: number?,
+	answerBy: number?,
+}
 --- The two cancel lists (Config/CombatConfig.Input): HitCancels, and DashEndCancels with each move's share of a flight.
 export type Lists = { hit: { [string]: any }?, dashEnd: { [string]: any }? }
 
@@ -199,6 +206,18 @@ function Endlag.busyFor(
 		return false
 	end
 	return Endlag.busy(cfg, busyUntil, now, tolerance)
+end
+
+--- WAITING FOR THE ANSWER (the client only): should a press of `wanted` that the lock turns down right now be held
+--- instead of dropped? Yes while the server's answer to the punch is still expected (`answerBy`) and a hit would let
+--- `wanted` cut it. The player reacts to the contact this screen shows, which comes before the server's "hit"; a press
+--- in between was thrown away (Studio, 2026-12-06). Once the answer is in, the press is judged as usual.
+function Endlag.holdsForAnswer(lock: Lock?, wanted: string?, lists: Lists, now: number): boolean
+	return lock ~= nil
+		and lock.answerBy ~= nil
+		and now <= lock.answerBy
+		and lock.landed ~= true
+		and Endlag.hitCancels(lock.move, true, wanted, lists.hit)
 end
 
 --- From when `wanted` may start, as far as the lock goes: the earlier of its cut point and the lock's end; -math.huge

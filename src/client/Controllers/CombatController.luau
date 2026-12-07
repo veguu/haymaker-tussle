@@ -713,6 +713,7 @@ function CombatController:KnitStart()
 				if kind == "miss" then
 					-- (a miss no longer starts the string over: it counts as a swing, design/cooldowns-plan.md piece 2)
 					recovery = punchCfg.MissRecovery
+					endlag:Answered() -- a press held for this answer is judged now (and waits the miss out)
 				elseif kind == "hit" then
 					endlag:Landed()
 					movement:PunchLanded()
