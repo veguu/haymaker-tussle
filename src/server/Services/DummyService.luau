@@ -8,7 +8,10 @@
 --
 -- The one exception is the 1v1 arena's test bot, made here when exactly one player is in the server. Its
 -- spec has `fights`, so Core/BotBrain pushes a stick and presses punch, and everything after that is the
--- normal movement and combat rules. It only chases players who've finished the tutorial.
+-- normal movement and combat rules. It only chases players who've finished the tutorial. Since 2026-12-06 it and the
+-- fill bots also use the links at their level (TestBot.Links, GameConfig.BotLinks; design/bot-links-plan.md): a dash
+-- in, the dash punch, the uppercut, what to do with a landed punch's opening, a dash back from the edge. Each is
+-- checked by MoveService on the players' rules, and moved here. Trainers play plain.
 --
 -- FILL BOTS (Round.BotFill, a test of a full round): the same brain, but they fight the nearest fighter in
 -- the round (player or bot), only while they're in it (tagged HT_Fighter, not held, not out). They wait
@@ -56,6 +59,11 @@ local kickCfg = GameConfig.Kick
 local trainingCfg: any = GameConfig.Training
 local botCfg = GameConfig.TestBot
 local punchCfg = GameConfig.Punch
+-- The arena's bot and the fill bots play at a links level (design/bot-links-plan.md, agreed 2026-12-06: Normal). Its
+-- reaction time, reach guessing and wild swings come with the level. The trainers play plain, on their own settings.
+local linksCfg: any = (GameConfig :: any).BotLinks
+local fightLinks = BotBrain.level(linksCfg, (botCfg :: any).Links)
+local fightCfg: any = BotBrain.withLinks(botCfg, fightLinks)
 local arena = GameConfig.Arena
 local ARENA_CENTER = Vector3.new(arena.CenterX, arena.CenterY, arena.CenterZ)
 -- Players spawn at the 1v1 arena's centre facing -Z, so this is straight ahead, a short run away.
@@ -127,6 +135,12 @@ type Dummy = {
 	lockSeenAt: number?,
 	-- Its own last ground punch: it runs no faster than Punch.MoveSpeed for MoveSeconds after (Combat.stringSpeed).
 	punchedAt: number?,
+	-- THE LINKS (design/bot-links-plan.md): what its brain keeps, when it last thought about them, and whether it was
+	-- in the air last step (touching down near the edge is its cue to dash back in).
+	mind: BotBrain.Mind?,
+	linkAt: number?,
+	wasAir: boolean?,
+	touchedDownAt: number?,
 	-- Its settling step after a punch (Core/Legs.SETTLE_BOT): which punch it was for, and how far it has gone.
 	settleFor: number?,
 	settled: number?,
@@ -598,12 +612,112 @@ local function nearestFighter(root: BasePart, self: Model): BasePart?
 	return best
 end
 
+-- Starts a dash on the bot's body: the burst the server agreed to (MoveService:DashAs), along `dir`, at that speed
+-- for that long, on its own movement (Momentum's eased burst; it bends a little toward where it steers, never round).
+local function flyDash(dummy: Dummy, dir: Vector3, speed: number, seconds: number)
+	local from = dummy.state.speed
+	local burst = Momentum.moving(dummy.state, dir.X, dir.Z, from)
+	burst.propelLeft = seconds
+	burst.dashSeconds = seconds
+	burst.dashPeak = speed
+	burst.dashFrom = from
+	dummy.state = burst
+end
+
+-- THE LINKS (design/bot-links-plan.md): a few times a second the brain (Core/BotBrain) looks at what it sees and
+-- picks a link: a dash in or the dash punch, what to do with a landed punch's opening, a dash back from the edge.
+-- The server checks each on the players' rules (MoveService) before the body moves. True when it made a move.
+local function useLinks(
+	dummy: Dummy,
+	root: BasePart,
+	now: number,
+	grounded: boolean,
+	seen: Vector3?,
+	shape: BotBrain.Shape,
+	radius: number
+): boolean
+	local links = fightLinks
+	local last = dummy.linkAt
+	local every = linksCfg.ThinkSeconds or 0.1
+	if not links or (last and now - last < every) then
+		return false
+	end
+	local dt = if last then math.min(now - last, 0.5) else every
+	dummy.linkAt = now
+	local moves = Knit.GetService("MoveService")
+	local position = root.Position
+	local x, z = position.X - ARENA_CENTER.X, position.Z - ARENA_CENTER.Z
+	local speed = dummy.state.speed
+	local dashReady, jumpReady = moves:BotReady(dummy.model, now, speed)
+	local distance: number? = nil
+	local dirX, dirZ = 0, 0
+	if seen then
+		local flat = Vector3.new(seen.X - position.X, 0, seen.Z - position.Z)
+		distance = flat.Magnitude
+		if flat.Magnitude > 0.001 then
+			dirX, dirZ = flat.X / flat.Magnitude, flat.Z / flat.Magnitude
+		end
+	end
+	local dashReach = moves:DashReach(speed)
+	local nearEdge, outX, outZ = BotBrain.nearEdge(fightCfg.EdgeMargin, radius, x, z, shape)
+	local justLanded = dummy.touchedDownAt ~= nil and now - (dummy.touchedDownAt :: number) <= 0.3
+	dummy.touchedDownAt = nil -- one look per touchdown
+	local mind = dummy.mind or BotBrain.newMind(now)
+	local move, after = BotBrain.think(links, mind, {
+		now = now,
+		distance = distance,
+		reach = (dummy.judged or punchCfg).Range,
+		dashReach = dashReach,
+		dashSafe = distance ~= nil and BotBrain.landsInside(
+			fightCfg.EdgeMargin,
+			radius,
+			x,
+			z,
+			dirX,
+			dirZ,
+			dashReach,
+			shape
+		),
+		grounded = grounded,
+		dashReady = dashReady,
+		jumpReady = jumpReady,
+		landedAt = Knit.GetService("CombatService"):BotLandedAt(dummy.model),
+		justLanded = justLanded,
+		nearEdge = nearEdge,
+	}, dt, fightCfg.ReactionSeconds, math.random)
+	dummy.mind = after
+	if move == "string" then
+		-- the opening is used to keep the string going: its next punch goes as soon as the target is in reach
+		dummy.lastPunch = now - fightCfg.PunchCooldown
+		return false
+	elseif move == "dash" or move == "dashPunch" or move == "edgeDash" then
+		local dir = if move == "edgeDash"
+			then Vector3.new(-outX, 0, -outZ)
+			else Vector3.new(dirX, 0, dirZ)
+		local kind = if move == "dashPunch" then "dashPunch" else "dash"
+		local dashSpeed, seconds = moves:DashAs(dummy.model, kind, dir, speed, now)
+		if dashSpeed and seconds and dir.Magnitude > 0.001 then
+			flyDash(dummy, dir.Unit, dashSpeed, seconds)
+			return true
+		end
+	elseif move == "jump" then
+		local up = moves:JumpAs(dummy.model, speed, now)
+		if up then
+			local moving = root.AssemblyLinearVelocity
+			root.AssemblyLinearVelocity = Vector3.new(moving.X, up, moving.Z)
+			return true
+		end
+	end
+	return false
+end
+
 -- One moment of thought: returns the stick direction, and presses punch if it's time.
 --
 -- It's beatable the way a person is. It sees where the target was a moment ago, so moving
 -- makes it swing at where you were. It guesses reach differently each swing, so it sometimes
 -- swings too early. It doesn't predict or track during the windup, so a sidestep dodges.
-local function think(dummy: Dummy, root: BasePart, now: number): (number, number)
+-- At a links level it also dashes, jumps and turns some punches into the uppercut (useLinks).
+local function think(dummy: Dummy, root: BasePart, now: number, grounded: boolean): (number, number)
 	local target = if dummy.spec.fill
 		then nearestFighter(root, dummy.model)
 		else nearestPlayer(root)
@@ -619,6 +733,7 @@ local function think(dummy: Dummy, root: BasePart, now: number): (number, number
 	-- the live map's oval and obstacles: the edge it won't run off, and the rocks it goes round
 	local live = ActiveArena.get()
 	local semiX, semiZ = Round.semiAxes(live)
+	local shape: BotBrain.Shape = { semiX = semiX, semiZ = semiZ, obstacles = live.Obstacles }
 	local inputX, inputZ = BotBrain.steer(
 		botCfg,
 		live.StartRadius,
@@ -626,8 +741,12 @@ local function think(dummy: Dummy, root: BasePart, now: number): (number, number
 		position.Z - ARENA_CENTER.Z,
 		if seen then seen.X - ARENA_CENTER.X else nil,
 		if seen then seen.Z - ARENA_CENTER.Z else nil,
-		{ semiX = semiX, semiZ = semiZ, obstacles = live.Obstacles }
+		shape
 	)
+	-- A link made this moment (a dash, a jump) is the move: no punch on top of it.
+	if useLinks(dummy, root, now, grounded, seen, shape, live.StartRadius) then
+		return inputX, inputZ
+	end
 
 	local inReach = false
 	local noticed = false
@@ -655,11 +774,32 @@ local function think(dummy: Dummy, root: BasePart, now: number): (number, number
 	elseif not dummy.reachSince then
 		dummy.reachSince = now
 	end
-	if inReach and BotBrain.shouldPunch(botCfg, now, dummy.reachSince, dummy.lastPunch) then
+	if inReach and BotBrain.shouldPunch(fightCfg, now, dummy.reachSince, dummy.lastPunch) then
 		dummy.lastPunch = now
-		dummy.judged = BotBrain.judgedPunch(punchCfg, botCfg.MisjudgeStuds, math.random())
-		Knit.GetService("CombatService")
-			:PunchAs(dummy.model, BotBrain.isWildSwing(botCfg, math.random()))
+		dummy.judged = BotBrain.judgedPunch(punchCfg, fightCfg.MisjudgeStuds, math.random())
+		-- At a links level some punches are thrown as the uppercut instead (the player's Space-in-the-startup upgrade).
+		local upgraded = false
+		local mind = dummy.mind
+		if fightLinks and mind then
+			local moves = Knit.GetService("MoveService")
+			local speed = dummy.state.speed
+			local _, _, ready = moves:BotReady(dummy.model, now, speed)
+			local wants = BotBrain.upgrade(
+				fightLinks,
+				mind,
+				speed < CombatConfig.Input.MoveSpeed,
+				grounded,
+				ready,
+				Knit.GetService("CombatService"):BotLastHitNext(dummy.model, now),
+				math.random()
+			)
+			upgraded = wants == "uppercut" and moves:UppercutAs(dummy.model, speed, now)
+			mind.lastUpgrade = if upgraded then "uppercut" else nil
+		end
+		if not upgraded then
+			Knit.GetService("CombatService")
+				:PunchAs(dummy.model, BotBrain.isWildSwing(fightCfg, math.random()))
+		end
 		-- Running on, held to Punch.MoveSpeed, like a player's M1 (MovementController).
 		dummy.punchedAt = now
 	end
@@ -833,6 +973,18 @@ local function stepDummy(
 )
 	local grounded = humanoid.FloorMaterial ~= Enum.Material.Air
 	local air = dummy.model:GetAttribute("HT_Air")
+	-- Touching down (its links read this: near the edge it may dash back in, design/bot-links-plan.md).
+	local airborne = not grounded or air ~= nil
+	if dummy.wasAir and not airborne then
+		dummy.touchedDownAt = now
+	end
+	dummy.wasAir = airborne
+	-- A hit ends a dash of its own, as it does a player's: the burst stops, and the knock takes over.
+	if (dummy.state.propelLeft or 0) > 0 and dummy.model:GetAttribute("HT_Stunned") ~= nil then
+		local ended = table.clone(dummy.state)
+		ended.propelLeft = nil
+		dummy.state = ended
+	end
 	-- A clash dummy that stopped thinking (stunned, launched, held) puts its warning out at once
 	if
 		dummy.tell
@@ -1045,7 +1197,7 @@ local function stepDummy(
 			inputX, inputZ = trainerThink(dummy, root, now, trainerSees)
 		end
 	elseif fighting and not air and not stunned then
-		inputX, inputZ = think(dummy, root, now)
+		inputX, inputZ = think(dummy, root, now, grounded)
 	end
 	-- Off the floor and free to act, it fights where it is being thrown, as a player would.
 	if grounded or stunned or dummy.spec.trainer then

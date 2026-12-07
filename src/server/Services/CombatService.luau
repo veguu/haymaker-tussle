@@ -167,6 +167,8 @@ local botLastSwing: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: 
 local botSteps: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
 local botLastComboHit: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
 local botRestUntil: { [Model]: number? } = setmetatable({}, { __mode = "k" }) :: any -- the string rest (Combat.stringRestEnds)
+-- When a bot's last swing landed (os.clock()), nil after one that missed: its brain answers the opening (Core/BotBrain).
+local botLandedAt: { [Model]: number? } = setmetatable({}, { __mode = "k" }) :: any
 -- When a punch last landed between two fighters, either way round. A bump on the same pair at the same
 -- impact gives way to it (KnockbackService).
 local pairHits: { [Model]: { [Model]: number } } = setmetatable({}, { __mode = "k" }) :: any
@@ -618,6 +620,9 @@ local function finishPunch(self: any, punch: Punch)
 		end
 	end
 	sendResult(self, punch, if punch.hits > 0 then "hit" else "miss")
+	if not punch.player then
+		botLandedAt[punch.attacker] = if punch.hits > 0 then os.clock() else nil
+	end
 	if punch.hits > 0 then
 		Knit.GetService("StaggerService"):Relieve(punch.attacker)
 		-- It landed: the endlag is cut from the whiff's to the hit's.
@@ -1115,8 +1120,9 @@ end
 --- A rework move's swing, thrown for MoveService once it has checked the keys: the uppercut (`side`
 --- "Uppercut", with a `power`), or a dash punch's strike (a punch side with a `kind` and an `outcome`).
 --- It is a swing like any other from here: the same hit checks, block, counter and Bloodlust.
+--- `player` is nil for a bot's (design/bot-links-plan.md): its string starts over, as a player's does.
 function CombatService:ThrowMove(
-	player: Player,
+	player: Player?,
 	attacker: Model,
 	side: string,
 	windup: number,
@@ -1126,14 +1132,19 @@ function CombatService:ThrowMove(
 	since: number? -- when its own player threw it, if this server waited (a dash punch): its recovery counts from then
 )
 	local now = os.clock()
-	local record = recordFor(player)
 	local heavy = HEAVY[side]
 	local step = if kind then punchCfg.ComboHits else 0
-	record.lastPunch = since or now
-	record.recovery = 0
-	record.nextStep = 1
-	record.holdAt = nil
-	record.released = nil
+	if player then
+		local record = recordFor(player)
+		record.lastPunch = since or now
+		record.recovery = 0
+		record.nextStep = 1
+		record.holdAt = nil
+		record.released = nil
+	else
+		botLastSwing[attacker] = since or now
+		botSteps[attacker] = 1
+	end
 	self._punchStarted:FireAllClients(attacker, side, step, windup, kind, 0)
 	Knit.GetService("EndlagService")
 		:Start(
@@ -1143,7 +1154,7 @@ function CombatService:ThrowMove(
 			windup + punchCfg.ActiveSeconds
 		)
 	trace(
-		`{player.Name} {side} thrown (move): power {power or 1}, launch {if outcome
+		`{attacker.Name} {side} thrown (move): power {power or 1}, launch {if outcome
 			then math.floor(outcome.launch)
 			else "arc"}`
 	)
@@ -1154,7 +1165,7 @@ function CombatService:ThrowMove(
 		side,
 		now,
 		windup,
-		player:GetNetworkPing(),
+		if player then player:GetNetworkPing() else 0,
 		false,
 		if heavy
 			then heavy.hitbox
@@ -1299,13 +1310,17 @@ function CombatService:PunchAs(model: Model, wild: boolean?)
 	botLastSwing[model] = now
 	botSides[model] = Combat.nextSwing(side)
 	self._punchStarted:FireAllClients(model, side, step)
+	local windup = punchCfg.Windup + GameConfig.TestBot.ExtraWindup
+	-- Its recovery is locked like a player's (design/bot-links-plan.md): a missed punch holds back the bot's dash and
+	-- jump, and a landed one lets them cut it (the hit-confirm cancel). Its next punch keeps its own pace.
+	Knit.GetService("EndlagService"):Start(model, "Punch", now, windup + punchCfg.ActiveSeconds)
 	startPunch(
 		self,
 		model,
 		nil,
 		side,
 		now,
-		punchCfg.Windup + GameConfig.TestBot.ExtraWindup,
+		windup,
 		0,
 		wild == true,
 		nil,
@@ -1315,6 +1330,17 @@ function CombatService:PunchAs(model: Model, wild: boolean?)
 		"chain",
 		HitRules.outcome(rules, "chain", step, punchCfg.ComboHits, 0)
 	)
+end
+
+--- When this bot's last swing landed (os.clock()), or nil after one that missed (DummyService's links).
+function CombatService:BotLandedAt(model: Model): number?
+	return botLandedAt[model]
+end
+
+--- Would this bot's next punch be its string's last hit?
+function CombatService:BotLastHitNext(model: Model, now: number): boolean
+	local step = Combat.comboStep(punchCfg :: any, botSteps[model], now, botLastComboHit[model])
+	return step >= punchCfg.ComboHits
 end
 
 function CombatService:KnitInit()

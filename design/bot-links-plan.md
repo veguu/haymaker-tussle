@@ -193,6 +193,12 @@ with the server's traces on, then the 1v1 bot against me. Then you playing again
 4. **Blocking.** Not part of the links, but a bot that never blocks is easy to read. Leave it out (my suggestion, for
    now), or add a small block chance with a cooldown?
 
+## The owner's answers (2026-12-06)
+
+"Yes, as suggested": the plan is agreed with every suggestion as written. The 1v1 arena bot and the fill bots use the
+links on Normal. The Spar trainer stays Plain, and the Clash dummy is never touched. No kit skills for bots in this
+pass: that's a plan of its own later. No blocking for now.
+
 ## About my suggestions
 
 The structure (a state machine with a weighted pick, reaction floors, the gap in each threshold, the one dial for
