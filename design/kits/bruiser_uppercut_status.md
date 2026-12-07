@@ -1,6 +1,21 @@
 # Bruiser uppercut (BrzUp): status, 2026-12-07
 
-## Attempt 20: in progress (posed in the live Blender window)
+## Plan v3 written, waiting for the owner (no attempt 21 until it is agreed)
+- `design/kits/kit_moves_redo_plan.md` section 4.1 was rewritten before any more keys (the planning-first rule, 2026-12-07). New tools:
+  - `study/masterclass/tools/leg_room.py`: what R6 legs allow;
+  - `uppercut_study.py`: the pros' uppercuts frame by frame;
+  - `legs_in_game.py`: the game's live leg code applied, now with a yaw column.
+- Facts checked in code:
+  - The hit is on frame 11 (0.14 windup times 1.3; `applyOverrides`).
+  - A hit freezes the contact pose for 5 to 7 frames.
+  - The player can act again from about frame 27 after a miss, or about 21 after a hit.
+  - The game's `Legs.bend` erases foot pivots and slides feet that sit in front of the hips.
+- Three questions are open: the uppercut keeping its own legs, the contact height, and how much the feet may move.
+
+## Attempt 20: thrown away
+Why it failed as a whole: the plan asked for bent knees with planted feet. Attempt 20's load moved the hips back 0.35 and sank them 0.65, so its legs left their sockets by 0.5 to 0.87, the right arm hit the rear leg, and in play the game's leg code slid the front foot 0.6 and erased the rear foot's 41-degree pivot. Rebuild from plan v3, not from this file.
+
+### What attempt 20 was (kept for the record)
 - Set up with `study/masterclass/tools/bruiser_up20_setup.py` (rig, foot/knee leg controls, stance on 0 and 44, GameCam and SideCam). Keys are set on the bones and controls in Blender and judged in GameCam/SideCam renders. Saved as `animations/hand/bruiser_BrzUp.blend` (git-ignored); every key is recorded in `study/masterclass/out/bruiser/BrzUp_keys20.json`.
 - Done and checked: the hit blocked from the game camera first (fist beside and above the head on the right, tall column, rear foot turned 45 on its ball and slid 0.4, front leg nearly straight); parts key on their own frames (chest 6/11/18/24/32, head 7/12/18/26/34, right arm 8/10/11/19/24/32/40, left arm 6/12/20/30, legs 7/11/18/24/29/34); the hold is one small rise (0.33) and settle; fist fastest on the hit; roughness 2.6-2.8; feet on the floor (lean lift was double-counted once, fixed); knee rule holds.
 - Open problem, the load: with the chest turned away and sunk, a right arm hanging close by the hip lands on the rear leg's top (0.25 deep), because the game-bent stance keeps the leg tops forward of the hips. Clearing it so far needed a wide fist (2.8 out, the flaw named in attempt 19) or a visible shoulder slide. Next: tuck the leg tops back toward the hip sockets in the load (also the bodystats leg-gap flag), then drop the fist close by the hip.
