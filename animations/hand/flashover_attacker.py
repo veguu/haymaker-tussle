@@ -1,4 +1,4 @@
-"""InfUlt (Flashover), the ATTACKER, keyed in BLENDER (Eclipse dropped 2026-12-06; no copied clip). Build 5.
+"""InfUlt (Flashover), the ATTACKER, keyed in BLENDER (Eclipse dropped 2026-12-06; no copied clip). Build 6.
 
   blender.exe -b --factory-startup --python-exit-code 1 --python animations/hand/flashover_attacker.py -- <tag>
 
@@ -32,20 +32,21 @@ from hand_actions import curve, key_values, new_clip  # noqa: E402
 bc = P.bc
 TAG = sys.argv[sys.argv.index("--") + 1] if "--" in sys.argv else "A3"
 GO, APPEAR, HIT, BOOM, RELEASE, END = 18, 41, 47, 101, 119, 176
+DRIVE = (44, 46)   # the drive runs through these keys
 PARTS = ("Torso", "Head", "Right Arm", "Left Arm", "Right Leg", "Left Leg")
 
 # ---------------------------------------------------------------- the feet (root space: x right, z back)
 # per leg: (frame, (x, z), toe turn, lift above the floor)
-STANCE = {"Left Leg": ((-0.62, -0.02), 6), "Right Leg": ((0.62, 0.62), -18)}
+STANCE = {"Left Leg": ((-0.66, -0.02), 3), "Right Leg": ((0.66, 0.62), -4)}   # small toe turns: the thighs clear
 LF, RF = (-0.80, 0.26), (0.85, 0.52)              # the strike stance: front foot under its hip, rear foot back
-FOOT_TRACK = {
-    "Left Leg": [(0, STANCE["Left Leg"][0], 6, 0), (GO, STANCE["Left Leg"][0], 6, 0), (29, STANCE["Left Leg"][0], 6, 0),
-                 (30, LF, 6, 0), (APPEAR, LF, 6, 0), (44, LF, 10, 0), (HIT, LF, 16, 0), (75, LF, 16, 0),
-                 (BOOM, LF, 15, 0), (RELEASE, LF, 15, 0), (130, LF, 17, 0), (END, LF, 12, 0)],
-    "Right Leg": [(0, STANCE["Right Leg"][0], -18, 0), (GO, STANCE["Right Leg"][0], -18, 0),
-                  (29, STANCE["Right Leg"][0], -18, 0), (30, RF, -10, 0), (APPEAR, RF, -10, 0), (44, RF, -12, 0),
-                  (HIT, RF, -15, 0), (75, RF, -15, 0), (BOOM, RF, -14, 0), (RELEASE, RF, -14, 0), (148, RF, -14, 0),
-                  (156, (0.80, 0.45), -12, 0.12), (164, (0.74, 0.36), -10, 0), (END, (0.74, 0.36), -10, 0)],
+FOOT_TRACK = {   # the feet pivot with the hips (turn about 0.7 of the torso's), so the thighs never cross
+    "Left Leg": [(0, STANCE["Left Leg"][0], 3, 0), (GO, STANCE["Left Leg"][0], -9, 0), (29, STANCE["Left Leg"][0], -9, 0),
+                 (30, LF, -20, 0), (APPEAR, LF, -20, 0), (43, LF, -20, 0), (44, LF, -8, 0), (HIT, LF, 24, 0), (75, LF, 25, 0),
+                 (BOOM, LF, 24, 0), (RELEASE, LF, 24, 0), (130, LF, 26, 0), (END, LF, 15, 0)],
+    "Right Leg": [(0, STANCE["Right Leg"][0], -4, 0), (GO, STANCE["Right Leg"][0], -13, 0),
+                  (29, STANCE["Right Leg"][0], -13, 0), (30, RF, -24, 0), (APPEAR, RF, -24, 0), (43, RF, -24, 0), (44, RF, -12, 0),
+                  (HIT, RF, 20, 0), (75, RF, 21, 0), (BOOM, RF, 20, 0), (RELEASE, RF, 20, 0), (148, RF, 19, 0),
+                  (156, (0.80, 0.45), 16, 0.12), (164, (0.74, 0.36), 13, 0), (END, (0.74, 0.36), 11, 0)],
 }
 SWITCH = 30  # inside the vanish
 
@@ -53,13 +54,15 @@ SWITCH = 30  # inside the vanish
 G = P.GUARD
 POSES = {
     0: dict(G, fist=("guard", (0, 0, -0.22)), head=(-3, 8), h=-0.064),
-    10: dict(G, lean=8, turn=-16, fist=("guard", (0.02, 0.12, -0.18)), head=(4, 12), h=-0.07),   # looks at the lit fist
+    10: dict(G, lean=8, turn=-16, fist=("guard", (0.12, 0.04, -0.2)), head=(4, 12), h=-0.07),   # looks at the lit fist
     GO: dict(G, lean=11, turn=-20, fwd=0.05, fist=("guard", (0.14, 0.04, -0.16)), head=(0, 12), h=-0.1),
-    APPEAR: dict(lean=10, bank=3, turn=-30, fwd=0.0, side=0.04, fist=(155, -52, 1.0),            # set: arm back at the hip
+    APPEAR: dict(lean=9, bank=2, turn=-32, fwd=0.0, side=0.04, fist=(28, -11, 0.62),             # set: shoulder back, arm level
                  left=("aim", 25, -45, 0.95), head=(5, 20), h=-0.056),
-    44: dict(lean=11, bank=2, turn=0, fwd=0.08, side=0.0, fist=(110, -50, 1.0),                   # the shoulder drives
+    43: dict(lean=9.5, bank=2, turn=-34, fwd=-0.02, side=0.04, fist=(30, -11, 0.58),            # a last coil
+             left=("aim", 22, -44, 0.95), head=(5, 22), h=-0.06),
+    44: dict(lean=10, bank=2, turn=-12, fwd=0.06, side=0.02, fist=(20, -10, 0.60),                  # the shoulder drives
              left=("aim", 60, -50, 0.95), head=(5, -13), h=-0.055),
-    46: dict(lean=11, bank=1, turn=22, fwd=0.16, side=-0.02, fist=(8, -12, 1.05),                 # arriving fast
+    46: dict(lean=10.5, bank=1, turn=20, fwd=0.17, side=-0.01, fist=(4, -8, 0.82),               # arriving fast
              left=("aim", 125, -50, 0.97), head=(6, -36), h=-0.03),
     HIT: dict(lean=10, bank=0, turn=30, fwd=0.20, side=-0.03, fist=(-3, -8, 1.10),                # level, in the chest
               left=("aim", 145, -48, 0.98), head=(-1, -46), h=-0.035),
@@ -67,8 +70,8 @@ POSES = {
              left=("aim", 148, -47, 0.98), head=(-0.5, -47), h=-0.04),
     60: dict(lean=13, bank=1, turn=33, fwd=0.28, side=-0.04, fist=(-3, -7.5, 1.12),                # the ring opens: a shove
              left=("aim", 160, -40, 0.98), head=(-2, -48), h=-0.055),
-    75: dict(lean=13.5, bank=0.5, turn=31.5, fwd=0.27, side=-0.03, fist=(-3, -7.5, 1.11),            # pressing on
-             left=("aim", 156, -43, 0.98), head=(-1.5, -47), h=-0.05),
+    75: dict(lean=14.5, bank=1, turn=33.5, fwd=0.30, side=-0.035, fist=(-3, -7, 1.10),             # pressing on
+             left=("aim", 160, -39, 0.98), head=(-2, -48), h=-0.068),
     100: dict(lean=17, bank=1.5, turn=34, fwd=0.33, side=-0.04, fist=(-3, -4, 1.06),               # all his weight in it
               left=("aim", 165, -35, 0.98), head=(-2, -49), h=-0.085),
     104: dict(lean=8, bank=-2, turn=28, fwd=0.20, side=-0.02, fist=(-3, -10.5, 1.10),                # the boom jolts him back
@@ -82,9 +85,9 @@ POSES = {
     140: dict(lean=10, bank=0, turn=30, fwd=0.24, side=-0.03, fist=(0, 2, 1.12),                  # watches it fly
               left=("aim", 156, -45, 0.97), head=(-8, -46), h=-0.03),
     158: dict(lean=7, bank=-1, turn=24, fwd=0.16, side=-0.02, fist=(8, -20, 1.05),
-              left=("aim", 142, -52, 0.96), head=(-11, -38), h=-0.03),
+              left=("aim", 150, -48, 0.96), head=(-11, -38), h=-0.03),
     END: dict(lean=5, bank=-1, turn=18, fwd=0.10, side=-0.01, fist=(15, -45, 1.0),                # the arm comes down
-              left=("aim", 118, -56, 0.95), head=(-9, -32), h=-0.01),
+              left=("aim", 112, -55, 0.95), head=(-9, -32), h=-0.01),
 }
 
 # ---------------------------------------------------------------- the life layer (additive: degrees, studs)
@@ -153,7 +156,10 @@ for f in sorted(POSES):
     report[f] = (round(h, 3), round(tip[1] + 3, 2), round(-tip[2], 2))
 for fc in bag.fcurves:
     for p in fc.keyframe_points:
-        p.handle_left_type = p.handle_right_type = "AUTO_CLAMPED"
+        fr = int(round(p.co[0]))
+        p.handle_left_type = p.handle_right_type = "AUTO" if fr in DRIVE else "AUTO_CLAMPED"
+        if fr == HIT:   # the hand arrives at full speed (a landing), then stops in the chest
+            p.handle_left_type = "VECTOR"
     fc.update()
 
 # ---------------------------------------------------------------- the life layer (additive NLA strip)

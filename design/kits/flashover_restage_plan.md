@@ -589,3 +589,14 @@ through the hold. The hold has no sway layer: a shove when the gold ring opens (
 lean 17, the hand 0.2 deeper), the boom jolts him back (104), the arm pushes through at 126, then lowers while the head
 lifts to follow the throw. Heights typed by hand about 0.06 above the nearer leg's reach (the pros' leg-top gap).
 Checks: no limb through another beyond 0.02, soles within 0.03, no still, rear leg top 0.26 into the hip over 35 frames.
+
+**Attacker build 5 thrown away (reviewer RESTART).** Why it failed as a whole: its entry was still the gut punch's (the fist
+cocked at the hip swinging up 1.2 studs in three frames into the chest; Benimaru's arm is level), and its feet and toe turns
+put the thighs 0.15-0.25 inside each other on every frame (my overlap check had skipped the leg pair). Build 6: the arm is
+level from the reappearance, drawn back with the shoulder (the torso turned away, the arm tucked) and driven straight in
+by the turn and the reach; feet wider with small toe turns; every pair of parts checked on every frame, legs included.
+Build 6 checks: the hand stays level (3.08-3.20 up) from 41 to 47 and drives 0.85 -> 2.86 ahead over frames 43-47 at about
+0.6 studs a frame, landing at full speed (the contact key's arriving handle is Vector) and stopping in the chest. The feet
+pivot with the hips (toe turn about 0.7 of the torso's turn), which cleared the thighs: leg against leg at most 0.04 on any
+frame (0.12-0.26 in build 5). No limb through another beyond 0.02; soles within 0.03. The press 60-100 moves slowly (the
+torso under 0.008 studs a frame from 65), kept as the reference's hold.
