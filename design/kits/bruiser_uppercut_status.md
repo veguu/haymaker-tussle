@@ -1,8 +1,27 @@
 # Bruiser uppercut (BrzUp): status, 2026-12-07
 
-**State:** attempt 16 is a rebuild from the plan, body first (attempt 15 was thrown away on the reviewer's RESTART, below). It is keyed in BLENDER and was sent to the owner as a film and a sheet. The `piece-reviewer` agent is running on it.
+**State:** attempt 17 is keyed in Blender with a foot-and-knee rig, sent to the owner, and the `piece-reviewer` is running on it.
 
-## Attempt 16 (the rebuild)
+## Attempt 17
+- Why 16 failed as a whole (the owner: "whats with the legs?"): its legs were worked out from the chest on every frame, so they never acted. They had no bend, no drive and no heel, and the front foot was in front of its knee half the time.
+- Feet planted (the owner, 2026-12-07: "Keep feet planted"), where the GAME shows the stance's feet. The game bends every leg live (Core/Legs.bend), measured by `study/masterclass/tools/bruiser_stance_bent.py`.
+- Poses: `study/masterclass/tools/bruiser_up.py`. The legs are designed per beat: knees keyed where the feet are, a leaning leg standing on its toe, and the hips' height set by the legs.
+- Keying: `blender -b --factory-startup --python-exit-code 1 --python study/masterclass/tools/bruiser_up_blender.py -- BrzUp` (repo root). Each leg has a Foot and a Knee control; the leg stands on the foot (Copy Transforms) and aims at the knee (Damped Track).
+- Checks:
+  - `knees.py`: no foot in front of its knee on any frame.
+  - The soles are on the floor within 0.013 on every frame.
+  - The legs move with the torso: 0.97, the same as the bank's punches.
+  - The fist's speed peaks on the hit: 0.75, 0.80, 1.03, then 0.54, 0.20, 0.12.
+  - Roughness is 0.057 per peak.
+  - No arm goes through the body.
+  - Lean 30 and head turn 41: both nearer the pros' 35+ and 47+, but still under them.
+- Known:
+  - The hit is about at stance height, not above it. An R6 leg is 2 studs long and the stance legs are nearly straight, so the rise is from the deep load back up.
+  - Leg gap 0.49 is the game's own bent stance (its front leg's top sits a stud forward).
+  - Smooth stops at 6 (the load's turnaround) and 17 (the top of the hold).
+  - Right arm roll: 24 degrees at 8.
+
+## Attempt 16 (thrown away: the legs)
 - Why 15 failed as a whole: it was built as an arm moving over a body that stays crouched. 16 plans the body (turn, lean, bank, height) first, plants the legs on the floor from it on every frame, and only then places the fist in the world.
 - Poses: `study/masterclass/tools/bruiser_up.py`. Body terms and fist targets per key. The legs are rigid sticks with the soles fixed on the stance's spots; the leg top slides in the hip, which is how R6 shows a knee bend. It refuses any key where a leg leaves its hip or an arm leaves its shoulder.
 - Keying: `blender -b --factory-startup --python-exit-code 1 --python study/masterclass/tools/bruiser_up_blender.py -- BrzUp` from the repo root. Chest, head and arms are keyed at the key poses, with Auto handles through 9 to 12. The legs are solved on every frame from the evaluated chest.
