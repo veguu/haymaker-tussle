@@ -38,6 +38,10 @@ PARTS = ("Torso", "Head", "Right Arm", "Left Arm", "Right Leg", "Left Leg")
 # the legs on their plain clip keys (no foot lock): the same retime with the legs left as the clip has them (R4f)
 FKSRC = json.load(open(os.path.join(ROOT, "study", "masterclass", "out", "tempest", "R4f_eclipse_fk_legs.json")))
 FKSRC = next(x for x in FKSRC if x["id"] == "new")["keys"]
+# B7: the clip ends on the Tempest's rebuilt stance (S2, animations/hand/tempest_stance_blender.py: same body and foot spots, the
+# front leg leaning forward so its foot is behind its knee); its legs are the stance's legs from 44
+NEWST = json.load(open(os.path.join(ROOT, "study", "masterclass", "out", "tempest", "S2.json")))
+NEWST = next(x for x in NEWST if x["id"] == "new")["keys"][0]["poses"]
 
 
 def cfm(cf):
@@ -50,6 +54,8 @@ def src(part, f):
     """The approved body (R4p) for the torso, head and arms; the clip's own legs (R4f) before the stance."""
     if "Leg" in part and f < 44:
         return cfm(FKSRC[min(f, 48)]["poses"][part]["cf"])
+    if "Leg" in part:
+        return cfm(NEWST[part]["cf"])
     return cfm(SRC[min(f, 48)]["poses"][part]["cf"])
 
 
@@ -149,19 +155,14 @@ STANCE = part_root(END)
 FLOOR = {lg: min(c.y for c in corners(STANCE[lg])) for lg in ("Left Leg", "Right Leg")}
 torso_joint_stance = JF["Torso"][0] @ src("Torso", END)  # the torso bone's frame at the stance, root space
 
-ctl = {}
+ctl, hips = {}, {}
 for side, lg in (("L", "Left Leg"), ("R", "Right Leg")):
     # the hip point: where the stance leg's top sits, carried by the torso bone
     hipbase = empty("HipBase." + side, None)
     c = hipbase.constraints.new("COPY_TRANSFORMS")
     c.target, c.subtarget = rig, "Torso"
     hip = empty("Hip." + side, hipbase, Matrix.Identity(4), 0.2, "SPHERE")
-    # keyed at the body's key frames: the top of the clip's OWN leg (its legs slide at the hip, as R6 legs do), in the
-    # torso bone's frame, so the legged rig follows the approved clip and only the foot is held
-    for f in sorted(set(BODY) | {4, 6, 9, 26}):
-        tj = JF["Torso"][0] @ src("Torso", f)
-        hip.location = tj.inverted() @ (part_root(f)[lg] @ Vector((0, 1, 0)))
-        hip.keyframe_insert("location", frame=f)
+    hips[lg] = hip  # keyed below (B7), once the foot spots are known
     # the foot control: origin at the sole centre, turned only about the vertical (its heading), keyed by hand below
     sole = empty("Foot." + side, BASE, Matrix.Identity(4), 0.6, "CIRCLE")
     sole.rotation_mode = "XYZ"
@@ -199,54 +200,63 @@ def key_foot(lg, f, pos, yaw, last):
     return yaw
 
 
-# the keys: positions from what is already keyed (the clip's own landing and legs, the stance's feet); see keys4q in the
-# session's notes. Heights are set by the snap below.
+# ---------------------------------------------------------------- B7: the feet and the hips, as one leg performance
 FK = {f: part_root(f) for f in range(END + 1)}
 sole_of = lambda m: m @ Vector((0, -1, 0))
-L1 = sole_of(FK[12]["Left Leg"])
-R1 = sole_of(FK[34]["Right Leg"]) + Vector((0, 0, 0.7))
+top_of = lambda m: m @ Vector((0, 1, 0))
 HOME = {lg: sole_of(STANCE[lg]) for lg in FLOOR}
-# B6, hop in place: the standing (left) foot hops up (the clip's own height) and comes down ON ITS STANCE SPOT, and stands
-# there, turning with the body, to the end; the kicking (right) foot comes back from the kick in the air and sets down on ITS
-# stance spot. Neither foot steps after landing. ("toward", k): the clip's own sole at that frame, k of the way to the spot.
 HL, HR = HOME["Left Leg"], HOME["Right Leg"]
+# Both feet start where the game shows them after the hook (on their stance spots: the game's live legs hold them there), so
+# the clip takes the legs over with no jump. Left: hops straight up off its spot (the clip's own height) and comes back down on
+# it at contact; it stands there, turning with the body, to the end. Right: rises off its spot into the clip's own kick (its own
+# leg from 7 to 24), then is pulled back close under its hip, round the outside of the standing leg (not through it, not out to
+# the clip's old landing spot), and set down on its spot. (frame, spot, lift, heading); lift None = the clip's own height.
+OWN = "own"
 PLAN = {
-    "Left Leg": [(6, "own", None), (8, ("toward", 0.6), 0.9), (10, ("toward", 0.9), 0.35), (12, HL, 0), (15, HL, 0), (18, HL, 0),
-                 (21, HL, 0), (28, HL, 0), (34, HL, 0), (40, HL, 0), (44, HL, 0), (48, HL, 0)],
-    "Right Leg": [(28, "own", None), (31, "own", 0.4), (34, ("toward", 0.55), 0.35), (37, ("toward", 0.85), 0.15), (40, HR, 0),
-                  (44, HR, 0), (48, HR, 0)],
+    "Left Leg": [(0, HL, 0, "home"), (3, HL, 0.25, "home"), (7, HL, 0.9, OWN), (10, HL, 0.35, OWN), (12, HL, 0, OWN)]
+                + [(f, HL, 0, OWN) for f in (15, 18, 21, 24, 28, 32, 36, 40)] + [(44, HL, 0, "home"), (48, HL, 0, "home")],
+    "Right Leg": [(0, HR, 0, "home"), (3, OWN, None, OWN), (5, OWN, None, OWN), (7, OWN, None, OWN),
+                  (24, OWN, None, OWN), (25, OWN, None, OWN), (26, OWN, None, OWN),
+                  (29, Vector((0.55, 0, -2.0)), 0.7, OWN), (33, Vector((0.75, 0, -0.6)), 0.35, "half"),
+                  (36, Vector((0.95 * HR.x + 0.0375, 0, 0.95 * HR.z - 0.03)), 0.05, "home"), (37, HR, 0, "home"),  # just over its spot, then down: no skid
+                  (40, HR, 0, "home"), (44, HR, 0, "home"), (48, HR, 0, "home")],
 }
-LAND = {("Left Leg", 12), ("Right Leg", 40)}
+LAND = {("Left Leg", 12), ("Right Leg", 37)}
+INFL = {"Left Leg": ((0, 1.0), (END - 1, 1.0), (END, 0.0)),
+        "Right Leg": ((0, 1.0), (5, 1.0), (7, 0.0), (24, 0.0), (27, 1.0), (END - 1, 1.0), (END, 0.0))}
 for lg, keys in PLAN.items():
     last = None
-    plant = L1 if lg == "Left Leg" else R1
-    for f, what, lift in keys:
+    for f, what, lift, turn in keys:
         own = FK[f][lg]
-        yaw = heading(own)
-        if isinstance(what, str) and what == "own":
-            pos = sole_of(own)
-        elif isinstance(what, tuple):
-            a = sole_of(own); pos = a + (HOME[lg] - a) * what[1]
-        elif isinstance(what, str) and what == "down":  # most of the way over, still up: it lands as it arrives (the 31 key is the clip's own, lifted to 0.4: the knee pulls the foot back high)
-            a = sole_of(FK[31][lg]); pos = a + (plant - a) * 0.85
-        elif isinstance(what, str) and what == "pass":  # half way home, turned half way to the stance
-            pos = (plant + HOME[lg]) / 2; yaw = (yaw + heading(STANCE[lg])) / 2 if last is None else None
-        elif isinstance(what, str) and what == "home":
-            pos = HOME[lg].copy(); yaw = heading(STANCE[lg])
-        else:
-            pos = what.copy()
-        if yaw is None:  # passing: half way between the last key's heading and the stance's
-            h = heading(STANCE[lg])
-            while h - last > math.pi: h -= 2 * math.pi
-            while h - last < -math.pi: h += 2 * math.pi
-            yaw = (last + h) / 2
+        pos = sole_of(own) if isinstance(what, str) else what.copy()
+        h_own, h_home = heading(own), heading(STANCE[lg])
+        if last is not None:
+            while h_home - last > math.pi: h_home -= 2 * math.pi
+            while h_home - last < -math.pi: h_home += 2 * math.pi
+        yaw = h_own if turn == OWN else h_home if turn == "home" else (last + h_home) / 2
         last = key_foot(lg, f, pos, yaw, last)
-# the lock comes on over a few frames as each foot's control takes the leg, and goes off on the stance's own leg keys
-for lg, on in (("Left Leg", ((4, 0.0), (6, 1.0), (END - 1, 1.0), (END, 0.0))), ("Right Leg", ((26, 0.0), (29, 1.0), (END - 1, 1.0), (END, 0.0)))):
+for lg, on in INFL.items():
     c = ctl[lg][1]
     for f, v in on:
         c.influence = v
         c.keyframe_insert("influence", frame=f)
+# The hip points (in the torso bone's frame): the top of the clip's own leg. The STANDING left leg's is slid forward along its
+# own toes until its foot sits 0.12 behind its top (the stance's own value; the pros' fighting stances: 0.03 to 0.46), at most
+# 0.6 (the pros' furthest). From 44 both are the stance's own tops.
+WAY = lambda m: (lambda w: Vector((w.x, 0, w.z)).normalized())(-(m.to_3x3() @ Vector((0, 0, 1))))
+SLIDES = {}
+for lg, hip in hips.items():
+    for f in sorted(set(BODY) | {k[0] for k in PLAN[lg]}):
+        top = top_of(FK[f][lg])
+        if lg == "Left Leg" and f < 44:  # through the hop too, so the lean builds without a jump
+            way = WAY(FK[f][lg])
+            s = max(0.0, min(0.6, (HL - top).dot(way) + 0.12))
+            top = top + way * s
+            SLIDES[f] = round(s, 2)
+        tj = JF["Torso"][0] @ src("Torso", f)
+        hip.location = tj.inverted() @ top
+        hip.keyframe_insert("location", frame=f)
+print("LEFT HIP SLIDES:", SLIDES)
 
 
 def fcurves_of(obj):
@@ -271,7 +281,7 @@ for _ in range(4):
     for lg, keys in PLAN.items():
         sole = ctl[lg][0]
         ys = [fc for fc in fcurves_of(sole) if fc.data_path == "location" and fc.array_index == 1][0]
-        for f, what, lift in keys:
+        for f, what, lift, _turn in keys:
             if lift is None or f >= END:
                 continue
             scene.frame_set(f)
