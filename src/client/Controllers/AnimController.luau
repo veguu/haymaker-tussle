@@ -157,6 +157,9 @@ local OFF_WEIGHT = 0.001 -- a looping track stays running and in step, without s
 local SWING_FADE = 0.033
 local SLAM_HOLD_MAX = 3 -- longer than any dive
 local SLAM_FADE = 0.08
+-- studs a body may move in one frame beyond what its speed explains before it counts as moved by the server
+-- (a respawn, a return to the station or the lobby), not as having fallen there
+local TELEPORT_STUDS = 10
 local ROOT_HEIGHT = 3 -- an R6 body's middle above the floor it stands on
 -- From here on, running off takes the legs back from these clips (0.2 s after the fist lands).
 local FREE_AFTER: { [string]: number } = {
@@ -325,7 +328,10 @@ type Fighter = {
 	floorHitAt: number,
 	wasAirborne: boolean,
 	lastRise: number,
-	fallPeak: number, -- the fastest fall (studs/s, down) of this time in the air
+	fallPeak: number, -- the fastest fall (studs/s, down) since the body last stopped going up
+	ownLandingAt: number, -- when a move that shows its own landing began (OwnLanding): a slam dive, a leap
+	lastRootAt: Vector3?, -- where the body was last frame, to tell a fall from a move by the server
+	lastRootTime: number,
 	wasBraking: boolean,
 	brakeSpeed: number,
 	tiltAxis: Vector3,
@@ -402,6 +408,9 @@ local function setUpFighter(model: Model): Fighter?
 		wasAirborne = false,
 		lastRise = 0,
 		fallPeak = 0,
+		ownLandingAt = -math.huge,
+		lastRootAt = nil,
+		lastRootTime = 0,
 		wasBraking = false,
 		brakeSpeed = 0,
 		tiltAxis = Vector3.xAxis,
@@ -932,6 +941,22 @@ local function updateFighter(model: Model, dt: number)
 		end
 	end
 
+	-- A body the server moved (a respawn, a return to the station or the lobby) did not fall where it arrives:
+	-- what it fell before is forgotten, so neither landing below plays there.
+	local lastAt = fighter.lastRootAt
+	local elapsed = now - fighter.lastRootTime
+	if
+		lastAt
+		and (root.Position - lastAt).Magnitude
+			> velocity.Magnitude * elapsed * 1.5 + TELEPORT_STUDS
+	then
+		fighter.fallPeak = 0
+		fighter.lastRise = 0
+		fighter.wasAirborne = false
+	end
+	fighter.lastRootAt = root.Position
+	fighter.lastRootTime = now
+
 	-- Coming down hard, unless the floor's arrival already had its own moment.
 	local land = fighter.tracks.Land
 	if
@@ -945,17 +970,27 @@ local function updateFighter(model: Model, dt: number)
 		land:Play(KICK_FADE, math.max(still, cfg.LandWeightMin), 1)
 	end
 	-- A HARD landing (Core/Moves.landingKeep): its own look (FxController:HardLanding), judged by the fastest
-	-- fall of the time in the air and not by the landing clip's test above. The frame the body is seen down,
-	-- most of the fall is already gone: a fall at 148 read 76 there, and often under the clip's own threshold,
-	-- so nested inside it the hard landing was missed (2026-12-07).
-	if fighter.wasAirborne and not airborne and not onFloorHit then
+	-- fall since the body last stopped going up, not by the landing clip's test above. The frame the body is seen
+	-- down, most of the fall is already gone: a fall at 148 read 76 there, and often under the clip's own
+	-- threshold, so nested inside it the hard landing was missed (2026-12-07). Three things are not hard landings
+	-- (the code review, 2026-12-07): a body the server moved (a respawn, a return to the station or the lobby: it
+	-- did not fall there, so its fall is forgotten); a move that shows its own landing (a slam dive, the Pounce,
+	-- the Flip: OwnLanding), or any swing playing as it lands; and a fall older than a re-launch or a wall stick's
+	-- hold (the count starts again whenever the body stops falling).
+	local inMove = fighter.swingName ~= nil
+		or fighter.heldSwing ~= nil
+		or now - fighter.ownLandingAt < SLAM_HOLD_MAX
+	if fighter.wasAirborne and not airborne then
 		local fell = math.max(fighter.fallPeak, -fighter.lastRise)
-		if fell >= CombatConfig.Movement.HardLandFallSpeed then
+		if not onFloorHit and not inMove and fell >= CombatConfig.Movement.HardLandFallSpeed then
 			Knit.GetController("FxController"):HardLanding(model, fell)
 		end
+		fighter.ownLandingAt = -math.huge -- the move's own landing has come
 	end
 	watchTurn(model, velocity, now)
-	fighter.fallPeak = if airborne then math.max(fighter.fallPeak, -velocity.Y) else 0
+	fighter.fallPeak = if airborne and velocity.Y < -1
+		then math.max(fighter.fallPeak, -velocity.Y)
+		else 0
 	fighter.wasAirborne = airborne
 	fighter.lastRise = velocity.Y
 
@@ -1294,6 +1329,7 @@ end
 --- A slam: the arched fall, held until updateFighter sees the floor coming (a fall has no fixed length). A kit whose
 --- clip has no such pose plays it from the click.
 function AnimController:Slam(model: Model)
+	self:OwnLanding(model)
 	self:HoldSwing(model, "Slam", SLAM_FADE)
 	local fighter = fighters[model]
 	local held = fighter and fighter.heldSwing
@@ -1302,6 +1338,16 @@ function AnimController:Slam(model: Model)
 		return
 	end
 	fighter.slamUntil = os.clock() + SLAM_HOLD_MAX
+end
+
+--- `model` began a move that shows its own landing (a slam dive; a leaping skill with its own touchdown, such as the
+--- Beast's Pounce or the Trickster's Flip). Its next touchdown is not also a plain hard landing
+--- (FxController:HardLanding), which would stack a second floor effect and camera kick on the move's own.
+function AnimController:OwnLanding(model: Model?)
+	local fighter = model and fighters[model]
+	if fighter then
+		fighter.ownLandingAt = os.clock()
+	end
 end
 
 --- The dash ended without its punch.

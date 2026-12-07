@@ -546,13 +546,14 @@ function FxController:HardLanding(character: Model, fall: number)
 		return
 	end
 	local _, show = MoveFxScale.ofSpeed(MoveFxConfig, fall)
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = { character }
-	local down = workspace:Raycast(root.Position, Vector3.new(0, -8, 0), params)
-	if down then
+	-- Off with the other new movement looks (Dash.MoveFxOn): the review failed this rebuild too (2026-12-07).
+	if moveFxOn() then
+		-- The floor under the body, past every fighter and effect (a landing beside someone stays on the floor);
+		-- a body landing on a ledge's lip, its middle past the edge, still gets it at its feet.
+		local floor = FxKit.floorUnder(root.Position, 8, { character })
+			or root.Position - Vector3.yAxis * 3
 		local least = CombatConfig.Movement.HardLandFallSpeed
-		LandingFx.play(down.Position, (fall - least) / least)
+		LandingFx.play(floor, (fall - least) / least)
 	end
 	if character == Players.LocalPlayer.Character then
 		self:CameraKick(0.25 * show)
@@ -1005,11 +1006,13 @@ function FxController:KitMove(character: Model, skillId: string, direction: Vect
 		Sfx.play("dash", root, PITCH_VARY, { pitch = 0.7, volume = 0.9, cut = 0.5 })
 		Sfx.play("bump", root, 0, { pitch = 0.7, volume = 0.7 })
 	elseif skillId == "Pounce" then
-		-- The landing's slam is shown when the server says it landed (KitLanded).
+		-- The landing's slam is shown when the server says it landed (KitLanded), so it is no plain hard landing.
+		Knit.GetController("AnimController"):OwnLanding(character)
 		BeastFx.pounce(root, way, 0.5)
 		Sfx.play("swing_heavy", root, PITCH_VARY, { pitch = 1.2, volume = 0.8 })
 		Sfx.play("propel", root, PITCH_VARY, { pitch = 0.9, volume = 0.6 })
 	elseif skillId == "Flip" then
+		Knit.GetController("AnimController"):OwnLanding(character) -- it lands with its own look (TricksterFx.land)
 		TricksterFx.flip(root, 0.5)
 		Sfx.play("dash", root, PITCH_VARY, { pitch = 1.6, volume = 0.7, cut = 0.35 })
 		whenLanded(character, root, function(at)

@@ -313,3 +313,24 @@ The wall push-off comes from ox-Uq 3:44 to 3:46: Yuta runs along a curved dome w
 The kick-off and the turn come from mI8k 0:59.6 to 1:02.4: every footfall on the ramp throws grey dust as streaks smeared BACK along the surface, a big white crescent hoop goes round him as he speeds up, and a white cloud bursts behind his kick-off on flat ground. kJpq 0:39.4 to 0:40.6 adds that the rocks a dash kicks up hang in the air after the body has gone.
 
 Until the rebuilds exist these looks are off (`CombatConfig.Dash.MoveFxOn = 0`); the moves keep their sounds and camera kicks.
+
+### Hard landing, attempt 2 (2026-12-07): thrown away
+
+Attempt 2 was built as `src/client/Fx/LandingFx.luau` and filmed in play. It had two layers. The first was the library's thin ring (PfThinRing), lying flat on the floor and opening over 0.4 s. The second was the stone smoke (the DustBlast original's "Cloud1"), thrown outward along the floor from a short upright cylinder and slowed by drag so it would hang for about two seconds. A 57-stud drop called it with a fall of 140 and a 16-stud drop with 80.
+
+The reviewer said RESTART, and I agree. Why it failed as a whole: 12 to 24 large camera-facing smoke sprites thrown from random points at floor level can never make one merged, low, wide band. They give separate clumps with bare floor between them, a lopsided spread that changes every landing (right in the heavy take, left in the light one), and ruler-straight seams where the sprites cut into the floor. They also stand about a body height tall. The ring stayed at full brightness until it was half gone (Brightness 2 with full light emission), so it vanished in its last frames instead of fading. It was typed into an empty emitter, not copied from a pro original. And the ring and the dust were two unconnected events: in the reference the cloud is born at the ring's edge, all the way round. The look is off again behind `Dash.MoveFxOn`; the camera kick stays.
+
+What the plan missed, so the next plan must say it:
+
+- **The structure.** In mI8kcuIM4zA 2:10.7 to 2:13 the cloud is born at the white ring's edge, evenly all the way round, then grows into one continuous wall that stays. Where the dust goes has to be set on purpose (even round the point), not left to a few random throws.
+- **Enough overlap to merge.** The pro original that already does this, DustBlast, throws about 56 smoke particles in a flat 360-degree spread (16 layers of 3 to 5 each), plus a ring of upright sheets that move outward (its "SmokeSide" layers, facing their motion), plus flat blast rings that open to 25 to 35 studs on the floor ("Transparenct Blast", "Wind" layers). Attempt 2 threw 12 to 24.
+- **Clear of the floor.** A camera-facing puff whose middle sits at height h, seen from a camera pitched down by an angle a, keeps its bottom edge above the floor only while h is at least half its size times cos(a). The puffs must rise with their size, not sink.
+- **A fade that shows.** The ring's brightness and transparency curve must let it fade over most of its life.
+- **One reference.** mI8k's slam alone has the ring and the ring of cloud. ox-UqSuAV4w is dropped from this effect.
+- **Its source.** Start from the pro original (DustBlast as a whole, edited), not from empty emitters and not from the Cloud1 layer, which KitFx already records rising into curls and reading tan under any tint.
+
+The code reviewers also found faults in the landing DETECTION, fixed in place (they are code, not art): a slam dive and the Pounce and Flip landings also counted as hard landings, because the old `onFloorHit` guard is dead (nothing has written `floorHitAt` since the dive kick was removed); and a body the server put back on the floor after falling off "landed hard" where it reappeared, because the fall peak survived the move. Now AnimController forgets the fall of a body that moves further in one frame than its speed explains; counts the fall only since the body last stopped going down; and skips the hard landing while any swing plays or after a move that shows its own landing (`AnimController:OwnLanding`, called by the slam and by the Pounce and Flip). The floor under a landing comes from `FxKit.floorUnder`, which looks past every fighter and effect.
+
+Attempts thrown away so far: two (attempt 1, the flat dash band and the Quake smoke; attempt 2, the thin ring and the thrown Cloud1).
+
+The body's landing pose is still the old Land clip. A deep landing crouch made in Blender is being planned (the Saitama landing, ErXfj3sbIfU 3:12.7).
