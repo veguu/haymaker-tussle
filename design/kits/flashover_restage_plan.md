@@ -523,3 +523,25 @@ Build 8 is three copied clips meant for Eclipse, so it was not sent for review. 
 - no clip on disk folds forward onto a gut blow: HeavyHitAnim, hurt_1 (9922603631) and every Hit1/Hit2/Hit3 tip back.
 
 The beats, poses and acceptance checks above still stand. Both bodies (and the camera) are to be keyed by hand in Blender: the attacker from the blue punch (YSf3yNcJFyA) and the Type Soul teleport gut punch; the target folded a little onto the fist, held, then thrown in the JoJo flight (IB0EXAeJWms 107.8 to 109.3 s). They reach the game through the project's exporter.
+
+### Attacker keyed by hand in Blender: stopped mid-build (2026-12-06, wrap-up before midnight)
+
+`animations/hand/flashover_attacker.py` (punch_clip's method; saves `flashover_attacker.blend`, sheets in `animations/hand/out/`).
+Blocked and splined, not yet reviewed:
+- The stance runs 0 to 18, and the body is hidden 18 to 41. The feet switch at frame 30, which is hidden: that switch is all of the sole slide and twist the checks report.
+- At 41 he reappears coiled with the fist at the hip. It drives up into the stomach and lands at 47 at 2.36 studs (the fastest frame is the contact, 0.96 studs a frame).
+- The fist stays buried, within 0.1, through 119.
+- After that the arm carries up, and he holds and watches the throw to 176.
+
+Fixed on the way:
+- The first split put the rear foot out of a leg's reach, so the leg lay flat and floated 0.95.
+- The hip-tilt solver jumped between two answers on the wide stance, so the fist leapt 0.88 in single frames. The tilt now follows the previous frame.
+
+Left to do, in order:
+1. The rear foot lifts up to 0.19 in the follow-through (120 to 137) and 0.16 at the strike (44 to 46). Decide whether that heel lift is wanted, or bring the feet in.
+2. The hold (51 to 121) and the last 38 frames keep the fist near-still by design. Check that the body's life (lean, head, off arm) reads on film.
+3. Render the real-speed video (`-- video`). Run the piece-reviewer on it with the blue punch sheet (`%TEMP%\claude-yt\YSf3yNcJFyA\z\blue_body.jpg`) and this plan.
+4. Key the target the same way: upright, folded a little onto the fist, held, then thrown in the JoJo flight.
+5. Camera keyed in Blender, then the exporter.
+
+Checks that do not apply to a cutscene clip: the game-camera visibility, and guard-pose ends.
