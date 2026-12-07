@@ -33,3 +33,17 @@
 - 14: an L-shaped fist path (a rigid arm swung from hanging to standing points straight forward halfway).
 
 Also fixed in Eclipse's helper: a "carry" leave speed, and the bake collector, which was cutting quotes at piece joins. Neither matters now that Eclipse is dropped.
+
+## REVIEWER VERDICT on attempt 15: RESTART (came in after the wrap-up)
+Why it failed as a whole: it was built as an arm moving over a body that stays crouched. Rebuild with the vertical motion planned first, then check the legs against the floor, then pose the arm.
+- The hips sink from the coil through the hit and the hold (-0.66 coil, -0.56 hit, -0.60 hold) instead of the legs driving up to a tall line on frame 11. Plan the rise first: down in the load, up through the drive to the tall line on 11, settle in the recovery.
+- The rigid legs aimed at pinned foot spots push the feet up to 0.68 below the floor (y -3) while the hips sink.
+- Frames 0 and 44 don't match `BrzStance`'s legs (left leg turned 23.6 degrees, feet 0.3 low), so the clip pops at both handoffs. Use the stance's own legs on the first and last frame.
+- The fist is fastest on frame 10, not on the hit (frame 11).
+- At the hit the fist sits right behind the head from the game camera; it must show from behind.
+- The left hand is held out at the side. The plan says it stays in guard by the chin.
+- The follow-through goes 1.7 studs over the head; the plan's hold is about 0.3 above the hit.
+- In the recovery the arm comes down first, where the plan says last.
+- The reviewer also failed "typed numbers by a script" and "patched between attempts". Under the owner's Blender rule, key the poses in Blender by hand from the references rather than generating them in bruiser_pose.py.
+- Smaller: the coil turn is 21 degrees (the plan says about 30), the head turns 32 degrees (pros 47+), the lean peaks at 25 degrees (pros 35+), and the fist goes behind the hip on frame 7.
+- Not checked: feel at the game camera, and the handoff in the game.
