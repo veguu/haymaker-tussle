@@ -80,6 +80,10 @@ third layer.
 
 ### The dash is a little too strong: it goes too far
 
+> **Replaced 2026-12-07 by `design/push-dash-plan.md`.** The owner: "the dash shouldnt be a speed boost, but rather a
+> PUSH in the direction you are going". The numbers below were the cut for the old boost dash; they are kept only as
+> the worked-out record of why it went too far.
+
 Your answer (2026-12-07): "the dash goes too far, particularly the running one with 100". So this is about distance,
 not speed or how often.
 

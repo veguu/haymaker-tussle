@@ -1,0 +1,195 @@
+# The dash as a push: design plan
+
+Design plan, 2026-12-07, for your review. Nothing is built. It answers what you said after the distance cut:
+
+> "yes, but also i think were going at it the wrong way. the dash shouldnt be a speed boost, but rather a PUSH in the
+> direction you are going as if you were suddenly propelled. the propulsion must be heavy and also controllable."
+
+References you sent: the Solo Leveling "Dash" skill short (`Dbm6SBghSTk`) and Sung Jinwoo vs the Ant King
+(`IrHTT2IEKpE`). This plan **replaces the dash parts of `design/impact-and-windup-plan.md`** (its "dash is a little too
+strong" cut and the boost numbers in Part 1). Your "yes" to "a third shorter at 100" is kept as the size target: the
+push below is tuned so a dash at 100 travels about a third less than today. Your latest words win where they clash with
+older ones: in `design/run-and-keys-plan.md` you said "pressing shift will sorta boost your speed temporarily". That
+boost is what this plan removes, so I am reading your new words as replacing it.
+
+Saved notes I followed: the dash pose row in the vault's `63 VFX Creation/VFX Reference Library.md` (your five dash
+videos of 2026-11-27 and your words "the body should be compressed before the leap, like a runner bracing for a sprint
+or a swimmer", "legs placed forward in front of the torso"); `memory/movement-realistic-curved-not-linear` (speed
+builds and decays, nothing floats); `memory/knockback-bumper-car-slide` (the A/D steering you already liked on the
+knock); `memory/dont-jump-to-extremes`.
+
+---
+
+## What is wrong now, and how to tell
+
+Today's dash is not a push. It is a **path the game drives you along**. On the press the code works out a straight line
+(your travel, or the way you face from rest), a length (the burst speed times 0.22 s), and a speed curve along it; then
+for 0.22 s it sets the body's velocity every frame to whatever the curve says. Your keys do nothing during it: you
+cannot bend it, you cannot brake it, it cannot be pushed off course. When the line ends, the game hands you a running
+speed of at least 75 (the boost) and lets that coast down.
+
+You can tell it is a path in three ways, all of which you have felt:
+
+1. **It has no weight.** A real push puts force into a body and the body *carries* it. Here nothing is carried: the
+   body is on rails, and the moment the rails end it switches to a different rule (the boost). There is no single
+   moment where the force goes in and then the body lives with it.
+2. **It isn't controllable.** For a fifth of a second you are a passenger. Then you are running again.
+3. **It goes too far at speed**, because the boost keeps whatever speed you had (worked out in the other plan: about
+   185 studs in 2.2 s from 100).
+
+## What the references show
+
+I read both videos frame by frame (the short at 15 frames a second; the fight scanned at 3 a second, then the
+push-offs at 12). They are anime, so their timing is stretched for drama; what I take from them is the *order of
+events and where the weight shows*, not the seconds.
+
+**The short (Dbm6SBghSTk), the "Dash" skill:**
+
+- **The load.** He drops into a sprinter's crouch: knees deep, body folded forward, one hand near the floor, the back
+  foot planted hard behind him (2.4–4.8 s, held for drama). Nothing moves yet. Then thin white wind streaks lift off
+  his back, the first sign of the release (4.0 s).
+- **The push.** The camera goes to the foot: it drives down and back, and **the floor breaks under it**: cracks, slabs
+  lifting, chips flying back (6.6–7.1 s). The force is shown going *into the ground*, not as a glow on the body.
+- **The flight.** The next wide shot already has him tiny and far away (7.1–7.3 s): most of the distance is covered in
+  the first instant. In the launch close-up (10.4–11.0 s) his body is almost horizontal, head first, arms swept back,
+  radial speed lines round him.
+- **The stop.** He arrives with one leg thrust out in front and the heel dug in, skidding, with sparks and grit
+  thrown up off the heel (11.6–11.9 s). He does not ease to a stop: he *brakes*, and the brake is a visible effort.
+
+**The Ant King fight (IrHTT2IEKpE):**
+
+- At about 4:54–5:05 Jinwoo dashes in low with his daggers: body tilted far forward, close to the floor, and the
+  ground behind him bursts into rock and dust as he leaves.
+- At 1:41–1:45 it is the Ant King being flung, not Jinwoo dashing, but it shows the same weight from the other side:
+  he hits the floor, bounces, and **skids with his claws dug in**, rocks kicked up, a long dust wake. A heavy body
+  keeps going and has to be dragged to a stop. (This also belongs with the "hit that lands" part of the other plan.)
+- I could not find a side-on shot where Jinwoo's position can be read frame by frame, so the speed curve below is my
+  own physics, checked against your "a third shorter" answer, not measured from these clips.
+
+**What I take from them:** a push is *load → one shove → carried speed → a braking stop*. The force is shown at the
+feet and the floor. The speed is highest at once and the rest of the move is the body carrying it and fighting to
+shed it.
+
+---
+
+## The intended result, beat by beat
+
+### Beat 1: the load (0.08 s, the windup from the other plan)
+
+On the press, the body drops into a short sprinter's crouch: hips down about half a stud, torso tipped forward,
+the back foot planted. The speed you had keeps going through it (you don't stop to crouch; a running body crouches
+into its stride). This is the readable "something is coming" you asked for, and the window the other plan opens for
+combo presses. 0.08 s is the starting value; the reference holds it far longer, but that is anime drama, and a dash
+must stay a dodge.
+
+### Beat 2: the shove (one instant)
+
+At the end of the load the game **adds speed to the body** along the way you are going. Not "sets you to a speed",
+not "moves you along a line": it adds a push to the velocity you already have, the way a kick off a wall would. The
+push goes in over 0.05 s (three frames), so the start reads as a drive off the foot rather than a teleport.
+
+- From a run at 50: the push takes you to **130 studs/s**.
+- From faster: the push still adds up to 80, but the result is capped at **130**. So a dash at 100 reaches 130, not
+  180. This is what cuts the long dash at speed.
+- From rest: the push is **100 studs/s** in the way you face (a little bigger than the running push, because there is
+  no running speed under it).
+
+At the shove, the floor takes the force: a dust burst kicked backwards off the planted foot (the approved
+`SwirlPuff` dust, from the library), and the camera's FOV kick from the other plan. No glow on the body.
+
+### Beat 3: the carry (about 0.8 s)
+
+From here the body is **yours, not the game's**. It is moving fast, and two things act on it:
+
+- **Drag that is heavier the faster you go.** Every second it loses 40 studs/s, plus 2.5 × whatever it is above the
+  running speed. At 130 that is 240 studs/s lost per second; near 50 it is only about 40. So the top speed falls off
+  quickly and then the body glides the last part back to a run. That curve is what makes it feel like a heavy body
+  carrying a shove, rather than a rocket that burns and stops.
+- **Your keys.** The body turns toward the key you hold, at the turn rate the running already uses at that speed
+  (125 °/s at 100 and above, faster as it slows). So you can bend a dash into an arc, but at full speed the arc is
+  wide: a heavy body doesn't turn on the spot. Holding against your travel brakes it at the normal brake rate
+  (110 studs/s per second, on top of the drag), so you can cut a dash short if you see you'll overshoot or fly off
+  the edge. Letting go of every key does not stop it; it carries on with the drag alone.
+
+The body leans into the push: torso tipped forward, low, legs reaching, as in your dash-pose references. How far it
+leans follows the speed, so the lean comes up on the shove and settles as it slows.
+
+### Beat 4: the brake (the last 0.15 s or so)
+
+When the speed falls back near a run, the body **plants a foot forward and skids**: leg thrust ahead, heel dug in,
+torso pulled back up, a short grit trail off the heel. Then you are running at 50 (or standing, from a standing dash)
+with **no boost left over**. If you pushed against your travel, the brake pose comes in early and the skid is longer.
+
+### What this gives, worked out (starting values, all on the Feel tab)
+
+I ran the numbers above through a small simulation (1/240 s steps). These are the distances to compare with today:
+
+- **From a run at 50:** you are back at running speed after about 0.8 s, having gone about **22 studs further** than
+  you would just running (today: about 28 further, with the boost).
+- **At 100:** about **134 studs in 2.2 s** (today about 185): about 27 % less, close to the third you agreed to.
+- **From rest:** about **30 studs**, over about 0.85 s (today 50 in 0.2 s). This one shrinks the most, because a
+  standing dash today is a 0.2 s blink and a push from rest naturally travels less. If it feels too short, the
+  standing push (100) is the one number to raise.
+
+The settings: `Dash.Push` 80, `Dash.PushMax` 130, `Dash.StandingPush` 100, `Dash.PushOnset` 0.05,
+`Dash.Drag` 40, `Dash.DragPerSpeed` 2.5. The burst, taper, BoostExit and ExitSpeedShare settings go away.
+The cooldown stays 1.8 s.
+
+---
+
+## What it needs from the project
+
+- **No Studio** for the rules. The push and the drag are a pure rule in `src/shared/Core/` with a spec (how much a
+  shove adds, the cap, the drag per step, the distance it covers, the brake), and the server checks the dash against
+  the same rule as it does today.
+- The client's movement code: the dash stops being a `Fly` (a path) and becomes a velocity it adds, then leaves to the
+  normal movement step with the drag and the turning switched on. The knock already works like this (a speed that
+  decays and A/D that steer it), so most of the machinery exists; I'd reuse it rather than write a second one. I
+  have not yet checked how cleanly the knock's code can be shared, so that is the first thing I'd read.
+- Things that ride on today's dash and must keep working: the dash attacks that catch a body on the path (they look
+  along the dash line; with a curved dash they must look along where the body actually went), the kit skills that
+  cut the end of a dash (`CutDash`), the wall stop, the edge of the ring, and the dash-to-skill cancel windows.
+- **Animation, in Blender:** three new pieces of body motion: the crouch load, the lean while carried (one pose,
+  blended by speed), and the foot-plant brake. They are made in Blender, following the dash-pose references, and
+  each one is checked on its own before the next.
+- **Effects, from the library only:** dust kicked back at the shove (the approved `SwirlPuff`), and a grit trail at
+  the braking heel. The speed lines from the other plan stay. No new effect is made from scratch.
+- **Studio** for the play test: dash from a run, from 100 and from rest; bend one into an arc; brake one short;
+  measure each distance against the numbers above.
+
+## What I'm unsure of
+
+- **Whether 130 feels fast enough.** Today's burst peaks at 175–250 for a few frames. A push that tops at 130 and
+  then carries may *feel* slower even though it is heavier. If it does, raise the cap a little, not the push.
+- **Steering might make it too safe.** A dash you can bend is easier to save from the edge. The turn rate at speed is
+  the limit; if dashes become a free escape, lower it for the dash only.
+- **The standing dash shrinking from 50 to 30 studs.** That is a big change to a move people may rely on as a dodge.
+- **The reference shows a much longer crouch** than 0.08 s. I kept the short one so the dash stays a dodge.
+
+## Questions for you
+
+1. **Which way does the push go?** I've written "the way you are going" (your travel, or the way you face from rest),
+   as you said. Should holding a different key at the press push you that way instead (a sideways or backward push),
+   or only ever along your travel?
+2. **Jumping out of a push:** if you press Space while carried, should the jump keep the push's speed (a long flying
+   jump), or should a jump end the push at running speed?
+3. **The standing dash** at about 30 studs: keep it shorter like that, or raise it nearer today's 50?
+
+## How you'd judge it
+
+- **Weight:** dash from a run with the camera behind. You see the crouch, then the body is shoved forward hard, dust
+  kicks back off the foot, and it then *carries* and slows, instead of stopping on a line. At the end the foot plants
+  and skids. Your words to check against: "as if you were suddenly propelled", "heavy".
+- **Control:** dash and hold A or D: the dash bends into a wide arc, not a sharp turn. Dash and hold S: it stops
+  short with a long skid. Let go of everything: it carries on and slows by itself. Your word: "controllable".
+- **Distance:** from 100, about 134 studs in 2.2 s (a third less than today); from a run, about 22 studs beyond running.
+  These are measured in Studio with the position read each frame, not judged by eye.
+- **No boost:** after any dash you are back at running speed, never above it.
+
+## Steps, and where Studio is needed
+
+1. No Studio: the rule in `Core/` with its spec; the client and server switched to it; the five checks.
+2. No Studio: the three body pieces in Blender (load, lean, brake), one at a time, each checked against the dash-pose
+   references before the next.
+3. Studio, one visit: measure the distances, try the steering and braking, film it at real speed from the game camera,
+   and check the dash attacks, the skill cuts and the ring edge still work. Then close the window.
