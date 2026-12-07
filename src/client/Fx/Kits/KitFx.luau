@@ -515,41 +515,6 @@ local function fireball(character: Model, root: BasePart, look: Vector3)
 	end)
 end
 
-local function combust(_character: Model, root: BasePart, _look: Vector3)
-	local cfg = specials.Combust
-	local start = root.Position
-	later(cfg.Startup, function()
-		local floor = floorAt(start)
-		-- REDO v2: the launch cracks the floor under it (the references' ground hits: solid chunks, a warm tint)
-		Crater.ring(floor, 1.4, 4.5, 9, 1.2, 0.8)
-		Crater.tint(floor, Color3.fromRGB(255, 140, 60), 0.28, 0.25, 40)
-		-- an artist's original pillar of fire, not layers of ours
-		PackFx.play("FirePillar", floor + UP * 3.9)
-		sound("fire_launch", root)
-		-- a fire trail off the feet while rising
-		every(0.45, function(t)
-			if not root.Parent then
-				return false
-			end
-			if math.floor(t / 0.05) ~= math.floor((t - 1 / 60) / 0.05) then
-				burst("Combust", CFrame.new(root.Position - UP * 2.5), {
-					L({
-						name = "trail",
-						tex = Lib.VsFlamePuffs,
-						size = { { 0, 1.6 }, { 1, 0.4 } },
-						life = { 0.3 },
-						colour = "light",
-						bright = 3,
-						emit = 0.6,
-						rot = { 0, 360 },
-					}),
-				}, 1, nil, 0.4)
-			end
-			return true
-		end)
-	end)
-end
-
 -- ---- FROST ---------------------------------------------------------------------------------------------------------
 
 local function glacier(_character: Model, root: BasePart, look: Vector3)
@@ -1081,74 +1046,6 @@ local function maul(_character: Model, root: BasePart, _look: Vector3)
 	end
 end
 
-local function beastLeap(_character: Model, root: BasePart, _look: Vector3)
-	local cfg = specials.BeastLeap
-	sound("swing_heavy", root, { pitch = 1.2, volume = 0.8 })
-	later(cfg.Startup, function()
-		burst("BeastLeap", CFrame.new(floorAt(root.Position) + UP * 0.2), {
-			rollDust(3.5, "deep", 0.6),
-		}, 1, nil, 0.7)
-		local wasUp = false
-		local params = solidParams()
-		every(cfg.WatchSeconds, function()
-			if not root.Parent then
-				return false
-			end
-			local grounded = workspace:Raycast(root.Position, Vector3.new(0, -3.6, 0), params)
-				~= nil
-			if not grounded then
-				wasUp = true
-				return true
-			end
-			if not wasUp then
-				return true
-			end
-			local floor = floorAt(root.Position)
-			-- REDO v2: the landing breaks the floor (TSB's downslam slabs, HBG's chunks)
-			Crater.ring(floor, 1.8, 5.5, 10, 1.4, 0.9)
-			Crater.throw(floor, 5, 26, 0.8)
-			burst("BeastLeap", CFrame.new(floor + UP * 0.3), {
-				flash(5),
-				groundRing(Lib.RingBurstInk, 1, cfg.Radius * 2.3, "dark", 0.5),
-				groundRing(Lib.RingBurstTwotone, 1, cfg.Radius * 2, "light", 0.45),
-				L({
-					name = "crack",
-					tex = Lib.VsCrack,
-					orient = "flat",
-					size = cfg.Radius * 1.4,
-					life = { 0.9 },
-					colour = "dark",
-					bright = 0,
-					emit = 0,
-					static = true,
-					transp = { { 0, 0 }, { 0.7, 0.3 }, { 1, 1 } },
-					z = -0.6,
-				}),
-				L({
-					name = "rocks",
-					tex = Lib.VsRocks,
-					size = { { 0, 0.9 }, { 1, 0.5 } },
-					life = { 0.5, 0.7 },
-					count = 8,
-					colour = "mid",
-					bright = 1.5,
-					emit = 0,
-					speed = { 18, 28 },
-					drag = 2,
-					spread = { 50, 50 },
-					accel = Vector3.new(0, -60, 0),
-					static = true,
-					spin = { 200, 400 },
-					z = 1,
-				}),
-				smoke(Lib.VsDust, 6, "deep", 0.8, 4),
-			}, 1, nil, 1)
-			sound("boom_low", root, { pitch = 1.1, volume = 0.9 })
-			return false
-		end)
-	end)
-end
-
 -- ---- DRAGON --------------------------------------------------------------------------------------------------------
 
 local DRAGON_FIRE = {
@@ -1569,9 +1466,10 @@ local function tackle(character: Model, root: BasePart, _look: Vector3)
 	end)
 end
 
+-- (The Inferno's Blastoff and the Beast's Pounce lost their effects with their moves in the ring-out rework of
+-- 2026-12-06: their replacements, the Jet Dash and the Claw Drag, show the dash gust until their own are made.)
 local PLAYERS: { [string]: (Model, BasePart, Vector3) -> () } = {
 	Fireball = fireball,
-	Combust = combust,
 	IceWall = glacier,
 	FrostDash = frostDash,
 	Twister = twister,
@@ -1579,7 +1477,6 @@ local PLAYERS: { [string]: (Model, BasePart, Vector3) -> () } = {
 	Feint = feint,
 	FlipTrap = flipTrap,
 	Maul = maul,
-	BeastLeap = beastLeap,
 	DragonBreath = dragonBreath,
 	Wingbeat = wingbeat,
 	Quake = quake,

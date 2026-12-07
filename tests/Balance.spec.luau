@@ -11,6 +11,7 @@ local Endlag = require("../src/shared/Core/Endlag")
 local GameConfig = require("../src/shared/Config/GameConfig")
 local Momentum = require("../src/shared/Core/Momentum")
 local HitRules = require("../src/shared/Core/HitRules")
+local KitThrow = require("../src/shared/Core/KitThrow")
 local Moves = require("../src/shared/Core/Moves")
 
 local C: any = CombatConfig
@@ -320,5 +321,50 @@ return {
 				)
 			end
 		end)
+	end,
+	-- THE RING-OUT REWORK (2026-12-06, design/kits/ringout_rework_plan_v1.md): every kit's R sends people off the map
+	-- and every kit's T is mainly movement, so an R throw carries 70 to 100 studs (Breath's last gout a little less,
+	-- its pour does the rest) and a T throw at most 55. Carry is Core/KitThrow's estimate, nobody resisting.
+	["ring-out rework: each kit's R throw carries 70 to 100 studs, each T throw at most 55"] = function()
+		local S = C.Specials
+		local airDecay = GameConfig.Movement.KnockbackAirDecay
+		local decay = C.Movement.KnockbackDecay
+		local function carry(out: number, up: number?): number
+			assert(out <= SKILL_CEILING, `a skill launches {out}, over the ceiling {SKILL_CEILING}`)
+			return KitThrow.carry(out, up or 0, 196.2, airDecay, decay)
+		end
+		local attacks = {
+			Barrage = carry(S.Barrage.LastLaunch, S.Barrage.LastUp),
+			Twister = carry(S.Twister.LastLaunch, S.Twister.LastUp),
+			Quake = carry(S.Quake.Launch, S.Quake.Up),
+			Fireball = carry(S.Fireball.Launch, S.Fireball.Up),
+			IceWall = carry(S.IceWall.Launch, S.IceWall.Up),
+			Feint = carry(S.Feint.Launch, S.Feint.Up),
+			Maul = carry(S.Maul.LastLaunch, S.Maul.LastUp),
+		}
+		for id, studs in attacks do
+			assert(studs >= 70 and studs <= 100, `{id} carries {math.floor(studs)} studs`)
+		end
+		local gout = carry(S.DragonBreath.LastLaunch, S.DragonBreath.LastUp)
+		assert(gout >= 50 and gout <= 100, `Breath's last gout carries {math.floor(gout)} studs`)
+		local moves = {
+			GutPunch = carry(S.GutPunch.Launch, 0),
+			Tackle = carry(S.Tackle.Launch, S.Tackle.Up),
+			Combust = carry(S.Combust.Launch, S.Combust.Lift),
+			BeastLeap = carry(S.BeastLeap.Launch, S.BeastLeap.Lift),
+			Wingbeat = carry(S.Wingbeat.Launch, 0),
+			FlipTrap = carry(S.FlipTrap.LastLaunch, S.FlipTrap.LastUp),
+		}
+		for id, studs in moves do
+			assert(studs <= 55, `{id} (a mobility move) carries {math.floor(studs)} studs`)
+		end
+	end,
+	["ring-out rework: the kits' mobility moves travel along the ground, not up"] = function()
+		local S = C.Specials
+		for _, id in { "Combust", "BeastLeap", "Wingbeat", "FlipTrap" } do
+			local cfg = S[id]
+			assert(cfg.Distance and cfg.Speed and cfg.Distance >= 20, `{id} runs at least 20 studs`)
+			assert(cfg.Up == nil, `{id} has no upward push`)
+		end
 	end,
 }

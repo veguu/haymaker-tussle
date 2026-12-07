@@ -873,7 +873,15 @@ function MovementController:_bind(
 		local x, z = Momentum.facing(state)
 		return Vector3.new(x, 0, z)
 	end
+	self._keysAim = function(): Vector3?
+		local x, z = worldInput(input)
+		if x == 0 and z == 0 then
+			return nil
+		end
+		return Vector3.new(x, 0, z)
+	end
 	trove:Add(function()
+		self._keysAim = nil
 		self._jump, self._fly, self._flying, self._aimSpot, self._facing = nil, nil, nil, nil, nil
 		self._launch, self._dive, self._diving = nil, nil, nil
 	end)
@@ -2106,6 +2114,12 @@ end
 --- The flat way the body is heading; nil with no body.
 function MovementController:Facing(): Vector3?
 	return if self._facing then self._facing() else nil
+end
+
+--- The flat way the movement keys point in the world (camera-relative, not unit); nil when no key is held or
+--- there is no body. The kits' mobility moves are aimed by it (design/kits/ringout_rework_plan_v1.md).
+function MovementController:KeysAim(): Vector3?
+	return if self._keysAim then self._keysAim() else nil
 end
 
 --- Blocking slows the body from this frame on, without waiting for the server's mark.
