@@ -29,9 +29,11 @@ function E.key(rigName,part,keys)
  for i=1,n-1 do local d=T[i]:Inverse()*T[i+1] local x,ang=d:ToAxisAngle() if ang>math.pi then ang=2*math.pi-ang x=-x end local mv=T[i+1].Position-T[i].Position ax[i]=T[i]:VectorToWorldSpace(x*ang)+mv*.6 D[i]=math.max(ax[i].Magnitude,1e-4) h[i]=keys[i+1][1]-keys[i][1] end
  local sp={} sp[1]=0 sp[n]=0
  for i=2,n-1 do local va,vb=D[i-1]/h[i-1],D[i]/h[i] local cos=ax[i-1].Unit:Dot(ax[i].Unit) if cos~=cos then cos=0 end local w=h[i]/(h[i-1]+h[i]) sp[i]=math.min(3*math.min(va,vb),va*w+vb*(1-w))*math.sqrt(math.max(0,cos)) end
- local out={}
+ local out={} local last
+ -- k[3]={leave,arrive}: speeds as multiples of the segment's average; leave "carry" leaves at the real speed the last segment arrived with
  for i,k in keys do local e
-  if i<n then local s0,s1=sp[i]*h[i]/D[i],sp[i+1]*h[i]/D[i] if k[3] then s0=k[3][1] or s0 s1=k[3][2] or s1 end e={style="Bezier",direction="InOut",bezier={1/3,math.clamp(s0/3,0,1),2/3,math.clamp(1-s1/3,0,1)}} else e={style="Sine",direction="InOut"} end
+  if i<n then local s0,s1=sp[i]*h[i]/D[i],sp[i+1]*h[i]/D[i] if k[3] then s0=k[3][1] or s0 s1=k[3][2] or s1 end
+   if s0=="carry" then s0=last and last*(D[i]/h[i])^-1 or sp[i]*h[i]/D[i] end last=s1*D[i]/h[i] e={style="Bezier",direction="InOut",bezier={1/3,math.clamp(s0/3,0,1),2/3,math.clamp(1-s1/3,0,1)}} else e={style="Sine",direction="InOut"} end
   table.insert(out,{track=tr,frame=k[1],space="RestDelta",value={kind="CFrame",components={T[i]:GetComponents()}},easing=e}) end
  return E.call("animation.set_keys",{keys=out})
 end

@@ -82,7 +82,8 @@ if __name__ == "__main__":
                 break
         if "BAKE" in got:  # a whole bake is too long for one reply: collect it in pieces
             size = int("".join(c for c in run("return #_G.BRZBAKE") if c.isdigit()))
-            got = "".join(run("return _G.BRZBAKE:sub(%d, %d)" % (a + 1, a + 15000)).strip().strip('"') for a in range(0, size, 15000))
+            piece = lambda r: r[r.index("<<") + 2:r.rindex(">>")]  # between markers: stripping quotes cut real ones at the joins
+            got = "".join(piece(run('return "<<" .. _G.BRZBAKE:sub(%d, %d) .. ">>"' % (a + 1, a + 15000))) for a in range(0, size, 15000))
         if "BAKE" in got:
             break
     if "BAKE" not in got:
