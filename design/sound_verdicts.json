@@ -19412,6 +19412,40 @@
     "study/masterclass/out/sfx/move1/woosh_gust_dash.wav"
    ],
    "source": "chat 2026-12-06, sort line from the private page 'Sound study round 3'"
+  },
+  {
+   "date": "2026-12-06",
+   "kind": "ladder",
+   "sure": true,
+   "reading": [
+    "limits"
+   ],
+   "source": "chat 2026-12-06, ladder line from part 2 of 'Sound study round 3'",
+   "words": "imp.attack best=3 ok=1-5 note=(weird scratch sound at the end) | pun.attack best=3 ok=2-4 | on=headphones",
+   "files": [],
+   "id": "ladder3-impact19-attack",
+   "verdict": "picked",
+   "theme": "fist",
+   "rung": "skill",
+   "what": "Combat Impact19, how hard the start is (only its first 0.1 s changed); as it is: rise 23 ms, front 4.1 dB over its body",
+   "note": "Best one step SOFTER (rise 89 ms, front 4.1 dB), accepted from 3 steps softer to one harder. 'Weird scratch at the end': on the softer steps the debris tail is relatively louder after loudness matching."
+  },
+  {
+   "date": "2026-12-06",
+   "kind": "ladder",
+   "sure": true,
+   "reading": [
+    "limits"
+   ],
+   "source": "chat 2026-12-06, ladder line from part 2 of 'Sound study round 3'",
+   "words": "imp.attack best=3 ok=1-5 note=(weird scratch sound at the end) | pun.attack best=3 ok=2-4 | on=headphones",
+   "files": [],
+   "id": "ladder3-punch2-attack",
+   "verdict": "picked",
+   "theme": "fist",
+   "rung": "m1",
+   "what": "HumanoidRoot punch2, how hard the start is (only its first 0.1 s changed); as it is: rise 26 ms, front 8.8 dB",
+   "note": "Best one step SOFTER (rise 53 ms, front 8.8 dB), accepted 2 to 4; the spiky 6 and 7 refused."
   }
  ],
  "references": [
@@ -19679,8 +19713,8 @@
    "about": "ladder round 3: how hard the start is, on Combat Impact19 (as it is: peak 4.1 dB over its body) and HumanoidRoot punch2 (as it is: 8.8 dB)",
    "expect": "Impact19 best at step 5 or 6 (peak 6.9 to 9.9 dB); punch2 best at 4 (as it is) or 3, and its 6 and 7 (16 to 17 dB, a bare click) refused",
    "why": "the fire hit was best at 7.9 dB and accepted 6 to 11; if the owner hears an absolute amount of front, the flat hit wants more and the already-punchy one wants none. If instead they pick 5 on both, 'one step harder' is a habit of the ladder, not a target",
-   "outcome": null,
-   "right": null
+   "outcome": "Both best one step SOFTER (step 3), both accept as it is; the fire hit was best one step harder. Neither a fixed amount of front (front at best: 7.9, 4.1, 8.8 dB) nor 'a bit harder than it is'. On sounds already marked good, the best start is within one step of the original every time",
+   "right": "wrong"
   },
   {
    "n": 24,
@@ -19754,6 +19788,28 @@
    "certain": false,
    "heard_on": "headphones",
    "note": "the sound itself was called bad; direction only"
+  },
+  {
+   "sound": "Combat Impact19",
+   "dial": "attack",
+   "best_step": 3,
+   "ok_steps": [
+    1,
+    5
+   ],
+   "certain": true,
+   "heard_on": "headphones"
+  },
+  {
+   "sound": "HumanoidRoot punch2",
+   "dial": "attack",
+   "best_step": 3,
+   "ok_steps": [
+    2,
+    4
+   ],
+   "certain": true,
+   "heard_on": "headphones"
   }
  ]
 }
