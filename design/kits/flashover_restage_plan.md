@@ -311,3 +311,10 @@ would be a straight-legged body with a dead arm. It passed the strict check only
 offered it without checking that. A scan of both clip banks (whole-body clips only, a right straight held at reach, forearm
 depth, heels) found no clean clip: the nearest is `punch3` (112178845159048, held 13 frames, forearms clear, but a heel
 0.25 in front of the knee). Not keyed; back to the owner.
+
+**Option B, build 4 (DashM1 with a re-keyed guard arm), failed the independent review: restart (2026-12-06).** Not keyed.
+The guard arm was a typed overlay with its own timing (it dropped during the cocked hold, then swung again with the punch),
+its end pose was set against the torso and on the leaning body lay flat along the back, frames 0 to 17 were frozen, and the
+time map gave the punch no build-up and a dead stop (flowcheck STIFF; the source FLOWS). Rebuild route: import DashM1 in
+Eclipse and retime its own keys (its keys at 10 and 15 are the coil and the contact), key the counter-pull inside the punch
+on a layer, judge each edited pose from the film camera, foot lock and root travel in Eclipse, film exactly what is keyed.
