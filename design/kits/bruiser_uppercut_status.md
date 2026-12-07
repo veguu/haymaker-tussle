@@ -1,6 +1,30 @@
 # Bruiser uppercut (BrzUp): status, 2026-12-07
 
-**State:** attempt 17 is keyed in Blender with a foot-and-knee rig, sent to the owner, and the `piece-reviewer` is running on it.
+**State (later, 2026-12-07):** attempt 17 failed review (RESTART) and is thrown away. Attempt 18 is waiting on one decision from the owner (below).
+
+## Attempt 17: reviewer verdict RESTART
+Why it failed as a whole: the hips' height was typed as a number and the legs were aimed to fit under it, so the hips never rose (0.10 below the stance at the hit) and the load's "bend" was the leg tops sliding 0.5 up into the torso.
+- Also found:
+  - Left arm into left leg (3-10), right fist into the thigh (6-8).
+  - A dead hold (13-20) and a dead tail (38-44).
+  - The fist rose 0.9 over the hit (the plan says about 0.3).
+  - The strike arm stalls at 5-6 and flips 67 degrees at 9-10.
+  - Typed poses.
+- Passed:
+  - Feet planted, and no foot in front of its knee on any frame.
+  - The rear heel lifts at the drive.
+  - The first and last frames match the stance.
+  - The fist shows from behind at the hit.
+  - The arm comes down last.
+- The reviewer's measuring scripts: scratchpad `rev17/`.
+
+## Attempt 18: legs first, and the limit it found
+`bruiser_up.py` now solves the body FROM the legs. Keyed: the chest's turn, lean and bank, and how far the front knee leads its foot (the depth of the bend). Solved: where the hips are (height included) and the rear leg, with both leg tops exactly in their hip sockets, so no leg slides in a hip.
+
+**What it measured.** The Bruiser stance's feet are 1.3 studs apart front to back. The game's stance already lets the front leg's top float a stud forward of the hips (Core/Legs.bend), because R6's own hips can't reach both feet.
+- At the hit the hips turn about 30 degrees through, which carries the rear hip socket about 1.3 ahead of the rear foot. A rigid 2-stud rear leg then has to lean about 45 degrees to reach it, and that holds the hips at or a little under the stance height (-0.02 to -0.10), even with both legs reaching out of the hips toward R6's rest.
+- With the feet planted, an R6 body can rise from a deep load back up to its stance height, but not above it.
+- Ways past this, for the owner: let the rear foot pivot or slide forward at the drive (not planted), let the rear leg's top float forward of the hip at the hit (the way the stance's front leg already does), or accept the stance height as the top of the rise.
 
 ## Attempt 17
 - Why 16 failed as a whole (the owner: "whats with the legs?"): its legs were worked out from the chest on every frame, so they never acted. They had no bend, no drive and no heel, and the front foot was in front of its knee half the time.

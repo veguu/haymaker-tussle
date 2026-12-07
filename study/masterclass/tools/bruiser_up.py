@@ -89,7 +89,9 @@ ARM0 = {a: T0_INV @ STANCE[a] for a in ("Right Arm", "Left Arm")}
 HEAD0 = T0_INV @ STANCE["Head"]
 SOLE = {leg: pt(STANCE[leg], (0, -1, 0)) for leg in ("Right Leg", "Left Leg")}     # the planted feet (world)
 TOP0 = {leg: pt(T0_INV @ STANCE[leg], (0, 1, 0)) for leg in ("Right Leg", "Left Leg")}  # the stance's knees (chest space)
-FLOOR = min(pt(STANCE[leg], (x, -1, z))[1] for leg in SOLE for x in (-.5, .5) for z in (-.5, .5))
+FLOORS = {leg: min(pt(STANCE[leg], (x, -1, z))[1] for x in (-.5, .5) for z in (-.5, .5)) for leg in SOLE}  # each foot's own floor
+FLOOR = min(FLOORS.values())
+HIP = {"Right Leg": np.array([0.5, -1.0, 0.0]), "Left Leg": np.array([-0.5, -1.0, 0.0])}  # R6's own leg tops (chest space)
 
 
 def torso_of(turn, lean, bank, fwd, side, drop):
@@ -104,12 +106,12 @@ def leg_planted(leg, lead, inward):
     sole = SOLE[leg]
     dx = -inward if leg == "Right Leg" else inward
     flat = np.array([dx, 0.0, -lead])
-    up = flat + np.array([0, math.sqrt(4.0 - flat @ flat), 0]); up /= np.linalg.norm(up)
+    up = flat + np.array([0, math.sqrt(max(4.0 - flat @ flat, 0.01)), 0]); up /= np.linalg.norm(up)
     x = np.array([1.0, 0, 0]); x = x - up * (x @ up); x /= np.linalg.norm(x)
     z = np.cross(x, up)
     m = np.eye(4); m[:3, 0], m[:3, 1], m[:3, 2] = x, up, z; m[:3, 3] = sole + up
     low = min(pt(m, (a, -1, b))[1] for a in (-.5, .5) for b in (-.5, .5))
-    m[1, 3] += FLOOR - low
+    m[1, 3] += FLOORS[leg] - low
     return m
 
 
@@ -139,19 +141,63 @@ def head_for(torso, turn, nod):
     return torso @ tr(pivot) @ ry(turn) @ rx(-nod) @ tr(tuple(-v for v in pivot)) @ HEAD0
 
 
+def solve_body(p, start=None):
+    """LEGS FIRST. The feet are planted and each leg is a rigid 2-stud block whose top is its hip socket (the stance's own,
+    moved by the key's `ride`: + = the top rides up into the hip, - = the leg reaches out of it toward R6's rest). Keyed: the
+    chest's turn, lean and bank, and the FRONT knee: how far it leads its foot (`front`, studs; the depth of the bend).
+    Solved: where the hips are (forward, sideways and how HIGH) and what the rear leg does, so that both leg tops sit exactly
+    in their sockets (the legs never slide in the hips). A deeper front knee lowers the hips; straightening it raises them."""
+    rot = ry(p["turn"]) @ rx(-p["lean"]) @ rz(-p["bank"])
+    k = p.get("home", 0.0)   # 0 = the game-bent stance's sockets, 1 = R6's own hips (the stance's left top floats a stud forward)
+    sock = {leg: (1 - k) * TOP0[leg] + k * HIP[leg] + np.array([0, p["ride"][i], 0]) for i, leg in enumerate(("Right Leg", "Left Leg"))}
+    ll = p["front"]
+
+    def resid(v):
+        x, y, z, lr, ir, il = v
+        t = tr((x, y, z)) @ rot
+        out = []
+        for leg, lead, inward in (("Right Leg", lr, ir), ("Left Leg", ll, il)):
+            out += list(pt(leg_planted(leg, lead, inward), (0, 1, 0)) - pt(t, sock[leg]))
+        return np.array(out)
+
+    v = np.array(start if start is not None else [T0[0, 3], T0[1, 3], T0[2, 3], 0.46, 0.0, 0.0], float)
+    for _ in range(300):
+        r = resid(v)
+        if np.abs(r).max() < 1e-7: break
+        J = np.zeros((6, 6))
+        for k in range(6):
+            d = np.zeros(6); d[k] = 1e-5; J[:, k] = (resid(v + d) - r) / 1e-5
+        step = np.linalg.lstsq(J, r, rcond=None)[0]
+        v = v - step * min(1.0, 0.1 / max(np.abs(step).max(), 1e-9))
+    x, y, z, lr, ir, il = v
+    return tr((x, y, z)) @ rot, {"Right Leg": (lr, ir), "Left Leg": (ll, il)}, float(np.abs(resid(v)).max())
+
+
 def pose(p):
-    torso = torso_of(p["turn"], p["lean"], p["bank"], p["fwd"], p["side"], p["drop"])
+    torso, legs, miss = solve_body(p)
     w = {"Torso": torso, "Head": head_for(torso, *p["head"])}
     w["Right Arm"], offR = arm_for(torso, 1, p["fist"], p["elbow"]) if p.get("fist") is not None else arm_for(torso, 1, nudge=((0, 0, 0), (0, 0, 0)))
     w["Left Arm"], offL = arm_for(torso, -1, nudge=p.get("left", ((0, 0, 0), (0, 0, 0))))
-    m = dict(offR=offR, offL=offL)
+    m = dict(offR=offR, offL=offL, miss=miss, fwd=float(T0[2, 3] - torso[2, 3]), side=float(torso[0, 3] - T0[0, 3]), rise=float(torso[1, 3] - T0[1, 3]))
     for leg in SOLE:
-        w[leg] = leg_planted(leg, *p["knee"][leg])
-        top = pt(np.linalg.inv(torso) @ w[leg], (0, 1, 0)) - TOP0[leg]      # the knee against the stance's, in the chest
-        m["up" + leg[0]] = float(top[1])                                    # + = the top rides up into the hip (a deeper bend)
-        m["gap" + leg[0]] = float(np.linalg.norm(top))                      # how far the top has slid in the hip from the stance's
-        m["heel" + leg[0]] = float(w[leg][1, 3] - 1 - FLOOR)                # how far the sole's centre is off the floor
+        w[leg] = leg_planted(leg, *legs[leg])
+        m["lead" + leg[0]], m["in" + leg[0]] = legs[leg]
+        m["tilt" + leg[0]] = math.degrees(math.acos(min(1.0, w[leg][1, 1])))
+        m["heel" + leg[0]] = float(w[leg][1, 3] - SOLE[leg][1] - 1)
     return w, m
+
+
+def overlap(w):
+    """the deepest any arm reaches into a leg or the other way round (studs): limbs never through each other"""
+    g = np.array([[x, y, z, 1] for x in np.linspace(-.5, .5, 5) for y in np.linspace(-1, 1, 9) for z in np.linspace(-.5, .5, 5)]).T
+    worst = 0.0
+    for a in ("Right Arm", "Left Arm"):
+        for b in ("Right Leg", "Left Leg"):
+            for p_, q_ in ((a, b), (b, a)):
+                at = (np.linalg.inv(w[q_]) @ w[p_] @ g)[:3]
+                depth = np.min(np.stack([.5 - np.abs(at[0]), 1 - np.abs(at[1]), .5 - np.abs(at[2])]), axis=0)
+                worst = max(worst, float(depth.max()))
+    return worst
 
 
 GRID = np.array([[x, y, z, 1] for x in (-0.35, 0, 0.35) for y in (-0.8, -0.4, 0, 0.3) for z in (-0.35, 0, 0.35)]).T
