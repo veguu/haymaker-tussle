@@ -1272,6 +1272,11 @@ function CombatService:Strike(attacker: Model, target: Model, spec: { [string]: 
 	return if defence.result == "break" then "break" else "hit"
 end
 
+--- Is this bot past the rest after its string's last punch (Combat.restOver)? Its uppercut waits for it as its punch does.
+function CombatService:BotRestOver(model: Model, now: number): boolean
+	return Combat.restOver(botRestUntil[model], now)
+end
+
 --- A punch by the test bot, which its own brain decides to throw. The same hit rules as a player's,
 --- but slower to land so it can be dodged. A `wild` swing goes wide and hits nobody, and pays for the
 --- miss like anyone else.

@@ -328,6 +328,7 @@ function MoveService:BotReady(model: Model, now: number, speed: number): (boolea
 		)
 	local uppercut = now - bot.lastUppercut >= cfg.Uppercut.Cooldown - tolerance
 		and not endlag:IsBusy(model, now)
+		and Knit.GetService("CombatService"):BotRestOver(model, now) -- an upgraded punch, so its string rest too
 	return dash, jump, uppercut
 end
 

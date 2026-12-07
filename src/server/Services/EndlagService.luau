@@ -98,6 +98,12 @@ function EndlagService:Start(
 )
 	local lock = locks[model]
 	local untilAt = Endlag.started(cfg, move, startAt, lead, lock and lock.untilAt)
+	if lock then
+		-- A new move uses up a landed punch's cancel, whichever lock ends later: kept or put back by Undo, the old lock
+		-- never lets a later move through as a hit-confirm (a skill during a dash punch thrown after the hit skipped its
+		-- cooldown that way; found in review 2026-12-06).
+		lock.landed = nil
+	end
 	if not lock or untilAt > lock.untilAt then
 		if lock then
 			lock.before = nil -- one step back is all an upgrade needs: no chain of old locks kept
@@ -112,7 +118,11 @@ end
 function EndlagService:Undo(model: Model, move: string, startAt: number)
 	local lock = locks[model]
 	if lock and lock.move == move and lock.startAt == startAt then
-		locks[model] = lock.before
+		local back = lock.before
+		if back then
+			back.landed = nil -- (its cancel went to the move undone: see Start)
+		end
+		locks[model] = back
 	end
 end
 
