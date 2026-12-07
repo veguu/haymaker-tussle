@@ -101,7 +101,7 @@ guy=fws.find("SekiroGuy"); gh=guy.find("HumanoidRootPart").props["CFrame"]; d=mi
 s=scene("AshinaOriginal",4,150,{"21":["Dash"],"41":["Up"],"51":["Down"]},Clip="Ashina"); body(s,guy,d); effects(s,{n:fws.find(n) for n in("Dash","Up","Down")},d)
 cam(s,[fc[i]+d[i] for i in range(3)],[fc[i]+d[i]-10*fc[5+3*i] for i in range(3)])
 # ---- mine
-for m in("fx_ink","fx_prism","fx_cube","fx_bloom","fx_cosmo","fx_cross","fx_thunder","fx_tidal","fx_inkrise","fx_dawn","fx_claw","fx_moon","fx_spike","fx_crossburn","fx_copies"):
+for m in("fx_ink","fx_prism","fx_cube","fx_bloom","fx_cosmo","fx_cross","fx_thunder3","fx_tidal","fx_inkrise","fx_dawn","fx_claw","fx_moon","fx_spike","fx_crossburn","fx_copies"):
     if os.path.exists("tools/%s.py"%m): __import__(m).add(sys.modules[__name__])
 # ---- scripts
 boom=rbx.load(D+"SlashboomOSjax.rbxl")[0]; T_={c:next(x for r in boom for x in r.walk() if x.cls==c) for c in("LocalScript","ModuleScript")}
