@@ -332,3 +332,26 @@ How this maps onto Flashover's frames:
 - The pull starts at the coil key (about 42) and peaks on the contact frame (47), on the same curve as the right arm.
 - The arm swings past the hip, outside the thigh.
 - It is judged in a screenshot from the film camera on the leaning body, not from numbers in torso space.
+
+### Build 5 (keyed in Eclipse from DashM1's own import) failed the independent review: restart (2026-12-06)
+
+Why it failed as a whole: DashM1's legs never step. Its dash is one leg tucked 1.4 studs up while the other hops, and its contact pose leans 42 to 70 degrees. The travel, the hold and the guard arm were added on top of that source frame, so the dash has no footwork and the hold reads as a statue.
+
+How it was built:
+- DashM1 was imported through FILE > Import to Rig and its own keys moved onto the beats.
+- The root travelled 7.6 studs on the Master Control track.
+- Foot lock from 42 (the front foot) and from 31 (the rear foot).
+- A roll-settle about the arm line, head and shoulder life, and continuous Bezier easing.
+
+What the reviewer found that is real:
+- The dash has no steps (the right foot is off the floor from 0 to 46).
+- The guard arm lies along the back on the leaning torso, and its big move lands a frame after contact, against P1.
+- Frames 0 to 18, 101 to 119 and 143 to 176 are near-frozen.
+- The fist meets about 2.6 studs up, against the chest's 3.0.
+- The head stays down to the end.
+- flowcheck rates it STIFF (the punch snaps from the hold and stops dead).
+- The foot is past the knee at 39 to 46 (raised) and at 31 to 33 and 47 to 51 (near the floor).
+
+What was MY pipeline's fault, not the animation's: `tools/fk.py` `still()` recentres the torso on every frame. The film and the npz the reviewer judged therefore showed no travel, and the planted feet appeared to skate. The bake does travel 8 studs, and both feet hold still from 62 to 176. Film travelling bodies from `eclipse.clip()` directly, not through `fk.still`.
+
+Open decision for the owner before build 6: the reviewer's route (new keyed steps under DashM1's upper body) is two halves of different bodies, which the standing rule "one real body in motion, never halves of two poses" forbids. So the source itself must change (a real clip that steps into a punch), or DashM1's hop-dash must be accepted.
