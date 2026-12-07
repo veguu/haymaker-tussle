@@ -287,3 +287,13 @@ All six are in code and pass the checks. They are not play-tested yet; this sect
 4. **Wall stick.** A knock of 55 studs/s or more that meets a wall head-on (facing at least 0.5) holds the body there for 0.4 s, then it drops. The body's own client holds it and asks the server (WallStuckRequest, no arguments). The server checks for a recent knock and a real wall, then tells everyone (WallStuck). Dummies stick on the server. The effect is rubble thrown from the wall, dust, a bump, a heavy thud and a camera kick within 80 studs.
 5. **Hard landing.** A fall of 75 studs/s or faster keeps half the running speed on landing and throws heavy floor dust sized by the fall. The body pose is still the old Land clip, so a deep landing crouch made in Blender is still owed.
 6. **Pull-back.** A hit launching at 70 or more, which you threw or took, widens the view: 6 degrees at 70, 12 at 105, at most 18. It goes out in the first fifth of 0.45 s and eases home. It is off with the shake setting.
+
+### Play test, 2026-12-07 (Studio, R15 test body, films in work/push-dash-films/)
+
+- **Push dash**: standing push 100, running push 117 to 119 from about 40, decaying to the run in about 0.3 s. The kick-off's white shockwave and heavy dust show.
+- **Floor streak: thrown away.** The stock ribbon filmed as two solid white planks lying on the floor, bending into an L at a push-off. It is off (Dash.FloorStreak = 0) until it is rebuilt from a reference.
+- **Wall push-off: works after a fix.** It reached a wall at about 60 to 90 and left at 107 along the new keys. First fault: the ray followed the heading, which the keys had already turned off the wall. It now follows the real velocity.
+- **Wall stick: works after two fixes.** A bot and the player are both held 0.4 s against the wall's face (it was 4 studs short). The player's request reached the server while the server's copy was still 17 studs out, so the server now waits up to 0.5 s for the wall. Everyone gets the broadcast. Its look is NOT judged: the film's camera missed it.
+- **Hard landing: works after a fix.** It ran only after a jump. Now any fall that lands (here 111 to 123 studs/s) halves the speed, rebuilt over about 0.5 s, with a heavy burst. The body pose is not judged: the R6 landing clip does not play on the R15 test body.
+- **Pull-back: the camera move is checked, the trigger is not.** Hit 80 gives +7.6 degrees, hit 140 gives +17.7. Each goes out in 0.1 s and is back at 70 in about 0.45 s. No real hit landed in the test place, so the HitConfirmed trigger is unplayed.
+- **Open flaw:** pale blue, glassy chunks fly at the push-off on a grey concrete pad. Their source is not found yet.

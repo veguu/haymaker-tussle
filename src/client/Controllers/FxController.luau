@@ -105,7 +105,7 @@ function FxController:PropelGust(character: Model, seconds: number?, power: numb
 	local share = if push then math.clamp(push, 0, 1) else charge
 	local dashSize, dashShow = MoveFxScale.ofShare(MoveFxConfig, share)
 	StepBurstFx.play(root.Position, dashSize, push ~= nil, dashShow)
-	if push then
+	if push and ((CombatConfig :: any).Dash.FloorStreak or 0) >= 0.5 then
 		-- THE FLOOR STREAK: a ribbon under each foot for the fast part of the push.
 		for _, names in { { "Left Leg", "LeftFoot" }, { "Right Leg", "RightFoot" } } do
 			local leg = character:FindFirstChild(names[1]) or character:FindFirstChild(names[2])

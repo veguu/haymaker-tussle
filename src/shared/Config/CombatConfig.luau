@@ -259,6 +259,9 @@ local CombatConfig = {
 		WallPushes = 1,
 		-- A SHARP TURN in a push: turning this many degrees within TurnBurstSeconds, going at least TurnBurstSpeed,
 		-- sets off a small shockwave the new way (the Igris arcs). Seen by everyone.
+		-- THE FLOOR STREAK under the feet (FxController:PropelGust). OFF (2026-12-07): the stock ribbon filmed as two
+		-- solid white planks lying on the floor, not a streak; thrown away, to be rebuilt from a reference.
+		FloorStreak = 0,
 		TurnBurstDegrees = 30,
 		TurnBurstSeconds = 0.25,
 		TurnBurstSpeed = 90,
