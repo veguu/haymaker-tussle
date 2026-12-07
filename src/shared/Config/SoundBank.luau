@@ -487,11 +487,16 @@ local SoundBank: { [string]: Entry } = {
 		name = "combat_weapon_whoosh4 (Trickster Feint evade)",
 		creator = "BWMixezz",
 	},
+	-- Beast's Maul: four claw rakes 0.13 s apart. 2026-12-07: the owner's one good from a blind barrage round
+	-- (sort-claw2-2), after every single-strike claw sound was marked bad for it ("all are single strikes? no
+	-- barrages"; the old Firefly sound, id 77158742323702, bad). A dense flurry, loud for 0.8 s; KitFx plays it ONCE
+	-- at the first rake. Its level relative to its peak is 3.1 dB above the old sound's, so `volume` is 0.75 x 0.70;
+	-- not yet heard in a play test.
 	["beast_rake"] = {
-		takes = { { id = 77158742323702, length = 1.1, start = 0, volume = 0.75 } },
+		takes = { { id = 116815008338657, length = 2.03, start = 0, volume = 0.53 } },
 		looped = false,
-		name = "HT beast_rake (Beast Frenzy claw)",
-		creator = "Haymaker Tussle (Adobe Firefly)",
+		name = "Jedah - Flurry SFX",
+		creator = "Roblox audio library",
 	},
 	["dragon_roar"] = {
 		takes = { { id = 135089079835301, length = 1.6, start = 0, volume = 0.6 } },

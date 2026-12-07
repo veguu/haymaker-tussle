@@ -1032,7 +1032,10 @@ end
 local function rake(root: BasePart, index: number, last: boolean)
 	-- the right hand swipes down to the left, the left hand down to the right; the last one is bigger
 	clawMarks(root, if index % 2 == 1 then -38 else 38, if last then 1.35 else 1)
-	sound("beast_rake", root, { pitch = 1 + index * 0.04 })
+	-- One flurry sound covers the whole barrage (the owner's pick, 2026-12-07), so it plays on the first rake only.
+	if index == 1 then
+		sound("beast_rake", root)
+	end
 end
 
 local function maul(_character: Model, root: BasePart, _look: Vector3)

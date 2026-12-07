@@ -52,6 +52,12 @@ In order of how often the game plays them and how strongly the owner reacted:
    Round claw1 (2026-12-07, 59 recorded, 18 sorted): 3 good, all candidates still to be picked in the role:
    drifter_claw_hit03 (133943067080826, "i want it to be more sharp"), slash_hit_impact (92188315735827),
    claw_tri3 (71234116852411, "a long heavy slash, could use more power"). The thudding claw hits I expected to win were bad.
+   BUT the role plays during Beast's Maul as FOUR rakes 0.13 s apart (CombatConfig Maul), and the owner re-marked all
+   18 bad for that: "all are single strikes? no barrages"; the three goods also lost the pick ("none of these fit a
+   multi strike"). Barrage round claw2 (49 recorded, 18 sorted): "most of these are not barrages"; one good,
+   jedah_flurry (116815008338657, a dense flurry of small strikes, loud for 0.8 s, tail to 1.6 s); ok: silk_triple,
+   lace_multi_slash ("a swing not hits"), slash_combo_b ("too slow between the hits"). If it goes in, the code plays
+   it ONCE at the first rake instead of on each rake.
 2. `wind_twister`: bad, "no impact, sounds like a spinning twist thing rather than a strong tornado". Words: "tornado", "whirlwind".
 3. `dragon_roar`: bad, "sounds like ur breathing... we want it exaggerated". Words: "dragon roar", "roar", "monster roar".
 4. `ice_wall`: bad, "no impact". The moment is a wall of ice bursting up. Words: "ice", "ice break", "ice wall", "earth wall".
@@ -77,7 +83,7 @@ the owner's open answers (countdown as voice, sounds or both; soft and friendly 
 
 1. Heavy punch landing: DONE (round hit1, then the pick: `m1_finish` is now victim impact).
 2. `wind_pop` and `swing_heavy`: DONE 2026-12-07 (section 1).
-3. `beast_rake`: round claw1 done, three goods; next a pick round against the current sound.
+3. `beast_rake`: rounds claw1 (single hits, wrong shape) and claw2 (barrages) done; one barrage good (jedah_flurry).
 4. The interface set, after the owner answers its questions.
 5. `wind_twister`, `dragon_roar`, `dragon_wing`, `ice_wall`: one round each.
 
