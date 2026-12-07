@@ -192,11 +192,16 @@ local function clearWhite(state: any)
 	end
 end
 
---- The ultimate is over, or was cut short: whatever is still up comes down (the white world, the burning fist).
+--- The ultimate is over, or was cut short: whatever is still up comes down (the white world, the burning fist, and
+--- the glow in the chest, which the boom takes away when it isn't cut short).
 function FlashoverFx.finish(state: any)
 	clearWhite(state)
 	for _, burning in state.fist or {} do
 		burning.Enabled = false
+	end
+	if state.chest then
+		state.chest:Destroy()
+		state.chest = nil
 	end
 end
 

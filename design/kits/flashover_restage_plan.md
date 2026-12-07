@@ -236,3 +236,46 @@ the owner for one reference of a body thrown by a blast.
   current game's throw is a typed pose, and neither clip list has one. So this one beat needs a reference from the
   owner (a body blown backwards by a blast, from a Roblox game for preference); everything up to the release does not
   wait for it.
+
+## The thrown body: references searched and one picked (2026-12-06)
+
+The owner: "just search a bunch of refs whether roblox or anime and pick the most fitting one or just analyze all of
+their info". Sheets are in `design/kits/out/flashover/thrown/`. These are references I found, not ones the owner sent.
+
+**What I looked at.**
+
+- *JoJo, Star Platinum sends DIO flying* (`IB0EXAeJWms`, 107.8 to 109.3 s). After the blow there is a hard cut to a
+  shot that travels with him for 1.1 seconds. He is laid back about 30 degrees from flat, head leading and thrown back,
+  back arched, both arms trailing down along the body toward the hips, the legs trailing behind in a split, one knee
+  bent up and one leg long. It is ONE pose for the whole shot: only the legs scissor a little and the arms drift. He
+  stays in the same place in the frame, about 70 % of its height, wrapped in a flame trail three times his own size,
+  while the background is nothing but streaking lines. Then a hard cut to a still, wide street: he comes in as a comet
+  with a tail, crosses the frame in four frames and ends in a dust burst.
+- *One Piece, Luffy and Charlos* (`IX2EfnTc_Eg`, 77.6 to 78.6 s). The victim tumbles past the lens and is out of the
+  frame in five frames; the shot stays on the puncher, who holds his follow-through, arm still out, for a full second
+  while the cloud settles. The thrown body is never posed at all.
+- *Heroes Battlegrounds, every finisher* (`8YLANmepaVo`): Detroit Smash (17 to 23 s), Azure Burst and Jet Burn (106 to
+  118 s). In all three the victim's body cannot be read once it is thrown: it is inside the blast, or a speck, and the
+  shots are of the shockwave dome, the dust trail torn along the floor, and the attacker. Roblox finishers sell the
+  throw with the camera and the trail, not with the body.
+- Downloaded but not gone through: a 34 minute Strongest Battlegrounds finisher test (`6uGGuoH9T8A`). The move's own
+  Benimaru reference shows no thrown body (above).
+
+**The pick: the JoJo flight, alone.** It is the only one that shows the body, it is a fire trail on a body thrown by
+one punch, and its two shots are exactly the two the owner chose for the release (a shot travelling beside the target,
+then the wide). What it gives this move:
+
+- The release shot (1.95 to 2.35 s here) is one held, laid-back pose with trailing limbs and small life in it, not a
+  tumble. The body does not need to act; it needs to be one clear shape inside a trail much bigger than itself.
+- The camera keeps the target still in the frame and lets the background streak. That is the travelling shot.
+- The wide after it wants a comet with a tail crossing fast, which is what the Roblox finishers also show. The body
+  there is a few pixels, so it reuses the same pose.
+- One difference, from where the blow lands and not from taste: DIO is hit in the head and goes head first. Flashover
+  goes off in the chest, so the chest leads and the head, arms and legs trail back toward the attacker.
+
+**Where the pose starts from.** The owner's `aerial backdash` clip (80112977402910) is a body leaning back in the air;
+its leaned-back frames are the starting point, set against the JoJo sheet in Eclipse. If it does not reach that shape,
+this is one held pose on the reacting fighter, copied from the sheet, with a slow scissor of the legs keyed on top.
+
+**The attacker meanwhile** holds his follow-through with the fist out (the One Piece shot), which the `DashM1` hold
+already gives.

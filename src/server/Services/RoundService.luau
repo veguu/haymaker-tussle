@@ -229,11 +229,10 @@ local function fillUp()
 		return
 	end
 	filling = true
-	local have = #Knit.GetService("DummyService"):FillBots()
 	local spots = lobbySpots(need)
 	task.spawn(function()
 		local ok, err = pcall(function()
-			Knit.GetService("DummyService"):SpawnFill(spots, have + 1)
+			Knit.GetService("DummyService"):SpawnFill(spots)
 		end)
 		if not ok then
 			warn(`[Round] bot fill failed: {err}`)
@@ -653,7 +652,6 @@ end
 --- there's no arena; a round that's on takes them in at once. Yields while they're built. How many were made.
 function RoundService:AdminSpawn(count: number): number
 	local dummies = Knit.GetService("DummyService")
-	local have = #dummies:FillBots()
 	local spots: { CFrame } = {}
 	if ActiveArena.hasArena() then
 		for _, spawn in Round.spawnPoints(ActiveArena.get(), count, math.random() * math.pi * 2) do
@@ -663,7 +661,7 @@ function RoundService:AdminSpawn(count: number): number
 	else
 		spots = lobbySpots(count)
 	end
-	local made = dummies:SpawnFill(spots, have + 1)
+	local made = dummies:SpawnFill(spots)
 	if phase == "Starting" or phase == "Fighting" then
 		for _, model in made do
 			if model.Parent and not roster[model] then

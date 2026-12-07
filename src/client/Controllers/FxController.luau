@@ -174,7 +174,9 @@ function FxController:PropelCharge(character: Model, power: number?)
 			local camera = workspace.CurrentCamera
 			if camera then
 				local wobble = os.clock() * 55
-				local size = cfg.ChargeShakeStuds * chargePower
+				-- (none when the player switched screen shake off)
+				local shake = Knit.GetController("MenuController"):GetSetting("shake") ~= false
+				local size = if shake then cfg.ChargeShakeStuds * chargePower else 0
 				camera.CFrame *= CFrame.new(
 					math.sin(wobble) * size,
 					math.cos(wobble * 1.3) * size,

@@ -66,26 +66,50 @@ local function hideUi(hidden: { [ScreenGui]: boolean })
 	end
 end
 
-local function hideCore(): { [Enum.CoreGuiType]: boolean }
-	local was: { [Enum.CoreGuiType]: boolean } = {}
-	for _, kind in Enum.CoreGuiType:GetEnumItems() do
-		if kind ~= Enum.CoreGuiType.All then
-			was[kind] = StarterGui:GetCoreGuiEnabled(kind)
+-- Roblox's own UI (chat, backpack, player list) as it was before the FIRST cutscene that still owns this screen.
+-- Two can overlap (a finisher landed on someone whose own is still ending): the second must not take the first's
+-- hidden state for the player's own, so the state is kept once and given back when the last one ends.
+local coreSaved: { [Enum.CoreGuiType]: boolean }? = nil
+local coreHolders = 0
+
+--- Hides Roblox's UI for one cutscene. Returns what gives it back, safe to call more than once.
+local function hideCore(): () -> ()
+	if coreHolders == 0 then
+		local was: { [Enum.CoreGuiType]: boolean } = {}
+		for _, kind in Enum.CoreGuiType:GetEnumItems() do
+			if kind ~= Enum.CoreGuiType.All then
+				was[kind] = StarterGui:GetCoreGuiEnabled(kind)
+			end
+		end
+		coreSaved = was
+	end
+	coreHolders += 1
+	pcall(StarterGui.SetCoreGuiEnabled, StarterGui, Enum.CoreGuiType.All, false)
+	local released = false
+	return function()
+		if released then
+			return
+		end
+		released = true
+		coreHolders -= 1
+		if coreHolders == 0 then
+			for kind, on in coreSaved or {} do
+				pcall(StarterGui.SetCoreGuiEnabled, StarterGui, kind, on)
+			end
+			coreSaved = nil
 		end
 	end
-	pcall(StarterGui.SetCoreGuiEnabled, StarterGui, Enum.CoreGuiType.All, false)
-	return was
 end
 
-local function restoreUi(hidden: { [ScreenGui]: boolean }, core: { [Enum.CoreGuiType]: boolean }?)
+local function restoreUi(hidden: { [ScreenGui]: boolean }, giveCore: (() -> ())?)
 	for gui in hidden do
 		if gui.Parent then
 			gui.Enabled = true
 		end
 	end
 	table.clear(hidden)
-	for kind, on in core or {} do
-		pcall(StarterGui.SetCoreGuiEnabled, StarterGui, kind, on)
+	if giveCore then
+		giveCore()
 	end
 end
 
@@ -516,6 +540,9 @@ function UltimateController:KnitStart()
 				-- flurry's constant jitter, a new set direction every 1/30 s, and one directional jolt as each
 				-- big hit's freeze ends (Ultimates.shake). It moves the camera sideways, so the aim stays put.
 				local sx, sy = Ultimates.shake(line, t)
+				if Knit.GetController("MenuController"):GetSetting("shake") == false then
+					sx, sy = 0, 0 -- the player switched screen shake off
+				end
 				-- the cutscene owns the camera every frame (kits-8c: anything that resets its type mid-way, such as
 				-- Studio's assistant ending a call, would otherwise hand it back to the player's camera)
 				if camera.CameraType ~= Enum.CameraType.Scriptable then

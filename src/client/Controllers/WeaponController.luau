@@ -139,13 +139,16 @@ function WeaponController:KnitStart()
 		if not character:IsA("Model") then
 			return
 		end
-		-- A body can be tagged before its arms have arrived.
-		if
-			not character:WaitForChild("Right Arm", 5)
-			or not character:WaitForChild("Left Arm", 5)
-			or not character:WaitForChild("Head", 5)
-			or not character:WaitForChild("Torso", 5)
-		then
+		-- A body can be tagged before its parts have arrived: wait for them for as long as it is here (a part that
+		-- came after a fixed wait used to leave that body bare on this screen for good).
+		for _, name in { "Right Arm", "Left Arm", "Head", "Torso" } do
+			while not character:WaitForChild(name, 5) do
+				if not character.Parent then
+					return
+				end
+			end
+		end
+		if not CollectionService:HasTag(character, COMBATANT_TAG) then
 			return
 		end
 		refresh(character)
