@@ -201,7 +201,7 @@ HOME = {lg: sole_of(STANCE[lg]) for lg in FLOOR}
 PLAN = {
     "Left Leg": [(10, "own", None), (12, L1, 0), (15, L1, 0), (18, L1, 0), (21, L1, 0), (28, L1, 0), (34, L1, 0), (38, L1, 0),
                  (40, "pass", 0.2), (43, "home", 0), (44, "home", 0), (48, "home", 0)],
-    "Right Leg": [(28, "own", None), (31, "own", 0.4), (33, "down", 0.3), (36, R1, 0), (44, R1, 0), (46, "pass", 0.2),
+    "Right Leg": [(28, "own", None), (31, "own", 0.4), (33, "down", 0.3), (36, R1, 0), (40, R1, 0), (44, R1, 0), (46, "pass", 0.2),
                   (48, "home", 0)],
 }
 LAND = {("Left Leg", 12), ("Left Leg", 43), ("Right Leg", 36), ("Right Leg", 48)}
