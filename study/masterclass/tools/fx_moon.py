@@ -1,5 +1,6 @@
-"""Moonburst, third version (plans/08 Moonburst - rebuild.md): a solid glowing crescent is charged and held, thrown across a 26-stud gap, held back,
-punched, squeezed gold and burst into small moons. The owner on the first: "overuse of flat 2d effects ... extremely static ... a glowing mesh core
+"""Moonburst, fourth version (plans/08 Moonburst - rebuild.md): a solid glowing crescent is charged and held, thrown across a 26-stud gap, slices
+into the target's chest and stays there, the fighter crashes down on it out of a leap and punches it in, it is squeezed gold through the sink-in
+and bursts into small moons. The owner on the third: "the crescent should impale the target ... or like slice into the target". The owner on the first: "overuse of flat 2d effects ... extremely static ... a glowing mesh core
 surrounded by particles"; on the second: "player too close, move happens to fast". Both bodies and the camera are keyed in Blender
 (tools/moon_blender.py) and read here from its bake, out/moon/bodies.json; this file only reads them and hangs the effects on them."""
 import json, os, sys
@@ -32,28 +33,30 @@ def keyed(keys,t):
     for (t0,v0,_),(t1,v1,e) in zip(keys,keys[1:]):
         if t<=t1: u=max(0,(t-t0)/(t1-t0)); return np.array(v0,float)+(np.array(v1,float)-np.array(v0,float))*{"out":out_(u),"in":u**2.2,"io":ease(u)}[e]
     return np.array(keys[-1][1],float)
-# thickness, length, depth. A sliver at first; it snaps open past its size, stretches as it flies, squashes on the guard, and is squeezed smaller and brighter until it breaks
+# thickness, length, depth. A sliver at first; it snaps open past its size, stretches as it flies, bites into the chest, and is squeezed smaller and brighter until it breaks
 # In the hand it grows to an arm's length (half its flying size, so it never cuts the body or the floor), swells a little through the hold,
 # draws in tight in the whip, then snaps open past full size as it leaves; at the fist it is squeezed small for the whole fold and bursts
 SIZE=[(BORN,(.05,.12,.1),0),(30,(.3,.34,.4),"in"),(42,(.5,.55,.62),"out"),(70,(.52,.57,.65),"io"),(96,(.56,.6,.7),"io"),(THROW,(.45,.5,.55),"io"),(THROW+5,(.9,1.5,1.45),"out"),(THROW+11,(1.0,1.12,1.3),"io"),
-      (CATCH-1,(1.05,1.2,1.35),"io"),(CATCH+2,(1.7,1.42,.62),"out"),(CATCH+8,(1.0,.98,1.12),"io"),(CATCH+13,(1.25,1.02,.92),"io"),(172,(1.15,1.0,1.0),"io"),(PUNCH-2,(1.2,.95,.95),"io"),
-      (PUNCH+3,(1.45,.62,.66),"out"),(BURST-2,(1.6,.42,.46),"io"),(BURST,(2.4,.78,.8),"out")]
+      (CATCH-1,(1.05,1.2,1.35),"io"),(CATCH+2,(1.4,.8,.8),"out"),(CATCH+8,(1.0,.62,.9),"io"),(PUNCH-2,(1.05,.62,.9),"io"),
+      (PUNCH+3,(1.45,.5,.66),"out"),(BURST-2,(1.6,.38,.46),"io"),(BURST,(2.4,.7,.8),"out")]   # it sinks in to about 5 studs tall (the body is 5)
 hum=lambda t: 1+(.03+.04*float(np.clip((t-42)/54,0,1))*(t<THROW))*np.sin(t*(1.9+1.2*(PUNCH<=t)))
 def blade(a,b):
-    """where the blade is on every frame from its birth to the hit: drawn by the swing, thrown, stands up, and is held back. (place, turn, (thickness, length, depth))"""
-    grip=np.array([[1.,0,0],[0,0,-1],[0,1,0]]); up=rot("y",180); out={}
-    hands=lambda t: np.array([0,3.,-D])+np.mean([(b[t][k]@[0,-1.1,0,1])[:3] for k in("Right Arm","Left Arm")],axis=0)*[-1,1,-1]
+    """where the blade is on every frame from its birth to the burst: drawn by the swing, thrown, and from the hit on lodged in the target's
+    chest, moving with it: its bulge about 0.8 studs inside the chest, standing upright, facing back down the line. (place, turn, size)"""
+    grip=np.array([[1.,0,0],[0,0,-1],[0,1,0]]); up=rot("y",180); out={}; F3=np.diag([-1.,1,-1])
+    torso=lambda t: (np.array([0,3.,-D])+(b[t]["Torso"]@[0,0,0,1])[:3]*[-1,1,-1],F3@b[t]["Torso"][:3,:3])   # the target's chest, scene space
+    def front(t): c,Rt=torso(t); return c+Rt@[0,0,-.5]                                    # the front of the chest (its own -z faces the fighter)
     arm=lambda t: (a[t]["Right Arm"][:3,:3]@grip,FOOT+(a[t]["Right Arm"]@[0,-1.7,0,1])[:3])
-    R0,p0=arm(THROW)
+    R0,p0=arm(THROW); kc=keyed(SIZE,CATCH)*hum(CATCH)
+    pc=front(CATCH)+[0,0,1.6*kc[2]-.8]                                                   # the bulge 0.8 inside the chest on the hit
+    c0,Rt0=torso(CATCH); prel,Rrel=Rt0.T@(pc-c0),Rt0.T@up
     for t in range(BORN,BURST+2):
         k=keyed(SIZE,t)*hum(t)
         if t<=THROW: R,p=arm(t)
-        else:
-            u=(t-THROW)/(CATCH-THROW); h=hands(min(max(t,CATCH),BURST)); tall=4*k[1]; goal=np.array([h[0],max(3.3,tall-.5),h[2]+2.33*k[2]])
-            p=p0*(1-u)+goal*u if u<1 else goal; lean=8*ease((t-CATCH)/6)+14*ease((t-CATCH-6)/24); R=slerp(R0,up@rot("x",lean),out_((t-THROW)/11,2))
+        elif t<CATCH:
+            u=(t-THROW)/(CATCH-THROW); p=p0*(1-u)+pc*u; R=slerp(R0,up,out_((t-THROW)/11,2))
+        else: c,Rt=torso(min(t,BURST)); p,R=c+Rt@prel,Rt@Rrel
         out[t]=(p,R,k)
-    fist=lambda t: FOOT+(a[t]["Right Arm"]@[0,-1,0,1])[:3]; off=out[PUNCH][0]-fist(PUNCH)
-    for t in range(PUNCH+1,BURST+1): out[t]=(fist(t)+off,)+out[t][1:]                     # in the fold it is held on the fist, not on the guard pushed away
     return out
 def add(S):
     fx,P,A=S.fx,S.P,S.A; E,Gr=fx.E,fx.grow; x=X; I=S.I
@@ -67,7 +70,8 @@ def add(S):
     def cue(t,*names): cues.setdefault(str(t),[]).extend(names)
     cue(16,"@Fighter/Right Arm/Rise"); cue(60,"@Fighter/Right Arm/Hum"); cue(BORN+1,*["@Solids/Core/Aura%d"%j for j in range(13)]); cue(THROW-2,"@Fighter/Right Arm/Swipe"); cue(THROW,"@Solids/Core/Stream")
     cue(CATCH,"@Solids/Core/Grind","Heels"); cue(176,"@Fighter/Right Arm/Charge"); cue(PUNCH,"Fold"); cue(BURST,"Blast"); cue(BURST+2,"@Other/Torso/Fly"); cue(land,"Land")
-    for t,leg in steps(a,146,206)+[(226,"Right Leg"),(226,"Left Leg"),(238,"Right Leg"),(238,"Left Leg")]: cue(t,"@Fighter/%s/Step"%leg)
+    for t in (160,PUNCH,BURST+4,BURST+16):                                                   # the push-off, the landing, the skid
+        for leg in("Right Leg","Left Leg"): cue(t,"@Fighter/%s/Step"%leg)
     z0,z1=M[THROW+2][0][2],M[CATCH][0][2]; cuts=np.linspace(z0-2.2,z1+2.2,5)                       # the floor is cut where the crescent passes, piece by piece
     for j,zc in enumerate(cuts): cue(next(t for t in range(THROW,CATCH+1) if M[t][0][2]<=zc+2.2),"Cut%d"%j)
     s=S.scene("Moon",88,END,cues,CamClip="MoonCam",Look="Moon",BloomSize=44,Bloom=1.1,Clock=5.35); f=S.rbxw.new("Folder","Fx",s); P(s,"Cam",(x,0.,0.)+I)
@@ -94,18 +98,19 @@ def add(S):
     for j,(y0,y1) in enumerate(((-3.9,-2.7),(-2.5,-1.0),(-.8,.8),(1.0,2.5),(2.7,3.9))):
         t_=fx.trail(core,A(core,"W%da"%j,curve(y0)),A(core,"W%db"%j,curve(y1)),"13821091893",["e8ffd0","47da4f","0e5a22"],.17+.03*(j%2),S.ttrail,B=2.4,LE=1,tr=[(0,.35),(.5,.7),(1,1)]); t_.props["AttributesSerialize"]=S.rbxw.attrs(From=THROW-1,To=CATCH+2)
     # what streams off it. The core's own -z is behind it
-    def stream(name,dur,ys,rate,fast):
+    def stream(name,dur,ys,rate,fast,gl=(3,11,13),gb=.5):
         m=A(core,name)
         for j,y in enumerate(ys):
             q=A(m,"E%d"%j,edge(y))
             E(q,"Streak",RAY,(.16,.38),[(0,0),(.2,2.2),(1,0)],G1,B=4.5,LE=1,ori="PAR",rot=90,sq=2.4,dir="Front",spd=fast,spread=(26,26),drag=2,n=0,dur=dur,rate=rate,env=.8)
             E(q,"Ember",DOT,(.4,1.1),[(0,0),(.08,.34),(1,0)],G1 if j%2 else GO,B=6,n=0,dur=dur,rate=rate*.8,dir="Front",spd=(2,fast[1]*.5),spread=(60,60),drag=2,acc=(0,5,0),env=.16,**hot)
             E(q,"Wisp",PLASMA if j%2 else ENERGY,(.22,.46),[(0,1.4),(.4,3.4),(1,4.4)],G2,B=2.2,tr=[(0,.5),(.25,.25),(1,1)],rot=(0,360),spin=(-120,120),dir="Front",spd=(3,9),spread=(30,30),n=0,dur=dur,rate=rate*.42,flip=8,z=-.6,env=.6,**hot)
-        E(m,"Glow",GLOW,dur,[(0,3),(.15,11),(1,13)],["2fd048"],B=.5,LE=1,tr=[(0,.75),(1,.7)],z=-1.5,locked=True,ori="FC")
+        E(m,"Glow",GLOW,dur,[(0,gl[0]),(.15,gl[1]),(1,gl[2])],["2fd048"],B=gb,LE=1,tr=[(0,.75),(1,.7)],z=-1.5,locked=True,ori="FC")
         return m
     FLY,HOLD=(CATCH-THROW)/60,(PUNCH-CATCH)/60
     stream("Stream",FLY,(-3.6,-1.8,0,1.8,3.6),52,(16,40))
-    m=stream("Grind",HOLD,(-3.0,0,3.0),44,(14,34)); q=A(m,"Jet",(0,-.4,3.0)); E(q,"Spark",RAY,(.12,.34),[(0,0),(.2,2.6),(1,0)],GO+G1[:1],B=6,LE=1,ori="PAR",rot=90,sq=2.6,spd=(26,70),spread=(180,180),drag=3,n=20,dur=HOLD,rate=110,env=.9,z=.6); E(q,"Flash",GLOW,.1,Gr(3,12,.2,.6),["f4ffe0","47da4f"],B=2,LE=1,tr=(0,1,fx.EVEN),ori="FC",z=1)
+    # the wound (fourth version): one bright pop on the cut, then the lodged blade simmers: a small glow, few streaks, sparks bleeding out of the chest
+    m=stream("Grind",HOLD,(-3.0,0,3.0),16,(8,20),gl=(2,4.5,5.5),gb=.35); q=A(m,"Jet",(0,-.4,3.0)); E(q,"Spark",RAY,(.12,.34),[(0,0),(.2,2.6),(1,0)],GO+G1[:1],B=6,LE=1,ori="PAR",rot=90,sq=2.6,spd=(26,70),spread=(180,180),drag=3,n=24,dur=HOLD,rate=22,env=.9,z=.6); E(q,"Flash",GLOW,.1,Gr(2.5,7,.2,.6),["f4ffe0","47da4f"],B=2,LE=1,tr=(0,1,fx.EVEN),ori="FC",z=1)
     for nm,dur in(("Stream",FLY),("Grind",HOLD)):                         # its surface is never still
         m=next(c for c in core.children if c.name==nm); sc=.85 if nm=="Stream" else .6
         for j,y in enumerate((-3.9,-2.6,-1.3,0,1.3,2.6,3.9)):
@@ -123,7 +128,7 @@ def add(S):
     # ---- the floor it passes over and the heels it pushes
     for j,zc in enumerate(cuts):
         c=at("Cut%d"%j,(0,.14,float(zc)),(.6,.2,4.4)); E(c,"Line",RAY,(.5,1.0),[(0,0),(.1,3.0),(1,0)],G1,B=4,LE=1,ori="PERP",n=5,env=.5,tr=(0,1,fx.EVEN)); E(c,"Up",DOT,(.5,1.4),[(0,0),(.1,.3),(1,0)],G1+GO,B=6,acc=(0,7,0),spd=(3,14),spread=(40,40),drag=1,n=12,env=.14,**hot); E(c,"Wisp",PLASMA,(.4,.8),[(0,1),(.4,3),(1,4)],G2,B=1.6,tr=[(0,.4),(1,1)],rot=(0,360),n=4,flip=8,acc=(0,6,0),**hot)
-    p=at("Heels",(0,.2,-D-2.0),(2.4,.2,4.6)); E(p,"Spark",RAY,(.2,.45),[(0,0),(.2,1.8),(1,0)],GO+G1[:1],B=5,LE=1,ori="PAR",rot=90,sq=2.4,spd=(10,34),spread=(80,80),acc=(0,-50,0),drag=1,n=6,dur=HOLD*.8,rate=70,env=.6)
+    p=at("Heels",(0,.2,-D-2.5),(2.4,.2,5.0)); E(p,"Spark",RAY,(.2,.45),[(0,0),(.2,1.8),(1,0)],GO+G1[:1],B=5,LE=1,ori="PAR",rot=90,sq=2.4,spd=(10,34),spread=(80,80),acc=(0,-50,0),drag=1,n=6,dur=HOLD*.8,rate=70,env=.6)
     # ---- the punch and the fold: the crescent is squeezed small around the fist, turns gold, and draws the light in
     K=lambda num,frm,rows,col,name,**k_: B.add(name,num,frm,rows,col,**k_)
     K(196,PUNCH,[(M[t][0],M[t][1],M[t][2]*np.array([1.36,1.08,1.14]),1-.95*ease((t-PUNCH)/12)) for t in range(PUNCH,BURST+1)],"ffd27a","Gold",light=("ffc860",1.6,16))
@@ -164,3 +169,10 @@ if __name__=="__main__":
         T=a[t]["Torso"]; ch=FOOT+T[:3,3]; hd=FOOT+a[t]["Head"][:3,3]
         worst.append((round(min(q[1] for q in tips),2),round(min(min(np.linalg.norm(q-ch),np.linalg.norm(q-hd)) for q in tips),2),t))
     print("lowest tip",min(worst),"\nnearest the chest or head",min(worst,key=lambda w:w[1]))
+    # lodged: its tips against the floor, and the fighter's fist against its back, every frame from the hit to the burst
+    low=[]
+    for t in range(CATCH,BURST+1):
+        p,R_,k=M[t]; tips=[p+R_[:,1]*4*k[1]*s for s in(-1,1)]; low.append((round(min(q[1] for q in tips),2),t))
+    print("lodged: lowest tip",min(low),"at the hit",low[0],"at the punch",low[PUNCH-CATCH])
+    fist=lambda t: FOOT+(a[t]["Right Arm"]@[0,-1,0,1])[:3]
+    print("fist to the blade's middle",[(t,(fist(t)-M[t][0]).round(2).tolist()) for t in(PUNCH,PUNCH+10,BURST-2)])

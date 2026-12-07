@@ -223,17 +223,21 @@ def target(rig):
 
 # ------------------------------------------------------------------ the camera, keyed on its own timeline (scene space, Roblox studs)
 # (frame, eye, aim, vertical lens in degrees, a hard cut after this key). The camera tracks an aim point (Track To); both are keyed,
-# Bezier between keys of one shot, constant into a cut. Shots from the plan: 1 over the fighter's shoulder down the whole gap, pushing
-# in slowly through the hold; 2 the throw goes past and the camera runs beside the crescent to the catch; 3 wide from the side, both
-# bodies and the whole gap for the run; 4 in on the fold; 5 behind the fighter's shoulder, the burst filling the sky as they skid back
-CAMKEYS = [(0, (5.2, 3.5, 8.8), (1.0, 4.0, -8), 50, 0), (42, (4.8, 3.3, 7.8), (.9, 4.0, -8), 48, 0), (98, (4.2, 3.1, 6.6), (.7, 4.1, -8), 44, 0),
-           (104, (4.4, 3.0, 5.6), (.5, 4.0, -6.5), 48, 0), (106, (4.5, 3.0, 5.3), (.4, 4.0, -7.0), 48, 1),
-           (107, (13, 3.2, -3), (0, 3.9, -8), 52, 0), (126, (13.5, 3.4, -13), (0, 3.9, -20), 52, 0),
-           (136, (13, 3.4, -19), (0, 3.8, -25.5), 50, 0), (139, (13, 3.4, -19.4), (0, 3.7, -26), 50, 1),
-           (140, (21, 4.6, -12.5), (0, 3.2, -14.5), 56, 0), (175, (18.5, 4.3, -16), (0, 3.3, -18.5), 54, 0), (205, (14, 4.0, -20.5), (0, 3.6, -24.5), 50, 1),
-           (206, (10.5, 3.9, -21.5), (0, 3.9, -25.3), 46, 0), (223, (10.0, 3.8, -21.9), (0, 3.9, -25.3), 44, 1),
-           (224, (16, 3.8, -7), (-2, 5.0, -24), 62, 0), (250, (18.5, 4.2, -3.5), (-2, 6.0, -27), 68, 0), (300, (19, 4.0, -2), (-1.5, 5.4, -29), 64, 0),
-           (END, (18.5, 3.8, -1.5), (-1.5, 5.0, -28), 60, 0)]
+# Bezier between keys of one shot, constant into a cut. The six shots are the owner's picks from the stills (2026-12-07: 1B 2A 3A 4C 5A 6A):
+# 1 low in front of the fighter, looking up at the coil, pushing in through the hold; 2 chasing the crescent from behind the fighter;
+# (the first keying of these picks was thrown away: framed from stills with a small stand-in, the real crescent and its glow filled shots 2, 3 and 5;
+# the close shots now stand back about twice as far) 3 three-quarter from the fighter's side on the slice, panning with the target as it is driven back; 4 low behind the fighter, tilting
+# up with the leap and down into the dive; 5 close from the fighter's right (the punching arm's side) on the fist and the chest through the 0.9 s sink-in; a cut on the
+# burst to 6, wide behind the fighter, the target thrown out down the line
+CAMKEYS = [(0, (5.8, 2.1, -6.4), (0, 3.6, 0), 50, 0), (60, (5.3, 2.0, -5.9), (.05, 3.65, -.1), 48, 0), (100, (4.8, 2.0, -5.4), (.1, 3.7, -.2), 46, 0),
+           (106, (4.7, 2.0, -5.3), (.1, 3.6, -.6), 46, 1),
+           (107, (4.0, 6.2, 9.0), (0, 3.4, -20), 44, 0), (120, (3.8, 6.0, 6.0), (0, 3.3, -22.5), 44, 0), (134, (3.6, 5.8, 3.0), (0, 3.2, -25), 44, 1),
+           (135, (9.0, 4.8, -18.3), (0, 3.2, -26.8), 44, 0), (147, (9.2, 4.75, -19.0), (0, 3.1, -27.9), 44, 0), (159, (9.3, 4.7, -19.5), (0, 3.0, -28.6), 44, 1),
+           (160, (1.8, 2.3, 7.5), (0, 3.8, -6), 55, 0), (172, (1.6, 2.1, 5.5), (0, 7.0, -11), 55, 0), (184, (1.4, 2.0, 3.0), (0, 8.0, -15), 55, 0),
+           (204, (1.3, 2.2, 1.0), (0, 4.6, -24), 54, 1),
+           (205, (-8.0, 4.0, -25.9), (0, 3.0, -29.0), 44, 0), (230, (-7.7, 3.95, -26.05), (0, 3.0, -29.0), 42.5, 0), (261, (-7.5, 3.9, -26.2), (0, 3.0, -29.0), 41, 1),
+           (262, (6, 5, -8), (0, 6, -34), 60, 0), (290, (6.3, 5.1, -8.5), (0, 6, -42), 60, 0), (330, (6.5, 5.0, -9), (0, 4.8, -44), 60, 0),
+           (END, (6.5, 4.9, -9.2), (0, 4.6, -43), 59, 0)]
 SENSOR = 24.0
 
 
@@ -251,12 +255,12 @@ def camera():
         for fc in curves_of(ob):
             for k in fc.keyframe_points:
                 k.interpolation = "CONSTANT" if round(k.co[0]) in cuts else "BEZIER"; k.handle_left_type = k.handle_right_type = "AUTO_CLAMPED"
-                if round(k.co[0]) - 1 in cuts: k.handle_left_type = k.handle_right_type = "VECTOR"   # a shot's first key takes no slope from the shot before the cut
+                if round(k.co[0]) - 1 in cuts or round(k.co[0]) in cuts: k.handle_left_type = k.handle_right_type = "VECTOR"   # a shot's first and last keys take no slope from the shot across the cut
             fc.update()
     # the shakes, keyed as Blender noise on the eye's curves (each its own frame range, fading out): the catch, the punch, the burst
     for fc in curves_of(c):
         if fc.data_path != "location": continue
-        for f0, f1, size, fade, seed in ((136, 150, .12, 12, 1), (210, 222, .08, 10, 2), (224, 262, .32, 34, 3)):
+        for f0, f1, size, fade, seed in ((135, 150, .12, 12, 1), (208, 224, .1, 12, 2), (262, 300, .32, 34, 3)):
             n = fc.modifiers.new("NOISE"); n.scale = 2.2; n.strength = size; n.phase = seed * 7 + fc.array_index * 3
             n.use_restricted_range = True; n.frame_start, n.frame_end = f0, f1; n.blend_in, n.blend_out = 0, fade
     return c
