@@ -524,10 +524,11 @@ function SpecialController:KnitStart()
 		runT(character, root, "FlipTrap", cfg, token, "KitT", true)
 		return nil
 	end
-	-- BEAST T, the Claw Drag (stand-in clip: the kit's dash punch). It never runs through whoever it meets: it
-	-- keeps behind them while the server carries them along.
+	-- BEAST T, the Claw Drag (stand-in clip: the kit's dash punch). It runs on into whoever it meets, as the charge
+	-- does, while the server carries them along. (Held 3 studs behind them it stopped dead at the touch and ended
+	-- as "blocked" before the carry began: measured in play 2026-12-07, the Beast went 8 studs, its catch 53.)
 	play.BeastLeap = function(character, root, cfg, token)
-		runT(character, root, "BeastLeap", cfg, token, "DashPunch", false, { behind = 3 })
+		runT(character, root, "BeastLeap", cfg, token, "DashPunch", false)
 		return nil
 	end
 	-- DRAGON T, the forward wingbeat (stand-in clip: the old upward beat).

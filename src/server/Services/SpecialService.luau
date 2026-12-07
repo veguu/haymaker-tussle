@@ -49,6 +49,7 @@ local MOVE_LATENCY = 0.12 -- how long after a client's own move this server sees
 local BODY_LAG = 0.25 -- how much later still it can see that body on a slow frame rate or line (measured 2026-12-02: up to 0.3)
 local BLINK_ARRIVE_WAIT = 0.6 -- the longest the blink cut waits to see the body arrive
 local BLINK_SETTLE = 0.12 -- no new position for this long: the blink has arrived
+local RUN_SETS_OFF = 0.6 -- the longest a T run's sweep waits to see the body set off (setsOff)
 
 local SpecialService = Knit.CreateService({
 	Name = "SpecialService",
@@ -85,6 +86,24 @@ local function rushing(model: Model, untilAt: number, speed: number): boolean
 	local now = os.clock()
 	return now < untilAt
 		or (now < untilAt + BODY_LAG and flatVelocity(model).Magnitude > speed * 0.5)
+end
+
+-- A run the client moves (the kits' T runs) shows up here late: its startup, then the body's own lag (measured in
+-- play 2026-12-07: the Beast's run first seen moving half a second after the cast began, after a window timed from
+-- the cast had closed). Waits until this server sees the body leave `from`, at most `cap` seconds.
+local function setsOff(model: Model, from: Vector3, cap: number)
+	local untilAt = os.clock() + cap
+	while os.clock() < untilAt do
+		local root = Combatants.rootOf(model)
+		if not root then
+			return
+		end
+		local moved = Vector3.new(root.Position.X - from.X, 0, root.Position.Z - from.Z)
+		if moved.Magnitude > 1 then
+			return
+		end
+		RunService.Heartbeat:Wait()
+	end
 end
 
 local casts: { [Model]: Cast } = {}
@@ -860,6 +879,7 @@ function SpecialService:KnitStart()
 		end
 		local shoved: { [Model]: boolean } = {}
 		local last = cast.from or (Combatants.rootOf(character) :: BasePart).Position
+		setsOff(character, last, RUN_SETS_OFF)
 		local untilAt = os.clock() + cfg.Distance / cfg.Speed + MOVE_LATENCY
 		while rushing(character, untilAt, cfg.Speed) and live(cast, character) do
 			local root = Combatants.rootOf(character)
@@ -1215,18 +1235,26 @@ function SpecialService:KnitStart()
 			return
 		end
 		local runs = cfg.Distance / cfg.Speed
-		local untilAt = os.clock() + runs + MOVE_LATENCY
 		local carried: Model? = nil
 		local last = cast.from or (Combatants.rootOf(character) :: BasePart).Position
+		setsOff(character, last, RUN_SETS_OFF)
+		local untilAt = os.clock() + runs + MOVE_LATENCY
+		-- The keys aim the drag (backwards too) while the body may still face the old way: the drag goes the way the
+		-- body travels, the facing only before it has moved.
+		local way = flatLook(character)
 		while rushing(character, untilAt, cfg.Speed) and live(cast, character) and not carried do
 			local root = Combatants.rootOf(character)
 			if not root then
 				return
 			end
-			local look = flatLook(character)
 			local here = root.Position
 			local start = last
 			last = here
+			local moved = Vector3.new(here.X - start.X, 0, here.Z - start.Z)
+			if moved.Magnitude > 0.05 then
+				way = moved.Unit
+			end
+			local look = way
 			for _, hit in passed(character, start, here, cfg.Contact, 6) do
 				if (hit.at - start):Dot(look) > 0 and combat:CanFight(character, hit.model) then
 					local result = shove(cast, character, hit.model, look * cfg.Speed, {
@@ -1247,7 +1275,7 @@ function SpecialService:KnitStart()
 		end
 		-- Carried: kept moving with the Beast until the drag is over, then thrown on.
 		while os.clock() < untilAt and live(cast, character) and Combatants.isAlive(carried) do
-			local look = flatLook(character)
+			local look = way
 			local need = look * cfg.Speed - flatVelocity(carried)
 			if need.Magnitude > 2 then
 				knockback:Launch(carried, need.X, need.Z, 0, 0)
@@ -1257,7 +1285,7 @@ function SpecialService:KnitStart()
 			end
 		end
 		if Combatants.isAlive(carried) and not cast.cancelled then
-			local look = flatLook(character)
+			local look = way
 			strike(cast, character, carried, look, {
 				launch = math.max(cfg.Launch - math.max(flatVelocity(carried):Dot(look), 0), 15),
 				up = cfg.Lift,
@@ -1311,7 +1339,9 @@ function SpecialService:KnitStart()
 				return
 			end
 		end
-		-- The last gout: whoever is still in the cone is thrown on (each once).
+		-- The last gout: whoever the breath has been pushing is thrown on (each once). The push itself carries them
+		-- past the cone's end by now, so the gout reaches LastReach down the same lane (measured in play 2026-12-07:
+		-- a fighter pushed from 8 studs was about 29 out when the ticks ended).
 		local root = Combatants.rootOf(character)
 		if not root or not canAct(character) then
 			return
@@ -1321,12 +1351,11 @@ function SpecialService:KnitStart()
 			local offset = other.at - root.Position
 			local along = offset.X * look.X + offset.Z * look.Z
 			local side = math.abs(offset.X * -look.Z + offset.Z * look.X)
-			local half = cfg.MouthWidth / 2
-				+ (cfg.EndWidth - cfg.MouthWidth) / 2 * math.clamp(along / cfg.Length, 0, 1)
 			if
-				along >= 0
-				and along <= cfg.Length
-				and side <= half
+				ticks[other.model] ~= nil
+				and along >= 0
+				and along <= cfg.LastReach
+				and side <= cfg.EndWidth
 				and math.abs(offset.Y) <= cfg.Tall
 				and not covered(root.Position, other.at)
 			then

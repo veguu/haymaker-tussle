@@ -752,6 +752,7 @@ local CombatConfig = {
 			MaxTicks = 8,
 			Gain = 2,
 			LastLaunch = 75, -- the last gout: about 60 studs on its own
+			LastReach = 40, -- how far down the lane the last gout reaches whoever the breath was pushing
 			LastUp = 20,
 			LastHitstun = 0.3,
 			LastStagger = 15,
