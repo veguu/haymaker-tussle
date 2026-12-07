@@ -49,6 +49,7 @@ type Effect = {
 	keep: { string }?, -- if given, ONLY emitters whose name holds one of these stay: one layer picked out of an original
 	count: number?, -- each layer releases this many times its own count
 	tint: Color3?, -- every layer is this one colour, in place of a ramp
+	speed: number?, -- every layer is thrown this many times as fast (below 1: it piles up near where it starts)
 	glow: number?, -- no layer glows more than this: glowing smoke disappears on a bright floor
 	lead: number?, -- seconds of the original's own wind-up to skip: our move has its own
 	solids: { Solid }?,
@@ -201,15 +202,6 @@ local EFFECTS: { [string]: Effect } = {
 		tint = Color3.fromRGB(205, 203, 199),
 		glow = 0,
 	},
-	-- The same soft cloud in an icy white, for Frost's slide setting off, in place of a dark navy smoke blob that hung
-	-- for about a second. The owner, 2026-12-06, asked whether to keep the blob: "Icy white real smoke".
-	FrostSmoke = {
-		file = "DustBlast",
-		scale = 1,
-		keep = { "cloud1" },
-		tint = Color3.fromRGB(226, 238, 247),
-		glow = 0,
-	},
 	-- "clorinde skill remake": a violet shot's impact, for the Trickster's counter.
 	VioletHit = { file = "VioletHit", scale = 1.3, drop = { "circle with a chunky" } },
 	-- redcube's spinning fire slash as wind, about 9 studs to each side.
@@ -341,6 +333,10 @@ local function make(effect: Effect): Model?
 			end
 			if effect.tint then
 				item.Color = ColorSequence.new(effect.tint)
+			end
+			if effect.speed then
+				item.Speed =
+					NumberRange.new(item.Speed.Min * effect.speed, item.Speed.Max * effect.speed)
 			end
 			if effect.glow then
 				item.LightEmission = math.min(item.LightEmission, effect.glow)

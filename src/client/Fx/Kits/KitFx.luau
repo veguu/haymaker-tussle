@@ -588,20 +588,16 @@ local function glacier(_character: Model, root: BasePart, look: Vector3)
 	end)
 end
 
-local FROST_SMOKE_SIZE = 0.45 -- each start cloud, as a share of the original's (the blob it replaced was about 4 studs)
-
 local function frostDash(_character: Model, root: BasePart, look: Vector3)
 	local cfg = specials.FrostDash
 	sound("ice_freeze", root)
 	-- The archived Frost kit's Frostbite (Fx/FrostFx, owner-reviewed): a burst of ice where it sets off, and the
 	-- approved trail of flat ice laid behind it.
 	FrostFx.frostbite(root, look, cfg.Seconds)
-	-- Real smoke in icy white where it sets off, low, one cloud to each side of the feet: an artist's original
-	-- (Pack/PackFx "FrostSmoke"), in place of the navy blob the burst used to leave.
-	local behind = floorAt(root.Position) - flat(root.CFrame.LookVector) * 0.8 + UP * 0.4
-	local across = root.CFrame.RightVector
-	PackFx.play("FrostSmoke", behind + across * 1.1, FROST_SMOKE_SIZE)
-	PackFx.play("FrostSmoke", behind - across * 1.1, FROST_SMOKE_SIZE)
+	-- NOT YET: real smoke in icy white where it sets off, in place of the navy blob the burst used to leave (the owner,
+	-- 2026-12-06: "Icy white real smoke"). Three builds from the Bruiser's cloud ("Cloud1" of DustBlast) failed review:
+	-- too faint; then rising into curls 2.4 character heights tall; then, slowed, a still cream ball (the texture is tan
+	-- under any tint). The source is wrong for a cold white smoke; the owner picks one from the filmed fog board.
 	-- GONE 2026-12-06: three layers fired every 0.04 s along the path ("frost trail", "frost glints", "frost sheet",
 	-- added 2026-12-03 on top of the approved trail). With the wake in FrostFx they made the row of glowing blue balls
 	-- behind the body. The owner chose a low cold mist to follow the body instead, picked from a filmed board: it is
