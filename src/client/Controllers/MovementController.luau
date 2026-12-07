@@ -145,6 +145,9 @@ export type Flight = {
 	-- exitSpeed, covering the same distance in the same time. Without one it is `speed` throughout.
 	taper: number?,
 	behind: number?, -- never closer than this to a fighter ahead: it follows them instead of running through
+	-- With `behind`: waiting a step behind that fighter is not "blocked" (a carry the server starts late, the Claw
+	-- Drag); the flight goes on until its distance or its seconds are used up.
+	follows: boolean?,
 	-- A blink: it ends at exactly `distance`. (At this speed one long frame is several studs: measured 2026-12-02, a
 	-- 22-stud step went anywhere from 12 to 30.)
 	exact: boolean?,
@@ -1471,6 +1474,7 @@ function MovementController:_bind(
 				f.steps > 3
 				and f.t > 0.1
 				and not f.hover
+				and not (f.follows and (f :: any).heldBehind)
 				and hud.speed < ((f :: any).lastPace or f.speed) * 0.2
 				and travelled < f.distance * 0.9
 			then
@@ -1530,6 +1534,7 @@ function MovementController:_bind(
 					math.max((f.distance - travelled) / math.max(dt, 1 / 240), f.exitSpeed or 0)
 				)
 				if f.behind and along then
+					(f :: any).heldBehind = false
 					for _, other in CollectionService:GetTagged("HT_Combatant") do
 						local otherRoot = other ~= character
 							and other:FindFirstChild("HumanoidRootPart")
@@ -1538,10 +1543,11 @@ function MovementController:_bind(
 							local ahead = offset:Dot(along)
 							local across = (offset - along * ahead) * Vector3.new(1, 0, 1)
 							if ahead > 0 and across.Magnitude < 3 and math.abs(offset.Y) < 6 then
-								pace = math.min(
-									pace,
-									math.max(ahead - f.behind, 0) / math.max(dt, 1 / 240)
-								)
+								local held = math.max(ahead - f.behind, 0) / math.max(dt, 1 / 240)
+								if held < pace then
+									pace = held;
+									(f :: any).heldBehind = true
+								end
 							end
 						end
 					end

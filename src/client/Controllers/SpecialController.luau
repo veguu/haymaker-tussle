@@ -236,6 +236,11 @@ function SpecialController:KnitStart()
 	-- How long a special's RUN takes to reach its speed (rework-13: both used to jump from rest to full speed
 	-- in one frame, 0 to 75 studs/s).
 	local RUN_RAMP = 0.14
+	-- A run that carries whoever it catches (the Claw Drag) keeps a step behind them and waits there for the server
+	-- to start the carry, then follows it (measured in play 2026-12-07: the carry seen 0.45 s after the touch; with 0.5
+	-- here the run ran out of time at 20 of its 25 studs).
+	local CARRY_WAIT = 0.7
+	local CARRY_BEHIND = 3
 	local GUT_WINDUP = 4 / 60 -- from reaching someone to the fist in the belly
 	-- The run-in plays as it is; the punch at the end of it goes when he gets there (onEnd below).
 	play.GutPunch = function(character, root, cfg, token)
@@ -506,6 +511,12 @@ function SpecialController:KnitStart()
 			for key, value in extra or {} do
 				spec[key] = value
 			end
+			if spec.carries then
+				spec.carries = nil
+				spec.behind = CARRY_BEHIND
+				spec.follows = true
+				spec.seconds += CARRY_WAIT
+			end
 			movement:Fly(spec)
 		end)
 	end
@@ -524,11 +535,12 @@ function SpecialController:KnitStart()
 		runT(character, root, "FlipTrap", cfg, token, "KitT", true)
 		return nil
 	end
-	-- BEAST T, the Claw Drag (stand-in clip: the kit's dash punch). It runs on into whoever it meets, as the charge
-	-- does, while the server carries them along. (Held 3 studs behind them it stopped dead at the touch and ended
-	-- as "blocked" before the carry began: measured in play 2026-12-07, the Beast went 8 studs, its catch 53.)
+	-- BEAST T, the Claw Drag (stand-in clip: the kit's dash punch). Whoever it meets is carried to the end of the
+	-- drag with the Beast (design/kits/ringout_rework_plan_v1.md): it keeps a step behind them while the server
+	-- carries them, and waits there if the carry shows up late. (Running into them instead, the body stopped against
+	-- theirs and the run ended as "blocked": measured in play 2026-12-07, the Beast went 15 studs, its catch 23.)
 	play.BeastLeap = function(character, root, cfg, token)
-		runT(character, root, "BeastLeap", cfg, token, "DashPunch", false)
+		runT(character, root, "BeastLeap", cfg, token, "DashPunch", false, { carries = true })
 		return nil
 	end
 	-- DRAGON T, the forward wingbeat (stand-in clip: the old upward beat).
