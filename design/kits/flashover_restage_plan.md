@@ -493,3 +493,33 @@ game's own AirTumble from 119 after a 3-frame snap, with the root thrown 13 back
 point). Checks: knee 0.01, slide 0.000 outside the 4-frame skid, leg top 0.13, roughness 0.045. The fist sits 0.22 into the stomach
 through the white. Faults inside the game's own kept clips, left as they are: Stance pushes the right fist 0.20 into the body, and
 AirTumble puts the right arm 0.31 into the head.
+
+### Target build 7 thrown away, build 8 built offline (2026-12-06)
+
+The reviewer restarted target build 7. In one line, why it failed as a whole: it kept HeavyHitAnim's own root travel, so the body
+left the fist (frames 48 to 74) and then drove 0.22 studs through it (101 to 119). Its sunk, rigid legs pushed their corners 0.32 into
+the floor, the feet skidded although this plan keeps them still, and the throw used AirTumble instead of the pick above (the JoJo flight,
+starting from the owner's `aerial backdash`). I had not read the thrown-body section before building.
+
+Build 8 (`study/masterclass/tools/flashover_target8.py`, keys in `out/flashover/target8_keys.luau`) was rebuilt from the sources, not from
+build 7:
+- **Before the hit:** the owner's own idle "My New Fixed Idle" (114955251361563), timed so the hit lands on its first frame. Of every
+  idle, that frame is the closest to the hit clip's first frame. The dummy idle tried first stood still (0.0004 studs a frame).
+- **The hold (47 to 119):** HeavyHitAnim's acting with its torso travel taken out, so the torso stays where the contact puts it (drift
+  0.000). The knock carries the idle's pose into the hit over 5 frames. The head and arms trail the torso by 2, 3 and 4 frames. Both feet
+  stay on the hit clip's own spots, with the lowest corner on the floor. The arms turn out up to 13 degrees where the clip's forearms cut
+  into the torso.
+- **The throw (119 to 176):** the aerial backdash's leaned-back frames (6 to 12, 43 to 33 degrees back) as one held pose with a slow sway,
+  entered over 8 frames, with the root thrown 13 back and 4.2 up. The legs trail in front, toward the attacker, as the pick describes.
+  They read as "foot in front of the knee" to the standing-foot check, which does not apply to a body in the air.
+
+**Stopped before review (2026-12-06, later the same day).** Two rules the owner gave today replace this piece's method:
+- Eclipse is dropped and everything is created in Blender ("just use blender").
+- New animation is our own, posed from a video reference using R6 principles. Downloaded clips are study material only ("rather than copying specific anims its better to just learn r6 principles so that we can make our own just from looking at a video").
+
+Build 8 is three copied clips meant for Eclipse, so it was not sent for review. It stays only as a record of the measured problems:
+- a carried hit keeps its own root travel unless that is taken out;
+- the hit clip's pose differs from any idle by up to 1.6 studs;
+- no clip on disk folds forward onto a gut blow: HeavyHitAnim, hurt_1 (9922603631) and every Hit1/Hit2/Hit3 tip back.
+
+The beats, poses and acceptance checks above still stand. Both bodies (and the camera) are to be keyed by hand in Blender: the attacker from the blue punch (YSf3yNcJFyA) and the Type Soul teleport gut punch; the target folded a little onto the fist, held, then thrown in the JoJo flight (IB0EXAeJWms 107.8 to 109.3 s). They reach the game through the project's exporter.
