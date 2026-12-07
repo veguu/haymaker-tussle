@@ -603,7 +603,9 @@ local function frostDash(_character: Model, root: BasePart, look: Vector3)
 	-- behind the body. NOT YET: the low cold mist the owner picked to follow the body ("A follows the body", from a
 	-- filmed board; the layer is PackFx's WhiteFog). Two builds failed review, and the board turned out to have been
 	-- filmed with a rejected start cloud still in the game, so most of the haze seen in A was that cloud. Fog A alone
-	-- barely reads; it waits for the owner's word on how much mist they want.
+	-- barely reads. Two more builds, "a third stronger" as the owner asked, failed too: one twice as heavy as A, then
+	-- one lost over the ice, which now reaches the body, so white mist lies on white ice. It waits for the owner's word
+	-- on where the mist should sit.
 end
 
 -- ---- TEMPEST -------------------------------------------------------------------------------------------------------

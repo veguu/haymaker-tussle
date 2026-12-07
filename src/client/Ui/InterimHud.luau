@@ -85,7 +85,7 @@ InterimHud.Spec = {
 		{ id = "flash", label = "Flashes" },
 		{ id = "effects", label = "Effects" },
 	},
-	Bar = { Width = 220, Height = 10, Y = 0.74, Notch = 2, Tick = Vector2.new(4, 20) },
+	Bar = { Width = 220, Height = 10, Y = 0.92, Notch = 2, Tick = Vector2.new(4, 20) },
 }
 
 InterimHud.Tone = {
