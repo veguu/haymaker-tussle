@@ -467,3 +467,29 @@ straight. Mirrored to the right hand. Carried with these choices, all in the scr
 Tried and dropped on the way: a 12-degree tilt with no crouch (the rear hip rose over 2 studs, so that foot could not reach the floor);
 planting by swinging legs about the torso's right axis (it dragged the rear foot 1.4 sideways in the whip); following the clip back
 to its neutral stand with the feet locked (the rear foot ended 0.27 in front of its hip).
+
+### Builds 6 and 7 thrown away; the target built (2026-12-06)
+
+Build 6 was keyed in Eclipse (project 199: every old Attacker key deleted, IK off, the carried Punch2 keys, Master Control travel of
+8.24 along -Z keyed at frames 30 to 31 in LocalPose), baked (177 frames, 2.93 s) and saved. Read back, the fist landed at 2.30 above
+the floor on z 500.45 and the feet were still, but flowcheck and smooth.py showed the whole body stopping dead on the contact frame,
+and the stepping foot skidded 0.55 studs into its plant (the 0.25 crouch lowered the airborne foot onto the floor a frame early).
+Why it failed as a whole: the time map stopped the body dead at the contact, and the crouch turned the clip's step into a skid.
+
+Build 7 (`tools/flashover_keys7.py`) was rebuilt offline from the plan: the impact carries the body on for 6 frames, the lean speeds
+up into the contact, and the stepping foot keeps the clip's own height until it lands. All offline checks were clean (knee 0.00,
+slide 0.000, roughness 0.031). The piece-reviewer still said RESTART, and its reason is right. Punch2 is a chest-high straight: the
+fist comes DOWN from head height (3.53 at frame 44) into the stomach, the body leans back during the whip, a visible wind-up shows
+after the teleport, the front foot is in the air at reappearance (the plan wants both feet planted), and the hold from 54 to 101 is a
+statue (0 to 2 changed pixels a frame). Why it failed as a whole: the source's path is the opposite of the plan's rising gut punch,
+and no lean or crouch changes that. Not keyed.
+
+The attacker therefore needs the plan's fallback: a clip id from the owner of a real rising body blow, or the owner's word to key
+it by hand in Eclipse against this plan.
+
+The target (`tools/flashover_target7.py`, offline, not keyed): the game's Stance to 46; HeavyHitAnim from 47 (knocked back 0.51 in
+4 frames, its settle slowed through the sink-in) with both feet pinned and skidding back 0.4 with the knock, and a 0.2 buckle; the
+game's own AirTumble from 119 after a 3-frame snap, with the root thrown 13 back and 4.2 up by 176 (the current rule's hand-off
+point). Checks: knee 0.01, slide 0.000 outside the 4-frame skid, leg top 0.13, roughness 0.045. The fist sits 0.22 into the stomach
+through the white. Faults inside the game's own kept clips, left as they are: Stance pushes the right fist 0.20 into the body, and
+AirTumble puts the right arm 0.31 into the head.
