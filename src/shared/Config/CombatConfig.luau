@@ -262,6 +262,11 @@ local CombatConfig = {
 		-- THE FLOOR STREAK under the feet (FxController:PropelGust). OFF (2026-12-07): the stock ribbon filmed as two
 		-- solid white planks lying on the floor, not a streak; thrown away, to be rebuilt from a reference.
 		FloorStreak = 0,
+		-- THE NEW MOVEMENT EFFECTS' LOOKS (kick-off heavy dust, push-off, turn burst, hard landing, wall stick).
+		-- OFF (2026-12-07): the review failed the kick-off, push-off and landing looks (grey hard-edged flakes,
+		-- a shockwave edge-on to the wall, not built from their references) and the wall stick read as stopped,
+		-- not slammed. Their sounds and camera kicks stay; the looks come back rebuilt from the references.
+		MoveFxOn = 0,
 		TurnBurstDegrees = 30,
 		TurnBurstSeconds = 0.25,
 		TurnBurstSpeed = 90,

@@ -501,9 +501,15 @@ function AirFx.preload()
 	-- The band's mesh is on screen for a fifth of a second: a copy whose mesh is still loading shows nothing at
 	-- all (filmed 2026-12-06), so it is loaded here, ahead of the first dash.
 	task.spawn(function()
+		-- A bare id string is fetched as an image ("Asset type does not match requested type", seen
+		-- 2026-12-07), so the mesh goes in through a SpecialMesh holding it.
+		local holder = Instance.new("SpecialMesh")
+		holder.MeshType = Enum.MeshType.FileMesh
+		holder.MeshId = BAND_MESH
 		pcall(function()
-			ContentProvider:PreloadAsync({ BAND_MESH })
+			ContentProvider:PreloadAsync({ holder })
 		end)
+		holder:Destroy()
 	end)
 	leaves.preload()
 	arrivals.preload()

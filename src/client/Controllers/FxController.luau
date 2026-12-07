@@ -89,6 +89,11 @@ function FxController:KitSpecial(character: Model, skillId: string, way: Vector3
 	KitFx.play(character, skillId, way)
 end
 
+--- Whether the new movement effects' looks show (CombatConfig.Dash.MoveFxOn): off while they are rebuilt.
+local function moveFxOn(): boolean
+	return ((CombatConfig :: any).Dash.MoveFxOn or 0) >= 0.5
+end
+
 function FxController:PropelGust(character: Model, seconds: number?, power: number?, push: number?)
 	local length = seconds or GameConfig.Movement.PropelSeconds
 	propelEnds[character] = os.clock() + length
@@ -104,7 +109,7 @@ function FxController:PropelGust(character: Model, seconds: number?, power: numb
 	-- Dash.PushMax, 0 to 1. The kick-off is the push's whole weight, so its dust is the heavy kind.
 	local share = if push then math.clamp(push, 0, 1) else charge
 	local dashSize, dashShow = MoveFxScale.ofShare(MoveFxConfig, share)
-	StepBurstFx.play(root.Position, dashSize, push ~= nil, dashShow)
+	StepBurstFx.play(root.Position, dashSize, push ~= nil and moveFxOn(), dashShow)
 	if push and ((CombatConfig :: any).Dash.FloorStreak or 0) >= 0.5 then
 		-- THE FLOOR STREAK: a ribbon under each foot for the fast part of the push.
 		for _, names in { { "Left Leg", "LeftFoot" }, { "Right Leg", "RightFoot" } } do
@@ -506,10 +511,12 @@ end
 --- THE WALL PUSH-OFF (design/push-dash-plan.md): a push dash kicked off a wall at `at` (its face along `normal`),
 --- leaving along `way`. A white shockwave off the wall, grit thrown from it, a hard gust of sound.
 function FxController:WallPushOff(at: Vector3, normal: Vector3, way: Vector3)
-	local off = at + normal * 0.5
-	AirFx.boom(off, way, 1, 1)
-	Crater.throw(off, 4, 22, 0.6)
-	AirFx.puff(off, normal, 0.8, 0.8)
+	if moveFxOn() then
+		local off = at + normal * 0.5
+		AirFx.boom(off, way, 1, 1)
+		Crater.throw(off, 4, 22, 0.6)
+		AirFx.puff(off, normal, 0.8, 0.8)
+	end
 	local mine = Players.LocalPlayer.Character
 	local root = mine and mine:FindFirstChild("HumanoidRootPart")
 	if root and root:IsA("BasePart") then
@@ -522,7 +529,7 @@ end
 --- shockwave along the new way and a scuff of floor dust. AnimController sees the turn, for every fighter.
 function FxController:TurnBurst(character: Model, way: Vector3)
 	local root = character:FindFirstChild("HumanoidRootPart")
-	if not root or not root:IsA("BasePart") or way.Magnitude < 0.01 then
+	if not moveFxOn() or not root or not root:IsA("BasePart") or way.Magnitude < 0.01 then
 		return
 	end
 	local size, show = MoveFxScale.ofSpeed(MoveFxConfig, root.AssemblyLinearVelocity.Magnitude)
@@ -537,7 +544,9 @@ function FxController:HardLanding(character: Model, fall: number)
 		return
 	end
 	local size, show = MoveFxScale.ofSpeed(MoveFxConfig, fall)
-	StepBurstFx.play(root.Position, size, true, show)
+	if moveFxOn() then
+		StepBurstFx.play(root.Position, size, true, show)
+	end
 	if character == Players.LocalPlayer.Character then
 		self:CameraKick(0.25 * show)
 	end
@@ -554,10 +563,12 @@ function FxController:WallStick(character: Model, at: Vector3, normal: Vector3)
 		return
 	end
 	stuckShown[character] = now
-	local front = at + normal * 0.6
-	Crater.throw(front, 7, 26, 0.9)
-	AirFx.puff(front, normal, 1.2, 1)
-	AirFx.bump(front, 1.3, 1)
+	if moveFxOn() then
+		local front = at + normal * 0.6
+		Crater.throw(front, 7, 26, 0.9)
+		AirFx.puff(front, normal, 1.2, 1)
+		AirFx.bump(front, 1.3, 1)
+	end
 	local root = character:FindFirstChild("HumanoidRootPart")
 	if root and root:IsA("BasePart") then
 		hitSound(root, 90)
