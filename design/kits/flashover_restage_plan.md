@@ -304,3 +304,10 @@ each other. That is the owner's to decide.
 The place holds build 2 (keyed and baked as "Flashover restage Baked"); it is not to be used. The target is not keyed: its
 keys pass knees except 2 frames (a heel 0.22 in front at the knock) and need the foot lock and root travel, which wait for
 the attacker's contact pose.
+
+**Option A ("DashM1 + Punch1", picked by the owner) cannot work, found before keying (2026-12-06).** `Punch1`
+(110706683661959) animates only the torso and the right arm: its head, left arm and both legs stay at rest, so the hold
+would be a straight-legged body with a dead arm. It passed the strict check only because those parts never move; I had
+offered it without checking that. A scan of both clip banks (whole-body clips only, a right straight held at reach, forearm
+depth, heels) found no clean clip: the nearest is `punch3` (112178845159048, held 13 frames, forearms clear, but a heel
+0.25 in front of the knee). Not keyed; back to the owner.
