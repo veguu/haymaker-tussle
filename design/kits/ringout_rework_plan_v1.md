@@ -174,6 +174,9 @@ them; the last gout makes it a sender from further in.
 
 ## What every new or changed move needs beyond the rules
 
+*(2026-12-07: Eclipse was dropped on 2026-12-06. These four are now made in Blender. Their plan is
+`design/kits/ringout_mobility_anims_v1.md`.)*
+
 **Animation.** Four moves need new body performances: the Jet dash, the Claw drag, the forward Wingbeat and the low
 dive-roll Flip. The Afterimage strike reuses Feint's clips. The rules are that every animation is keyed in Eclipse,
 and the current remake is effects-only. So the rework is built first on the closest existing clips, as stand-ins:
