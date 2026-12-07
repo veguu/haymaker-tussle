@@ -37,6 +37,7 @@ local BUMP_CHECK_SECONDS = 0.05
 local WALL_STUCK_AFTER_KNOCK = 1.5
 local WALL_STUCK_GAP = 0.5
 local WALL_STUCK_REACH = 4.5
+local WALL_STUCK_PATIENCE = 0.5
 local lastKnockAt: { [Player]: number } = setmetatable({}, { __mode = "k" }) :: any
 local lastStuckAt: { [Player]: number } = setmetatable({}, { __mode = "k" }) :: any
 
@@ -446,16 +447,28 @@ local function wallBeside(root: BasePart): (Vector3?, Vector3?)
 	return nil, nil
 end
 
---- A body stuck in a wall: everyone is told, for the debris and the dust (Fx: FxController:WallStick).
-function KnockbackService:WallStuck(body: Model)
-	local root = Combatants.rootOf(body)
-	if not root then
-		return
-	end
-	local at, normal = wallBeside(root)
-	if at and normal then
-		self._wallStuck:FireAllClients(body, at, normal)
-	end
+--- A body stuck in a wall: everyone is told, for the debris and the dust (Fx: FxController:WallStick). `patience` is
+--- how long to keep looking for the wall: a player's word that they stuck arrives before the server's copy of their
+--- body has reached it (measured in play, 2026-12-07: never found at once).
+function KnockbackService:WallStuck(body: Model, patience: number?)
+	local untilAt = os.clock() + (patience or 0)
+	task.spawn(function()
+		while true do
+			local root = Combatants.rootOf(body)
+			if not root or not body.Parent then
+				return
+			end
+			local at, normal = wallBeside(root)
+			if at and normal then
+				self._wallStuck:FireAllClients(body, at, normal)
+				return
+			end
+			if os.clock() >= untilAt then
+				return
+			end
+			task.wait()
+		end
+	end)
 end
 
 function KnockbackService:KnitStart()
@@ -470,7 +483,7 @@ function KnockbackService:KnitStart()
 			return
 		end
 		lastStuckAt[player] = now
-		self:WallStuck(character)
+		self:WallStuck(character, WALL_STUCK_PATIENCE)
 	end)
 	task.spawn(function()
 		while true do
