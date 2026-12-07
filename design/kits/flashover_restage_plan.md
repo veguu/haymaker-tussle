@@ -443,3 +443,27 @@ Build 6 source, after the owner said "Yes, build it" (2026-12-06): the Creator S
 "R6 combat animations keyframesequence", "R6 stomach punch" with the uppercut and fighting facets) returns models only (R15 punch
 packs, morphs, statues), no R6 gut punch. Every bank on disk was already ruled out. The plan's fallback applies: the body needs a
 clip id from the owner, or the owner's word to key it by hand in Eclipse. Nothing keyed; the place is unchanged.
+
+### Build 6 body, as built (2026-12-06)
+
+The owner sent the body reference: "the blue punch", Sorcerer Battlegrounds Yuji `YSf3yNcJFyA` at 20.2-22.2 s (filed in the VFX
+Reference Library). Read frame by frame: a right-hand body blow, the attacker bent forward and low with the head down at the
+target's chest, the fist in the stomach, the left arm low by the hip, legs wide; the fist lands quietly and the cyan flash fires about
+0.3 s later. It is a video, not a clip, so the body is still ONE real clip carried onto the beats (tools/flashover_keys6.py):
+Punch2 (107095354160034), whose front foot really lifts and lands about 1.3 forward while the torso whips 120 degrees into the
+straight. Mirrored to the right hand. Carried with these choices, all in the script:
+- Time map: the stance holds Punch2's coiled first frame to GO; hidden GO..42 (the vanish); 42..47 the whip and step at the clip's
+  own speed, contact on 47; 47..101 the clip's press-through drawn out (source 8 to 8.4); then the arm carries through as the target
+  leaves and the body settles still turned into the blow (source 12.3 at the end, not the clip's neutral stand).
+- One whole-body change toward the reference, a third of the way (not the whole bent-over look): 8 degrees more forward lean about
+  the planted front foot from the contact, growing to 10.4 through the hold so the weight keeps driving in (the hold is never a
+  statue), and a constant 0.25 crouch. The fist lands at 2.30 above the floor (the stomach), pressing to 2.18 by the boom.
+- Feet locked (the script's own lock, pinned point and heading, the leg aimed from the pin to the hip): both in the stance, the rear
+  foot from the reappearing frame, the front foot from the contact. Checks on the carried poses: foot past the knee 0.00, planted
+  slide 0.000, leg top from torso 0.08, hip slide at most 0.09.
+- Head life on the hold (a nod on the carried head): drops onto the blow, flinches at the boom, comes up to watch the throw.
+- Root travel on Eclipse's Master Control while hidden: 8.24 studs along -Z, so the fist (3.31 ahead of the root at contact)
+  lands on the target's front at z 500.45.
+Tried and dropped on the way: a 12-degree tilt with no crouch (the rear hip rose over 2 studs, so that foot could not reach the floor);
+planting by swinging legs about the torso's right axis (it dragged the rear foot 1.4 sideways in the whip); following the clip back
+to its neutral stand with the feet locked (the rear foot ended 0.27 in front of its hip).
