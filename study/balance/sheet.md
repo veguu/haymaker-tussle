@@ -20,8 +20,8 @@ The arena starts 97 studs in radius and shrinks to 18; a fighter is out 60 studs
 | Running punch at 60 | tap M1 while that fast | 1.11 | 0.10 | 0.39 | 0.30 | 72 | 43 | 0.70 | +0.01 | 1.00 x 1.00 | 27 |
 | Running punch at 75 | tap M1 while that fast | 1.11 | 0.10 | 0.39 | 0.30 | 79 | 52 | 0.81 | +0.01 | 1.00 x 1.00 | 30 |
 | Running punch at 100 | tap M1 while that fast | 1.11 | 0.10 | 0.39 | 0.30 | 90 | 68 | 0.90 | +0.01 | 1.00 x 1.00 | 35 |
-| Dash punch, slowest dash | hold M1, tap Shift (spends the dash) | - | - | - | 0.40 | 66 | 36 | 0.60 | - | 1.00 x 1.00 | 30 |
-| Dash punch, fastest dash | hold M1, tap Shift (spends the dash) | - | - | - | 0.40 | 86 | 61 | 0.90 | - | 1.00 x 1.00 | 30 |
+| Dash punch, slowest dash | Shift while a punch winds up (spends the dash), or M1 during a dash | - | - | - | 0.40 | 66 | 36 | 0.60 | - | 1.00 x 1.00 | 30 |
+| Dash punch, fastest dash | Shift while a punch winds up (spends the dash), or M1 during a dash | - | - | - | 0.40 | 86 | 61 | 0.90 | - | 1.00 x 1.00 | 30 |
 
 ## Inferno (the Inferno kit)
 
@@ -33,8 +33,8 @@ The arena starts 97 studs in radius and shrinks to 18; a fighter is out 60 studs
 | Running punch at 60 | tap M1 while that fast | 1.11 | 0.10 | 0.39 | 0.30 | 77 | 50 | 0.79 | +0.01 | 1.00 x 1.10 | 27 |
 | Running punch at 75 | tap M1 while that fast | 1.11 | 0.10 | 0.39 | 0.30 | 85 | 60 | 0.90 | +0.01 | 1.00 x 1.10 | 30 |
 | Running punch at 100 | tap M1 while that fast | 1.11 | 0.10 | 0.39 | 0.30 | 95 | 75 | 0.90 | +0.01 | 1.00 x 1.10 | 35 |
-| Dash punch, slowest dash | hold M1, tap Shift (spends the dash) | - | - | - | 0.40 | 71 | 42 | 0.68 | - | 1.00 x 1.10 | 30 |
-| Dash punch, fastest dash | hold M1, tap Shift (spends the dash) | - | - | - | 0.40 | 92 | 70 | 0.90 | - | 1.00 x 1.10 | 30 |
+| Dash punch, slowest dash | Shift while a punch winds up (spends the dash), or M1 during a dash | - | - | - | 0.40 | 71 | 42 | 0.68 | - | 1.00 x 1.10 | 30 |
+| Dash punch, fastest dash | Shift while a punch winds up (spends the dash), or M1 during a dash | - | - | - | 0.40 | 92 | 70 | 0.90 | - | 1.00 x 1.10 | 30 |
 
 ## Frost (the Frost kit)
 
@@ -46,8 +46,8 @@ The arena starts 97 studs in radius and shrinks to 18; a fighter is out 60 studs
 | Running punch at 60 | tap M1 while that fast | 1.11 | 0.11 | 0.42 | 0.34 | 68 | 39 | 0.64 | +0.03 | 1.00 x 1.00 | 35 |
 | Running punch at 75 | tap M1 while that fast | 1.11 | 0.11 | 0.42 | 0.34 | 75 | 47 | 0.75 | +0.03 | 1.00 x 1.00 | 39 |
 | Running punch at 100 | tap M1 while that fast | 1.11 | 0.11 | 0.42 | 0.34 | 86 | 61 | 0.90 | +0.03 | 1.00 x 1.00 | 46 |
-| Dash punch, slowest dash | hold M1, tap Shift (spends the dash) | - | - | - | 0.46 | 63 | 33 | 0.54 | - | 1.00 x 1.00 | 39 |
-| Dash punch, fastest dash | hold M1, tap Shift (spends the dash) | - | - | - | 0.46 | 81 | 55 | 0.85 | - | 1.00 x 1.00 | 39 |
+| Dash punch, slowest dash | Shift while a punch winds up (spends the dash), or M1 during a dash | - | - | - | 0.46 | 63 | 33 | 0.54 | - | 1.00 x 1.00 | 39 |
+| Dash punch, fastest dash | Shift while a punch winds up (spends the dash), or M1 during a dash | - | - | - | 0.46 | 81 | 55 | 0.85 | - | 1.00 x 1.00 | 39 |
 
 ## Tempest (the Tempest kit)
 
@@ -59,8 +59,8 @@ The arena starts 97 studs in radius and shrinks to 18; a fighter is out 60 studs
 | Running punch at 60 | tap M1 while that fast | 1.11 | 0.08 | 0.34 | 0.27 | 68 | 39 | 0.64 | +0.01 | 1.10 x 1.00 | 23 |
 | Running punch at 75 | tap M1 while that fast | 1.11 | 0.08 | 0.34 | 0.27 | 75 | 47 | 0.75 | +0.01 | 1.10 x 1.00 | 26 |
 | Running punch at 100 | tap M1 while that fast | 1.11 | 0.08 | 0.34 | 0.27 | 86 | 61 | 0.90 | +0.01 | 1.10 x 1.00 | 30 |
-| Dash punch, slowest dash | hold M1, tap Shift (spends the dash) | - | - | - | 0.36 | 63 | 33 | 0.54 | - | 1.10 x 1.00 | 26 |
-| Dash punch, fastest dash | hold M1, tap Shift (spends the dash) | - | - | - | 0.36 | 81 | 55 | 0.85 | - | 1.10 x 1.00 | 26 |
+| Dash punch, slowest dash | Shift while a punch winds up (spends the dash), or M1 during a dash | - | - | - | 0.36 | 63 | 33 | 0.54 | - | 1.10 x 1.00 | 26 |
+| Dash punch, fastest dash | Shift while a punch winds up (spends the dash), or M1 during a dash | - | - | - | 0.36 | 81 | 55 | 0.85 | - | 1.10 x 1.00 | 26 |
 
 ## Trickster (the Trickster kit)
 
@@ -72,8 +72,8 @@ The arena starts 97 studs in radius and shrinks to 18; a fighter is out 60 studs
 | Running punch at 60 | tap M1 while that fast | 1.11 | 0.09 | 0.34 | 0.30 | 67 | 37 | 0.61 | +0.05 | 1.00 x 0.95 | 24 |
 | Running punch at 75 | tap M1 while that fast | 1.11 | 0.09 | 0.34 | 0.30 | 73 | 44 | 0.71 | +0.05 | 1.00 x 0.95 | 27 |
 | Running punch at 100 | tap M1 while that fast | 1.11 | 0.09 | 0.34 | 0.30 | 83 | 58 | 0.89 | +0.05 | 1.00 x 0.95 | 32 |
-| Dash punch, slowest dash | hold M1, tap Shift (spends the dash) | - | - | - | 0.40 | 61 | 31 | 0.52 | - | 1.00 x 0.95 | 27 |
-| Dash punch, fastest dash | hold M1, tap Shift (spends the dash) | - | - | - | 0.40 | 79 | 52 | 0.82 | - | 1.00 x 0.95 | 27 |
+| Dash punch, slowest dash | Shift while a punch winds up (spends the dash), or M1 during a dash | - | - | - | 0.40 | 61 | 31 | 0.52 | - | 1.00 x 0.95 | 27 |
+| Dash punch, fastest dash | Shift while a punch winds up (spends the dash), or M1 during a dash | - | - | - | 0.40 | 79 | 52 | 0.82 | - | 1.00 x 0.95 | 27 |
 
 ## Beast (the Beast kit)
 
@@ -85,8 +85,8 @@ The arena starts 97 studs in radius and shrinks to 18; a fighter is out 60 studs
 | Running punch at 60 | tap M1 while that fast | 1.11 | 0.09 | 0.36 | 0.30 | 72 | 43 | 0.70 | +0.03 | 0.90 x 1.30 | 30 |
 | Running punch at 75 | tap M1 while that fast | 1.11 | 0.09 | 0.36 | 0.30 | 79 | 52 | 0.81 | +0.03 | 0.90 x 1.30 | 33 |
 | Running punch at 100 | tap M1 while that fast | 1.11 | 0.09 | 0.36 | 0.30 | 90 | 68 | 0.90 | +0.03 | 0.90 x 1.30 | 38 |
-| Dash punch, slowest dash | hold M1, tap Shift (spends the dash) | - | - | - | 0.40 | 66 | 36 | 0.60 | - | 0.90 x 1.30 | 33 |
-| Dash punch, fastest dash | hold M1, tap Shift (spends the dash) | - | - | - | 0.40 | 86 | 61 | 0.90 | - | 0.90 x 1.30 | 33 |
+| Dash punch, slowest dash | Shift while a punch winds up (spends the dash), or M1 during a dash | - | - | - | 0.40 | 66 | 36 | 0.60 | - | 0.90 x 1.30 | 33 |
+| Dash punch, fastest dash | Shift while a punch winds up (spends the dash), or M1 during a dash | - | - | - | 0.40 | 86 | 61 | 0.90 | - | 0.90 x 1.30 | 33 |
 
 ## Dragon (the Dragon kit)
 
@@ -98,8 +98,8 @@ The arena starts 97 studs in radius and shrinks to 18; a fighter is out 60 studs
 | Running punch at 60 | tap M1 while that fast | 1.11 | 0.11 | 0.43 | 0.30 | 76 | 48 | 0.76 | -0.01 | 1.15 x 1.00 | 27 |
 | Running punch at 75 | tap M1 while that fast | 1.11 | 0.11 | 0.43 | 0.30 | 83 | 57 | 0.88 | -0.01 | 1.15 x 1.00 | 30 |
 | Running punch at 100 | tap M1 while that fast | 1.11 | 0.11 | 0.43 | 0.30 | 94 | 74 | 0.90 | -0.01 | 1.15 x 1.00 | 35 |
-| Dash punch, slowest dash | hold M1, tap Shift (spends the dash) | - | - | - | 0.40 | 69 | 40 | 0.65 | - | 1.15 x 1.00 | 30 |
-| Dash punch, fastest dash | hold M1, tap Shift (spends the dash) | - | - | - | 0.40 | 90 | 67 | 0.90 | - | 1.15 x 1.00 | 30 |
+| Dash punch, slowest dash | Shift while a punch winds up (spends the dash), or M1 during a dash | - | - | - | 0.40 | 69 | 40 | 0.65 | - | 1.15 x 1.00 | 30 |
+| Dash punch, fastest dash | Shift while a punch winds up (spends the dash), or M1 during a dash | - | - | - | 0.40 | 90 | 67 | 0.90 | - | 1.15 x 1.00 | 30 |
 
 ## Bruiser (the Bruiser kit)
 
@@ -111,8 +111,8 @@ The arena starts 97 studs in radius and shrinks to 18; a fighter is out 60 studs
 | Running punch at 60 | tap M1 while that fast | 1.11 | 0.13 | 0.47 | 0.34 | 83 | 57 | 0.88 | +0.01 | 1.00 x 1.20 | 36 |
 | Running punch at 75 | tap M1 while that fast | 1.11 | 0.13 | 0.47 | 0.34 | 91 | 68 | 0.90 | +0.01 | 1.00 x 1.20 | 40 |
 | Running punch at 100 | tap M1 while that fast | 1.11 | 0.13 | 0.47 | 0.34 | 95 | 75 | 0.90 | +0.01 | 1.00 x 1.20 | 47 |
-| Dash punch, slowest dash | hold M1, tap Shift (spends the dash) | - | - | - | 0.46 | 76 | 48 | 0.76 | - | 1.00 x 1.20 | 40 |
-| Dash punch, fastest dash | hold M1, tap Shift (spends the dash) | - | - | - | 0.46 | 95 | 75 | 0.90 | - | 1.00 x 1.20 | 40 |
+| Dash punch, slowest dash | Shift while a punch winds up (spends the dash), or M1 during a dash | - | - | - | 0.46 | 76 | 48 | 0.76 | - | 1.00 x 1.20 | 40 |
+| Dash punch, fastest dash | Shift while a punch winds up (spends the dash), or M1 during a dash | - | - | - | 0.46 | 95 | 75 | 0.90 | - | 1.00 x 1.20 | 40 |
 
 ## Sniper (no kit wears this class today)
 
@@ -124,8 +124,8 @@ The arena starts 97 studs in radius and shrinks to 18; a fighter is out 60 studs
 | Running punch at 60 | tap M1 while that fast | 1.11 | 0.11 | 0.42 | 0.27 | 61 | 31 | 0.52 | -0.04 | 1.29 x 1.00 | 22 |
 | Running punch at 75 | tap M1 while that fast | 1.11 | 0.11 | 0.42 | 0.27 | 67 | 37 | 0.62 | -0.04 | 1.29 x 1.00 | 24 |
 | Running punch at 100 | tap M1 while that fast | 1.11 | 0.11 | 0.42 | 0.27 | 76 | 49 | 0.78 | -0.04 | 1.29 x 1.00 | 28 |
-| Dash punch, slowest dash | hold M1, tap Shift (spends the dash) | - | - | - | 0.36 | 56 | 26 | 0.43 | - | 1.29 x 1.00 | 24 |
-| Dash punch, fastest dash | hold M1, tap Shift (spends the dash) | - | - | - | 0.36 | 73 | 44 | 0.71 | - | 1.29 x 1.00 | 24 |
+| Dash punch, slowest dash | Shift while a punch winds up (spends the dash), or M1 during a dash | - | - | - | 0.36 | 56 | 26 | 0.43 | - | 1.29 x 1.00 | 24 |
+| Dash punch, fastest dash | Shift while a punch winds up (spends the dash), or M1 during a dash | - | - | - | 0.36 | 73 | 44 | 0.71 | - | 1.29 x 1.00 | 24 |
 
 ## Slayer (no kit wears this class today)
 
@@ -137,8 +137,8 @@ The arena starts 97 studs in radius and shrinks to 18; a fighter is out 60 studs
 | Running punch at 60 | tap M1 while that fast | 1.11 | 0.17 | 0.57 | 0.26 | 63 | 33 | 0.55 | -0.15 | 1.10 x 1.00 | 18 |
 | Running punch at 75 | tap M1 while that fast | 1.11 | 0.17 | 0.57 | 0.26 | 69 | 40 | 0.65 | -0.15 | 1.10 x 1.00 | 20 |
 | Running punch at 100 | tap M1 while that fast | 1.11 | 0.17 | 0.57 | 0.26 | 79 | 52 | 0.81 | -0.15 | 1.10 x 1.00 | 23 |
-| Dash punch, slowest dash | hold M1, tap Shift (spends the dash) | - | - | - | 0.34 | 58 | 28 | 0.46 | - | 1.10 x 1.00 | 20 |
-| Dash punch, fastest dash | hold M1, tap Shift (spends the dash) | - | - | - | 0.34 | 75 | 47 | 0.75 | - | 1.10 x 1.00 | 20 |
+| Dash punch, slowest dash | Shift while a punch winds up (spends the dash), or M1 during a dash | - | - | - | 0.34 | 58 | 28 | 0.46 | - | 1.10 x 1.00 | 20 |
+| Dash punch, fastest dash | Shift while a punch winds up (spends the dash), or M1 during a dash | - | - | - | 0.34 | 75 | 47 | 0.75 | - | 1.10 x 1.00 | 20 |
 
 ## Berserker (no kit wears this class today)
 
@@ -150,10 +150,10 @@ The arena starts 97 studs in radius and shrinks to 18; a fighter is out 60 studs
 | Running punch at 60 | tap M1 while that fast | 1.11 | 0.15 | 0.53 | 0.38 | 86 | 62 | 0.90 | -0.01 | 1.20 x 1.25 | 40 |
 | Running punch at 75 | tap M1 while that fast | 1.11 | 0.15 | 0.53 | 0.38 | 94 | 74 | 0.90 | -0.01 | 1.20 x 1.25 | 45 |
 | Running punch at 100 | tap M1 while that fast | 1.11 | 0.15 | 0.53 | 0.38 | 95 | 75 | 0.90 | -0.01 | 1.20 x 1.25 | 52 |
-| Dash punch, slowest dash | hold M1, tap Shift (spends the dash) | - | - | - | 0.50 | 79 | 52 | 0.82 | - | 1.20 x 1.25 | 45 |
-| Dash punch, fastest dash | hold M1, tap Shift (spends the dash) | - | - | - | 0.50 | 95 | 75 | 0.90 | - | 1.20 x 1.25 | 45 |
+| Dash punch, slowest dash | Shift while a punch winds up (spends the dash), or M1 during a dash | - | - | - | 0.50 | 79 | 52 | 0.82 | - | 1.20 x 1.25 | 45 |
+| Dash punch, fastest dash | Shift while a punch winds up (spends the dash), or M1 during a dash | - | - | - | 0.50 | 95 | 75 | 0.90 | - | 1.20 x 1.25 | 45 |
 
-## The uppercut (hold M1, press Space, on the floor)
+## The uppercut (Space while a standing punch winds up)
 
 Its cooldown is 2.50 s and it is held to the M1 family's ceiling of 95. A target frozen by the Frost kit takes 1.25 times the launch and the lift of the next hit, the launch never above 110. Stagger multiplies launches by 1.00 at most. A body carries at most 120 of knock, however many hits add to it.
 

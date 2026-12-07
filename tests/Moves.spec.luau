@@ -515,10 +515,10 @@ return {
 		assert(shove.result == "none", "the shove can't itself be countered: no chain")
 	end,
 
-	["the uppercut and the delayed strike are one strength each"] = function()
+	["the uppercut is one strength, and the delayed strike is gone"] = function()
 		assert(Moves.uppercutPower(C.Uppercut) == C.Uppercut.Power and C.Uppercut.Power > 0.55)
-		assert(Moves.delayedStagger(C.DelayedStrike) == C.DelayedStrike.Stagger)
-		assert(C.DelayedStrike.Stagger > 25, "past the old tap's 25")
+		assert(C.DelayedStrike == nil, "the delayed strike was removed (design/flow-plan.md)")
+		assert((Moves :: any).delayedStagger == nil)
 	end,
 
 	["Bloodlust: only a hit on that fighter fills the meter toward them"] = function()

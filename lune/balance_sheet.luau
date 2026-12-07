@@ -238,7 +238,7 @@ for _, name in C.Classes.Order do
 			Moves.classOutcome(class, Moves.dashPunch(C.DashPunch, spec[1]), RULES.LaunchCeiling)
 		rows[#rows + 1] = {
 			`Dash punch, {spec[2]}`,
-			"hold M1, tap Shift (spends the dash)",
+			"Shift while a punch winds up (spends the dash), or M1 during a dash",
 			"-",
 			"-",
 			"-",
@@ -295,12 +295,12 @@ local function dump(title: string, value: any, keys: { string })
 	end
 	table_(head, rows)
 end
--- THE UPPERCUT (M1 held, then Space): GameConfig.Uppercut's arc, times its one power, times the class's launch.
+-- THE UPPERCUT (Space while a standing punch winds up): GameConfig.Uppercut's arc, times its one power, times the class's launch.
 -- Worked by Combat.uppercutArc and Moves.uppercutPower, the functions the server uses. Stagger multiplies nothing
 -- (Combat.staggerMultiplier is 1 at today's numbers, checked below).
 local staggerMost = Combat.staggerMultiplier(game_.Stagger, game_.Stagger.Max or 100)
 local frozen: number = C.Specials.FrostDash.ShatterBonus
-say("## The uppercut (hold M1, press Space, on the floor)")
+say("## The uppercut (Space while a standing punch winds up)")
 say()
 say(
 	`Its cooldown is {f2(C.Uppercut.Cooldown or 0)} s and it is held to the M1 family's ceiling of {f0(

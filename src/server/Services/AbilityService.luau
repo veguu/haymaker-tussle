@@ -220,7 +220,7 @@ function AbilityService:KnitStart()
 		end
 		-- Still recovering from another move (Core/Endlag): no blink to show. Otherwise it starts its own.
 		local endlag = Knit.GetService("EndlagService")
-		if endlag:IsBusy(character, now) then
+		if endlag:IsBusyFor(character, now, "Skill") then -- (a landed punch lets a skill cut its recovery: design/flow-plan.md)
 			return
 		end
 		endlag:Start(character, "Blink", now)
@@ -260,7 +260,7 @@ function AbilityService:KnitStart()
 			return
 		end
 		local endlag = Knit.GetService("EndlagService")
-		if endlag:IsBusy(character, now) then
+		if endlag:IsBusyFor(character, now, "Skill") then -- (a landed punch lets a skill cut its recovery: design/flow-plan.md)
 			return
 		end
 		endlag:Start(character, skillId, now)

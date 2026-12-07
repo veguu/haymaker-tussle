@@ -111,7 +111,7 @@ return {
 		assert(C.Timing.Charged == nil, "the charged punch's timing is back")
 		assert(HitRules.kind(RULES, 0) == "chain" and HitRules.kind(RULES, 100) == "momentum")
 		-- the moves take no hold at all: each is one number, whatever the hold was
-		for _, section in { C.Jump, C.Dash, C.Uppercut, C.Propulsion, C.DashPunch, C.DelayedStrike } do
+		for _, section in { C.Jump, C.Dash, C.Uppercut, C.Propulsion, C.DashPunch } do
 			for key in section do
 				assert(
 					not string.find(key, "Charge") and key ~= "TapSeconds",

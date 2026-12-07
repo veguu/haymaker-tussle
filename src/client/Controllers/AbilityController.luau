@@ -272,16 +272,13 @@ function AbilityController:Use(slot: string): boolean
 		return false
 	end
 	-- Still recovering from the last move (Core/Endlag): a mobility skill doesn't start. (Attack
-	-- skills are swings, and CombatController holds those back itself.)
+	-- skills are swings, and CombatController holds those back itself.) A landed punch lets a skill cut its recovery
+	-- (the hit-confirm cancel, design/flow-plan.md).
 	local endlag = Knit.GetController("EndlagController")
-	-- Pressed inside the last moment of a recovery, a special is remembered and goes the first frame it can, like
-	-- an M1 (CombatConfig.Timing.QueueSeconds). The last press wins.
-	local wait = endlag:BusyUntil() - os.clock()
-	if
-		(CombatConfig.Specials :: any)[skill.id]
-		and wait > 0
-		and wait <= CombatConfig.Timing.QueueSeconds
-	then
+	-- Pressed inside the last moment of a recovery, ANY skill is remembered and goes the first frame it can, like an M1
+	-- (CombatConfig.Timing.QueueSeconds; only the specials were, until 2026-12-06). The last press wins.
+	local wait = endlag:BusyUntilFor("Skill") - os.clock()
+	if wait > 0 and wait <= CombatConfig.Timing.QueueSeconds then
 		self._queue = (self._queue or 0) + 1
 		local mine = self._queue
 		task.delay(wait, function()
@@ -292,7 +289,7 @@ function AbilityController:Use(slot: string): boolean
 		return true
 	end
 	self._queue = (self._queue or 0) + 1
-	if slot == "mobility" and endlag:IsBusy() then
+	if slot == "mobility" and endlag:IsBusyFor("Skill") then
 		self.SkillBlocked:Fire(slot)
 		return false
 	end
@@ -382,8 +379,31 @@ function AbilityController:KnitStart()
 		Enum.KeyCode.Q, -- (T until 2026-12-06: design/run-and-keys-plan.md; the dash went to Shift)
 		Enum.KeyCode.ButtonB
 	)
-	-- E / L2 (R until 2026-12-06: design/run-and-keys-plan.md): attack. HELD (2026-11-15): pressing winds it up, letting go throws it (by itself after
-	-- SkillHold.MaxHoldSeconds). How long it was held changes nothing (CombatController).
+	-- E / L2 (R until 2026-12-06: design/run-and-keys-plan.md): attack. It GOES ON THE PRESS (design/flow-plan.md, agreed
+	-- 2026-12-06); it was held to wind up and thrown on the release until then, and how long it was held changed
+	-- nothing. Pressed a moment before it can go, it is remembered and goes the first frame it can.
+	local attackQueue = 0
+	local function throwAttack(skillId: string)
+		local combat = Knit.GetController("CombatController")
+		local wait = combat:GetSkillTiming(skillId) - os.clock()
+		if wait > 0 and wait <= CombatConfig.Timing.QueueSeconds then
+			attackQueue += 1
+			local mine = attackQueue
+			task.delay(wait, function()
+				if attackQueue == mine then
+					throwAttack(skillId)
+				end
+			end)
+			return
+		end
+		attackQueue += 1
+		local went = combat:ThrowSkill(skillId)
+		if TIMINGS[skillId] then
+			(if went then self.SkillUsed else self.SkillBlocked):Fire("attack")
+		elseif not went then
+			self.SkillBlocked:Fire("attack")
+		end
+	end
 	ContextActionService:BindAction(
 		SLOT_ACTIONS.attack,
 		function(_name: string, inputState: Enum.UserInputState)
@@ -391,21 +411,9 @@ function AbilityController:KnitStart()
 			local skill = self:GetSkill("attack")
 			if inputState == Enum.UserInputState.Begin then
 				if skill.built and combat:IsSkill(skill.id) then
-					if not combat:StartCharge(skill.id) then
-						self.SkillBlocked:Fire("attack")
-					end
+					throwAttack(skill.id)
 				else
 					self:Use("attack")
-				end
-			elseif
-				inputState == Enum.UserInputState.End
-				or inputState == Enum.UserInputState.Cancel
-			then
-				if combat:IsCharging() then
-					local went = combat:ReleaseCharge()
-					if TIMINGS[skill.id] then
-						(if went then self.SkillUsed else self.SkillBlocked):Fire("attack")
-					end
 				end
 			end
 			return Enum.ContextActionResult.Pass

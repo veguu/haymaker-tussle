@@ -219,8 +219,16 @@ HudTheme.Guide = {
 			action = "Punch: a 4-hit string. The first three stun and drag them, the fourth knocks them away.",
 		},
 		{
+			key = "Click, then Space",
+			action = "Uppercut: Space while your punch winds up turns it upward.",
+		},
+		{
+			key = "Click + Shift",
+			action = "Dash punch: Shift while your punch winds up, or Click during a dash.",
+		},
+		{
 			key = "E",
-			action = "Your class's attack. Hold it for up to 3 seconds, let go to throw it.",
+			action = "Your class's attack. Goes the moment you press it.",
 		},
 		{
 			key = "Q",
@@ -228,11 +236,11 @@ HudTheme.Guide = {
 		},
 		{
 			key = "Shift",
-			action = "Dash: a burst, then a moment of extra speed. Hold W to run.",
+			action = "Dash: a burst, then a moment of extra speed. Hold W to run. Land a punch to dash out of it early.",
 		},
 		{
 			key = "Space",
-			action = "Jump. Click in the air to glide a punch at where you point.",
+			action = "Jump. In the air: Click to slam, Shift to propel yourself where you look.",
 		},
 		{ key = "Ctrl", action = "Shift lock." },
 		{ key = lockKey, action = "Lock on: the nearest opponent." },
@@ -245,7 +253,7 @@ HudTheme.Guide = {
 		},
 		{
 			key = "L2",
-			action = "Your class's attack. Hold it for up to 3 seconds, let go to throw it.",
+			action = "Your class's attack. Goes the moment you press it.",
 		},
 		{ key = "B", action = "Your class's move. Can't be used while stunned." },
 		{
@@ -261,7 +269,7 @@ HudTheme.Guide = {
 			action = "Punch: a 4-hit string. The fourth knocks them away.",
 		},
 		{ key = "Propel", action = "Your class's move." },
-		{ key = "Upper", action = "Your class's attack. Hold, then let go to throw it." },
+		{ key = "Upper", action = "Your class's attack. Goes the moment you press it." },
 		{
 			key = "Jump",
 			action = "Jump. Punch in the air to glide a punch at them.",

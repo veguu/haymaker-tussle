@@ -182,7 +182,7 @@ return {
 		assert(HitRules.timing(combat.Timing, "chain", 1, 4).startup == 0.12)
 		assert(Endlag.recovery(endlag, "PunchLight", true) == 0.18)
 		assert(Moves.burstSpeed(combat.Dash, 0) == 70 and mover.Acceleration == 45)
-		assert(game_.Punch.BufferSeconds == 0.12 and game_.Animation.HitStopMax == 0.09)
+		assert(game_.Punch.BufferSeconds == 0.15 and game_.Animation.HitStopMax == 0.09) -- (0.12 until the flow plan)
 	end,
 
 	["the combo line: fine today, and it says when a string breaks"] = function()

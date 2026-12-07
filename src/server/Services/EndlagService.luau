@@ -25,7 +25,12 @@ type Lock = {
 	untilAt: number,
 	move: string, -- the move this lock is for, and when it started: only that move's hit can cut it
 	startAt: number,
+	landed: boolean?, -- its attack landed: the hit-confirm cancel may cut it (Core/Endlag.hitCancels)
+	before: Lock?, -- the lock it replaced, for a punch upgraded into another move (Undo)
 }
+
+-- Which moves a landed punch's recovery lets through (Config/CombatConfig.Input.HitCancels).
+local cancels: { [string]: any } = (CombatConfig.Input :: any).HitCancels or {}
 
 local EndlagService = Knit.CreateService({
 	Name = "EndlagService",
@@ -39,9 +44,28 @@ function EndlagService:IsBusy(model: Model, now: number): boolean
 	return lock ~= nil and Endlag.busy(cfg, lock.untilAt, now, cfg.Tolerance)
 end
 
---- Is this fighter still inside a PUNCH's lock at `now`? A jump and a block wait for it (Core/Endlag.punchBusy).
-function EndlagService:IsPunchBusy(model: Model, now: number): boolean
+--- Is this fighter too busy at `now` to start `wanted` ("Dash", "Jump" or "Skill")? As IsBusy, except that a landed
+--- punch's recovery lets those moves cut it (the hit-confirm cancel, design/flow-plan.md).
+function EndlagService:IsBusyFor(model: Model, now: number, wanted: string): boolean
+	if self:Cancels(model, wanted) then
+		return false
+	end
+	return self:IsBusy(model, now)
+end
+
+--- Does this fighter's lock right now let `wanted` cut it (a landed punch's, Core/Endlag.hitCancels)?
+function EndlagService:Cancels(model: Model, wanted: string): boolean
 	local lock = locks[model]
+	return lock ~= nil and Endlag.hitCancels(lock.move, lock.landed, wanted, cancels)
+end
+
+--- Is this fighter still inside a PUNCH's lock at `now`? A jump and a block wait for it (Core/Endlag.punchBusy).
+--- With `wanted`, a landed punch lets that move through (the hit-confirm cancel: "Jump").
+function EndlagService:IsPunchBusy(model: Model, now: number, wanted: string?): boolean
+	local lock = locks[model]
+	if lock and Endlag.hitCancels(lock.move, lock.landed, wanted, cancels) then
+		return false
+	end
 	return lock ~= nil and Endlag.punchBusy(cfg, lock.move, lock.untilAt, now, cfg.Tolerance)
 end
 
@@ -56,7 +80,19 @@ function EndlagService:Start(model: Model, move: string, startAt: number, lead: 
 	local lock = locks[model]
 	local untilAt = Endlag.started(cfg, move, startAt, lead, lock and lock.untilAt)
 	if not lock or untilAt > lock.untilAt then
-		locks[model] = { untilAt = untilAt, move = move, startAt = startAt }
+		if lock then
+			lock.before = nil -- one step back is all an upgrade needs: no chain of old locks kept
+		end
+		locks[model] = { untilAt = untilAt, move = move, startAt = startAt, before = lock }
+	end
+end
+
+--- The move started at `startAt` never happened (a punch upgraded into another move in its startup): the lock goes
+--- back to the one before it. A lock that has since become another move's is left alone.
+function EndlagService:Undo(model: Model, move: string, startAt: number)
+	local lock = locks[model]
+	if lock and lock.move == move and lock.startAt == startAt then
+		locks[model] = lock.before
 	end
 end
 
@@ -66,6 +102,7 @@ function EndlagService:Landed(model: Model, move: string, startAt: number, hitAt
 	local lock = locks[model]
 	if lock and lock.move == move and lock.startAt == startAt then
 		lock.untilAt = Endlag.landed(cfg, move, lock.untilAt, hitAt)
+		lock.landed = true
 	end
 end
 

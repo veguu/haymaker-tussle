@@ -151,6 +151,8 @@ type Punch = {
 	endlag: string?, -- the endlag name this throw's recovery is kept under (an M1's, by its kind)
 	countered: boolean?, -- a counter met this swing: nothing more of it lands on anyone
 	serial: number?, -- which of its player's punches this is (PunchRecord.sent)
+	-- the record as it was before this punch, for an upgrade in its startup (CancelStartup); nil in the air
+	undo: { lastPunch: number, recovery: number, nextSide: string, restUntil: number? }?,
 }
 
 local CombatService = Knit.CreateService({
@@ -1057,6 +1059,34 @@ function CombatService:CancelSwing(attacker: Model)
 	end
 end
 
+--- A punch still in its startup is UPGRADED into another move (design/flow-plan.md, agreed 2026-12-06: Space during
+--- it makes the uppercut, Shift the dash punch). It never happened: its lock, its cooldown, its side and the string
+--- rest go back to what they were, and every other screen stops its swing ("upgraded"; its own player's client has
+--- already moved on). False when there is no such punch: it struck already, was thrown in the air, or isn't a plain M1.
+function CombatService:CancelStartup(attacker: Model, now: number): boolean
+	local punch = punches[attacker]
+	local undo = punch and punch.undo
+	local slack = (CombatConfig.Input :: any).UpgradeSlack or 0
+	if not punch or not undo or punch.hits > 0 or now > punch.activeFrom + slack then
+		return false
+	end
+	punch.countered = true -- (as a countered swing: nothing more of it lands)
+	punches[attacker] = nil
+	local record = punch.player and records[punch.player]
+	if record then
+		record.lastPunch = undo.lastPunch
+		record.recovery = undo.recovery
+		record.nextSide = undo.nextSide
+		record.restUntil = undo.restUntil
+	end
+	if punch.endlag then
+		Knit.GetService("EndlagService"):Undo(attacker, punch.endlag, punch.acceptedAt)
+	end
+	self._punchResult:FireAllClients(attacker, "upgraded", punch.serial)
+	trace(`{attacker.Name} {punch.side} punch upgraded in its startup`)
+	return true
+end
+
 --- May this player start a swing right now (the punch cooldown at their class's pace, endlag, nothing
 --- holding them)? MoveService asks before a move that is a swing.
 function CombatService:CanSwing(player: Player, attacker: Model, now: number): boolean
@@ -1305,7 +1335,15 @@ end
 function CombatService:KnitStart()
 	-- The checks every swing request shares. Returns the attacker, or nil after saying why not. Any
 	-- argument the request carried has already been taken off: what is left must be nothing.
-	local function acceptable(player: Player, record: PunchRecord, now: number, ...): Model?
+	-- `wanted` is "Skill" for a kit's attack skill, which a landed punch's recovery lets through (the hit-confirm cancel,
+	-- design/flow-plan.md); nil for a punch.
+	local function acceptable(
+		player: Player,
+		record: PunchRecord,
+		now: number,
+		wanted: string?,
+		...
+	): Model?
 		-- Rate limit before anything else, so a flood costs almost nothing.
 		if not Combat.takeToken(record.bucket, now, punchCfg.RequestsPerSecondLimit) then
 			record.refused += 1
@@ -1359,8 +1397,16 @@ function CombatService:KnitStart()
 			self._punchResult:FireClient(player, attacker, "refused", record.answering)
 			return nil
 		end
+		local endlag = Knit.GetService("EndlagService")
+		local cancel = wanted ~= nil and endlag:Cancels(attacker, wanted)
 		if
-			not Combat.cooldownReady(punchCfgFor(player), now, record.lastPunch, record.recovery)
+			not cancel
+			and not Combat.cooldownReady(
+				punchCfgFor(player),
+				now,
+				record.lastPunch,
+				record.recovery
+			)
 		then
 			record.refused += 1
 			trace(`{player.Name} refused: cooldown`)
@@ -1368,7 +1414,7 @@ function CombatService:KnitStart()
 			return nil
 		end
 		-- Still recovering from the last move (Core/Endlag): nothing new starts.
-		if Knit.GetService("EndlagService"):IsBusy(attacker, now) then
+		if not cancel and endlag:IsBusy(attacker, now) then
 			record.refused += 1
 			trace(`{player.Name} refused: endlag`)
 			self._punchResult:FireClient(player, attacker, "refused", record.answering)
@@ -1401,7 +1447,7 @@ function CombatService:KnitStart()
 				{ remote = "PunchRequest", who = player.Name, serial = record.sent }
 			)
 		end
-		local attacker = acceptable(player, record, now, ...)
+		local attacker = acceptable(player, record, now, nil, ...)
 		if
 			attacker
 			and player:GetAttribute("HT_NoCooldowns") ~= true -- free practice with the switch on: no rest either
@@ -1417,6 +1463,13 @@ function CombatService:KnitStart()
 		if not attacker then
 			return
 		end
+		-- What the record was before this punch, so an upgrade in its startup can put it back (CancelStartup).
+		local undo = {
+			lastPunch = record.lastPunch,
+			recovery = record.recovery,
+			nextSide = record.nextSide,
+			restUntil = record.restUntil,
+		}
 		-- Everything is marked before the wait, so a second request can't pass the same check.
 		local side = Combat.comboSwing(punchCfg, record.nextSide, now, record.lastPunch)
 		local air = airborne(attacker)
@@ -1451,7 +1504,9 @@ function CombatService:KnitStart()
 		record.lastPunch = now
 		record.recovery = 0
 		record.nextSide = Combat.nextSwing(side)
-		self._punchStarted:FireAllClients(attacker, side, step, nil, kind, 0)
+		-- (the last value is which of its player's punches this is: its own client ignores the start of one it has
+		-- already taken back for an upgrade, design/flow-plan.md)
+		self._punchStarted:FireAllClients(attacker, side, step, nil, kind, 0, record.sent)
 		self.PunchThrown:Fire(attacker, player)
 		trace(
 			`{player.Name} {side} thrown: {kind}, step {step}, speed {math.floor(speed)}, held {string.format(
@@ -1494,6 +1549,10 @@ function CombatService:KnitStart()
 			timing
 		)
 		punches[attacker].serial = record.sent
+		-- On the floor it can still become the uppercut or the dash punch while it winds up (design/flow-plan.md).
+		if not air then
+			punches[attacker].undo = undo
+		end
 	end)
 
 	-- "I pressed M1 down": the start of the hold, on the server's clock. The punch itself is the release
@@ -1561,7 +1620,7 @@ function CombatService:KnitStart()
 		if player.Character then
 			player.Character:SetAttribute(CHARGE_ATTRIBUTE, nil)
 		end
-		local attacker = acceptable(player, record, now, ...)
+		local attacker = acceptable(player, record, now, "Skill", ...)
 		if not attacker then
 			return
 		end

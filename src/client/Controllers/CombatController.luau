@@ -117,7 +117,6 @@ function CombatController:KnitStart()
 	local clashTap = Net.client("ClashTap")
 	local result = Net.client("PunchResult")
 	local chargeStart = Net.client("SkillChargeStart")
-	local holdRemote = Net.client("PunchHold")
 	local rules: HitRules.Settings = CombatConfig.Punch
 
 	local nextSide = "Right"
@@ -147,6 +146,10 @@ function CombatController:KnitStart()
 	local restUntil: number? = nil
 	local undoRest: number? = nil
 	local lastLanded = -math.huge
+	-- A punch thrown on the floor is still in its startup until then (this clock): Space or Shift can upgrade it
+	-- into the uppercut or the dash punch (design/flow-plan.md). 0 when none is.
+	local startupUntil = 0
+	local takenBack: number? = nil -- the punch (its number) last taken back for an upgrade: its late start is ignored
 	-- How many punches this client has asked for. The server counts them too and says which one each answer is for:
 	-- at a medium ping the answer to one punch comes after the next has been thrown, and must not be taken for its.
 	local sent = 0
@@ -326,6 +329,7 @@ function CombatController:KnitStart()
 		local windupPace, recoveryPace = HitRules.pace(class, kind, air, step)
 		local windup = (if air then punchCfg.AirWindup else timing.startup) * windupPace
 		endlag:Start(timing.name, windup + HitRules.lead(timing, 0, recoveryPace))
+		startupUntil = if air then 0 else now + windup
 		-- The string's last punch owes a rest once its lock is over; any other punch owes none.
 		undoRest = restUntil
 		restUntil = Combat.stringRestEnds(punchCfg :: any, kind, air, step, endlag:BusyUntil())
@@ -474,9 +478,10 @@ function CombatController:KnitStart()
 		end
 	end
 
-	-- M1 is one of the rework's four keys: MoveController (Core/ComboInput) sees every press and release
-	-- first, and says whether it made something else (a counter, a slam, part of a combined move). Only a
-	-- press it leaves alone is the plain punch's hold, and only a release it calls "punch" throws one.
+	-- M1 is one of the four keys: MoveController (Core/ComboInput) sees every press first, and says whether it made
+	-- something else (a counter, a slam, a dash punch out of a dash). A press it leaves alone THROWS THE PUNCH AT ONCE
+	-- (design/flow-plan.md, agreed 2026-12-06; it went on the release until then). Pressed a moment too early, it is
+	-- remembered and goes the moment it can. Letting go does nothing.
 	ContextActionService:BindAction(ACTION, function(_name: string, inputState: Enum.UserInputState)
 		local now = os.clock()
 		local character = player.Character
@@ -487,37 +492,61 @@ function CombatController:KnitStart()
 					clashTap:FireServer()
 				end
 			elseif moves:Key("M1", true) then
-				holdAt = nil
+				buffered = nil -- the press made another move
 			elseif not character or not canPunch(character) or charge then
 				buffered = nil
-				holdAt = nil
 				self.PunchEvent:Fire("blocked")
 				if FeelTap.on then
 					FeelTap.note("punch", { act = "press refused", why = punchWhy(character) })
 				end
+			elseif now >= m1ReadyAt() then
+				throw(now, character)
+			elseif Combat.pressBuffers(punchCfg, now, m1ReadyAt()) then
+				buffered = now
+				if FeelTap.on then
+					FeelTap.note("punch", { act = "buffered", readyIn = m1ReadyAt() - now })
+				end
 			else
-				holdAt = now
+				self.PunchEvent:Fire("blocked")
 				if FeelTap.on then
 					FeelTap.note(
 						"punch",
-						{ act = "hold", readyIn = math.max(m1ReadyAt() - now, 0) }
+						{ act = "press refused", why = "not ready", readyIn = m1ReadyAt() - now }
 					)
-				end
-				if holdRemote then
-					holdRemote:FireServer()
 				end
 			end
 		elseif
 			inputState == Enum.UserInputState.End or inputState == Enum.UserInputState.Cancel
 		then
-			if moves:Key("M1", false) then
-				releaseHold()
-			else
-				holdAt = nil
-			end
+			moves:Key("M1", false)
 		end
 		return Enum.ContextActionResult.Pass
 	end, true, Enum.UserInputType.MouseButton1, Enum.KeyCode.ButtonR2)
+
+	-- Is a punch of ours on the floor still in its startup (so Space or Shift can upgrade it)?
+	self._inStartup = function(): boolean
+		return latest ~= nil and os.clock() < startupUntil
+	end
+	-- The punch in its startup is taken back for an upgrade (MoveController: the uppercut, the dash punch). Its lock,
+	-- its cooldown, its side, its step and the string rest go back to before it, as for a refused punch; the server
+	-- does the same (CombatService:CancelStartup). False when there is none to take back.
+	self._cancelStartup = function(): boolean
+		if not self._inStartup() then
+			return false
+		end
+		startupUntil = 0
+		takenBack = latest
+		latest = nil
+		buffered = nil
+		endlag:Undo()
+		lastPress = undoPress or lastPress
+		nextSide = undoSide
+		nextStep = undoStep
+		restUntil = undoRest
+		anim:CancelSwing(player.Character)
+		movement:PunchRefused()
+		return true
+	end
 
 	-- A rework move that is a swing (MoveController: the uppercut, a dash punch's strike), shown at once
 	-- like a punch. `force` skips the wait for the last move's recovery (a dash punch strikes out of its
@@ -529,6 +558,8 @@ function CombatController:KnitStart()
 			return false
 		end
 		latest = nil
+		startupUntil = 0
+		nextStep = 1 -- (the server starts the string over after a move's swing too: CombatService:ThrowMove)
 		endlag:Start(if side == "Uppercut" then side else "Punch", windup + punchCfg.ActiveSeconds)
 		undoPress, undoSide = lastPress, nextSide
 		lastPress = now
@@ -568,7 +599,8 @@ function CombatController:KnitStart()
 	local function skillReady(move: any, now: number, character: Model?): boolean
 		return character ~= nil
 			and canPunch(character)
-			and now >= readyAt()
+			-- (a landed punch lets a kit skill cut its recovery: the hit-confirm cancel, design/flow-plan.md)
+			and (now >= readyAt() or endlag:Cancels("Skill"))
 			and now - move.last >= (if Players.LocalPlayer:GetAttribute("HT_NoCooldowns")
 					== true
 				then 0
@@ -601,6 +633,7 @@ function CombatController:KnitStart()
 		end
 		buffered = nil
 		latest = nil
+		startupUntil = 0
 		move.last = now
 		undoPress, undoSide = lastPress, nextSide
 		lastPress = now
@@ -693,7 +726,9 @@ function CombatController:KnitStart()
 		local wait = if Players.LocalPlayer:GetAttribute("HT_NoCooldowns") == true
 			then 0
 			else move.cfg.Cooldown
-		return math.max(move.last + wait, readyAt()), move.cfg.Cooldown, canPunch(player.Character)
+		-- (a landed punch's recovery doesn't hold a kit skill back: the hit-confirm cancel, design/flow-plan.md)
+		local swingReady = if endlag:Cancels("Skill") then -math.huge else readyAt()
+		return math.max(move.last + wait, swingReady), move.cfg.Cooldown, canPunch(player.Character)
 	end
 	self._isSkill = function(side: string): boolean
 		return heavies[side] ~= nil
@@ -855,6 +890,10 @@ function CombatController:KnitStart()
 				anim:CancelSwing(attacker)
 				-- A kit's attack skill that never got to strike doesn't show its strike.
 				fx:KitSwingCancel(attacker)
+			elseif kind == "upgraded" and attacker and attacker ~= player.Character then
+				-- Someone else's punch became their uppercut or dash punch: its swing stops here, and the new move's
+				-- own start (PunchStarted, MoveStarted) follows. Our own client took its punch back already.
+				anim:CancelSwing(attacker)
 			end
 		end)
 	end
@@ -874,8 +913,19 @@ function CombatController:KnitStart()
 
 	-- Attackers are characters, not players, because the test bot punches too.
 	started.OnClientEvent:Connect(
-		function(attacker: Model, side: string, step: any, _: any, kind: any)
+		function(
+			attacker: Model,
+			side: string,
+			step: any,
+			_: any,
+			kind: any,
+			_power: any,
+			serial: any
+		)
 			if attacker == player.Character then
+				if serial ~= nil and serial == takenBack then
+					return -- a punch this client took back for an upgrade: its place in the string never moved
+				end
 				-- Our swing already played. Follow the server's side in case they differ, and its place in
 				-- the chain.
 				if not heavies[side] then
@@ -1024,6 +1074,16 @@ end
 --- A rework move's swing, shown at once (MoveController). False when the body can't swing now.
 function CombatController:MoveSwing(side: string, windup: number, force: boolean?): boolean
 	return self._moveSwing ~= nil and self._moveSwing(side, windup, force)
+end
+
+--- Is a punch of ours on the floor still in its startup, so a second key can upgrade it (design/flow-plan.md)?
+function CombatController:InStartup(): boolean
+	return self._inStartup ~= nil and self._inStartup()
+end
+
+--- Takes back the punch in its startup for an upgrade. False when there is none.
+function CombatController:CancelStartup(): boolean
+	return self._cancelStartup ~= nil and self._cancelStartup()
 end
 
 --- When the next swing could start (os.clock()), whatever else the body is doing.

@@ -155,7 +155,9 @@ return {
 		band(T.Uppercut.Startup, 0.110, 0.180, "uppercut startup")
 		band(T.Uppercut.Active, 0.075, 0.110, "uppercut active")
 		band(T.Uppercut.Recovery, 0.170, 0.280, "uppercut recovery")
-		band(T.QueueSeconds, 0.100, 0.140, "the input queue")
+		-- (0.10 to 0.14 until 2026-12-06; the flow plan's one buffer for every move is 0.15, inside the vault's 0.1 to
+		-- 0.2: "08 Animation/05 Systems/Combat Combo Systems.md")
+		band(T.QueueSeconds, 0.100, 0.200, "the input queue")
 		local block = CombatConfig.Block :: any
 		band(block.CounterStartup, 0.035, 0.065, "counter startup")
 		band(block.CounterWindow - block.CounterStartup, 0.100, 0.150, "counter catch")

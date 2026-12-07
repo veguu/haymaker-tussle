@@ -81,6 +81,8 @@ function MoveController:KnitStart()
 	local dashReadyAt = 0
 	local uppercutReadyAt = 0 -- when the uppercut's own cooldown is over (Config/CombatConfig.Uppercut.Cooldown)
 	local dashUntil = 0 -- a dash is flying until then (for the camera)
+	-- A PLAIN dash is flying until then, at this speed: M1 turns it into the dash punch (design/flow-plan.md).
+	local plainDashUntil, plainDashSpeed = 0, 0
 	local viewOffset = 0
 
 	local function send(kind: string, a: any, b: any?)
@@ -123,6 +125,8 @@ function MoveController:KnitStart()
 			selfAir = selfAir,
 			noSlam = Moves.class(cfg.Classes, player:GetAttribute("HT_Class")).AirShot == true,
 			canAct = canAct,
+			upgradable = combat:InStartup(),
+			dashing = os.clock() < plainDashUntil,
 		}
 	end
 
@@ -188,9 +192,10 @@ function MoveController:KnitStart()
 	end
 
 	-- A PUNCH HOLDS BACK A JUMP AND A BLOCK (the owner, 2026-12-05): seconds until this player's punch stops
-	-- locking them; 0 when none does, or with the rule switched off (Input.PunchHoldsJumpBlock).
-	local function punchHolds(now: number): number
-		if (cfg.Input.PunchHoldsJumpBlock or 0) < 0.5 then
+	-- locking them; 0 when none does, or with the rule switched off (Input.PunchHoldsJumpBlock). With `wanted`
+	-- ("Jump"), a LANDED punch lets it through (the hit-confirm cancel, design/flow-plan.md): only a miss holds it.
+	local function punchHolds(now: number, wanted: string?): number
+		if (cfg.Input.PunchHoldsJumpBlock or 0) < 0.5 or (wanted and endlag:Cancels(wanted)) then
 			return 0
 		end
 		return math.max(endlag:PunchBusyUntil() - now, 0)
@@ -200,7 +205,7 @@ function MoveController:KnitStart()
 
 	local function dashReady(now: number): boolean
 		return (player:GetAttribute("HT_NoCooldowns") == true or now >= dashReadyAt)
-			and not endlag:IsBusy()
+			and not endlag:IsBusyFor("Dash") -- (a landed punch lets a dash cut its recovery)
 			and not movement:IsFlying()
 			and movement.Hud.knockWait <= 0 -- the knock lock: no dash out of a slide (Moves.knockWait)
 	end
@@ -210,7 +215,7 @@ function MoveController:KnitStart()
 			return "in the air"
 		elseif movement.Hud.knockWait > 0 then
 			return `knocked {string.format("%.2f", movement.Hud.knockWait)}`
-		elseif endlag:IsBusy() then
+		elseif endlag:IsBusyFor("Dash") then
 			return `recovering {string.format("%.2f", endlag:BusyUntil() - now)}`
 		elseif movement:IsFlying() then
 			return "already dashing"
@@ -266,8 +271,8 @@ function MoveController:KnitStart()
 			end
 			return
 		end
-		-- ... and none out of a punch: it waits for the punch to finish, as a dash does.
-		local held = punchHolds(os.clock())
+		-- ... and none out of a punch that missed: it waits for it to finish, as a dash does.
+		local held = punchHolds(os.clock(), "Jump")
 		if held > 0 then
 			if FeelTap.on then
 				FeelTap.note(
@@ -324,6 +329,7 @@ function MoveController:KnitStart()
 			exitSpeed = exitSpeed(speed),
 		})
 		dashStarted(character, now, distance / speed, power)
+		plainDashUntil, plainDashSpeed = now + distance / speed, speed
 		send("move", "dash", dir)
 	end
 
@@ -437,6 +443,8 @@ function MoveController:KnitStart()
 		send("move", "slam", Vector3.new(tx, floorY or at.Y, tz))
 	end
 
+	-- Space during a standing punch's startup: the punch turns into the uppercut (design/flow-plan.md). On its cooldown,
+	-- the punch simply goes on.
 	run.uppercut = function()
 		-- Its own cooldown (Config/CombatConfig.Uppercut.Cooldown; free practice has none, as for a dash).
 		local now = os.clock()
@@ -449,27 +457,44 @@ function MoveController:KnitStart()
 			end
 			return
 		end
+		if not combat:CancelStartup() then
+			return
+		end
 		local windup = cfg.Uppercut.Windup * profile().Windup
-		if not combat:MoveSwing("Uppercut", windup) then
+		-- (forced: the punch it replaces was free to start, so the uppercut is too)
+		if not combat:MoveSwing("Uppercut", windup, true) then
 			return
 		end
 		uppercutReadyAt = now + cfg.Uppercut.Cooldown
 		send("move", "uppercut")
 	end
 
+	-- THE DASH PUNCH, always an upgrade (design/flow-plan.md): Shift during a punch's startup takes the punch back and
+	-- dashes (the dash's cooldown is paid), or M1 during a plain dash turns what is left of that dash into the dash
+	-- punch (no second cooldown).
 	local function dashAttack(
 		kind: string,
-		_action: ComboInput.Action,
+		action: ComboInput.Action,
 		ctx: ComboInput.Context,
 		now: number
 	)
 		local character, _, root = body()
+		local fromDash = action.upgrade == true and now < plainDashUntil
+		if
+			character
+			and root
+			and ctx.grounded
+			and not fromDash
+			and (player:GetAttribute("HT_NoCooldowns") == true or now >= dashReadyAt)
+			and movement.Hud.knockWait <= 0
+		then
+			combat:CancelStartup() -- the punch in its startup becomes this
+		end
 		if
 			not character
 			or not root
 			or not ctx.grounded
-			or not dashReady(now)
-			or not combat:CanSwing()
+			or (not fromDash and (not dashReady(now) or not combat:CanSwing()))
 		then
 			if FeelTap.on then
 				FeelTap.note("refuse", {
@@ -481,6 +506,11 @@ function MoveController:KnitStart()
 			return
 		end
 		local speed, seconds, power = dashSpec(ctx)
+		if fromDash then
+			-- only what is left of the plain dash, at its speed
+			speed, seconds = plainDashSpeed, math.max(plainDashUntil - now, 0.05)
+			plainDashUntil = 0
+		end
 		local dir, spot = flatAim(root)
 		local distance = speed * seconds
 		if kind == "dashPunch" and spot then
@@ -515,26 +545,22 @@ function MoveController:KnitStart()
 					anim:DropDashLean(character)
 					return
 				end
-				-- The dash punch strikes the moment it arrives or meets someone; the delayed strike's
-				-- swing is the beat before its impacts land.
-				if kind == "dashPunch" then
-					send("move", "dashEnd")
-					if not combat:MoveSwing("DashPunch", cfg.DashPunch.Windup, true) then
-						anim:DropDashLean(character)
-					end
-				else
-					combat:MoveSwing("Left", cfg.DelayedStrike.Delay * 0.6, true)
+				-- The dash punch strikes the moment it arrives or meets someone.
+				send("move", "dashEnd")
+				if not combat:MoveSwing("DashPunch", cfg.DashPunch.Windup, true) then
+					anim:DropDashLean(character)
 				end
 			end,
 		})
-		dashStarted(character, now, distance / speed, power)
+		if fromDash then
+			dashUntil = now + distance / speed
+		else
+			dashStarted(character, now, distance / speed, power)
+		end
 		send("move", kind, dir)
 	end
 	run.dashPunch = function(action, ctx, now)
 		dashAttack("dashPunch", action, ctx, now)
-	end
-	run.delayedStrike = function(action, ctx, now)
-		dashAttack("delayedStrike", action, ctx, now)
 	end
 
 	run.counter = function()
@@ -556,26 +582,20 @@ function MoveController:KnitStart()
 		state.blocking = false
 	end
 
-	-- THE QUEUE: a dash, propulsion or uppercut asked for inside the last moment of a recovery (or of the dash's own
-	-- wait) is remembered and goes the first frame it can, like an M1. The server needs its keys still down when the
-	-- move arrives, so their releases wait with it.
-	local QUEUED = { dash = true, propulsion = true, uppercut = true, jump = true }
+	-- THE QUEUE: a dash, propulsion or jump asked for inside the last moment of a recovery (or of the dash's own
+	-- wait) is remembered and goes the first frame it can, like an M1 (Timing.QueueSeconds). The newest press wins.
+	-- (The upgrades, the uppercut and the dash punch, are never queued: they only exist while their punch or dash does.)
+	local QUEUED = { dash = true, propulsion = true, jump = true }
 	local queued: { action: ComboInput.Action, at: number }? = nil
-	local heldUps: { string } = {}
 
 	local function waitFor(move: string, now: number): number
-		if move == "uppercut" then
-			local own = if player:GetAttribute("HT_NoCooldowns") == true
-				then 0
-				else uppercutReadyAt - now
-			return math.max(combat:ReadyAt() - now, own)
-		elseif move == "jump" then
-			-- (a jump has no wait of its own: only a punch's lock and a knock's hold it)
-			return math.max(punchHolds(now), movement.Hud.knockWait)
+		if move == "jump" then
+			-- (a jump has no wait of its own: only a missed punch's lock and a knock's hold it)
+			return math.max(punchHolds(now, "Jump"), movement.Hud.knockWait)
 		end
 		local ready = if player:GetAttribute("HT_NoCooldowns") == true then now else dashReadyAt
 		-- (a dash asked for in the last moment of a knock's lock waits for it, as it does for a recovery)
-		return math.max(math.max(ready, endlag:BusyUntil()) - now, movement.Hud.knockWait)
+		return math.max(math.max(ready, endlag:BusyUntilFor("Dash")) - now, movement.Hud.knockWait)
 	end
 
 	local function perform(
@@ -604,13 +624,9 @@ function MoveController:KnitStart()
 		handler(action, ctx, now)
 	end
 
-	-- The queued move is done with, gone off or not: the key releases that waited for it go now.
+	-- The queued move is done with, gone off or not.
 	local function endQueue()
 		queued = nil
-		for _, name in heldUps do
-			send("up", name)
-		end
-		table.clear(heldUps)
 	end
 
 	-- For the feel recorder (shared/FeelTap): what the key rules made of one key edge, and if the body was locked,
@@ -619,8 +635,7 @@ function MoveController:KnitStart()
 		name: string,
 		down: boolean,
 		ctx: ComboInput.Context,
-		action: ComboInput.Action?,
-		wasUsed: boolean?
+		action: ComboInput.Action?
 	)
 		local why: string? = nil
 		if not ctx.canAct then
@@ -643,8 +658,8 @@ function MoveController:KnitStart()
 			locked = why,
 			floor = ctx.grounded,
 			moving = ctx.moving,
-			spent = if down then machine.used[name] else wasUsed, -- this press was used up: its release makes nothing
-			combo = machine.combo,
+			upgradable = ctx.upgradable,
+			dashing = ctx.dashing,
 		})
 	end
 
@@ -677,7 +692,10 @@ function MoveController:KnitStart()
 		end
 		if down then
 			if queued then
-				endQueue() -- a new press: what was waiting is off
+				endQueue() -- a new press: what was waiting is off (the newest press wins)
+			end
+			if name ~= "M1" then
+				combat:DropHold() -- and so is a remembered punch
 			end
 			send("down", name)
 			local inAir = not ctx.grounded
@@ -691,43 +709,30 @@ function MoveController:KnitStart()
 			if action then
 				perform(action, ctx, now)
 			elseif name == "Space" then
-				spaceAt = if inAir
-						and ctx.canAct
-						and machine.used.Space
-						and not machine.combo
-					then now
-					else nil
+				-- Pressed in the air: kept a moment, in case the floor is about to be there.
+				spaceAt = if inAir and ctx.canAct and not machine.blocking then now else nil
 			end
 			return action
 		end
-		local wasUsed = machine.used[name]
 		local action = ComboInput.release(machine, inputCfg, name, now, ctx)
 		if FeelTap.on then
-			tapKey(name, false, ctx, action, wasUsed)
+			tapKey(name, false, ctx, action)
 		end
-		if action and action.move ~= "punch" then
+		if action then
 			perform(action, ctx, now)
 		end
-		if queued and (name == "Q" or name == "Space") then
-			table.insert(heldUps, name)
-		else
-			send("up", name)
-		end
+		send("up", name)
 		return action
 	end
 
-	-- M1, from CombatController. A press: true when the key rules used it (a counter, a slam, part of a
-	-- combined move, or a press that can make nothing), so it is NOT the plain punch's hold. A release:
-	-- true when the plain punch should be thrown now.
+	-- M1, from CombatController. A press: true when the key rules made it something other than the plain punch (a
+	-- counter, a slam, a dash punch out of a dash), so CombatController throws no punch. A release: always false.
 	self._key = function(name: string, down: boolean): boolean
 		if name ~= "M1" then
 			return false
 		end
 		local action = key("M1", down)
-		if down then
-			return action ~= nil or machine.used.M1 == true or machine.combo ~= nil
-		end
-		return action ~= nil and action.move == "punch"
+		return down and action ~= nil and action.move ~= "punch"
 	end
 
 	-- Which keys are physically down right now, whatever the key rules have done with them since.
@@ -782,22 +787,9 @@ function MoveController:KnitStart()
 		takeoff = nil
 		selfAir = false
 	end)
-	-- A HIT CANCELS EVERY HELD CHARGE (the owner, 2026-11-30: "making any hold (regardless of weapon or key)
-	-- risky"). Whatever charge key is down when a stun lands is spent: letting it go afterwards makes nothing,
-	-- even if the stun has ended by then. The block (F) is not a charge and is left alone. The server already
-	-- drops its own copy of each hold on a hit (MoveService, CombatService).
-	local wasStunned = false
-	RunService.Heartbeat:Connect(function()
-		local character = player.Character
-		local stunned = character ~= nil and character:GetAttribute("HT_Stunned") ~= nil
-		if stunned and not wasStunned then
-			for name in machine.down do
-				if name ~= "F" then
-					machine.used[name] = true
-				end
-			end
-		end
-		wasStunned = stunned
+	-- (A hit used to spend every key held for a charge here. Nothing is charged now: every move goes off on its press.)
+	movement.Knocked:Connect(function()
+		plainDashUntil = 0 -- a dash knocked out of its flight can't become a dash punch afterwards
 	end)
 
 	local function reset()
@@ -805,6 +797,7 @@ function MoveController:KnitStart()
 		ComboInput.clear(machine)
 		takeoff, selfAir = nil, false
 		dashReadyAt, dashUntil = 0, 0
+		plainDashUntil = 0
 		movement:SetBlocking(false)
 		movement:SetDashReadyAt(0)
 		state.blocking = false
@@ -867,16 +860,12 @@ function MoveController:KnitStart()
 			endQueue()
 		end
 
-		-- A hold that ran to its longest goes off by itself; a lock throws away whatever was pending.
+		-- A lock lowers the guard.
 		local action = ComboInput.tick(machine, inputCfg, now, ctx)
 		if action then
-			if action.move == "punch" then
-				combat:ReleaseHold()
-			else
-				perform(action, ctx, now)
-				if action.move == "blockEnd" then
-					send("up", "F")
-				end
+			perform(action, ctx, now)
+			if action.move == "blockEnd" then
+				send("up", "F")
 			end
 		end
 
@@ -937,12 +926,7 @@ function MoveController:KnitStart()
 					return
 				end
 				local size = if type(amount) == "number" then amount else 0
-				if
-					move == "dash"
-					or move == "propulsion"
-					or move == "dashPunch"
-					or move == "delayedStrike"
-				then
+				if move == "dash" or move == "propulsion" or move == "dashPunch" then
 					fx:PropelGust(character, cfg.Dash.BurstSeconds, math.clamp(size, 0, 1))
 					if move == "dashPunch" then
 						anim:DashLean(character)

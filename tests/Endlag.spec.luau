@@ -127,4 +127,25 @@ return {
 		assert(not Endlag.busy(OFF, 1e9, 0))
 		assert(Endlag.landed(OFF, "Uppercut", 7, 1) == 7)
 	end,
+
+	["a landed punch may be cut by the moves the cancel list names; a miss may not"] = function()
+		local cancels = { Dash = true, Jump = true, Skill = true }
+		for _, wanted in { "Dash", "Jump", "Skill" } do
+			assert(Endlag.hitCancels("PunchLight", true, wanted, cancels), wanted)
+			assert(
+				not Endlag.hitCancels("PunchLight", false, wanted, cancels),
+				"a miss: " .. wanted
+			)
+		end
+		assert(not Endlag.hitCancels("PunchLight", true, "Punch", cancels), "not another punch")
+		assert(not Endlag.hitCancels("PunchLight", true, nil, cancels))
+	end,
+
+	["only a punch's lock is cut by a hit-confirm cancel, never a dash's or a skill's"] = function()
+		local cancels = { Dash = true, Jump = true, Skill = true }
+		assert(Endlag.hitCancels("Uppercut", true, "Dash", cancels))
+		assert(Endlag.hitCancels("Punch", true, "Jump", cancels), "the dash punch's lock")
+		assert(not Endlag.hitCancels("Dash", true, "Jump", cancels))
+		assert(not Endlag.hitCancels("Cyclone", true, "Dash", cancels))
+	end,
 }

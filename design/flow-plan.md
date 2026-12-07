@@ -230,3 +230,42 @@ whether it *feels* like your intent coming out, and that's the acceptance check.
 - Vault: `08 Animation/05 Systems/Combat Combo Systems.md` (one-press buffer, 0.1 to 0.2 s);
   `10 Game Design and Genres/Genre Playbook - Battlegrounds and Arena Fighters.md` (100 to 200 ms buffer;
   two-key presses on phones).
+
+## The owner's answers (2026-12-06)
+
+"yes for combinign keys, and honestly i think we should jusst remove the delayed strike its pretty bad". Taken as the
+plan agreed. For the questions not answered, my picks went in as proposed: every move goes off on the press (2); a
+landed punch can be cut into a dash, a jump or a kit skill (5); "a jump waits for a punch" stays for a missed punch
+only (6). The feint (4) was dropped: "Shift during a punch's startup" is the dash punch's upgrade, so it can't also be
+a dash that cancels the punch. The two wanted the same keys at the same moment, and the dash punch was the one agreed.
+
+## Built (2026-12-06)
+
+- `Core/ComboInput` written again: every move on the press, combined moves as upgrades, no release triggers, no
+  order rules. Its spec was rewritten too (16 tests, was 15).
+- Upgrades: Space during a standing punch's startup is the uppercut. Shift during a punch's startup is the dash
+  punch, and so is M1 during a plain dash (what is left of that dash, no second cooldown). The punch taken back is
+  undone on both sides: its lock, cooldown, side, step and string rest (`CombatController` `CancelStartup`,
+  `CombatService:CancelStartup`). Other screens get "upgraded" and stop its swing. The server only allows an upgrade
+  while it still has the punch in its startup (plus `Input.UpgradeSlack` 0.05 s).
+- Shift in a flight of your own is the propulsion. The Shift + Space combo and its 0.14 s window are gone.
+- The delayed strike is gone: its config, `Moves.delayedStagger`, the server's dash-follow branch and the client's
+  move.
+- Hit-confirm cancels: `Input.HitCancels = { Dash, Jump, Skill }`, `Core/Endlag.hitCancels`. After a landed punch
+  those three may start at once, on both sides. A miss still waits its recovery out.
+- One buffer: `Timing.QueueSeconds` and `Punch.BufferSeconds` 0.12 -> 0.15. Kit skills are queued too, not only the
+  specials. The newest press wins.
+- E (the kit's attack skill) goes on the press. It was held to wind up and thrown on the release.
+- The controls guide now lists the uppercut and the dash punch, and the balance sheet's labels follow.
+
+Checked in Studio (a throwaway test place with timings stretched there only, because the test tools press keys
+about a second apart), through the server's traces and a client log:
+
+- A punch goes on the press ("held 0.00 s").
+- M1, then Space in its startup: "punch upgraded in its startup", then "Uppercut thrown".
+- M1, then Shift in its startup: the punch is upgraded, and the dash punch dashes.
+- Shift, then M1 during the dash: "move started: dashPunch", which punches on arrival.
+- A landed jab with a 4 s recovery, then Shift 0.5 s later: the dash goes at once. A missed jab, then Shift: no dash.
+- A standing jump, and E firing the kit skill on the press.
+
+Not play-tested by the owner.

@@ -107,6 +107,22 @@ function Endlag.punchBusy(
 	return Endlag.isPunch(move) and Endlag.busy(cfg, busyUntil, now, tolerance)
 end
 
+--- THE HIT-CONFIRM CANCEL (design/flow-plan.md, agreed 2026-12-06): may `wanted` cut a lock for `move` short? Only a
+--- PUNCH's lock, only once that punch has LANDED, and only for the moves `cancels` names (Config/CombatConfig.Input.
+--- HitCancels: "Dash", "Jump", "Skill"). A miss still waits its whole recovery out.
+function Endlag.hitCancels(
+	move: any,
+	landed: boolean?,
+	wanted: string?,
+	cancels: { [string]: any }?
+): boolean
+	return landed == true
+		and Endlag.isPunch(move)
+		and wanted ~= nil
+		and cancels ~= nil
+		and cancels[wanted] == true
+end
+
 --- Is a fighter still in endlag at `now`? `tolerance` is the slack the server gives a client's clock.
 function Endlag.busy(cfg: Settings, busyUntil: number?, now: number, tolerance: number?): boolean
 	if not cfg.Enabled or busyUntil == nil then

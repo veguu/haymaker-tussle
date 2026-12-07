@@ -28,6 +28,9 @@ local EndlagController = Knit.CreateController({
 local busyUntil = -math.huge
 local before = -math.huge -- the lock as it was before the last Start, for Undo
 local lastMove: string? = nil
+local landed = false -- the last move was an attack that landed: the hit-confirm cancel may cut it
+-- Which moves a landed punch's recovery lets through (Config/CombatConfig.Input.HitCancels, design/flow-plan.md).
+local cancels: { [string]: any } = (CombatConfig.Input :: any).HitCancels or {}
 
 --- When the current endlag ends (os.clock()); a time in the past when there's none.
 function EndlagController:BusyUntil(): number
@@ -45,11 +48,26 @@ function EndlagController:IsBusy(): boolean
 	return Endlag.busy(cfg, busyUntil, os.clock())
 end
 
+--- Does the lock right now let `wanted` ("Dash", "Jump", "Skill") cut it: a landed punch's (Core/Endlag.hitCancels)?
+function EndlagController:Cancels(wanted: string): boolean
+	return Endlag.hitCancels(lastMove, landed, wanted, cancels)
+end
+
+--- When `wanted` may start, as far as the lock goes: now, after a landed punch that lets it through.
+function EndlagController:BusyUntilFor(wanted: string): number
+	return if self:Cancels(wanted) then -math.huge else self:BusyUntil()
+end
+
+function EndlagController:IsBusyFor(wanted: string): boolean
+	return not self:Cancels(wanted) and self:IsBusy()
+end
+
 --- A move of this player's started now. `lead` is how long until its strike is over (0 or nothing
 --- for a dash or blink).
 function EndlagController:Start(move: string, lead: number?)
 	before = busyUntil
 	lastMove = move
+	landed = false
 	busyUntil = Endlag.started(cfg, move, os.clock(), lead, busyUntil)
 end
 
@@ -57,6 +75,7 @@ end
 function EndlagController:Landed()
 	if lastMove then
 		busyUntil = Endlag.landed(cfg, lastMove, busyUntil, os.clock())
+		landed = true
 	end
 end
 
@@ -68,6 +87,7 @@ function EndlagController:Undo(move: string?)
 	end
 	busyUntil = before
 	lastMove = nil
+	landed = false
 end
 
 function EndlagController:KnitStart()

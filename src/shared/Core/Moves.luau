@@ -412,11 +412,6 @@ function Moves.slamHit(impact: SlamImpact, distance: number): (number?, number?,
 	return impact.stun * share, impact.stagger * share, false
 end
 
---- The delayed strike's impact stagger.
-function Moves.delayedStagger(cfg: any): number
-	return cfg.Stagger
-end
-
 -- BLOCK AND COUNTER ------------------------------------------------------------------------------------
 
 export type Defence = {

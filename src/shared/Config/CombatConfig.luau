@@ -138,9 +138,10 @@ local CombatConfig = {
 	-- The specials have theirs in Specials; the slam's recovery is Overrides.Endlag.Slam / SlamHeavy; the
 	-- counter's are in Block.
 	Timing = {
-		-- THE INPUT QUEUE: an M1 let go inside the last QueueSeconds of a recovery is remembered and goes on
+		-- THE INPUT QUEUE: a press inside the last QueueSeconds of a recovery (an M1, a dash, a jump, a kit skill) is
+		-- remembered and goes on
 		-- the first frame it legally can. Earlier than that it is dropped. It never shortens a recovery.
-		QueueSeconds = 0.12,
+		QueueSeconds = 0.15, -- (0.12 until 2026-12-06; one buffer for every move now, design/flow-plan.md)
 		-- 2026-12-06 (design/cooldowns-plan.md piece 4, the owner: "we need cooldowns, endlag, startup"): moved a third of the
 		-- way to the references, not all of it. Hits 1 to 3 were 0.1 / 0.07 / 0.14: the pace between hits goes from about
 		-- 0.31 s to 0.37 s (GPO's is 0.32 to 0.33). A swing that hits nobody recovers in RecoveryMiss (piece 2).
@@ -167,8 +168,13 @@ local CombatConfig = {
 	-- it is held makes no move stronger (design/no-charge-plan.md). The server times every hold itself.
 	Input = {
 		MoveSpeed = 8, -- real speed (studs/s) at or above which you count as "moving": Space jumps at once, Q bursts
-		TwoKeyWindow = 0.14, -- Q this soon after a running jump's Space is the aimed propulsion (Q + Space)
-		MaxHoldSeconds = 4, -- a held move goes off by itself after this long
+		-- (TwoKeyWindow and MaxHoldSeconds went 2026-12-06: every move goes off on its press now, design/flow-plan.md.)
+		-- THE HIT-CONFIRM CANCEL (design/flow-plan.md, agreed 2026-12-06): once a punch LANDS, these may cut its recovery
+		-- short (Core/Endlag.hitCancels). A missed punch still waits its recovery out. "Skill" is both kit skills.
+		HitCancels = { Dash = true, Jump = true, Skill = true },
+		-- How long after a punch's startup ends it can still be upgraded (Space: the uppercut; Shift: the dash punch),
+		-- for the server's late view of it. The client allows only the startup itself.
+		UpgradeSlack = 0.05,
 		-- 1: a jump and a block wait for a punch to finish, as a dash and the next punch do (the owner, 2026-12-05:
 		-- "Yes, make them wait"). Asked for in the last QueueSeconds of the punch, the jump goes the moment it can;
 		-- a block comes up then if F is still held. 0: both go at once, in the middle of a punch, as they used to.
@@ -368,14 +374,8 @@ local CombatConfig = {
 		Strength = 0.85, -- the slam strength this airtime counts as (was 0.45 at a tap to 1 fully charged)
 	},
 
-	-- Q first, then M1 before letting go: the delayed strike. The dash stuns everyone it passes, then each
-	-- takes ONE impact a moment later: stagger, no knockback.
-	DelayedStrike = {
-		Stun = 0.5, -- each fighter caught is held this long
-		Delay = 0.35, -- then the impact lands
-		Stagger = 45, -- (was 25 at an M1 tap to 65 at a full M1 charge; 2026-12-06 no charge)
-		ImpactHitstun = 0.25,
-	},
+	-- (The delayed strike, Q then M1, was removed 2026-12-06: the owner, "we should jusst remove the delayed strike its
+	-- pretty bad". design/flow-plan.md.)
 
 	-- THE EIGHT SPECIALS: each kit's R (special attack) and T (mobility attack), by skill id
 	-- (Config/Abilities.Kits; rules in Server/Services/SpecialService). All are single presses.
@@ -979,7 +979,7 @@ local CombatConfig = {
 			-- Each attack's own startup + active + recovery (Timing above) is what paces punches now. This
 			-- is only a floor under them, and the queue's length.
 			Cooldown = 0.2,
-			BufferSeconds = 0.12, -- = Timing.QueueSeconds
+			BufferSeconds = 0.15, -- = Timing.QueueSeconds (0.12 until 2026-12-06, design/flow-plan.md)
 			-- The chain's knock and hold (owner, 2026-11-29: retuned so fists land on the target). Each setup
 			-- hit knocks its target Push studs on, and the puncher follows to LockMinDistance (= Punch.StepStop).
 			-- 3.5 -> 1 (2026-12-03, the owner: "the m1 string steps forwards way to much. after all, the m1 string is only supposed
