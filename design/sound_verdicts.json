@@ -21060,6 +21060,15 @@
    "why": "The owner asked for an exaggerated game punch, not a realistic one; the filter kept 12 of 12 good before; short dry hits read as realistic",
    "outcome": "5 good, 5 ok, 8 bad. Good: heavy_uppercut, heavy_hit_sfx4, heavy_punch_9 (needs more power), big_throw_blastaway, victim_impact ('i like this'). Both flagged (kenshiro, dbz_punch) bad. Short dry hits ok or bad, 'sounds like a normal hit' five times. But two long ones bad: sticky_final, smash_heavy (too bassy).",
    "right": "partly"
+  },
+  {
+   "n": 26,
+   "date": "2026-12-07",
+   "about": "hit1_pick: which one sound for m1_finish (the strong M1 hit that launches), the current sound against the five hit1 goods",
+   "expect": "victim_impact is the pick; the current m1_finish comes out ok, not good ('sounds like a normal hit'); heavy_punch_9 stays behind the others ('needs more power')",
+   "why": "victim_impact was the only 'i like this' in hit1; the current finisher is a dry realistic swing-thud, the kind hit1 called a normal hit",
+   "outcome": null,
+   "right": null
   }
  ],
  "limits": [
