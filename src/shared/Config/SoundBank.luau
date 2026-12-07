@@ -162,13 +162,15 @@ local SoundBank: { [string]: Entry } = {
 		name = "HT M1 Hit 1-3",
 		creator = "Haymaker Tussle (Sonniss GDC 2026 sources)",
 	},
-	-- The launching hit (hit 4 of a string, and kit hits that launch; FxController adds the launch whoosh): one
-	-- heavy swing-thud recording pitched down 8 % (the user: "could be a 4th m1 with knockback").
+	-- The launching hit (hit 4 of a string, and kit hits that launch; FxController adds the launch whoosh).
+	-- 2026-12-07: the owner's pick heard blind beside the old finisher and four other heavy hits (sort-hit1_pick-1,
+	-- "best"; the old HT M1 Finish, id 72542289493940, "dont like this sound ngl"). Its level relative to its peak
+	-- is 6.2 dB above the old finisher's, so `volume` starts at 0.5; not yet heard in a play test.
 	["m1_finish"] = {
-		takes = { { id = 72542289493940, length = 0.45, start = 0, volume = 1 } },
+		takes = { { id = 96359585058783, length = 1.27, start = 0, volume = 0.5 } },
 		looped = false,
-		name = "HT M1 Finish",
-		creator = "Haymaker Tussle (Sonniss GDC 2026 sources)",
+		name = "victim impact punch hit sfx attack",
+		creator = "Roblox audio library",
 	},
 	-- The ultimate meter filling (Ui/UltimateNotice plays it up to 2.6 s, nothing under it): a big beefy impact
 	-- with a glowing tonal tail. Its hit is 0.07 s in.

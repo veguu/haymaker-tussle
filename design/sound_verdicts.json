@@ -20773,6 +20773,252 @@
      "a heavy body blow 0.35"
     ]
    }
+  },
+  {
+   "id": "sort-hit1_pick-1",
+   "date": "2026-12-07",
+   "verdict": "liked",
+   "theme": "impact",
+   "rung": "hit",
+   "kind": "single",
+   "sure": true,
+   "what": "Launching-punch pick, sound 1: victim_impact (Roblox id 96359585058783), heard blind beside the others for the game's role m1_finish (the strong M1 hit that launches), asked which ONE goes in",
+   "words": "good (best)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/hit1_pick/victim_impact.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/hit1_pick/victim_impact.wav": {
+     "sub": -1.5,
+     "body": -8.1,
+     "lowmid": -13.8,
+     "mid": -14.9,
+     "high": -12.0,
+     "sub_minus_body": 6.6,
+     "body_minus_mid": 6.8,
+     "over_2k_pct": 7.5,
+     "low_tone": -11.1,
+     "crest": 11.8,
+     "seconds": 1.27,
+     "attack_ms": 50,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 415
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/hit1_pick/victim_impact.wav": [
+     "a punch 0.43",
+     "an explosion 0.42",
+     "a fire explosion 0.37"
+    ]
+   }
+  },
+  {
+   "id": "sort-hit1_pick-2",
+   "date": "2026-12-07",
+   "verdict": "ok",
+   "theme": "impact",
+   "rung": "hit",
+   "kind": "single",
+   "sure": true,
+   "what": "Launching-punch pick, sound 2: heavy_punch_9 (Roblox id 76385508400544), heard blind beside the others for the game's role m1_finish (the strong M1 hit that launches), asked which ONE goes in",
+   "words": "ok (seems like a heavy hit)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/hit1_pick/heavy_punch_9.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/hit1_pick/heavy_punch_9.wav": {
+     "sub": -0.9,
+     "body": -9.2,
+     "lowmid": -14.3,
+     "mid": -15.9,
+     "high": -19.7,
+     "sub_minus_body": 8.2,
+     "body_minus_mid": 6.7,
+     "over_2k_pct": 1.8,
+     "low_tone": -13.4,
+     "crest": 9.2,
+     "seconds": 1.21,
+     "attack_ms": 530,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 40
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/hit1_pick/heavy_punch_9.wav": [
+     "a fire explosion 0.50",
+     "an explosion 0.47",
+     "a punch 0.33"
+    ]
+   }
+  },
+  {
+   "id": "sort-hit1_pick-3",
+   "date": "2026-12-07",
+   "verdict": "ok",
+   "theme": "impact",
+   "rung": "hit",
+   "kind": "single",
+   "sure": true,
+   "what": "Launching-punch pick, sound 3: big_throw_blastaway (Roblox id 71581957959299), heard blind beside the others for the game's role m1_finish (the strong M1 hit that launches), asked which ONE goes in",
+   "words": "ok (seems like a heavy hit)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/hit1_pick/big_throw_blastaway.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/hit1_pick/big_throw_blastaway.wav": {
+     "sub": -2.4,
+     "body": -6.4,
+     "lowmid": -12.5,
+     "mid": -11.8,
+     "high": -11.5,
+     "sub_minus_body": 4.0,
+     "body_minus_mid": 5.4,
+     "over_2k_pct": 9.7,
+     "low_tone": -8.1,
+     "crest": 15.2,
+     "seconds": 1.4,
+     "attack_ms": 140,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 130
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/hit1_pick/big_throw_blastaway.wav": [
+     "an explosion 0.45",
+     "a fire explosion 0.40",
+     "a punch 0.27"
+    ]
+   }
+  },
+  {
+   "id": "sort-hit1_pick-4",
+   "date": "2026-12-07",
+   "verdict": "ok",
+   "theme": "impact",
+   "rung": "hit",
+   "kind": "single",
+   "sure": true,
+   "what": "Launching-punch pick, sound 4: heavy_uppercut (Roblox id 139628793264662), heard blind beside the others for the game's role m1_finish (the strong M1 hit that launches), asked which ONE goes in",
+   "words": "ok (seems like a heavy hit)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/hit1_pick/heavy_uppercut.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/hit1_pick/heavy_uppercut.wav": {
+     "sub": -2.7,
+     "body": -7.3,
+     "lowmid": -10.8,
+     "mid": -9.6,
+     "high": -10.7,
+     "sub_minus_body": 4.6,
+     "body_minus_mid": 2.3,
+     "over_2k_pct": 13.3,
+     "low_tone": -6.2,
+     "crest": 14.3,
+     "seconds": 1.55,
+     "attack_ms": 95,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 610
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/hit1_pick/heavy_uppercut.wav": [
+     "an explosion 0.41",
+     "a fire explosion 0.41",
+     "a punch 0.32"
+    ]
+   }
+  },
+  {
+   "id": "sort-hit1_pick-5",
+   "date": "2026-12-07",
+   "verdict": "rejected",
+   "theme": "impact",
+   "rung": "hit",
+   "kind": "single",
+   "sure": true,
+   "what": "Launching-punch pick, sound 5: now_m1_finish (Roblox id 72542289493940), heard blind beside the others for the game's role m1_finish (the strong M1 hit that launches), asked which ONE goes in",
+   "words": "bad (dont like this sound ngl)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/hit1_pick/now_m1_finish.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/hit1_pick/now_m1_finish.wav": {
+     "sub": -3.6,
+     "body": -4.4,
+     "lowmid": -8.5,
+     "mid": -14.5,
+     "high": -17.3,
+     "sub_minus_body": 0.8,
+     "body_minus_mid": 10.2,
+     "over_2k_pct": 2.6,
+     "low_tone": -4.7,
+     "crest": 14.0,
+     "seconds": 0.43,
+     "attack_ms": 10,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 185
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/hit1_pick/now_m1_finish.wav": [
+     "a fire explosion 0.46",
+     "a heavy body blow 0.45",
+     "an explosion 0.41"
+    ]
+   }
+  },
+  {
+   "id": "sort-hit1_pick-6",
+   "date": "2026-12-07",
+   "verdict": "liked",
+   "theme": "impact",
+   "rung": "hit",
+   "kind": "single",
+   "sure": true,
+   "what": "Launching-punch pick, sound 6: heavy_hit_sfx4 (Roblox id 77907277746491), heard blind beside the others for the game's role m1_finish (the strong M1 hit that launches), asked which ONE goes in",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/hit1_pick/heavy_hit_sfx4.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/hit1_pick/heavy_hit_sfx4.wav": {
+     "sub": -1.8,
+     "body": -6.6,
+     "lowmid": -14.1,
+     "mid": -14.1,
+     "high": -14.4,
+     "sub_minus_body": 4.8,
+     "body_minus_mid": 7.4,
+     "over_2k_pct": 5.1,
+     "low_tone": -11.5,
+     "crest": 9.5,
+     "seconds": 0.85,
+     "attack_ms": 225,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 55
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/hit1_pick/heavy_hit_sfx4.wav": [
+     "a punch 0.55",
+     "a heavy body blow 0.44",
+     "a wet splat 0.38"
+    ]
+   }
   }
  ],
  "references": [
@@ -21067,8 +21313,8 @@
    "about": "hit1_pick: which one sound for m1_finish (the strong M1 hit that launches), the current sound against the five hit1 goods",
    "expect": "victim_impact is the pick; the current m1_finish comes out ok, not good ('sounds like a normal hit'); heavy_punch_9 stays behind the others ('needs more power')",
    "why": "victim_impact was the only 'i like this' in hit1; the current finisher is a dry realistic swing-thud, the kind hit1 called a normal hit",
-   "outcome": null,
-   "right": null
+   "outcome": "victim_impact best; heavy_hit_sfx4 also good; the other three ok ('seems like a heavy hit'); the current m1_finish BAD ('dont like this sound ngl'), not ok",
+   "right": "partly"
   }
  ],
  "limits": [

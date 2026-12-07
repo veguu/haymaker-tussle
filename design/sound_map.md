@@ -13,7 +13,9 @@ candidate for another until it is heard blind FOR that role: the same sound has 
   FireBurst2 and the old sound ("probably the best"; FireHit good; FireBurst2 "more like a throw than a hit").
 - `trick_whoosh` (Trickster's feint): combat_weapon_whoosh4, swapped in the same day (marked good for this role).
 - `fire_launch`, `bruiser_quake`: the current sounds were marked good blind for their roles.
-- `m1_hit`, `m1_finish`, `ult_haymaker`: the owner's own picks from the punch rounds (2026-11-17).
+- `m1_finish` (the strong M1 hit that launches): victim impact (96359585058783) since 2026-12-07, the owner's "best" heard
+  blind beside the old HT M1 Finish ("dont like this sound ngl") and four heavy hits; heavy_hit_sfx4 also good.
+- `m1_hit`, `ult_haymaker`: the owner's own picks from the punch rounds (2026-11-17).
 
 ## 1b. The heavy punch landing (round hit1, 2026-12-06): five marked good, not yet in a role
 
@@ -67,8 +69,7 @@ the owner's open answers (countdown as voice, sounds or both; soft and friendly 
 
 ## Suggested order of rounds
 
-1. Heavy punch landing: DONE (round hit1, five good, section 1b). Next for it: a pick round of those five against the
-   current `punch_hit` / `m1_finish` sounds, heard in the role.
+1. Heavy punch landing: DONE (round hit1, then the pick: `m1_finish` is now victim impact).
 2. `wind_pop` and `swing_heavy` from sounds already liked: one short blind round, no Studio search, no new recording.
 3. `beast_rake`: claw hits (a whole kit's M1 string depends on it).
 4. The interface set, after the owner answers its questions.
