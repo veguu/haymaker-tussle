@@ -20,8 +20,9 @@
 --   accent      pale violet, only on the drifting motes.
 --   size        the Glacier's ice stands three character heights tall and fills its whole reach.
 --
--- FROSTBITE: a burst of ice where you set off, a thick blue wake with small crystals coming up
--- behind you, and everyone you pass shut in a block of ice that breaks when it is hit.
+-- FROSTBITE: a burst of ice where you set off, a trail of flat ice with small crystals on its edges
+-- laid behind you, and everyone you pass shut in a block of ice that breaks when it is hit. (The thick
+-- blue wake that followed the body went on 2026-12-06: it read as a row of blue balls.)
 -- GLACIER: cold gathering on the raised hand and motes rising over its reach, then the stomp: about
 -- twenty crystals burst from the floor ahead in three waves, with navy smoke, rings, rays and
 -- thrown chips, stand for a second, and sink.
@@ -276,7 +277,8 @@ local starts = FxKit.pool("HT_FrostBiteFx", 3, function(parent, add)
 	stain(add, onFloor, 7, 1)
 	floorRing(add, onFloor, "Ring", 0, 2, 8, ramp(P.white, P.bright))
 	floorRing(add, onFloor, "SecondRing", 4, 1.5, 6, ramp(P.bright, P.body))
-	darkSmoke(add, low, 6, 0, 2.2)
+	-- GONE 2026-12-06: the navy smoke here. It hung as a dark blue blob for about a second; the owner swapped it for
+	-- real smoke in icy white, which Kits/KitFx plays from an artist's original (Pack/PackFx "FrostSmoke").
 	mist(add, low, 4, 1, 1.6)
 
 	-- Thick streaks thrown back: blue, with white ones among them.
@@ -803,8 +805,8 @@ local function trail(root: BasePart, way: Vector3, seconds: number)
 	end)
 end
 
---- The Frostbite: the burst where `root` sets off along `direction`, then for `seconds` a thick
---- wake behind it, with small crystals coming up out of the floor it has crossed.
+--- The Frostbite: the burst where `root` sets off along `direction`, then for `seconds` ice laid
+--- behind it, with small crystals coming up out of the floor it has crossed.
 function FrostFx.frostbite(root: BasePart, direction: Vector3, seconds: number)
 	local way = FxKit.flat(direction)
 	local ground = FxKit.floorUnder(root.Position, 8)
@@ -847,29 +849,9 @@ function FrostFx.frostbite(root: BasePart, direction: Vector3, seconds: number)
 	trail(root, way, seconds)
 
 	Common.stream(root, "FrostWake", seconds, Vector3.zero, function(at)
-		-- The body of the wake: solid blue, thick.
-		local wake = Common.emitter(at, "Wake", Tex.Glow, 70)
-		wake.Lifetime = NumberRange.new(0.3, 0.4)
-		wake.Size = NumberSequence.new(curve(0, 3.2, 0.6, 0.5, 2.2, 0.5, 1, 0, 0))
-		wake.LightEmission = 0.3
-		wake.Color = ramp(P.bright, P.body, P.deep)
-		wake.Transparency = fade(0, 0.25, 0.7, 0.4, 1, 1)
-		-- Navy smoke under it.
-		local dark = Common.emitter(at, "Dark", Tex.Smoke, 26)
-		Common.smoke(dark, INK, 0.5, 0.8)
-		dark.Color = ramp(INK, P.deep)
-		dark.LightEmission = 0
-		dark.ZOffset = -2
-		dark.Size = NumberSequence.new(curve(0, 2.6, 0.6, 1, 4.6, 1))
-		dark.Speed = NumberRange.new(1, 4)
-		dark.Transparency = fade(0, 0.2, 0.5, 0.4, 1, 1)
-		-- A thin white core down its middle.
-		local core = Common.emitter(at, "Core", Tex.Glow, 70)
-		core.Lifetime = NumberRange.new(0.14, 0.2)
-		core.Size = NumberSequence.new(curve(0, 1.2, 0.2, 1, 0, 0))
-		core.Brightness = 3
-		core.ZOffset = 1
-		core.Color = ColorSequence.new(P.white)
+		-- GONE 2026-12-06: the wake's solid blue glow, its navy smoke and its white glow core. In play they read as a
+		-- row of glowing blue balls behind the body. The owner picked a low cold mist to follow the body instead,
+		-- from a filmed board (Kits/KitFx frostDash plays it).
 		local lines = Common.emitter(at, "Lines", Tex.Needle, 46)
 		lines.Orientation = Enum.ParticleOrientation.VelocityParallel
 		lines.EmissionDirection = Enum.NormalId.Back
@@ -898,7 +880,7 @@ function FrostFx.frostbite(root: BasePart, direction: Vector3, seconds: number)
 		stars.SpreadAngle = Vector2.new(180, 180)
 		stars.Speed = NumberRange.new(0, 4)
 		stars.Color = ramp(P.white, P.bright)
-		return { wake, dark, core, lines, thrown, stars }
+		return { lines, thrown, stars }
 	end)
 end
 

@@ -201,6 +201,15 @@ local EFFECTS: { [string]: Effect } = {
 		tint = Color3.fromRGB(205, 203, 199),
 		glow = 0,
 	},
+	-- The same soft cloud in an icy white, for Frost's slide setting off, in place of a dark navy smoke blob that hung
+	-- for about a second. The owner, 2026-12-06, asked whether to keep the blob: "Icy white real smoke".
+	FrostSmoke = {
+		file = "DustBlast",
+		scale = 1,
+		keep = { "cloud1" },
+		tint = Color3.fromRGB(226, 238, 247),
+		glow = 0,
+	},
 	-- "clorinde skill remake": a violet shot's impact, for the Trickster's counter.
 	VioletHit = { file = "VioletHit", scale = 1.3, drop = { "circle with a chunky" } },
 	-- redcube's spinning fire slash as wind, about 9 studs to each side.

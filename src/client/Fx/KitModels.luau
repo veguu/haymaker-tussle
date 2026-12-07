@@ -184,7 +184,10 @@ end
 --- Loads the kits' meshes and textures ahead of time. Without it the first piece of a session shows
 --- untextured (plain, no glow) until its images arrive (seen 2026-11-22: the first Glacier was flat).
 function KitModels.preload()
-	local kit = ReplicatedStorage:FindFirstChild(FOLDER_NAME)
+	-- Waits for the folder: preload runs as the client starts, and if the folder had not arrived yet nothing was
+	-- loaded, so the first Frost slide of a session laid its trail late, all at once (owner, 2026-12-06: "the actual
+	-- path comes later than the rest?").
+	local kit = ReplicatedStorage:WaitForChild(FOLDER_NAME, 30)
 	if kit then
 		pcall(function()
 			ContentProvider:PreloadAsync({ kit })

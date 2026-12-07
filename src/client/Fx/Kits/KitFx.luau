@@ -588,65 +588,24 @@ local function glacier(_character: Model, root: BasePart, look: Vector3)
 	end)
 end
 
+local FROST_SMOKE_SIZE = 0.45 -- each start cloud, as a share of the original's (the blob it replaced was about 4 studs)
+
 local function frostDash(_character: Model, root: BasePart, look: Vector3)
 	local cfg = specials.FrostDash
 	sound("ice_freeze", root)
-	-- REDO v2: the archived Frost kit's Frostbite (Fx/FrostFx, owner-reviewed): a burst of ice where it sets off and
-	-- a thick blue wake with small crystals coming up behind, on top of the frost trail below.
+	-- The archived Frost kit's Frostbite (Fx/FrostFx, owner-reviewed): a burst of ice where it sets off, and the
+	-- approved trail of flat ice laid behind it.
 	FrostFx.frostbite(root, look, cfg.Seconds)
-	later(cfg.Startup, function()
-		local nextAt = 0
-		every(cfg.Seconds + 0.05, function(t)
-			if not root.Parent then
-				return false
-			end
-			if t >= nextAt then
-				nextAt = t + 0.04
-				local floor = floorAt(root.Position)
-				burst("FrostDash", CFrame.new(floor + UP * 0.25), {
-					L({
-						name = "frost trail",
-						tex = Lib.SmokeSwirlPale,
-						size = { { 0, 2.4 }, { 1, 3.4 } },
-						life = { 0.6 },
-						colour = "light",
-						bright = 0.8,
-						emit = 0.2,
-						rot = { 0, 360 },
-						transp = { { 0, 0.25 }, { 1, 1 } },
-						z = -0.3,
-					}),
-					L({
-						name = "frost glints",
-						tex = Lib.VsSnowflake,
-						size = { { 0, 0.35 }, { 1, 0 } },
-						life = { 0.5 },
-						count = 2,
-						colour = "hot",
-						bright = 5,
-						emit = 1,
-						speed = { 2, 4 },
-						spread = { 90, 90 },
-						spin = { 60, 140 },
-						z = 1,
-					}),
-					L({
-						name = "frost sheet",
-						tex = Lib.RingGlowWhite,
-						orient = "flat",
-						size = 2.4,
-						life = { 0.8 },
-						colour = "mid",
-						bright = 1.5,
-						emit = 0.6,
-						transp = { { 0, 0.4 }, { 0.7, 0.6 }, { 1, 1 } },
-						z = -0.6,
-					}),
-				}, 1, nil, 0.9)
-			end
-			return true
-		end)
-	end)
+	-- Real smoke in icy white where it sets off, low, one cloud to each side of the feet: an artist's original
+	-- (Pack/PackFx "FrostSmoke"), in place of the navy blob the burst used to leave.
+	local behind = floorAt(root.Position) - flat(root.CFrame.LookVector) * 0.8 + UP * 0.4
+	local across = root.CFrame.RightVector
+	PackFx.play("FrostSmoke", behind + across * 1.1, FROST_SMOKE_SIZE)
+	PackFx.play("FrostSmoke", behind - across * 1.1, FROST_SMOKE_SIZE)
+	-- GONE 2026-12-06: three layers fired every 0.04 s along the path ("frost trail", "frost glints", "frost sheet",
+	-- added 2026-12-03 on top of the approved trail). With the wake in FrostFx they made the row of glowing blue balls
+	-- behind the body. The owner chose a low cold mist to follow the body instead, picked from a filmed board: it is
+	-- added here once picked.
 end
 
 -- ---- TEMPEST -------------------------------------------------------------------------------------------------------
