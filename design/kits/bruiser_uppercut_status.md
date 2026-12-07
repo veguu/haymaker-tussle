@@ -1,6 +1,10 @@
 # Bruiser uppercut (BrzUp): status, 2026-12-07
 
-## Attempt 19: posed by eye, no solver (sent to the owner, reviewer running)
+## Attempt 19: reviewer verdict RESTART
+Why it failed as a whole: the hit was placed from the side, so from the game camera the fist sits behind the head at the strike and through the hold; and full-body keys on 7-12 made a dog-leg fist path, a 49-degree arm roll and a forward-and-back poke after the hit. Also: a wide load swing behind the hip, right arm into the right leg 5-7, the left hand leaving its guard, the load turning around on one frame (7), roughness 4.44 (above 9 in 10 pro clips). Passed: knee rule, no sideways legs, front foot planted, rear foot pivots, strike frame fastest. Reviewer's files: scratchpad `rev/`.
+Next (attempt 20): block the hit from the back camera first, fist beside or above the head on the right; the arc rises from the hip close to the body; few keys with each part turning around on its own frame; the hold is one small rise.
+
+### Attempt 19 as built
 - Every key (0 4 7 8 9 10 11 12 18 22 28 33 39 44) is a pose written in `study/masterclass/tools/bruiser_up.py` and judged in renders from behind and the side (`bruiser_pose_preview.py`) beside the two references. Nothing is solved.
 - Legs: each leg leans straight ahead of its foot, never sideways. The rear foot turns on its ball (heel out, up to 60 degrees) and slides 0.4 forward at the drive; the turn is keyed on the Foot control's rotation in Blender, so the block itself turns. It steps home with a small lift at 28.
 - Load: hips 0.45 down at 7, chest turned 35 away and leaning 39, right fist hanging back by the hip. The legs start up on 8 while the arm is still dropping.
