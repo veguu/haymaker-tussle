@@ -15,6 +15,15 @@ candidate for another until it is heard blind FOR that role: the same sound has 
 - `fire_launch`, `bruiser_quake`: the current sounds were marked good blind for their roles.
 - `m1_hit`, `m1_finish`, `ult_haymaker`: the owner's own picks from the punch rounds (2026-11-17).
 
+## 1b. The heavy punch landing (round hit1, 2026-12-06): five marked good, not yet in a role
+
+Searched "punch", "heavy punch", "punch hit", "body hit", "heavy hit", "strong punch" and others, 61 recorded, 18 sorted blind for
+"a heavy punch lands on a body, exaggerated like a game". Good: heavy_uppercut (139628793264662), heavy_hit_sfx4 (77907277746491),
+heavy_punch_9 (76385508400544, "needs more power, a bit flat"), big_throw_blastaway (71581957959299), victim_impact
+(96359585058783, "i like this"). "Sounds like a normal hit" five times for the ok and bad ones: plain realistic hits miss the
+moment. Candidates for `punch_hit`, `punch_crack`, `swing_heavy`'s landing and the heavy hits of the kits, each still to be
+heard blind for its role (one pick round, no new search).
+
 ## 2. Good for the role, with one named fault (a fix, not a new search)
 
 - `bruiser_tackle`: good, "has a weird extra sound after initial hit": trim the extra sound, then re-mark.
@@ -58,7 +67,8 @@ the owner's open answers (countdown as voice, sounds or both; soft and friendly 
 
 ## Suggested order of rounds
 
-1. Heavy punch landing (queued now: it answers "no impact" for the core hit, and `punch_hit`/`punch_crack` were never judged).
+1. Heavy punch landing: DONE (round hit1, five good, section 1b). Next for it: a pick round of those five against the
+   current `punch_hit` / `m1_finish` sounds, heard in the role.
 2. `wind_pop` and `swing_heavy` from sounds already liked: one short blind round, no Studio search, no new recording.
 3. `beast_rake`: claw hits (a whole kit's M1 string depends on it).
 4. The interface set, after the owner answers its questions.
