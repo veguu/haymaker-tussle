@@ -34,7 +34,15 @@ def attack(x, k):
     fast, slow = follow(x, 0.5, 40), follow(x, 25, 40)
     g = np.clip((fast / slow) ** k, 10 ** (-18 / 20), 10 ** (18 / 20))
     g = np.convolve(g, np.ones(48) / 48, "same")              # 1 ms smoothing so the gain itself does not click
+    if START_ONLY:                                             # only the first 0.1 s after the onset, eased out by 0.2 s: on Impact19 the
+        on = int((np.abs(x).max(1) > 0.02 * np.abs(x).max()).argmax())   # whole-sound shaper also lifted the later debris (length 0.36 -> 0.93 s)
+        w = np.zeros(len(x)); a, b = on + int(0.1 * SR), on + int(0.2 * SR); w[:a] = 1
+        if b > a: w[a:b] = 0.5 + 0.5 * np.cos(np.linspace(0, np.pi, len(w[a:b])))
+        g = 1 + (g - 1) * w
     return x * g[:, None]
+
+
+START_ONLY = os.environ.get("START_ONLY") == "1"               # round 3 on; round 2 (the fire hit) was built without it
 
 
 def tail(x, k):

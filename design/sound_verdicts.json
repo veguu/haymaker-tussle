@@ -19140,6 +19140,312 @@
    "rung": "skill",
    "what": "whoosh_low2, a high shelf at 2.5 kHz from -9 to +9 dB (dull to bright)",
    "note": "Best -6 dB (high band -19 dB against -14 as it is), accepted -9 to -6. Only the dull end. So 'sharp' did include 'too bright': for a body whoosh the hiss above 2.5 kHz wants to sit about 5 to 7 dB lower than in this sound. Judged on a sound the owner also called bad, so it is a direction, not a final value."
+  },
+  {
+   "id": "sort-move1-1",
+   "date": "2026-12-06",
+   "verdict": "mixed",
+   "theme": "movement",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round move1, sound 1: Roblox audio id 134066185188186 ('heavy whoosh monster slash sfx cloth (Axellatic)'), found by a plain-word library search, judged as a whole body moving fast (a dash, or slipping aside). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "ok (a bit cut off but could be used as a windup for something, probably some charged punch)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/move1/heavy_monster_cloth.wav"
+   ],
+   "source": "chat 2026-12-06, sort line from the private page 'Sound study round 3'"
+  },
+  {
+   "id": "sort-move1-2",
+   "date": "2026-12-06",
+   "verdict": "liked",
+   "theme": "movement",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round move1, sound 2: Roblox audio id 119573908217733 ('Dash Wind Burst (GleonoffG)'), found by a plain-word library search, judged as a whole body moving fast (a dash, or slipping aside). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "good (sounds like wind from a big slash)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/move1/dash_wind_burst.wav"
+   ],
+   "source": "chat 2026-12-06, sort line from the private page 'Sound study round 3'"
+  },
+  {
+   "id": "sort-move1-3",
+   "date": "2026-12-06",
+   "verdict": "liked",
+   "theme": "movement",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round move1, sound 3: Roblox audio id 82131389361395 ('heavy woosh (Holtels)'), found by a plain-word library search, judged as a whole body moving fast (a dash, or slipping aside). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "good (heavy punch swing)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/move1/heavy_woosh_h.wav"
+   ],
+   "source": "chat 2026-12-06, sort line from the private page 'Sound study round 3'"
+  },
+  {
+   "id": "sort-move1-4",
+   "date": "2026-12-06",
+   "verdict": "liked",
+   "theme": "movement",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round move1, sound 4: Roblox audio id 82654606765674 ('Backflip Whoosh (Voltdex98)'), found by a plain-word library search, judged as a whole body moving fast (a dash, or slipping aside). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "good (rolling sound)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/move1/backflip.wav"
+   ],
+   "source": "chat 2026-12-06, sort line from the private page 'Sound study round 3'"
+  },
+  {
+   "id": "sort-move1-5",
+   "date": "2026-12-06",
+   "verdict": "liked",
+   "theme": "movement",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round move1, sound 5: Roblox audio id 79833203443837 ('speed woosh compressed cloth sfx dash (Axellatic)'), found by a plain-word library search, judged as a whole body moving fast (a dash, or slipping aside). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "good (good for a dash attack, the initial leap)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/move1/speed_woosh_cloth.wav"
+   ],
+   "source": "chat 2026-12-06, sort line from the private page 'Sound study round 3'"
+  },
+  {
+   "id": "sort-move1-6",
+   "date": "2026-12-06",
+   "verdict": "mixed",
+   "theme": "movement",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round move1, sound 6: Roblox audio id 137665907743101 ('Dodge3 (GleonoffG)'), found by a plain-word library search, judged as a whole body moving fast (a dash, or slipping aside). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "ok (sounds like a windy thing but not sure what to use this for)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/move1/dodge3.wav"
+   ],
+   "source": "chat 2026-12-06, sort line from the private page 'Sound study round 3'"
+  },
+  {
+   "id": "sort-move1-7",
+   "date": "2026-12-06",
+   "verdict": "liked",
+   "theme": "movement",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round move1, sound 7: Roblox audio id 107553523421483 ('Woosh_2 (tiloytj)'), found by a plain-word library search, judged as a whole body moving fast (a dash, or slipping aside). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "good (upwards leap. could be a little sharper and more impactful)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/move1/woosh_2_t.wav"
+   ],
+   "source": "chat 2026-12-06, sort line from the private page 'Sound study round 3'"
+  },
+  {
+   "id": "sort-move1-8",
+   "date": "2026-12-06",
+   "verdict": "liked",
+   "theme": "movement",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round move1, sound 8: Roblox audio id 107087117040491 ('Woosh - Fast - Gust - Wind - Swing - Dash - Cloth2 (lorenzosaudiostash)'), found by a plain-word library search, judged as a whole body moving fast (a dash, or slipping aside). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "good (heavy punch swing)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/move1/woosh_dash_cloth2.wav"
+   ],
+   "source": "chat 2026-12-06, sort line from the private page 'Sound study round 3'"
+  },
+  {
+   "id": "sort-move1-9",
+   "date": "2026-12-06",
+   "verdict": "liked",
+   "theme": "movement",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round move1, sound 9: Roblox audio id 123389986399408 ('Dash 1 (fluff5050)'), found by a plain-word library search, judged as a whole body moving fast (a dash, or slipping aside). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "good (dash leap)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/move1/dash1.wav"
+   ],
+   "source": "chat 2026-12-06, sort line from the private page 'Sound study round 3'"
+  },
+  {
+   "id": "sort-move1-10",
+   "date": "2026-12-06",
+   "verdict": "mixed",
+   "theme": "movement",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round move1, sound 10: Roblox audio id 109850546720439 ('Atrain woosh (Ghuhtbjhfubvu)'), found by a plain-word library search, judged as a whole body moving fast (a dash, or slipping aside). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "ok (charge for an attack maybe)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/move1/atrain_woosh.wav"
+   ],
+   "source": "chat 2026-12-06, sort line from the private page 'Sound study round 3'"
+  },
+  {
+   "id": "sort-move1-11",
+   "date": "2026-12-06",
+   "verdict": "mixed",
+   "theme": "movement",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round move1, sound 11: Roblox audio id 112621352309978 ('Cloth - Swoosh - Wind - Rubble - Dash (lorenzosaudiostash)'), found by a plain-word library search, judged as a whole body moving fast (a dash, or slipping aside). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "ok (landing)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/move1/cloth_rubble_dash.wav"
+   ],
+   "source": "chat 2026-12-06, sort line from the private page 'Sound study round 3'"
+  },
+  {
+   "id": "sort-move1-12",
+   "date": "2026-12-06",
+   "verdict": "liked",
+   "theme": "movement",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round move1, sound 12: Roblox audio id 100028253760589 ('Air dash (FeriTipson)'), found by a plain-word library search, judged as a whole body moving fast (a dash, or slipping aside). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "good (maybe like a thrown projectile thats heavy. or maybe someone getting knocked away)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/move1/air_dash.wav"
+   ],
+   "source": "chat 2026-12-06, sort line from the private page 'Sound study round 3'"
+  },
+  {
+   "id": "sort-move1-13",
+   "date": "2026-12-06",
+   "verdict": "liked",
+   "theme": "movement",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round move1, sound 13: Roblox audio id 133215732722481 ('sfx_whoosh_lo_long04 (FooledPulse)'), found by a plain-word library search, judged as a whole body moving fast (a dash, or slipping aside). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "good (heavy but swift punch swing)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/move1/whoosh_lo_long04.wav"
+   ],
+   "source": "chat 2026-12-06, sort line from the private page 'Sound study round 3'"
+  },
+  {
+   "id": "sort-move1-14",
+   "date": "2026-12-06",
+   "verdict": "liked",
+   "theme": "movement",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round move1, sound 14: Roblox audio id 136302305612182 ('Dodge SFX (azon0412)'), found by a plain-word library search, judged as a whole body moving fast (a dash, or slipping aside). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "good (leap)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/move1/dodge_sfx.wav"
+   ],
+   "source": "chat 2026-12-06, sort line from the private page 'Sound study round 3'"
+  },
+  {
+   "id": "sort-move1-15",
+   "date": "2026-12-06",
+   "verdict": "mixed",
+   "theme": "movement",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round move1, sound 15: Roblox audio id 98656966878793 ('soc_whoosh_heavy_1 (aduios)'), found by a plain-word library search, judged as a whole body moving fast (a dash, or slipping aside). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "ok (kinda niche, but maybe if someone is going super fast in the air or something, and then they suddenly stop for an attack)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/move1/soc_heavy1.wav"
+   ],
+   "source": "chat 2026-12-06, sort line from the private page 'Sound study round 3'"
+  },
+  {
+   "id": "sort-move1-16",
+   "date": "2026-12-06",
+   "verdict": "liked",
+   "theme": "movement",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round move1, sound 16: Roblox audio id 112358192617992 ('cloth swoosh (tarvoski)'), found by a plain-word library search, judged as a whole body moving fast (a dash, or slipping aside). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "good (landing, maybe a roll)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/move1/cloth_swoosh_tarv.wav"
+   ],
+   "source": "chat 2026-12-06, sort line from the private page 'Sound study round 3'"
+  },
+  {
+   "id": "sort-move1-17",
+   "date": "2026-12-06",
+   "verdict": "mixed",
+   "theme": "movement",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Sorting round move1, sound 17: Roblox audio id 74818885604525 ('Woosh - Gust - Wind - Swing - Side - Dash (lorenzosaudiostash)'), found by a plain-word library search, judged as a whole body moving fast (a dash, or slipping aside). Heard blind, shuffled, at matched loudness, on headphones",
+   "words": "ok (propulsion, possibly off the ground)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/move1/woosh_gust_dash.wav"
+   ],
+   "source": "chat 2026-12-06, sort line from the private page 'Sound study round 3'"
+  },
+  {
+   "date": "2026-12-06",
+   "kind": "ladder",
+   "sure": true,
+   "reading": [
+    "limits"
+   ],
+   "source": "chat 2026-12-06, ladder line from part 2 of 'Sound study round 3'",
+   "words": "imp.attack best=3 ok=1-5 note=(weird scratch sound at the end) | pun.attack best=3 ok=2-4 | on=headphones",
+   "files": [],
+   "id": "ladder3-impact19-attack",
+   "verdict": "picked",
+   "theme": "fist",
+   "rung": "skill",
+   "what": "Combat Impact19, how hard the start is (only its first 0.1 s changed); as it is: rise 23 ms, front 4.1 dB over its body",
+   "note": "Best one step SOFTER (rise 89 ms, front 4.1 dB), accepted from 3 steps softer to one harder. 'Weird scratch at the end': on the softer steps the debris tail is relatively louder after loudness matching."
+  },
+  {
+   "date": "2026-12-06",
+   "kind": "ladder",
+   "sure": true,
+   "reading": [
+    "limits"
+   ],
+   "source": "chat 2026-12-06, ladder line from part 2 of 'Sound study round 3'",
+   "words": "imp.attack best=3 ok=1-5 note=(weird scratch sound at the end) | pun.attack best=3 ok=2-4 | on=headphones",
+   "files": [],
+   "id": "ladder3-punch2-attack",
+   "verdict": "picked",
+   "theme": "fist",
+   "rung": "m1",
+   "what": "HumanoidRoot punch2, how hard the start is (only its first 0.1 s changed); as it is: rise 26 ms, front 8.8 dB",
+   "note": "Best one step SOFTER (rise 53 ms, front 8.8 dB), accepted 2 to 4; the spiky 6 and 7 refused."
   }
  ],
  "references": [
@@ -19400,6 +19706,24 @@
    "why": "The AI-generated source scored 3 % in earlier rounds and the bank sounds were each marked good once; but a bank mark was for another moment, so a few will not fit",
    "outcome": "Kits only so far (game_ui not yet marked). Of the eight roles with bank candidates the game's current sound was below the best candidate in five (fire_blast, beast_rake, trick_whoosh, wind_pop, dragon_wing), level in one (bruiser_quake: both good) and ABOVE in two (fire_launch, bruiser_tackle): I had said at least six. Three AI-generated current sounds were marked good, against that source's 3 % before. Of the four roles with no candidate, none was good, as guessed. The same bank sound got different marks in two moments twice (a fire burst good for the fireball, ok for the launch; an explosion good for the fireball, bad for the launch). Repeated notes: 'no impact' five times; a whoosh for a body movement 'too sharp and short, like a fist swing' four times. UI: 0 good of 17, 5 ok, 12 bad: 'too retro sounding' ten times, 'not exciting, not fitting for a combat game' once, and 'idk what this is' six times, because the page did not say what each sound is for.",
    "right": "partly"
+  },
+  {
+   "n": 23,
+   "date": "2026-12-06",
+   "about": "ladder round 3: how hard the start is, on Combat Impact19 (as it is: peak 4.1 dB over its body) and HumanoidRoot punch2 (as it is: 8.8 dB)",
+   "expect": "Impact19 best at step 5 or 6 (peak 6.9 to 9.9 dB); punch2 best at 4 (as it is) or 3, and its 6 and 7 (16 to 17 dB, a bare click) refused",
+   "why": "the fire hit was best at 7.9 dB and accepted 6 to 11; if the owner hears an absolute amount of front, the flat hit wants more and the already-punchy one wants none. If instead they pick 5 on both, 'one step harder' is a habit of the ladder, not a target",
+   "outcome": "Both best one step SOFTER (step 3), both accept as it is; the fire hit was best one step harder. Neither a fixed amount of front (front at best: 7.9, 4.1, 8.8 dB) nor 'a bit harder than it is'. On sounds already marked good, the best start is within one step of the original every time",
+   "right": "wrong"
+  },
+  {
+   "n": 24,
+   "date": "2026-12-06",
+   "about": "sorting round move1: 17 whooshes for a whole body moving (dash, slip aside), from plain-word Roblox searches; 14 dull (high band under -15 dB) and at least 0.35 s, 3 brighter controls (dash_wind_burst, speed_woosh_cloth, cloth_rubble_dash)",
+   "expect": "4 to 6 of 17 good; the dull long ones good more often than the 3 bright controls (at most 1 of those good); likeliest good: soc_heavy1, heavy_woosh_h, atrain_woosh",
+   "why": "ladder round 2: only the dull end of the brightness row was accepted and every short whoosh read as a fist swing; the taste score ranks the controls highest, so if they win, it is the score that knows and the dull rule is wrong",
+   "outcome": "11 good, 6 ok, 0 bad. Two of the three bright controls good (dash_wind_burst, speed_woosh_cloth), one ok (cloth_rubble_dash). Of my three likeliest only heavy_woosh_h was good; soc_heavy1 and atrain_woosh were ok. The owner heard each sound as a particular moment: leap or dash start (5), heavy punch swing (3), landing or roll (3), wind-up or charge (2), a big slash, a heavy throw or knock-away, propulsion",
+   "right": "wrong"
   }
  ],
  "limits": [
@@ -19464,6 +19788,28 @@
    "certain": false,
    "heard_on": "headphones",
    "note": "the sound itself was called bad; direction only"
+  },
+  {
+   "sound": "Combat Impact19",
+   "dial": "attack",
+   "best_step": 3,
+   "ok_steps": [
+    1,
+    5
+   ],
+   "certain": true,
+   "heard_on": "headphones"
+  },
+  {
+   "sound": "HumanoidRoot punch2",
+   "dial": "attack",
+   "best_step": 3,
+   "ok_steps": [
+    2,
+    4
+   ],
+   "certain": true,
+   "heard_on": "headphones"
   }
  ]
 }
