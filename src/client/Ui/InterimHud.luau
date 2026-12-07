@@ -4,9 +4,15 @@
 -- that HUD exists, this gives a kit picker, the settings switches, an AFK button and the speed bar.
 -- Controllers/InterimHudController wires them. DELETE BOTH FILES when the new HUD has these controls.
 --
--- Every size here is in design units at a 1280 x 720 window; the controller scales the pieces. Colours are token
--- names from Shared/Tokens, never literals. Every plate (panel, card, button) is the same stack: a darker lip
--- underneath, a face, and an ink outline of one of two thicknesses (Spec.Stroke).
+-- WHAT THE LOOK IS BASED ON: the colours are Shared/Tokens; the shapes are the page chrome of the HUD mock
+-- (design/style/hud_page: dark panels, 2-unit outlines in a lighter line colour, 10-unit corners, yellow for the
+-- thing that is on). The mock has no menus, so the panels themselves are this file's own.
+--
+-- ONE LAYOUT, worked out at the smallest window first (a phone, 667 x 317 of usable height): a panel is the only
+-- thing on screen while it is open (the world dims behind it and the speed bar hides), and it closes by pressing
+-- anywhere outside it, so it carries no Close button. Sizes are design units at 1280 x 720. Two kinds of plate:
+--   raised  over the world (a strip button, a panel): ink outline, and a dark lip underneath
+--   flat    on a panel (a kit card, a switch): a lighter outline, no lip. Yellow means on, worn or picked.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -17,23 +23,25 @@ local InterimHud = {}
 
 InterimHud.Spec = {
 	KitsKey = "K", -- opens and closes the kit panel
-	Scale = { Reference = Vector2.new(1280, 720), Min = 0.8, Max = 1.35 }, -- 0.8 keeps 15-unit text at 12 px
-	Stroke = { Panel = 3, Button = 2 }, -- the only two outline thicknesses
-	Lip = 4, -- how far a plate's lip shows below its outline
+	-- 0.92 keeps a 48-unit button at 44 px, the smallest a thumb can hit, and 15-unit text near 14 px
+	Scale = { Reference = Vector2.new(1280, 720), Min = 0.92, Max = 1.35 },
+	Stroke = { Raised = 3, Flat = 2 }, -- the only two outline thicknesses
+	Lip = 4,
 	Edge = 12, -- inset from the screen's edge
-	Gap = 10, -- 8 px between buttons at the smallest scale
+	Gap = 10,
+	Dim = 0.5, -- how see-through the dark behind an open panel is
 	Text = { Title = 22, Name = 17, Body = 15 },
 	Strip = { Button = 48, Icon = 28, Height = 0.36 }, -- the three buttons, left edge, centred at this height
-	Panel = { Header = 68, Pad = 18, Close = Vector2.new(84, 56) },
-	Kits = { Columns = 4, Card = Vector2.new(122, 84), Info = 64 },
-	Settings = { Width = 340, Row = 64, Switch = Vector2.new(84, 56) },
+	Panel = { Header = 52, Pad = 16, Foot = 24 },
+	Kits = { Columns = 4, Card = Vector2.new(124, 60), Blurb = 40, Skills = 26 },
+	Settings = { Width = 320, Row = 60, Switch = Vector2.new(76, 48) },
 	-- The switches a player can turn off (Core/PlayerSettings). "roster" is left out: the roster it hid is gone.
 	Switches = {
 		{ id = "shake", label = "Screen shake" },
 		{ id = "flash", label = "Flashes" },
 		{ id = "effects", label = "Effects" },
 	},
-	Bar = { Width = 220, Height = 10, Y = 0.74 }, -- the speed bar, bottom centre (its old place and size)
+	Bar = { Width = 220, Height = 10, Y = 0.74 }, -- the speed bar, where it has always been
 }
 
 local spec = InterimHud.Spec
@@ -42,13 +50,22 @@ function InterimHud.colour(name: string): Color3
 	return Tokens.colour(name)
 end
 
-local function corner(parent: Instance, radius: number)
-	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim.new(0, radius)
-	c.Parent = parent
+local function round(parent: Instance, radius: number)
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, radius)
+	corner.Parent = parent
 end
 
---- A text label: `size` units, a token colour, left-aligned unless told otherwise. Never under the text floor.
+local function outline(parent: Instance, thickness: number, colourName: string): UIStroke
+	local line = Instance.new("UIStroke")
+	line.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	line.Thickness = thickness
+	line.Color = Tokens.colour(colourName)
+	line.Parent = parent
+	return line
+end
+
+--- A text label: `size` units, a token colour, bold and left-aligned unless changed. Never under the text floor.
 function InterimHud.label(
 	parent: Instance,
 	name: string,
@@ -70,37 +87,30 @@ function InterimHud.label(
 	return label
 end
 
---- A plate: a clear holder of `size` at `position`, a lip under it and a face on top. `class` is the face's
---- ("Frame" for a panel, "TextButton" for anything pressed). Returns the holder, the face and the face's outline.
-function InterimHud.plate(
+--- A RAISED plate, for over the world: a clear holder of `size`, a dark lip under it and the face on top.
+--- `class` is the face's ("Frame" or "TextButton"). Returns the holder and the face.
+function InterimHud.raised(
 	parent: Instance,
 	name: string,
 	class: string,
 	size: Vector2,
 	faceColour: string,
-	stroke: number,
 	radius: number
-): (Frame, GuiObject, UIStroke)
+): (Frame, GuiObject)
 	local holder = Instance.new("Frame")
 	holder.Name = name
 	holder.BackgroundTransparency = 1
 	holder.Size = UDim2.fromOffset(size.X, size.Y)
 	holder.Parent = parent
 
-	local ink = Tokens.colour("ink.950")
 	local lip = Instance.new("Frame")
 	lip.Name = "Lip"
 	lip.BorderSizePixel = 0
-	lip.BackgroundColor3 = ink
+	lip.BackgroundColor3 = Tokens.colour("ink.950")
 	lip.Size = UDim2.fromScale(1, 1)
 	lip.Position = UDim2.fromOffset(0, spec.Lip)
-	lip.ZIndex = 1
-	corner(lip, radius)
-	local lipLine = Instance.new("UIStroke")
-	lipLine.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	lipLine.Thickness = stroke
-	lipLine.Color = ink
-	lipLine.Parent = lip
+	round(lip, radius)
+	outline(lip, spec.Stroke.Raised, "ink.950")
 	lip.Parent = holder
 
 	local face = Instance.new(class) :: GuiObject
@@ -112,71 +122,78 @@ function InterimHud.plate(
 	face.Active = true -- a press on a plate never falls through to the game
 	if face:IsA("TextButton") then
 		face.Text = ""
-		face.AutoButtonColor = true
 	end
-	corner(face, radius)
-	local line = Instance.new("UIStroke")
-	line.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	line.Thickness = stroke
-	line.Color = ink
-	line.Parent = face
+	round(face, radius)
+	outline(face, spec.Stroke.Raised, "ink.950")
 	face.Parent = holder
-	return holder, face, line
+	return holder, face
+end
+
+--- A FLAT plate, for on a panel: one button with a lighter outline. Returns it and its outline.
+function InterimHud.flat(
+	parent: Instance,
+	name: string,
+	size: Vector2,
+	faceColour: string
+): (TextButton, UIStroke)
+	local button = Instance.new("TextButton")
+	button.Name = name
+	button.Text = ""
+	button.BorderSizePixel = 0
+	button.BackgroundColor3 = Tokens.colour(faceColour)
+	button.Size = UDim2.fromOffset(size.X, size.Y)
+	round(button, Tokens.radius.m)
+	local line = outline(button, spec.Stroke.Flat, "line.300")
+	button.Parent = parent
+	return button, line
 end
 
 export type Panel = {
 	holder: Frame,
 	face: GuiObject,
-	status: TextLabel,
-	extra: Frame, -- the header's right side, left of Close (the Coins readout goes here)
-	close: TextButton,
+	header: Frame, -- the header's right side, for a readout
+	foot: TextLabel, -- one line along the bottom: how to close it, or what just happened
 }
 
---- A centred panel with a header: title on the left, one status line beside it, a Close button on the right.
---- Hidden until its holder is shown. Content goes on `face`, below Spec.Panel.Header.
-function InterimHud.panel(parent: Instance, name: string, title: string, size: Vector2): Panel
+InterimHud.FootHint = "Press anywhere outside to close"
+
+--- A centred panel, `width` wide with `body` units of content between its header and its foot line. Hidden until
+--- its holder is shown. Content goes on `face`, from Spec.Panel.Header down, inset by Spec.Panel.Pad.
+function InterimHud.panel(
+	parent: Instance,
+	name: string,
+	title: string,
+	width: number,
+	body: number
+): Panel
 	local p = spec.Panel
-	local holder, face =
-		InterimHud.plate(parent, name, "Frame", size, "ink.900", spec.Stroke.Panel, Tokens.radius.l)
+	local size = Vector2.new(width, p.Header + body + p.Foot + p.Pad)
+	local holder, face = InterimHud.raised(parent, name, "Frame", size, "ink.900", Tokens.radius.l)
 	holder.AnchorPoint = Vector2.new(0.5, 0.5)
 	holder.Position = UDim2.fromScale(0.5, 0.5)
+	holder.ZIndex = 10
 	holder.Visible = false
-	holder.ZIndex = 10 -- over the speed bar and the strip
 
 	local heading =
 		InterimHud.label(face, "Title", title, spec.Text.Title, "ivory.50", Enum.FontWeight.Heavy)
 	heading.Position = UDim2.fromOffset(p.Pad, 0)
-	heading.Size = UDim2.fromOffset(110, p.Header)
+	heading.Size = UDim2.new(0.5, -p.Pad, 0, p.Header)
 
-	local closeHolder, closeFace = InterimHud.plate(
-		face,
-		"Close",
-		"TextButton",
-		p.Close,
-		"ink.700",
-		spec.Stroke.Button,
-		Tokens.radius.s
-	)
-	closeHolder.AnchorPoint = Vector2.new(1, 0)
-	closeHolder.Position = UDim2.new(1, -p.Pad, 0, 4)
-	local close = closeFace :: TextButton
-	local closeText = InterimHud.label(close, "Text", "CLOSE", spec.Text.Body, "ivory.50")
-	closeText.Size = UDim2.fromScale(1, 1)
-	closeText.TextXAlignment = Enum.TextXAlignment.Center
+	local header = Instance.new("Frame")
+	header.Name = "Header"
+	header.BackgroundTransparency = 1
+	header.AnchorPoint = Vector2.new(1, 0)
+	header.Position = UDim2.new(1, -p.Pad, 0, 0)
+	header.Size = UDim2.new(0.5, -p.Pad, 0, p.Header)
+	header.Parent = face
 
-	local extra = Instance.new("Frame")
-	extra.Name = "Extra"
-	extra.BackgroundTransparency = 1
-	extra.AnchorPoint = Vector2.new(1, 0)
-	extra.Position = UDim2.new(1, -(p.Pad + p.Close.X + spec.Gap), 0, 0)
-	extra.Size = UDim2.fromOffset(84, p.Header)
-	extra.Parent = face
+	local foot = InterimHud.label(face, "Foot", InterimHud.FootHint, spec.Text.Body, "stone.300")
+	foot.AnchorPoint = Vector2.new(0, 1)
+	foot.Position = UDim2.new(0, p.Pad, 1, -p.Pad / 2)
+	foot.Size = UDim2.new(1, -p.Pad * 2, 0, p.Foot)
+	foot.TextXAlignment = Enum.TextXAlignment.Center
 
-	local status = InterimHud.label(face, "Status", "", spec.Text.Body, "coral.500")
-	status.Position = UDim2.fromOffset(p.Pad + 110 + spec.Gap, 0)
-	status.Size = UDim2.new(1, -(p.Pad * 2 + 110 + spec.Gap * 3 + p.Close.X + 84), 0, p.Header)
-
-	return { holder = holder, face = face, status = status, extra = extra, close = close }
+	return { holder = holder, face = face, header = header, foot = foot }
 end
 
 --- The scale every piece is drawn at in a screen of this size.
