@@ -368,3 +368,10 @@ Approach: no clean clip carries 12 studs in 15 frames (18-33) on real steps. Rej
 of the time, heel 0.84), wd_RUn (heel 1.46), Dash 98797418926363 (leg top 0.96), Dash Forward 136261611954156 (heel 0.59),
 "dash move" (heel 0.99), DashM1 (no stepping legs, build 5). The game's own kit dashes are on the redo list (made before 12-04).
 The approach needs the owner's choice before keying.
+
+Correction (same day, after the owner picked "A: shorter run-up"): punch1 does NOT step. Frame by frame neither foot leaves the
+floor; the 1.49 was both feet sliding while the body spins 150 degrees (it starts with its back half-turned, yaw -65, and ends
+side-on at 85). The scan measured feet against the torso. Re-scanned with a real lift-and-land test (foot up 0.2, lands 0.6
+further forward) and a one-hand test over the toolbox, every pro bank in out/*.json and the game's own clips: nothing that
+really steps into a one-hand forward reach passes the strict check (best are weapon swings, unequips, and the Boxer hook drafts
+"now"/"new" with heel 0.56 and leg top 1.11). No run clip passes either (best walk_RUn heel 0.68). Build 6 waits on the owner.
