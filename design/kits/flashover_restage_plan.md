@@ -568,3 +568,15 @@ render each key pose from both review cameras and judge it before filming; the o
 guard) and keeps measured clearance outside the thigh; chest leads at 44, the arm lands at 47 on clamped handles and stays
 within 0.1 through 119; the rear foot sits nearer (leg near the pros' range); the body lifts a little at contact; the legs
 act (front toe pivot on the drive, the rear foot steps in on the recovery).
+
+## The reference, restated by the owner (2026-12-07): Benimaru, `Ux5899n3pek`
+
+After build 4 ("it looks super weird why is it wobbling and looking/aiming down") the owner: "remember that this is the
+reference right https://www.youtube.com/watch?v=Ux5899n3pek". It is the full Benimaru vs Demon fight (Fire Force, 4K 60 fps);
+the finisher is 2:13.5-2:18.5, the same Crimson Moon as `tTUEM9KdxfQ`. Read frame by frame at 10 fps
+(`%TEMP%\claude-yt\Ux5899n3pek\hand.jpg`, `fin.jpg`): the arm comes in from the right STRAIGHT and LEVEL, the hand is driven
+flat into the MIDDLE OF THE CHEST, and then everything HOLDS while the fire does the work (gold ring 2:14.1-2:14.8, blue second
+ignition 2:14.9, white 2:15.9). Latest word wins over the blue punch: builds 1-4 aimed a rising/dug-down fist at the stomach,
+and build 4's head nodded 55 degrees to the floor; the reference has neither. The attacker rebuild therefore drives a level
+arm into the target's chest (about 3 studs up), the head and eyes on the target, the body still and set through the hold
+(one slow weight settle, no sways). The target clip changes with it (struck at the chest, not folded over a gut blow).
