@@ -610,3 +610,9 @@ reappearance (41-43, so the drive has a build-up), turns over 7 frames (43-50) a
 the chest by about two frames and lands at 47; the off arm and the head land after it (48-52). Through the press the parts
 take turns on staggered keys (torso, hand pushing 0.1 deeper, off arm clenching back, rear foot driving its toe round), so
 something always moves at more than 0.5 studs a second and nothing sways. The film shows a floor and a stand-in target.
+
+**Attacker build 7 thrown away (reviewer RESTART, 2026-12-07).** Why it failed as a whole: it was build 6's pose numbers
+re-timed, not a rebuild from the plan, so it kept the coiled arm in the jaw (0.05-0.07, frames 41-47), a 60-degree torso turn
+in 4 frames with the feet and head turning on the same frames, a torso still 56 % of the press, and legs 0.08 into each other.
+Under the owner's planning-first rule (2026-12-07) no build 8 until the attacker plan is rewritten beat by beat, part by part,
+with every check it must pass written down, and agreed by the owner.
