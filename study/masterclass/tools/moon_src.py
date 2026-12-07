@@ -180,3 +180,27 @@ def lift(w, leg, h):
 def down(w):
     """the lowest of the two soles"""
     return min(("Right Leg", "Left Leg"), key=lambda p: sole(w, p)[1])
+
+
+def fk(T):
+    """part places from joint Transforms (the inverse of transforms): Part1 = Part0 * C0 * T * C1^-1"""
+    w = {}
+    for part in ("Torso", "Head", "Right Arm", "Left Arm", "Right Leg", "Left Leg"):
+        parent, c0, c1 = R.JOINTS[part]
+        w[part] = (w[parent] if parent else np.eye(4)) @ c0 @ T[part] @ np.linalg.inv(c1)
+    return w
+
+
+def _slerp(a, b, u):
+    qa, qb = R.to_quat(a), R.to_quat(b)
+    if np.dot(qa, qb) < 0: qb = -qb
+    q = qa * (1 - u) + qb * u; q /= np.linalg.norm(q)
+    return R.to_matrix(q, np.zeros(3))[:3, :3]
+
+
+def blend(wa, wb, u):
+    """a pose between two key poses, every joint turned part of the way (the in-between a curve would give, but in joint space)"""
+    A, B = transforms(wa), transforms(wb); T = {}
+    for p in A:
+        m = np.eye(4); m[:3, :3] = _slerp(A[p][:3, :3], B[p][:3, :3], u); m[:3, 3] = A[p][:3, 3] * (1 - u) + B[p][:3, 3] * u; T[p] = m
+    return fk(T)
