@@ -600,3 +600,13 @@ Build 6 checks: the hand stays level (3.08-3.20 up) from 41 to 47 and drives 0.8
 pivot with the hips (toe turn about 0.7 of the torso's turn), which cleared the thighs: leg against leg at most 0.04 on any
 frame (0.12-0.26 in build 5). No limb through another beyond 0.02; soles within 0.03. The press 60-100 moves slowly (the
 torso under 0.008 studs a frame from 65), kept as the reference's hold.
+
+**Attacker build 6 thrown away (reviewer RESTART, 2026-12-07).** Why it failed as a whole: one pose table set every part on
+the same frames, so the whole body started and stopped together (a 4-frame block snap at 44-48, the torso turning 65 degrees
+in 4 frames, flowcheck STIFF), the chest could not throw the arm, the coiled arm lay across the jaw (0.06-0.10 into the head
+at 41-46), and the press 64-100 was a statue (torso still share 0.39 against the pros' 0.13; the plan's "still and set" broke
+the no-statue rule, and the rule wins). Build 7 route: every part keyed on ITS OWN frames. The torso winds on from the
+reappearance (41-43, so the drive has a build-up), turns over 7 frames (43-50) and carries past the landing; the arm lags
+the chest by about two frames and lands at 47; the off arm and the head land after it (48-52). Through the press the parts
+take turns on staggered keys (torso, hand pushing 0.1 deeper, off arm clenching back, rear foot driving its toe round), so
+something always moves at more than 0.5 studs a second and nothing sways. The film shows a floor and a stand-in target.
