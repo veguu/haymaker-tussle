@@ -238,7 +238,7 @@ for _, name in C.Classes.Order do
 			Moves.classOutcome(class, Moves.dashPunch(C.DashPunch, spec[1]), RULES.LaunchCeiling)
 		rows[#rows + 1] = {
 			`Dash punch, {spec[2]}`,
-			"hold M1, tap Q (spends the dash)",
+			"hold M1, tap Shift (spends the dash)",
 			"-",
 			"-",
 			"-",

@@ -98,7 +98,7 @@ local CombatConfig = {
 		ChainHitstun = 0.63,
 		ChainStagger = 8, -- stagger each adds
 		-- The chain's last punch (hit 4).
-		FinisherLaunch = 70, -- knockback speed, studs/s
+		FinisherLaunch = 80, -- knockback speed, studs/s [was 70; the owner 2026-12-06: "the punches need more knockback, i noticed that  the running punches dont even push the target beyond your own run"]
 		-- THE CEILING (2026-12-06 balance pass): no punch of the M1 family (string, running, charged, dash punch) launches
 		-- harder than this, whatever the class, the speed and the charge. The skills, on their cooldowns, may.
 		-- tests/Balance.spec.luau holds every class to it.
@@ -115,11 +115,11 @@ local CombatConfig = {
 		LaunchHoldSeconds = 0,
 		FinisherStagger = 25,
 		-- The momentum punch: launch = base + per speed x the attacker's real speed.
-		MomentumLaunchBase = 30, -- was 35 (2026-12-06 balance pass: 57 at speed 60, 75 at 100)
+		MomentumLaunchBase = 45, -- [was 30; the owner 2026-12-06: "the punches need more knockback, i noticed that  the running punches dont even push the target beyond your own run": 67 at the running speed of 50, 79 at a dash's boost of 75, 90 at the trust cap. Measured with a still-running puncher: the target gets 14 studs ahead, it was 6]
 		MomentumLaunchPerSpeed = 0.45, -- was 0.75 (2026-12-06 balance pass: one tap no longer out-launches a whole string)
 		-- What a LANDED momentum or charged punch leaves of the puncher's own running speed: the rest went
 		-- into the hit, so they follow the fighter they launched instead of running through them. 1 = keep all.
-		LandedSpeedKeep = 0.55,
+		LandedSpeedKeep = 0.4, -- [was 0.55; with the knockback raise above: the puncher gives more of their run to the hit, so the target leaves them behind]
 		-- How much faster than drawn an M1's clip may play so its fist lands when the hit does: 1 is never (the fist
 		-- of a 0.1 s startup then lands about 0.07 s after the hit). The admin panel's "Fist speed".
 		FistSpeedMax = 1,
@@ -267,7 +267,7 @@ local CombatConfig = {
 		-- 0.86 s measured in play (the hit's small hop fades slower, and the test screen was slow). 0 locks the whole
 		-- slide.
 		-- Holding against the knock fades it faster, so it also frees you sooner. On the Feel tab.
-		FreeSpeed = 26,
+		FreeSpeed = 30, -- [was 26; 30 keeps it about half way for the string's last hit at its new launch of 80 (2026-12-06 knockback raise): 0.83 s. Even, for the Feel slider's step]
 		-- The lock never lasts longer than this after the hit, however hard it was (a hit at the ceiling would lock for
 		-- 1.15 s by its fade alone; before the 2026-12-06 balance pass a 154 launch locked for 2.1 s).
 		MaxSeconds = 0.9,
@@ -315,7 +315,8 @@ local CombatConfig = {
 		Behind = 3.5, -- and the dash never carries the puncher closer than this
 		ContactSpeed = 10, -- the speed kept into the punch: a short glide, to where the fist reaches
 		Windup = 0.04,
-		LaunchBase = 50, -- launch = LaunchBase + LaunchPerSpeed x the dash's speed (credited to SpeedCredit) ... [was 55: 2026-12-06 balance pass, 59 to 78 by the dash's speed]
+		LaunchBase = 57, -- [was 50; the knockback raise above, the same share as the string's last hit]
+		-- launch = LaunchBase + LaunchPerSpeed x the dash's speed (credited to SpeedCredit) ... [was 55: 2026-12-06 balance pass, 59 to 78 by the dash's speed]
 		LaunchPerSpeed = 0.15, -- was 0.35 (2026-12-06 balance pass: it could reach 171)
 		SpeedCredit = 190, -- the most dash speed the punch is credited with
 		Hitstun = 0.4,
