@@ -21315,6 +21315,24 @@
    "why": "victim_impact was the only 'i like this' in hit1; the current finisher is a dry realistic swing-thud, the kind hit1 called a normal hit",
    "outcome": "victim_impact best; heavy_hit_sfx4 also good; the other three ok ('seems like a heavy hit'); the current m1_finish BAD ('dont like this sound ngl'), not ok",
    "right": "partly"
+  },
+  {
+   "n": 27,
+   "date": "2026-12-07",
+   "about": "gale_pick: which one sound for wind_pop (Tempest Gale Step: he arrives in a gust), the current (marked bad) against four move1 'leap' goods",
+   "expect": "speed_woosh_cloth or dash1 is the pick; the current wind_pop bad again; woosh_2_t ok (marked 'could be sharper and more impactful')",
+   "why": "the owner named speed_woosh_cloth 'the initial leap' and dash1 'dash leap'; the gale step is a burst of travel",
+   "outcome": null,
+   "right": null
+  },
+  {
+   "n": 28,
+   "date": "2026-12-07",
+   "about": "swing_pick: which one sound for swing_heavy (the weight of a heavy punch being thrown), the current (never judged, take 1 of 3) against three move1 'heavy punch swing' goods",
+   "expect": "heavy_woosh_h or whoosh_lo_long04 is the pick; the current swing_heavy ok, not good",
+   "why": "all three were named heavy punch swing by the owner; the current is a crackly airy Doppler whoosh, not a thrown weight",
+   "outcome": null,
+   "right": null
   }
  ],
  "limits": [
