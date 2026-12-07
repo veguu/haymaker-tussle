@@ -1,5 +1,14 @@
 # Bruiser uppercut (BrzUp): status, 2026-12-07
 
+## Attempt 19: posed by eye, no solver (sent to the owner, reviewer running)
+- Every key (0 4 7 8 9 10 11 12 18 22 28 33 39 44) is a pose written in `study/masterclass/tools/bruiser_up.py` and judged in renders from behind and the side (`bruiser_pose_preview.py`) beside the two references. Nothing is solved.
+- Legs: each leg leans straight ahead of its foot, never sideways. The rear foot turns on its ball (heel out, up to 60 degrees) and slides 0.4 forward at the drive; the turn is keyed on the Foot control's rotation in Blender, so the block itself turns. It steps home with a small lift at 28.
+- Load: hips 0.45 down at 7, chest turned 35 away and leaning 39, right fist hanging back by the hip. The legs start up on 8 while the arm is still dropping.
+- Right arm roll set by hand at 9 and 10 so it does not spin in a frame (it did, 30 degrees, before).
+- Checks: no foot in front of its knee; no arm into a leg or the body; the fist is fastest on the hit (1.65 a frame, then 0.20); it rises 0.37 over the hold; roughness 0.095 per peak.
+- bodystats: lean 34, twist 81, head turn 49 (pros 35 / 91 / 47 at the 25th). Under the pros: twist range, legs differ 22 (26), off hand travel. Leg gap 0.55 is high: the game's own bent stance floats the front leg's top forward.
+- Film and sheet: `study/masterclass/out/bruiser/BrzUp_film.mp4`, `BrzUp_sheet.png`.
+
 ## Attempt 17: reviewer verdict RESTART
 Why it failed as a whole: the hips' height was typed as a number and the legs were aimed to fit under it, so **State (evening, 2026-12-07):** attempt 18 failed review (RESTART) and is thrown away. Attempt 19 waits on the owner's answer about the method.
 

@@ -1,4 +1,4 @@
-"""Keys the Bruiser's uppercut (tools/bruiser_up.py, attempt 17) in BLENDER and samples it for the checks and the game.
+"""Keys the Bruiser's uppercut (tools/bruiser_up.py, attempt 19: key poses placed by eye) in BLENDER and samples it for the checks and the game.
   blender -b --factory-startup --python-exit-code 1 --python study/masterclass/tools/bruiser_up_blender.py -- BrzUp   (repo root)
 The chest, head and arms are keyed on the project's R6 rig (animations/hand/r6_rig.py: a bone's local pose IS the Motor6D
 Transform) at the key poses, one bezier F-curve per channel: Auto handles on the frames the motion runs through (the drive, the hit,
@@ -10,6 +10,7 @@ its top at the knee (Damped Track), and the leg bone follows it. Nothing is solv
 Writes animations/hand/bruiser_<move>.blend (open it to see the curves, the controls and the constraints) and
 study/masterclass/out/bruiser/<move>_bake.json (every frame of the evaluated rig, r6 clip format)."""
 import json
+import math
 import os
 import sys
 
@@ -70,7 +71,11 @@ for side, lg in (("L", "Left Leg"), ("R", "Right Leg")):
         m = w[lg]
         foot.location = Vector(U.pt(m, (0, -1, 0)).tolist())
         knee.location = Vector(U.pt(m, (0, 1, 0)).tolist())
+        # the foot's turn on its ball (heel out): the leg block's heading about the root's up axis, keyed on the foot control
+        foot.rotation_mode = "XYZ"
+        foot.rotation_euler = (0.0, math.atan2(-m[2][0], m[0][0]), 0.0)
         foot.keyframe_insert("location", frame=f)
+        foot.keyframe_insert("rotation_euler", frame=f)
         knee.keyframe_insert("location", frame=f)
     legctl = empty("Leg." + side, None)
     c = legctl.constraints.new("COPY_TRANSFORMS")
