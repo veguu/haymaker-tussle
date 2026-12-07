@@ -1,8 +1,25 @@
-# Bruiser uppercut (BrzUp): where it stopped, 2026-12-06 just before midnight
+# Bruiser uppercut (BrzUp): status, 2026-12-07
 
-**State:** attempt 15 is keyed in BLENDER, passes every check, and was sent to the owner as a film. The `piece-reviewer` agent was started on it, and its verdict had not come back when the session stopped. **Run the reviewer again first** (same brief: the film, the sheet, the bake, both reference sheets, plan section 4.1, the Repeat Mistakes Checklist).
+**State:** attempt 16 is a rebuild from the plan, body first (attempt 15 was thrown away on the reviewer's RESTART, below). It is keyed in BLENDER and was sent to the owner as a film and a sheet. The `piece-reviewer` agent is running on it.
 
-## Files
+## Attempt 16 (the rebuild)
+- Why 15 failed as a whole: it was built as an arm moving over a body that stays crouched. 16 plans the body (turn, lean, bank, height) first, plants the legs on the floor from it on every frame, and only then places the fist in the world.
+- Poses: `study/masterclass/tools/bruiser_up.py`. Body terms and fist targets per key. The legs are rigid sticks with the soles fixed on the stance's spots; the leg top slides in the hip, which is how R6 shows a knee bend. It refuses any key where a leg leaves its hip or an arm leaves its shoulder.
+- Keying: `blender -b --factory-startup --python-exit-code 1 --python study/masterclass/tools/bruiser_up_blender.py -- BrzUp` from the repo root. Chest, head and arms are keyed at the key poses, with Auto handles through 9 to 12. The legs are solved on every frame from the evaluated chest.
+- My checks:
+  - The fist's speed peaks on the hit: 0.80, 0.93, 0.98, then 0.56, 0.24, 0.16 after it.
+  - Roughness is 0.054 per peak.
+  - No arm goes through the body.
+  - The feet stay on the floor on every frame.
+  - The left foot is up to 0.76 in front of its knee. The stance itself is at 0.72.
+  - The head turns 33.5 degrees.
+- Known and kept on purpose:
+  - The off-hand travels 1.8 studs. The plan keeps it in guard by the chin.
+  - The lean is 27 degrees (pros 35+) and the rise is about 0.03, because a rigid R6 body that rises and turns further pulls the rear leg out of the hip.
+  - `smooth.py` flags stops at 6 and 17, and a 22 degree roll at 9 (its guide is about 17).
+
+## Attempt 15 (thrown away)
+### Files
 - Poses, built from principles (not copied): `study/masterclass/tools/bruiser_pose.py BrzUp`. Its docstring lists the six principles and the references they were learned from. It refuses any key where a leg leaves its hip, an arm slides too far off the shoulder (over 1.15, or 1.5 on breakdown frames 10 and 12), or an arm sits inside the body.
 - Blender keying: `blender -b --factory-startup --python study/masterclass/tools/bruiser_blender.py -- BrzUp`, run from the repo root.
   - Uses the project's R6 rig (`animations/hand/r6_rig.py`).
