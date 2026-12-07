@@ -15,6 +15,9 @@ A proposal for the owner to pick from. Nothing here is built or retuned until th
   horizontal movement rather than vertical"
 - "i dont mean sideways, i mean like forwards" (so: mobility travels forwards along the ground, not up; my
   earlier word "sideways" was wrong)
+- Asked whether the keys may still aim a mobility move (backwards included) or it always goes the way you face:
+  "Keys may aim them". So "forwards" means along the ground the way the move is aimed, never mainly up; with no
+  key held it goes the way you face.
 
 How I read it: every kit's **T is its mobility move** and its **R is its attack move**, and the R's job is to send
 people off the map. A T move exists to get you out of trouble (away from the edge, out of a crowd, out of a combo's
