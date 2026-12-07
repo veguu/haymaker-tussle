@@ -23002,7 +23002,770 @@
    "files": [
     "study/masterclass/out/sfx/claw1/claw_tri3.wav"
    ],
-   "source": "chat 2026-12-07"
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/claw1/claw_tri3.wav": {
+     "sub": -4.4,
+     "body": -6.9,
+     "lowmid": -9.9,
+     "mid": -9.5,
+     "high": -6.5,
+     "sub_minus_body": 2.4,
+     "body_minus_mid": 2.6,
+     "over_2k_pct": 26.6,
+     "low_tone": -7.5,
+     "crest": 14.1,
+     "seconds": 1.71,
+     "attack_ms": 695,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 55
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/claw1/claw_tri3.wav": [
+     "a punch 0.40",
+     "a fire explosion 0.32",
+     "an explosion 0.28"
+    ]
+   }
+  },
+  {
+   "id": "sort-claw2-1",
+   "date": "2026-12-07",
+   "verdict": "rejected",
+   "theme": "claw",
+   "rung": "hit",
+   "kind": "single",
+   "sure": true,
+   "what": "Barrage round claw2, sound 1: slash_barrage_jjs (Roblox id 84055088877744), found by a plain-word library search for barrages, heard blind, shuffled, at matched loudness, on headphones, for Beast's Maul: four claw rakes in half a second, ONE sound over the whole barrage",
+   "words": "bad (most of these are not barrages)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/claw2/slash_barrage_jjs.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/claw2/slash_barrage_jjs.wav": {
+     "sub": -10.8,
+     "body": -11.6,
+     "lowmid": -5.6,
+     "mid": -4.5,
+     "high": -6.7,
+     "sub_minus_body": 0.8,
+     "body_minus_mid": -7.1,
+     "over_2k_pct": 26.9,
+     "low_tone": -2.8,
+     "crest": 14.6,
+     "seconds": 1.29,
+     "attack_ms": 265,
+     "lows_peak_after_ms": 775,
+     "lows_last_ms": 65
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/claw2/slash_barrage_jjs.wav": [
+     "a heavy body blow 0.39",
+     "a punch 0.39",
+     "a wet splat 0.34"
+    ]
+   }
+  },
+  {
+   "id": "sort-claw2-2",
+   "date": "2026-12-07",
+   "verdict": "liked",
+   "theme": "claw",
+   "rung": "hit",
+   "kind": "single",
+   "sure": true,
+   "what": "Barrage round claw2, sound 2: jedah_flurry (Roblox id 116815008338657), found by a plain-word library search for barrages, heard blind, shuffled, at matched loudness, on headphones, for Beast's Maul: four claw rakes in half a second, ONE sound over the whole barrage",
+   "words": "good (most of these are not barrages)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/claw2/jedah_flurry.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/claw2/jedah_flurry.wav": {
+     "sub": -8.9,
+     "body": -7.7,
+     "lowmid": -6.4,
+     "mid": -6.5,
+     "high": -6.0,
+     "sub_minus_body": -1.2,
+     "body_minus_mid": -1.2,
+     "over_2k_pct": 30.7,
+     "low_tone": -4.0,
+     "crest": 15.0,
+     "seconds": 1.63,
+     "attack_ms": 730,
+     "lows_peak_after_ms": 5,
+     "lows_last_ms": 150
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/claw2/jedah_flurry.wav": [
+     "a punch 0.30",
+     "an electric zap 0.24",
+     "an explosion 0.22"
+    ]
+   }
+  },
+  {
+   "id": "sort-claw2-3",
+   "date": "2026-12-07",
+   "verdict": "rejected",
+   "theme": "claw",
+   "rung": "hit",
+   "kind": "single",
+   "sure": true,
+   "what": "Barrage round claw2, sound 3: dismantle_tick (Roblox id 100772359505150), found by a plain-word library search for barrages, heard blind, shuffled, at matched loudness, on headphones, for Beast's Maul: four claw rakes in half a second, ONE sound over the whole barrage",
+   "words": "bad (most of these are not barrages)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/claw2/dismantle_tick.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/claw2/dismantle_tick.wav": {
+     "sub": -4.1,
+     "body": -6.5,
+     "lowmid": -8.1,
+     "mid": -10.8,
+     "high": -8.3,
+     "sub_minus_body": 2.4,
+     "body_minus_mid": 4.2,
+     "over_2k_pct": 14.8,
+     "low_tone": -5.1,
+     "crest": 13.2,
+     "seconds": 1.06,
+     "attack_ms": 365,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 35
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/claw2/dismantle_tick.wav": [
+     "a punch 0.50",
+     "an explosion 0.36",
+     "a fire explosion 0.36"
+    ]
+   }
+  },
+  {
+   "id": "sort-claw2-4",
+   "date": "2026-12-07",
+   "verdict": "rejected",
+   "theme": "claw",
+   "rung": "hit",
+   "kind": "single",
+   "sure": true,
+   "what": "Barrage round claw2, sound 4: rapid_slash_b (Roblox id 131075286928125), found by a plain-word library search for barrages, heard blind, shuffled, at matched loudness, on headphones, for Beast's Maul: four claw rakes in half a second, ONE sound over the whole barrage",
+   "words": "bad (most of these are not barrages)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/claw2/rapid_slash_b.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/claw2/rapid_slash_b.wav": {
+     "sub": -7.4,
+     "body": -6.5,
+     "lowmid": -7.4,
+     "mid": -9.3,
+     "high": -5.3,
+     "sub_minus_body": -0.9,
+     "body_minus_mid": 2.8,
+     "over_2k_pct": 34.2,
+     "low_tone": -5.1,
+     "crest": 17.6,
+     "seconds": 1.6,
+     "attack_ms": 135,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 320
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/claw2/rapid_slash_b.wav": [
+     "a punch 0.38",
+     "an electric zap 0.27",
+     "an explosion 0.26"
+    ]
+   }
+  },
+  {
+   "id": "sort-claw2-5",
+   "date": "2026-12-07",
+   "verdict": "rejected",
+   "theme": "claw",
+   "rung": "hit",
+   "kind": "single",
+   "sure": true,
+   "what": "Barrage round claw2, sound 5: lightsaber_flurry (Roblox id 526723469), found by a plain-word library search for barrages, heard blind, shuffled, at matched loudness, on headphones, for Beast's Maul: four claw rakes in half a second, ONE sound over the whole barrage",
+   "words": "bad (most of these are not barrages)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/claw2/lightsaber_flurry.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/claw2/lightsaber_flurry.wav": {
+     "sub": -11.5,
+     "body": -1.4,
+     "lowmid": -10.3,
+     "mid": -10.3,
+     "high": -16.4,
+     "sub_minus_body": -10.0,
+     "body_minus_mid": 8.8,
+     "over_2k_pct": 6.7,
+     "low_tone": -10.1,
+     "crest": 8.1,
+     "seconds": 1.09,
+     "attack_ms": 135,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 230
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/claw2/lightsaber_flurry.wav": [
+     "a fire explosion 0.28",
+     "an explosion 0.26",
+     "a drum 0.25"
+    ]
+   }
+  },
+  {
+   "id": "sort-claw2-6",
+   "date": "2026-12-07",
+   "verdict": "rejected",
+   "theme": "claw",
+   "rung": "hit",
+   "kind": "single",
+   "sure": true,
+   "what": "Barrage round claw2, sound 6: demot_rapid (Roblox id 92525376068049), found by a plain-word library search for barrages, heard blind, shuffled, at matched loudness, on headphones, for Beast's Maul: four claw rakes in half a second, ONE sound over the whole barrage",
+   "words": "bad (most of these are not barrages)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/claw2/demot_rapid.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/claw2/demot_rapid.wav": {
+     "sub": -13.1,
+     "body": -3.3,
+     "lowmid": -5.2,
+     "mid": -9.6,
+     "high": -11.2,
+     "sub_minus_body": -9.8,
+     "body_minus_mid": 6.3,
+     "over_2k_pct": 12.0,
+     "low_tone": -3.5,
+     "crest": 15.5,
+     "seconds": 1.53,
+     "attack_ms": 605,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 155
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/claw2/demot_rapid.wav": [
+     "a heavy body blow 0.32",
+     "a whoosh 0.28",
+     "a punch 0.28"
+    ]
+   }
+  },
+  {
+   "id": "sort-claw2-7",
+   "date": "2026-12-07",
+   "verdict": "ok",
+   "theme": "claw",
+   "rung": "hit",
+   "kind": "single",
+   "sure": true,
+   "what": "Barrage round claw2, sound 7: silk_triple (Roblox id 95550398584145), found by a plain-word library search for barrages, heard blind, shuffled, at matched loudness, on headphones, for Beast's Maul: four claw rakes in half a second, ONE sound over the whole barrage",
+   "words": "ok (most of these are not barrages)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/claw2/silk_triple.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/claw2/silk_triple.wav": {
+     "sub": -1.3,
+     "body": -12.1,
+     "lowmid": -10.8,
+     "mid": -12.2,
+     "high": -12.2,
+     "sub_minus_body": 10.8,
+     "body_minus_mid": 0.1,
+     "over_2k_pct": 9.8,
+     "low_tone": -14.5,
+     "crest": 14.1,
+     "seconds": 1.02,
+     "attack_ms": 585,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 55
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/claw2/silk_triple.wav": [
+     "a punch 0.47",
+     "a heavy body blow 0.41",
+     "an electric zap 0.35"
+    ]
+   }
+  },
+  {
+   "id": "sort-claw2-8",
+   "date": "2026-12-07",
+   "verdict": "rejected",
+   "theme": "claw",
+   "rung": "hit",
+   "kind": "single",
+   "sure": true,
+   "what": "Barrage round claw2, sound 8: quickstrikes (Roblox id 77240403722733), found by a plain-word library search for barrages, heard blind, shuffled, at matched loudness, on headphones, for Beast's Maul: four claw rakes in half a second, ONE sound over the whole barrage",
+   "words": "bad (most of these are not barrages)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/claw2/quickstrikes.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/claw2/quickstrikes.wav": {
+     "sub": -5.5,
+     "body": -11.9,
+     "lowmid": -4.7,
+     "mid": -6.0,
+     "high": -11.8,
+     "sub_minus_body": 6.3,
+     "body_minus_mid": -5.9,
+     "over_2k_pct": 13.6,
+     "low_tone": -8.9,
+     "crest": 15.5,
+     "seconds": 1.91,
+     "attack_ms": 560,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 65
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/claw2/quickstrikes.wav": [
+     "a punch 0.39",
+     "a heavy body blow 0.28",
+     "a wet splat 0.19"
+    ]
+   }
+  },
+  {
+   "id": "sort-claw2-9",
+   "date": "2026-12-07",
+   "verdict": "rejected",
+   "theme": "claw",
+   "rung": "hit",
+   "kind": "single",
+   "sure": true,
+   "what": "Barrage round claw2, sound 9: multi_rep_slash2 (Roblox id 124283525492858), found by a plain-word library search for barrages, heard blind, shuffled, at matched loudness, on headphones, for Beast's Maul: four claw rakes in half a second, ONE sound over the whole barrage",
+   "words": "bad (most of these are not barrages)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/claw2/multi_rep_slash2.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/claw2/multi_rep_slash2.wav": {
+     "sub": -3.9,
+     "body": -7.7,
+     "lowmid": -9.1,
+     "mid": -10.4,
+     "high": -6.9,
+     "sub_minus_body": 3.8,
+     "body_minus_mid": 2.7,
+     "over_2k_pct": 23.7,
+     "low_tone": -6.9,
+     "crest": 15.3,
+     "seconds": 1.25,
+     "attack_ms": 65,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 320
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/claw2/multi_rep_slash2.wav": [
+     "a punch 0.47",
+     "an explosion 0.41",
+     "an electric zap 0.36"
+    ]
+   }
+  },
+  {
+   "id": "sort-claw2-10",
+   "date": "2026-12-07",
+   "verdict": "rejected",
+   "theme": "claw",
+   "rung": "hit",
+   "kind": "single",
+   "sure": true,
+   "what": "Barrage round claw2, sound 10: swifthit12 (Roblox id 127365953066776), found by a plain-word library search for barrages, heard blind, shuffled, at matched loudness, on headphones, for Beast's Maul: four claw rakes in half a second, ONE sound over the whole barrage",
+   "words": "bad (most of these are not barrages)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/claw2/swifthit12.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/claw2/swifthit12.wav": {
+     "sub": -2.9,
+     "body": -6.1,
+     "lowmid": -8.9,
+     "mid": -11.5,
+     "high": -13.5,
+     "sub_minus_body": 3.2,
+     "body_minus_mid": 5.3,
+     "over_2k_pct": 7.4,
+     "low_tone": -6.6,
+     "crest": 17.8,
+     "seconds": 2.07,
+     "attack_ms": 280,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 250
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/claw2/swifthit12.wav": [
+     "a heavy body blow 0.45",
+     "a punch 0.44",
+     "an explosion 0.33"
+    ]
+   }
+  },
+  {
+   "id": "sort-claw2-11",
+   "date": "2026-12-07",
+   "verdict": "rejected",
+   "theme": "claw",
+   "rung": "hit",
+   "kind": "single",
+   "sure": true,
+   "what": "Barrage round claw2, sound 11: multi_slash_bang (Roblox id 80339564439970), found by a plain-word library search for barrages, heard blind, shuffled, at matched loudness, on headphones, for Beast's Maul: four claw rakes in half a second, ONE sound over the whole barrage",
+   "words": "bad (most of these are not barrages)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/claw2/multi_slash_bang.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/claw2/multi_slash_bang.wav": {
+     "sub": -32.3,
+     "body": -3.3,
+     "lowmid": -3.5,
+     "mid": -12.5,
+     "high": -16.3,
+     "sub_minus_body": -29.0,
+     "body_minus_mid": 9.2,
+     "over_2k_pct": 3.6,
+     "low_tone": -19.1,
+     "crest": 15.8,
+     "seconds": 1.24,
+     "attack_ms": 785,
+     "lows_peak_after_ms": -685,
+     "lows_last_ms": 100
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/claw2/multi_slash_bang.wav": [
+     "a drum 0.10",
+     "a musical note 0.07",
+     "a punch 0.06"
+    ]
+   }
+  },
+  {
+   "id": "sort-claw2-12",
+   "date": "2026-12-07",
+   "verdict": "rejected",
+   "theme": "claw",
+   "rung": "hit",
+   "kind": "single",
+   "sure": true,
+   "what": "Barrage round claw2, sound 12: rapid_slash1 (Roblox id 73455234959865), found by a plain-word library search for barrages, heard blind, shuffled, at matched loudness, on headphones, for Beast's Maul: four claw rakes in half a second, ONE sound over the whole barrage",
+   "words": "bad (most of these are not barrages)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/claw2/rapid_slash1.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/claw2/rapid_slash1.wav": {
+     "sub": -7.0,
+     "body": -7.2,
+     "lowmid": -9.1,
+     "mid": -8.9,
+     "high": -4.4,
+     "sub_minus_body": 0.1,
+     "body_minus_mid": 1.8,
+     "over_2k_pct": 43.2,
+     "low_tone": -6.1,
+     "crest": 16.2,
+     "seconds": 1.3,
+     "attack_ms": 45,
+     "lows_peak_after_ms": 240,
+     "lows_last_ms": 405
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/claw2/rapid_slash1.wav": [
+     "a punch 0.36",
+     "an electric zap 0.22",
+     "an explosion 0.17"
+    ]
+   }
+  },
+  {
+   "id": "sort-claw2-13",
+   "date": "2026-12-07",
+   "verdict": "ok",
+   "theme": "claw",
+   "rung": "hit",
+   "kind": "single",
+   "sure": true,
+   "what": "Barrage round claw2, sound 13: lace_multi_slash (Roblox id 74860344446714), found by a plain-word library search for barrages, heard blind, shuffled, at matched loudness, on headphones, for Beast's Maul: four claw rakes in half a second, ONE sound over the whole barrage",
+   "words": "ok (sounds like a swing not hits) (most of these are not barrages)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/claw2/lace_multi_slash.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/claw2/lace_multi_slash.wav": {
+     "sub": -22.5,
+     "body": -20.5,
+     "lowmid": -1.4,
+     "mid": -7.9,
+     "high": -9.9,
+     "sub_minus_body": -2.0,
+     "body_minus_mid": -12.7,
+     "over_2k_pct": 13.2,
+     "low_tone": -9.6,
+     "crest": 17.9,
+     "seconds": 0.94,
+     "attack_ms": 710,
+     "lows_peak_after_ms": -385,
+     "lows_last_ms": 35
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/claw2/lace_multi_slash.wav": [
+     "a punch 0.28",
+     "a whoosh 0.25",
+     "a wet splat 0.13"
+    ]
+   }
+  },
+  {
+   "id": "sort-claw2-14",
+   "date": "2026-12-07",
+   "verdict": "rejected",
+   "theme": "claw",
+   "rung": "hit",
+   "kind": "single",
+   "sure": true,
+   "what": "Barrage round claw2, sound 14: flurryhit2 (Roblox id 79925400293901), found by a plain-word library search for barrages, heard blind, shuffled, at matched loudness, on headphones, for Beast's Maul: four claw rakes in half a second, ONE sound over the whole barrage",
+   "words": "bad (most of these are not barrages)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/claw2/flurryhit2.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/claw2/flurryhit2.wav": {
+     "sub": -5.2,
+     "body": -6.1,
+     "lowmid": -10.0,
+     "mid": -11.3,
+     "high": -5.5,
+     "sub_minus_body": 0.9,
+     "body_minus_mid": 5.2,
+     "over_2k_pct": 30.4,
+     "low_tone": -5.6,
+     "crest": 14.8,
+     "seconds": 0.98,
+     "attack_ms": 120,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 55
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/claw2/flurryhit2.wav": [
+     "a punch 0.50",
+     "a heavy body blow 0.41",
+     "an explosion 0.40"
+    ]
+   }
+  },
+  {
+   "id": "sort-claw2-15",
+   "date": "2026-12-07",
+   "verdict": "rejected",
+   "theme": "claw",
+   "rung": "hit",
+   "kind": "single",
+   "sure": true,
+   "what": "Barrage round claw2, sound 15: rapid_slashes_mantra (Roblox id 120329445564074), found by a plain-word library search for barrages, heard blind, shuffled, at matched loudness, on headphones, for Beast's Maul: four claw rakes in half a second, ONE sound over the whole barrage",
+   "words": "bad (most of these are not barrages)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/claw2/rapid_slashes_mantra.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/claw2/rapid_slashes_mantra.wav": {
+     "sub": -3.4,
+     "body": -4.9,
+     "lowmid": -13.3,
+     "mid": -13.9,
+     "high": -8.6,
+     "sub_minus_body": 1.5,
+     "body_minus_mid": 9.0,
+     "over_2k_pct": 15.3,
+     "low_tone": -5.7,
+     "crest": 14.8,
+     "seconds": 1.35,
+     "attack_ms": 460,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 415
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/claw2/rapid_slashes_mantra.wav": [
+     "a punch 0.39",
+     "a fire explosion 0.28",
+     "an explosion 0.25"
+    ]
+   }
+  },
+  {
+   "id": "sort-claw2-16",
+   "date": "2026-12-07",
+   "verdict": "ok",
+   "theme": "claw",
+   "rung": "hit",
+   "kind": "single",
+   "sure": true,
+   "what": "Barrage round claw2, sound 16: slash_combo_b (Roblox id 120917271963251), found by a plain-word library search for barrages, heard blind, shuffled, at matched loudness, on headphones, for Beast's Maul: four claw rakes in half a second, ONE sound over the whole barrage",
+   "words": "ok (too slow between the hits) (most of these are not barrages)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/claw2/slash_combo_b.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/claw2/slash_combo_b.wav": {
+     "sub": -2.1,
+     "body": -9.1,
+     "lowmid": -11.3,
+     "mid": -10.0,
+     "high": -10.7,
+     "sub_minus_body": 7.0,
+     "body_minus_mid": 0.9,
+     "over_2k_pct": 14.4,
+     "low_tone": -8.3,
+     "crest": 9.7,
+     "seconds": 1.84,
+     "attack_ms": 960,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 295
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/claw2/slash_combo_b.wav": [
+     "a fire explosion 0.36",
+     "a punch 0.34",
+     "an explosion 0.31"
+    ]
+   }
+  },
+  {
+   "id": "sort-claw2-17",
+   "date": "2026-12-07",
+   "verdict": "rejected",
+   "theme": "claw",
+   "rung": "hit",
+   "kind": "single",
+   "sure": true,
+   "what": "Barrage round claw2, sound 17: vergil_sdt (Roblox id 88475767644328), found by a plain-word library search for barrages, heard blind, shuffled, at matched loudness, on headphones, for Beast's Maul: four claw rakes in half a second, ONE sound over the whole barrage",
+   "words": "bad (most of these are not barrages)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/claw2/vergil_sdt.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/claw2/vergil_sdt.wav": {
+     "sub": -17.2,
+     "body": -2.9,
+     "lowmid": -5.4,
+     "mid": -9.9,
+     "high": -11.3,
+     "sub_minus_body": -14.3,
+     "body_minus_mid": 7.0,
+     "over_2k_pct": 8.1,
+     "low_tone": -9.2,
+     "crest": 12.4,
+     "seconds": 1.49,
+     "attack_ms": 270,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 70
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/claw2/vergil_sdt.wav": [
+     "a punch 0.21",
+     "a fire explosion 0.15",
+     "ice or glass cracking 0.13"
+    ]
+   }
+  },
+  {
+   "id": "sort-claw2-18",
+   "date": "2026-12-07",
+   "verdict": "rejected",
+   "theme": "claw",
+   "rung": "hit",
+   "kind": "single",
+   "sure": true,
+   "what": "Barrage round claw2, sound 18: triple_slash_a (Roblox id 126110123915487), found by a plain-word library search for barrages, heard blind, shuffled, at matched loudness, on headphones, for Beast's Maul: four claw rakes in half a second, ONE sound over the whole barrage",
+   "words": "bad (most of these are not barrages)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/claw2/triple_slash_a.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/claw2/triple_slash_a.wav": {
+     "sub": -22.7,
+     "body": -11.8,
+     "lowmid": -0.4,
+     "mid": -18.7,
+     "high": -25.9,
+     "sub_minus_body": -10.9,
+     "body_minus_mid": 6.9,
+     "over_2k_pct": 0.5,
+     "low_tone": -8.8,
+     "crest": 14.2,
+     "seconds": 0.52,
+     "attack_ms": 25,
+     "lows_peak_after_ms": 50,
+     "lows_last_ms": 120
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/claw2/triple_slash_a.wav": [
+     "a whoosh 0.22",
+     "a punch 0.15",
+     "a heavy body blow 0.12"
+    ]
+   }
   }
  ],
  "references": [
@@ -23342,8 +24105,8 @@
    "about": "claw2: a barrage of claw rakes (Beast's Maul: four rakes 0.13 s apart, about 0.5 s), 18 barrage sounds",
    "expect": "About 4 good. The ones whose strikes are spaced like Maul's (lace_multi_slash, triple_slash_a, silk_triple, slash_barrage_jjs: 0.10 to 0.16 s apart) do best; the long sword barrages (rapid_slash_b, vergil_sdt) read as swords, ok at most; the continuous flurries (flurryhit2, demot_rapid) bad",
    "why": "the moment is four strikes in half a second; matching the rhythm should matter most. (Logged again: the first logging at the same time as the claw1 re-marks was overwritten; the page was built before either and the owner had not answered.)",
-   "outcome": null,
-   "right": null
+   "outcome": "1 good (jedah_flurry, strikes irregular: 0.06, 0.64, 0.36 s apart), 3 ok (silk_triple; lace_multi_slash 'a swing not hits'; slash_combo_b 'too slow between the hits'), 14 bad; 'most of these are not barrages'. The ones matched to Maul's 0.13 s rhythm by measurement were bad or ok: measured strike spacing did not predict the pick",
+   "right": "wrong"
   }
  ],
  "limits": [
