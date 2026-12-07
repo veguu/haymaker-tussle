@@ -545,3 +545,17 @@ Left to do, in order:
 5. Camera keyed in Blender, then the exporter.
 
 Checks that do not apply to a cutscene clip: the game-camera visibility, and guard-pose ends.
+
+## Attacker build 2 thrown away, build 3 keyed in Blender (2026-12-07)
+
+Why build 2 failed as a whole (reviewer RESTART): it was typed pose sets with the legs solved frame by frame and clamped
+handles on every key, so the body stopped dead at the contact, every hold was a statue, and the off arm went forward into
+the belly instead of pulling back. Build 3 (`animations/hand/flashover_attacker.py`, tag A3) is keyed as an animator would
+in Blender: key poses on bezier F-curves with Auto handles through the strike and the press (47 and 52), an additive NLA
+"Life" layer on the torso and head through 52-119 and 128-176, and foot-control empties that the legs stand on (Copy
+Transforms) and aim from (Damped Track to the torso's hip points). The punch stance puts the front foot at z 0.32 (just
+behind its hip under the 18-23 degree lean) and the rear foot at (0.95, 1.0); the torso's height at each key is set so the
+farther leg just reaches its hip. The fist rises from behind the hip at 41 and lands 2.40 up, 2.90 ahead at 47, then
+carries on 0.25 into the press by 52. Quick checks: 0 sole errors over 0.03, no foot ahead of its leg top, no still of 6
+frames, roughness 0.014. A first film went out with the Life strip placed at frame 0 (its keys played 52 frames early);
+caught by a mute test before the reviewer finished, rebuilt with the strip at its own keys, and re-filmed.
