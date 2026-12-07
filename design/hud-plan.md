@@ -875,6 +875,14 @@ synthesised sounds are never played by the HUD.
 11. **Roblox's player list on a computer:** hidden while you are in or watching a round, so the feed has its place, and
     back in the lobby?
 
+### Your answers (2026-12-07)
+
+- **Question 1:** "yes drop kit colours". No fighter or kit colours anywhere in the fight HUD; the look and the colour
+  meanings are section 4's as written. My reading, which follows from it: Question 2 is answered too, so the row's frame
+  loses its class-colour band and every fighter gets the plain ink ring with the `line.300` outline.
+- **Question 3:** "names on four buttons". On a phone the two skills, the ultimate and lock-on carry their names; Punch,
+  Jump, Dash and Block carry their icons only, as section 5 has it.
+
 ## 12. My suggestions
 
 - **Show you one complete example first:** the top strip, the fighters' row, the feed, the small signs and the
