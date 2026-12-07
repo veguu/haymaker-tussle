@@ -361,6 +361,7 @@ function MovementController:_bind(
 	local pushOffsLeft = 0
 	local stuck: { untilAt: number, at: CFrame }? = nil
 	local prevFall = 0
+	local wasInAir = false
 	local wallStuckRemote = Net.client("WallStuckRequest")
 	local lift = 0 -- a punch's small lift, waiting for this step's velocity
 	local punchRequested = false
@@ -989,6 +990,19 @@ function MovementController:_bind(
 		local fallNow = -root.AssemblyLinearVelocity.Y
 		local fellAt = math.max(prevFall, fallNow)
 		prevFall = fallNow
+		-- A HARD LANDING, however the body came to be falling (a jump, a ledge, a launch): a beat in a crouch, half
+		-- the running speed gone (Moves.landingKeep). (It sat in the jump's own landing first, and a fall off a ledge
+		-- kept all its speed: found in play, 2026-12-07.)
+		if grounded and wasInAir then
+			local keep = Moves.landingKeep(CombatConfig.Movement, fellAt)
+			if keep < 1 then
+				local crouched = table.clone(state)
+				crouched.speed = state.speed * keep
+				crouched.push = nil
+				state = crouched
+			end
+		end
+		wasInAir = not grounded
 		-- Stuck in a wall by a knock: held where it hit, then it drops (CombatConfig.Knock.WallStick*).
 		if stuck then
 			if os.clock() < stuck.untilAt and humanoid.Health > 0 then
@@ -1317,14 +1331,6 @@ function MovementController:_bind(
 		if airRun then
 			airRun.t += dt
 			if grounded and airRun.t >= LAND_CHECK_SECONDS then
-				-- A HARD LANDING: a beat in a crouch, half the running speed gone (Moves.landingKeep).
-				local keep = Moves.landingKeep(CombatConfig.Movement, fellAt)
-				if keep < 1 then
-					local crouched = table.clone(state)
-					crouched.speed = state.speed * keep
-					crouched.push = nil
-					state = crouched
-				end
 				if airRun.keep then
 					state = Momentum.landed(state, cfg)
 					-- Traction: a landing faster than running speed is taken down to near it.
@@ -1986,22 +1992,28 @@ function MovementController:_bind(
 		end
 		-- THE WALL PUSH-OFF (Core/Moves.wallPushOff): a push dash still fast that meets a wall, with the keys
 		-- pointing away from it, is pushed off it that way.
+		-- (It looks where the body is really going: turning the keys away steers the heading off the wall before the
+		-- body gets there, and holding them brakes the push's own speed. Found in play, 2026-12-07.)
 		local dashCfg = (CombatConfig :: any).Dash
 		local pushing = state.push
+		local realFlat = root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)
+		local goingSpeed = math.max(state.speed, realFlat.Magnitude)
 		if
 			pushing
 			and pushing.carried
 			and pushOffsLeft > 0
 			and (dashCfg.WallPushOn or 0) >= 0.5
-			and state.speed >= pushing.run * dashCfg.PushFastShare
+			and goingSpeed >= pushing.run * dashCfg.PushFastShare
 		then
-			local ahead = Vector3.new(state.headingX, 0, state.headingZ)
-				* (dashCfg.WallPushReach + state.speed * dt)
+			local going = if realFlat.Magnitude > 1
+				then realFlat.Unit
+				else Vector3.new(state.headingX, 0, state.headingZ)
+			local ahead = going * (dashCfg.WallPushReach + goingSpeed * dt)
 			local hit = workspace:Raycast(root.Position, ahead, solidParams())
 			if hit and math.abs(hit.Normal.Y) < 0.5 then
 				local dx, dz, speed = Moves.wallPushOff(
 					dashCfg,
-					state.speed,
+					goingSpeed,
 					pushing.to,
 					hit.Normal.X,
 					hit.Normal.Z,
@@ -2040,7 +2052,12 @@ function MovementController:_bind(
 					and Moves.wallSticks(knockCfg, kx, kz, hit.Normal.X, hit.Normal.Z)
 				then
 					state = Momentum.stopped(state)
-					stuck = { untilAt = now + knockCfg.WallStickSeconds, at = root.CFrame }
+					-- pressed against the wall's face, not held where the ray first saw it (4 studs short: found in play)
+					local flatHit = Vector3.new(hit.Position.X, root.Position.Y, hit.Position.Z)
+					stuck = {
+						untilAt = now + knockCfg.WallStickSeconds,
+						at = root.CFrame.Rotation + flatHit + hit.Normal * knockCfg.WallStickGap,
+					}
 					fx:WallStick(character, hit.Position, hit.Normal)
 					if wallStuckRemote then
 						wallStuckRemote:FireServer()

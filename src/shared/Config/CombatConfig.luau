@@ -325,6 +325,7 @@ local CombatConfig = {
 		WallStickFacing = 0.5,
 		WallStickSeconds = 0.4,
 		WallStickReach = 3,
+		WallStickGap = 1.1, -- studs from the wall's face to the held body's middle (an R6 torso is 1 deep)
 	},
 
 	-- F. Hold to block: slow, no ordinary knockback, no attacks. M1 while blocking tries a COUNTER: it must

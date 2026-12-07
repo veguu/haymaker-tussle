@@ -107,8 +107,8 @@ function FxController:PropelGust(character: Model, seconds: number?, power: numb
 	StepBurstFx.play(root.Position, dashSize, push ~= nil, dashShow)
 	if push then
 		-- THE FLOOR STREAK: a ribbon under each foot for the fast part of the push.
-		for _, name in { "Left Leg", "Right Leg" } do
-			local leg = character:FindFirstChild(name)
+		for _, names in { { "Left Leg", "LeftFoot" }, { "Right Leg", "RightFoot" } } do
+			local leg = character:FindFirstChild(names[1]) or character:FindFirstChild(names[2])
 			if leg and leg:IsA("BasePart") then
 				AirFx.ribbon(leg, length, 0.7 * dashSize, 0.35)
 			end

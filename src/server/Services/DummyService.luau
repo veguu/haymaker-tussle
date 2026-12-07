@@ -1271,7 +1271,9 @@ local function stepDummy(
 			then
 				dummy.state = Momentum.stopped(dummy.state)
 				dummy.stuckUntil = now + knock.WallStickSeconds
-				dummy.stuckAt = root.CFrame
+				-- pressed against the wall's face, not held where the ray first saw it (4 studs short: found in play)
+				local flatHit = Vector3.new(hit.Position.X, root.Position.Y, hit.Position.Z)
+				dummy.stuckAt = root.CFrame.Rotation + flatHit + hit.Normal * knock.WallStickGap
 				root.AssemblyLinearVelocity = Vector3.zero
 				Knit.GetService("KnockbackService"):WallStuck(dummy.model)
 				return
