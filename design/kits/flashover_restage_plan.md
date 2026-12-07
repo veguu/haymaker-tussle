@@ -375,3 +375,66 @@ side-on at 85). The scan measured feet against the torso. Re-scanned with a real
 further forward) and a one-hand test over the toolbox, every pro bank in out/*.json and the game's own clips: nothing that
 really steps into a one-hand forward reach passes the strict check (best are weapon swings, unequips, and the Boxer hook drafts
 "now"/"new" with heel 0.56 and leg top 1.11). No run clip passes either (best walk_RUn heel 0.68). Build 6 waits on the owner.
+
+## Build 6 plan: teleport and gut punch (proposal, 2026-12-06, waiting for the owner's agreement)
+
+What changed and why. The owner first picked "A: shorter run-up", then, once no clip could step there cleanly, gave a new
+reference: "theres a move from type soul with suzumebachi where they sorta tp and gut punch". The latest answer wins, so build 6
+drops the run-up altogether. The attacker does not cross the gap on foot: they vanish and reappear already planted in front of the
+target, and the blow lands in the stomach, not the chest. This removes the problem that sank builds 5 and 6, because a body that
+appears planted needs no stepping clip at all. It keeps every beat the plan already has (GO 18, HIT 47, BOOM 101, RELEASE 119,
+WIDE 143, END 176), so the target, the camera and the cue list carry on as before.
+
+The reference, measured. Type Soul, the Suzumebachi Shikai showcase by Balboabtw (`PIiyWgQVqko`), its Z move from 26.4 s, read
+frame by frame at the video's 30 fps. The user stands a few studs off for most of a second. Then, for about 0.2 s (six video
+frames), the body is replaced by black horizontal speed streaks: the vanish. On the next frame the user is simply there, low and
+close in front of the target, and one frame later a white spiky burst goes off at the target's stomach: the gut punch lands almost
+the instant the body reappears, with no visible wind-up after the teleport. For about 0.3 s after that, thin white rings swirl
+round both bodies while the fist stays buried. Then a second, larger white spike burst goes off and the target is launched,
+landing by a wall about a quarter of a second later. The camera is far away and the video is 360p, so it shows the TIMING and the
+EFFECTS clearly but not the body: the punching pose itself cannot be read from it. Everything about the body below is therefore my
+reading of a gut punch in general (research, not the reference), and is marked as such.
+
+How it maps onto Flashover, beat by beat (starting values, frames at 60 a second from the press). Frames 0 to 18 are unchanged:
+the attacker's lit stance. At GO (18) the attacker begins to vanish. In the reference the vanish is a smear of black streaks, not a
+fade; in our cutscene the body is hidden with the camera pipeline's existing `vanish` switch, and the streaks are a cue for the
+effects pass (a library texture, never one I draw). The vanish lasts 12 frames (the reference's 0.2 s). Where the body is while
+hidden does not matter, so the root simply moves from the start mark to the punch mark while hidden; nothing is seen travelling,
+which is the flash step the owner already accepted as the one exception to "motion shown, never teleports" (2026-11-19). The
+attacker reappears at about frame 41, already low, coiled, fist cocked at the hip, weight on the front foot, so the first frame we
+see is a body caught mid-attack, not one getting ready. The fist drives forward and up into the stomach over the next 6 frames and
+lands at HIT (47). That is longer than the reference's one frame because at 60 fps a 2-frame punch would not read in our camera;
+it is still the shortest wind-up in the piece. From HIT to BOOM the fist stays buried (the reference's 0.3 s of swirling rings is
+much shorter than our 54-frame hold; the hold length is an existing decision, so it stays, and the body keeps alive in it as the
+plan already requires). At BOOM the second burst; at RELEASE the target is thrown, as before.
+
+The punch itself (research and my design, for the owner to judge). A gut punch at close range is a short rising blow: the
+attacker is bent forward with the knees deep, the front foot planted close to the target's feet, the rear heel up. The punching
+fist starts at the hip, palm up, and travels forward and slightly upward into the stomach, with the elbow staying close to the
+body and the arm ending bent, not straight (a straight arm would put the attacker too far away for a gut punch). The power comes
+from the legs and hips rising into the blow: the body lifts a little as the fist lands, so the target is lifted, not just pushed.
+The other arm stays up as a guard by the face through the coil and pulls back at contact (the P1 counter-pull already in this plan,
+which stays). The head looks at the point of contact. The fist lands at about 2.3 studs above the floor (the target's stomach)
+instead of the chest's 3.0. Knee in front, foot behind, both feet planted from the reappearing frame to RELEASE.
+
+What it needs from the project. A real source clip for the body, which we do not have: no clip in the toolbox, the pro banks or
+the game's own clips throws a clean one-hand gut punch (furnancehit is a two-hand overhead hammer with its legs locked together;
+Punch2 107095354160034 is a chest-high straight; hammer_nimmy moves only its arms). The plan is to search the Roblox Creator Store
+for body-blow or gut-punch animations during the Studio visit (search_asset, then insert, read and strict-check each with
+act.check, knees.py and a frame print of the feet), and build from the best clean one in Eclipse: import, retime to the beats
+above, foot lock, root travel while hidden, the counter-pull, and life in the hold. If the Store has nothing clean either, the body
+must come from the owner (a clip id) or be keyed by hand in Eclipse against this plan, which goes against "a new body performance
+starts from ONE real clip" and needs the owner's word.
+
+Not in this piece. The black-streak vanish, the gut burst, the swirling rings and the second burst are effects work for the cue
+pass after the bodies are agreed; they come from the VFX library or VFX Studio's textures. Sound is later still.
+
+What I am unsure of. Whether the gut height should change the target's reaction (a stomach blow folds the target forward over the
+fist rather than snapping the head back; the target's existing HeavyHitAnim source is a chest hit). Whether the attacker should
+reappear at 41 (6 frames before the hit) or later. Which hand: the reference's hand cannot be read; the plan keeps the right.
+
+Acceptance check. Watch the film at real speed from the game camera and from the side, with the travel left in. The attacker must
+vanish at 18 and reappear at about 41 already low and coiled, with no frame of a standing pose in between; the fist must rise from
+the hip into the stomach and land at 47 at about 2.3 studs; both feet must stay planted and still from 41 to 119 (no slide over
+0.05 a frame), each knee in front of its foot; the guard arm must snap back at contact; the body must keep moving in the hold.
+act.check, knees.py, smooth.py and flowcheck all clean, then the piece-reviewer's verdict.
