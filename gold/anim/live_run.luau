@@ -9,10 +9,12 @@ local serde = require("@lune/serde")
 local Legs = require("../../src/shared/Core/Legs") :: any
 local CF, V3 = roblox.CFrame :: any, roblox.Vector3 :: any
 local FADE_IN, FADE_OUT, DT, FADE_IN_AFTER_KICK = 0.05, 0.15, 1 / 60, 0.15
+local PLANT_LIFT = 0.15 -- (LiveLegs) a planting kick's standing foot counts as lifted this far off the floor
 local job = serde.decode("json", fs.readFile(process.args[1]))
 local out: any = {}
 local walker: any, weight = nil, 0
 local own, kicked = { 0, 0 }, {} :: any
+local released = { false, false } -- (LiveLegs) a planting kick's foot its clip has lifted
 local settled = 0 -- how far the body has really stepped forward settling after strings (Legs.settleStep)
 for i, at in job.forward do
 	local hit
@@ -41,7 +43,28 @@ for i, at in job.forward do
 			hit.kicking ~= nil
 		)
 	end
-	weight = if hit.steps and walker
+	-- a planting kick (its clip's `plant`): the walking feet hold until the clip lifts its standing foot (LiveLegs)
+	local held = { false, false }
+	if not hit.plant or hit.at == i - 1 then
+		released = { false, false }
+	end
+	if hit.plant and hit.kicking then
+		for k = 1, 2 do
+			if not released[k] then
+				local low = math.huge -- (LiveLegs) the foot's lowest corner, not its sole's centre
+				for _, x in { -0.5, 0.5 } do
+					for _, z in { -0.5, 0.5 } do
+						low = math.min(low, (keyed[k] * V3.new(x, -1, z)).Y)
+					end
+				end
+				held[k] = low < PLANT_LIFT - 3
+					and walker ~= nil
+					and weight > 0
+				released[k] = not held[k]
+			end
+		end
+	end
+	weight = if (hit.steps or held[1] or held[2]) and walker
 		then math.min(
 			weight + DT / (if own[1] > 0 or own[2] > 0 then FADE_IN_AFTER_KICK else FADE_IN),
 			1
@@ -64,7 +87,8 @@ for i, at in job.forward do
 	local legs: any = {}
 	for k, side in { 1, -1 } do
 		local leg = keyed[k] + shift
-		local kicks = hit.kicking == (if k == 1 then "Right Leg" else "Left Leg")
+		local kicks = (hit.kicking == (if k == 1 then "Right Leg" else "Left Leg") or released[k])
+			and not held[k]
 		own[k] = if kicks then math.min(own[k] + DT * 12, 1) else math.max(own[k] - DT * 7, 0)
 		if kicks then
 			kicked[k] = leg

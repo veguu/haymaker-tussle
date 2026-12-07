@@ -1819,7 +1819,8 @@ function AnimController:KnitStart()
 				model,
 				dt,
 				steps and not fighter.wasAirborne,
-				if playing then fighter.strikeArm else nil
+				if playing then fighter.strikeArm else nil,
+				playing and Clips[name :: string] ~= nil and Clips[name :: string].plant == true
 			)
 		end
 	end)
