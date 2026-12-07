@@ -96,9 +96,7 @@ type PunchRecord = {
 	lastComboHit: number?, -- when a punch of the string was last over, landed or not
 	restUntil: number?, -- the string rest: no punch of the M1 family before this (Combat.stringRestEnds)
 	refused: number,
-	holdAt: number?, -- when the server saw this player press M1 down (the punch goes on release)
-	released: HitRules.Released?, -- the last M1 let go: how long it was held, and when
-	holdBucket: Combat.Bucket, -- presses have their own limit: a fast clicker's never use up the punches'
+	holdBucket: Combat.Bucket, -- the "refused" answers to a flood have their own limit, so a flood isn't answered either
 	sent: number, -- how many punches this client has asked for, the same count it keeps itself
 	answering: number?, -- the one being answered now
 	chargeAt: number?, -- when the server saw this player start charging their attack skill
@@ -1023,11 +1021,6 @@ function CombatService:MarkHit(target: Model)
 	-- Getting hit cancels an attack skill being charged.
 	local hitPlayer = Combatants.playerOf(target)
 	local hitRecord = hitPlayer and records[hitPlayer]
-	-- ... and a punch being held: its release is then a plain tap.
-	if hitRecord then
-		hitRecord.holdAt = nil
-		hitRecord.released = nil
-	end
 	if hitRecord and hitRecord.chargeAt then
 		hitRecord.chargeAt = nil
 		hitRecord.chargeCancelled = true
@@ -1101,17 +1094,6 @@ function CombatService:CanSwing(player: Player, attacker: Model, now: number): b
 		and not Knit.GetService("KickService"):IsBusy(attacker)
 end
 
---- This player let M1 go (MoveService hears every key): the hold ends HERE, however long the punch then waits in
---- their queue before it is asked for.
-function CombatService:M1Released(player: Player)
-	local record = recordFor(player)
-	if record.holdAt then
-		local now = os.clock()
-		record.released = { held = now - record.holdAt, at = now }
-		record.holdAt = nil
-	end
-end
-
 --- Tells a player their swing was refused, so the one their client already showed stops.
 function CombatService:RefuseSwing(player: Player, attacker: Model)
 	self._punchResult:FireClient(player, attacker, "refused")
@@ -1139,8 +1121,6 @@ function CombatService:ThrowMove(
 		record.lastPunch = since or now
 		record.recovery = 0
 		record.nextStep = 1
-		record.holdAt = nil
-		record.released = nil
 	else
 		botLastSwing[attacker] = since or now
 		botSteps[attacker] = 1
@@ -1345,7 +1325,6 @@ end
 
 function CombatService:KnitInit()
 	self._punchRequest = Net.server("PunchRequest")
-	self._punchHold = Net.server("PunchHold")
 	self._skillChargeStart = Net.server("SkillChargeStart")
 	self._uppercutRequest = Net.server("UppercutRequest")
 	self._cycloneRequest = Net.server("CycloneRequest")
@@ -1503,14 +1482,7 @@ function CombatService:KnitStart()
 		local side = Combat.comboSwing(punchCfg, record.nextSide, now, record.lastPunch)
 		local air = airborne(attacker)
 		-- What comes out (Core/HitRules) is decided here, from how fast the attacker is really travelling
-		-- (SpeedAuditService, never the client's word). How long M1 was held changes nothing
-		-- (design/no-charge-plan.md); the hold is still read so a newer press keeps its own.
-		local held, fromRelease =
-			HitRules.held(record.holdAt, record.released, now, punchCfg.ReleaseKeepSeconds)
-		record.released = nil
-		if not fromRelease then
-			record.holdAt = nil
-		end
+		-- (SpeedAuditService, never the client's word). It goes on the press: nothing is held (design/flow-plan.md).
 		local vx, vz = Knit.GetService("SpeedAuditService"):GetVelocity(attacker)
 		local speed = HitRules.creditedSpeed(rules, math.sqrt(vx * vx + vz * vz))
 		local kind = HitRules.kind(rules, speed)
@@ -1538,10 +1510,9 @@ function CombatService:KnitStart()
 		self._punchStarted:FireAllClients(attacker, side, step, nil, kind, 0, record.sent)
 		self.PunchThrown:Fire(attacker, player)
 		trace(
-			`{player.Name} {side} thrown: {kind}, step {step}, speed {math.floor(speed)}, held {string.format(
-				"%.2f",
-				held or 0
-			)} s, launch {math.floor(outcome.launch)}{if air then " (air)" else ""}`
+			`{player.Name} {side} thrown: {kind}, step {step}, speed {math.floor(speed)}, launch {math.floor(
+				outcome.launch
+			)}{if air then " (air)" else ""}`
 		)
 		-- (The lock leaves out a single hit's own longer startup: after a miss a client far away still counts the hits differently,
 		-- and its next punch was refused. It waits its full time itself.)
@@ -1582,27 +1553,6 @@ function CombatService:KnitStart()
 		if not air then
 			punches[attacker].undo = undo
 		end
-	end)
-
-	-- "I pressed M1 down": the start of the hold, on the server's clock. The punch itself is the release
-	-- (PunchRequest), and how long passed in between is the charge.
-	self._punchHold.OnServerEvent:Connect(function(player: Player, ...)
-		local record = recordFor(player)
-		local now = os.clock()
-		if not Combat.takeToken(record.holdBucket, now, punchCfg.HoldsPerSecondLimit) then
-			record.refused += 1
-			return
-		end
-		local attacker = player.Character
-		if
-			select("#", ...) ~= 0
-			or not attacker
-			or not Combatants.isAlive(attacker)
-			or attacker:GetAttribute("HT_Stunned") ~= nil
-		then
-			return
-		end
-		record.holdAt = now
 	end)
 
 	-- "I've started charging my attack skill": the start of the hold, on the server's clock.

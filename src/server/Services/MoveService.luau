@@ -833,8 +833,6 @@ function MoveService:KnitStart()
 			record.down[a] = nil
 			if a == "F" then
 				setBlocking(record, character, false)
-			elseif a == "M1" then
-				combat:M1Released(player)
 			end
 		elseif kind == "move" then
 			if type(a) ~= "string" or (b ~= nil and typeof(b) ~= "Vector3") then

@@ -18,8 +18,7 @@ local CLIENT_WAIT_TIMEOUT = 10
 
 -- Every remote in the game is declared here. A name not on this list is a bug.
 export type EventName =
-	"PunchRequest" -- client to server: I RELEASED punch (M1): throw it. No arguments, ever.
-	| "PunchHold" -- client to server: I pressed punch down. No arguments, ever: the server times the hold.
+	"PunchRequest" -- client to server: I pressed punch (M1): throw it. No arguments, ever.
 	| "SkillChargeStart" -- client to server: I started holding my attack skill (R). No arguments, ever.
 	| "UltimateWindow" -- server to one client: your meter is full and you just threw this fighter: G within this many seconds
 	| "UltimateRequest" -- client to server: I pressed G (the ultimate). No arguments, ever.
