@@ -19055,6 +19055,91 @@
      "a heavy body blow 0.11"
     ]
    }
+  },
+  {
+   "date": "2026-12-06",
+   "kind": "ladder",
+   "sure": true,
+   "reading": [
+    "limits"
+   ],
+   "source": "chat 2026-12-06, ladder line from the private page 'Sound study: what makes impact'",
+   "words": "hitA.attack best=5 ok=4-6 | hitT.tail best=4 ok=4-5 | fire.body best=5 ok=4-5 | moveS.stretch best=? ok=?-? note=(all are bad, sfx itself is not good) | moveB.bright best=2 ok=1-2 | on=headphones",
+   "files": [],
+   "id": "ladder2-hit-attack",
+   "verdict": "picked",
+   "theme": "fire",
+   "rung": "skill",
+   "what": "Fire Fury FireHit, how hard the start is: a transient shaper, 7 steps, step 4 as it is (rise 89 ms, peak over level 6.0 dB in its loudest 0.15 s)",
+   "note": "Best one step harder: rise 4 ms, peak over level 7.9 dB, within 10 dB of its loudest for 204 ms. Accepted from as it is (89 ms, 6.0 dB) to step 6 (3 ms, 11.1 dB, 128 ms). Step 7 (13.9 dB, 44 ms: a crack with the body thinned out) is past it. The soft side (1 to 3) was not wanted."
+  },
+  {
+   "date": "2026-12-06",
+   "kind": "ladder",
+   "sure": true,
+   "reading": [
+    "limits"
+   ],
+   "source": "chat 2026-12-06, ladder line from the private page 'Sound study: what makes impact'",
+   "words": "hitA.attack best=5 ok=4-6 | hitT.tail best=4 ok=4-5 | fire.body best=5 ok=4-5 | moveS.stretch best=? ok=?-? note=(all are bad, sfx itself is not good) | moveB.bright best=2 ok=1-2 | on=headphones",
+   "files": [],
+   "id": "ladder2-hit-tail",
+   "verdict": "picked",
+   "theme": "fire",
+   "rung": "skill",
+   "what": "Fire Fury FireHit, how long it rings: 0.7 s at step 1, 1.2 s at 4 (as it is), 1.7 s at 7",
+   "note": "Best as it is (about 1.2 s to 30 dB below the peak). Accepted up to step 5 (1.7 s, the end lifted). Every shorter, drier step refused: for this hit, 'impact' is NOT a shorter tail."
+  },
+  {
+   "date": "2026-12-06",
+   "kind": "ladder",
+   "sure": true,
+   "reading": [
+    "limits"
+   ],
+   "source": "chat 2026-12-06, ladder line from the private page 'Sound study: what makes impact'",
+   "words": "hitA.attack best=5 ok=4-6 | hitT.tail best=4 ok=4-5 | fire.body best=5 ok=4-5 | moveS.stretch best=? ok=?-? note=(all are bad, sfx itself is not good) | moveB.bright best=2 ok=1-2 | on=headphones",
+   "files": [],
+   "id": "ladder2-hit-body",
+   "verdict": "picked",
+   "theme": "fire",
+   "rung": "skill",
+   "what": "Fire Fury FireHit, the low thud around 165 Hz, -9 to +9 dB: a re-run of the 2026-12-03 ladder",
+   "note": "Best +3 dB, accepted 0 to +3. On 2026-12-03 (also headphones) best was -3, accepted -6 to +3. The two sittings overlap only at 0 and +3, and the best moved by two steps: a 3 dB change of the thud is near what the owner hears reliably. As it is (0) is accepted both times."
+  },
+  {
+   "date": "2026-12-06",
+   "kind": "ladder",
+   "sure": true,
+   "reading": [
+    "limits"
+   ],
+   "source": "chat 2026-12-06, ladder line from the private page 'Sound study: what makes impact'",
+   "words": "hitA.attack best=5 ok=4-6 | hitT.tail best=4 ok=4-5 | fire.body best=5 ok=4-5 | moveS.stretch best=? ok=?-? note=(all are bad, sfx itself is not good) | moveB.bright best=2 ok=1-2 | on=headphones",
+   "files": [],
+   "id": "ladder2-whoosh-length",
+   "verdict": "rejected",
+   "theme": "wind",
+   "rung": "skill",
+   "what": "whoosh_low2 by gleonoffg (marked good as a toss, 'too sharp and short, like a fist swing' for a body movement), length 0.6 to 2.2 times, pitch kept",
+   "note": "All seven rejected: 'all are bad, sfx itself is not good'. Length was not the fault: the sound itself does not suit a body movement. Stretching a sound that is wrong for the moment does not make it right; choose another sound."
+  },
+  {
+   "date": "2026-12-06",
+   "kind": "ladder",
+   "sure": true,
+   "reading": [
+    "limits"
+   ],
+   "source": "chat 2026-12-06, ladder line from the private page 'Sound study: what makes impact'",
+   "words": "hitA.attack best=5 ok=4-6 | hitT.tail best=4 ok=4-5 | fire.body best=5 ok=4-5 | moveS.stretch best=? ok=?-? note=(all are bad, sfx itself is not good) | moveB.bright best=2 ok=1-2 | on=headphones",
+   "files": [],
+   "id": "ladder2-whoosh-bright",
+   "verdict": "picked",
+   "theme": "wind",
+   "rung": "skill",
+   "what": "whoosh_low2, a high shelf at 2.5 kHz from -9 to +9 dB (dull to bright)",
+   "note": "Best -6 dB (high band -19 dB against -14 as it is), accepted -9 to -6. Only the dull end. So 'sharp' did include 'too bright': for a body whoosh the hiss above 2.5 kHz wants to sit about 5 to 7 dB lower than in this sound. Judged on a sound the owner also called bad, so it is a direction, not a final value."
   }
  ],
  "references": [
@@ -19320,14 +19405,65 @@
  "limits": [
   {
    "sound": "fire hit",
-   "dial": "low end against the top (body and sub rows sounded the same)",
-   "best_db": -3,
+   "dial": "low thud around 165 Hz (body)",
+   "best_db": 3,
    "ok_db": [
-    -6,
+    0,
     3
    ],
+   "certain": false,
+   "heard_on": "headphones",
+   "note": "2026-12-06; on 2026-12-03 best -3, ok -6 to +3. Both sittings accept 0: keep it as it is; 3 dB is near the edge of what is heard reliably"
+  },
+  {
+   "sound": "fire hit",
+   "dial": "attack (transient shaper power)",
+   "best": 0.25,
+   "ok": [
+    0,
+    0.5
+   ],
+   "best_measured": {
+    "rise_ms": 4,
+    "crest_hit": 7.9,
+    "dense_ms": 204
+   },
+   "ok_measured": {
+    "crest_hit": [
+     6.0,
+     11.1
+    ],
+    "dense_ms": [
+     128,
+     261
+    ]
+   },
    "certain": true,
    "heard_on": "headphones"
+  },
+  {
+   "sound": "fire hit",
+   "dial": "tail length to -30 dB",
+   "best_ms": 1220,
+   "ok_ms": [
+    1220,
+    1735
+   ],
+   "certain": true,
+   "heard_on": "headphones",
+   "note": "shorter refused"
+  },
+  {
+   "sound": "body whoosh (whoosh_low2)",
+   "dial": "high shelf at 2.5 kHz",
+   "best_db": -6,
+   "ok_db": [
+    -9,
+    -6
+   ],
+   "certain": false,
+   "heard_on": "headphones",
+   "note": "the sound itself was called bad; direction only"
   }
  ]
 }

@@ -332,3 +332,46 @@ How this maps onto Flashover's frames:
 - The pull starts at the coil key (about 42) and peaks on the contact frame (47), on the same curve as the right arm.
 - The arm swings past the hip, outside the thigh.
 - It is judged in a screenshot from the film camera on the leaning body, not from numbers in torso space.
+
+### Build 5 (keyed in Eclipse from DashM1's own import) failed the independent review: restart (2026-12-06)
+
+Why it failed as a whole: DashM1's legs never step. Its dash is one leg tucked 1.4 studs up while the other hops, and its contact pose leans 42 to 70 degrees. The travel, the hold and the guard arm were added on top of that source frame, so the dash has no footwork and the hold reads as a statue.
+
+How it was built:
+- DashM1 was imported through FILE > Import to Rig and its own keys moved onto the beats.
+- The root travelled 7.6 studs on the Master Control track.
+- Foot lock from 42 (the front foot) and from 31 (the rear foot).
+- A roll-settle about the arm line, head and shoulder life, and continuous Bezier easing.
+
+What the reviewer found that is real:
+- The dash has no steps (the right foot is off the floor from 0 to 46).
+- The guard arm lies along the back on the leaning torso, and its big move lands a frame after contact, against P1.
+- Frames 0 to 18, 101 to 119 and 143 to 176 are near-frozen.
+- The fist meets about 2.6 studs up, against the chest's 3.0.
+- The head stays down to the end.
+- flowcheck rates it STIFF (the punch snaps from the hold and stops dead).
+- The foot is past the knee at 39 to 46 (raised) and at 31 to 33 and 47 to 51 (near the floor).
+
+What was MY pipeline's fault, not the animation's: `tools/fk.py` `still()` recentres the torso on every frame. The film and the npz the reviewer judged therefore showed no travel, and the planted feet appeared to skate. The bake does travel 8 studs, and both feet hold still from 62 to 176. Film travelling bodies from `eclipse.clip()` directly, not through `fk.still`.
+
+Open decision for the owner before build 6: the reviewer's route (new keyed steps under DashM1's upper body) is two halves of different bodies, which the standing rule "one real body in motion, never halves of two poses" forbids. So the source itself must change (a real clip that steps into a punch), or DashM1's hop-dash must be accepted.
+
+## Build 6 source search (2026-12-06, the owner picked "1: change source")
+
+Punch: the toolbox clip "punch1" (114506863539612, 0.37 s) is the only clean stepping straight punch found. The body turns side-on
+and the right fist goes straight out while the right foot lunges 1.49 studs. Strict check: heel 0.02, leg top 0.06, the fist inside
+the body 0.25 only in its chamber (frames 0-8), flowcheck FLOWS, knees.py clean. Filmed with its travel (not fk.still): it reads
+as one real body. Its guard arm stays up at the face, so the P1 counter-pull (guard snaps back past the ribs from 42, peak 47)
+is still keyed in Eclipse on top.
+
+Approach: no clean clip carries 12 studs in 15 frames (18-33) on real steps. Rejected: Running 133027959830755 (on its heel 63 %
+of the time, heel 0.84), wd_RUn (heel 1.46), Dash 98797418926363 (leg top 0.96), Dash Forward 136261611954156 (heel 0.59),
+"dash move" (heel 0.99), DashM1 (no stepping legs, build 5). The game's own kit dashes are on the redo list (made before 12-04).
+The approach needs the owner's choice before keying.
+
+Correction (same day, after the owner picked "A: shorter run-up"): punch1 does NOT step. Frame by frame neither foot leaves the
+floor; the 1.49 was both feet sliding while the body spins 150 degrees (it starts with its back half-turned, yaw -65, and ends
+side-on at 85). The scan measured feet against the torso. Re-scanned with a real lift-and-land test (foot up 0.2, lands 0.6
+further forward) and a one-hand test over the toolbox, every pro bank in out/*.json and the game's own clips: nothing that
+really steps into a one-hand forward reach passes the strict check (best are weapon swings, unequips, and the Boxer hook drafts
+"now"/"new" with heel 0.56 and leg top 1.11). No run clip passes either (best walk_RUn heel 0.68). Build 6 waits on the owner.
