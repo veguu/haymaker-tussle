@@ -40,6 +40,7 @@ local SwingTrailFx = require(script.Parent.Parent.Fx.SwingTrailFx)
 local M1Play = require(script.Parent.Parent.Fx.M1.M1Play)
 local KitFx = require(script.Parent.Parent.Fx.Kits.KitFx)
 local Crater = require(script.Parent.Parent.Fx.Kits.Crater)
+local LandingFx = require(script.Parent.Parent.Fx.LandingFx)
 local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 
 local cfg = GameConfig.Effects
@@ -537,15 +538,21 @@ function FxController:TurnBurst(character: Model, way: Vector3)
 	StepBurstFx.play(root.Position, size * 0.6, false, show)
 end
 
---- A body come down hard (falling at least Movement.HardLandFallSpeed): heavy floor dust, sized by the fall.
+--- A body come down hard (falling at least Movement.HardLandFallSpeed): a thin white ring on the floor and dust
+--- rolled out low and wide (Fx/LandingFx, rebuilt 2026-12-07 from the owner's references), sized by the fall.
 function FxController:HardLanding(character: Model, fall: number)
 	local root = character:FindFirstChild("HumanoidRootPart")
 	if not root or not root:IsA("BasePart") then
 		return
 	end
-	local size, show = MoveFxScale.ofSpeed(MoveFxConfig, fall)
-	if moveFxOn() then
-		StepBurstFx.play(root.Position, size, true, show)
+	local _, show = MoveFxScale.ofSpeed(MoveFxConfig, fall)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { character }
+	local down = workspace:Raycast(root.Position, Vector3.new(0, -8, 0), params)
+	if down then
+		local least = CombatConfig.Movement.HardLandFallSpeed
+		LandingFx.play(down.Position, (fall - least) / least)
 	end
 	if character == Players.LocalPlayer.Character then
 		self:CameraKick(0.25 * show)
@@ -1251,6 +1258,7 @@ function FxController:KnitInit()
 	task.spawn(StepBurstFx.preload)
 	task.spawn(ClashFx.preload)
 	task.spawn(AirFx.preload)
+	task.spawn(LandingFx.preload)
 	task.spawn(DrawnImpact.preload) -- the ultimate's drawn impact frames (kits-8c: first-shown images drew blank)
 end
 

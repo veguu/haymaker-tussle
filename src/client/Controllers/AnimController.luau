@@ -325,6 +325,7 @@ type Fighter = {
 	floorHitAt: number,
 	wasAirborne: boolean,
 	lastRise: number,
+	fallPeak: number, -- the fastest fall (studs/s, down) of this time in the air
 	wasBraking: boolean,
 	brakeSpeed: number,
 	tiltAxis: Vector3,
@@ -400,6 +401,7 @@ local function setUpFighter(model: Model): Fighter?
 		floorHitAt = -math.huge,
 		wasAirborne = false,
 		lastRise = 0,
+		fallPeak = 0,
 		wasBraking = false,
 		brakeSpeed = 0,
 		tiltAxis = Vector3.xAxis,
@@ -941,12 +943,19 @@ local function updateFighter(model: Model, dt: number)
 	then
 		local still = 1 - clamp01(speed / cfg.LandFullStillSpeed)
 		land:Play(KICK_FADE, math.max(still, cfg.LandWeightMin), 1)
-		-- A HARD landing (Core/Moves.landingKeep): heavy dust under it too.
-		if -fighter.lastRise >= CombatConfig.Movement.HardLandFallSpeed then
-			Knit.GetController("FxController"):HardLanding(model, -fighter.lastRise)
+	end
+	-- A HARD landing (Core/Moves.landingKeep): its own look (FxController:HardLanding), judged by the fastest
+	-- fall of the time in the air and not by the landing clip's test above. The frame the body is seen down,
+	-- most of the fall is already gone: a fall at 148 read 76 there, and often under the clip's own threshold,
+	-- so nested inside it the hard landing was missed (2026-12-07).
+	if fighter.wasAirborne and not airborne and not onFloorHit then
+		local fell = math.max(fighter.fallPeak, -fighter.lastRise)
+		if fell >= CombatConfig.Movement.HardLandFallSpeed then
+			Knit.GetController("FxController"):HardLanding(model, fell)
 		end
 	end
 	watchTurn(model, velocity, now)
+	fighter.fallPeak = if airborne then math.max(fighter.fallPeak, -velocity.Y) else 0
 	fighter.wasAirborne = airborne
 	fighter.lastRise = velocity.Y
 
