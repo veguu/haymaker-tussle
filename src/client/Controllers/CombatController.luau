@@ -293,6 +293,18 @@ function CombatController:KnitStart()
 			endlag:BusyUntil()
 		)
 	end
+	-- When a kit's attack skill can swing, as far as the last swing and lock go: at once after a landed punch (the
+	-- hit-confirm cancel, design/flow-plan.md); else the punch's cooldown and the lock, where a plain dash's lock ends
+	-- part way through its flight for a skill (Input.DashEndCancels, rule C3).
+	local function skillReadyAt(): number
+		if endlag:CancelsByHit("Skill") then
+			return -math.huge
+		end
+		return math.max(
+			lastPress + punchCfg.Cooldown * profile().Cooldown + recovery,
+			endlag:BusyUntilFor("Skill")
+		)
+	end
 	-- When the next M1 can go: that, and after the string's last punch the string rest as well (design/cooldowns-plan.md
 	-- piece 1), unless free practice has its cooldowns off. The uppercut and the kits' swings only wait for readyAt.
 	local function m1ReadyAt(): number
@@ -599,8 +611,8 @@ function CombatController:KnitStart()
 	local function skillReady(move: any, now: number, character: Model?): boolean
 		return character ~= nil
 			and canPunch(character)
-			-- (a landed punch lets a kit skill cut its recovery: the hit-confirm cancel, design/flow-plan.md)
-			and (now >= readyAt() or endlag:Cancels("Skill"))
+			-- (a landed punch, or a plain dash's end, lets a kit skill cut its recovery: design/flow-plan.md)
+			and now >= skillReadyAt()
 			and now - move.last >= (if Players.LocalPlayer:GetAttribute("HT_NoCooldowns")
 					== true
 				then 0
@@ -726,8 +738,8 @@ function CombatController:KnitStart()
 		local wait = if Players.LocalPlayer:GetAttribute("HT_NoCooldowns") == true
 			then 0
 			else move.cfg.Cooldown
-		-- (a landed punch's recovery doesn't hold a kit skill back: the hit-confirm cancel, design/flow-plan.md)
-		local swingReady = if endlag:Cancels("Skill") then -math.huge else readyAt()
+		-- (a landed punch's recovery doesn't hold a kit skill back, nor a plain dash's end: design/flow-plan.md)
+		local swingReady = skillReadyAt()
 		return math.max(move.last + wait, swingReady), move.cfg.Cooldown, canPunch(player.Character)
 	end
 	self._isSkill = function(side: string): boolean

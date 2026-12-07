@@ -148,4 +148,25 @@ return {
 		assert(not Endlag.hitCancels("Dash", true, "Jump", cancels))
 		assert(not Endlag.hitCancels("Cyclone", true, "Dash", cancels))
 	end,
+
+	["a kit skill may cut a dash from halfway through its flight, and nothing else may"] = function()
+		local CombatConfig = require("../src/shared/Config/CombatConfig")
+		local cancels: any = (CombatConfig.Input :: any).DashEndCancels
+		local share = cancels.Skill
+		assert(share > 0 and share < 1, "the dash's first part always flies")
+		local at = Endlag.dashCancelAt("Dash", 10, 0.22, "Skill", cancels)
+		assert(at ~= nil and near(at, 10 + 0.22 * share))
+		assert(at < 10 + CFG.Dash, "earlier than the dash's own recovery lets a skill go")
+		assert(Endlag.dashCancelAt("Dash", 10, 0.22, "Jump", cancels) == nil, "only a skill")
+		assert(Endlag.dashCancelAt("Dash", 10, 0.22, "Punch", cancels) == nil)
+		assert(
+			Endlag.dashCancelAt("PunchLight", 10, 0.22, "Skill", cancels) == nil,
+			"only a dash's lock"
+		)
+		assert(
+			Endlag.dashCancelAt("Dash", 10, nil, "Skill", cancels) == nil,
+			"no flight known: no cut"
+		)
+		assert(Endlag.dashCancelAt("Dash", 10, 0.22, "Skill", nil) == nil)
+	end,
 }

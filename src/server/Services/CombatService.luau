@@ -1424,9 +1424,12 @@ function CombatService:KnitStart()
 			return nil
 		end
 		local endlag = Knit.GetService("EndlagService")
-		local cancel = wanted ~= nil and endlag:Cancels(attacker, wanted)
+		-- A landed punch waives both the punch's cooldown and the lock for a kit skill; a plain dash's end only its own
+		-- lock (Input.DashEndCancels, design/flow-plan.md rule C3), so "punch, dash, skill" can't skip the cooldown.
+		local byHit = wanted ~= nil and endlag:CancelsByHit(attacker, wanted)
+		local cancel = wanted ~= nil and endlag:Cancels(attacker, wanted, now)
 		if
-			not cancel
+			not byHit
 			and not Combat.cooldownReady(
 				punchCfgFor(player),
 				now,

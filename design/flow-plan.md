@@ -262,6 +262,13 @@ a dash that cancels the punch. The two wanted the same keys at the same moment, 
 - E (the kit's attack skill) goes on the press. It was held to wind up and thrown on the release.
 - The controls guide now lists the uppercut and the dash punch, and the balance sheet's labels follow.
 
+Rule C3, built later the same day (the owner: "Yes, build it"): a kit skill pressed from halfway through a plain
+dash's flight (`Input.DashEndCancels = { Skill = 0.5 }`, `Core/Endlag.dashCancelAt`) goes at once and takes over the
+rest of it. The flight ends there at its exit speed (`MovementController:CutDash`), and the dash's lock is cut. A skill
+pressed earlier waits for that point, through the buffer. Only a landed punch waives the punch's cooldown; the dash's
+end cuts only the dash's own lock, so "punch, dash, skill" can't skip the cooldown. The propulsion and the dash punch
+can't be cut.
+
 Checked in Studio (a throwaway test place with timings stretched there only, because the test tools press keys
 about a second apart), through the server's traces and a client log:
 

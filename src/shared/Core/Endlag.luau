@@ -123,6 +123,27 @@ function Endlag.hitCancels(
 		and cancels[wanted] == true
 end
 
+--- THE DASH'S END (design/flow-plan.md, rule C3; the owner, 2026-12-06): from this moment `wanted` may cut a plain dash
+--- short, replacing the rest of its flight and its recovery. `share` of the dash's flight seconds (`flies`) after it
+--- started (Config/CombatConfig.Input.DashEndCancels: "Skill", both kit skills). Nil when it never may: not a dash's
+--- lock, a move the table doesn't name, or no flight known.
+function Endlag.dashCancelAt(
+	move: any,
+	startAt: number?,
+	flies: number?,
+	wanted: string?,
+	cancels: { [string]: any }?
+): number?
+	if move ~= "Dash" or startAt == nil or flies == nil or wanted == nil or cancels == nil then
+		return nil
+	end
+	local share = cancels[wanted]
+	if type(share) ~= "number" or share ~= share then
+		return nil
+	end
+	return startAt + seconds(flies) * math.clamp(share, 0, 1)
+end
+
 --- Is a fighter still in endlag at `now`? `tolerance` is the slack the server gives a client's clock.
 function Endlag.busy(cfg: Settings, busyUntil: number?, now: number, tolerance: number?): boolean
 	if not cfg.Enabled or busyUntil == nil then

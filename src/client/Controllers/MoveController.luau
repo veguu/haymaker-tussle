@@ -225,13 +225,21 @@ function MoveController:KnitStart()
 		return "no body"
 	end
 
-	local function dashStarted(character: Model, now: number, seconds: number, power: number)
+	-- `plain`: a plain dash, whose end a kit skill may cut (not the propulsion or the dash punch).
+	local function dashStarted(
+		character: Model,
+		now: number,
+		seconds: number,
+		power: number,
+		plain: boolean?
+	)
 		dashReadyAt = now + cfg.Dash.Cooldown
 		dashUntil = now + seconds
 		state.dashReadyAt = dashReadyAt
 		movement:SetDashReadyAt(dashReadyAt)
+		-- (with its flight: a kit skill may cut the dash's end, Input.DashEndCancels)
+		endlag:Start("Dash", nil, if plain then seconds else nil)
 		movement.Propelled:Fire()
-		endlag:Start("Dash")
 		fx:PropelGust(character, seconds, power)
 	end
 
@@ -327,8 +335,9 @@ function MoveController:KnitStart()
 			ground = true,
 			taper = cfg.Dash.Taper,
 			exitSpeed = exitSpeed(speed),
+			cuttable = true, -- a kit skill may cut its end (MovementController:CutDash)
 		})
-		dashStarted(character, now, distance / speed, power)
+		dashStarted(character, now, distance / speed, power, true)
 		plainDashUntil, plainDashSpeed = now + distance / speed, speed
 		send("move", "dash", dir)
 	end

@@ -199,6 +199,24 @@ with the server's traces on, then the 1v1 bot against me. Then you playing again
 links on Normal. The Spar trainer stays Plain, and the Clash dummy is never touched. No kit skills for bots in this
 pass: that's a plan of its own later. No blocking for now.
 
+## Built (2026-12-06)
+
+- `Core/BotBrain`: the links. `level` and `withLinks` (the one dial), `think` (Approach, Pressure, Confirm, Recover,
+  with the gap and the least time), `upgrade` (the uppercut), `landsInside` (no dash that ends outside the ring),
+  `chanceIn` (a chance per second, whatever the think rate) and the weighted `pick`. The edge test moved into
+  `nearEdge`, which `steer` now shares. 11 new specs.
+- `design/game.json`: `TestBot.Links = "Normal"` and a `BotLinks` section with Normal and Sharp. The Spar trainer
+  has no `Links`, so it plays plain. The Clash dummy's code path is untouched.
+- `MoveService`: `BotReady`, `DashAs` (the dash and the dash punch), `JumpAs`, `UppercutAs` and `DashReach`. They use
+  the players' cooldowns, endlag, knock lock and dash rules. A bot's dash punch is followed and thrown by the same
+  heartbeat as a player's, with the bot's extra windup.
+- `CombatService`: a bot's punch now has a recovery lock like a player's (`EndlagService`), so a miss holds its dash
+  and jump back and a landing lets them cut it. `BotLandedAt` and `BotLastHitNext` tell the brain about its punches,
+  and `ThrowMove` takes a bot (no player).
+- `DummyService`: thinks about links 10 times a second. A dash is flown on the bot's own movement as Momentum's
+  eased burst, at the speed and length the server agreed. A jump is the lift on its root. A hit ends a bot's dash.
+  Punches may be thrown as the uppercut.
+
 ## About my suggestions
 
 The structure (a state machine with a weighted pick, reaction floors, the gap in each threshold, the one dial for

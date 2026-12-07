@@ -144,6 +144,9 @@ export type Flight = {
 	-- With a taper the speed is a curve (Moves.dashSpeedAt): most of the push at the start, easing down to
 	-- exitSpeed, covering the same distance in the same time. Without one it is `speed` throughout.
 	taper: number?,
+	-- A plain dash: a kit skill may cut what is left of it (CutDash, Input.DashEndCancels), and `cut` asks for that.
+	cuttable: boolean?,
+	cut: boolean?,
 	behind: number?, -- never closer than this to a fighter ahead: it follows them instead of running through
 	-- A blink: it ends at exactly `distance`. (At this speed one long frame is several studs: measured 2026-12-02, a
 	-- 22-stud step went anywhere from 12 to 30.)
@@ -829,6 +832,11 @@ function MovementController:_bind(
 	self._flying = function(): boolean
 		return flight ~= nil
 	end
+	self._cutDash = function()
+		if flight and flight.cuttable then
+			flight.cut = true
+		end
+	end
 	-- ONE push: the body takes this velocity now, and from here it is an ordinary flight under gravity,
 	-- steered like any jump (the aimed propulsion). Nothing writes its speed again.
 	self._launch = function(velocity: Vector3)
@@ -875,7 +883,7 @@ function MovementController:_bind(
 	end
 	trove:Add(function()
 		self._jump, self._fly, self._flying, self._aimSpot, self._facing = nil, nil, nil, nil, nil
-		self._launch, self._dive, self._diving = nil, nil, nil
+		self._launch, self._dive, self._diving, self._cutDash = nil, nil, nil, nil
 	end)
 
 	-- BUMPS, the instant they happen (BumpPredict): in a round, this client watches its own body against
@@ -1453,7 +1461,9 @@ function MovementController:_bind(
 			local along = if level.Magnitude > 0.05 then level.Unit else nil
 			local travelled = (root.Position - f.from).Magnitude
 			local reason: string? = nil
-			if f.landEnds and grounded and f.t >= GLIDE_LAND_SECONDS then
+			if f.cut then
+				reason = "cut" -- a kit skill took over the rest of a dash: it ends here, at its exit speed
+			elseif f.landEnds and grounded and f.t >= GLIDE_LAND_SECONDS then
 				reason = "landed"
 			elseif travelled >= f.distance - 0.5 or f.t >= f.seconds then
 				reason = "arrived"
@@ -2070,6 +2080,14 @@ end
 
 function MovementController:IsFlying(): boolean
 	return self._flying ~= nil and self._flying()
+end
+
+--- A kit skill has taken over the end of a plain dash (design/flow-plan.md rule C3): what is left of the dash's flight
+--- ends on the next step, at its exit speed, as an arrival would. Any other flight (a slam, a skill's own) is untouched.
+function MovementController:CutDash()
+	if self._cutDash then
+		self._cutDash()
+	end
 end
 
 --- ONE push (the aimed propulsion): the body takes this velocity now and flies on under gravity, steered

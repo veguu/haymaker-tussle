@@ -172,6 +172,10 @@ local CombatConfig = {
 		-- THE HIT-CONFIRM CANCEL (design/flow-plan.md, agreed 2026-12-06): once a punch LANDS, these may cut its recovery
 		-- short (Core/Endlag.hitCancels). A missed punch still waits its recovery out. "Skill" is both kit skills.
 		HitCancels = { Dash = true, Jump = true, Skill = true },
+		-- THE DASH'S END (design/flow-plan.md rule C3, the owner 2026-12-06: "Yes, build it"): from this share of a plain
+		-- dash's flight on, a kit skill may cut it, replacing the rest of the flight and its recovery (Core/Endlag.
+		-- dashCancelAt). A click during the dash was already the dash punch.
+		DashEndCancels = { Skill = 0.5 },
 		-- How long after a punch's startup ends it can still be upgraded (Space: the uppercut; Shift: the dash punch),
 		-- for the server's late view of it. The client allows only the startup itself.
 		UpgradeSlack = 0.05,

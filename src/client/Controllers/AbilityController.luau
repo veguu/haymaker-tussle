@@ -294,6 +294,10 @@ function AbilityController:Use(slot: string): boolean
 		return false
 	end
 	local went = handler()
+	if went then
+		-- a skill pressed late in a plain dash takes over the rest of it (design/flow-plan.md rule C3)
+		Knit.GetController("MovementController"):CutDash()
+	end
 	if went and (skill.id == "Blink" or book.KitMoves[skill.id]) then
 		endlag:Start(skill.id)
 	end
