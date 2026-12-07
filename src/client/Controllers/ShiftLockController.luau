@@ -60,6 +60,17 @@ function ShiftLockController:ReleaseMouse()
 	end
 end
 
+--- A panel is open (or closed again): while one is, the mouse is free whatever shift lock or the lock-on camera
+--- want, so its buttons can be pressed. Both come back as they were when it closes.
+function ShiftLockController:FreeMouse(free: boolean)
+	if (self._mouseFreed == true) ~= free then
+		self._mouseFreed = free
+		if self._tellCamera then
+			self._tellCamera()
+		end
+	end
+end
+
 function ShiftLockController:KnitStart()
 	local player = Players.LocalPlayer
 
@@ -114,7 +125,7 @@ function ShiftLockController:KnitStart()
 		if not camera or not camera.SetIsMouseLocked then
 			return
 		end
-		local wanted = self._locked or self._mouseHeld == true
+		local wanted = (self._locked or self._mouseHeld == true) and self._mouseFreed ~= true
 		local changed = camera:GetIsMouseLocked() ~= wanted
 		camera:SetIsMouseLocked(wanted)
 		if camera.SetMouseLockOffset then

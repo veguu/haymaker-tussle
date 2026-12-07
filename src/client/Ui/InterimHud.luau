@@ -141,6 +141,7 @@ function InterimHud.panel(parent: Instance, name: string, title: string, size: V
 	holder.AnchorPoint = Vector2.new(0.5, 0.5)
 	holder.Position = UDim2.fromScale(0.5, 0.5)
 	holder.Visible = false
+	holder.ZIndex = 10 -- over the speed bar and the strip
 
 	local heading =
 		InterimHud.label(face, "Title", title, spec.Text.Title, "ivory.50", Enum.FontWeight.Heavy)
@@ -159,7 +160,6 @@ function InterimHud.panel(parent: Instance, name: string, title: string, size: V
 	closeHolder.AnchorPoint = Vector2.new(1, 0)
 	closeHolder.Position = UDim2.new(1, -p.Pad, 0, 4)
 	local close = closeFace :: TextButton
-	close.Modal = true -- while a panel shows, the mouse is free even in shift lock
 	local closeText = InterimHud.label(close, "Text", "CLOSE", spec.Text.Body, "ivory.50")
 	closeText.Size = UDim2.fromScale(1, 1)
 	closeText.TextXAlignment = Enum.TextXAlignment.Center

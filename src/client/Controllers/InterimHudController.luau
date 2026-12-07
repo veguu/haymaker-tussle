@@ -84,6 +84,11 @@ function InterimHudController:KnitStart()
 		for id, panel in panels do
 			panel.holder.Visible = id == open
 		end
+		-- In shift lock the mouse is held at the centre: a panel needs it back while it shows.
+		local shiftLock = Knit.GetController("ShiftLockController") :: any
+		if shiftLock.FreeMouse then
+			shiftLock:FreeMouse(open ~= nil)
+		end
 	end
 
 	---------------------------------------------------------------------------------------------------------------
@@ -374,7 +379,7 @@ function InterimHudController:KnitStart()
 			gui,
 			"Settings",
 			"SETTINGS",
-			Vector2.new(s.Width, p.Header + #spec.Switches * s.Row + p.Pad - spec.Gap)
+			Vector2.new(s.Width, p.Header + #spec.Switches * s.Row + spec.Gap)
 		)
 		panels.settings = panel
 		scaled(panel.holder)
