@@ -438,3 +438,8 @@ vanish at 18 and reappear at about 41 already low and coiled, with no frame of a
 the hip into the stomach and land at 47 at about 2.3 studs; both feet must stay planted and still from 41 to 119 (no slide over
 0.05 a frame), each knee in front of its foot; the guard arm must snap back at contact; the body must keep moving in the hold.
 act.check, knees.py, smooth.py and flowcheck all clean, then the piece-reviewer's verdict.
+
+Build 6 source, after the owner said "Yes, build it" (2026-12-06): the Creator Store search (search_asset: "gut punch animation",
+"R6 combat animations keyframesequence", "R6 stomach punch" with the uppercut and fighting facets) returns models only (R15 punch
+packs, morphs, statues), no R6 gut punch. Every bank on disk was already ruled out. The plan's fallback applies: the body needs a
+clip id from the owner, or the owner's word to key it by hand in Eclipse. Nothing keyed; the place is unchanged.
