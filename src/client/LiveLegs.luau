@@ -145,13 +145,15 @@ end
 --- One fighter's legs, this frame. `stepping`: its feet walk (a punch that steps, or a walk). `kicking`: the leg a kick is
 --- thrown with, which is left as it was keyed. `planting`: that kick's clip plants (its `plant`): thrown while the feet
 --- were walking, they stay where they stand in the world until the clip lifts its standing foot, so the step-in carries
---- the body over them instead of dragging them along the floor (the Tempest's roundhouse, 2026-12-06).
+--- the body over them instead of dragging them along the floor (the Tempest's roundhouse, 2026-12-06). `ownLegs`: the
+--- clip keeps BOTH its legs as keyed, the way a kick keeps its kicking leg (AnimController's OWN_LEGS).
 function LiveLegs.update(
 	model: Model,
 	dt: number,
 	stepping: boolean,
 	kicking: string?,
-	planting: boolean?
+	planting: boolean?,
+	ownLegs: boolean?
 )
 	local body = bodyOf(model)
 	local camera = workspace.CurrentCamera
@@ -252,7 +254,8 @@ function LiveLegs.update(
 			leg.animated = joint.Transform
 		end
 		local keyed = torso * joint.C0 * leg.animated * joint.C1:Inverse()
-		local kicks = (part.Name == kicking or leg.released == true) and not held[i]
+		local kicks = (part.Name == kicking or ownLegs == true or leg.released == true)
+			and not held[i]
 		leg.own = if kicks then math.min(leg.own + dt * 12, 1) else math.max(leg.own - dt * 7, 0)
 		local posed = Legs.bend(torso, keyed)
 		if kicks then

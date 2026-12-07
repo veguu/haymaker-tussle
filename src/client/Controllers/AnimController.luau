@@ -66,6 +66,11 @@ local CHAIN_SWINGS: { [string]: { string } } = {
 local STEPPING: { [string]: boolean } =
 	{ JabLeft = true, JabRight = true, BoxHookLeft = true, StraightRight = true, BoxCharged = true }
 local STEP_MAX_SPEED = 32
+-- Clips that keep BOTH their keyed legs (LiveLegs leaves them as keyed, as it does a kick's kicking leg). Their legs were
+-- posed with the Blender leg rig and pass the knee checks on their own, and a foot that turns on its ball is part of the
+-- move: LiveLegs' straightening (Core/Legs.bend) turned the Bruiser uppercut's rear-foot pivot from 41 degrees to 0. The
+-- owner, 2026-12-07: "Keep own legs" (design/kits/kit_moves_redo_plan.md 4.1).
+local OWN_LEGS: { [string]: boolean } = { BrzUp = true }
 -- Between these speeds a fighter walks (LiveLegs) in place of Roblox's stock walk, which swings straight legs and never lifts
 -- them. Faster is the sprint.
 local WALK_FROM, WALK_TO = 1.5, 18
@@ -1847,7 +1852,8 @@ function AnimController:KnitStart()
 				dt,
 				steps and not fighter.wasAirborne,
 				if playing then fighter.strikeArm else nil,
-				playing and Clips[name :: string] ~= nil and Clips[name :: string].plant == true
+				playing and Clips[name :: string] ~= nil and Clips[name :: string].plant == true,
+				playing and OWN_LEGS[name :: string] == true
 			)
 		end
 	end)
