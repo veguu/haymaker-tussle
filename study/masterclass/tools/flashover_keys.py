@@ -34,36 +34,39 @@ HURT = R.Clip(next(x for x in json.load(open("out/clips.json", encoding="utf-8")
 GO, ARRIVE, COCKED, HIT, BOOM, RELEASE, WIDE, END = 18, 33, 43, 47, 101, 119, 143, 176
 settle = lambda u: 1 - (1 - min(1., max(0., u))) ** 2   # quick at first, slowest at the end: the coil is deepest on its last frame
 
-# Rebuild 3 (2026-12-06, the owner picked "A: DashM1 + Punch1"). Rebuilds 1 and 2 used DashM1 for the punch and hold, and
-# its guard forearm is inside the chest from its frame 12 to its end (0.20 to 0.45 deep), so no time map of it can hold.
-# DashM1 now carries only the light, the dash and the arrival (its frames 0..10, all clean); the owner's Punch1
-# (110706683661959, both arms clear of the torso in every frame) carries the chamber, the punch and the hold. The body rises
-# out of the dash's 60-degree dive into Punch1's upright chamber over the cocked hold, joint by joint.
-PUNCH = R.Clip(next(x for x in tool if str(x.get("id")) == "110706683661959"))
-CHAMBER, OUT, PRESS = 10., 17., 19.   # Punch1: fist drawn back at 10, at full reach at 17, the shoulder still turning in to 19
-def attacker_src(f):
-    """(clip, source frame) pairs and the weight of the second, for output frame f"""
-    if f <= GO: return (DASH, 0.), None, 0.
-    if f <= ARRIVE: return (DASH, 6. * (f - GO) / (ARRIVE - GO)), None, 0.               # lies into the dash
-    if f <= COCKED:                                                                        # arrives, plants and loads
-        u = settle((f - ARRIVE) / (COCKED - ARRIVE)); return (DASH, 6. + 4. * u), (PUNCH, CHAMBER), u * u * (3 - 2 * u)
-    if f <= HIT: return (PUNCH, CHAMBER + (OUT - CHAMBER) * (f - COCKED) / (HIT - COCKED)), None, 0.  # seven source frames in four
-    if f <= BOOM: return (PUNCH, OUT + (PRESS - OUT) * settle((f - HIT) / (BOOM - HIT))), None, 0.  # the press: its own last turn, slowed
-    return (PUNCH, PRESS), None, 0.
-
+# Rebuild 4 (2026-12-06, the owner picked "B: re-key guard arm"). Option A (DashM1 + Punch1) was dropped before keying:
+# Punch1 moves only its torso and right arm. DashM1 moves all six parts, so it carries the whole body again: the punch lands
+# on its frame 15 (full reach, the last frame before its guard forearm is deep in the chest) and the body holds 15. Only the
+# GUARD ARM is re-keyed: it follows the clip to the punch's start (its frame 10, clean), then over the four frames of the
+# punch swings back to hang beside the body, BACK degrees behind the hip (the counter-pull as the chest throws the fist),
+# and stays there. The arm's own rest pose turned back is the one typed pose here; its life is keyed in Eclipse.
+CONTACT, BACK = 15., -20.
+SWING = float(os.environ.get("SWING", 37))   # the guard arm starts down at this frame
+def dash_src(f):
+    if f <= GO: return 0.
+    if f <= ARRIVE: return 6. * (f - GO) / (ARRIVE - GO)                  # lies into the dash
+    if f <= COCKED: return 6. + 4. * settle((f - ARRIVE) / (COCKED - ARRIVE))  # the fist held back, still winding
+    if f <= HIT: return 10. + (CONTACT - 10.) * (f - COCKED) / (HIT - COCKED)  # the punch: five source frames in four
+    return CONTACT                                                        # buried: the body holds the contact frame
 def quat(m):
     w = np.sqrt(max(1e-12, 1 + m[0, 0] + m[1, 1] + m[2, 2])) / 2
     return np.array([w, (m[2, 1] - m[1, 2]) / (4 * w), (m[0, 2] - m[2, 0]) / (4 * w), (m[1, 0] - m[0, 1]) / (4 * w)])
 def mat(q):
     w, x, y, z = q / np.linalg.norm(q)
     return np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)], [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)], [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
-def blend(ja, jb, u):
-    out = {}
-    for p in PARTS:
-        qa, qb = quat(ja[p][:3, :3]), quat(jb[p][:3, :3])
-        if qa @ qb < 0: qb = -qb
-        m = np.eye(4); m[:3, :3] = mat(qa * (1 - u) + qb * u); m[:3, 3] = ja[p][:3, 3] * (1 - u) + jb[p][:3, 3] * u; out[p] = m
-    return out
+def mix(a, b, u):
+    qa, qb = quat(a[:3, :3]), quat(b[:3, :3])
+    if qa @ qb < 0: qb = -qb
+    m = np.eye(4); m[:3, :3] = mat(qa * (1 - u) + qb * u); m[:3, 3] = a[:3, 3] * (1 - u) + b[:3, 3] * u; return m
+def turned(back, out):
+    """the left arm's rest turned about the shoulder in torso space: BACK degrees behind the hip, OUT degrees to the side"""
+    c0 = REST["Left Arm"][0]; p = c0[:3, 3]; a, b = np.radians(back), np.radians(-out)
+    X = np.eye(4); X[:3, :3] = [[1, 0, 0], [0, np.cos(a), -np.sin(a)], [0, np.sin(a), np.cos(a)]]
+    Z = np.eye(4); Z[:3, :3] = [[np.cos(b), -np.sin(b), 0], [np.sin(b), np.cos(b), 0], [0, 0, 1]]
+    T1, T2 = np.eye(4), np.eye(4); T1[:3, 3] = p; T2[:3, 3] = -p
+    return np.linalg.inv(c0) @ T1 @ X @ Z @ T2 @ c0
+def guard(): return turned(BACK, 0)
+OUTWARD = float(os.environ.get("OUTWARD", 45))   # how far out to the side the guard arm passes on its way down, clear of the thigh
 def world(j):
     w = {}
     for p in PARTS:
@@ -73,9 +76,11 @@ def world(j):
 class Joined:
     """Flashover's attacker by OUTPUT frame: pose(f / 60)"""
     def pose(self, t):
-        f = t * 60; (ca, sa), b, u = attacker_src(f); w = ca.pose(sa / 60)
-        if b: w = world(blend(joints(w), joints(b[0].pose(b[1] / 60)), u))
-        return w
+        f = t * 60; w = DASH.pose(dash_src(f) / 60)
+        if f <= SWING: return w
+        u = min(1., (f - SWING) / (HIT - SWING)); u = u * u * (3 - 2 * u)
+        j = joints(w); a = j["Left Arm"]
+        j["Left Arm"] = mix(mix(a, turned(BACK / 2, OUTWARD), min(1., u * 2)), guard(), max(0., u * 2 - 1)); return world(j)
 def attacker(f): return f
 
 def target(f):
@@ -108,5 +113,5 @@ def write(name, clip, source, frames, first_stand):
         t = w["Torso"]; fist = (w["Right Arm"] @ [0, -1, 0, 1])[:3]
         print("  f%3d src %5.1f torso y %5.2f z %5.2f yaw %6.1f | right fist %5.2f %5.2f %5.2f" % (f, source(f), t[1, 3], t[2, 3], np.degrees(np.arctan2(t[0, 2], t[2, 2])), *fist))
 
-write("attacker", Joined(), attacker, [0, GO, 21, 24, 27, 30, ARRIVE, 35, 37, 39, 41, COCKED, 44, 45, 46, HIT, 60, 80, BOOM, END], False)
+write("attacker", Joined(), attacker, [0, GO, 21, 24, 27, 30, ARRIVE, 35, 37, 39, 41, COCKED, 44, 45, 46, HIT, END], False)
 write("target", HURT, target, [0, HIT, 48, 49, 50, 51, 55, 60, 68, 76, 84, 92, BOOM, RELEASE], False)
