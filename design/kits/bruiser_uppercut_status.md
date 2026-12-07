@@ -1,9 +1,27 @@
 # Bruiser uppercut (BrzUp): status, 2026-12-07
 
-**State (later, 2026-12-07):** attempt 17 failed review (RESTART) and is thrown away. Attempt 18 is waiting on one decision from the owner (below).
-
 ## Attempt 17: reviewer verdict RESTART
-Why it failed as a whole: the hips' height was typed as a number and the legs were aimed to fit under it, so the hips never rose (0.10 below the stance at the hit) and the load's "bend" was the leg tops sliding 0.5 up into the torso.
+Why it failed as a whole: the hips' height was typed as a number and the legs were aimed to fit under it, so **State (evening, 2026-12-07):** attempt 18 failed review (RESTART) and is thrown away. Attempt 19 waits on the owner's answer about the method.
+
+## Attempt 18: reviewer verdict RESTART
+Why it failed as a whole: the body was worked out by a solver again, this time the hips from the legs. Because of that:
+- The legs never turn under a 66-degree chest turn.
+- The rear foot slides straight forward instead of pivoting on its ball (the owner's pick).
+- The load is shallow: a sink of 0.12, and the legs lean 24 degrees against the pros' 33 to 64.
+- Everything turns around on frame 7.
+- The tail is dead from 37 to 44.
+
+Fixed compared with 17:
+- The hips rise 0.19 above the stance at the hit.
+- No arm goes into a leg.
+- The fist rises 0.37 over the hit.
+- No arm flip.
+
+The reviewer's scripts are in scratchpad `rev18/`.
+
+Next: no solver. Pose every part, legs included, by eye against the references and a render of each pose, and key it in Blender. The rear foot pivots on its ball as the hips turn; a foot turn is not the sideways lean the owner dislikes. The load needs to be deeper and heavier, with the parts turning around on different frames.
+
+the hips never rose (0.10 below the stance at the hit) and the load's "bend" was the leg tops sliding 0.5 up into the torso.
 - Also found:
   - Left arm into left leg (3-10), right fist into the thigh (6-8).
   - A dead hold (13-20) and a dead tail (38-44).
