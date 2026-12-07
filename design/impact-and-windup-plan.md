@@ -78,16 +78,65 @@ is what the flow pass fixed. The dash cancels (a landed punch, the dash-end cut 
 system owns the field of view (the vault: "one FOV owner sums layers"): I would take the old narrowing out, not add a
 third layer.
 
-### The dash is a little too strong
+### The dash is a little too strong: it goes too far
 
-You didn't say whether too far, too fast or too often, so here is what I'd move, a third of the way, not all of it:
+Your answer (2026-12-07): "the dash goes too far, particularly the running one with 100". So this is about distance,
+not speed or how often.
 
-- The running burst base 70 to **60**, its top speed 190 to **160**. From a normal run that's 115 to about 105 studs/s.
-- The boost after it, 1.5 times the run to **1.35**: you leave at about 68 instead of 75.
-- The standing dash 50 studs to **42**.
+**Where the distance comes from today, worked out from the code** (`Core/Moves.burstSpeed`, `dashExit`,
+`dashSpeedAt`; Movement.OverspeedDeceleration 25):
+
+- *Dashing at 100 studs/s.* The burst's average speed is 70 + 0.9 × 100 = 160 studs/s, so the dash itself covers
+  160 × 0.22 = **35 studs**, peaking at 250 studs/s on its first frame (taper 1.5). But that is only the start. A dash
+  leaves you at the fastest of three speeds: the speed you had, 30 % of the dash's, and 1.5 × the run. At 100 the
+  speed you had wins, so **you come out still at 100**, and from there you only lose 25 studs/s every second. It takes
+  2 s to coast back to the run of 50, and in those 2 s you travel another **150 studs**. In all, about **185 studs in
+  2.2 s**: roughly 75 studs further than if you had just run at 50 for the same time. That coast is the part that
+  feels too far, and it only happens when you start fast, which is why the running dash at 100 is the bad one.
+- *Dashing from a normal run (50).* Average 115 studs/s, so 25 studs in 0.22 s, then you leave at 75 (the boost) and
+  coast back to 50 in 1 s, about 62 studs. About **88 studs in 1.2 s** in all.
+- *The standing dash* is 50 studs in 0.2 s, and stops there.
+
+(If "with 100" meant you set the running speed to 100 on the Feel tab rather than reaching 100 in play, the numbers
+are the same: the dash is worked out from the speed you are moving at.)
+
+**What I'd change, a third of the way and not all of it** (latest proposal; replaces the one in my first draft):
+
+- **The exit stops keeping a speed above the boost.** Today the dash keeps whatever speed you had, however high. I'd
+  cap what it leaves you at to **1.7 × the run (85 studs/s)**: a dash never makes you faster than the boost allows,
+  but it doesn't brake you either below that. This is the main cut, and it is aimed at exactly the case you named.
+- **The burst grows less with speed:** base 70 to **60**, per-speed 0.9 to **0.7**, top 190 to **150**.
+- **The boost** 1.5 × the run to **1.35** (you leave a normal-run dash at about 68 instead of 75).
+- **The standing dash** 50 studs to **42**.
 - The cooldown stays 1.8 s.
 
-The windup in Beat 1 also weakens it a little by itself: it costs 0.08 s, and in that time you are readable and slower.
+What that gives:
+
+- At 100: the dash covers 130 × 0.22 = 29 studs, you leave at 85 and coast back to 50 in 1.4 s, about 95 studs. About
+  **124 studs instead of 185**: a third shorter.
+- From a normal run: 21 studs, then about 41 studs of coast. About **62 instead of 88**: three tenths shorter.
+- Standing: **42 instead of 50**.
+
+All five numbers go on the Feel tab, so you can move any of them in play. The exit cap is a new number
+(`Dash.ExitMax`, in units of the run speed) and needs a small code change in `Moves.dashExit` with a spec; the other
+four are existing settings. The windup in Beat 1 also weakens it a little by itself: it costs 0.08 s, and in that time
+you are readable and slower.
+
+### What the references show (measured 2026-12-07)
+
+I measured three videos before writing this section. Where the footage could not answer a question, I say so.
+
+- **The Strongest Battlegrounds, dash** (M1-combo video, 30 frames a second): there is **no visible windup**. On the
+  first frame of the dash a ring appears at the feet, and the body reaches its target about 0.3 s later. So the
+  dash windup you asked for is our own choice, not something the reference does. I'd still build it, because you
+  asked for it to be readable, but keep it short (0.08 s) so it stays a dodge.
+- **Heroes Battlegrounds, string finisher:** a short flash before contact, then the victim is **held about 0.2 s**
+  at contact, flashed white, then thrown far, and lying on the floor about 0.85 s after the hit. This supports Part 2:
+  a held beat at contact on the launching hit only, then a fast departure.
+- **Garou / Strongest Battlegrounds finishers:** they show the same shape (a hold at contact, then a fast throw), but
+  every clip in the finisher video is filmed from behind the attacker, so the victim's travel per frame **could not be
+  measured**. My two-thirds-in-the-first-third share for the knock (Part 2) is therefore still my estimate, not a
+  measurement. I'll check it against our own game in Studio, where I can read the position each frame.
 
 ---
 
@@ -223,12 +272,14 @@ the jump crouch and the clearer punch draw-backs.
 - Whether a longer freeze on launchers feels heavy or sluggish at your ping. The attacker sees it at contact (the
   client shows its own contact first), so it should feel crisp.
 - The camera kicks: some players dislike shake. I'd keep them small and add an option to turn them off.
-- I haven't measured the reference yet (step 1). If its curve differs from my two-thirds share, the reference wins.
+- The knock's speed curve: the references could not be measured side-on (see "What the references show"), so the
+  two-thirds share is still my estimate. I'll read our own knock frame by frame in Studio before building Part 2.
 
 ## Questions for you
 
-1. The dash being too strong: too far, too fast, or too often? My suggestion moves distance and speed a third of the
-   way down and leaves the cooldown.
+1. ~~The dash being too strong: too far, too fast, or too often?~~ Answered: too far, especially the running dash at
+   100. The cut is in "The dash is a little too strong": cap the exit at 1.7 x the run, a smaller burst, standing dash
+   42. Is a third shorter at 100 the right size of cut?
 2. The new combo windows: which pairings do you want, if any? (M1 in the dash windup, Space in the dash windup, M1 in
    the jump crouch, Shift in the jump crouch, or your own.)
 3. The longer freeze only on launching hits, with string hits 1 to 3 staying plain: agreed?
