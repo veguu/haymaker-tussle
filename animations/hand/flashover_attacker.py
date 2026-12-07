@@ -34,11 +34,11 @@ CLIP = "InfUlt"
 GO, APPEAR, HIT, BOOM, RELEASE, WIDE, END = 18, 41, 47, 101, 119, 143, 176
 SWITCH = 30  # hidden frame where the feet change from the stance to the punch's split (the body is not shown 18..41)
 
-# ---- the feet after the reappear: wide and low (the reference's "legs wide"). A rigid R6 leg lowers the hips only by
-# reaching out, and the knee rule keeps each foot behind its hip, so both go out to the side and a little back, about 1.2
-# studs from their hips (the hips drop about 0.55). The first try (rear foot 1.85 back) was out of a leg's reach: the leg lay
-# flat and floated 0.95. Root space (x right, z back); the angle turns the foot's toes out.
-SPLIT = {"Left Leg": ((-1.60, 0.60), 12), "Right Leg": ((1.50, 0.95), -24)}
+# ---- the feet after the reappear (build 2): a moderate split, the body kept over its feet. Build 1 lowered the whole body
+# to reach a 2.3-stud fist (feet 1.4 out, 38-degree lean): torso and legs made one falling 40-degree plank, thrown away.
+# Now the front (left) foot sits just outside and behind its hip, the rear foot back and out; the hips drop about 0.2 and
+# the arm's dig takes the fist down. Root space (x right, z back); the angle turns the toes out.
+SPLIT = {"Left Leg": ((-1.05, 0.20), 10), "Right Leg": ((1.15, 1.10), -24)}
 
 
 class SplitFeet(P.Feet):
@@ -74,29 +74,29 @@ class SplitFeet(P.Feet):
 STANCE = P.GUARD
 LIT = dict(STANCE, lean=8, turn=-16, fist=("guard", (0.02, 0.10, 0.06)), head=(2, 10))      # looks at the lit fist
 GO_DIP = dict(STANCE, lean=13, turn=-20, fwd=0.08, fist=("guard", (0.0, 0.0, 0.14)), head=(-2, 12))  # sinks to go
-COIL = dict(lean=31, bank=6, turn=-38, fwd=0.30, side=0.10,
-            fist=(18, -62, 0.95), left=(0.05, 0.15, -0.05), head=(14, 30))                 # fist at the hip, guard up
-CONTACT = dict(lean=36, bank=4, turn=22, fwd=0.55, side=-0.05,
-               fist=(-4, -13, 1.30), left=("aim", 28, -68, 0.95), head=(20, -14))           # dug in level under the ribs
-PRESS = dict(CONTACT, lean=37, turn=23, fwd=0.58, fist=(-4, -12, 1.36), head=(23, -16))
+COIL = dict(lean=18, bank=6, turn=-40, fwd=0.12, side=0.08,
+            fist=(18, -62, 0.95), left=(0.05, 0.15, -0.05), head=(16, 32))                 # fist at the hip, guard up
+CONTACT = dict(lean=24, bank=3, turn=20, fwd=0.34, side=-0.04,
+               fist=(-4, -17, 1.32), left=("aim", 28, -68, 0.95), head=(18, -14))          # dug in under the ribs
+PRESS = dict(CONTACT, lean=25.5, turn=22, fwd=0.37, fist=(-4, -16, 1.37), head=(21, -16))
 # the hold: the fist stays buried where the press leaves it (the target is held on it); the life is in the lean, the chest's
 # small turns, the head and the off arm, never in the fist
-DRIVE1 = dict(PRESS, lean=38, turn=22, fwd=0.59, fist=(-4, -12, 1.35), head=(26, -12))          # the weight keeps going in
-DRIVE2 = dict(PRESS, lean=38.5, turn=24, fwd=0.60, fist=(-4, -12, 1.35), left=("aim", 32, -64, 0.95), head=(28, -18))
-LOAD = dict(PRESS, lean=39, turn=23, fwd=0.61, fist=(-4, -12, 1.34), head=(30, -14))            # the heat builds: he leans on it
-FLINCH = dict(LOAD, lean=36.5, turn=24, fwd=0.59, bank=6, fist=(-4, -11, 1.36), head=(16, -19))  # the boom: shoulders jolt up
-THROUGH = dict(lean=26, bank=3, turn=34, fwd=0.50, side=-0.06,
-               fist=(-2, 22, 1.45), left=("aim", 36, -58, 0.95), head=(6, -22))             # the fist carries on up
-SETTLE = dict(THROUGH, lean=23, turn=33, fwd=0.46, fist=(-1, 19, 1.43), head=(0, -21))         # watches the throw
-LAST = dict(THROUGH, lean=20, turn=33, fwd=0.44, fist=(1, 16, 1.41), left=("aim", 33, -54, 0.93), head=(-9, -12))
+DRIVE1 = dict(PRESS, lean=26.5, turn=21, fwd=0.38, fist=(-4, -16, 1.36), head=(24, -12))         # the weight keeps going in
+DRIVE2 = dict(PRESS, lean=27, turn=23, fwd=0.39, fist=(-4, -16, 1.36), left=("aim", 32, -64, 0.95), head=(26, -18))
+LOAD = dict(PRESS, lean=27.5, turn=22, fwd=0.40, fist=(-4, -16, 1.35), head=(28, -14))           # the heat builds: he leans on it
+FLINCH = dict(LOAD, lean=25, turn=23, fwd=0.38, bank=5, fist=(-4, -15, 1.37), head=(15, -19))    # the boom: shoulders jolt up
+THROUGH = dict(lean=21, bank=2, turn=32, fwd=0.30, side=-0.05,
+               fist=(-2, 18, 1.45), left=("aim", 36, -58, 0.95), head=(4, -22))             # the fist carries on up
+SETTLE = dict(THROUGH, lean=20, turn=31, fwd=0.28, fist=(-1, 15, 1.43), head=(-1, -20))        # watches the throw
+LAST = dict(THROUGH, lean=18.5, turn=31, fwd=0.27, fist=(1, 13, 1.41), left=("aim", 33, -54, 0.93), head=(-7, -12))
 
 POSES = [
     (0, "STANCE", STANCE), (10, "LIT", LIT), (GO, "GO", GO_DIP),
     (APPEAR, "COIL (reappears)", COIL),
     (HIT, "CONTACT", CONTACT), (51, "PRESS", PRESS), (66, "DRIVE", DRIVE1), (84, "DRIVE", DRIVE2), (98, "LOAD", LOAD),
     (104, "FLINCH (boom)", FLINCH), (116, "LOAD", dict(LOAD, head=(26, -15))),
-    (RELEASE, "RELEASE", dict(LOAD, lean=38, head=(24, -16))), (131, "THROUGH", THROUGH), (WIDE + 8, "SETTLE", SETTLE),
-    (163, "WATCHES", dict(SETTLE, lean=21.5, turn=31, fist=(0, 18, 1.42), left=("aim", 35, -56, 0.94), head=(-6, -16))),
+    (RELEASE, "RELEASE", dict(LOAD, lean=26.5, head=(24, -16))), (131, "THROUGH", THROUGH), (WIDE + 8, "SETTLE", SETTLE),
+    (163, "WATCHES", dict(SETTLE, lean=19, turn=30, fist=(0, 14, 1.42), left=("aim", 35, -56, 0.94), head=(-5, -16))),
     (END, "HOLDS", LAST),
 ]
 # the strike: one breakdown, the fist ON the straight line from the coil to the contact (the plan: forward and up, no swing out)
