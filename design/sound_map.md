@@ -1,0 +1,65 @@
+# Sound map: the game's sound roles against the sounds the owner has marked good
+
+Written 2026-12-06 by Claude from `design/sound_verdicts.json` (every blind mark so far) and
+`src/shared/Config/SoundBank.luau` / `SoundCandidates.luau` (57 roles). Its purpose is to aim each sorting round at a real gap.
+Method, from the sound study: the owner hears a sound as one MOMENT (a leap, a landing, a heavy swing). Sounds are
+searched the owner's way (plain words, about 45 results deep), recorded, and sorted blind for that one named moment.
+"Good for X" below is the owner's own word in a mark, not my reading. A sound marked good for one moment is only a
+candidate for another until it is heard blind FOR that role: the same sound has been good in one role and bad in another.
+
+## 1. Roles already settled by the owner's ear (leave alone)
+
+- `fire_blast` (Inferno's fireball burst): FireHit, swapped in on 2026-12-06 (commit edbfa46, marked good for this role).
+  FireBurst2 and Explosion3 were marked good for it too: the private "Fireball sound pick" page asks which one to keep.
+- `trick_whoosh` (Trickster's feint): combat_weapon_whoosh4, swapped in the same day (marked good for this role).
+- `fire_launch`, `bruiser_quake`: the current sounds were marked good blind for their roles.
+- `m1_hit`, `m1_finish`, `ult_haymaker`: the owner's own picks from the punch rounds (2026-11-17).
+
+## 2. Good for the role, with one named fault (a fix, not a new search)
+
+- `bruiser_tackle`: good, "has a weird extra sound after initial hit": trim the extra sound, then re-mark.
+- `fire_launch`: good, "could use more impact". Ladders showed that reshaping a liked sound rarely helps, so leave
+  it unless the owner raises it again.
+
+## 3. Roles marked bad, with candidates already liked for that moment (one short blind round each, no new search)
+
+- `wind_pop` (Tempest gale step: he arrives in a gust). Bad now. Marked good for "leap / dash start" in round move1:
+  speed_woosh_cloth ("good for a dash attack, the initial leap"), dash1 ("dash leap"), dodge_sfx ("leap"),
+  woosh_2_t ("upwards leap"). Also cloth burst dash ("nice sfx but sounds like an impact rather than movement").
+- `dragon_wing` (one big wing stroke). Bad now. Nothing marked good for a wing yet; nearest by the owner's words:
+  dash_wind_burst ("wind from a big slash") and air_dash ("heavy thrown projectile, or someone knocked away").
+  A wing is its own moment: a round searched for "wing flap", "wings", "big wing" is the better route.
+
+## 4. Gaps: roles marked bad with nothing liked for that moment (each needs its own search and round)
+
+In order of how often the game plays them and how strongly the owner reacted:
+1. `beast_rake` (Beast's claw M1 string hit): bad; every swing offered was "swing, doesn't feel like a hit".
+   The moment is a claw HIT. Words: "claw", "claw hit", "scratch hit", "slash hit".
+2. `wind_twister`: bad, "no impact, sounds like a spinning twist thing rather than a strong tornado". Words: "tornado", "whirlwind".
+3. `dragon_roar`: bad, "sounds like ur breathing... we want it exaggerated". Words: "dragon roar", "roar", "monster roar".
+4. `ice_wall`: bad, "no impact". The moment is a wall of ice bursting up. Words: "ice", "ice break", "ice wall", "earth wall".
+5. `trick_pops`: ok, waiting for the owner's design answer (firecrackers become bombs, or only a bigger sound).
+
+## 5. Never judged blind (the owner has not heard these for their role)
+
+- Movement and combat: `dash`, `dash_charge`, `propel`, `launch`, `swing_heavy`, `punch_swing`, `punch_crack`,
+  `punch_hit`, `bump`, `ground_break`, `boom_low`, `boom_mid`, `ring_out`, `ice_whoosh`, `ice_shatter`, `ice_freeze`,
+  `ult_ready`, `ult_bed`, footsteps (6 surfaces).
+  Ready candidates from round move1: "heavy punch swing" for `swing_heavy` / `punch_swing` (heavy_woosh_h,
+  woosh_dash_cloth2, whoosh_lo_long04); "dash leap" for `dash` (see section 3). The landing sounds
+  (cloth_swoosh_tarv "landing, maybe a roll"; land_81710345021728) have no role yet.
+- Ultimates still in `SoundCandidates`: `ult_barrage`, `ult_release` (option A playing until picked).
+
+## 6. The interface: the biggest gap by count
+
+All 17 menu sounds offered were judged: 0 good, 5 ok, 12 bad, "too retro sounding" ten times. The game's own UI
+sounds (`ui_*`, `cd_*`, `round_go`, `last_*`, `skill_ready`) were made by script for the mockup. Before a round:
+the owner's open answers (countdown as voice, sounds or both; soft and friendly or sharp and punchy; a sound on hover?).
+
+## Suggested order of rounds
+
+1. Heavy punch landing (queued now: it answers "no impact" for the core hit, and `punch_hit`/`punch_crack` were never judged).
+2. `wind_pop` and `swing_heavy` from sounds already liked: one short blind round, no Studio search, no new recording.
+3. `beast_rake`: claw hits (a whole kit's M1 string depends on it).
+4. The interface set, after the owner answers its questions.
+5. `wind_twister`, `dragon_roar`, `dragon_wing`, `ice_wall`: one round each.
