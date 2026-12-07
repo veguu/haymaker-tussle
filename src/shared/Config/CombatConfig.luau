@@ -57,6 +57,11 @@ local CombatConfig = {
 		-- Landing faster than RunSpeed (out of a propulsion): traction takes the speed down to this many times RunSpeed at
 		-- once, and the rest coasts off as usual.
 		LandingCarry = 1.15,
+		-- A HARD LANDING (2026-12-07, design/push-dash-plan.md, the Saitama landing): coming down faster than this
+		-- (studs/s, falling) the body drops into a crouch for a beat: its running speed is cut to HardLandKeep of
+		-- itself, and dust lifts round the feet. On the Feel tab.
+		HardLandFallSpeed = 75,
+		HardLandKeep = 0.5,
 		-- Being knocked back. The launch fades by KnockbackDecay studs/s every second on its own. Holding
 		-- movement AGAINST the launch adds KnockbackResist x Acceleration to that: the way to save yourself
 		-- near an edge. It only works once the hitstun has let go of you.
@@ -244,6 +249,19 @@ local CombatConfig = {
 		-- The fast part, for the dash punch, the endlag and the effects: until the push has fallen to this many
 		-- times the running speed.
 		PushFastShare = 1.5,
+		-- THE WALL PUSH-OFF (2026-12-07, the owner: "Build all six"; the Igris pillar kick). A pushed body still in its
+		-- fast part that meets a wall while you steer away from it is pushed off the wall that way, at the push's top
+		-- speed times WallPushKeep, with a white shockwave at the wall. WallPushes per dash.
+		WallPushOn = 1,
+		WallPushKeep = 0.9,
+		WallPushMinDot = 0.25, -- how far away from the wall the keys must point (0 along it, 1 straight out)
+		WallPushReach = 3.5, -- studs ahead of the body's middle that count as meeting the wall
+		WallPushes = 1,
+		-- A SHARP TURN in a push: turning this many degrees within TurnBurstSeconds, going at least TurnBurstSpeed,
+		-- sets off a small shockwave the new way (the Igris arcs). Seen by everyone.
+		TurnBurstDegrees = 30,
+		TurnBurstSeconds = 0.25,
+		TurnBurstSpeed = 90,
 		-- 0: the dash reads its speed curve at the start of each movement step, as it always has. That is too fast for
 		-- the whole step, so it arrives early: 0.18 s for a 0.22 s dash at 60 frames a second, 0.15 s at 13.
 		-- 1: it holds the speed that keeps it ON the curve (Moves.dashPace), so it takes its own time at any frame
@@ -300,6 +318,13 @@ local CombatConfig = {
 		-- 1.15 s by its fade alone; before the 2026-12-06 balance pass a 154 launch locked for 2.1 s).
 		MaxSeconds = 0.9,
 		ServerSlack = 0.1, -- seconds the server lets go early, so a client that was right is never refused for lag
+		-- THE WALL STICK (2026-12-07, the Igris crater): a knocked body still going at least this fast (studs/s) that
+		-- meets a wall head-on (WallStickFacing: 1 straight in, 0 along it) stays in it for WallStickSeconds, with
+		-- debris and dust, then drops.
+		WallStickSpeed = 55,
+		WallStickFacing = 0.5,
+		WallStickSeconds = 0.4,
+		WallStickReach = 3,
 	},
 
 	-- F. Hold to block: slow, no ordinary knockback, no attacks. M1 while blocking tries a COUNTER: it must
@@ -978,6 +1003,12 @@ local CombatConfig = {
 		DashFov = 6, -- degrees taken off during a dash
 		Ease = 6, -- how fast the view follows, per second
 		HitShakeLaunch = 130, -- a hit this strong gives the full shake
+		-- THE PULL-BACK (2026-12-07, the Boros wide shot): a hit launching at least this hard widens the view of the
+		-- one who threw it and the one it hit by PullBackFov degrees, out fast and back over PullBackSeconds, so you see
+		-- the body cross the screen. Off with the shake setting.
+		PullBackFromLaunch = 70,
+		PullBackFov = 12,
+		PullBackSeconds = 0.45,
 	},
 
 	-- Numbers of the OLD game that the rework changes. They are written over GameConfig when the game

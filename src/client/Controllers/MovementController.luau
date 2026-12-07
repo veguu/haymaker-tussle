@@ -356,6 +356,12 @@ function MovementController:_bind(
 	local airSeconds = 0 -- how long since the floor
 	local pushX, pushZ = 0, 0 -- what punches thrown in the air are still pushing with
 	local pushGraceUntil = 0
+	-- THE WALL PUSH-OFF: how many this push dash has left (Dash.WallPushes). THE WALL STICK: held in a wall until
+	-- `untilAt`, where it hit. A HARD LANDING reads the last step's falling speed (a landing step has already lost it).
+	local pushOffsLeft = 0
+	local stuck: { untilAt: number, at: CFrame }? = nil
+	local prevFall = 0
+	local wallStuckRemote = Net.client("WallStuckRequest")
 	local lift = 0 -- a punch's small lift, waiting for this step's velocity
 	local punchRequested = false
 	local punchIsUppercut = false -- only an uppercut gives the falling lift
@@ -845,6 +851,9 @@ function MovementController:_bind(
 		glide = nil
 		lunge = nil
 		state = Momentum.push(state, dir.X, dir.Z, spec)
+		pushOffsLeft = (CombatConfig :: any).Dash.WallPushes
+		-- the body needs a moment to catch up with the push going in: that is not a wall
+		pushGraceUntil = os.clock() + (CombatConfig :: any).Dash.PushOnset + PUSH_GRACE_SECONDS
 	end
 	-- ONE push: the body takes this velocity now, and from here it is an ordinary flight under gravity,
 	-- steered like any jump (the aimed propulsion). Nothing writes its speed again.
@@ -977,6 +986,18 @@ function MovementController:_bind(
 		end
 		local grounded = humanoid.FloorMaterial ~= Enum.Material.Air
 		local hud = self.Hud
+		local fallNow = -root.AssemblyLinearVelocity.Y
+		local fellAt = math.max(prevFall, fallNow)
+		prevFall = fallNow
+		-- Stuck in a wall by a knock: held where it hit, then it drops (CombatConfig.Knock.WallStick*).
+		if stuck then
+			if os.clock() < stuck.untilAt and humanoid.Health > 0 then
+				root.AssemblyLinearVelocity = Vector3.zero
+				root.CFrame = stuck.at
+				return
+			end
+			stuck = nil
+		end
 		local flatVelocity = root.AssemblyLinearVelocity
 		hud.speed = Vector3.new(flatVelocity.X, 0, flatVelocity.Z).Magnitude
 		if Players.LocalPlayer:GetAttribute("HT_NoCooldowns") == true then
@@ -1296,6 +1317,14 @@ function MovementController:_bind(
 		if airRun then
 			airRun.t += dt
 			if grounded and airRun.t >= LAND_CHECK_SECONDS then
+				-- A HARD LANDING: a beat in a crouch, half the running speed gone (Moves.landingKeep).
+				local keep = Moves.landingKeep(CombatConfig.Movement, fellAt)
+				if keep < 1 then
+					local crouched = table.clone(state)
+					crouched.speed = state.speed * keep
+					crouched.push = nil
+					state = crouched
+				end
 				if airRun.keep then
 					state = Momentum.landed(state, cfg)
 					-- Traction: a landing faster than running speed is taken down to near it.
@@ -1954,6 +1983,72 @@ function MovementController:_bind(
 			end
 			l.lastAt = now
 			lungeX, lungeZ = l.x, l.z
+		end
+		-- THE WALL PUSH-OFF (Core/Moves.wallPushOff): a push dash still fast that meets a wall, with the keys
+		-- pointing away from it, is pushed off it that way.
+		local dashCfg = (CombatConfig :: any).Dash
+		local pushing = state.push
+		if
+			pushing
+			and pushing.carried
+			and pushOffsLeft > 0
+			and (dashCfg.WallPushOn or 0) >= 0.5
+			and state.speed >= pushing.run * dashCfg.PushFastShare
+		then
+			local ahead = Vector3.new(state.headingX, 0, state.headingZ)
+				* (dashCfg.WallPushReach + state.speed * dt)
+			local hit = workspace:Raycast(root.Position, ahead, solidParams())
+			if hit and math.abs(hit.Normal.Y) < 0.5 then
+				local dx, dz, speed = Moves.wallPushOff(
+					dashCfg,
+					state.speed,
+					pushing.to,
+					hit.Normal.X,
+					hit.Normal.Z,
+					inputX,
+					inputZ
+				)
+				if dx and dz and speed then
+					pushOffsLeft -= 1
+					state = Momentum.push(state, dx, dz, {
+						to = speed,
+						rate = speed / math.max(dashCfg.PushOnset, 1 / 240),
+						run = pushing.run,
+						drag = pushing.drag,
+						perSpeed = pushing.perSpeed,
+					})
+					pushGraceUntil = now + dashCfg.PushOnset + PUSH_GRACE_SECONDS
+					fx:WallPushOff(hit.Position, hit.Normal, Vector3.new(dx, 0, dz))
+					wantX, wantZ = Momentum.velocity(state, travelShare)
+				end
+			end
+		end
+		-- THE WALL STICK (Core/Moves.wallSticks): a knock fast and head-on into a wall holds the body in it.
+		do
+			local knockCfg = (CombatConfig :: any).Knock
+			local kx, kz = state.knockX or 0, state.knockZ or 0
+			local ks = math.sqrt(kx * kx + kz * kz)
+			if ks >= knockCfg.WallStickSpeed then
+				local hit = workspace:Raycast(
+					root.Position,
+					Vector3.new(kx, 0, kz) / ks * (knockCfg.WallStickReach + ks * dt),
+					solidParams()
+				)
+				if
+					hit
+					and math.abs(hit.Normal.Y) < 0.5
+					and Moves.wallSticks(knockCfg, kx, kz, hit.Normal.X, hit.Normal.Z)
+				then
+					state = Momentum.stopped(state)
+					stuck = { untilAt = now + knockCfg.WallStickSeconds, at = root.CFrame }
+					fx:WallStick(character, hit.Position, hit.Normal)
+					if wallStuckRemote then
+						wallStuckRemote:FireServer()
+					end
+					wantX, wantZ = 0, 0
+					steerX, steerZ, pushX, pushZ, lungeX, lungeZ = 0, 0, 0, 0, 0, 0
+				end
+			end
 		end
 		local totalX, totalZ = wantX + steerX + pushX + lungeX, wantZ + steerZ + pushZ + lungeZ
 		local wanted = math.sqrt(totalX * totalX + totalZ * totalZ)

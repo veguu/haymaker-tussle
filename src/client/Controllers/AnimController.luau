@@ -697,6 +697,40 @@ local function stepRoom(model: Model, root: BasePart): number
 	return if room == math.huge then 0 else math.clamp(room, 0, 5)
 end
 
+-- A push dash turning hard: heading through Dash.TurnBurstDegrees inside Dash.TurnBurstSeconds, at
+-- Dash.TurnBurstSpeed or more, sets off FxController:TurnBurst. One heading kept per body, renewed as it ages.
+local turns: { [Model]: { x: number, z: number, at: number, burstAt: number } } = setmetatable(
+	{},
+	{ __mode = "k" }
+) :: any
+local function watchTurn(model: Model, velocity: Vector3, now: number)
+	local dash = (CombatConfig :: any).Dash
+	local flat = Vector3.new(velocity.X, 0, velocity.Z)
+	local speed = flat.Magnitude
+	local memo = turns[model]
+	if speed < dash.TurnBurstSpeed then
+		if memo then
+			memo.at = -math.huge
+		end
+		return
+	end
+	local way = flat / speed
+	if not memo or now - memo.at > dash.TurnBurstSeconds then
+		turns[model] =
+			{ x = way.X, z = way.Z, at = now, burstAt = if memo then memo.burstAt else -math.huge }
+		return
+	end
+	local cos = memo.x * way.X + memo.z * way.Z
+	if
+		cos <= math.cos(math.rad(dash.TurnBurstDegrees))
+		and now - memo.burstAt > dash.TurnBurstSeconds * 2
+	then
+		memo.burstAt = now
+		memo.x, memo.z, memo.at = way.X, way.Z, now
+		Knit.GetController("FxController"):TurnBurst(model, way)
+	end
+end
+
 local function updateFighter(model: Model, dt: number)
 	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local humanoid = model:FindFirstChildOfClass("Humanoid")
@@ -907,7 +941,12 @@ local function updateFighter(model: Model, dt: number)
 	then
 		local still = 1 - clamp01(speed / cfg.LandFullStillSpeed)
 		land:Play(KICK_FADE, math.max(still, cfg.LandWeightMin), 1)
+		-- A HARD landing (Core/Moves.landingKeep): heavy dust under it too.
+		if -fighter.lastRise >= CombatConfig.Movement.HardLandFallSpeed then
+			Knit.GetController("FxController"):HardLanding(model, -fighter.lastRise)
+		end
 	end
+	watchTurn(model, velocity, now)
 	fighter.wasAirborne = airborne
 	fighter.lastRise = velocity.Y
 

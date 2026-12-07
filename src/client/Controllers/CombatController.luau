@@ -845,6 +845,16 @@ function CombatController:KnitStart()
 							flash(target)
 						end
 						anim:HitLanded(attacker, target, strength, step, nil, felt)
+						-- THE PULL-BACK: a launching hit you threw or took widens the view (CombatConfig.Camera).
+						local camCfg = (CombatConfig :: any).Camera
+						local me = player.Character
+						if
+							strength >= camCfg.PullBackFromLaunch
+							and me
+							and (attacker == me or target == me)
+						then
+							fx:PullBack(strength / camCfg.PullBackFromLaunch - 0.5)
+						end
 						-- A kit's attack skill lands with its own hit, in its kit's look.
 						local swing = anim:LastSwing(attacker)
 						if swing and (Abilities.KitSwings :: any)[swing] then

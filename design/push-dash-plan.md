@@ -276,3 +276,14 @@ mechanic (the wall push-off) is yours to say yes or no to.
 
 How you'd judge it all is the same check as above, at real speed from the game camera: does the release look
 *sudden* against a readable load, and does the end of every motion (the skid, the crater, the landing) take its time?
+
+## The six, built (2026-12-07)
+
+All six are in code and pass the checks. They are not play-tested yet; this section is updated after the Studio visit.
+
+1. **Floor streak and bursts.** A push dash now hands its top speed (against Dash.PushMax) to FxController:PropelGust. That sizes the kick-off and draws a white ribbon under each foot for the fast part of the push. A turn of 30 degrees or more within 0.25 s, at 90 studs/s or faster, sets off a small white shockwave and floor scuff (AnimController watches every body, so everyone sees everyone's turns).
+2. **Kick-off dust.** The push's StepBurstFx is the heavy kind and is sized by the push, not by the old charge.
+3. **Wall push-off.** A push still at 1.5x running speed or more that meets a wall, with the keys pointing at least a quarter away from it, is pushed off along the keys at 90% of its speed. It gets a white shockwave off the wall, thrown grit and a small camera kick. There is one push-off per dash (Dash.WallPushes).
+4. **Wall stick.** A knock of 55 studs/s or more that meets a wall head-on (facing at least 0.5) holds the body there for 0.4 s, then it drops. The body's own client holds it and asks the server (WallStuckRequest, no arguments). The server checks for a recent knock and a real wall, then tells everyone (WallStuck). Dummies stick on the server. The effect is rubble thrown from the wall, dust, a bump, a heavy thud and a camera kick within 80 studs.
+5. **Hard landing.** A fall of 75 studs/s or faster keeps half the running speed on landing and throws heavy floor dust sized by the fall. The body pose is still the old Land clip, so a deep landing crouch made in Blender is still owed.
+6. **Pull-back.** A hit launching at 70 or more, which you threw or took, widens the view: 6 degrees at 70, 12 at 105, at most 18. It goes out in the first fifth of 0.45 s and eases home. It is off with the shake setting.

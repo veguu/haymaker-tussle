@@ -39,6 +39,8 @@ local SwingTrailFx = require(script.Parent.Parent.Fx.SwingTrailFx)
 -- The four kits' M1 effects, library textures only (design/kits/m1_vfx_blueprint_v1.md).
 local M1Play = require(script.Parent.Parent.Fx.M1.M1Play)
 local KitFx = require(script.Parent.Parent.Fx.Kits.KitFx)
+local Crater = require(script.Parent.Parent.Fx.Kits.Crater)
+local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 
 local cfg = GameConfig.Effects
 local ROCK = Color3.fromRGB(120, 112, 104)
@@ -68,6 +70,8 @@ local dashFov = 0
 -- The rework's own share of the view (MoveController: wider with real speed, narrower while a dash is charged
 -- or flying), blended into one number there and added here with the rest.
 local speedFov = 0
+-- The pull-back on a launching hit (FxController:PullBack), in degrees: one more term every sum here adds.
+local pullFov = 0
 local DASH_ZOOM_IN_SECONDS = 0.1
 -- The charge: its sound (sped up as it builds), how far along it is, and whether the view is trembling.
 local chargeSound: Sound? = nil
@@ -85,7 +89,7 @@ function FxController:KitSpecial(character: Model, skillId: string, way: Vector3
 	KitFx.play(character, skillId, way)
 end
 
-function FxController:PropelGust(character: Model, seconds: number?, power: number?)
+function FxController:PropelGust(character: Model, seconds: number?, power: number?, push: number?)
 	local length = seconds or GameConfig.Movement.PropelSeconds
 	propelEnds[character] = os.clock() + length
 	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart? -- lihfolk-ignore: findfirstchild-chain (a type cast, nil-checked on the next line)
@@ -96,14 +100,26 @@ function FxController:PropelGust(character: Model, seconds: number?, power: numb
 	DashFx.play(character, length, charge)
 	-- The burst on the floor it pushes off from (nothing in the air): bigger and plainer to see the more
 	-- the dash was charged.
-	local dashSize, dashShow = MoveFxScale.ofShare(MoveFxConfig, charge)
-	StepBurstFx.play(root.Position, dashSize, false, dashShow)
+	-- A push dash (design/push-dash-plan.md) sizes them by the push instead: `push` is its top speed against
+	-- Dash.PushMax, 0 to 1. The kick-off is the push's whole weight, so its dust is the heavy kind.
+	local share = if push then math.clamp(push, 0, 1) else charge
+	local dashSize, dashShow = MoveFxScale.ofShare(MoveFxConfig, share)
+	StepBurstFx.play(root.Position, dashSize, push ~= nil, dashShow)
+	if push then
+		-- THE FLOOR STREAK: a ribbon under each foot for the fast part of the push.
+		for _, name in { "Left Leg", "Right Leg" } do
+			local leg = character:FindFirstChild(name)
+			if leg and leg:IsA("BasePart") then
+				AirFx.ribbon(leg, length, 0.7 * dashSize, 0.35)
+			end
+		end
+	end
 	-- A dash charged at least this much sets off with a shockwave (Fx/AirFx), bigger and plainer the more it was
 	-- charged; a tap dash has none, so the two never look alike.
 	local velocity = root.AssemblyLinearVelocity
 	local level = Vector3.new(velocity.X, 0, velocity.Z)
 	local way = if level.Magnitude > 1 then level.Unit else root.CFrame.LookVector
-	if charge >= MoveFxConfig.BoomFromCharge then
+	if share >= MoveFxConfig.BoomFromCharge then
 		AirFx.boom(root.Position, way, dashSize, dashShow)
 	end
 	-- What makes this kit's dash its own: its small coloured pieces (Fx/DashDetailFx). Nothing for a kit with none.
@@ -196,7 +212,7 @@ function FxController:DashZoom(seconds: number, power: number?)
 	end
 	local name = "HT_DashZoom"
 	RunService:UnbindFromRenderStep(name)
-	local baseFov = self._baseFov or (camera.FieldOfView - kickFov - dashFov - speedFov)
+	local baseFov = self._baseFov or (camera.FieldOfView - kickFov - dashFov - speedFov - pullFov)
 	self._baseFov = baseFov
 	local started = os.clock()
 	local peak = cfg.DashFovPunch * (1 + cfg.DashFovChargeBonus * math.clamp(power or 0, 0, 1))
@@ -208,12 +224,12 @@ function FxController:DashZoom(seconds: number, power: number?)
 		local t = os.clock() - started
 		if t >= seconds then
 			dashFov = 0
-			camera.FieldOfView = baseFov + kickFov + speedFov
+			camera.FieldOfView = baseFov + kickFov + speedFov + pullFov
 			RunService:UnbindFromRenderStep(name)
 			return
 		end
 		dashFov = peak * ease(t / DASH_ZOOM_IN_SECONDS) * ease((seconds - t) / (seconds * 0.6))
-		camera.FieldOfView = baseFov + kickFov + dashFov + speedFov
+		camera.FieldOfView = baseFov + kickFov + dashFov + speedFov + pullFov
 	end)
 end
 
@@ -232,10 +248,10 @@ function FxController:SetViewOffset(degrees: number)
 	then
 		return
 	end
-	local baseFov = self._baseFov or (camera.FieldOfView - kickFov - dashFov - speedFov)
+	local baseFov = self._baseFov or (camera.FieldOfView - kickFov - dashFov - speedFov - pullFov)
 	self._baseFov = baseFov
 	speedFov = degrees
-	camera.FieldOfView = baseFov + kickFov + dashFov + speedFov
+	camera.FieldOfView = baseFov + kickFov + dashFov + speedFov + pullFov
 end
 
 --- A puff of the propel's wind behind a punch thrown in the air, level with the body. It has no sound of
@@ -463,7 +479,7 @@ function FxController:CameraKick(size: number)
 	self._kick = { size = size, at = os.clock() }
 	local name = "HT_CameraKick"
 	RunService:UnbindFromRenderStep(name)
-	local baseFov = self._baseFov or (camera.FieldOfView - kickFov - dashFov - speedFov)
+	local baseFov = self._baseFov or (camera.FieldOfView - kickFov - dashFov - speedFov - pullFov)
 	self._baseFov = baseFov
 	local started = os.clock()
 	-- After the lock-on camera, which replaces the stock camera's view at Camera + 1.
@@ -471,7 +487,7 @@ function FxController:CameraKick(size: number)
 		local share = (os.clock() - started) / cfg.KickShakeSeconds
 		if share >= 1 then
 			kickFov = 0
-			camera.FieldOfView = baseFov + dashFov + speedFov
+			camera.FieldOfView = baseFov + dashFov + speedFov + pullFov
 			RunService:UnbindFromRenderStep(name)
 			return
 		end
@@ -483,7 +499,110 @@ function FxController:CameraKick(size: number)
 			0
 		)
 		kickFov = cfg.KickFovPunch * size * left
-		camera.FieldOfView = baseFov + kickFov + dashFov + speedFov
+		camera.FieldOfView = baseFov + kickFov + dashFov + speedFov + pullFov
+	end)
+end
+
+--- THE WALL PUSH-OFF (design/push-dash-plan.md): a push dash kicked off a wall at `at` (its face along `normal`),
+--- leaving along `way`. A white shockwave off the wall, grit thrown from it, a hard gust of sound.
+function FxController:WallPushOff(at: Vector3, normal: Vector3, way: Vector3)
+	local off = at + normal * 0.5
+	AirFx.boom(off, way, 1, 1)
+	Crater.throw(off, 4, 22, 0.6)
+	AirFx.puff(off, normal, 0.8, 0.8)
+	local mine = Players.LocalPlayer.Character
+	local root = mine and mine:FindFirstChild("HumanoidRootPart")
+	if root and root:IsA("BasePart") then
+		Sfx.play("dash", root, PITCH_VARY, { pitch = 0.95, volume = 0.9, cut = 0.45 })
+	end
+	self:CameraKick(0.35)
+end
+
+--- A dash push turning hard (heading through Dash.TurnBurstDegrees inside Dash.TurnBurstSeconds): a small white
+--- shockwave along the new way and a scuff of floor dust. AnimController sees the turn, for every fighter.
+function FxController:TurnBurst(character: Model, way: Vector3)
+	local root = character:FindFirstChild("HumanoidRootPart")
+	if not root or not root:IsA("BasePart") or way.Magnitude < 0.01 then
+		return
+	end
+	local size, show = MoveFxScale.ofSpeed(MoveFxConfig, root.AssemblyLinearVelocity.Magnitude)
+	AirFx.boom(root.Position, way, size * 0.7, show)
+	StepBurstFx.play(root.Position, size * 0.6, false, show)
+end
+
+--- A body come down hard (falling at least Movement.HardLandFallSpeed): heavy floor dust, sized by the fall.
+function FxController:HardLanding(character: Model, fall: number)
+	local root = character:FindFirstChild("HumanoidRootPart")
+	if not root or not root:IsA("BasePart") then
+		return
+	end
+	local size, show = MoveFxScale.ofSpeed(MoveFxConfig, fall)
+	StepBurstFx.play(root.Position, size, true, show)
+	if character == Players.LocalPlayer.Character then
+		self:CameraKick(0.25 * show)
+	end
+end
+
+local stuckShown: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
+
+--- THE WALL STICK: a knocked body held in the wall it hit at `at` (the wall's face along `normal`). The wall
+--- breaks around it: rubble thrown out of it, dust, a heavy thud. Shown once per stick, whoever says so first
+--- (the body's own client at once, everyone else from the server's WallStuck).
+function FxController:WallStick(character: Model, at: Vector3, normal: Vector3)
+	local now = os.clock()
+	if now - (stuckShown[character] or -math.huge) < CombatConfig.Knock.WallStickSeconds then
+		return
+	end
+	stuckShown[character] = now
+	local front = at + normal * 0.6
+	Crater.throw(front, 7, 26, 0.9)
+	AirFx.puff(front, normal, 1.2, 1)
+	AirFx.bump(front, 1.3, 1)
+	local root = character:FindFirstChild("HumanoidRootPart")
+	if root and root:IsA("BasePart") then
+		hitSound(root, 90)
+	end
+	local camera = workspace.CurrentCamera
+	if camera and (camera.CFrame.Position - at).Magnitude < 80 then
+		self:CameraKick(0.6)
+	end
+end
+
+--- THE PULL-BACK: a launching hit you are in widens the view for a moment (CombatConfig.Camera.PullBack*), so the
+--- throw reads at full size. Off with the screen-shake setting.
+function FxController:PullBack(share: number)
+	local camera = workspace.CurrentCamera
+	if not camera or Knit.GetController("MenuController"):GetSetting("shake") == false then
+		return
+	end
+	local character = Players.LocalPlayer.Character
+	if
+		camera.CameraType == Enum.CameraType.Scriptable
+		or (character and character:GetAttribute("HT_Ultimate") ~= nil)
+	then
+		return
+	end
+	local camCfg = (CombatConfig :: any).Camera
+	local seconds = camCfg.PullBackSeconds
+	local peak = camCfg.PullBackFov * math.clamp(share, 0, 1.5)
+	local name = "HT_PullBack"
+	RunService:UnbindFromRenderStep(name)
+	local baseFov = self._baseFov or (camera.FieldOfView - kickFov - dashFov - speedFov - pullFov)
+	self._baseFov = baseFov
+	local started = os.clock()
+	RunService:BindToRenderStep(name, Enum.RenderPriority.Camera.Value + 2, function()
+		local t = (os.clock() - started) / seconds
+		if t >= 1 then
+			pullFov = 0
+			camera.FieldOfView = baseFov + kickFov + dashFov + speedFov
+			RunService:UnbindFromRenderStep(name)
+			return
+		end
+		-- out fast (the first fifth), then eased home
+		local out = math.min(t / 0.2, 1)
+		local back = 1 - math.max(t - 0.2, 0) / 0.8
+		pullFov = peak * (1 - (1 - out) ^ 3) * back * back * (3 - 2 * back)
+		camera.FieldOfView = baseFov + kickFov + dashFov + speedFov + pullFov
 	end)
 end
 
@@ -1243,6 +1362,20 @@ function FxController:KnitStart()
 						)
 						Sfx.play("punch_crack", root, PITCH_VARY, { pitch = 1.6, volume = 0.7 })
 					end
+				end
+			end)
+		end
+		-- THE WALL STICK, for everyone (the body's own client has already shown it: WallStick shows it once).
+		local wallStuck = Net.client("WallStuck")
+		if wallStuck then
+			wallStuck.OnClientEvent:Connect(function(character: any, at: any, normal: any)
+				if
+					typeof(character) == "Instance"
+					and character:IsA("Model")
+					and typeof(at) == "Vector3"
+					and typeof(normal) == "Vector3"
+				then
+					self:WallStick(character, at, normal)
 				end
 			end)
 		end

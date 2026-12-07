@@ -231,7 +231,8 @@ function MoveController:KnitStart()
 		now: number,
 		seconds: number,
 		power: number,
-		plain: boolean?
+		plain: boolean?,
+		push: number?
 	)
 		dashReadyAt = now + cfg.Dash.Cooldown
 		dashUntil = now + seconds
@@ -240,7 +241,7 @@ function MoveController:KnitStart()
 		-- (with its flight: a kit skill may cut the dash's end, Input.DashEndCancels)
 		endlag:Start("Dash", nil, if plain then seconds else nil)
 		movement.Propelled:Fire()
-		fx:PropelGust(character, seconds, power)
+		fx:PropelGust(character, seconds, power, push)
 	end
 
 	-- Is anyone within reach just ahead of a dash punch?
@@ -342,7 +343,7 @@ function MoveController:KnitStart()
 			-- the fast part: for the effects, the dash punch and its timing
 			local fast = onset
 				+ Moves.pushSeconds(cfg.Dash, to, runSpeed * cfg.Dash.PushFastShare, runSpeed)
-			dashStarted(character, now, fast, power, true)
+			dashStarted(character, now, fast, power, true, to / cfg.Dash.PushMax)
 			plainDashUntil, plainDashSpeed = now + fast, to
 			send("move", "dash", dir)
 			return

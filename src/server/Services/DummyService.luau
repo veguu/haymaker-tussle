@@ -45,6 +45,7 @@ local Combat = require(ReplicatedStorage.Shared.Core.Combat)
 local Legs = require(ReplicatedStorage.Shared.Core.Legs)
 local DiveKick = require(ReplicatedStorage.Shared.Core.DiveKick)
 local Momentum = require(ReplicatedStorage.Shared.Core.Momentum)
+local Moves = require(ReplicatedStorage.Shared.Core.Moves)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Round = require(ReplicatedStorage.Shared.Core.Round)
 local Pond = require(ReplicatedStorage.Shared.Core.Pond)
@@ -113,6 +114,9 @@ type Dummy = {
 	state: Momentum.State,
 	lastHit: number,
 	busySince: number?,
+	-- THE WALL STICK (CombatConfig.Knock.WallStick*): knocked into a wall, it is held there until this time.
+	stuckUntil: number?,
+	stuckAt: CFrame?,
 	requested: boolean,
 	slammed: boolean?,
 	stationary: boolean,
@@ -971,6 +975,15 @@ local function stepDummy(
 	now: number,
 	dt: number
 )
+	-- Stuck in a wall by a knock: held where it hit until the stick is over, then it drops.
+	if dummy.stuckUntil then
+		if now < dummy.stuckUntil and dummy.stuckAt then
+			root.AssemblyLinearVelocity = Vector3.zero
+			root.CFrame = dummy.stuckAt
+			return
+		end
+		dummy.stuckUntil, dummy.stuckAt = nil, nil
+	end
 	local grounded = humanoid.FloorMaterial ~= Enum.Material.Air
 	local air = dummy.model:GetAttribute("HT_Air")
 	-- Touching down (its links read this: near the edge it may dash back in, design/bot-links-plan.md).
@@ -1236,6 +1249,35 @@ local function stepDummy(
 		nil,
 		(botCfg :: any).TopSpeed
 	)
+	-- THE WALL STICK: a knock fast and head-on into a wall holds it there (Core/Moves.wallSticks).
+	do
+		local knock = (CombatConfig :: any).Knock
+		local kx, kz = dummy.state.knockX or 0, dummy.state.knockZ or 0
+		local ks = math.sqrt(kx * kx + kz * kz)
+		if ks >= knock.WallStickSpeed then
+			local params = RaycastParams.new()
+			params.FilterType = Enum.RaycastFilterType.Exclude
+			params.FilterDescendantsInstances = CollectionService:GetTagged(Combatants.TAG)
+			params.RespectCanCollide = true
+			local hit = workspace:Raycast(
+				root.Position,
+				Vector3.new(kx, 0, kz) / ks * (knock.WallStickReach + ks * dt),
+				params
+			)
+			if
+				hit
+				and math.abs(hit.Normal.Y) < 0.5
+				and Moves.wallSticks(knock, kx, kz, hit.Normal.X, hit.Normal.Z)
+			then
+				dummy.state = Momentum.stopped(dummy.state)
+				dummy.stuckUntil = now + knock.WallStickSeconds
+				dummy.stuckAt = root.CFrame
+				root.AssemblyLinearVelocity = Vector3.zero
+				Knit.GetService("KnockbackService"):WallStuck(dummy.model)
+				return
+			end
+		end
+	end
 	-- Throwing M1s: running, no faster than Punch.MoveSpeed (Combat.stringSpeed).
 	if grounded and (dummy.state.propelLeft or 0) <= 0 then
 		local capped = Combat.stringSpeed(punchCfg, dummy.state.speed, dummy.punchedAt, now)

@@ -136,6 +136,67 @@ function Moves.pushDistance(cfg: any, from: number, to: number, run: number): nu
 	return run * t + math.max(over, 0)
 end
 
+--- THE WALL PUSH-OFF: a pushed body going `speed` (its push's top `pushTo`) has met a wall whose face points along
+--- (normalX, normalZ) (out of the wall, toward the body), with the keys held along (inputX, inputZ). It is pushed
+--- off the wall the way the keys point if they point away from it by at least `cfg.WallPushMinDot`: returns the
+--- new direction and speed. Nil when the keys don't point away (the wall simply stops it).
+function Moves.wallPushOff(
+	cfg: any,
+	speed: number,
+	pushTo: number,
+	normalX: number,
+	normalZ: number,
+	inputX: number,
+	inputZ: number
+): (number?, number?, number?)
+	if not (isFinite(inputX) and isFinite(inputZ) and isFinite(normalX) and isFinite(normalZ)) then
+		return nil, nil, nil
+	end
+	local length = math.sqrt(inputX * inputX + inputZ * inputZ)
+	local wall = math.sqrt(normalX * normalX + normalZ * normalZ)
+	if length < 0.1 or wall < 0.001 then
+		return nil, nil, nil
+	end
+	local dx, dz = inputX / length, inputZ / length
+	local away = (dx * normalX + dz * normalZ) / wall
+	if away < cfg.WallPushMinDot then
+		return nil, nil, nil
+	end
+	local fast =
+		math.max(if isFinite(speed) then speed else 0, if isFinite(pushTo) then pushTo else 0)
+	return dx, dz, fast * cfg.WallPushKeep
+end
+
+--- THE WALL STICK: does a knocked body going (knockX, knockZ) stay in a wall whose face points along
+--- (normalX, normalZ)? Only fast enough (`cfg.WallStickSpeed`) and head-on enough (`cfg.WallStickFacing`).
+function Moves.wallSticks(
+	cfg: any,
+	knockX: number,
+	knockZ: number,
+	normalX: number,
+	normalZ: number
+): boolean
+	if not (isFinite(knockX) and isFinite(knockZ) and isFinite(normalX) and isFinite(normalZ)) then
+		return false
+	end
+	local speed = math.sqrt(knockX * knockX + knockZ * knockZ)
+	local wall = math.sqrt(normalX * normalX + normalZ * normalZ)
+	if speed < cfg.WallStickSpeed or wall < 0.001 then
+		return false
+	end
+	local into = -(knockX * normalX + knockZ * normalZ) / (speed * wall)
+	return into >= cfg.WallStickFacing
+end
+
+--- A HARD LANDING: the share of its running speed a body keeps on landing while falling at `fallSpeed`
+--- (studs/s, positive down). `cfg` is CombatConfig.Movement.
+function Moves.landingKeep(cfg: any, fallSpeed: number): number
+	if not isFinite(fallSpeed) or fallSpeed < cfg.HardLandFallSpeed then
+		return 1
+	end
+	return cfg.HardLandKeep
+end
+
 --- A dash's length once a wall `wallDistance` studs along it is counted (nil: nothing in the way). It stops
 --- `margin` short of the wall and never goes backwards.
 function Moves.clipDash(distance: number, wallDistance: number?, margin: number): number
