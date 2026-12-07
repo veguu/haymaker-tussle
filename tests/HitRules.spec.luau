@@ -272,28 +272,24 @@ return {
 
 	["one hit of a chain may have a startup of its own"] = function()
 		local CombatConfig = require("../src/shared/Config/CombatConfig")
+		-- The Tempest's hits 1 to 3 are punches now (the owner, 2026-12-06: "A, punches then kick"): all at the class's pace.
 		local tempest = CombatConfig.Classes.Tempest
-		local light = HitRules.timing(CombatConfig.Timing, "chain", 1, 4, 0)
-		for step = 1, 2 do
-			local kick = HitRules.pace(tempest, "chain", false, step)
-			assert(math.abs(light.startup * kick - 0.13) < 1e-6, `kick {step} lands in 0.13 s`)
-		end
-		for step = 3, 4 do
+		for step = 1, 4 do
 			assert(
 				HitRules.pace(tempest, "chain", false, step) == tempest.Windup,
-				`hit {step} keeps the class's`
+				`the Tempest's hit {step} keeps the class's`
 			)
 		end
-		assert(
-			HitRules.pace(tempest, "chain", true, 1) == tempest.Windup,
-			"and so does an air punch"
-		)
-		assert(HitRules.pace(tempest, "charged", false, 1) == tempest.Windup, "and a charged one")
 		assert(
 			HitRules.pace(CombatConfig.Classes.Brawler, "chain", false, 1) == 1,
 			"and other classes"
 		)
 		local inferno = CombatConfig.Classes.Inferno
+		assert(
+			HitRules.pace(inferno, "chain", true, 4) == inferno.Windup,
+			"an air punch keeps the class's"
+		)
+		assert(HitRules.pace(inferno, "charged", false, 4) == inferno.Windup, "and a charged one")
 		local finisher = HitRules.timing(CombatConfig.Timing, "chain", 4, 4, 0)
 		local kick = HitRules.pace(inferno, "chain", false, 4)
 		assert(

@@ -859,9 +859,6 @@ local CombatConfig = {
 		},
 		Tempest = { -- the fastest chain, a little longer, a little softer
 			Windup = 0.8,
-			-- Hits 1 and 2 are hopping kicks, landing on frame 12 of their clip (the owner's pick, 2026-12-04): x Timing.Light.Startup,
-			-- so 0.13 s in place of 0.08
-			StepWindup = { 1.3, 1.3 },
 			Cooldown = 0.85,
 			Launch = 0.95, -- was 0.9 (2026-12-06 balance pass: class launch differences halved)
 			Stagger = 0.85,
