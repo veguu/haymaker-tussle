@@ -600,8 +600,10 @@ local function frostDash(_character: Model, root: BasePart, look: Vector3)
 	-- under any tint). The source is wrong for a cold white smoke; the owner picks one from the filmed fog board.
 	-- GONE 2026-12-06: three layers fired every 0.04 s along the path ("frost trail", "frost glints", "frost sheet",
 	-- added 2026-12-03 on top of the approved trail). With the wake in FrostFx they made the row of glowing blue balls
-	-- behind the body. The owner chose a low cold mist to follow the body instead, picked from a filmed board: it is
-	-- added here once picked.
+	-- behind the body. NOT YET: the low cold mist the owner picked to follow the body ("A follows the body", from a
+	-- filmed board; the layer is PackFx's WhiteFog). Two builds failed review, and the board turned out to have been
+	-- filmed with a rejected start cloud still in the game, so most of the haze seen in A was that cloud. Fog A alone
+	-- barely reads; it waits for the owner's word on how much mist they want.
 end
 
 -- ---- TEMPEST -------------------------------------------------------------------------------------------------------

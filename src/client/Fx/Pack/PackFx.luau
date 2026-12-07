@@ -202,6 +202,19 @@ local EFFECTS: { [string]: Effect } = {
 		tint = Color3.fromRGB(205, 203, 199),
 		glow = 0,
 	},
+	-- ONE layer of "fancyslash" (its ground smoke, "Pure White Fog"), in icy white: the low cold mist that follows
+	-- Frost's slide, one release every 1.5 studs. Picked by the owner from six fogs filmed along the real slide
+	-- (study/refs/vfx_specials/frost/mist_board/mist_board.jpg, A), 2026-12-06: "A follows the body". As on that board:
+	-- grown so its largest puff is 4.5 studs (its own is 2), one puff per release. NOT IN USE YET: two builds failed
+	-- review and the board was filmed with a rejected start cloud in shot (see KitFx frostDash).
+	WhiteFog = {
+		file = "WhiteFog",
+		scale = 2.25,
+		keep = { "white fog" },
+		count = 0.1,
+		tint = Color3.fromRGB(226, 238, 247),
+		glow = 0,
+	},
 	-- "clorinde skill remake": a violet shot's impact, for the Trickster's counter.
 	VioletHit = { file = "VioletHit", scale = 1.3, drop = { "circle with a chunky" } },
 	-- redcube's spinning fire slash as wind, about 9 studs to each side.
@@ -639,6 +652,14 @@ function PackFx.play(
 		open(effect.solids, copy:GetScale(), copy, follow)
 	end
 	return true
+end
+
+--- A copy of the first layer of an effect, with all its edits, for a caller that releases it itself (a stream that
+--- follows a body, one puff at a time). Nil if the effect's file is missing.
+function PackFx.layer(name: string): ParticleEmitter?
+	local model = ready(name)
+	local item = model and model:FindFirstChildWhichIsA("ParticleEmitter", true)
+	return if item then item:Clone() else nil
 end
 
 -- Loads an effect's textures and draws each once where nobody can see it.
