@@ -499,11 +499,12 @@ function MoveService:KnitStart()
 			return
 		end
 		record.lastDash = now
-		local _, flies = dashOf(speedOf(character))
+		local speed = speedOf(character) -- read once: the flight and the effect must agree on running or standing
+		local _, flies = dashOf(speed)
 		-- (with its flight: a kit skill may cut the dash's end, Input.DashEndCancels)
 		endlag:Start(character, "Dash", now, nil, flies)
 		record.plainDashUntil = now + flies + DASH_SLACK + math.min(player:GetNetworkPing(), 0.2)
-		local running = speedOf(character) >= cfg.Input.MoveSpeed
+		local running = speed >= cfg.Input.MoveSpeed
 		-- (The third value is how big the dash's effect plays for those watching: it was the charge.)
 		local power = if running then 0 else cfg.Dash.StandingFxPower
 		self._started:FireAllClients(character, "dash", power, flatAim(character, aim))
