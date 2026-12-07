@@ -19788,6 +19788,15 @@
    "why": "ladder round 2: only the dull end of the brightness row was accepted and every short whoosh read as a fist swing; the taste score ranks the controls highest, so if they win, it is the score that knows and the dull rule is wrong",
    "outcome": "11 good, 6 ok, 0 bad. Two of the three bright controls good (dash_wind_burst, speed_woosh_cloth), one ok (cloth_rubble_dash). Of my three likeliest only heavy_woosh_h was good; soc_heavy1 and atrain_woosh were ok. The owner heard each sound as a particular moment: leap or dash start (5), heavy punch swing (3), landing or roll (3), wind-up or charge (2), a big slash, a heavy throw or knock-away, propulsion",
    "right": "wrong"
+  },
+  {
+   "n": 25,
+   "date": "2026-12-06",
+   "about": "hit1: heavy punch landing on a body, 18 sounds",
+   "expect": "Of the 16 that passed the taste filter, about 5 good, 6 ok, 5 bad. The two flagged ones (dbz_punch, kenshiro: weak low end) bad or ok, not good. Long exaggerated ones (heavy_punch_9, sticky_final, heavy_uppercut, smash_heavy, big_throw_blastaway) score better than the short dry body hits (mk_body, heavy_thud4, combat_melee_punch3).",
+   "why": "The owner asked for an exaggerated game punch, not a realistic one; the filter kept 12 of 12 good before; short dry hits read as realistic",
+   "outcome": null,
+   "right": null
   }
  ],
  "limits": [
