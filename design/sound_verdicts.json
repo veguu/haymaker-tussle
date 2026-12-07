@@ -19400,6 +19400,24 @@
    "why": "The AI-generated source scored 3 % in earlier rounds and the bank sounds were each marked good once; but a bank mark was for another moment, so a few will not fit",
    "outcome": "Kits only so far (game_ui not yet marked). Of the eight roles with bank candidates the game's current sound was below the best candidate in five (fire_blast, beast_rake, trick_whoosh, wind_pop, dragon_wing), level in one (bruiser_quake: both good) and ABOVE in two (fire_launch, bruiser_tackle): I had said at least six. Three AI-generated current sounds were marked good, against that source's 3 % before. Of the four roles with no candidate, none was good, as guessed. The same bank sound got different marks in two moments twice (a fire burst good for the fireball, ok for the launch; an explosion good for the fireball, bad for the launch). Repeated notes: 'no impact' five times; a whoosh for a body movement 'too sharp and short, like a fist swing' four times. UI: 0 good of 17, 5 ok, 12 bad: 'too retro sounding' ten times, 'not exciting, not fitting for a combat game' once, and 'idk what this is' six times, because the page did not say what each sound is for.",
    "right": "partly"
+  },
+  {
+   "n": 23,
+   "date": "2026-12-06",
+   "about": "ladder round 3: how hard the start is, on Combat Impact19 (as it is: peak 4.1 dB over its body) and HumanoidRoot punch2 (as it is: 8.8 dB)",
+   "expect": "Impact19 best at step 5 or 6 (peak 6.9 to 9.9 dB); punch2 best at 4 (as it is) or 3, and its 6 and 7 (16 to 17 dB, a bare click) refused",
+   "why": "the fire hit was best at 7.9 dB and accepted 6 to 11; if the owner hears an absolute amount of front, the flat hit wants more and the already-punchy one wants none. If instead they pick 5 on both, 'one step harder' is a habit of the ladder, not a target",
+   "outcome": null,
+   "right": null
+  },
+  {
+   "n": 24,
+   "date": "2026-12-06",
+   "about": "sorting round move1: 17 whooshes for a whole body moving (dash, slip aside), from plain-word Roblox searches; 14 dull (high band under -15 dB) and at least 0.35 s, 3 brighter controls (dash_wind_burst, speed_woosh_cloth, cloth_rubble_dash)",
+   "expect": "4 to 6 of 17 good; the dull long ones good more often than the 3 bright controls (at most 1 of those good); likeliest good: soc_heavy1, heavy_woosh_h, atrain_woosh",
+   "why": "ladder round 2: only the dull end of the brightness row was accepted and every short whoosh read as a fist swing; the taste score ranks the controls highest, so if they win, it is the score that knows and the dull rule is wrong",
+   "outcome": null,
+   "right": null
   }
  ],
  "limits": [
