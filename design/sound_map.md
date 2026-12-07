@@ -15,6 +15,10 @@ candidate for another until it is heard blind FOR that role: the same sound has 
 - `fire_launch`, `bruiser_quake`: the current sounds were marked good blind for their roles.
 - `m1_finish` (the strong M1 hit that launches): victim impact (96359585058783) since 2026-12-07, the owner's "best" heard
   blind beside the old HT M1 Finish ("dont like this sound ngl") and four heavy hits; heavy_hit_sfx4 also good.
+- `wind_pop` (Tempest's Gale Step): speed woosh cloth (79833203443837) since 2026-12-07, the owner's "best one, not perfect
+  but has more impact/oomf" beside the old Firefly sound ("weird sound") and three leaps ("plain").
+- `swing_heavy` (a heavy punch being thrown): heavy woosh (82131389361395) since 2026-12-07, the owner's "best" beside the old
+  PSE whoosh ("terrible") and two swings ("too swift for a heavy blow").
 - `m1_hit`, `ult_haymaker`: the owner's own picks from the punch rounds (2026-11-17).
 
 ## 1b. The heavy punch landing (round hit1, 2026-12-06): five marked good, not yet in a role
@@ -34,7 +38,7 @@ heard blind for its role (one pick round, no new search).
 
 ## 3. Roles marked bad, with candidates already liked for that moment (one short blind round each, no new search)
 
-- `wind_pop` (Tempest gale step: he arrives in a gust). Bad now. Marked good for "leap / dash start" in round move1:
+- `wind_pop` (Tempest gale step: he arrives in a gust). SETTLED 2026-12-07 (section 1). Was marked good for "leap / dash start" in round move1:
   speed_woosh_cloth ("good for a dash attack, the initial leap"), dash1 ("dash leap"), dodge_sfx ("leap"),
   woosh_2_t ("upwards leap"). Also cloth burst dash ("nice sfx but sounds like an impact rather than movement").
 - `dragon_wing` (one big wing stroke). Bad now. Nothing marked good for a wing yet; nearest by the owner's words:
@@ -53,7 +57,7 @@ In order of how often the game plays them and how strongly the owner reacted:
 
 ## 5. Never judged blind (the owner has not heard these for their role)
 
-- Movement and combat: `dash`, `dash_charge`, `propel`, `launch`, `swing_heavy`, `punch_swing`, `punch_crack`,
+- Movement and combat: `dash`, `dash_charge`, `propel`, `launch`, `punch_swing`, `punch_crack`,
   `punch_hit`, `bump`, `ground_break`, `boom_low`, `boom_mid`, `ring_out`, `ice_whoosh`, `ice_shatter`, `ice_freeze`,
   `ult_ready`, `ult_bed`, footsteps (6 surfaces).
   Ready candidates from round move1: "heavy punch swing" for `swing_heavy` / `punch_swing` (heavy_woosh_h,
@@ -70,7 +74,7 @@ the owner's open answers (countdown as voice, sounds or both; soft and friendly 
 ## Suggested order of rounds
 
 1. Heavy punch landing: DONE (round hit1, then the pick: `m1_finish` is now victim impact).
-2. `wind_pop` and `swing_heavy` from sounds already liked: one short blind round, no Studio search, no new recording.
+2. `wind_pop` and `swing_heavy`: DONE 2026-12-07 (section 1).
 3. `beast_rake`: claw hits (a whole kit's M1 string depends on it).
 4. The interface set, after the owner answers its questions.
 5. `wind_twister`, `dragon_roar`, `dragon_wing`, `ice_wall`: one round each.

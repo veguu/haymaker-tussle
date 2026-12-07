@@ -104,17 +104,15 @@ local SoundBank: { [string]: Entry } = {
 		name = "Doppler Whooshes Crackly Airy Bursts (SFX)",
 		creator = "ProSoundEffects",
 	},
-	-- The weight of a punch being thrown: a whoosh with a whipping thud in it (it was the dash in
-	-- move-2). Each take starts so its peak lands about 0.08 s after the press, as the punch goes active.
+	-- The weight of a punch being thrown. 2026-12-07: the owner's pick heard blind beside the old sound and two
+	-- other heavy swings (sort-swing_pick-4, "best"; the old ProSoundEffects whipping-thud whoosh "terrible"). Its
+	-- peak lands 0.09 s after the press, as the punch goes active, so start = 0. Its level relative to its peak is
+	-- 2.8 dB under the old take's, so `volume` is 0.88 x 1.38; not yet heard in a play test.
 	["swing_heavy"] = {
-		takes = {
-			{ id = 9126229267, length = 0.6, start = 0.1, volume = 0.88 },
-			{ id = 9126229715, length = 0.91, start = 0.07, volume = 0.81 },
-			{ id = 9126229710, length = 0.86, start = 0.12, volume = 0.87 },
-		},
+		takes = { { id = 82131389361395, length = 1.96, start = 0, volume = 1.2 } },
 		looped = false,
-		name = "Whoosh By Fast Airy Swooshing Whipping Thuds (SFX)",
-		creator = "ProSoundEffects",
+		name = "heavy woosh",
+		creator = "Holtels",
 	},
 	-- The old dash whoosh, now a soft air tail under `dash`.
 	["propel"] = {
@@ -465,11 +463,15 @@ local SoundBank: { [string]: Entry } = {
 		name = "HT wind_twister (Tempest cyclone howl)",
 		creator = "Haymaker Tussle (Adobe Firefly)",
 	},
+	-- Tempest's Gale Step. 2026-12-07: the owner's pick heard blind beside the old sound and three leaps
+	-- (sort-gale_pick-3, "best one, not perfect but has more impact/oomf than the other ones which all feel plain";
+	-- the old Firefly wind_pop, id 129968853746317, "weird sound"). Level matched to the old sound by its loudness
+	-- relative to its peak (0.6 dB louder, so 0.75 x 0.93); not yet heard in a play test.
 	["wind_pop"] = {
-		takes = { { id = 129968853746317, length = 1.1, start = 0, volume = 0.75 } },
+		takes = { { id = 79833203443837, length = 1.25, start = 0, volume = 0.7 } },
 		looped = false,
-		name = "HT wind_pop (Tempest Gale Step arrival)",
-		creator = "Haymaker Tussle (Adobe Firefly)",
+		name = "speed woosh compressed cloth sfx dash",
+		creator = "Axellatic",
 	},
 	["trick_pops"] = {
 		takes = { { id = 114395402804492, length = 1.8, start = 0, volume = 0.85 } },

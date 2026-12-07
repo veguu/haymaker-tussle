@@ -21019,6 +21019,375 @@
      "a wet splat 0.38"
     ]
    }
+  },
+  {
+   "id": "sort-gale_pick-1",
+   "date": "2026-12-07",
+   "verdict": "ok",
+   "theme": "movement",
+   "rung": "dash",
+   "kind": "single",
+   "sure": true,
+   "what": "Gale-step pick, sound 1: dash1 (Roblox id 123389986399408), heard blind beside the others for the game's role wind_pop (Tempest Gale Step: he dashes and arrives in a gust), asked which ONE goes in",
+   "words": "ok (sounds like a regular dash)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/gale_pick/dash1.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/gale_pick/dash1.wav": {
+     "sub": -4.2,
+     "body": -5.3,
+     "lowmid": -6.0,
+     "mid": -12.2,
+     "high": -17.5,
+     "sub_minus_body": 1.1,
+     "body_minus_mid": 6.9,
+     "over_2k_pct": 2.8,
+     "low_tone": -3.9,
+     "crest": 15.8,
+     "seconds": 0.7,
+     "attack_ms": 60,
+     "lows_peak_after_ms": 60,
+     "lows_last_ms": 115
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/gale_pick/dash1.wav": [
+     "a heavy body blow 0.45",
+     "a punch 0.32",
+     "a whoosh 0.31"
+    ]
+   }
+  },
+  {
+   "id": "sort-gale_pick-2",
+   "date": "2026-12-07",
+   "verdict": "ok",
+   "theme": "movement",
+   "rung": "dash",
+   "kind": "single",
+   "sure": true,
+   "what": "Gale-step pick, sound 2: dodge_sfx (Roblox id 136302305612182), heard blind beside the others for the game's role wind_pop (Tempest Gale Step: he dashes and arrives in a gust), asked which ONE goes in",
+   "words": "ok (sounds like a regular leap)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/gale_pick/dodge_sfx.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/gale_pick/dodge_sfx.wav": {
+     "sub": -3.1,
+     "body": -4.8,
+     "lowmid": -8.5,
+     "mid": -15.4,
+     "high": -18.2,
+     "sub_minus_body": 1.7,
+     "body_minus_mid": 10.5,
+     "over_2k_pct": 2.1,
+     "low_tone": -5.0,
+     "crest": 16.5,
+     "seconds": 0.78,
+     "attack_ms": 215,
+     "lows_peak_after_ms": -20,
+     "lows_last_ms": 185
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/gale_pick/dodge_sfx.wav": [
+     "a heavy body blow 0.41",
+     "a fire explosion 0.37",
+     "a punch 0.36"
+    ]
+   }
+  },
+  {
+   "id": "sort-gale_pick-3",
+   "date": "2026-12-07",
+   "verdict": "liked",
+   "theme": "movement",
+   "rung": "dash",
+   "kind": "single",
+   "sure": true,
+   "what": "Gale-step pick, sound 3: speed_woosh_cloth (Roblox id 79833203443837), heard blind beside the others for the game's role wind_pop (Tempest Gale Step: he dashes and arrives in a gust), asked which ONE goes in",
+   "words": "good (best one, not perfect but has more impact/oomf than the other ones which all feel plain)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/gale_pick/speed_woosh_cloth.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/gale_pick/speed_woosh_cloth.wav": {
+     "sub": -4.0,
+     "body": -5.6,
+     "lowmid": -6.9,
+     "mid": -11.1,
+     "high": -13.9,
+     "sub_minus_body": 1.7,
+     "body_minus_mid": 5.5,
+     "over_2k_pct": 5.9,
+     "low_tone": -5.4,
+     "crest": 15.4,
+     "seconds": 1.09,
+     "attack_ms": 185,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 195
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/gale_pick/speed_woosh_cloth.wav": [
+     "a fire explosion 0.36",
+     "a heavy body blow 0.30",
+     "an explosion 0.27"
+    ]
+   }
+  },
+  {
+   "id": "sort-gale_pick-4",
+   "date": "2026-12-07",
+   "verdict": "rejected",
+   "theme": "movement",
+   "rung": "dash",
+   "kind": "single",
+   "sure": true,
+   "what": "Gale-step pick, sound 4: woosh_2_t (Roblox id 107553523421483), heard blind beside the others for the game's role wind_pop (Tempest Gale Step: he dashes and arrives in a gust), asked which ONE goes in",
+   "words": "bad (feels weak)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/gale_pick/woosh_2_t.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/gale_pick/woosh_2_t.wav": {
+     "sub": -1.5,
+     "body": -6.0,
+     "lowmid": -16.2,
+     "mid": -17.4,
+     "high": -24.0,
+     "sub_minus_body": 4.5,
+     "body_minus_mid": 11.4,
+     "over_2k_pct": 0.8,
+     "low_tone": -11.2,
+     "crest": 14.1,
+     "seconds": 1.16,
+     "attack_ms": 140,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 220
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/gale_pick/woosh_2_t.wav": [
+     "a punch 0.46",
+     "a heavy body blow 0.45",
+     "a drum 0.33"
+    ]
+   }
+  },
+  {
+   "id": "sort-gale_pick-5",
+   "date": "2026-12-07",
+   "verdict": "rejected",
+   "theme": "movement",
+   "rung": "dash",
+   "kind": "single",
+   "sure": true,
+   "what": "Gale-step pick, sound 5: now_wind_pop (Roblox id 129968853746317), heard blind beside the others for the game's role wind_pop (Tempest Gale Step: he dashes and arrives in a gust), asked which ONE goes in",
+   "words": "bad (weird sound)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/gale_pick/now_wind_pop.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/gale_pick/now_wind_pop.wav": {
+     "sub": -0.4,
+     "body": -21.1,
+     "lowmid": -17.5,
+     "mid": -17.8,
+     "high": -13.1,
+     "sub_minus_body": 20.7,
+     "body_minus_mid": -3.3,
+     "over_2k_pct": 5.3,
+     "low_tone": -32.7,
+     "crest": 14.0,
+     "seconds": 1.1,
+     "attack_ms": 195,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 525
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/gale_pick/now_wind_pop.wav": [
+     "a heavy body blow 0.28",
+     "an electric zap 0.28",
+     "a punch 0.27"
+    ]
+   }
+  },
+  {
+   "id": "sort-swing_pick-1",
+   "date": "2026-12-07",
+   "verdict": "rejected",
+   "theme": "movement",
+   "rung": "swing",
+   "kind": "single",
+   "sure": true,
+   "what": "Heavy-swing pick, sound 1: now_swing_heavy1 (Roblox id 9126229267), heard blind beside the others for the game's role swing_heavy (the weight of a heavy punch being thrown), asked which ONE goes in",
+   "words": "bad (terrible)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/swing_pick/now_swing_heavy1.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/swing_pick/now_swing_heavy1.wav": {
+     "sub": -5.2,
+     "body": -16.9,
+     "lowmid": -2.0,
+     "mid": -13.6,
+     "high": -23.4,
+     "sub_minus_body": 11.8,
+     "body_minus_mid": -3.3,
+     "over_2k_pct": 1.2,
+     "low_tone": -10.7,
+     "crest": 8.3,
+     "seconds": 0.38,
+     "attack_ms": 75,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 35
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/swing_pick/now_swing_heavy1.wav": [
+     "a punch 0.57",
+     "a heavy body blow 0.44",
+     "a wet splat 0.42"
+    ]
+   }
+  },
+  {
+   "id": "sort-swing_pick-2",
+   "date": "2026-12-07",
+   "verdict": "liked",
+   "theme": "movement",
+   "rung": "swing",
+   "kind": "single",
+   "sure": true,
+   "what": "Heavy-swing pick, sound 2: woosh_dash_cloth2 (Roblox id 107087117040491), heard blind beside the others for the game's role swing_heavy (the weight of a heavy punch being thrown), asked which ONE goes in",
+   "words": "good (too swift for a heavy blow)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/swing_pick/woosh_dash_cloth2.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/swing_pick/woosh_dash_cloth2.wav": {
+     "sub": -5.5,
+     "body": -4.2,
+     "lowmid": -5.5,
+     "mid": -13.5,
+     "high": -18.7,
+     "sub_minus_body": -1.3,
+     "body_minus_mid": 9.3,
+     "over_2k_pct": 2.3,
+     "low_tone": -3.3,
+     "crest": 15.2,
+     "seconds": 0.39,
+     "attack_ms": 70,
+     "lows_peak_after_ms": 20,
+     "lows_last_ms": 120
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/swing_pick/woosh_dash_cloth2.wav": [
+     "a heavy body blow 0.58",
+     "a punch 0.41",
+     "a whoosh 0.26"
+    ]
+   }
+  },
+  {
+   "id": "sort-swing_pick-3",
+   "date": "2026-12-07",
+   "verdict": "ok",
+   "theme": "movement",
+   "rung": "swing",
+   "kind": "single",
+   "sure": true,
+   "what": "Heavy-swing pick, sound 3: whoosh_lo_long04 (Roblox id 133215732722481), heard blind beside the others for the game's role swing_heavy (the weight of a heavy punch being thrown), asked which ONE goes in",
+   "words": "ok (too swift for a heavy blow, also feels weak)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/swing_pick/whoosh_lo_long04.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/swing_pick/whoosh_lo_long04.wav": {
+     "sub": -4.7,
+     "body": -3.8,
+     "lowmid": -6.8,
+     "mid": -14.3,
+     "high": -21.7,
+     "sub_minus_body": -0.9,
+     "body_minus_mid": 10.5,
+     "over_2k_pct": 1.9,
+     "low_tone": -4.6,
+     "crest": 15.7,
+     "seconds": 0.54,
+     "attack_ms": 95,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 155
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/swing_pick/whoosh_lo_long04.wav": [
+     "a punch 0.44",
+     "a heavy body blow 0.42",
+     "a whoosh 0.41"
+    ]
+   }
+  },
+  {
+   "id": "sort-swing_pick-4",
+   "date": "2026-12-07",
+   "verdict": "liked",
+   "theme": "movement",
+   "rung": "swing",
+   "kind": "single",
+   "sure": true,
+   "what": "Heavy-swing pick, sound 4: heavy_woosh_h (Roblox id 82131389361395), heard blind beside the others for the game's role swing_heavy (the weight of a heavy punch being thrown), asked which ONE goes in",
+   "words": "good (best)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/swing_pick/heavy_woosh_h.wav"
+   ],
+   "source": "chat 2026-12-07",
+   "numbers": {
+    "study/masterclass/out/sfx/swing_pick/heavy_woosh_h.wav": {
+     "sub": -5.6,
+     "body": -4.0,
+     "lowmid": -5.6,
+     "mid": -13.8,
+     "high": -20.4,
+     "sub_minus_body": -1.5,
+     "body_minus_mid": 9.8,
+     "over_2k_pct": 1.8,
+     "low_tone": -3.9,
+     "crest": 13.9,
+     "seconds": 0.61,
+     "attack_ms": 75,
+     "lows_peak_after_ms": 75,
+     "lows_last_ms": 100
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/swing_pick/heavy_woosh_h.wav": [
+     "a heavy body blow 0.52",
+     "a punch 0.38",
+     "a whoosh 0.25"
+    ]
+   }
   }
  ],
  "references": [
@@ -21322,8 +21691,8 @@
    "about": "gale_pick: which one sound for wind_pop (Tempest Gale Step: he arrives in a gust), the current (marked bad) against four move1 'leap' goods",
    "expect": "speed_woosh_cloth or dash1 is the pick; the current wind_pop bad again; woosh_2_t ok (marked 'could be sharper and more impactful')",
    "why": "the owner named speed_woosh_cloth 'the initial leap' and dash1 'dash leap'; the gale step is a burst of travel",
-   "outcome": null,
-   "right": null
+   "outcome": "speed_woosh_cloth best ('more impact/oomf, the others feel plain'); current wind_pop bad again; woosh_2_t bad ('feels weak'), not ok; dash1 ok",
+   "right": "partly"
   },
   {
    "n": 28,
@@ -21331,8 +21700,8 @@
    "about": "swing_pick: which one sound for swing_heavy (the weight of a heavy punch being thrown), the current (never judged, take 1 of 3) against three move1 'heavy punch swing' goods",
    "expect": "heavy_woosh_h or whoosh_lo_long04 is the pick; the current swing_heavy ok, not good",
    "why": "all three were named heavy punch swing by the owner; the current is a crackly airy Doppler whoosh, not a thrown weight",
-   "outcome": null,
-   "right": null
+   "outcome": "heavy_woosh_h best; whoosh_lo_long04 only ok ('too swift, weak'); the current swing_heavy BAD ('terrible'), not ok",
+   "right": "partly"
   }
  ],
  "limits": [
