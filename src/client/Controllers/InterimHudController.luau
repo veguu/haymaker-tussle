@@ -500,9 +500,15 @@ function InterimHudController:KnitStart()
 				show(nil)
 			end
 		end)
-		for _, attribute in { "HT_OwnedKits", "HT_Coins", "HT_InRound", "HT_UiAsPlayer" } do
+		for _, attribute in { "HT_OwnedKits", "HT_Coins", "HT_UiAsPlayer" } do
 			player:GetAttributeChangedSignal(attribute):Connect(redraw)
 		end
+		-- A round starting or ending drops a half-made purchase and its line: it no longer applies.
+		player:GetAttributeChangedSignal("HT_InRound"):Connect(function()
+			armed = nil
+			say(nil)
+			redraw()
+		end)
 		panel.face:GetPropertyChangedSignal("Visible"):Connect(function()
 			picked, armed = nil, nil
 			say(nil)
