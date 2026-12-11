@@ -255,3 +255,26 @@ much". Asked whether that meant the stance itself or only the uppercut, they pic
   chest turned; now they never touch. BrzStance legs: R { -9.61, 12.15, 6.2, 0, 0.38, 0.07 }, L { -6.2, 11.83, -2.93,
   -0.11, 0.39, -0.03 }. The uppercut kept its keys; legs within 4 degrees of their planes, feet planted, contact 0.38
   clear of the head; arm on leg 0.07 at frame 1 and 0.05 at 38 to 39 (left), both in passing.
+
+## Reviewer on v4 (2026-12-11): "restart"; the owner chose "Fix this take". Fix plan, not yet built
+Built on e76c0a2 (BrzUp_v4.blend, stance approved). Paused at 84% of the 5-hour usage window. The fixes, in order:
+1. COIL (the main finding: lean 18 against the pros' 35-52, twist 50 against 91+). leg_planes.py with put=0.15,
+   ride=0.45, dips -0.05..0.25 on the current stance: toward the target the chest can turn 45 to 50 with every leg
+   within 5 degrees sideways (contact -45 lean -4: hips dx 0.12 dip 0.05 dz -0.12; overhead -50 lean -8 bank -4:
+   dx 0.15 dip 0.10 dz -0.12). AWAY in the load the front leg splays: turn 30 lean 18 -> 9 degrees sideways, 38 -> 14.
+   So load about 25 away with lean 20 (check), contact -40 to -45, overhead -48. Re-key hips at 4, 6, 9, 11, 14, 22, 30,
+   38 and snap feet; then re-key the head (head_to keeps it on target) and both arms (their keys convert from root space
+   at each frame, so re-run the CHEST and ROOTG dicts from the session against the new torso).
+2. Dip in the load (0.08 at 6), rise into contact (dip 0 at 11), not sinking through the drive.
+3. Rear foot pivots on its BALL, not its centre: in foot(), shift the location so the toe corners stay put as yaw goes
+   to 25 (the skid was 0.31); keep the heel lift near 0.15.
+4. Left arm: no key at 6 (zig-zag in 2-9; keep 4 and 9 on one smooth line); pull to the chin by drawing it BACK
+   toward the chest (head-space offset about (0.1, -0.2, 0.4)), not across; after 11 give it its own beats of 0.3-0.6
+   (float out at 16, breathe at 22, back to cover at 30).
+5. Load arm 30 back past hanging: the fist further behind, about z +0.9 at 6-7, rounding the bottom (no V at 7).
+6. Right arm clear of the right leg by 0.15 at 5-10 (reviewer's finer grid found 0.01-0.03 into it at 8-10).
+7. No dead tail: settle keys later (body 38 -> 40, arm 34 -> 36 and 38 -> 41).
+Then: report(), knees, smooth, bodystats, the leg-pair depth, film at real speed, send, commit, push; one new
+piece-reviewer run with a side-by-side against SSB jURuDnqkyaM and the pro twin. Rig helpers: exec
+study/masterclass/tools/bruiser_up21_rig.py in Blender 5.3 (MCP needs --online-mode, see memory), helpers in
+bpy.app.driver_namespace["A21"].
