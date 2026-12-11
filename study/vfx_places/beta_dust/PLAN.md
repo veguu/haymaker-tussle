@@ -66,7 +66,7 @@ runs whose spread matched, and only the shape over time is compared.
 - **Pair 2, detail** (`PAIR2_detail_REALSPEED.mp4`, `PAIR2_detail_sheet.jpg`): no visible difference. Scroll 0.1 moves the
   cloud 0.08 of its width in a 0.8 s life. Scroll speed must be set against lifetime; next try about 1-2.
 
-**Owner's verdict on pair 1 (2026-12-11):** "Erosion reads better." For this dust puff; not a rule for every fade.
+**Owner's verdict on pair 1 (2026-12-11):** "Erosion reads better." Then: "erosion looks kinda smoother?" For this dust puff; not a rule for every fade.
 
 **Still unclear:** how either looks on a phone, the
 cost with a full fight on screen, and whether a wispier texture erodes better.
