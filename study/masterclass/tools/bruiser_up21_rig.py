@@ -418,8 +418,8 @@ def arm_rig(side="R"):
     """the punching arm rigged like the legs (added 2026-12-11, after joint-angle keys swung the fist over the top between
     snapped poses): FIST.x, a control riding with the chest (its location keyed: the fist's path IS its curve), and SHOULDER.x,
     a control riding with the chest (its location keyed in chest space, starting where the stance has the arm's top). The arm
-    stands on the fist and aims its top at the shoulder control (Copy Location + Damped Track from the stance arm's own
-    orientation in the chest, so its roll follows the chest). The bone's own keys are overridden."""
+    stands on the fist and aims its top at the shoulder control (Copy Location + Track To with the chest's side axis as up,
+    so its roll follows the chest). The bone's own keys are overridden."""
     part = "Right Arm" if side == "R" else "Left Arm"
     base = bpy.data.objects["RootSpace"]
     torso_part = bpy.data.objects["TorsoPart"]
