@@ -312,7 +312,7 @@ Needed before building: 1, 2, 3, 4, 11. The rest have a default I will follow un
 
 - Uploaded to group 2970443, approved: TricksterBomb 131894934608775, TricksterFuse 113241231016096. In the place
   under `ReplicatedStorage.HT_KitModels` (`TricksterBomb_Node`, `TricksterFuse_Node`), unlinked from the package,
-  anchored. The place is NOT saved yet (it also holds two other sessions' unsaved scripts).
+  anchored. Saved on the owner's word ("Yes, save"): place version 1113.
 - Code written into the place with `tools/write_scripts.py` after `tools/sync_guard.py` (only files the guard cleared;
   MapEnvironments and UltimateController hold other sessions' unsaved work and were left alone). A first test showed
   the client failing to start: `Core.SwingSound` (committed, never put in the place) was missing. Added, and eight
