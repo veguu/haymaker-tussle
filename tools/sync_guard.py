@@ -9,6 +9,7 @@ Why: the place lost committed and pushed code four times up to 2026-12-03, each 
 was synced. It asks two things and changes nothing in the files or in Studio (it fetches from GitHub and keeps a small
 note in .git/):
   1. Does this copy hold everything in origin/main? If not: pull first.
+  0. (Whole syncs only.) Does every curve in the synced model files run from time 0 to 1? (lune/curve_check.luau)
   2. Does the place hold code this copy does not know? Each script that differs is looked up in every commit of every
      branch. An older version of your own file is fine to replace. A version from a branch you do not have, or text that
      no commit has (someone's unfinished work), stops the sync and is listed.
@@ -312,6 +313,22 @@ def note_file(root: Path) -> Path:
     return Path(os.path.join(root, git(root, "rev-parse", "--git-path", "sync_guard.json").stdout.decode().strip()))
 
 
+def curve_check(root: Path) -> list[str]:
+    """Every NumberSequence in the model files Rojo syncs must run from time 0 to 1 (lune/curve_check.luau). Studio
+    beta settings once brought curves that did not, and Rojo's live sync stopped for everyone (2026-12-02)."""
+    try:
+        p = subprocess.run(["lune", "run", "lune/curve_check"], cwd=root, capture_output=True, timeout=120)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        raise CannotCheck(f"lune/curve_check did not run: {e}")
+    out = p.stdout.decode("utf8", "replace").strip().splitlines()
+    if p.returncode == 1:
+        return [line for line in out if line.startswith("BAD CURVE")]
+    if p.returncode != 0:
+        raise CannotCheck("lune/curve_check could not read a model file: " + " | ".join(out[-3:]))
+    print(out[-1] if out else "curve_check: no output")
+    return []
+
+
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf8", errors="replace")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -329,6 +346,15 @@ def main() -> int:
     only = {clean(f) for f in a.files} or None
     if only and only - set(mine.values()):
         raise CannotCheck(f"not a script Rojo maps: {sorted(only - set(mine.values()))}")
+
+    if not only:
+        bad_curves = curve_check(ROOT)
+        if bad_curves:
+            print("STOP. A model file has a curve Rojo refuses (live sync stops with 'NumberSequence must end at time=1.0'):")
+            for line in bad_curves[:20]:
+                print("  ", line)
+            print("Make a fresh emitter and copy over only the settings you use (Field Notes, 2026-12-02).")
+            return 1
 
     git(ROOT, "fetch", "--quiet", "--all")
     missing = behind_main(ROOT, a.main)
