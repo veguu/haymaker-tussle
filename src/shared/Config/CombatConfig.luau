@@ -269,7 +269,7 @@ local CombatConfig = {
 		MoveFxOn = 0,
 		TurnBurstDegrees = 30,
 		TurnBurstSeconds = 0.25,
-		TurnBurstSpeed = 90,
+		TurnBurstSpeed = 75,
 		-- 0: the dash reads its speed curve at the start of each movement step, as it always has. That is too fast for
 		-- the whole step, so it arrives early: 0.18 s for a 0.22 s dash at 60 frames a second, 0.15 s at 13.
 		-- 1: it holds the speed that keeps it ON the curve (Moves.dashPace), so it takes its own time at any frame
