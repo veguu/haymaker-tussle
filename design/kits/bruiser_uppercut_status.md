@@ -185,3 +185,29 @@ start its server). Saved scene: `study/masterclass/out/bruiser/BrzUp_a21_wip.ble
   sideways at most 6 degrees, front leg at most 30 forward in the load, rear 23 to 29 on its toe, feet on the floor, leg
   tops ride up at most 0.25. The contact, overhead and recovery fists re-keyed to their root-space places. smooth.py
   roughness 1.73, arm never through the body, knees 0, legs differ in angle 26.5 (pros 26 to 50).
+
+## Attempt 21: RESTART (the owner, 2026-12-11)
+The owner, on the leg-fixed film and the reviewer's restart verdict: "yeah maybe restart, other are looks so sstiff in
+place, and the legs are stepping too forward for no reason. remember i dont want m1s to step you forward anymore, should
+just be stationary". Reading taken (latest word wins over the 12-07 pick "rear foot pivots and slides forward a little"):
+the uppercut is thrown out of an M1's startup, so it stays STATIONARY too. Both feet stay on their stance spots (no
+slide; a heel may lift and a foot may turn on its ball), and the hips do not travel forward.
+Why it failed as a whole: the hips and fist were keyed as numbers from the plan and one pro frame, not posed as a whole
+body around its own head from the game camera, so the legs lunged while the chest, head and off arm barely acted.
+
+### What plan v4 must change before the rebuild (no build before it is written)
+1. Feet planted on the stance spots all clip. The dip and the drive come from the torso and the leg tops riding up
+   (pros 0.33 to 1.26), not from the hips travelling. Hips stay within about 0.15 of the stance in x and z.
+2. "Stiff in place": the chest, head and off arm must each act in every beat. Lean, twist and head turn were under the
+   pros' 25th percentile (lean 20 against 35 to 52, twist 45 against 91+, head 28 against 47+). Aim inside the pros'
+   middle half, then keep the legs in their fore-aft planes with leg_planes.py (it must get a "hips stay put" option).
+3. Contact blocked from the GAME camera first: fist at least 0.3 clear of the head's right edge on frame 11, measured
+   after that frame's real body pose. The arm never into the head.
+4. Load arm hangs down and back by the right hip in WORLD space (about 30 degrees back past hanging, about 20 out),
+   clearing the right leg by 0.15; never the pro's chest-space arm copied onto a smaller lean and turn.
+5. Drive close to the body, the last two frames into contact mostly upward; no stop at the turnaround (fist never under
+   0.15 per frame between 2 and 11); the chest throws the arm (hips, then chest, then fist).
+6. Left glove within 0.3 of its place by the head on every frame; the hold alive (small settle, not a freeze), recovery
+   weight first and arm last; head tips back about 10 after contact.
+7. Supply the onion sheet and side-by-sides (SSB, the pro twin) with the film. Rig to reuse:
+   study/masterclass/tools/bruiser_up21_rig.py (the arm controls rig is sound; the keys are not reused).
