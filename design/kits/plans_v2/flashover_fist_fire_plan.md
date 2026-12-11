@@ -403,3 +403,14 @@ Benimaru's lit hand.
   reading as a blob, that is the clearest possible lesson about where the blob came from, and it belongs in the vault.
 - If the body flame works, the same construction (upright, unrotated, hot only at birth, a peeling crown) is worth
   trying later on the comet tail and the Inferno's other fires. That is a suggestion for later, not part of this plan.
+
+## 14. Owner's answers (2026-12-11)
+
+The owner: "just follow the suggestions". So:
+1. At the punch the fist fire drops to a low lick.
+2. On the dash the fire trails behind the fist.
+3. No suggestion was given for the white-blue flare; Claude's call: no flare, the fire stays in the Inferno palette (section 4).
+4. Soft, anime-like edges.
+5. Yes: fetch Roblox's preview pictures of the artist's fire textures before the Studio visit.
+Plus the suggestions in section 13: judge the published version before any beta feature, keep a board stand with the new
+construction on the old texture, and the comet tail is a later, separate try. The plan is agreed; build through it.
