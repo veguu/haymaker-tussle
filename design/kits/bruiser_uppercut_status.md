@@ -288,3 +288,10 @@ bpy.app.driver_namespace["A21"].
   bodystats lean 22.8 (was 18.4), twist 61 (was 50), head 39 (was 28), legs differ 29; roughness 1.90; smooth.py stops
   at 6, 16, 22 (load reversal, hold); clearance by an 11-point grid: right arm on right leg -0.02 at 39 (the stance
   itself is 0), left arm on head -0.02 at 11 (the chin tuck), legs -0.01 at 6.
+- IN THE GAME (2026-12-11, owner: "Ready for upload"). BrzUp written into KitMoves/BruiserMoves.luau by
+  study/masterclass/tools/brzup_to_game.py (every frame, 45 keys, strike 11; to_game.py would put the OLD uppercut
+  back, so run this after it). Uploaded through Open Cloud: BrzUp 71235828767869, BrzStance 131123405399959 (the
+  remade stance legs). Ids in AnimAssetIds.luau and animations/uploaded.json. NOT play-tested in the game place:
+  a Rojo-built place has no map and spawns R15; the game place was open in Play (the owner's window).
+  Note: animations/record_upload.py rewrites the whole AnimAssetIds file from uploaded.json (it would add ~100
+  retired Axe/Bow/Sam ids and drop comments); edit the two lines instead.
