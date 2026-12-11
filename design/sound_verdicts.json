@@ -23766,6 +23766,662 @@
      "a heavy body blow 0.12"
     ]
    }
+  },
+  {
+   "id": "sort-swing_light-1",
+   "date": "2026-12-11",
+   "verdict": "ok",
+   "theme": "movement",
+   "rung": "swing",
+   "kind": "single",
+   "sure": true,
+   "what": "Light punch swing round swing_light, sound 1: pse_fast_short_dull1 (Roblox id 9120708588), heard blind, shuffled, at matched loudness, on headphones, as punches 1 to 3 of a four-punch string 0.30 s apart (each cut by the next with a 0.06 s fade), the heavy woosh as punch 4; the owner marked 1 to 16 of 38 and stopped",
+   "words": "ok (progression is too fast; sounds cut between each other)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/swing_light/pse_fast_short_dull1.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/swing_light/pse_fast_short_dull1.wav": {
+     "sub": -7.8,
+     "body": -1.9,
+     "lowmid": -9.8,
+     "mid": -11.1,
+     "high": -18.8,
+     "sub_minus_body": -5.8,
+     "body_minus_mid": 9.2,
+     "over_2k_pct": 4.2,
+     "low_tone": -6.7,
+     "crest": 14.6,
+     "seconds": 0.23,
+     "attack_ms": 45,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 65
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/swing_light/pse_fast_short_dull1.wav": [
+     "a heavy body blow 0.51",
+     "a punch 0.44",
+     "a whoosh 0.31"
+    ]
+   }
+  },
+  {
+   "id": "sort-swing_light-2",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "movement",
+   "rung": "swing",
+   "kind": "single",
+   "sure": true,
+   "what": "Light punch swing round swing_light, sound 2: toss_113812604287867 (Roblox id 113812604287867), heard blind, shuffled, at matched loudness, on headphones, as punches 1 to 3 of a four-punch string 0.30 s apart (each cut by the next with a 0.06 s fade), the heavy woosh as punch 4; the owner marked 1 to 16 of 38 and stopped",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/catch1/toss_113812604287867.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/catch1/toss_113812604287867.wav": {
+     "sub": -36.3,
+     "body": -11.8,
+     "lowmid": -2.7,
+     "mid": -5.0,
+     "high": -11.3,
+     "sub_minus_body": -24.5,
+     "body_minus_mid": -6.8,
+     "over_2k_pct": 28.2,
+     "low_tone": -8.9,
+     "crest": 14.8,
+     "seconds": 0.17,
+     "attack_ms": 40,
+     "lows_peak_after_ms": -30,
+     "lows_last_ms": 20
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/catch1/toss_113812604287867.wav": [
+     "a punch 0.41",
+     "a whoosh 0.33",
+     "a wet splat 0.28"
+    ]
+   }
+  },
+  {
+   "id": "sort-swing_light-3",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "movement",
+   "rung": "swing",
+   "kind": "single",
+   "sure": true,
+   "what": "Light punch swing round swing_light, sound 3: toss_88003630845393 (Roblox id 88003630845393), heard blind, shuffled, at matched loudness, on headphones, as punches 1 to 3 of a four-punch string 0.30 s apart (each cut by the next with a 0.06 s fade), the heavy woosh as punch 4; the owner marked 1 to 16 of 38 and stopped",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/catch1/toss_88003630845393.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/catch1/toss_88003630845393.wav": {
+     "sub": -41.3,
+     "body": -13.8,
+     "lowmid": -1.5,
+     "mid": -7.5,
+     "high": -11.7,
+     "sub_minus_body": -27.5,
+     "body_minus_mid": -6.3,
+     "over_2k_pct": 12.9,
+     "low_tone": -12.0,
+     "crest": 14.8,
+     "seconds": 0.19,
+     "attack_ms": 25,
+     "lows_peak_after_ms": 50,
+     "lows_last_ms": 25
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/catch1/toss_88003630845393.wav": [
+     "a punch 0.26",
+     "a whoosh 0.25",
+     "a wet splat 0.14"
+    ]
+   }
+  },
+  {
+   "id": "sort-swing_light-4",
+   "date": "2026-12-11",
+   "verdict": "ok",
+   "theme": "movement",
+   "rung": "swing",
+   "kind": "single",
+   "sure": true,
+   "what": "Light punch swing round swing_light, sound 4: toss_71073404989645 (Roblox id 71073404989645), heard blind, shuffled, at matched loudness, on headphones, as punches 1 to 3 of a four-punch string 0.30 s apart (each cut by the next with a 0.06 s fade), the heavy woosh as punch 4; the owner marked 1 to 16 of 38 and stopped",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/catch1/toss_71073404989645.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/catch1/toss_71073404989645.wav": {
+     "sub": -11.3,
+     "body": -4.7,
+     "lowmid": -3.4,
+     "mid": -10.6,
+     "high": -14.0,
+     "sub_minus_body": -6.6,
+     "body_minus_mid": 5.9,
+     "over_2k_pct": 6.3,
+     "low_tone": -2.9,
+     "crest": 14.5,
+     "seconds": 0.26,
+     "attack_ms": 55,
+     "lows_peak_after_ms": 5,
+     "lows_last_ms": 55
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/catch1/toss_71073404989645.wav": [
+     "a punch 0.44",
+     "a heavy body blow 0.38",
+     "a whoosh 0.23"
+    ]
+   }
+  },
+  {
+   "id": "sort-swing_light-5",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "movement",
+   "rung": "swing",
+   "kind": "single",
+   "sure": true,
+   "what": "Light punch swing round swing_light, sound 5: toss_127861828498052 (Roblox id 127861828498052), heard blind, shuffled, at matched loudness, on headphones, as punches 1 to 3 of a four-punch string 0.30 s apart (each cut by the next with a 0.06 s fade), the heavy woosh as punch 4; the owner marked 1 to 16 of 38 and stopped",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/catch1/toss_127861828498052.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/catch1/toss_127861828498052.wav": {
+     "sub": -31.2,
+     "body": -6.3,
+     "lowmid": -1.8,
+     "mid": -12.4,
+     "high": -13.5,
+     "sub_minus_body": -25.0,
+     "body_minus_mid": 6.2,
+     "over_2k_pct": 7.1,
+     "low_tone": -8.7,
+     "crest": 14.8,
+     "seconds": 0.17,
+     "attack_ms": 30,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 35
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/catch1/toss_127861828498052.wav": [
+     "a whoosh 0.35",
+     "a punch 0.26",
+     "a wet splat 0.15"
+    ]
+   }
+  },
+  {
+   "id": "sort-swing_light-6",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "movement",
+   "rung": "swing",
+   "kind": "single",
+   "sure": true,
+   "what": "Light punch swing round swing_light, sound 6: jjs_m1_miss (Roblox id 90976044785698), heard blind, shuffled, at matched loudness, on headphones, as punches 1 to 3 of a four-punch string 0.30 s apart (each cut by the next with a 0.06 s fade), the heavy woosh as punch 4; the owner marked 1 to 16 of 38 and stopped",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/swing_light/jjs_m1_miss.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/swing_light/jjs_m1_miss.wav": {
+     "sub": -29.6,
+     "body": -28.8,
+     "lowmid": -0.4,
+     "mid": -11.6,
+     "high": -21.6,
+     "sub_minus_body": -0.8,
+     "body_minus_mid": -17.2,
+     "over_2k_pct": 2.1,
+     "low_tone": -8.8,
+     "crest": 25.2,
+     "seconds": 0.84,
+     "attack_ms": 25,
+     "lows_peak_after_ms": 15,
+     "lows_last_ms": 45
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/swing_light/jjs_m1_miss.wav": [
+     "a whoosh 0.36",
+     "a punch 0.28",
+     "a heavy body blow 0.20"
+    ]
+   }
+  },
+  {
+   "id": "sort-swing_light-7",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "movement",
+   "rung": "swing",
+   "kind": "single",
+   "sure": true,
+   "what": "Light punch swing round swing_light, sound 7: toss_90061655439432 (Roblox id 90061655439432), heard blind, shuffled, at matched loudness, on headphones, as punches 1 to 3 of a four-punch string 0.30 s apart (each cut by the next with a 0.06 s fade), the heavy woosh as punch 4; the owner marked 1 to 16 of 38 and stopped",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/catch1/toss_90061655439432.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/catch1/toss_90061655439432.wav": {
+     "sub": -32.4,
+     "body": -5.9,
+     "lowmid": -2.1,
+     "mid": -11.4,
+     "high": -12.6,
+     "sub_minus_body": -26.5,
+     "body_minus_mid": 5.5,
+     "over_2k_pct": 8.2,
+     "low_tone": -7.7,
+     "crest": 13.5,
+     "seconds": 0.15,
+     "attack_ms": 20,
+     "lows_peak_after_ms": 25,
+     "lows_last_ms": 25
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/catch1/toss_90061655439432.wav": [
+     "a punch 0.40",
+     "a wet splat 0.36",
+     "a whoosh 0.35"
+    ]
+   }
+  },
+  {
+   "id": "sort-swing_light-8",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "movement",
+   "rung": "swing",
+   "kind": "single",
+   "sure": true,
+   "what": "Light punch swing round swing_light, sound 8: ax_cloth_whoosh_m1 (Roblox id 116381638709798), heard blind, shuffled, at matched loudness, on headphones, as punches 1 to 3 of a four-punch string 0.30 s apart (each cut by the next with a 0.06 s fade), the heavy woosh as punch 4; the owner marked 1 to 16 of 38 and stopped",
+   "words": "bad (sounds like a roll sfx)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/swing_light/ax_cloth_whoosh_m1.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/swing_light/ax_cloth_whoosh_m1.wav": {
+     "sub": -22.4,
+     "body": -5.8,
+     "lowmid": -3.2,
+     "mid": -7.4,
+     "high": -11.8,
+     "sub_minus_body": -16.6,
+     "body_minus_mid": 1.6,
+     "over_2k_pct": 9.9,
+     "low_tone": -2.9,
+     "crest": 17.7,
+     "seconds": 0.52,
+     "attack_ms": 150,
+     "lows_peak_after_ms": -40,
+     "lows_last_ms": 80
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/swing_light/ax_cloth_whoosh_m1.wav": [
+     "a heavy body blow 0.29",
+     "a whoosh 0.25",
+     "a punch 0.21"
+    ]
+   }
+  },
+  {
+   "id": "sort-swing_light-9",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "movement",
+   "rung": "swing",
+   "kind": "single",
+   "sure": true,
+   "what": "Light punch swing round swing_light, sound 9: fp_punch3 (Roblox id 95692330425967), heard blind, shuffled, at matched loudness, on headphones, as punches 1 to 3 of a four-punch string 0.30 s apart (each cut by the next with a 0.06 s fade), the heavy woosh as punch 4; the owner marked 1 to 16 of 38 and stopped",
+   "words": "bad (punch sfx for woosh?)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/swing_light/fp_punch3.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/swing_light/fp_punch3.wav": {
+     "sub": -8.9,
+     "body": -4.9,
+     "lowmid": -8.1,
+     "mid": -7.9,
+     "high": -6.4,
+     "sub_minus_body": -4.0,
+     "body_minus_mid": 3.0,
+     "over_2k_pct": 33.0,
+     "low_tone": -6.6,
+     "crest": 9.2,
+     "seconds": 0.43,
+     "attack_ms": 80,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 215
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/swing_light/fp_punch3.wav": [
+     "a punch 0.56",
+     "a heavy body blow 0.43",
+     "a wet splat 0.37"
+    ]
+   }
+  },
+  {
+   "id": "sort-swing_light-10",
+   "date": "2026-12-11",
+   "verdict": "ok",
+   "theme": "movement",
+   "rung": "swing",
+   "kind": "single",
+   "sure": true,
+   "what": "Light punch swing round swing_light, sound 10: acbeam_light1 (Roblox id 72232246375669), heard blind, shuffled, at matched loudness, on headphones, as punches 1 to 3 of a four-punch string 0.30 s apart (each cut by the next with a 0.06 s fade), the heavy woosh as punch 4; the owner marked 1 to 16 of 38 and stopped",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/swing_light/acbeam_light1.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/swing_light/acbeam_light1.wav": {
+     "sub": -31.1,
+     "body": -4.2,
+     "lowmid": -2.8,
+     "mid": -11.8,
+     "high": -15.0,
+     "sub_minus_body": -26.8,
+     "body_minus_mid": 7.5,
+     "over_2k_pct": 5.6,
+     "low_tone": -8.6,
+     "crest": 16.2,
+     "seconds": 0.24,
+     "attack_ms": 45,
+     "lows_peak_after_ms": 20,
+     "lows_last_ms": 60
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/swing_light/acbeam_light1.wav": [
+     "a punch 0.29",
+     "a whoosh 0.26",
+     "a heavy body blow 0.26"
+    ]
+   }
+  },
+  {
+   "id": "sort-swing_light-11",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "movement",
+   "rung": "swing",
+   "kind": "single",
+   "sure": true,
+   "what": "Light punch swing round swing_light, sound 11: bw_melee_whoosh1 (Roblox id 77424088808992), heard blind, shuffled, at matched loudness, on headphones, as punches 1 to 3 of a four-punch string 0.30 s apart (each cut by the next with a 0.06 s fade), the heavy woosh as punch 4; the owner marked 1 to 16 of 38 and stopped",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/swing_light/bw_melee_whoosh1.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/swing_light/bw_melee_whoosh1.wav": {
+     "sub": -3.3,
+     "body": -8.4,
+     "lowmid": -6.9,
+     "mid": -8.8,
+     "high": -13.0,
+     "sub_minus_body": 5.1,
+     "body_minus_mid": 0.4,
+     "over_2k_pct": 5.8,
+     "low_tone": -7.9,
+     "crest": 18.0,
+     "seconds": 0.67,
+     "attack_ms": 95,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 30
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/swing_light/bw_melee_whoosh1.wav": [
+     "a heavy body blow 0.50",
+     "a punch 0.42",
+     "a wet splat 0.22"
+    ]
+   }
+  },
+  {
+   "id": "sort-swing_light-12",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "movement",
+   "rung": "swing",
+   "kind": "single",
+   "sure": true,
+   "what": "Light punch swing round swing_light, sound 12: smash_swing_small (Roblox id 88270568289077), heard blind, shuffled, at matched loudness, on headphones, as punches 1 to 3 of a four-punch string 0.30 s apart (each cut by the next with a 0.06 s fade), the heavy woosh as punch 4; the owner marked 1 to 16 of 38 and stopped",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/swing_light/smash_swing_small.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/swing_light/smash_swing_small.wav": {
+     "sub": -6.7,
+     "body": -2.7,
+     "lowmid": -7.6,
+     "mid": -11.6,
+     "high": -22.8,
+     "sub_minus_body": -4.0,
+     "body_minus_mid": 8.9,
+     "over_2k_pct": 2.0,
+     "low_tone": -5.0,
+     "crest": 12.8,
+     "seconds": 0.12,
+     "attack_ms": 65,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 30
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/swing_light/smash_swing_small.wav": [
+     "a heavy body blow 0.40",
+     "a punch 0.40",
+     "a wet splat 0.33"
+    ]
+   }
+  },
+  {
+   "id": "sort-swing_light-13",
+   "date": "2026-12-11",
+   "verdict": "ok",
+   "theme": "movement",
+   "rung": "swing",
+   "kind": "single",
+   "sure": true,
+   "what": "Light punch swing round swing_light, sound 13: gpr_punch_swing1 (Roblox id 132176641904643), heard blind, shuffled, at matched loudness, on headphones, as punches 1 to 3 of a four-punch string 0.30 s apart (each cut by the next with a 0.06 s fade), the heavy woosh as punch 4; the owner marked 1 to 16 of 38 and stopped",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/swing_light/gpr_punch_swing1.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/swing_light/gpr_punch_swing1.wav": {
+     "sub": -4.3,
+     "body": -9.1,
+     "lowmid": -3.3,
+     "mid": -14.7,
+     "high": -20.8,
+     "sub_minus_body": 4.8,
+     "body_minus_mid": 5.6,
+     "over_2k_pct": 1.2,
+     "low_tone": -7.4,
+     "crest": 14.5,
+     "seconds": 0.37,
+     "attack_ms": 75,
+     "lows_peak_after_ms": -20,
+     "lows_last_ms": 175
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/swing_light/gpr_punch_swing1.wav": [
+     "a heavy body blow 0.41",
+     "a punch 0.39",
+     "a whoosh 0.35"
+    ]
+   }
+  },
+  {
+   "id": "sort-swing_light-14",
+   "date": "2026-12-11",
+   "verdict": "ok",
+   "theme": "movement",
+   "rung": "swing",
+   "kind": "single",
+   "sure": true,
+   "what": "Light punch swing round swing_light, sound 14: whoosh_9126283592 (Roblox id 9126283592), heard blind, shuffled, at matched loudness, on headphones, as punches 1 to 3 of a four-punch string 0.30 s apart (each cut by the next with a 0.06 s fade), the heavy woosh as punch 4; the owner marked 1 to 16 of 38 and stopped",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/pse/whoosh_9126283592.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/pse/whoosh_9126283592.wav": {
+     "sub": -0.2,
+     "body": -19.0,
+     "lowmid": -18.9,
+     "mid": -20.0,
+     "high": -24.9,
+     "sub_minus_body": 18.9,
+     "body_minus_mid": 1.0,
+     "over_2k_pct": 0.3,
+     "low_tone": -13.7,
+     "crest": 14.4,
+     "seconds": 0.61,
+     "attack_ms": 40,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 95
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/pse/whoosh_9126283592.wav": [
+     "a whoosh 0.33",
+     "a heavy body blow 0.32",
+     "a punch 0.30"
+    ]
+   }
+  },
+  {
+   "id": "sort-swing_light-15",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "movement",
+   "rung": "swing",
+   "kind": "single",
+   "sure": true,
+   "what": "Light punch swing round swing_light, sound 15: ax_cloth_swish_m1 (Roblox id 132696939822714), heard blind, shuffled, at matched loudness, on headphones, as punches 1 to 3 of a four-punch string 0.30 s apart (each cut by the next with a 0.06 s fade), the heavy woosh as punch 4; the owner marked 1 to 16 of 38 and stopped",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/swing_light/ax_cloth_swish_m1.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/swing_light/ax_cloth_swish_m1.wav": {
+     "sub": -2.6,
+     "body": -8.5,
+     "lowmid": -5.7,
+     "mid": -16.6,
+     "high": -18.5,
+     "sub_minus_body": 5.9,
+     "body_minus_mid": 8.1,
+     "over_2k_pct": 1.8,
+     "low_tone": -5.4,
+     "crest": 15.0,
+     "seconds": 0.48,
+     "attack_ms": 380,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 35
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/swing_light/ax_cloth_swish_m1.wav": [
+     "a heavy body blow 0.41",
+     "a fire explosion 0.18",
+     "a drum 0.17"
+    ]
+   }
+  },
+  {
+   "id": "sort-swing_light-16",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "movement",
+   "rung": "swing",
+   "kind": "single",
+   "sure": true,
+   "what": "Light punch swing round swing_light, sound 16: toss_127747416982963 (Roblox id 127747416982963), heard blind, shuffled, at matched loudness, on headphones, as punches 1 to 3 of a four-punch string 0.30 s apart (each cut by the next with a 0.06 s fade), the heavy woosh as punch 4; the owner marked 1 to 16 of 38 and stopped",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/catch1/toss_127747416982963.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/catch1/toss_127747416982963.wav": {
+     "sub": -5.8,
+     "body": -8.0,
+     "lowmid": -4.4,
+     "mid": -7.7,
+     "high": -13.5,
+     "sub_minus_body": 2.2,
+     "body_minus_mid": -0.4,
+     "over_2k_pct": 7.7,
+     "low_tone": -3.4,
+     "crest": 16.2,
+     "seconds": 0.38,
+     "attack_ms": 100,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 50
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/catch1/toss_127747416982963.wav": [
+     "a heavy body blow 0.53",
+     "a punch 0.39",
+     "a whoosh 0.20"
+    ]
+   }
   }
  ],
  "references": [
@@ -24107,6 +24763,15 @@
    "why": "the moment is four strikes in half a second; matching the rhythm should matter most. (Logged again: the first logging at the same time as the claw1 re-marks was overwritten; the page was built before either and the owner had not answered.)",
    "outcome": "1 good (jedah_flurry, strikes irregular: 0.06, 0.64, 0.36 s apart), 3 ok (silk_triple; lace_multi_slash 'a swing not hits'; slash_combo_b 'too slow between the hits'), 14 bad; 'most of these are not barrages'. The ones matched to Maul's 0.13 s rhythm by measurement were bad or ok: measured strike spacing did not predict the pick",
    "right": "wrong"
+  },
+  {
+   "n": 32,
+   "date": "2026-12-11",
+   "about": "sort swing_light: the light punch swing for string punches 1-3, 38 strings (24 new library sounds incl. the current punch_swing, 14 earlier liked)",
+   "expect": "good: the soft low cloth whooshes under ~2.5 kHz centroid (woosh_dash_cloth2, toss_71073404989645, whoosh_lo_long04, gpr_punch_swing1, ax_m1_small_whoosh, gg_cloth_swing); bad: the bright dense FooledPulse 'punch' bursts (fp_punch1, fp_punch3), the peaky clicks (jjs_m1_miss, bw_melee_whoosh3, smash_swing_small), and the long late-peaking ones cut by the next punch (whoosh_9126283592); the current punch_swing ok, not good",
+   "why": "the owner's saved taste: swings mostly under 2 kHz, one soft whole sound; earlier marks liked cloth woosh_dash_cloth2 and toss_71073404989645 ('like a fist swing'); at 0.3 s spacing anything peaking after ~0.25 s gets cut",
+   "outcome": null,
+   "right": null
   }
  ],
  "limits": [

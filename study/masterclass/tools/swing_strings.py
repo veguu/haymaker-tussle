@@ -11,7 +11,10 @@ import numpy as np
 import ladder
 
 SR = ladder.SR
-ONSET = 0.30  # seconds between punches: Timing.Light startup 0.12 + recovery 0.18, before a class's pace
+# seconds between punches: CombatConfig Timing.Light startup 0.12 + active 0.07 + recovery 0.18 (the config's own
+# comment: "the pace between hits ... 0.37 s"). Was 0.30 for round swing_light 2026-12-11 (active left out); the owner
+# heard it as "progression is too fast; sounds cut between each other".
+ONSET = 0.37
 CUT = 0.06  # FxController SWING_CUT_SECONDS
 LIGHT_DB = -4.0  # each light swing against the heavy woosh, by loudest-0.4 s loudness (my choice, not measured in game)
 
