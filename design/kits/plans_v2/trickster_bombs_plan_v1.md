@@ -10,6 +10,27 @@ of the code or config files above changed after 1310010, so the facts below stil
 
 The owner, 2026-12-07: "also i wanted to replace the firecrackers with real bombs yes".
 
+## 0. The owner's answers (2026-12-11). Where a section below disagrees, this section wins.
+
+The owner: "1. round bombs 2. three the same 3. 0.15 is fine 4. doesnt need much stun 5. heroes bg is fine".
+
+- **Round bombs** with lit fuses (question 1).
+- **Three the same** (question 2): three identical bombs, about 1.3 studs across (between the small and big sizes in
+  section 2), and three identical blasts, each drawn to the full reach (fire about 13 studs across, smoke about 17). The
+  third still throws, as today. My reading: the fuses still differ in length, because the burning fuse is the timer that
+  shows which bomb goes next; the bombs themselves are the same.
+- **Spacing 0.15 s** (question 3; my reading: answer 3 is the spacing, answer 4 the stun). PopSeconds 0.15, blasts at
+  0.50, 0.65 and 0.80 s after the press (frames 30, 39 and 48). Fuses about 0.6, 0.8 and 1 stud long.
+- **Stun stays small** (question 4): Hitstun 0.15 unchanged. At 0.15 s spacing it just covers the gap to the next bomb.
+- **The reference is agreed** (question 5): the Heroes Battlegrounds explosion, `ZwobFglymJM` 18.8 to 20.4 s.
+- Follow from these: Radius 8 for all three (question 5 of section 11 falls away); one sound role, `trick_bomb`, for all
+  three with about 4 % pitch variation (no `trick_bomb_big`); LastLaunch 55 and LastUp 25 kept for the first test.
+- The other questions take my suggestions: hand drop shown by the Roll clip, the floor below in the air, cover
+  checked, a counter fizzles the rest, a quiet fuse hiss, the plain punch sound skipped under bomb hits, real explosion
+  colours in the blast. **Still open: question 14**, uploading the bomb's mesh and texture (importing into Studio uploads
+  them), which waits for the owner's word after the blockout.
+- The pacing films (step 2 of section 8) are skipped: the owner picked the spacing.
+
 ## 1. What exists now, and what is wrong with it
 
 The Trickster's Q, `FlipTrap` ("Roll"), is a low dive roll of about 16 studs in 0.22 s (Startup 0.05, From 135 to To 10)
