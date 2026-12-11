@@ -29,6 +29,23 @@ What the first poses taught, so they are not relearned after a break. These are 
 - Head aimed at the target's head (0, 4, -9.5) world.
 - Checks at 56: no flags (sockets, soles, overlaps).
 
+## The held draw, as keyed (v014, no flags)
+
+- 80 copy of 56; rear foot lift 82, up 0.08 and back 0.1 at 85, back another 0.1 and landed 88.
+- 100 surge 1 (EXTREME): hips (-0.05, 1.55, 0.62), heading 37, pitch 40; hands re-aimed a touch deeper.
+- 125 copy of 100. 145 surge 2 (EXTREME): hips (-0.05, 1.54, 0.65), heading 39, pitch 42. 160 copy of 145.
+- 170 last coil: hips (-0.05, 1.53, 0.66), heading 40, pitch 43, hands deepest (right -0.6 0.33 -1.1, left -1.1 0.08 -0.65).
+- Chest top heights 3.09, 3.08, 3.03, 2.99: the sink is the lean.
+
+## Where it stopped (2026-12-11, usage at 62 percent of the 5-hour window)
+
+Next: the release and dash, 170 to 176 (plan beat 5): lift both feet at 170, the stand-in Travel path is already keyed;
+pitch about 60 forward by 174; the right arm sweeps to full spread at 174 (25 above level, back); the left lags 172 to
+176 and trails at least 60 back with reach under 2.4 to the target side; the reference is clip frames 42 to 48 of
+`%TEMP%\claude-yt\8YagvNMND9I\hq_295.9.mp4` (arms cross low as the body rises, then open level wide). Then the skid
+184 to 212 (feet ahead, hips 0.7 low, lean back 20 to 10), the rise 212 to 280, fists 322 to 328, the burst settle
+338, the chiburi 470 to 490. Then the target, then CONSTANT pose sheet, spline, life layer.
+
 ## Camera (blocked, v004, stills sent)
 
 - Opening from the fighter's right (+x 16, then 15 at 160, lens 30 to 28); aim follows the dash to (2, 3, -8.5) by 174.
