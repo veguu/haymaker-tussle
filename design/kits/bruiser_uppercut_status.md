@@ -177,3 +177,11 @@ start its server). Saved scene: `study/masterclass/out/bruiser/BrzUp_a21_wip.ble
   pros 26 to 50). One tiny fix made before showing: frame 4's shoulder key moved 0.35 out (the arm's top cut the chest).
 - Not done yet: legs_in_game on this bake, the left glove and head re-checked against the new arm, the rear foot 0.04
   under the floor at frames 25 to 27, Studio play test.
+- Legs fixed (the owner, 2026-12-11, on the film: "fix the legs, looks weird"). They splayed sideways in a V from behind
+  (front leg 29 degrees in the load, rear 12 to 14 through the drive) and the load lunged the front leg 47 degrees forward.
+  Cause: the hips shifted right while the turning chest swung the front leg's top sideways over planted feet. New hip keys
+  from `study/masterclass/tools/leg_planes.py` (a planted leg stands on its corner; each leg kept in its own fore-aft
+  plane), on the same frames as the chest's turn (4, 8, 11, 15, 22, 30, 37); the load turn 15 -> 12. Now every frame:
+  sideways at most 6 degrees, front leg at most 30 forward in the load, rear 23 to 29 on its toe, feet on the floor, leg
+  tops ride up at most 0.25. The contact, overhead and recovery fists re-keyed to their root-space places. smooth.py
+  roughness 1.73, arm never through the body, knees 0, legs differ in angle 26.5 (pros 26 to 50).
