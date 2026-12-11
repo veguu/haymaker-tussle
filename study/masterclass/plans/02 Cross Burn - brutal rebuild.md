@@ -955,6 +955,12 @@ Only when all of this passes is the film sent to you. Then the `piece-reviewer` 
 
 ## 14. Questions for you
 
+**Answered 2026-12-11.** The owner picked all four recommendations, so the plan stands as written:
+- stylised blood;
+- the target comes apart;
+- the burst's sound stays dry;
+- the blood-shake stays.
+
 This is practice, so I can start without answers. The no-Studio work that does not depend on them (the rig, the tools, the fighter's keys) can begin straight away. Where these questions are open, the plan uses my picks.
 
 1. **The blood's style.** Stylised: hard-edged dark crimson and black ink, as in TSB's KJ (my pick, because it suits R6 blocks and the X, and it is the kind of blood Roblox counts as unrealistic). Or realistic: soft dark mist and fine spray that sinks, as in Sekiro's Isshin. Sheets of both are sent with this plan.
