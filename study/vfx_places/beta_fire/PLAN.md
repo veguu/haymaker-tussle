@@ -76,3 +76,6 @@ Same place, camera, TimeScale and filming as exercise 1 (`beta_fire_dim.rbxl`).
 - So for warp: at 1.0 there is now colour variation inside for warp to bend, which the white ball lacked.
 
 Not judged: how any of these look on the real fist in the game's own lighting.
+
+**Owner's verdict, exercise 2 (2026-12-11):** "id say C, honestly they all kinda look like weird blobs". C (Brightness
+1.0) is the pick of the three; the blob shape itself is the problem. For Flashover's fist fire only.
