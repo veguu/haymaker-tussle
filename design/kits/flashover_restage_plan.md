@@ -941,3 +941,14 @@ Still share and hand travel are judged against the TSBG finisher, not against st
 
 **The review.** Only after all of that, the piece-reviewer, given the films, the motion data, the reference and this
 section.
+
+**Attacker plan v2 checked and failed (2026-12-07 to 12-11).** Seven independent checkers (pro data, geometry, cameras, the
+reference, project facts, the reviewer's checklist, the owner's taste) found 121 problems, 17 of them blockers; every finding
+with its evidence is in `design/kits/flashover_attacker_plan_check.md`. Why it failed as a whole: its numbers were written
+from the pros' table and from intent, never computed. Built with fk.world, its own poses put the coiled fist 2.46 studs behind
+his back at 37 (not "out to his right", and out of shot 2), the hand at 47 1.4-1.8 studs right of his centre line and only
+1.5 ahead (not 2.8), and the face 40 degrees off the target. The game aims his root at the target's root every frame
+(UltimateController.luau:464), so the target cannot be moved sideways to meet the hand. The pros do not strike in the
+foot-hips-chest-arm order the plan claimed (every part peaks within a frame of the hand; the arm swings about 35 degrees
+against the chest in the last five frames and slides 0.3-0.5 forward). Plan v3 must be written from computed poses: every
+key built with fk.world and checked (hand position, overlaps, eye line, feet) before a number goes into the prose.
