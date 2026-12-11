@@ -334,3 +334,16 @@ The code reviewers also found faults in the landing DETECTION, fixed in place (t
 Attempts thrown away so far: two (attempt 1, the flat dash band and the Quake smoke; attempt 2, the thin ring and the thrown Cloud1).
 
 The body's landing pose is still the old Land clip. A deep landing crouch made in Blender is being planned (the Saitama landing, ErXfj3sbIfU 3:12.7).
+
+## Restart of all six (the owner's call, 2026-12-11)
+
+Under the owner's rule of 2026-12-07 ("dont automatically restart work anymore before i can see it ... ill judge it myself and tell u whether fix or restart"), the six failed looks were shown as they are (films 1 and 3 earlier, films 4, 5 and 6 on 2026-12-11; the turn burst was never filmed), each with what went wrong and my suggestion. The owner answered: "Restart all six". Each is rebuilt from its plan and its one reference, not from the failed code and not by applying notes one by one. Why each failed as a whole:
+
+- **Floor streak:** plain trails with no texture, hung on the legs and turned to face the camera, built without a reference, so they drew two solid white planks that bent with the stride.
+- **Kick-off dust:** a stock slam layer reused for a different event from a misread reference, so it threw grey flakes upward instead of kicking dust back along the floor where it hangs.
+- **Turn burst:** it copied the dash's white ring to every bend, which no reference shows.
+- **Wall push-off:** parts borrowed from the dash and a crater, aimed along the leave direction, so the wall cut the ring into torn arcs, and nothing came from the reference or grew with the push.
+- **Wall stick:** it showed the wall being touched, not broken: no reference studied, floor-coloured grit that fell at once, no mark left in the wall, no pressed-in pose.
+- **Hard landing (attempt 2):** a few random throws of one layer of a pro effect and a ring typed into an empty emitter cannot make the reference's single ring of cloud born at the ring's edge; it broke into clumps, cut the floor in straight lines and its ring popped off.
+
+Attempts thrown away so far: the hard landing twice (attempt 1 on my own before the new rule, attempt 2 on the owner's call), every other look once (on the owner's call). The new plans are written before any rebuild starts.
