@@ -295,3 +295,12 @@ bpy.app.driver_namespace["A21"].
   a Rojo-built place has no map and spawns R15; the game place was open in Play (the owner's window).
   Note: animations/record_upload.py rewrites the whole AnimAssetIds file from uploaded.json (it would add ~100
   retired Axe/Bow/Sam ids and drop comments); edit the two lines instead.
+- Reviewer on the fixed take: RESTART recommended (frame-10 arm off the shoulder, arm near leg/head, rear toe corner
+  slide, heel lifts, left-hand zig-zag, kinked load bottom, smooth.py, coil under the pros' middle). Owner: "Fix in place".
+- FIX 2 (same day): the punching arm keyed on EVERY frame 2-12 so its shoulder pivot (arm point (-0.5,0.5,0) in chest
+  space) follows a smoothed path; frame 10's fist put on the arc halfway between 9 and 11 (the arm turns 49 then 50
+  degrees, was 75 then 30; pivot steps at most 0.45, was 0.92). Fist pushed out at 4-9: arm clears the right leg by
+  0.10 at 8-9 (was 0.03), the head (1.2 box) by 0.05 at 5 (was -0.04). roughness 1.70 (was 1.90), shoulder slide 1.36.
+  Left as they were: the rear toe corner slide, heel lifts, the left-hand wind-up path, the load's bottom corner,
+  stops at 6/16/22, coil size.
+  Uploaded again as 116740697241195.
