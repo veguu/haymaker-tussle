@@ -56,3 +56,23 @@ check it in a real Flashover take before calling it a problem.
 **Owner's verdict (2026-12-11):** "not sure which is better between B and A, C looks bad tho. not sure how to tell the
 others tho". So: A and B can't be told apart at default strength (matches my read); the upward-flowing warp (C) looks
 bad on this fire. For this fist fire only; not a rule about warp.
+
+## Exercise 2: dim the fire first (owner's pick, 2026-12-11)
+
+Question: with less brightness, does the fist fire stop being a white ball and show flame shapes inside? One change,
+Brightness, in moderate steps (not a jump to the extreme): **A 2.4 (game) | B 1.6 | C 1.0**. No warp on any stand.
+Same place, camera, TimeScale and filming as exercise 1 (`beta_fire_dim.rbxl`).
+
+### Results, exercise 2
+
+394 frames in 30 s (about 130 new images per fire-second). `FIRE_dim_REALSPEED.mp4` (A | B | C, plays 6 times),
+`FIRE_dim_sheet.jpg` (a row every 0.1 s), raw `dim_x10.mp4`. Console order A, B, C, A matches the restart gaps.
+
+- **Dimming brings the colour back, step by step.** At 2.4 most of the ball is white with yellow at the rim. At 1.6 there
+  are yellow patches through the body. At 1.0 the body is yellow with orange edges and the white is down to a small core.
+- **It does not bring flame shapes.** All three are the same round ball: sixty "constant flame" puffs a second stacked on
+  one point, about 0.3 s each. Dimming changes colour, not silhouette. A flame shape would need the layer itself to change
+  (fewer, longer-lived, stretched tongues, or a different texture), which is a design question, not this exercise.
+- So for warp: at 1.0 there is now colour variation inside for warp to bend, which the white ball lacked.
+
+Not judged: how any of these look on the real fist in the game's own lighting.
