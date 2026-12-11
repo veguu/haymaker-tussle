@@ -261,7 +261,7 @@ local function fistBeta(body: ParticleEmitter, tongues: ParticleEmitter)
 		return
 	end
 	tryBeta(body, "WarpEnabled", true)
-	tryBeta(body, "BaseWarpStrength", FIST_WARP)
+	tryBeta(body, "BaseWarpStrength", NumberSequence.new(FIST_WARP)) -- a NumberSequence, not a number
 	local wear = NumberSequence.new({
 		NumberSequenceKeypoint.new(0, 0),
 		NumberSequenceKeypoint.new(0.5, 0),

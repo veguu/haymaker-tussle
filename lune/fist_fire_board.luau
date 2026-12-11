@@ -375,9 +375,9 @@ local wear = NumberSequence.new({
 })
 local G, H, I = board.G, board.H, board.I
 try(G["Right Arm"].HT_FlashoverFlame.fistBody, "WarpEnabled", true)
-try(G["Right Arm"].HT_FlashoverFlame.fistBody, "BaseWarpStrength", 2)
+try(G["Right Arm"].HT_FlashoverFlame.fistBody, "BaseWarpStrength", NumberSequence.new(2))
 try(H["Right Arm"].HT_FlashoverFlame.fistBody, "WarpEnabled", true)
-try(H["Right Arm"].HT_FlashoverFlame.fistBody, "BaseWarpStrength", 3)
+try(H["Right Arm"].HT_FlashoverFlame.fistBody, "BaseWarpStrength", NumberSequence.new(3))
 try(I["Right Arm"].HT_FlashoverFlame.fistBody, "AlphaErosion", wear)
 try(I["Right Arm"].HT_FlashoverCrown.fistTongues, "AlphaErosion", wear)
 
