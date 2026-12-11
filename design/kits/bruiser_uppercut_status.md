@@ -213,3 +213,20 @@ body around its own head from the game camera, so the legs lunged while the ches
    weight first and arm last; head tips back about 10 after contact.
 7. Supply the onion sheet and side-by-sides (SSB, the pro twin) with the film. Rig to reuse:
    study/masterclass/tools/bruiser_up21_rig.py (the arm controls rig is sound; the keys are not reused).
+
+## Restart from plan v4 (2026-12-11), built straight through on the owner's word
+Keys cleared and rebuilt in `study/masterclass/out/bruiser/BrzUp_v4.blend` (rig: bruiser_up21_rig.py; film
+`BrzUp_v4_film.mp4`, onion sheet `BrzUp_v4_onion_side.png`, bake `BrzUp_bake.json`).
+- Stationary: both soles on the stance spots every frame; hips within 0.15 of the stance (leg_planes.py `put=0.15`);
+  rear foot turns 25 on its ball through the drive and hold. Legs sideways at most 8 (front leg in the hold; the plan
+  asked 6: a bigger chest turn would splay it more, so the turn was capped at 22-24 toward the target, 16 away).
+- Right arm: guard drops in front (out 23), hangs back by the hip (about 20 out, 13 to 18 back), turns through a round
+  bottom (slowest 0.18 a frame), drives up close to the body 0.8, 1.17, 1.45 (fastest on contact), contact arm clears
+  the head's right edge by 0.32 from the game camera (0.29 to 0.30 on 12 to 14), overhead by 14, small rise and settle
+  in the hold, recovery 26 to 38. Arm-top slide at most 1.43 (pros 1.14 to 1.89).
+- Left arm: rides the turn and rises in the load, tucks to the chin through the drive (0.45 from its place at 12),
+  floats out after, back to cover by 33.
+- Head: stays on the target, tips back to -5 at 14 (stance 6, so 11 back).
+- Checks: knees 0; arm never through the body; arm in leg 0.04 at most (frame 10); smooth.py roughness 1.72,
+  "stops" at 6 (the load reversing into the drive) and 16, 22 (the hit hold); bodystats lean 18, twist 40, head turn
+  23 (flagged, under the pros: the planted feet cap the turn), shoulder slide 1.43.

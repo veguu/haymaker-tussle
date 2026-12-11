@@ -30,11 +30,12 @@ def leg(m, lg, slide=(0.0, 0.0)):
     return (float(np.linalg.norm(v)) - 2, math.degrees(math.atan2(v[0], v[1])), math.degrees(math.atan2(-v[2], v[1])))
 
 
-def search(turn, lean, bank, fwd_target, ride=0.2, rear_slide=(0.0, 0.0), dips=np.linspace(0.0, 0.3, 13)):
+def search(turn, lean, bank, fwd_target, ride=0.2, rear_slide=(0.0, 0.0), dips=np.linspace(0.0, 0.3, 13), put=None):
+    """put: keep the hip line within this many studs of the stance in x and z (plan v4: the uppercut stands still)"""
     best = None
     for dip in dips:
-        for dx in np.linspace(-0.5, 0.6, 45):
-            for dz in np.linspace(-0.9, 0.3, 49):
+        for dx in (np.linspace(-put, put, 13) if put else np.linspace(-0.5, 0.6, 45)):
+            for dz in (np.linspace(-put, put, 13) if put else np.linspace(-0.9, 0.3, 49)):
                 m = LR.torso_at(dip, turn, lean, bank, (dx, dz))
                 cost, out = 0.0, {}
                 for lg, slide in (("Right Leg", rear_slide), ("Left Leg", (0.0, 0.0))):
