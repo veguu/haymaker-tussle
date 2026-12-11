@@ -278,3 +278,13 @@ Then: report(), knees, smooth, bodystats, the leg-pair depth, film at real speed
 piece-reviewer run with a side-by-side against SSB jURuDnqkyaM and the pro twin. Rig helpers: exec
 study/masterclass/tools/bruiser_up21_rig.py in Blender 5.3 (MCP needs --online-mode, see memory), helpers in
 bpy.app.driver_namespace["A21"].
+- FIXED (2026-12-11, same day; the owner relaxed the usage pause: wrap up only around 95%). On the approved stance:
+  chest 21 away (lean 19, dip 0.08) in the load, 36 toward the target at contact (rising, dip 0.025), 40 overhead,
+  30 in the hold; front leg kept upright (a bigger turn put its foot ahead of the knee). Rear foot pivots 15 on its BALL
+  (offset found by search so the toe corner stays within 0.08; at 25 the heel swing leaned the leg 10 sideways).
+  Load fist 30 back behind the hip (z +0.8), rounder bottom; left arm keys 4, 9 (no 6), pulled back to the chin at
+  11-13, its own beats at 16, 22, 28, cover by 33; head on target through the load; settle later (body 40, arm 41).
+  Checks: knees 0, arms never through the body, contact clear of the head 0.38, fist 0.88, 1.24, 1.43 into contact;
+  bodystats lean 22.8 (was 18.4), twist 61 (was 50), head 39 (was 28), legs differ 29; roughness 1.90; smooth.py stops
+  at 6, 16, 22 (load reversal, hold); clearance by an 11-point grid: right arm on right leg -0.02 at 39 (the stance
+  itself is 0), left arm on head -0.02 at 11 (the chin tuck), legs -0.01 at 6.
