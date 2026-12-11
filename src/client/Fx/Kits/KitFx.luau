@@ -893,10 +893,10 @@ end
 type Bomb = { body: BasePart, fuse: BasePart, spark: ParticleEmitter, tip: Attachment, gone: boolean }
 local laidBombs: { [Model]: { Bomb } } = {}
 
-local BOMB_COLLAR = 0.12 -- the model's collar above its ball (studs; the stand-in ball has none)
+local BOMB_COLLAR = 0.07 -- the model's collar above its ball (studs; the stand-in ball has none)
 local BOMB_SPREAD_SECONDS = 0.12 -- from the hand into their row, as they fall
 local BOMB_HAND_SIDE = 0.9 -- the hand they leave is this far to the right of the root
-local STANDIN_CORD = 0.07
+local STANDIN_CORD = 0.045
 local STANDIN_COLOUR = Color3.fromRGB(45, 40, 52)
 local BLAST_FIRE =
 	{ Color3.fromRGB(255, 250, 220), Color3.fromRGB(255, 130, 30), Color3.fromRGB(170, 40, 15) }

@@ -8,12 +8,12 @@ vault rule 15): Roblox's classic bomb gear, a round black ball with a short coll
 unit = 1 stud, the floor at z = 0, +Y away from the camera.
 
 What the blockout holds:
-  - THE BOMB, 1.3 studs across (a little over an R6 head, 1.2), resting on the floor, so it reads from the game camera.
-  - THE COLLAR on top: a short neck 0.44 across and 0.16 tall, sunk 0.04 into the ball, with a lip 0.5 across.
-  - THE FUSE, a separate piece: a cord 0.07 thick that rises out of the collar and bends over to one side. In the game it
+  - THE BOMB, 0.8 studs across: palm sized (an R6 hand is 1 stud; v1 was 1.3, the owner: "smaller", "palm sized").
+  - THE COLLAR on top: a short neck 0.27 across and 0.10 tall, sunk 0.025 into the ball, with a lip 0.31 across.
+  - THE FUSE, a separate piece: a cord 0.045 thick that rises out of the collar and bends over to one side. In the game it
     burns down (it shortens from its tip toward the collar while a spark rides the tip), so the three fuses are laid at
-    different lengths: 0.6, 0.8 and 1.0 studs, the shortest going first (section 0: the fuse is the timer).
-  - The three as they land: in a row across the roll, 1.6 studs between centres (they never touch).
+    different lengths: 0.38, 0.5 and 0.62 studs, the shortest going first (section 0: the fuse is the timer).
+  - The three as they land: in a row across the roll, 1.1 studs between centres (they never touch).
   - An R6 body (boxes at R6 sizes: legs and arms 1 x 1 x 2, torso 2 x 1 x 2, head 1.2) standing 2.5 studs to one side.
 """
 import math
@@ -26,12 +26,12 @@ from mathutils import Vector
 HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else r"C:\Users\spicy\OneDrive\Documents\Haymaker Tussle\design\kits"
 OUT = os.path.join(HERE, "out", "trickster_bomb")
 
-BALL = 1.3  # studs across
-COLLAR_W, COLLAR_H, COLLAR_SUNK = 0.44, 0.16, 0.04
-LIP_W, LIP_H = 0.50, 0.05
-CORD = 0.07  # thickness
-FUSES = (0.6, 0.8, 1.0)  # laid lengths, first to go first
-SPACING = 1.6
+BALL = 0.8  # studs across: palm sized (the owner, 2026-12-11: "smaller", "should be like palm sized")
+COLLAR_W, COLLAR_H, COLLAR_SUNK = 0.27, 0.10, 0.025
+LIP_W, LIP_H = 0.31, 0.03
+CORD = 0.045  # thickness
+FUSES = (0.38, 0.5, 0.62)  # laid lengths, first to go first
+SPACING = 1.1
 
 
 def clear():
@@ -151,7 +151,7 @@ def blockout():
         # the game camera: about 12 studs behind a fighter and 5 up, looking at the floor where the trap is
         shots.append(shoot(f"blockout_{floor_name}_game_camera", (0, -13, 6.5), (0, 0, 1.0), lens=24))
         if floor_name == "pale":
-            shots.append(shoot("blockout_pale_close", (3.5, -4.5, 2.4), (-0.6, 0, 0.8), lens=35))
+            shots.append(shoot("blockout_pale_close", (3.0, -4.0, 2.6), (-1.6, 0, 1.0), lens=35))
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "trickster_bomb_blockout.blend"))
     print("SHOTS", shots)
 

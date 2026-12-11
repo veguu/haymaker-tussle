@@ -718,9 +718,9 @@ local CombatConfig = {
 				Bounce = 0.3, -- studs a bomb bounces up after it first lands
 				FloorReach = 12, -- a floor within this far below 2 studs over the root catches them (the effects' rule)
 				CentreUp = 3, -- a blast's middle is this far over its bomb's bottom (a root's height: the Tall check)
-				Size = 1.3, -- studs across (an R6 head is 1.2); the look only
-				Spacing = 1.6, -- studs between bombs in a row across the roll; the look only (each blast's middle is the row's)
-				FuseSpeed = 1.3, -- studs a second a fuse burns, so its laid length is its time; the look only
+				Size = 0.8, -- studs across: palm sized (the owner, 2026-12-11, of 1.3: "smaller", "should be like palm sized"; an R6 hand is 1)
+				Spacing = 1.1, -- studs between bombs in a row across the roll; the look only (each blast's middle is the row's)
+				FuseSpeed = 0.8, -- studs a second a fuse burns, so its laid length is its time; the look only
 			},
 		},
 		-- BEAST R: a lunge (the client's burst) with Rakes rakes RakeSeconds apart, the first at the end of the

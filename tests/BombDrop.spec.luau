@@ -70,8 +70,8 @@ return {
 				assert(laid[index] > laid[index - 1])
 			end
 		end
-		-- long enough to see, short enough to look like a fuse: about 0.6 to 1 stud
-		assert(laid[1] > 0.5 and laid[trap.Pops] < 1.1, `fuses {laid[1]} to {laid[trap.Pops]}`)
+		-- long enough to see, short enough to look like a fuse: about 0.4 to 0.6 stud
+		assert(laid[1] > 0.3 and laid[trap.Pops] < 1.1, `fuses {laid[1]} to {laid[trap.Pops]}`)
 		-- before the bomb leaves the hand its fuse is at its laid length
 		assert(near(BombDrop.fuseLeft(trap, 1, 0), laid[1]))
 	end,
