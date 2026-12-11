@@ -248,3 +248,10 @@ much". Asked whether that meant the stance itself or only the uppercut, they pic
   differ 20 (flagged: both legs now stand alike), shoulder slide 1.38. lune run test: 957 passed, 0 failed.
 - Still to do for the stance: upload BrzStance; the other Bruiser clips (BrzHit1 and the rest) still start and end on
   the OLD stance legs, so they will blend from the new stance at their start until they are redone.
+- The owner approved the stance ("Looks right"), then: "actually i think the orangeleg is a bit too misaligned with the
+  blue leg; should be more forward to be in line i think? they dont have to be parallel but it stil lreads as a step".
+  Rear (right) foot brought forward: now 0.30 behind the hips (was 0.51), front 0.23 ahead, 0.53 apart fore-aft (was
+  0.73). Sockets widened to 0.66 across, because with the feet in line the legs brushed each other (0.06 to 0.11) when the
+  chest turned; now they never touch. BrzStance legs: R { -9.61, 12.15, 6.2, 0, 0.38, 0.07 }, L { -6.2, 11.83, -2.93,
+  -0.11, 0.39, -0.03 }. The uppercut kept its keys; legs within 4 degrees of their planes, feet planted, contact 0.38
+  clear of the head; arm on leg 0.07 at frame 1 and 0.05 at 38 to 39 (left), both in passing.

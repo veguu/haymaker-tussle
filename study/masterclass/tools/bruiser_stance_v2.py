@@ -26,8 +26,8 @@ FLOOR = -3.0  # the root's floor: every leg's lowest corner stands on it (the ol
 # per leg: the hip socket across and fore-aft in the chest (x right, z back), and the sole's place behind / out from the
 # socket in the world (studs). Left is the front leg: a little in front of the hips; right a little behind.
 DESIGN = {
-    "Left Leg": dict(top=(-0.57, -0.42), behind=0.36, out=-0.03),
-    "Right Leg": dict(top=(0.57, 0.08), behind=0.36, out=0.03),
+    "Left Leg": dict(top=(-0.65, -0.42), behind=0.36, out=-0.03),
+    "Right Leg": dict(top=(0.65, -0.15), behind=0.36, out=0.03),
 }
 
 

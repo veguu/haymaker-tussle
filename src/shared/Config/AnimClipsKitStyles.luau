@@ -438,16 +438,16 @@ return {
 	},
 	-- Bruiser. KYOKUSHIN, full contact: planted and square, all to the body. Hook, straight, hook, the stepping straight.
 	-- Legs remade 2026-12-11 (study/masterclass/tools/bruiser_stance_v2.py): the owner, "legs should be more close. centered
-	-- under the torso like a typical stance". Feet under the hips, the front a little ahead, the rear a little behind.
+	-- under the torso like a typical stance". Feet under the hips, nearly in line ("the orangeleg is a bit too misaligned").
 	BrzStance = {
 		frames = 144,
 		loop = true,
 		priority = "Idle",
 		keys = {
-			{ 0, "Sine/InOut", { ["Torso"] = { 7.83, -1.66, -11.89, 0, 0, -0.24 }, ["Head"] = { -2.13, 1.25, 10.5, 0, 0, 0 }, ["Right Arm"] = { -5.15, 11.4, 138.5, 0.68, -0.53, -0.19 }, ["Left Arm"] = { -5.3, -12.75, -135, -0.83, -0.5, -0.2 }, ["Right Leg"] = { -9.61, 12.15, 6.2, -0.23, 0.35, -0.01 }, ["Left Leg"] = { -6.2, 11.83, -2.93, -0.11, 0.39, -0.11 } } },
-			{ 66, "Sine/InOut", { ["Torso"] = { 6.46, -1.37, -11.92, 0, 0, -0.28 }, ["Head"] = { -0.73, 1.25, 10.5, 0, 0, 0 }, ["Right Leg"] = { -10.03, 12.9, 3.88, -0.21, 0.39, -0.03 }, ["Left Leg"] = { -7.08, 11.54, -1.25, -0.09, 0.44, -0.13 } } },
+			{ 0, "Sine/InOut", { ["Torso"] = { 7.83, -1.66, -11.89, 0, 0, -0.24 }, ["Head"] = { -2.13, 1.25, 10.5, 0, 0, 0 }, ["Right Arm"] = { -5.15, 11.4, 138.5, 0.68, -0.53, -0.19 }, ["Left Arm"] = { -5.3, -12.75, -135, -0.83, -0.5, -0.2 }, ["Right Leg"] = { -9.61, 12.15, 6.2, 0, 0.38, 0.07 }, ["Left Leg"] = { -6.2, 11.83, -2.93, -0.11, 0.39, -0.03 } } },
+			{ 66, "Sine/InOut", { ["Torso"] = { 6.46, -1.37, -11.92, 0, 0, -0.28 }, ["Head"] = { -0.73, 1.25, 10.5, 0, 0, 0 }, ["Right Leg"] = { -10.03, 12.9, 3.88, 0.02, 0.42, 0.05 }, ["Left Leg"] = { -7.08, 11.54, -1.25, -0.09, 0.44, -0.05 } } },
 			{ 80, "Sine/InOut", { ["Right Arm"] = { -5.15, 11.4, 138.5, 0.68, -0.53, -0.19 }, ["Left Arm"] = { -5.3, -12.75, -135, -0.83, -0.5, -0.2 } } },
-			{ 144, "Linear/In", { ["Torso"] = { 7.83, -1.66, -11.89, 0, 0, -0.24 }, ["Head"] = { -2.13, 1.25, 10.5, 0, 0, 0 }, ["Right Arm"] = { -5.15, 11.4, 138.5, 0.68, -0.53, -0.19 }, ["Left Arm"] = { -5.3, -12.75, -135, -0.83, -0.5, -0.2 }, ["Right Leg"] = { -9.61, 12.15, 6.2, -0.23, 0.35, -0.01 }, ["Left Leg"] = { -6.2, 11.83, -2.93, -0.11, 0.39, -0.11 } } },
+			{ 144, "Linear/In", { ["Torso"] = { 7.83, -1.66, -11.89, 0, 0, -0.24 }, ["Head"] = { -2.13, 1.25, 10.5, 0, 0, 0 }, ["Right Arm"] = { -5.15, 11.4, 138.5, 0.68, -0.53, -0.19 }, ["Left Arm"] = { -5.3, -12.75, -135, -0.83, -0.5, -0.2 }, ["Right Leg"] = { -9.61, 12.15, 6.2, 0, 0.38, 0.07 }, ["Left Leg"] = { -6.2, 11.83, -2.93, -0.11, 0.39, -0.03 } } },
 		},
 	},
 	BrzBlockRun = {
