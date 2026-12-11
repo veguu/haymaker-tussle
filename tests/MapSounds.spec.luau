@@ -44,6 +44,13 @@ return {
 		eq(MapSounds.passed(3.1, -3.1, math.pi), true, "across the half turn")
 		eq(MapSounds.passed(0, 2, 1), false, "a jump")
 	end,
+	["musicOn: the theme plays while fighting, and only then"] = function()
+		eq(MapSounds.musicOn("Fighting"), true, "fighting")
+		eq(MapSounds.musicOn("Starting"), false, "the countdown")
+		eq(MapSounds.musicOn("RoundOver"), false, "the round's end")
+		eq(MapSounds.musicOn("Intermission"), false, "between rounds")
+		eq(MapSounds.musicOn(nil), false, "no round state")
+	end,
 	["bearing: x is 0, z is a quarter turn"] = function()
 		eq(MapSounds.bearing(1, 0), 0, "x")
 		assert(math.abs(MapSounds.bearing(0, 1) - math.pi / 2) < 1e-9, "z")
