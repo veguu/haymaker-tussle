@@ -655,6 +655,20 @@ Each has my recommendation; none is answered by a source.
 8. **The countdown's voice.** Your own recordings for 3, 2, 1 and TUSSLE!, or sound only? This is question 1 of
    `design/ui-sounds-plan.md`, still open; nothing plays until it is answered.
 
+### The owner's answers (2026-12-11): "go with all your recommendations"
+
+1. The mock's colours for area 1; the interim controls come over when their area is done.
+2. Roblox's player list is turned off from Starting to RoundOver and back on in the lobby.
+3. Yes: download Lilita One (Google Fonts, open licence), measure it, make the countdown images in Blender, and
+   upload the finished images.
+4. Upright text on leaned plates; only 3-2-1 and TUSSLE! are leaned images.
+5. The ADMIN opener moves beside the interim strip; chat hides while the admin panel is open.
+6. On a phone with more than ten standing: a count plate until ten are left, then heads.
+7. A bots-only ending names the winning bot with its portrait.
+8. No recommendation was given for the voice, so this one is my reading (Claude's), not a recommendation the
+   owner chose: sound only for now, no recorded voice. It keeps `design/ui-sounds-plan.md` question 1 open for
+   the owner, and nothing about the countdown's look depends on it.
+
 ## 17. Vault notes used
 
 - `56 Field Notes/Code-Built UI - Lay Out the Whole Screen at the Smallest Window First.md`
