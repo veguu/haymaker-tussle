@@ -383,6 +383,10 @@ local CombatConfig = {
 	-- projectile), its active time (named per move) and Recovery (seconds before normal actions resume).
 	-- Launch is knockback speed (studs/s), Hitstun seconds of action lock, Stagger the stagger added, Gain the
 	-- Bloodlust one landed hit is worth (kept small per beat on the multi-hit ones, so one cast can't fill it).
+	-- ArmoredWindup = true: HYPERARMOUR. A hit on the caster does not cancel it, from the press to its end (Core/Combat.hitCancels;
+	-- SpecialService). Only the heavy specials with a long windup have it (the owner, 2026-12-11: "only really heavy ones
+	-- with longer windup to make it fair. but the lighter ones with quick windup stay cancellable"); without it a hit that
+	-- lands first cancels the special, as it does a punch. A switch per move, on or off by hand: not worked out from Startup.
 	Specials = {
 		-- BOXER R: a planted lane of rapid punches. Blockable throughout; R again (or F) stops it between
 		-- beats; a counter on one beat ends all later ones. Each beat that lands drives them back along the lane
@@ -501,9 +505,10 @@ local CombatConfig = {
 			Gain = 3,
 			HitsPerTarget = 3,
 		},
-		-- GREATAXE R: a committed overhead chop. Its owner can't stop it; ordinary hits interrupt only the
-		-- windup. A direct hit BREAKS an ordinary block. It chiefly staggers.
+		-- GREATAXE R: a committed overhead chop. Its owner can't stop it; hyperarmoured from the press (ArmoredWindup), so
+		-- ordinary hits don't interrupt it. A direct hit BREAKS an ordinary block. It chiefly staggers.
 		Chop = {
+			ArmoredWindup = true,
 			Cooldown = 8,
 			Startup = 0.43,
 			Active = 0.12,
@@ -830,10 +835,11 @@ local CombatConfig = {
 			Stagger = 8,
 			Gain = 6,
 		},
-		-- BRUISER R: a ground pound (armored from the pound). A ring spreads out to Radius in Spread seconds; each
+		-- BRUISER R: a ground pound (hyperarmoured from the press: ArmoredWindup). A ring spreads out to Radius in Spread seconds; each
 		-- fighter it passes (on or near the floor, within Tall up) is thrown outward once; inside Centre it breaks
 		-- a guard.
 		Quake = {
+			ArmoredWindup = true,
 			Cooldown = 9,
 			Startup = 0.4,
 			Spread = 0.4,
@@ -847,8 +853,9 @@ local CombatConfig = {
 			Stagger = 28,
 			Gain = 20,
 		},
-		-- BRUISER T: a shoulder charge the way the keys point (the client's run). Armored for ArmorSeconds: the first
-		-- hit that lands throws it only ArmorShare as hard. The first fighter met within Contact is carried along
+		-- BRUISER T: a shoulder charge the way the keys point (the client's run). Light and quick, so no ArmoredWindup: a hit
+		-- cancels it. (With ArmoredWindup it would also be armoured for ArmorSeconds: the first hit that lands throws it
+		-- only ArmorShare as hard.) The first fighter met within Contact is carried along
 		-- and dumped at the end.
 		Tackle = {
 			Cooldown = 8,

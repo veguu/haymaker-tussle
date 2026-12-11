@@ -578,20 +578,45 @@ function Combat.comboSwing(
 	return nextSide
 end
 
---- Was this punch beaten to it? True if its thrower got hit after pressing it, while still winding it up. Once thrown
---- it can't be taken back, so two punches that meet BOTH land (a trade; the owner, 2026-11-23). `activeFrom` is when
---- it can first hit, and the last TradeGrace seconds before that already count as thrown. Without `activeFrom` any hit
---- since the press beats it.
+--- FIRST TO LAND WINS (the owner, 2026-12-11: "first to land punch wins, cancells the other punch. only special
+--- moves should have armored windup"; this replaced the trade of 2026-11-23, where two punches that met both landed).
+--- Does a hit that landed on a fighter at `hitAt` cancel the attack they pressed at `pressedAt`? Yes if it came at or
+--- after the press and the attack has not landed yet, in its windup or its active frames alike. An attack that has
+--- already landed has won and goes on. An `armored` one (a heavy special with ArmoredWindup) is never cancelled by a hit.
+function Combat.hitCancels(
+	pressedAt: number?,
+	hitAt: number?,
+	landed: boolean?,
+	armored: boolean?
+): boolean
+	if armored or landed or pressedAt == nil or hitAt == nil then
+		return false
+	end
+	return hitAt >= pressedAt
+end
+
+--- Was this punch beaten to it? The rule above for an M1, a heavy punch or an attack skill's swing (none of them armoured),
+--- behind the HitCancelsPunch setting.
 function Combat.punchCancelled(
 	cfg: PunchSettings,
 	pressedAt: number?,
 	lastHitAt: number?,
-	activeFrom: number?
+	landed: boolean?
 ): boolean
-	if not cfg.HitCancelsPunch or pressedAt == nil or lastHitAt == nil or lastHitAt < pressedAt then
-		return false
+	return cfg.HitCancelsPunch and Combat.hitCancels(pressedAt, lastHitAt, landed, false)
+end
+
+--- Two swings that have each reached the other, both to be decided in the same server step: which lands? The one due
+--- to strike first (`impactAt`, the press moved back by the thrower's ping, plus the windup) lands and cancels the
+--- other. An exact tie lands neither: both are cancelled, so nobody wins on a name or on the order the server heard
+--- them. ("a", "b" or "neither".)
+function Combat.firstToLand(aImpactAt: number, bImpactAt: number): string
+	if aImpactAt < bImpactAt then
+		return "a"
+	elseif bImpactAt < aImpactAt then
+		return "b"
 	end
-	return activeFrom == nil or lastHitAt < activeFrom - ((cfg :: any).TradeGrace or 0)
+	return "neither"
 end
 
 --- A swing's edge, for drawing it: a ring of points around someone at the origin facing

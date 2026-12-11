@@ -11,8 +11,9 @@
 -- A CAST is one use of a special, from its press to the end of its active time. One per fighter.
 --   A COUNTER on any of its hits ends the whole cast: nothing later of it lands (MoveService:Defend calls
 --   Cancel). Hits that already landed stand.
---   An ordinary clean hit on the caster ends it too, EXCEPT while it is `armored` (the Greataxe's chop,
---   once its swing is coming down): that follows through.
+--   An ordinary clean hit on the caster ends it too (first to land wins, Core/Combat.hitCancels), EXCEPT when the
+--   special has ArmoredWindup (Config/CombatConfig.Specials: the heavy ones with a long windup, the Greataxe's Chop and
+--   the Bruiser's Quake): that is hyperarmoured from the press and follows through.
 --   Its OWNER can stop only the Boxer's barrage, between beats (R again, or F), through a short exit recovery.
 --
 --   Barrage     Boxer R      a lane of punch beats; blockable; the last beat launches
@@ -32,6 +33,7 @@ local RunService = game:GetService("RunService")
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local Abilities = require(ReplicatedStorage.Shared.Config.Abilities)
 local BombDrop = require(ReplicatedStorage.Shared.Core.BombDrop)
+local Combat = require(ReplicatedStorage.Shared.Core.Combat)
 local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local KitThrow = require(ReplicatedStorage.Shared.Core.KitThrow)
@@ -62,7 +64,8 @@ type Cast = {
 	id: string,
 	player: Player,
 	cancelled: boolean,
-	armored: boolean, -- an ordinary hit on the caster does not end it
+	armored: boolean, -- an ordinary hit on the caster does not end it (its ArmoredWindup, from the press)
+	pressedAt: number, -- when the server took the press
 	beatsOpen: boolean, -- its owner may stop it now
 	from: Vector3?, -- where the body was at the press (the remade kits' blasts and traps)
 	evading: boolean?, -- the Trickster's Feint is open: the next hit on it is evaded
@@ -212,10 +215,10 @@ function SpecialService:Cancel(character: Model, why: string?)
 	end
 end
 
---- An ordinary clean hit landed on this fighter: their cast ends, unless it is in a committed swing.
+--- An ordinary clean hit landed on this fighter: their cast ends, unless it is hyperarmoured (ArmoredWindup).
 function SpecialService:Interrupted(character: Model)
 	local cast = casts[character]
-	if cast and not cast.armored then
+	if cast and Combat.hitCancels(cast.pressedAt, os.clock(), false, cast.armored) then
 		self:Cancel(character, "interrupted")
 	end
 end
@@ -358,7 +361,6 @@ function SpecialService:KnitStart()
 		if not hold(cast, character, cfg.Startup) then
 			return
 		end
-		cast.armored = true -- the committed striking beat can't be flinched out of by a light hit
 		-- (measured 2026-12-02: the run takes longer than MaxSeconds to get up to speed, and a long one was seen here
 		-- after the wait had ended, so the punch landed on screen and did nothing)
 		local untilAt = os.clock() + cfg.MaxSeconds + MOVE_LATENCY + GUT_RUN_SLACK
@@ -609,13 +611,12 @@ function SpecialService:KnitStart()
 		end
 	end
 
-	-- GREATAXE R. A readable overhead hold (an ordinary hit interrupts it there), then a committed stroke:
-	-- its owner can't stop it and light hits don't. A direct hit breaks an ordinary block.
+	-- GREATAXE R. A readable overhead hold, then a committed stroke: hyperarmoured from the press (ArmoredWindup), so
+	-- neither its owner nor an ordinary hit stops it. A direct hit breaks an ordinary block.
 	run.Chop = function(cast, character, _flat, _aim, cfg)
 		if not hold(cast, character, cfg.Startup) then
 			return
 		end
-		cast.armored = true
 		local struck: { [Model]: boolean } = {}
 		local untilAt = os.clock() + cfg.Active
 		while os.clock() < untilAt and live(cast, character) do
@@ -660,7 +661,6 @@ function SpecialService:KnitStart()
 		if not hold(cast, character, cfg.Startup) then
 			return
 		end
-		cast.armored = true
 		local thrown: { [Model]: boolean } = {}
 		local untilAt = os.clock() + cfg.Seconds + MOVE_LATENCY
 		while os.clock() < untilAt and live(cast, character) do
@@ -1135,7 +1135,6 @@ function SpecialService:KnitStart()
 			return
 		end
 		local origin = root.Position
-		cast.armored = true
 		self._ended:FireAllClients(character, cast.id, "evaded", target)
 		task.wait(cfg.Punish + MOVE_LATENCY)
 		local theirs = Combatants.rootOf(target)
@@ -1481,7 +1480,6 @@ function SpecialService:KnitStart()
 		if not root then
 			return
 		end
-		cast.armored = true
 		local centre = root.Position
 		local thrown: { [Model]: boolean } = {}
 		local started = os.clock()
@@ -1523,11 +1521,13 @@ function SpecialService:KnitStart()
 
 	-- BRUISER T. The charge is the client's; the first fighter met is carried on the shoulder and dumped.
 	run.Tackle = function(cast, character, _flat, _aim, cfg)
-		Knit.GetService("AbilityService"):GiveArmor(character, cfg.ArmorSeconds, cfg.ArmorShare)
+		-- (its knock-back armour only with ArmoredWindup on: the owner, 2026-12-11)
+		if cast.armored then
+			Knit.GetService("AbilityService"):GiveArmor(character, cfg.ArmorSeconds, cfg.ArmorShare)
+		end
 		if not hold(cast, character, cfg.Startup) then
 			return
 		end
-		cast.armored = true
 		local startedAt = os.clock()
 		local untilAt = startedAt + cfg.Seconds + MOVE_LATENCY
 		local carried: Model? = nil
@@ -1666,7 +1666,8 @@ function SpecialService:KnitStart()
 			id = id,
 			player = player,
 			cancelled = false,
-			armored = false,
+			armored = cfg.ArmoredWindup == true,
+			pressedAt = now,
 			beatsOpen = false,
 			from = (Combatants.rootOf(character) :: BasePart).Position,
 		}

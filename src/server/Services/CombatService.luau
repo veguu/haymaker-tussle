@@ -663,9 +663,9 @@ local function finishPunch(self: any, punch: Punch)
 	-- 2026-11-29: 66 studs/s at the hit, 86 a moment later, past a target leaving at 63). A miss costs
 	-- nothing here: the puncher carries on, which is what makes a sidestep near an edge matter.
 	local landedKeep = (CombatConfig.Punch :: any).LandedSpeedKeep
-	-- A trade: they were hit themselves while it was out, and are flying or stunned from that. Nothing more to pay.
-	local traded = (lastHitAt[punch.attacker] or -math.huge) >= punch.pressedAt
-	if traded then
+	-- They were hit themselves after their swing had landed, and are flying or stunned from that. Nothing more to pay.
+	local hitSince = (lastHitAt[punch.attacker] or -math.huge) >= punch.pressedAt
+	if hitSince then
 		return
 	end
 	if punch.hits > 0 and not punch.repelled and punch.kind == "momentum" and landedKeep < 1 then
@@ -876,11 +876,23 @@ local function settleContacts(self: any, punch: Punch, now: number): boolean
 		if tryClash(self, punch, target) then
 			return false
 		end
-		-- An earlier swing of theirs that has reached us, still on hold, goes first and beats this one.
+		-- FIRST TO LAND WINS: a swing of theirs that has reached us too is weighed against this one (Combat.firstToLand).
+		-- Theirs due first: this one waits, and their hit cancels it. An exact tie: neither lands.
 		local other = punches[target]
-		local beaten = other
-			and other.impactAt < punch.impactAt
-			and hasContactOn(other, punch.attacker)
+		local verdict = if other and hasContactOn(other, punch.attacker)
+			then Combat.firstToLand(punch.impactAt, other.impactAt)
+			else "a"
+		if verdict == "neither" and other then
+			trace(
+				`{punch.attacker.Name} and {target.Name} struck at the same moment: neither lands`
+			)
+			punches[punch.attacker] = nil
+			punches[target] = nil
+			sendResult(self, punch, "cancelled")
+			sendResult(self, other, "cancelled")
+			return false
+		end
+		local beaten = verdict == "b"
 		if now >= contact.decideAt and not beaten then
 			table.remove(punch.contacts, index)
 			if clash:IsIn(target) then
@@ -896,13 +908,23 @@ local function settleContacts(self: any, punch: Punch, now: number): boolean
 	return true
 end
 
-local function stepPunch(self: any, punch: Punch, now: number)
+-- FIRST TO LAND WINS (Combat.punchCancelled): hit since pressing it, and it has not landed yet? Then it is
+-- over: no damage, no knockback, and every screen stops its swing ("cancelled"). True if it ended here.
+local function beatenToIt(self: any, punch: Punch): boolean
 	local attacker = punch.attacker
-	local hitAt = lastHitAt[attacker]
-	if Combat.punchCancelled(punchCfg, punch.pressedAt, hitAt, punch.activeFrom) then
+	if Combat.punchCancelled(punchCfg, punch.pressedAt, lastHitAt[attacker], punch.hits > 0) then
 		trace(`{attacker.Name} {punch.side} punch cancelled: hit first`)
 		punches[attacker] = nil
 		sendResult(self, punch, "cancelled")
+		return true
+	end
+	return false
+end
+
+-- A step's first half for one swing: is it still on, and who has it reached since the last look?
+local function stepPunch(self: any, punch: Punch, now: number)
+	local attacker = punch.attacker
+	if beatenToIt(self, punch) then
 		return
 	end
 	if
@@ -912,9 +934,8 @@ local function stepPunch(self: any, punch: Punch, now: number)
 		punches[attacker] = nil
 		return
 	end
-	-- A swing doesn't land from inside a stun, unless it was already thrown when the hit came: then it is a trade.
-	local traded = hitAt ~= nil and hitAt >= punch.pressedAt
-	if attacker:GetAttribute("HT_Stunned") ~= nil and not traded then
+	-- A swing doesn't land from inside a stun, unless it has already landed (it won; the rest of it goes on).
+	if attacker:GetAttribute("HT_Stunned") ~= nil and punch.hits == 0 then
 		trace(`{attacker.Name} {punch.side} punch dropped: stunned`)
 		punches[attacker] = nil
 		sendResult(self, punch, "cancelled")
@@ -933,6 +954,14 @@ local function stepPunch(self: any, punch: Punch, now: number)
 	then
 		sample(self, punch, root, now)
 	end
+end
+
+-- A step's second half for one swing: what it has reached lands, unless a swing that landed earlier in this
+-- same step has just cancelled it.
+local function settlePunch(self: any, punch: Punch, now: number)
+	if beatenToIt(self, punch) then
+		return
+	end
 	if not settleContacts(self, punch, now) then
 		return
 	end
@@ -942,7 +971,8 @@ local function stepPunch(self: any, punch: Punch, now: number)
 end
 
 -- Earliest strike first, so who's beaten by whom comes from when the swings land, whatever order
--- the server happened to hear about them.
+-- the server happened to hear about them. Every swing looks for contact before any lands, so two swings
+-- that reach each other in the same step are both seen and weighed by Combat.firstToLand.
 local function stepAll(self: any)
 	if next(punches) == nil then
 		return
@@ -961,6 +991,11 @@ local function stepAll(self: any)
 	for _, punch in order do
 		if punches[punch.attacker] == punch then
 			stepPunch(self, punch, now)
+		end
+	end
+	for _, punch in order do
+		if punches[punch.attacker] == punch then
+			settlePunch(self, punch, now)
 		end
 	end
 end

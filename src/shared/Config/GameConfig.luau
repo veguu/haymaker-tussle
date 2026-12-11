@@ -89,7 +89,6 @@ local GameConfig = {
 		RequestsPerSecondLimit = 8,
 		HoldsPerSecondLimit = 20,
 		ReleaseKeepSeconds = 0.35,
-		TradeGrace = 0.04,
 		CooldownTolerance = 0.06,
 		MaxRewindSeconds = 0.15,
 		InterpolationSeconds = 0.05,
