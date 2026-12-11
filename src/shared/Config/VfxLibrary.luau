@@ -209,6 +209,10 @@ local VfxLibrary: { [string]: Texture } = {
 	PfSparkle = t(1205, "downloads", "battlegrounds MainHit Sparkles", 10310289435, 1, 1, 1), -- small four-point star
 	PfCrack = t(1206, "downloads", "battlegrounds MainHit Crack", 10516131606, 1, 1, 1), -- spiky burst with crack tendrils
 	PfFire50 = t(1207, "downloads", "redcube Fire50", 16860461660, 4, 4, 16), -- a flame that plays once
+	-- The artists' own fire, from the originals in Fx/Pack (2026-12-11), numbered from 1301: the flame of "flame spell
+	-- os" (FirePillar.rbxm, emitter "Fire9"), already shipped there; the body of Flashover's burning fist
+	-- (design/kits/plans_v2/flashover_fist_fire_plan.md, section 5). Grid as the artist's emitter sets it.
+	PackFire9 = t(1301, "pack", "FlameSpell Fire9", 16845480590, 4, 4, 16),
 	MxGlow = t(1101, "masterclass", "soft glow", 284205403, 1, 1, 1),
 	MxBurstA = t(1102, "masterclass", "impact burst A", 115257157082446, 4, 4, 16),
 	MxBurstB = t(1103, "masterclass", "impact burst B", 13736993818, 4, 4, 16),

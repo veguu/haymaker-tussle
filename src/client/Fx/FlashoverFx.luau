@@ -119,6 +119,170 @@ local function flames(size: number, rate: number, locked: boolean?): { [string]:
 	}
 end
 
+-- ---- THE BURNING FIST ----------------------------------------------------------------------------------------
+-- The plan: design/kits/plans_v2/flashover_fist_fire_plan.md (agreed 2026-12-11). The old fist was two layers of round
+-- puffs on one point, which always added up to a white ball ("they all kinda look like weird blobs"). Now one leaning
+-- flame in four jobs that share one motion: a small hot ROOT tied to the knuckles, the BODY (few tall upright flames
+-- that grow out of the fist and cool from gold to dark red, built like the artist's "Fire9" in Fx/Pack/FirePillar),
+-- TONGUES that peel off the crown, and red SCRAPS that leave it. Inferno palette only; no white-blue flare (the owner
+-- left that to Claude: the fist stays in the palette). Every number is a starting value, set by eye in Studio.
+
+local FIST_LIGHT = Color3.fromRGB(255, 140, 40) -- the Inferno palette's light orange
+local FIST_RED = Color3.fromRGB(235, 60, 30) -- its red
+local FIST_DEEP = Color3.fromRGB(110, 25, 12) -- its deep red
+
+-- The body's picture, the one open choice: the Studio board (lune/fist_fire_board.luau) films the candidates and this
+-- line takes the pick. First choice: the artist's own flame, Fire9 (a library entry since 2026-12-11).
+local FIST_BODY_TEX = Lib.PackFire9
+-- Warp and alpha erosion are a Studio beta that published games ignore. OFF until the owner says so.
+local FIST_BETA = false
+local FIST_WARP = 2 -- BaseWarpStrength of the body when the beta is on (the board tries 2 and 3)
+
+local FIST_CATCH = 0.12 -- s after the light before the crown starts to tear (the fist catches first)
+local FIST_LEAN = 25 -- degrees off vertical, leaning away from the arm, like a carried torch
+local FIST_LIFT = 0.25 -- studs above the knuckles where the body's flames are born
+local FIST_CROWN = 1.4 -- studs above that where the tongues and scraps are born
+local ROOT_RATE = 18 -- the hot heart at the knuckles, a second
+local BODY_RATE = 10 -- the body's flames a second while it burns
+local BODY_DASH_RATE = 26 -- on the dash, so the flames left behind join into one streak (not a row of candles)
+local BODY_LOW_RATE = 4 -- once the fist is buried in the chest: a low lick at the wrist
+local BODY_LOW_SIZE = 0.7 -- the body's size then, as a share of its full size
+local TONGUE_RATE = 5 -- a tear about every 0.2 s; 3 if it reads too busy
+local SCRAP_RATE = 10
+
+local function keys(list: { { any } }): ColorSequence
+	local out = {}
+	for _, pair in list do
+		table.insert(out, ColorSequenceKeypoint.new(pair[1], pair[2]))
+	end
+	return ColorSequence.new(out)
+end
+
+-- The body's size over its life, `share` times as big: starts small, full by a third of its life, ends a little smaller.
+local function bodySize(share: number): { { number } }
+	return {
+		{ 0, 0.3 * share },
+		{ 0.33, 1.4 * share },
+		{ 0.7, 1.5 * share },
+		{ 1, 1.0 * share },
+	}
+end
+
+local function fistRoot(): { [string]: any }
+	return {
+		name = "fistRoot",
+		tex = Lib.VsFlamePuffs, -- the round hot heart is right here, and it sits under the body
+		count = 1,
+		size = { { 0, 0.5 }, { 0.35, 0.9 }, { 1, 0.6 } },
+		life = { 0.2, 0.28 },
+		bright = 1,
+		emit = 0.35,
+		speed = { 0.5, 1 },
+		accel = Vector3.new(0, 2, 0),
+		spread = { 15, 15 },
+		rot = { -15, 15 },
+		rate = ROOT_RATE,
+		locked = true,
+		z = 0.2,
+	}
+end
+
+local function fistBody(): { [string]: any }
+	return {
+		name = "fistBody",
+		tex = FIST_BODY_TEX,
+		count = 1,
+		size = bodySize(1),
+		squash = { { 0, 0 }, { 0.35, 0.3 }, { 1, 0.6 } }, -- taller as it rises, about 1.6 times as tall as wide
+		life = { 0.45, 0.6 },
+		transp = { { 0, 0 }, { 0.55, 0 }, { 1, 1 } },
+		bright = 1,
+		emit = 0.2, -- 0.3 if it reads as flat paper; never back to 0.6
+		speed = { 1.5, 3 },
+		accel = Vector3.new(0, 4, 0),
+		drag = 2,
+		spread = { 12, 12 },
+		rot = { -8, 8 },
+		rate = BODY_RATE,
+	}
+end
+
+local function fistTongues(): { [string]: any }
+	return {
+		name = "fistTongues",
+		tex = Lib.FlameTongue,
+		count = 1,
+		size = { { 0, 0.7 }, { 1, 1 } },
+		life = { 0.35, 0.45 },
+		-- 11 drawn frames in a 16-cell grid: gone by 65 per cent of its life, before the empty cells
+		transp = { { 0, 0 }, { 0.4, 0 }, { 0.65, 1 }, { 1, 1 } },
+		bright = 1,
+		emit = 0.2,
+		speed = { 3, 5 },
+		accel = Vector3.new(0, 6, 0),
+		spread = { 15, 15 },
+		rot = { -12, 12 },
+		rate = TONGUE_RATE,
+		z = 0.1,
+	}
+end
+
+local function fistScraps(): { [string]: any }
+	return {
+		name = "fistScraps",
+		tex = Lib.GlowingEmbers,
+		count = 1,
+		size = { { 0, 0.16, 0.04 }, { 1, 0.1, 0.03 } },
+		life = { 0.18, 0.3 },
+		over = { FIST_RED, FIST_DEEP },
+		transp = { { 0, 0 }, { 0.6, 0 }, { 1, 1 } },
+		bright = 3, -- the only layer with more glow: tiny bright points beside a darker crown
+		emit = 0.5,
+		speed = { 4, 7 },
+		spread = { 20, 20 },
+		rot = { 0, 360 },
+		rate = SCRAP_RATE,
+		z = 0.3,
+	}
+end
+
+-- One beta setting, skipped without a word on a client that doesn't have it.
+local function tryBeta(e: ParticleEmitter, name: string, value: any)
+	pcall(function()
+		(e :: any)[name] = value
+	end)
+end
+
+-- The Studio beta extras, judged apart from the published fire: the body's picture bent by noise, and the body's and
+-- tongues' ends worn away ON TOP of their Transparency fade (a published game ignores erosion, so the fade stays).
+-- Every curve ends at time 1 (Rojo refuses one that doesn't).
+local function fistBeta(body: ParticleEmitter, tongues: ParticleEmitter)
+	if not FIST_BETA then
+		return
+	end
+	tryBeta(body, "WarpEnabled", true)
+	tryBeta(body, "BaseWarpStrength", FIST_WARP)
+	local wear = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0),
+		NumberSequenceKeypoint.new(0.5, 0),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	tryBeta(body, "AlphaErosion", wear)
+	tryBeta(tongues, "AlphaErosion", wear)
+end
+
+-- The fist goes out (the boom, or the ultimate cut short): nothing burns on, and a late start can't light it again.
+local function fistOut(state: any)
+	state.fistOut = true
+	if state.fistStep then
+		state.fistStep:Disconnect()
+		state.fistStep = nil
+	end
+	for _, burning in state.fist or {} do
+		burning.Enabled = false
+	end
+end
+
 local function soot(size: number, rate: number): { [string]: any }
 	return {
 		name = "soot",
@@ -196,9 +360,7 @@ end
 --- the glow in the chest, which the boom takes away when it isn't cut short).
 function FlashoverFx.finish(state: any)
 	clearWhite(state)
-	for _, burning in state.fist or {} do
-		burning.Enabled = false
-	end
+	fistOut(state)
 	if state.chest then
 		state.chest:Destroy()
 		state.chest = nil
@@ -209,7 +371,8 @@ end
 function FlashoverFx.cues(tools: Tools): { [string]: (any, any) -> () }
 	local cues: { [string]: (any, any) -> () } = {}
 
-	-- THE FIST LIGHTS
+	-- THE FIST LIGHTS (the plan's section 4, beat by beat): the root at once; the body's first flames are born small and
+	-- grow, so the fire builds up out of the hand; the crown starts to tear FIST_CATCH later.
 	function cues.light(ctx, state)
 		local arm = partOf(ctx.attacker, "Right Arm")
 		if not arm then
@@ -219,11 +382,77 @@ function FlashoverFx.cues(tools: Tools): { [string]: (any, any) -> () }
 		fist.Name = "HT_FlashoverFist"
 		fist.Position = Vector3.new(0, -0.9, 0)
 		fist.Parent = arm
-		state.fist = { fire(fist, flames(2, 60)), fire(fist, flames(1.1, 40, true)) }
-		Debris:AddItem(fist, 8 * FxKit.slowness())
+		-- The body and the crown stand upright over the knuckles, leaning away from the arm, moved there every frame. The
+		-- body's flames are not tied to the hand, so on the dash they are left behind as a trail, as a carried torch's are.
+		local base = Instance.new("Attachment")
+		base.Name = "HT_FlashoverFlame"
+		base.Parent = arm
+		local crown = Instance.new("Attachment")
+		crown.Name = "HT_FlashoverCrown"
+		crown.Parent = arm
+		local function place()
+			local away = -arm.CFrame.UpVector -- shoulder to hand
+			away = Vector3.new(away.X, 0, away.Z)
+			local up = if away.Magnitude > 0.2
+				then (UP + away.Unit * math.tan(math.rad(FIST_LEAN))).Unit
+				else UP
+			local born = fist.WorldPosition + UP * FIST_LIFT
+			base.WorldCFrame = M1Fx.frame(born, up, arm.CFrame.LookVector)
+			crown.WorldCFrame = M1Fx.frame(born + up * FIST_CROWN, up, arm.CFrame.LookVector)
+		end
+		place()
+
+		local root = fire(fist, fistRoot())
+		root.Color = keys({ { 0, HOT }, { 0.4, HOT }, { 1, FIST_LIGHT } })
+		local body = fire(base, fistBody())
+		body.Orientation = Enum.ParticleOrientation.FacingCameraWorldUp
+		-- hot only where it is born, red where it dies: the reference's root-to-tip order
+		body.Color = keys({
+			{ 0, HOT },
+			{ 0.12, HOT },
+			{ 0.25, FIST_LIGHT },
+			{ 0.6, FIST_RED },
+			{ 1, FIST_DEEP },
+		})
+		local tongues = fire(crown, fistTongues())
+		tongues.Enabled = false
+		tongues.Orientation = Enum.ParticleOrientation.FacingCameraWorldUp
+		tongues.Color = keys({ { 0, FIST_LIGHT }, { 0.5, FIST_RED }, { 1, FIST_DEEP } })
+		local scraps = fire(crown, fistScraps())
+		scraps.Enabled = false
+		fistBeta(body, tongues)
+		state.fist = { root, body, tongues, scraps }
+		-- a Studio replay slowed for filming (UltimateController's HT_UltReplay) slows the fist's particles with it; 1 in play
+		for _, e in state.fist do
+			e.TimeScale = 1 / FxKit.slowness()
+		end
+		state.fistBody, state.fistTongues = body, tongues
+		state.fistOut, state.fistLow = nil, nil
+
+		state.fistStep = RunService.RenderStepped:Connect(function()
+			if not (arm.Parent and fist.Parent and base.Parent and crown.Parent) then
+				fistOut(state)
+				return
+			end
+			place()
+		end)
+		task.delay(FIST_CATCH * FxKit.slowness(), function()
+			if state.fistOut or not crown.Parent then
+				return
+			end
+			tongues.Enabled = not state.fistLow
+			scraps.Enabled = true
+		end)
+		for _, item in { fist, base, crown } do
+			Debris:AddItem(item, 8 * FxKit.slowness())
+		end
 	end
 
 	function cues.dash(ctx, state)
+		-- a moving torch trails its flame: more of them, so the trail is one streak
+		if state.fistBody and not (state.fistOut or state.fistLow) then
+			state.fistBody.Rate = BODY_DASH_RATE
+		end
 		local root = partOf(ctx.attacker, "HumanoidRootPart")
 		local floor = root and FxKit.floorUnder(root.Position, 8, { ctx.attacker, ctx.target })
 		if floor then
@@ -235,6 +464,19 @@ function FlashoverFx.cues(tools: Tools): { [string]: (any, any) -> () }
 	-- THE PUNCH: the kit's own hit at full size, and a glow left burning in the chest. The swell under it is timed so its
 	-- boom (1.6 s in) lands on ours.
 	function cues.hit(ctx, state)
+		-- The fist is buried in the chest and the chest becomes the fire: the fist drops to a low lick at the wrist, so
+		-- no tall flame stands up through the victim's chest and face. Root and scraps burn on; tongues stop.
+		state.fistLow = true
+		if state.fistBody and not state.fistOut then
+			state.fistBody.Rate = BODY_LOW_RATE
+			local low = {}
+			for _, pair in bodySize(BODY_LOW_SIZE) do
+				table.insert(low, NumberSequenceKeypoint.new(pair[1], pair[2]))
+			end
+			state.fistBody.Size = NumberSequence.new(low)
+			state.fistTongues.Enabled = false
+		end
+
 		local torso = partOf(ctx.target, "Torso") or partOf(ctx.target, "UpperTorso")
 		if not torso then
 			return
@@ -339,9 +581,7 @@ function FlashoverFx.cues(tools: Tools): { [string]: (any, any) -> () }
 		if state.chest then
 			state.chest:Destroy()
 		end
-		for _, burning in state.fist or {} do
-			burning.Enabled = false
-		end
+		fistOut(state)
 		if not ctx.mine then
 			return
 		end
