@@ -55,6 +55,11 @@ _sails_from = next((a.split("=", 1)[1] for a in ARGS if a.startswith("--sails=")
 ONLY_MESH = next((a.split("=", 1)[1] for a in ARGS if a.startswith("--only=")), None)
 if _sails_from and "sails" in CFG:
     CFG["sails"] = os.path.join(OUTS, _sails_from, "meadow.blend")
+# M3 (2026-12-09): `--falls=<build folder under out/suite>` takes the falls from another build's landmarks.json (the quarry's
+# moved islands: quarry_sharp)
+_falls_from = next((a.split("=", 1)[1] for a in ARGS if a.startswith("--falls=")), None)
+if _falls_from:
+    CFG["falls"] = _falls_from
 LIFT = 1.12  # as quarry_backdrop.py: the painted average lifted a little to read like the sunlit paint
 ANCHOR = [Vector((0.0, 0.0, -300.0)), Vector((0.1, 0.0, -300.0)), Vector((0.0, 0.1, -300.0))]  # Blender: under the arena
 for o in list(bpy.data.objects):
