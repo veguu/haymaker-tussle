@@ -81,3 +81,10 @@ pitch about 60 forward by 174; the right arm sweeps to full spread at 174 (25 ab
   creep 0.4 by 322, back by 342, push 1 stud and lens 42 by 570.
 - Stand-in dash: Travel heading -20.8 (path direction (0.355, -0.935)); 2.6 studs by 172, 10.2 by 174 (the pass, 3.6 to
   the side of the target), 14.0 by 176, 15.3 by 180, 15.9 by 184, 17.6 by 196, 18.4 by 212.
+
+## Promised to the Moonburst session (2026-12-11)
+
+Write `study/masterclass/tools/qbake.py <master.blend> --rigs Fighter,Target --out bodies.json`: every frame, the six deform parts read
+through `q_rig.part_world(rig, part)`, converted to Roblox axes with `r6_rig.M` inverse, relative to each body root as
+`moon_blender.py` line 305 writes them (the format twobody.py and moon_clips.py read). Check with a round trip through
+`moon_clips.py` (the v4 round trip gave 0.000024). Moonburst will use it, not write a second. Do this first, before the target.
