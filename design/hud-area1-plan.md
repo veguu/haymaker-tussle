@@ -1,677 +1,907 @@
-# HUD area 1: the round's information (plan, 2026-12-11)
+# HUD area 1: the round's information. Design plan (fourth attempt, written fresh 2026-12-11)
 
-This is a plan, not a build. It covers the first of the HUD's areas, taken alone as the owner asked ("One area at a
-time", 12-07): the top strip, the fighters' row, the knockout feed, the small signs, the 3-2-1 and TUSSLE!, and what
-the screen says when a round ends.
+Nothing in this plan is built. It is for the owner's review. The layout proof that goes with it is
+`design/hud/area1_check.py`, and its output is `design/hud/area1_check.txt` (1,907,208 situations, 0 faults).
 
-It was written from the sources only: the code as it stands today, the approved mock
-(`design/style/hud_page/hud.src.html`, v50), the owner's answers, the 12-07 inventory and research in
-`design/hud/area1_sources/`, and two vault notes (section 17). No earlier plan or check script was opened. Every
-server and client fact in it was re-read in the code on 2026-12-11; section 14 lists where the 12-07 inventory was
-out of date.
+## 1. What this plan is, and what it rests on
 
-Each choice names what it rests on, in brackets: **[owner, date]** with the owner's words, **[mock]** with the
-place in `hud.src.html`, **[code]** with file and line, **[research]** for a finding in
-`area1_sources/research.md`, and **[mine]** for something I chose because no source decides it. Everything marked
-[mine] is a starting value for the owner to overrule.
+Area 1 is everything on screen that tells you about the round: the strip at the top (the clock to the next round, how
+many still stand, who won), the fighters' row (head pictures, bot portraits, knockout counts, the crown, the mark on
+YOUR picture, the bigger row for the last five), the knockout feed, the small signs (the last-player calls with the
+owner's voice lines, the area signs, the AFK note, and two signs that are designed but have no live signal yet), the
+3-2-1 countdown and TUSSLE!, the end of a round, and the look they all share. The other HUD areas (moves, ultimate,
+clash, name tags, the spectate panel, the payout, settings) are not designed here. This plan only keeps their room
+clear.
 
----
+This is a restart. Three earlier attempts failed, and I did not open the failed plan or its proof. I worked from the
+code as it is on 2026-12-11, the owner-reviewed mock (`design/style/hud_page/hud.src.html`, version 50 of 2026-11-26),
+the two source files in `design/hud/area1_sources/` (`inventory.md`, `research.md`), the owner's answers in
+`HANDOFF.md` (lines 6311-6316 and 7372-7380) and in `design/hud-plan.md` (only "11. Questions for you" and "Your
+answers"), and a new study of three games outside Roblox that the sources did not have.
 
-## 1. The layout proof (made first)
+**Session reviews read:** `56 Field Notes/Session Review - Haymaker interim controls UI (2026-12-06).md`. I follow its
+route: list every piece on screen first, lay out at the smallest window and the phone first, one scale rule, keep the
+middle band clear, and ask before using the "on" colour for data.
 
-The proof is `design/hud/area1_layout_proof.py`; its output is `design/hud/area1_layout_proof.txt`. It was written
-before any piece was described, and the sizes in the rest of this plan are the ones it passed with.
+**Vault notes used:** `56 Field Notes/Code-Built UI - Lay Out the Whole Screen at the Smallest Window First.md` (the
+failure history and its checklists, which is why the proof exists); `56 Field Notes/Repeat Mistakes Checklist.md`
+(line 19: the plan names the reference each part is based on); `56 Field Notes/UIStroke on Text - Glyph Counters and
+the Stroke Ratio.md` (a heavy rounded face fills in when the outline is over about 7 % of the letter size, and an
+outline's thickness is never animated); `56 Field Notes/Measuring UI From Code - TextBounds, UIScale and ZIndex
+Defaults.md` (a text label's height is its line box, about 1.5 times the letters, and ZIndexBehavior is set on
+purpose); and, through `research.md`, `05 UI and UX/Safe Areas and Insets.md`, `05 UI and UX/Notification and Toast
+Systems.md`, `09 Gameplay Systems/Kill Credit, Assists, Kill Feed and Death Recaps.md`, `47 Game Feel and Juice/
+Feedback Timing - Sound Visual and Haptic Sync.md` and `42 Accessibility and Inclusive Design/Readable Text and UI
+Scale.md`.
 
-**What it does.** It reads the strings it measures from the lines that build them today and stops if one has gone
-(bot names from the `Names` patterns at `src/shared/Config/BotLooks.luau:78` through the rule in
-`src/shared/Core/BotLooks.luau:17-33`, the strip's words from `src/shared/Core/HudLogic.luau`, the toast and sign
-words from the mock, the text floor from `src/shared/Tokens.luau:150`). It measures text with a real font file. It
-then generates every situation from the game's own signals, lays out every piece that can be on screen in that
-situation (area 1, the interim controls, the developer readouts, Roblox's own top bar, chat, player list and touch
-controls), and checks every pair of rectangles, plus three more rules: no area-1 piece inside the character band
-(35% to 80% of the height), none off the screen or inside a notch, and no text size under the floor of 15.
+**What each part is based on** is said in each part. In short: the look, sizes and motion come from the mock, which
+the owner reviewed over fifty versions; the rules about what shows when come from the owner's words; timings and
+sizes the mock does not settle come from measured games (Arsenal, RIVALS and BedWars inside Roblox, from
+`research.md`; Super Smash Bros. Ultimate, Fall Guys and Fortnite outside it, measured for this plan); and whatever is
+left is my own invention, listed in section 11 so it can be told apart.
 
-**The situations.** Phase (no round folder, Intermission idle, Intermission counting, Starting, Fighting,
-RoundOver) x admin hold on or off x fighters standing (75, 51, 26, 25, 18, 17, 11, 10, 6, 5, 4, 3, 2, 1 in a
-fight; 25, 5, 2 at the start; 1, 0, 14 and 3 at the end, because a round can end with several standing, section
-7.6) x the row setting on or off x interim panel (none, kits, settings) x who is looking (player, staff with the
-developer readouts, staff with the admin panel open) x Roblox's player list (turned off, or kept) x chat on a
-phone (closed, open) x signs (none, all slots full) x feed (empty, full) x the big lettering (none, a countdown
-number, TUSSLE!). That is 61,548 situations a pass over nine screens.
+**One rule of the owner's I read differently, said once:** the art rules say images are never computed with a script.
+The proof script draws nothing: it only measures boxes. The one new picture this plan needs (a sheet of letters, section
+3) is rendered in Blender from a real font file, with Blender's own text object and compositor, not drawn by code.
 
-**The screens.** Phone 667 x 375; phone 844 x 390 with a 47 px notch each side and a 21 px bottom bar; touch
-tablet 1024 x 768; windows 1024 x 576, 1280 x 720, 1366 x 768 and a short 1597 x 515 (the window shape that broke
-the interim controls on 12-06); screens 1920 x 1080 and 2560 x 1440.
+## 2. The room area 1 takes, and the room it leaves
 
-**The result.** Three passes, each over all nine screens:
+The owner's words set the frame: "NO overlapping UI", "HUD should not cover the entire screen", and "shouldn't take
+up the entire screen ... if people are fighting and this blocks them". So area 1 lives in three places and nowhere
+else.
 
-| Pass | What changes | Faults with Roblox's player list off | More if the list is kept |
+The first is the **top band**: Roblox's own top bar (58 px tall by default) and, only when a piece does not fit beside
+Roblox's buttons, one more row directly under it. The strip and the fighters' row stand here, centred, as the owner
+picked ("Move chat, row centred", 2026-12-07).
+
+The second is the **centre column under the top band**, down to the top of your own fighter's head. The small signs
+stand here in at most two slots, and the three big calls (the countdown number, TUSSLE!, the winner) use the same
+column. The column ends where your fighter begins, which the proof takes as 46 % of the screen's height until a real
+screenshot replaces that number (section 8).
+
+The third is the **right edge under the top band**, for the knockout feed.
+
+Everything from 62 % of the height downward is kept for the later areas (moves, ultimate, clash, the spectate panel,
+the payout). Area 1 never enters it. The left edge belongs to the interim strip of buttons at 36 % of the height and
+is left alone. The proof places all of these from their code and fails if area 1 touches any of them.
+
+What else is on screen today, and what area 1 does about each (all read from the code on 2026-12-11):
+
+- **Roblox's own buttons** at the top left. Their width is not readable before the game runs, so the build reads
+  `GuiService.TopbarInset` live, and the proof tries 164, 200 and 260 px. A piece that fits beside them sits in the
+  bar, centred on the screen. A piece that does not fit drops to the row under the bar.
+- **Roblox's chat.** On a computer the owner's pick moves it to the lower left (`TextChatService.
+  ChatWindowConfiguration`, vertical alignment Bottom), which frees the top left. On touch screens it stays where
+  Roblox puts it, because the lower left is where the thumb steers, and it is closed until the player opens it. An
+  opened chat on a touch screen is handled by rule (section 5.1).
+- **Roblox's player list.** It opens by default at the top right on computers and tablets, and whether it is open
+  cannot be read by a script. The plan's first choice is to hide it during a round and bring it back in the lobby
+  (question 3 of `design/hud-plan.md`'s list, still unanswered: it is question Q3 below). The proof passes for both
+  answers: with the list hidden the feed is on the right; with the list kept the feed moves to the left, under
+  Roblox's buttons and beside the interim strip, and the row keeps the list's column clear.
+- **The interim controls** (`HT_InterimHud`, DisplayOrder 6): the button strip at the left edge, the speed bar at the
+  bottom centre on every device, and the two panels (KITS, SETTINGS) with their full-screen dim at DisplayOrder 5.
+  Area 1 is drawn at DisplayOrder 4, under the dim. A player who opens a panel mid-round sees area 1 dimmed behind it,
+  the same as the world; the proof does not draw the panels because the dim covers the whole screen.
+- **Developer readouts** (Studio or the `HT_Admin` attribute): the meter and move-state lines above the speed bar,
+  the Bloodlust box at the right edge at 42 % of the height (190 by 150 px, not scaled), the admin opener at the
+  bottom left, the Studio move readout at the top centre (y 8) and the feel-mark toast at the top centre (y 44). The
+  last two sit exactly where the row goes, and the admin opener sits where the moved chat goes. Section 7 moves them.
+- **The map fade** (`HT_MapFade`, DisplayOrder 1000) covers everything for about the first second of Starting and
+  about two seconds at the start of each Intermission. Area 1 does not fight it: nothing important is shown in those
+  windows (section 5.6, 5.7).
+- **The ultimate cutscene** disables every ScreenGui each frame for the two fighters in it. Area 1 therefore keeps no
+  animation queue that would replay when it comes back: on re-enable every piece redraws from the current state, and
+  a sign or call whose time has passed is dropped, not shown late.
+- **Bot name boards** (`HT_DummyName`, 190 by 40) float over bots in the world. They are name tags, a later area.
+
+## 3. The lettering: Lilita One is not in Roblox
+
+The owner's word is "font should be lilita one", and the mock is drawn in it. I checked, and it cannot be used the
+ordinary way. Lilita One is not among Roblox's 43 built-in font families, the Creator Store's font search returns
+nothing for it (the same search finds Montserrat, so the search works), it is not in the list of 81 fonts Roblox
+added in 2023, and Roblox has no way to upload a font. There is also no Lilita One file on this PC.
+
+There are two honest ways forward, and the choice is the owner's (question Q1).
+
+**Way A, my recommendation: real Lilita One, as a sheet of letters.** Lilita One is free to use (SIL Open Font
+License). With the owner's permission to download the font file, Blender renders one white-on-clear sheet of the
+printable keyboard characters (95 of them) with Blender's own text object, at a letter height of 128 px, once upright
+and once leaned (the arena's lean, below), each with the ink ring already around it. The sheet is uploaded as two
+images. A small module, `Ui/SpriteText`, lays letters out from the sheet using the font's real spacing table, which
+the same Blender step writes out as a Luau table. Every game word in area 1 (NEXT ROUND, STANDING, TUSSLE!, KO,
+numbers) is then exactly the mock's lettering, with the mock's hard ink ring, at any size, on every device. The cost:
+two image uploads (they leave the PC, so they wait for the owner's word), one small module with a spec, and a rule for
+names. A display name can hold characters the sheet does not have. So a name made only of sheet characters is drawn
+from the sheet, and any other name is drawn in a Roblox font (the fallback below) with a UIStroke outline. The
+difference is small at name size (13 to 20 px) and only on names.
+
+**Way B: the nearest Roblox font everywhere.** No download, no upload, no module. The candidates on disk and in the
+Creator Store are Fredoka One (built in, heavy and round, the closest in shape, but upright only), Rubik at its
+heaviest weights and Kanit (both have true italic faces). The mock's look would be approximate everywhere, and the
+ink ring would be UIStroke, which must stay under about 7 % of the letter size on a heavy round face (the vault's
+stroke note), where the mock's ring is 10 %.
+
+Either way the build first renders a comparison picture in Blender (the same six strings in Lilita One and in each
+candidate, at 15, 20, 27 and 210 px) so the fallback is picked by eye from a picture and not from words (the owner's
+rule on looks). That picture needs the font download too.
+
+**The arena lean.** In the arena the mock leans plates 13 degrees and cards 11 degrees and uses italic lettering
+(the owner: "lean is good, make sure its centered"). The sources say Roblox has italic faces only for Nunito and
+Montserrat. That is wrong: Arimo, Fondamento, Josefin Sans, Merriweather, Montserrat, Nunito, Roboto, Roboto
+Condensed, Roboto Mono, Source Sans Pro, Titillium Web and Ubuntu have built-in italics, and Kanit and Rubik have
+them in the Creator Store. A Roblox frame cannot be skewed, so the lean is made three ways: a plate is a 9-slice
+image whose two short ends are drawn slanted (Blender renders the plate's end caps once); a card's picture is clipped
+by a slanted mask image; and lettering leans either by using the leaned half of the letter sheet (way A) or a true
+italic face (way B). "Centered" is kept by centring the plate's box, not its slanted outline: both ends slant the
+same way, so the middle of the box is the middle of the shape.
+
+**What the proof measured with.** Since the real file is not here, the proof measures every string with Roblox's own
+`FredokaOne-Regular.ttf` (the closest heavy round face on disk) and adds 5 % to every width. Lilita One is
+described as a slightly condensed face and Fredoka One is a wide one, so this should be the safe side, but I could
+not measure that, and it is an estimate until the proof is rerun with
+the real file, which is the first build step.
+
+## 4. What the server tells a client today, and what area 1 needs added
+
+Read from `src/server/Services/RoundService.luau`, `src/shared/Core/HudLogic.luau`, `src/shared/Core/BotLooks.luau`
+and `src/shared/Config/VoiceLines.luau` on 2026-12-11. No client code draws any of this today.
+
+**What exists.** The folder `ReplicatedStorage.HT_RoundState` carries the attributes Phase (Intermission, Starting,
+Fighting, RoundOver), Round, Alive, Total, CountdownEnd, FightEnd, Paused, Winner, ShrinkActive and ShrinkSeq, and a
+remote event RingOut(victimName, attackerName or nil, cause) with cause "knocked", "fell" or "left". (RingOut is
+declared there and not in `Net.luau`, although `AGENTS.md` says every remote is in `Net.luau`.) Players carry
+HT_InRound, HT_Eliminated, HT_AFK, HT_InLobby and HT_TrainingFree; fighter models carry HT_RoundHold and the tag
+HT_Fighter.
+
+**The traps in it, each of which shaped a rule below.**
+
+- Alive drops in jumps. Outs are settled in batches every 0.5 s, so Alive can go from 6 to 3 at once, and the
+  RingOut events of one batch arrive in no fixed order with nothing marking the batch.
+- A fighter who leaves the game, dies or resets produces a RingOut with cause "left". It is a real out and it is in
+  the feed.
+- Names are display names (a bot's is its model name). They are not unique and carry no user id.
+- Bot names are built by `Core/BotLooks.deal` from exactly three patterns, "BOT %s", "BOT %s Junior" and "BOT Old
+  %s", over eight looks (Rook, Spike, Dock, Granite, Hush, Cloud, Ace, Champ), with " 2" added from the 25th bot and
+  " 3" from the 49th. The longest is "BOT Granite Junior 2", 20 characters. The proof builds all 50 from the same
+  rule. The test bot is named exactly "TestBot1", exists whenever exactly one player is in the server (live servers
+  too), and has no stored look, so `Ui/BotPortrait` returns nothing for it.
+- Total never shrinks in a round and grows when an admin spawns bots into a round in progress. The start of a round
+  caps at 25, but `AdminSpawn` has no such cap: with 25 players and the 50-bot limit, 75 can stand at once, and Total
+  has no hard ceiling. The proof runs every count from 75 down to 1 and measures Total at three digits.
+- `beginFight` clears HT_RoundHold on every fighter BEFORE it sets Phase to Fighting. So TUSSLE! is on screen while
+  fighters can already move and hit. Section 5.6 is designed around that.
+- Starting can jump straight to RoundOver (everyone but one leaves), and an admin stop passes RoundOver to
+  Intermission in one frame.
+- CountdownEnd is nil in Fighting and whenever the clock is held; Paused is the held seconds or 0. In Intermission the
+  server can push the clock back by setting CountdownEnd to now + 1 again and again.
+- Winner is set only in RoundOver. It is "" when there is no winner: the last fighters went out in the same batch,
+  only bots were left, an admin's time limit or stop ended it, or nobody was standing at the fight's start. The
+  winner can be a bot's name or "TestBot1".
+- `finishRound` removes the HT_Fighter tag from everyone, the winner included, before RoundOver. The row cannot read
+  tags at the end.
+- No knockout counts are published. No user ids are published. HT_Spectating is never set by anything.
+- ShrinkActive is set to false once at startup and never set true by live code. Only `HudPreviewService` touches it,
+  and that service acts only in Studio and only when the workspace attribute HT_PreviewRound is set.
+
+**What area 1 needs added to the server (one code step, no Studio, with specs).** The row, the crown, the feed's
+pictures and the winner's picture cannot be built honestly from display names alone: two players can share a name, a
+late joiner has missed every RingOut, and a client must never read fighter data from workspace models, which
+streaming can remove. So the plan asks for one addition, taken from `research.md` and checked against the code:
+
+- A folder `Fighters` under HT_RoundState, filled at the start of a round and when an admin spawns a bot, with one
+  small value object per fighter named by its seat number (1, 2, 3 ...), carrying attributes Name (the same string
+  as today), UserId (0 for a bot), Bot (the look's id, or "" for a player, or "test" for TestBot1), KOs (credited
+  knockouts so far), KOSeq (a counter that rises with each credit, so a tie for the crown goes to whoever got there
+  first, the rule `Core/RosterLogic.leader` already has) and Out (false, then the cause). It is cleared when the
+  round ends. A late joiner reads it and has the whole truth.
+- RingOut gains three arguments after the three it has: the victim's seat, the attacker's seat or nil, and the batch
+  number. Old readers ignore them.
+- Winner stays as it is, and a new attribute WinnerSeat (0 for none) is set with it.
+- The attacker's credit is captured when the hit lands (the hit note), so a credited attacker who leaves before the
+  batch settles is still named.
+
+Everything else in this plan reads what exists today. If the owner would rather not touch the server yet, the row
+can still be built from names alone, with three known weaknesses (two fighters with one display name share a slot,
+a late joiner sees no counts, and the phone's picture feed cannot show a picture for a name it cannot resolve); I do
+not recommend it.
+
+**The two signs with no signal.** ARENA CLOSING waits for a server feature that shrinks the arena and sets
+ShrinkActive true and bumps ShrinkSeq; nothing does today. SPECTATING waits for a spectate controller that sets
+HT_Spectating; none exists. Both are designed in section 5.5 so their room is proven, and both are left unbuilt until
+their signal exists. Neither is wired to `HudPreviewService`'s fake values.
+
+## 5. The pieces
+
+Each piece below says what is wrong or missing now, what it will be, what must be kept, what it needs, what I am
+unsure of, and how to judge it. "Now" is short for every piece, because the answer is the same: all in-game UI was
+removed on 2026-12-04 for the rebuild, and no client code draws any round information today. You can tell by playing
+a round: nothing says when the next round starts, who is left, who knocked out whom, or who won.
+
+### 5.1 The shared look and the shared rules
+
+**Based on:** the mock (plates, print, shine, lean, motion curves), the owner's 2026-12-07 picks ("Mock's look, no
+kit colours", "Mock: white edge, yellow crown", "Mock's word colours"), and the interim controls' colour table in
+`src/client/Ui/InterimHud.luau`. The scale rule, the floors, the centre-column rule and the opened-chat rule are
+mine.
+
+**One screen object.** A ScreenGui named `HT_Round`, DisplayOrder 4 (under the interim dim at 5 and the interim
+controls at 6), ResetOnSpawn false, ZIndexBehavior Sibling, ScreenInsets set to the device's safe area so that it can
+draw inside Roblox's top bar but never under a notch. The left, right and bottom safe insets are read live.
+
+**One scale rule per family of screen.** A screen is a phone when it is a touch screen and is under 500 px tall or
+under 700 px wide (Roblox's own test for a small touch screen). On a phone every size is the mock's phone page
+(844 by 390) times `clamp(min(W/844, H/390), 0.9, 1.15)`. On every other screen every size is the mock's stage (1920
+by 1080) times `clamp(min(W/1920, H/1080), 0.8, 1.5)`. The floor of 0.8 is what keeps a 1280 by 720 window and the
+1190 by 536 window readable: without it they would draw at 0.67 and 0.50. The rule is re-run when the window changes
+size. Under it no lettering is ever smaller than 13 px on a wide screen or 12 px on a phone (the mock's own phone rule,
+"No lettering under 12 px"), no head picture in the row is smaller than 36 px on a wide screen (the owner called about
+32 px in the 1190 by 536 window "TOO small"; the fix he accepted drew 36.5) or 24 px on a phone (the mock's phone row
+is 27.7), and a knockout tab is never smaller than 20 px. When a floor and the scale disagree, the floor wins and the
+piece takes more room, which is why some rows drop under the bar on small windows.
+
+**The plate.** Every piece that has a background uses the mock's tinted glass plate: a rounded shape (radius 14 on
+the stage) filled with a top-to-bottom gradient of the plate's hue mixed into deep ink (#12062e), 28 % hue at the top
+and 15 % at the bottom; two faint diagonal streaks of white across it (10 % and 6 %); a bright 3 px edge in the hue;
+a 2.4 px ink ring outside that; and the same ring dropped 5 px below as a hard shadow. Inside the glass the mock's
+print pattern drifts one tile right and up per loop, every 7 s in the arena and every 18 s in the lobby, at 60 %
+strength, with the tile sized to 70 % of the plate's short side (between 24 and 110 px). Important banners only (the
+strip, the last-player call) get a shine that crosses once every 11 to 17.4 s, each plate on its own clock, because
+the owner said "i dont like how it all shines at the same time". This is also what answers "every ui should have
+animations, whether it be the texture ot the actual frame itself": a plate that is standing still has its print
+moving. In Roblox the plate is one 9-slice image tinted by colour, a gradient, a clipped tiled image for the print
+whose offset is driven each frame, and a narrow gradient bar for the shine. In the arena the plate's ends are slanted
+(section 3).
+
+**Lettering.** Cream-white (#fff6e2 on plates, pure white for the frameless pieces), with the mock's hard ink ring
+(#1d1040), 10 % of the letter size on plates and 3 to 4 % on the big frameless pieces, and the same ring dropped
+below. Every plate-less word (the feed, the countdown, TUSSLE!, the winner) has the ring, because the research
+measured every feed colour at close to no contrast against some part of the sky or the snow.
+
+**What each colour means, with no colour meaning two things.**
+
+| Colour | Its one meaning in area 1 | Where |
+|---|---|---|
+| Cream-white lettering | words and numbers | everywhere |
+| A WHITE EDGE around a picture | this one is YOU | your head or card in the row, your picture in the phone feed |
+| Red #FF3B4E | OUT | the cross over a head, and nothing else that lasts |
+| Gold #FFCF00 | the crown: most knockouts so far | the crown only |
+| Orange #ffb46e | the word FELL | feed |
+| Pale cyan #9be8ee | the word LEFT | feed |
+| Purple glass | a round fact (clock, count, lobby area) | strip, LOBBY AREA |
+| Slate glass | quiet, nothing to do | ROUND OVER, notes, PAUSED, ENDS IN, SPECTATING |
+| Teal glass | the training area | TRAINING AREA |
+
+Three things need saying about this table. First, the interim controls use yellow for "this is switched ON". Area 1
+has no switches, so that meaning never appears in it; the only gold thing in area 1 is the crown, which is a drawn
+object in the colour crowns are, and which the owner picked on 2026-12-07 knowing the interim table. To keep gold to
+that one thing I drop the mock's pale-yellow "!" on ARENA CLOSING and make it white. Second, TUSSLE! has a red block
+shadow, the owner's own pick ("I like the white on red."). It is the one place red is not "out". It cannot be misread
+as an out: it is the shadow of a word in the middle of the screen for 1.15 s, and a cross is a cross on a head. I
+state it as the single exception so nobody adds a second. Third, the mock's specimen draws LAST ONE on a red plate
+and the last-player call in "your colour" with player-coloured pills. Player colours are gone ("no kit colours"), and
+the owner turned down a red look for the last five ("is overdoing it, its not like they're in danger or anything").
+So both are purple here, and red stays "out". That is a change from the mock's specimen and is question Q6.
+
+**Motion.** The mock's two curves: a spring that overshoots 14 % for things arriving, and the settle curve
+cubic-bezier(.3,.7,.3,1) for things moving into place. The mock's timings: a banner slams in over 0.30 s, a note
+slides in over 0.30 s, anything leaves over 0.26 s, a number pops over 0.32 s, and a piece that must go at once
+closes in 0.18 s. Sizes are animated with a UIScale and never by tweening an outline's thickness (the vault's stroke
+note). With Roblox's Reduced Motion setting on (`HudMotion.reduced()`), nothing slams, slides, bobs or drifts: pieces
+fade in over 0.12 s and out over 0.12 s, the print stands still and the shine is off.
+
+**The one name rule.** A name that does not fit its room first shrinks, half a pixel at a time, down to the floor
+(13 px, or its starting size in the feed). If it still does not fit it is cut to whole characters and ends in three
+full stops. If fewer than three characters would be left, the piece uses its picture form in place of the name. A
+name is never squeezed, wrapped or allowed to push its plate wider. The proof runs the 20-character worst case (twenty
+letter W) through every place a name is printed.
+
+**The centre-column rule.** Signs and big calls are centred on the screen and may be only as wide as the free column
+around the centre. For staff, the Bloodlust box at the right edge narrows that column, so staff can see a smaller
+TUSSLE! than players do on a phone or a short window; players are never affected by a staff readout.
+
+**The opened-chat rule (touch screens only).** `StarterGui:GetCore("ChatActive")` and the chat window's reported size
+tell the HUD when a player has opened Roblox's chat at the top left. While it is open, the row gives way to the
+standing count (the strip form, or nothing during Starting), a piece under the bar moves to the middle of what is
+left to the right of the chat, the signs follow it, the feed takes its picture form at the right edge, and on a phone
+the staff Bloodlust box hides. When the chat closes everything returns. A player who opens chat mid-fight has chosen
+to read chat; the round's facts stay on screen, smaller, and nothing overlaps.
+
+**Larger text.** Roblox's larger-text setting (`GuiService.PreferredTextSize`) grows sentences and names (the notes,
+names on cards and in the feed) by up to 1.3 times; game words and numbers keep their size. The proof runs every
+situation at 1.0 and at 1.3.
+
+**Unsure.** How the print and the shine cost on a low-end phone with every plate on screen (it is one moving image
+per plate; the worst case is five cards plus a strip). Whether the 9-slice plate stays crisp at 1.5 times. Both are
+Studio checks.
+
+**Acceptance.** In a Studio screenshot at 1920 by 1080 placed beside the mock's arena page, a plate reads as the same
+object: same edge, ring, drop, streaks, lean and print size. In play, with five plates on screen, no two shine in the
+same second over a minute's watch. With Reduced Motion on, nothing on screen moves except numbers changing.
+
+### 5.2 The top strip
+
+**Based on:** the mock's strip and its phone page; `Core/HudLogic.strip`, which already holds the owner's rules and
+has specs; the owner's words "there ARE NO rounds ... also i dont like the color blue here", "just make it the same
+frame, for both this and the lobby countdown" and "when a round starts, don't have that thing at the top ... just
+remove that completely".
+
+**What it is.** One plate, never two, and never a round number. In the lobby, while the server is counting down, it
+reads "NEXT ROUND 0:08": the words from `HudLogic`, the time as minutes and seconds from the rounded-up seconds left.
+On the stage it is 440 by 60 with 27 px letters, purple; on the phone page 246 by 32 with 15 px letters. When the
+server is not counting (too few players, or the clock is held with nothing to show) the strip is not there at all;
+the code comment in `HudLogic` records why (it once stood on "NEXT ROUND 0"). When the server pushes the clock back
+second after second, the strip simply reads 0:01 until it stops; nothing flashes. If an admin holds the clock, the
+strip keeps the held time and a small PAUSED sign stands under it (section 5.5).
+
+During Starting the strip is hidden, by the owner's word.
+
+During Fighting the strip shows only for a player who has turned the fighters' row off in Settings (the `roster`
+key in `Core/PlayerSettings`), or where the row gives way to it (a phone with more fighters than fit, an opened
+chat). Then it reads "18 / 25 STANDING" (420 by 56 on the stage, 25 px letters; I widened the mock's 380 so a
+three-digit total fits), "FINAL TWO" at two and "LAST ONE" at one (300 by 56). When the count drops, the number's
+digits pulse once to 1.12 times and back over 0.2 s; nothing else moves.
+
+In RoundOver, when there is no winner to call, it reads "ROUND OVER" on slate with no shine (section 5.7).
+
+**Where.** Centred on the screen inside Roblox's top bar when it fits beside Roblox's buttons, which the proof shows
+it does on every screen at the 164 and 200 px button widths; when it does not (a phone with 260 px of buttons), it
+sits directly under the bar. On a 1920 by 1080 screen the lobby plate is 60 px tall in a 58 px bar and reaches to
+y 89, as in the mock; nothing else is there.
+
+**Preserve.** One plate. No round number. No blue. Hidden in Starting. Hidden when not counting.
+
+**Needs.** `Core/HudLogic.strip` as it is. The `roster` setting through the interim Settings panel (it has no row for
+it today: one line in section 7).
+
+**Unsure.** Nothing in the rules. The exact height of Roblox's bar on each device is read live.
+
+**Acceptance.** Stand in the lobby alone: no strip. A second player joins and readies: "NEXT ROUND 0:15" appears and
+counts to 0:00 with no "0:0-1" and no blank frame. The round starts: the strip is gone before the first number shows.
+With the row turned off, the count is right within half a second of each knockout and reads FINAL TWO, then LAST
+ONE.
+
+### 5.3 The fighters' row
+
+**Based on:** the mock's row, cards, crown and out sequence; the owner's latest word on its size and shape,
+2026-11-25: "yes it should be like how it was originally, but obviously theres a max to how big it can be (it was
+perfectly originally, all u did was change the style of the ui. then when theres 5 left u can make it like a
+rectangle like how it is now)"; "maybe there can be a kill counter instead, so everybody starts off at 0 ... MAKE the
+borders of the pfp look BETTER and slightly bigger so it can be customizable in the future"; "the profiles are TOO
+small"; and the 2026-12-07 picks (white edge for you, yellow crown, row centred). From outside: Smash Ultimate keeps
+each fighter's slot fixed and shrinks pictures before numbers as the count rises (portraits 14 % of the height with
+four players, 6 to 8 % with eight); Arsenal draws heads at 7.7 % of the height with the count on the corner and a
+crown on the leader. The "+N" tab, the under-the-bar row, the phone rules and the ordering are mine.
+
+**Heads (more than five standing).** One head picture per standing fighter, in a single centred row. Each head is a
+rounded square (corner 30 % of its size) in a 2.4 px ink border, with the picture inset 16 % so the border is a real
+frame that a later cosmetic can restyle, as the owner asked. The pitch between heads is `min(64, 1150 / n)` stage
+pixels and the head is 84 % of the pitch: 53.8 px across up to 17 fighters, 38.6 px at 25, on a 1920 by 1080 screen.
+That is the mock's rule and it is the owner's "like it was originally, with a max". On smaller screens the pitch
+scales, but a head never goes under 36 px.
+
+A player's picture is their Roblox head shot (`rbxthumb://type=AvatarHeadShot&id=<UserId>&w=150&h=150`), cropped to
+the face (offset 14, 6 and size 122 of 150, measured in `research.md`). A bot's picture is its portrait from
+`Ui/BotPortrait`, a ViewportFrame of the bot's look, as the owner settled. TestBot1 has no look, so it gets a plain
+grey bot silhouette, one small image made in Blender.
+
+**The knockout tab.** A white rounded tab on the head's lower right corner (centred 72 % of the half-size out, as in
+the mock), 80 % of the half-size wide and never under 20 px, with the count in ink. Everybody starts at 0. The count
+comes from the Fighters folder (section 4). When it rises, the tab pops once (0.32 s, to 1.25 times).
+
+**The crown.** Gold with an orange band, a red jewel and an ink outline, centred above the head of the fighter with
+the most knockouts, once anyone has one; a tie goes to whoever reached the number first (`Core/RosterLogic.leader`).
+It bobs 2 px and 7 degrees every 2.2 s. When the lead changes the crown hops to the new head over 0.3 s.
+
+**You.** Your own head has a 3 px WHITE edge with the ink line outside it, so the white never touches the sky. The
+row is in seat order, except that your own head is always first on the left, so you never hunt for it and it can
+never be the one hidden by a "+N" tab.
+
+**When someone goes out.** The mock's sequence, kept beat for beat: at once the picture turns grey and darkens to
+72 %; a red cross is drawn over it, two 4 px bars with a 2 px ink ring, the first in 0.12 s and the second 0.1 s
+later; from 0.35 s the head sinks 26 px and fades over 0.35 s; and from 0.72 s (the owner's 2026-11-18 lesson: the
+others must not wait) the rest of the row closes the gap over 0.38 s on the settle curve. Several outs in one batch
+run together, not one after another. A fighter who left the game gets the same sequence.
+
+**Too many for the bar.** The row sits inside Roblox's bar, centred, when it fits beside Roblox's buttons at 36 px
+heads or more. When it does not, it drops to one row under the bar and may use the whole width. When even that is
+not enough (the proof's worst case is 75 standing), it shows as many heads as fit and ends in a "+N" tab, lettering
+half a head tall; your head and the crowned head are always among those shown. The proof's table gives the exact
+result for every screen. Two lines from it: on 1920 by 1080, 25 fighters fit in the bar at 38.6 px; on 1280 by 720,
+20 fit in the bar and 25 go under it at 41 px.
+
+**The last five.** When five or fewer stand, the heads stretch into cards, the owner's "rectangle": on the stage 186
+by 62 with a 16 px gap, a head of 44.6 px on the left, and two lines on the right, the name (19 px) over "3 KO"
+(15.5 px). The mock's card is already two lines. Each head stretches into its card over 0.46 s on
+cubic-bezier(.2,1.45,.4,1) while fading from half to full: the stretch that replaced the old pop. Cards lean 11
+degrees in the arena. Your card has the white edge; the crown sits on the card's top right corner. A bot's card
+prints its name without the leading "BOT " and its picture carries a small BOT tab instead, which is what lets 46 of
+the 51 bot names print whole even on the smallest wide screen; the proof lists the five that are cut and how they are cut. A
+round that starts with five or fewer starts in cards. The cards never go back to heads within a round.
+
+**On a phone.** The mock's phone row: heads at a 33 px pitch (27.7 px across at 844 by 390), no knockout tab, the
+crown and the white edge kept, in the bar. It holds as many as fit beside Roblox's buttons, at most ten. With more
+than that standing, the phone shows the standing count instead ("18 / 25 STANDING", the strip), and during Starting
+nothing, since the owner wants no strip there. When five or fewer stand, the phone does not use cards, which would
+cover a third of its width; the heads grow to 42 px on the small phone and 47 px on the larger one, with the knockout tab added, in the bar.
+
+**Preserve.** Row centred. Heads, not cards, above five. A maximum size. Knockout count from 0. A better, bigger
+border that can be restyled. No danger look for the last five. The row can be turned off in Settings.
+
+**Needs.** The Fighters folder. `Core/RosterLogic` (fit, slot, leader, spring: it has specs). `Ui/BotPortrait`. The
+plate's slanted mask image for cards.
+
+**Unsure.** What 25 ViewportFrames cost on a phone; if it is too much, bot portraits are rendered once each to a
+still (eight looks, eight images) and that question goes to the owner then. Whether a head shot loads before the
+round's first second on a slow connection: until it does, the frame shows the grey silhouette.
+
+**Acceptance.** Start a round with 25: every head is in the row, yours first with a white edge, all showing 0.
+Knock one out: its head greys, is crossed, sinks, and the row has closed within 1.2 s; your tab reads 1 and the crown
+is on you. With six left knock one out: the five heads stretch into cards in under half a second and no name
+overlaps its card's edge. At 1190 by 536 no head is smaller than 36 px by measurement of the screenshot.
+
+### 5.4 The knockout feed
+
+**Based on:** the mock's feed (lettering only, at the right, newest on top, four lines, "name VERB name"); the
+owner's picks "Mock's word colours" and, for phones, "Pictures with KO"; `Core/HudLogic.feedLine` for which of the
+three kinds a line is. Measured lives in other games: 5 s (BedWars), 6 to 7 s (RIVALS, Fortnite), 9 to 10 s
+(Arsenal). The room rule, the batch rule and the picture fallback on wide screens are mine.
+
+**What it is.** No plate. Each line is "NAME KO NAME", "NAME FELL" or "NAME LEFT" in 19.8 px lettering on the
+stage (never under 13), white with the ink ring, the verb in its colour: KO white, FELL orange, LEFT pale cyan.
+Names are not coloured. Where a name is yours the line prints "YOU", as the mock does. Lines are right-aligned,
+28 px in from the right edge, starting 8 px under the top piece (so under the row when the row is under the bar),
+newest on top, at most four. A new line slides in from the right over 0.3 s and the others move down on the settle
+curve; a line lives 6 s and fades over 0.26 s. No line is pushed out by a newer one before it has been up for its
+length divided by 17 characters a second, a child's reading speed from the research.
+
+**One batch, one arrival.** The server settles outs every half second and sends a batch's events in no fixed order.
+The feed collects everything that arrives within one frame-group of the same batch number and adds those lines
+together, credited knockouts first, so a three-way knockout does not flicker in line by line. If more than four
+arrive at once, the newest four show.
+
+**Its room.** The feed may use the width from its right edge to 16 px short of the widest sign, and while a big call
+is up, to 16 px short of the call. Each of a line's two names gets half of what the verb leaves. The proof gives the
+result: on 1280 by 720 a line has 448 px and a name 208 px, so every bot name and every typical name prints whole
+and the 20-W worst case is cut to eleven letters; on a tablet 38 of the 50 bot names print whole. If a name would be
+cut under three letters, that line is drawn in the picture form.
+
+**The picture form (phones always; elsewhere as the fallback).** Two small head pictures with the verb between them:
+attacker, KO, victim; or one picture and FELL or LEFT. A bot's picture is marked BOT, yours has the white edge. On a
+phone the pictures are 24 px, the word 12 px, at most two lines, in the top right corner, and each
+line stays at least 1.0 s.
+
+**With the player list kept (the other answer to Q3).** The feed moves to the left: under Roblox's buttons, starting
+to the right of the interim button strip, left-aligned, with the same rules mirrored.
+
+**Preserve.** Lettering only. The mock's three verb colours. No kit colours. Pictures on phones.
+
+**Needs.** RingOut's added seat and batch arguments, and the Fighters folder for pictures. The connection to RingOut
+is made as soon as HT_RoundState appears (watching for it to be added, not waiting ten seconds for it), before
+anything else in the controller, so no early line is lost.
+
+**Unsure.** Whether right-aligned lines under a centred row read as one group or two on a very wide screen. Only
+play shows it.
+
+**Acceptance.** Knock a bot out: "YOU KO BOT Rook" is on screen within half a second, white, ringed and readable
+over the snow map's sky. Three go out in one batch: three lines arrive together. Stand still for six seconds: the
+feed is empty. On the phone screen the same knockout shows two pictures with KO between them and no names.
+
+### 5.5 The small signs
+
+**Based on:** the mock's announce stack (centred under the top piece), its sign sizes and lives; the owner's words on
+the area signs ("make the popup QUICK", and no animation on the words) and on how a passing sign moves ("appears from
+the left, slowly goes right, then fades away towards the right"; I could not tell from the sources which sign that
+sentence was first said about, and I apply it to the last-player call and the notes); the owner's four recorded lines
+in `Config/VoiceLines.luau`. The two-slot rule, the waiting rule, the two state signs PAUSED and ENDS IN, the
+two-line note on phones and all the triggers are mine or come from `research.md`.
+
+**Two slots, never a pile.** Under the top piece there is one slot for a STATE sign, which stays as long as the
+state does, and under it one slot for a PASSING sign, which comes and goes. Only one passing sign shows at a time;
+others wait their turn in this order: a last-player call first, then an area sign, then a note. A waiting sign whose
+moment has passed (a "5 LEFT" when three now stand) is dropped. While a big call is up (TUSSLE!, the winner) passing
+signs wait. This is what keeps the stack from reaching your fighter on a phone: the proof's earlier runs with three
+and four signs stacked failed there.
+
+**The last-player calls.** A purple banner with the number in a block at its left end: "5 LEFT", "4 LEFT", "3 LEFT"
+(300 by 50 on the stage, 25 px letters, the number 1.25 times that), then "FINAL 2" (320 by 50). It slams in, drifts
+24 px to the right over its life of 1.8 s, and fades to the right. It shows only when Alive falls during Fighting,
+once for each count in a round. If Alive jumps from 6 to 3, only "3 LEFT" shows. A round that starts with five or
+fewer shows no call at its start: nothing fell. There is no call at one: the round is over. With each call the
+owner's voice line plays (section 6).
+
+**The area signs.** "TRAINING AREA" on teal (280 by 42, 20 px letters) when your HT_TrainingFree attribute turns on;
+"LOBBY AREA" on purple (240 by 42) when it turns off while you are in the lobby. A fast slam, 1.4 s, gone. The words
+do not animate.
+
+**The AFK note.** "AFK on. You'll sit out the next round." and "AFK off. You're in for the next round." (the mock's
+sentences; no code sends them today). A slate plate, 16 px letters, sized to its sentence; on a phone the sentence
+takes two lines so the plate stays narrow. It slides in from the left and stays 3.0 s for "on" and 2.25 s for "off"
+(their lengths at a child's reading speed). It is shown when the HT_AFK attribute on your player actually changes,
+not when the button is pressed, because the server silently refuses the toggle in a round and within half a second
+of the last one.
+
+**The quest note.** The server already builds "Quest done  ·  claim it at the board" and "N quests done  ·  claim
+them at the board" at a round's end, and no client shows them. Quests are a later area, but their note will need this
+same slot, so the proof measures it and it queues like any note. Area 1 does not build it.
+
+**State signs.** "PAUSED" (slate, 200 by 42) while the server's Paused value is above 0. "ENDS IN 4:59" (slate, 280
+by 42) while an admin's time limit (FightEnd) is running, counting down. If both are true PAUSED shows. These exist
+because an admin can hold or limit a round and players would otherwise see a frozen clock or a round that ends for no
+reason.
+
+**Reserved, not built.** "ARENA CLOSING" (a banner with a white "!", 300 by 42, 2.5 s, a passing sign) waits for a
+server feature that sets ShrinkActive. "SPECTATING" (slate, 250 by 42, a state sign) waits for a spectate controller
+that sets HT_Spectating. Their room is proven; they are built when their signals exist.
+
+**Preserve.** Area signs quick. The owner's sentences. Signs centred under the top piece. Nothing over the fighter.
+
+**Needs.** Nothing new from the server. The voice lines uploaded (section 6).
+
+**Unsure.** Whether drifting 24 px reads as "slowly goes right" or needs more; it is a number to set by eye in
+Studio.
+
+**Acceptance.** With six standing, knock one out: "5 LEFT" slams in under the row and the owner's line is heard once;
+knock two out in one batch: only "3 LEFT" shows and only that line plays. Walk into training: the teal sign is gone
+within a second and a half. Press AFK in the lobby: the note appears; press it during a round: nothing appears,
+because nothing changed.
+
+### 5.6 The countdown and TUSSLE!
+
+**Based on:** the mock's countdown and TUSSLE! (sizes, the pop from thin air, the per-letter slam, white on red); the
+owner's words: "a white number ... don't add any effects ... it should be frameless", "popout of thin air, and it
+shuld take up the screen", then "the countdown shouldnt be THAT big", and "I like the white on red."; `Core/HudLogic.
+countBeat` and `countLate`. From outside: Smash Ultimate counts on a strict one-second beat with each numeral up for
+0.8 to 0.9 s, 20 % of the height tall, and its "GO!" is larger than the numerals (34 %), holds 0.7 s and hides
+nothing; Fall Guys puts 13.6 % numerals over your own character; RIVALS rests a number for 80 % of its beat. The band
+rule for TUSSLE!, who sees the numbers, and the trigger are mine.
+
+**The numbers.** 3, 2, 1, one each second, for the last three seconds of Starting; the first second of Starting is
+under the map fade and shows nothing. Each is a plain white number with one thin ink ring (3 % of its size) and no
+plate, shadow colour, or effect. Its cap height is 26 % of the screen's height (a letter size of 36 % of the height;
+the mock's was 38.5 %, which reached into the room kept for the later areas, and the owner had already said it should
+not be that big). It stands at 46 % of the height in the middle of the screen, which is over your own fighter: you
+are held and cannot move, nothing else is there to see, and the owner asked for it in the middle. It appears from
+nothing over 0.34 s (from 4 % size, blurred in the mock; in Roblox from 4 % size and clear, growing to 114 %, back to
+96 %, then 100 %), stands, and from 0.66 s vanishes over 0.24 s by growing to 150 % and fading. So each number is on
+screen 0.9 s of its second and at rest for most of it, like the measured games.
+
+The numbers are shown only to a fighter who is being held (your own character has HT_RoundHold), only while Phase is
+Starting and CountdownEnd is set, and are keyed to the beat changing in `countBeat`, not to CountdownEnd changing, so
+a pushed-back clock cannot replay a number. A held start (Paused above 0) shows PAUSED and no number. Watchers in the
+lobby, AFK players and someone who joined mid-count see the row fill and no numbers: the count is not theirs.
+
+**TUSSLE!** Seven letters, white, each with an 8.4 px ink ring on the stage (4 %), a red block shadow down and to
+the right (5 % and 6 % of the letter size) with an ink shadow under that, the whole word turned 4 degrees
+anticlockwise. Each letter slams in over 0.38 s from 3.2 times its size, 16 degrees off and 46 px high, 0.045 s
+after the letter before it. The word stays 1.15 s and vanishes over 0.24 s.
+
+The server frees the fighters BEFORE it changes the phase. So the word is started by whichever comes first: the hold
+on your own character clearing, or Phase turning to Fighting. That puts the first letter on the same frame you can
+move. And because you can move and be hit while it is up, it must not cover the fight: it stands in the band between
+the top pieces and the top of your fighter's head, as large as that band and the centre column allow, up to a letter
+size of 20.2 % of the height (the mock's) and 56 % of the width (86 % on a phone). The proof's numbers: 984 by 263 px
+at 1920 by 1080 with 25 standing, 660 by 176 at 1280 by 720, 433 by 115 in the 1190 by 536 window where the row is
+under the bar, 349 by 92 on the small phone. It never touches the row, a sign, the feed or your fighter. It is bigger
+than the numbers in width and smaller in height, which keeps the "go word is the big one" feeling without covering
+anyone.
+
+Everyone who saw the phase change sees TUSSLE!, fighters and watchers. Someone whose client learns of the fight more
+than 0.4 s late (`countLate`) sees no word: a late word is worse than none. If Starting jumps straight to RoundOver
+there is no word.
+
+**Preserve.** White, frameless numbers with no effects. Out of thin air. Not too big. White on red for TUSSLE!.
+
+**Needs.** Way A's letter sheet makes the per-letter slam simple (seven images). Under way B each letter is its own
+text label.
+
+**Unsure.** The blur at the start of the mock's pop has no cheap Roblox equivalent; I leave it out and say so.
+Whether 26 % is the right "not THAT big": it is set by one number.
+
+**Acceptance.** Film a round start at real speed from the game's camera. Each number is fully formed within a third
+of a second and gone before the next. TUSSLE!'s first letter lands on the frame your fighter can first move (step
+the film: the hold releases and the T is on screen in the same or the next frame). During the word, your fighter and
+the nearest opponent are fully visible. A player who joins during the count sees no number.
+
+### 5.7 The end of a round
+
+**Based on:** the mock's ROUND OVER strip and its round change ("Rise and settle", about 0.8 s of cloud, agreed for
+both the start and the end); the server's 6 s RoundOver. From outside: Smash's "GAME!" is one word a quarter of the
+screen tall for about 1.6 s over a frozen scene; Fall Guys' "ROUND OVER!" is up about 1.9 s; BedWars prints its
+winner text at 6.7 % of the height and Arsenal on a band 15 % tall; a deciding knockout is acknowledged within half a
+second everywhere. The winner call, its timing and "YOU WIN!" are mine (the mock has only the strip), and are
+question Q4.
+
+**The sequence, in seconds from the phase turning to RoundOver.**
+
+At 0.0 the deciding knockout's line is in the feed like any other, and the row holds still with the one head or card
+left standing, crowned if it holds the crown. The row reads the Fighters folder, so it does not care that the server
+has already removed the fighter tags.
+
+At 0.8 the row leaves (0.26 s) and the winner call arrives in the band above your fighter: the winner's head
+picture and name on one line (letters 7.5 % of the height, the picture 1.3 times that, the name cut by the name rule
+to at most half the screen's width), and under it "WINS!" at 13 % of the height, white with the ink ring, slammed in
+like a banner. A bot winner shows its portrait and its full name. On the winner's own screen the call is "YOU WIN!"
+alone, at 16 % of the height. Passing signs wait while it is up. It stays 3.0 s and leaves over 0.26 s.
+
+At 4.1 the centre is free for the payout, a later area. Area 1 shows the slate "ROUND OVER" strip at the top until
+the phase changes.
+
+When Winner is "" (nobody won) there is no call: the row leaves at 0.8 and the "ROUND OVER" strip shows from then.
+No reason is printed; the server does not publish one.
+
+If an admin stop turns RoundOver into Intermission in one frame, whatever is up closes in 0.18 s. When Intermission
+starts, the map fade covers the screen for about two seconds; the "NEXT ROUND" strip appears after it, when the
+server starts counting.
+
+**Preserve.** The slate ROUND OVER strip with no shine. The agreed round change. Nothing black between rounds.
+
+**Needs.** WinnerSeat and the Fighters folder for the picture.
+
+**Unsure.** Whether 0.8 s of hold before the call feels like a beat or a lag: set in play. How the payout wants the
+centre and when: that area's plan decides, and this sequence gives it the centre from 4.1 s.
+
+**Acceptance.** Win a round: within half a second the last knockout is in the feed, within a second "YOU WIN!" is on
+screen, and it is gone before the payout would need the room. Watch someone else win: their picture, name and
+"WINS!". End a round with an admin stop: no call, and nothing left on screen a fifth of a second later.
+
+## 6. Sound, beat by beat, and haptics
+
+**Based on:** the owner's sound rules in memory (one whole, dry, soft sound per event, never stacked layers; few and
+different, with silence between; fit the moment first and agree a beat-by-beat plan before any sound is made; which
+sources work: built from the Sonniss library first, downloads second, Roblox's library and ElevenLabs last; picks
+made on seven-step ladders, not adjectives); `design/sound_moments.md` (round sounds play nowhere today; the owner
+on the countdown: "its your call but generally yes for all", so it gets a voice AND sounds); `design/ui-sounds-
+plan.md` (still waiting on the owner; his words there: "too retro sounding" and "a similar feel to like brawlhalla or
+other fighting games with like a simple style"); `Config/VoiceLines.luau`; and the mix rules in `research.md`. No
+sound is made by this plan. This section is the beat sheet the sound round will start from, and the sound round has
+its own ladders and review.
+
+The rule over all of it: **at most one area-1 sound starts on any beat, a voice line replaces the cue it would
+share a beat with, and two voice lines never overlap.** The roles that were tried and rejected before (cd_3, cd_2,
+cd_1, round_go, ring_out, last_5 to last_2 in the sound bank) are not played; each sound below is a new role.
+
+| Moment | When exactly | Sound | Notes |
 |---|---|---|---|
-| 1 | test values as written | 0 | 4 |
-| 2 | every text 15% wider | 0 | 4 |
-| 3 | Roblox's top-bar buttons 80 px wider | 0 | 4 |
-
-The four faults that appear only when Roblox's player list is kept are real and are the reason for owner question
-2: on both phones the opened list covers the right end of the sign slot, and on the two largest screens an admin
-round of 75 fighters reaches under the list. With the list off during a round there are none.
-
-Listed but not counted as faults, and why:
-
-- **Crossings of the big lettering.** The countdown number and TUSSLE! stand in the middle of the screen for about
-  a second each, by the owner's word, and take no input. On small screens they cross Roblox's own windows (an open
-  phone chat, the touch buttons, a kept player list) and a staff member's open admin panel. They never cross an
-  area-1 piece or an interim control.
-- **Overlaps that exist today between pieces that are not area 1**: the interim strip against the phone's chat and
-  thumbstick zone, the speed bar against the touch buttons on the smallest phone, the staff Bloodlust readout
-  against a kept player list. They are in the output so nobody mistakes them for new, and they belong to the
-  interim controls and the later HUD areas.
-
-**The smallest screen, everything on at once** (phone 667 x 375, a fight, chat open, signs up, feed full, TUSSLE!
-showing; screen pixels):
-
-| Piece | x0 | y0 | x1 | y1 | Size |
-|---|---|---|---|---|---|
-| Roblox's top-bar buttons | 0 | 0 | 164 | 58 | 164 x 58 |
-| Top strip or row (one of the two) | 255 | 13 | 412 | 45 | 158 x 32 |
-| Feed (pictures), two lines | 567 | 8 | 659 | 88 | 92 x 80 |
-| Sign slot (right of the open chat) | 296 | 62 | 559 | 92 | 263 x 30 |
-| Roblox chat when opened | 8 | 62 | 288 | 205 | 280 x 143 |
-| Interim strip | 12 | 99 | 56 | 246 | 44 x 147 |
-| TUSSLE! (about a second) | 172 | 146 | 495 | 229 | 323 x 83 |
-| Roblox thumbstick zone | 0 | 206 | 200 | 375 | |
-| Roblox jump and move buttons | 397 | 160 | 667 | 375 | |
-| Interim speed bar | 232 | 340 | 435 | 350 | 202 x 9 |
-
-The character band on that phone is y 131 to 300; no area-1 piece but the one-second lettering enters it. The same
-table for 1280 x 720 is at the end of the output file.
-
-**What the names proof shows** (same file, "NAMES"). On a card at 1280 x 720 and larger, all 25 bot names of a
-normal round print whole and all 50 at the admin's cap; a 20-character player name is cut ("Xx_DarkSlayer..."). At
-1024 x 576 eight of 25 bot names are cut on cards. In the feed with the list off every real bot name prints whole
-on every screen. With the list kept, at 1024 wide no bot name fits and at 1280 wide 15 of 25 do. That is the second
-reason for question 2.
-
-## 2. What the proof does not cover
-
-- **The font.** The owner's face is Lilita One [owner, 11-25: "font should be lilita one"]. It is not one of the 43
-  families in Roblox's content folder on this PC, it is not installed in Windows, it is not in the project, and I
-  could not confirm a Creator Store id for it. The proof measures with Fredoka One (built in, a similar rounded
-  display face) and repeats every pass 15% wider. Lilita One's real widths are unmeasured.
-- **Roblox's own sizes.** The top bar's 58 px, the buttons' 164 and 200 px, the chat window, the player list and
-  the touch controls are test boxes. The build reads the live values (`GuiService.TopbarInset`,
-  `TextChatService.ChatWindowConfiguration.AbsolutePosition` and `AbsoluteSize`); the player list has no such
-  reading [research].
-- **Anything inside a piece**: whether a head reads at 29 px, whether the cross covers a face well, whether the
-  lean looks right with upright letters. Those are judged in Studio (build step 9).
-- **Motion.** Rectangles are checked at rest. A sign sliding in from the left passes over nothing but empty band;
-  that was checked by eye on the tables, not by the script.
-- **Other HUD areas** (your own meters, moves, prompts) do not exist yet and are not in the proof. The interim
-  controls stand in for them.
-- **Consoles and the larger-text setting** (`PreferredTextSize`). The 15% pass gives some margin for larger text; a
-  true 2x setting was not run.
-
-## 3. What area 1 is
-
-The sources disagree on the edge of the area, so this is my reading. `HANDOFF.md` lists five pieces; the brief adds
-the round's end. I take area 1 as six pieces:
-
-1. **The top strip**: one small plate in the top band that says what the round is doing when there is no row.
-2. **The fighters' row**: one head per fighter in the top band, becoming cards at five.
-3. **The feed**: who knocked out whom, at the top right.
-4. **The small signs**: three slots under the band for short announcements.
-5. **The countdown**: 3, 2, 1 and TUSSLE! in the middle of the screen.
-6. **The round's end**: what the row, the strip and the signs do when the round is over.
-
-Left out on purpose: the cloud round change agreed on 11-26 (it replaces `HT_MapFade` in `EnvironmentController`
-and is its own piece), the results screen (parked by the owner), ARENA CLOSING (`ShrinkActive` is never set true in
-the code today) and SPECTATING (`HT_Spectating` is read in six places and set nowhere). Their sign slots are kept
-free so they can be added without moving anything.
-
-## 4. Every state of every piece
-
-Written before any colour, as the vault checklist asks. Two states of one piece always differ in shape, words or
-presence, never in motion or colour alone.
-
-| Piece | State | When (the signal) | How it differs from its other states |
-|---|---|---|---|
-| Top strip | absent | no `HT_RoundState`; Intermission with no `CountdownEnd`; Starting; a fight with the row on | not there |
-| Top strip | next round | `Phase == "Intermission"` and `CountdownEnd` set | words "NEXT ROUND" and a running clock |
-| Top strip | paused | `Paused == true` outside a fight | the one word "PAUSED", no clock, no shine |
-| Top strip | standing | Fighting, row setting off, 3 or more standing | "N / T STANDING" |
-| Top strip | final two | same, `Alive == 2` | "FINAL TWO", the red plate |
-| Top strip | last one | same, `Alive <= 1` | "LAST ONE", the red plate |
-| Row | absent | not Starting, Fighting or RoundOver; the row setting off | not there |
-| Row | heads | 6 or more standing | rounded-square heads, knockout tab under each |
-| Row | cards | 5 or fewer standing | wide cards: head, name, "N KO" |
-| Row | plus plate | more heads than fit at 26 units (admin rounds) | heads, then a "+N" plate |
-| A head or card | standing | the fighter's `Out` is false | full colour picture |
-| A head or card | yours | the seat is the local player's | white edge, name "YOU" |
-| A head or card | leader | most knockouts among those standing, at least 1 | crown above |
-| A head or card | going out | `Out` turns true | grey picture, red cross drawn, then sinks and the row closes |
-| A head or card | winner | RoundOver and the seat is `WinnerSeat` | stays, crown, scaled up |
-| Feed | empty | no lines alive | not there |
-| Feed line | knocked | RingOut with cause "knocked" | "A KO B" (phone: picture, KO, picture) |
-| Feed line | fell | cause "fell" | "B FELL" (phone: picture, FELL) |
-| Feed line | left | cause "left" | "B LEFT" (phone: picture, LEFT) |
-| Sign | few left | `Alive` drops to 5, 4 or 3 in a fight | number block and "LEFT" |
-| Sign | final two | `Alive` drops to 2 | "FINAL" and the number block after it, red |
-| Sign | area | `HT_TrainingFree` changes on the local player | "TRAINING AREA" or "LOBBY AREA", small |
-| Sign | toast | `HT_AFK` changes on the local player | a sentence on a plain slate strip, no number block |
-| Sign | result | RoundOver | "NAME WINS", "YOU WIN" or "ROUND OVER" (section 7.6) |
-| Countdown | number | Starting, beat 3, 2 or 1 | one white digit |
-| Countdown | TUSSLE! | Starting seen turning into Fighting | the word, white on red |
-
-## 5. Every colour that can reach the screen, and its one meaning
-
-The owner's answers settle the direction: "Mock's look, no kit colours" (12-07), "Drop kit colours" (12-06, widened
-12-07), "Mock: white edge, yellow crown", "Mock's word colours". So the fighter-identity colours of the mock are
-gone and what remains must each mean one thing. This table is my reading of which mock colours survive [mine,
-from the mock's palette]; the hexes are the mock's.
-
-| Colour | Hex | The one thing it means | Where |
-|---|---|---|---|
-| Purple | #A63CD6 | the round's status | NEXT ROUND, N / T STANDING, 5 / 4 / 3 LEFT, LOBBY AREA |
-| Red | #FF3B4E | the end is near, or out | FINAL TWO, LAST ONE, FINAL 2, the out cross, TUSSLE!'s block shadow |
-| Slate | #8F8BD9 | neutral, nothing to act on | PAUSED, ROUND OVER, the AFK toast, every head and card ring, the +N plate |
-| Gold | #FFCF00 | first place | the crown, the winner's banner |
-| Teal | #1FCFC0 | the training area | TRAINING AREA only |
-| White | #FFFFFF | yours; and plain lettering | your head's edge, countdown digits, TUSSLE!, feed names, "KO" |
-| Cream | #FFF6E2 | secondary lettering | "N KO" on cards, the toast's sentence |
-| Orange | #FFB46E | fell | the word FELL in the feed |
-| Pale cyan | #9BE8EE | left | the word LEFT in the feed |
-| Ink | #1D1040 | outline and shadow, no meaning | every ring, drop and letter outline |
-| Dark plate | #12062E mixed with the hue | the body of a plate | plate fills and print, as the mock mixes them |
-
-Colours that arrive as data, not chosen here, and are shown as they are: players' head pictures and the bots'
-portraits. An out fighter's picture is greyed (brightness .72 [mock]) so the red cross is the only red on it.
-
-Two things to know. First, 3 LEFT uses the same purple as 5 and 4; the mock deepens the plate for it, and I dropped
-that because a darker purple would be a second meaning the owner never asked for and his word on the last five is
-that it "is overdoing it, its not like they're in danger or anything" [owner]. Second, the interim controls on the
-same screen use a different table (`Tone`: yellow #FFD23F for ON, red #F0525A for refused). Gold-for-first and
-yellow-for-ON are close on screen, and so are the two reds. That clash cannot be settled inside area 1: it is owner
-question 1.
-
-## 6. Lettering, scale and the lean
-
-**Scale.** The mock is drawn on a 1920 x 1080 stage. A design unit here is two thirds of a mock pixel, so the
-layout is written at 1280 x 720 and multiplied by `s = clamp(min(W / 1280, H / 720), 0.92, 1.5)` [mine]. The top of
-1.5 makes a 1080p screen match the mock pixel for pixel; the bottom of 0.92 is the interim controls' own floor
-[code, `InterimHud.luau:317-323`], so the two never drift apart on small windows. Below 500 px of height the phone
-layout is used instead, with its own fixed sizes and no scaling down [mine]; the switch is by viewport height and
-`UserInputService.PreferredInput`, re-read when either changes.
-
-**From CSS pixels to TextSize.** A CSS `font-size` is the em; Roblox's `TextSize` is the line height. This project
-measured 1.463 for Oswald on 11-16 [research]; Fredoka One's own table says 1.210. So a mock size of 25 px is an em
-of 16.7 units, and the TextSize that gives that em is 16.7 times the face's ratio, about 20 for a face near 1.2.
-The sizes in this plan are TextSizes in units and were chosen to match the mock's em with Fredoka One's ratio; when
-Lilita One is in hand they are re-derived from its ratio in build step 1. None is under 15 at scale 1, and at the
-0.92 floor the smallest (15) is 13.8 px on screen, which is the same allowance the interim controls already take.
-
-**Lilita One in Roblox.** Unconfirmed, so it is an open question and the first build step, not an assumption.
-Nothing in `src` uses `Font.fromId` and the word "Lilita" appears nowhere in it [code, searched today]. If the
-Creator Store has it, text uses `Font.fromId`. If not, the fallback is Fredoka One and the owner is told before
-anything is built on it.
-
-**The lean.** The owner's word is "lean is good, make sure its centered" (11-24). The mock leans plates 13 degrees
-and cards 11, with italic lettering. Roblox cannot skew a frame or slant a font, so: the plates are images (a
-leaned plate drawn once in Blender as a nine-slice with tintable layers: fill, print, ink ring, hard drop), and the
-lettering on them is real text, upright [mine]. Upright letters on a leaned plate is a visible step away from the
-mock and is owner question 4. The countdown digits and TUSSLE! are larger than text can be drawn well and are
-images in any case (section 7.5), so they keep the mock's exact lean and tilt.
-
-**Outlines.** Every letter that sits on the world and not on a plate (the feed, the countdown, TUSSLE!) carries an
-ink outline (`UIStroke`) and a hard drop one step down and right, as the mock draws them [mock; research: plate-less
-lettering needs an outline].
-
-## 7. The pieces
-
-### 7.1 The top strip
-
-**Now.** Nothing in the game draws it. `Core/HudLogic.luau` already decides its words (`strip`: "NEXT ROUND" with
-the count as a bare number of seconds, "ROUND OVER", "FINAL TWO" at 2, "LAST ONE" at 1 or fewer, "STANDING"
-otherwise; hidden for no phase, for Starting, and for an Intermission with no countdown) and it has no caller in
-the client [code, re-read today]. The mock draws the specimens at 56 px tall with 25 px letters: "NEXT ROUND 0:08",
-"18 / 25 STANDING", "FINAL TWO", "LAST ONE", "ROUND OVER" [mock, lines 1149-1158].
-
-**Intended result.** One leaned plate centred in the top band at y 30 units, 40 units tall, as wide as its words
-plus 25 units each side, letters at TextSize 22. It is a single plate for number and words together [owner: one
-plate]. It carries no round number and no blue [owner, 11-18]. Its print drifts slowly across (7 s a pass in the
-arena [mock]) and a shine crosses it now and then, each plate on its own timer between 11 and 17.4 s so two never
-shine together [owner: "i dont like how it all shines at the same time"; mock]. On a phone it is 32 px tall with
-17 px letters at y 29 [mock's phone banner, 246 x 32 with 15 px letters; raised to 17 so the TextSize clears the
-floor].
-
-It shows in four situations and no others. In an Intermission with a countdown it reads "NEXT ROUND 0:15" in
-purple, the clock in minutes and seconds [owner, 11-22: the clock form] counting down once a second from
-`CountdownEnd - workspace:GetServerTimeNow()`; `HudLogic.strip` returns bare seconds today, so the build adds the
-clock form to that pure function with a spec, and the controller prints what it returns. When an admin holds the
-round (`Paused`) and no fight is on, it reads "PAUSED" on slate with no clock and no shine [mine; the hold exists
-in code and nothing tells a player why the clock stopped]. During Starting it is hidden [owner: "when a round
-starts, don't have that thing at the top ... just remove that completely"]. In a fight it shows only for a player
-who has turned the row off in settings (`roster` in `PlayerSettings`), reading "18 / 25 STANDING" in purple, then
-"FINAL TWO" and "LAST ONE" in red. On a phone it also stands in for the row when more than ten are standing
-(section 7.2). The strip and the row are never on screen together: they share the band. At RoundOver `HudLogic.strip` returns
-"ROUND OVER"; with the row on, the band belongs to the held row and the result is a sign (section 7.6), so the
-strip prints that word only for a player who has the row off [mine].
-
-**Motion.** It arrives with the mock's slam (0.3 s: from above and larger, landing with a small overshoot) and
-leaves with the mock's leave (0.26 s, sliding right and fading). When its words change (STANDING to FINAL TWO) the
-old plate leaves and the new one slams; when only the number changes, the digits swap with no motion, so a ticking
-clock is calm.
-
-**Preserved.** `HudLogic.strip`'s words and hide rules. The interim strip, speed bar and panels are not touched.
-
-**Needs.** `HT_RoundState` attributes `Phase`, `CountdownEnd`, `Paused`, `Alive`, `Total`
-[code, `RoundService.luau:130-151`]. `Total` is published as the fighters at the round's start; the build prints
-`max(Alive, Total)` so a mid-round admin spawn cannot show "26 / 25".
-
-**Unsure.** Whether PAUSED should be seen by players at all or only staff. The clock when the server time is
-behind: it clamps at 0:00 and stays until the phase changes.
-
-**Acceptance.** In Studio with a round counting: the plate is centred on the screen's middle within a pixel at
-every test size, the clock ticks once a second and reaches 0:00 as Starting begins, the plate is gone during
-Starting, and with the row setting off the three fight wordings appear at the right counts. No blue, no round
-number, no other piece under it.
-
-### 7.2 The fighters' row
-
-**Now.** Not drawn. `Core/RosterLogic.luau` (`fit`, `slot`, `leader`, `approach`, `spring`), `RosterFrames` and
-`BotPortrait.make(parent, model, zIndex)` exist with no caller [code]. The server publishes no roster: no seat, no
-knockout count, no out flag. The only per-fighter facts a client can see are the `HT_Fighter` tag and attributes
-on models, which streaming can withhold and which are removed at the round's end [code, `finishRound` 320-330;
-research].
-
-**Intended result.** A row of heads across the top band, centred on the screen's middle [owner: "Move chat, row
-centred"], one per fighter standing, in seat order so nobody's place jumps when someone else scores.
-
-*Six or more standing.* Each head is a rounded square (corner 30% of its size [mock]) holding the fighter's head
-picture inside a slate ring with an ink line. The pitch from one head to the next is the smaller of 42.67 units and
-the free band divided by the number of heads, and a head is 84% of the pitch [mock: r = .42 pitch]. The free band is
-measured live: from Roblox's buttons (`GuiService.TopbarInset`) to the right edge, taking the smaller half so the
-row stays centred. At 1280 x 720 with 25 fighters that gives a pitch of 34.6 px and heads of 29 px; at 1080p, 60 px
-and 50 px. This is wider than the mock's fixed 1150 px span (which gives 39 px heads at 1080p) because the owner
-said of the first build "the profiles are TOO small ... make the profile more visible" and that the row should be
-"how it was originally, but obviously theres a max to how big it can be" [owner, 11-25]; the 42.67-unit cap is the
-mock's maximum [mock: min(64, ...)]. If the heads cannot be centred on the screen at 26 units each (a narrow window
-with a wide top bar), the row is centred in the free span instead, and that is the only case where it leaves the
-middle [mine].
-
-Each head carries its knockout count from the first second, starting at 0 [owner: "everybody starts off at 0"]. The
-mock puts the count on a small tab at the head's lower right with a digit about 8 units tall. That is under the
-text floor and at 25 heads it would sit on the face, so here the tab is a white pill with an ink digit at TextSize
-15 centred under the head, overlapping its bottom edge by 6 units [mine; a flagged step from the mock]. Your own
-head has a white edge inside the ink line [owner: "Mock: white edge"]. The leader among those standing (most
-knockouts, at least one, ties going to whoever reached the count first, by `RosterLogic.leader`) wears the mock's
-gold crown centred above the head, bobbing 2 px and 7 degrees every 2.2 s [mock].
-
-*Five or fewer.* The heads stretch into cards [owner: "when theres 5 left u can make it like a rectangle"]. A card
-is a leaned plate 41 units tall whose width is the free band shared by five (between 108 and 172 units), with the
-head at the left, the name at TextSize 16 and "N KO" in cream at TextSize 15 under it [mock: 186 x 62, name 18.6,
-count 14.9]. Your card reads "YOU" [mock]. A bot's card prints its name without the leading "BOT " and wears a
-small BOT tab on the picture, so "Granite Junior" fits where "BOT Granite Junior" would not [mine, from "Pictures
-with KO ... bot's marked BOT"]. Names too long for the card are cut with an ellipsis; the proof lists which. The
-change from heads to cards takes 0.46 s with the mock's springy curve, and there is no danger look to it: no red,
-no pulse [owner].
-
-*More than fit* (an admin round of 51 or 75). As many heads as fit at 26 units, then a slate "+N" plate two heads
-wide [mine]. A normal round of 25 never reaches this on any test screen.
-
-*On a phone.* The band between Roblox's buttons and the feed is about 331 px. Ten or fewer standing: heads at a
-33 px pitch with no tabs, as the mock's phone page draws them. Five or fewer: small cards of head plus count, no
-name. More than ten: the row gives way to the count plate "18 / 25 STANDING" (section 7.1) [mine]. That last rule
-is the part of this piece I am least sure the owner wants, and it is question 6.
-
-**Going out, beat by beat** [mock]. At the moment a fighter's `Out` turns true the picture drops to grey. Two red
-bars, 4 units thick with a 2-unit ink line, are drawn corner to corner over the picture only [owner: red cross
-over the PICTURE only], each in 0.12 s, the second 0.1 s after the first. After 0.35 s the head sinks 26 units and
-fades over 0.35 s. At 0.76 s the row closes the gap, the others sliding to their new places over 0.38 s. A leaver
-gets the same cross [mine; the server sends "left" through the same event]. Several outs in one batch run
-together, not one after another.
-
-**Preserved.** `RosterLogic` and `BotPortrait` are used as they are. The `roster` setting hides the row.
-
-**Needs.** The server roster of section 8, since nothing a client has today can drive this. Head pictures by
-`rbxthumb://type=AvatarHeadShot&id=<UserId>&w=150&h=150`; bot portraits by `BotPortrait.make`, which needs the
-bot's model and its `HT_Look` (TestBot1 has none and gets a plain slate head).
-
-**Unsure.** Whether 29 px heads at 25 fighters on a 720p window are big enough for the owner; the references run
-from 3.7% to 7.7% of the height and this is 4.0% [research]. Whether sinking out is right when RIVALS and BedWars
-keep outs visible [research]; I kept the mock. Whether the count under the head reads better than the mock's corner
-tab.
-
-**Acceptance.** A 25-bot round in Studio at 1280 x 720 and 1920 x 1080: the row is centred within a pixel, every
-head has a count that starts at 0 and rises on the right head when its fighter scores, the crown sits on the right
-head and moves when the lead changes, an out head greys, is crossed, sinks and the row closes without any head
-jumping to a new order, and at five the cards arrive with names that match the players. Then the same at
-667 x 375 in the device emulator.
-
-### 7.3 The feed
-
-**Now.** Not drawn. The server fires `ringOut:FireAllClients(out.name, credited, cause)` with cause "knocked",
-"fell" or "left" [code, `RoundService.luau:341`]; `HudLogic.feedLine` words them as "{attacker} knocked out
-{victim}", "{victim} fell", "{victim} left" [code]. The mock draws lettering only, no plates, at the top right:
-names uncoloured, the verbs KO in white, FELL in orange, LEFT in pale cyan, newest on top, four lines at most
-[mock, lines 1167-1187; owner: "Mock's word colours"].
-
-**Intended result.** A column of up to four lines under the top band at the right, right-aligned to the screen's
-margin, each line TextSize 18 with the ink outline and drop: "Spike KO Granite Junior", "Dock FELL", "Hush LEFT".
-Your own name prints as "YOU" [mock]. The verbs follow the mock, so `HudLogic.feedLine` gains the three short
-forms (with its spec) and the long sentences are retired. A new line slides in from the right over 0.3 s and pushes
-the others down; a line fades after 6 s [mine: the references hold 5 to 10 s and the first build's 2 s was too
-short to read; research]. A fifth line removes the oldest at once. Each name is cut with an ellipsis at half the
-line's room.
-
-On a phone the owner's answer is "Pictures with KO": each line is two 30 px head pictures with KO between them, a
-bot's picture marked BOT, FELL or LEFT beside a single picture. Two lines at most, in the band's right end.
-
-The column's left edge is 12 units right of the sign slots and it never comes lower than the third slot, so the
-signs and the feed cannot meet. Where the column's right edge sits depends on Roblox's player list (question 2).
-
-**Preserved.** The three causes and their order of arguments.
-
-**Needs.** The event must carry seats so a line can find its pictures and so two bots with the same name cannot be
-confused, and a batch number so events from an earlier round are dropped (section 8). The client connects to the
-event before it reads the roster, so an out during loading is not lost [research].
-
-**Unsure.** Six seconds. Whether "LEFT" should show at all during a fight or only matter in the row.
-
-**Acceptance.** Knock three bots out within a second: three lines appear in the order the server sent them, the
-right names, the right verbs in the right colours, none overlapping a sign or the row, and all gone six seconds
-later. On the phone emulator, pictures in place of names.
-
-### 7.4 The small signs
-
-**Now.** Not drawn. The mock stacks announcements in slots under the strip, 56 px apart from y 112, centred
-[mock]: "5 LEFT" style banners with a number block, "FINAL 2" in red, area signs, and a plain strip for sentences.
-
-**Intended result.** Three slots centred under the band, each 33 units tall and up to 320 units wide, 37 units
-apart, the first starting 4 units under the row. A sign takes the highest free slot, slides in from the left and
-leaves to the right [owner: glide in from the left, out to the right; mock: slidein 0.3 s, leave 0.26 s]. Signs are
-small, with their label printed into the plate and not pasted on it [owner]. If all three slots are full the
-oldest leaves early. Nothing here covers the whole screen [owner].
-
-The signs and what raises them:
-
-- **5 LEFT, 4 LEFT, 3 LEFT.** Purple plate, the number on a block at the left (digits TextSize 25), "LEFT" at 20
-  [mock, line 1200]. Raised when `Alive` is seen to drop to that count during Fighting, once a round each; if a
-  batch takes the count from 6 to 3, only "3 LEFT" shows. It holds 1.8 s [mock], or as long as its voice line if
-  that is longer.
-- **FINAL 2.** Red plate, "FINAL" then the number block [mock]. Same rule at 2.
-- **TRAINING AREA / LOBBY AREA.** Teal and purple, smaller letters (TextSize 16), raised when the local player's
-  `HT_TrainingFree` changes. Quick: 0.14 s in, 1.3 s on screen [owner: "make the popup QUICK"].
-- **The AFK toast.** A plain slate strip with one sentence in cream at TextSize 15, the mock's words exactly:
-  "AFK on. You'll sit out the next round." and "AFK off. You're in for the next round." Raised when the local
-  player's `HT_AFK` attribute changes (the server is the one that sets it, `RoundService.luau:703-720`), held 3 s
-  [mine: eight words at reading pace; the mock holds 2.6 s].
-- **The round's result** (section 7.6).
-
-While an interim panel is open the signs, the feed and the countdown are hidden and a sign that would have been
-raised is dropped, not queued [mine]: a panel is the one thing being looked at, and a five-second-old "5 LEFT" is
-wrong by the time it could show. On a phone there is one slot, and when the chat is open it moves to the right of
-the chat window; a toast too long for that room wraps to two lines.
-
-Quest messages (`QuestService` sends "Quest done: ... claim it at the board") belong in these slots too, on the
-same plain strip, when quests get their HUD; no slot is designed for them here beyond leaving the third free.
-
-**Preserved.** The mock's two AFK sentences. The area signs' speed.
-
-**Needs.** `Alive`, the two player attributes, and the voice line lengths in `VoiceLines` (1.52, 1.2, 1.16, 1.51 s;
-every id is still empty).
-
-**Unsure.** Whether "3 LEFT" earns a sign at all when the cards have just arrived at 5.
-
-**Acceptance.** In a bot round: each count sign appears once at its count, in its colour, in the top slot, and is
-gone on time; walking into and out of the training area raises the two area signs and they never overlap the feed
-or the row; pressing AFK raises the right sentence.
-
-### 7.5 The countdown: 3, 2, 1, TUSSLE!
-
-**Now.** Not drawn. `StartingSeconds` is 4 [code, `GameConfig.luau:246-259`]. During Starting the server sets
-`CountdownEnd`; at `beginFight` (403-419) it clears the hold and sets Fighting, where `CountdownEnd` is nil. The
-first second of Starting is under the full-screen `HT_MapFade`. `HudLogic.countBeat` gives the beat.
-
-**Intended result.** The owner's words: "a white number ... frameless ... don't add any effects", and for the word,
-"I like the white on red". No flashes [owner].
-
-Each digit is white with a thick ink ring and a hard drop, about 37% of the screen's height tall (the mock's 400 px
-on 1080), standing in the middle of the screen. It arrives out of nothing in 0.34 s (from a speck, to 114%, to 96%,
-to rest), stands, and at 0.66 s leaves in 0.24 s by growing to 150% and fading [mock]. The digits come one second
-apart, driven by the beat value changing and never by `CountdownEnd` changing, so an admin moving the clock cannot
-replay a digit [research]. The beat is `HudLogic.countBeat(now, finish, goSeconds)` (3, 2, 1 in the last three
-seconds, 0 for the word, nil otherwise), and `HudLogic.countLate` already skips a digit first seen late in its
-second [code, `HudLogic.luau:92-111`]. Digits show only while `Phase == "Starting"`.
-
-TUSSLE! is seven white letters with the ink ring and a red block shadow, the whole word tilted 4 degrees, about 22%
-of the height tall and 86% of the height wide. The letters slam in one after another 45 ms apart, 0.38 s each; the
-word stands 1.15 s and leaves the way the digits do [mock, lines 1303-1320]. It is raised when this client sees
-Starting turn into Fighting, and only then: a player who joins mid-fight sees none, and a held round (`Paused`)
-shows no digits because the server has no end time to count to.
-
-Both are images, not text. Digits this large are past what `TextSize` draws cleanly (the limit of 100 is from
-memory and unverified, which is one more reason not to lean on it), and images keep the mock's lean and tilt
-exactly. They are made in Blender from the font itself: Text objects in Lilita One converted to curves, an emission
-material, a transparent film, one render per glyph (3, 2, 1, and T, U, S, L, E, !) with the ring and shadow as
-separate tintable layers. That needs the font file on this PC, which needs the owner's leave to download
-(question 3).
-
-The middle of the screen is the character's band, and this is the one piece allowed in it, for about a second at a
-time, by the owner's word. It crosses Roblox's windows on a phone (proof, section 1).
-
-**Preserved.** `HudLogic.countBeat`. `HT_MapFade` is left alone; the digit "3" may be partly under it, as today's
-timing has it.
-
-**Needs.** `Phase`, `CountdownEnd`, nine glyph images.
-
-**Unsure.** Whether "3" is visible at all under the map fade, which can only be seen in Studio. Sound and voice
-(section 9).
-
-**Acceptance.** Film a round start from the game camera at real speed: three digits a second apart, each gone
-before the next, TUSSLE! on the frame the fighters are released, nothing else moving in the middle of the screen,
-no flash. Then join a running fight with a second client and confirm nothing shows.
-
-### 7.6 The round's end
-
-**Now.** Not drawn, and the mock has no winner piece [inventory: mock gaps]. The server sets `Winner` to the
-winner's name or "" [code, `RoundService.luau:314, 326, 448`], removes the `HT_Fighter` tags, and holds RoundOver
-for `RoundOverSeconds` (6). `Alive` at RoundOver is not always 1 or 0: a round can end with several standing when
-only bots remain (`EndWhenOnlyBots`), when an admin's fight limit runs out, or on AdminStop, which also passes
-through RoundOver within a frame.
-
-**Intended result.** At RoundOver the row stays as it was at the last moment of the fight; because the tags are
-gone, it is the client's kept copy of the roster that holds it. If there is a winner, the winner's head or card
-scales up by a fifth with the crown on it and the others grey without crosses [mine]. A result sign takes the top
-slot: a gold plate reading "GRANITE JUNIOR WINS" with the winner's head picture in the plate's end block, or
-"YOU WIN" on the winner's own screen; a slate "ROUND OVER" when `Winner` is "" [mine; naming the winner follows
-Arsenal, BedWars and RIVALS, research]. A name too long for the plate is cut with an ellipsis (a 20-character name
-of wide letters does not fit; the proof lists it). The sign holds for the whole of RoundOver and leaves when the
-phase changes. The feed's lines run out their own six seconds. Then the row leaves upward together over 0.26 s and
-the Intermission's strip arrives when its countdown does.
-
-The controller acts on the phase it sees now, not on each change it is told about, so AdminStop's one-frame
-RoundOver raises nothing.
-
-**Preserved.** The server's timing. No results screen is added.
-
-**Needs.** `WinnerSeat` beside `Winner`, so the picture and the crown go to the right fighter when two share a
-name (section 8).
-
-**Unsure.** What a bot-only ending should say; the owner has that question open already (`HANDOFF.md`) and it is
-repeated as question 7. Whether the winner's own screen wants more than a sign; that is the parked results screen.
-
-**Acceptance.** End three rounds in Studio: one won by the player ("YOU WIN", crown on your head), one won by a
-bot (its name and portrait), one ended by AdminStop (nothing shown). In each, the row holds still for the six
-seconds and is gone before the strip returns.
-
-## 8. What the project must supply
-
-**New server data** (the one change outside the HUD; pure rules in `src/shared/Core/` with specs, the service only
-calls them):
-
-- A `Fighters` folder under `HT_RoundState`, one child per fighter for the round, with attributes `Seat` (1..n,
-  fixed for the round), `Name`, `UserId` (0 for a bot), `Bot`, `Look` (a bot's look id), `KOs`, `KOSeq` (a counter
-  stamped when `KOs` last rose, for the crown's tie-break) and `Out`. Published at the start of Starting, cleared
-  when the next Intermission begins. The client never reads fighter facts from character models [research:
-  streaming].
-- `RingOut` gains three arguments after the present three, so nothing that reads it today breaks: the victim's
-  seat, the attacker's seat or 0, and the batch number. A batch (`EliminationBatchSeconds` is 0.5) is sent in the
-  order the fighters went out.
-- `WinnerSeat` on `HT_RoundState`, 0 when there is none.
-
-**New pure functions**: the strip's clock form and the feed's three short lines in `HudLogic`, each with its spec.
-
-**Client.** One controller for the area, its own `ScreenGui` (`ResetOnSpawn` false, `DisplayOrder` 4 so it sits
-under the interim dim at 5 and the interim controls at 6, `ScreenInsets` set so its own coordinates start at the
-screen's top and the band can use the top bar's height). It waits for the folder with `ChildAdded`, never a timed
-wait. It is hidden with every other gui during an ultimate's cutscene by the code that already does that
-(`UltimateController`).
-
-**Images, all made in Blender** (the named tool for each): the leaned plate nine-slice with tintable layers and the
-card plate (mesh planes with a sheared top view, rendered orthographic with a transparent film); the two print
-tiles and the crown, redrawn from the approved shapes in the mock as curves; the nine countdown glyphs (Text
-objects, section 7.5); the BOT tab. No image is computed by a script. Uploading them to Roblox waits for the
-owner's word.
-
-## 9. Sound, voice and touch
-
-No sound is fitted in this plan. The owner rejected the UI sounds as "too retro sounding" and
-`design/ui-sounds-plan.md` is still unanswered, so every moment here has a named sound role and plays nothing until
-that plan is settled: strip arrive, sign arrive, count sign, out (one cue for a whole batch, never one per
-fighter), cards arrive, countdown beat, TUSSLE!, result. The `SoundBank` entries `cd_3`, `cd_2`, `cd_1`,
-`round_go`, `ring_out` and `last_5` to `last_2` are not played [research]. Where a voice line exists for a moment
-(the owner's recordings; all ids are empty today) the voice replaces the sound, it is not laid over it. The owner
-has said the countdown gets voice and sounds ("its your call but generally yes for all"); who voices it is his
-(question 8).
-
-## 10. Reduced Motion
-
-`HudMotion.reduced()` (the override, or `GuiService.ReducedMotionEnabled`) is read by every piece. With it on:
-plates and signs appear and vanish with a 0.1 s fade and no slide, slam or overshoot; the print does not drift and
-nothing shines; the crown does not bob; an out head greys and is crossed at once, then is removed with a fade and
-the row re-lays without sliding; digits and TUSSLE! appear at rest size and fade. Every state still differs from
-the others by shape or words, so nothing is lost. Windows with animations turned off may report this as on, which
-would make the owner's own PC show the reduced version [research]; the build logs the value once at start so that
-is not mistaken for a bug.
-
-## 11. Three things outside area 1 that this plan has to move
-
-- **Roblox's chat** goes to the lower left on devices that are not touch [owner: "Move chat, row centred"], through
-  `TextChatService.ChatWindowConfiguration`. Its height is set from the room under the interim strip so the two do
-  not meet on short windows (they would at 1597 x 515 at full height), and its width is kept short of the staff
-  readouts over the speed bar. On touch devices it stays where Roblox puts it.
-- **The staff's ADMIN opener** sits at the lower left today, where the chat now lands, and Roblox's windows draw
-  above ours. The proof places the opener right of the interim strip, just above the chat, and hides the chat
-  while the admin panel is open. That is a change to a staff tool and is question 5.
-- **Two developer labels** (`HT_MoveReadout` under the top bar and `HT_FeelMark` at y 44) sit exactly where the
-  first two sign slots go. The proof moves both to the lower right corner: one position line each in
-  `MovementController` and `FeelLogController`. Staff-only, no player sees them.
-
-## 12. Build steps
-
-Done in this order, the no-Studio steps first, then one Studio visit.
-
-1. **Studio (short, first because everything hangs on it).** Look for Lilita One in the Creator Store's fonts. If
-   found, measure it with `TextService:GetTextBoundsAsync` for every string in the proof and write the numbers
-   down; read `GuiService.TopbarInset` and the chat window's size at three window sizes. Close Studio.
-2. **No Studio.** Put the measured widths and Roblox sizes into the proof in place of the stand-ins and re-run it.
-   Fix the layout if anything fails.
-3. **No Studio.** Server: the roster rules and their specs in `Core`, the `Fighters` folder, the widened
-   `RingOut`, `WinnerSeat`. The four checks.
-4. **No Studio.** `HudLogic`: clock form and short feed lines, with specs.
-5. **No Studio (Blender).** The plate, card, print, crown, BOT tab and glyph images.
-6. **No Studio.** The controller and its pieces, in the order strip, row, feed, signs, countdown, round's end,
-   reading only the signals named above. The chat settings, the opener and the two developer labels.
-7. **No Studio.** A script that reads the built gui's `AbsolutePosition` and `AbsoluteSize` for every piece and
-   compares them with the proof's rectangles, ready to run in play.
-8. **Studio.** Upload the images (with the owner's word).
-9. **Studio, one visit.** Run step 7's script at each test size in the device emulator; then each piece's
-   acceptance check; film a whole round at real speed from the game camera for the owner; phone checks last
-   [owner]. Save and close.
-
-## 13. Where this differs from the mock, in one place
-
-- No fighter colours anywhere; rings are slate [owner].
-- Lettering on plates is upright [Roblox cannot slant it; question 4].
-- The row uses the free band, not a fixed 1150 px span [owner's words on size].
-- The knockout count is under the head at a readable size, not on a corner tab [text floor; mine].
-- The feed's lines expire, after 6 s [the mock's never do].
-- 3 LEFT is the same purple as 5 and 4 [one meaning per colour].
-- The mock stops its row at three and has no winner piece; sections 7.2 and 7.6 fill both [mine].
-- A PAUSED strip, a "+N" plate and the phone's count-for-row rule are not in the mock [mine].
-- ARENA CLOSING and SPECTATING are drawn in the mock and not built, because nothing in the game raises them.
-
-## 14. Where the 12-07 inventory was wrong today
-
-The server contract it describes is still exact, line for line. These points were not:
-
-1. It says `Alive` at RoundOver is 1 or 0. It can be 2 or more (bots-only ending, the admin's fight limit,
-   AdminStop).
-2. The map display-name lines it cites have moved in `MapEnvironments` (now 981, 1277 and 1565; 671 and 278-279
-   are unchanged).
-3. `HudPreview`'s "fell" command also lowers `Alive` (88-90), and its "clear" destroys the real folder only if an
-   earlier preview command adopted it (67-70).
-4. `HT_Spectating` has more readers than it lists (`SpecialController`, `KnockbackService`, `MoveService`,
-   `SpecialService`, `StatusService` as well); still no setter.
-5. `CoinsEarned` fires only when something was paid (`RewardService:85`), and its hits label stops at "25 hits".
-6. `HT_Ult` and `HT_UltReady` player attributes exist (`UltimateService:103-104`); it does not list them.
-7. Its `HANDOFF.md` line numbers (7343-7353) have shifted to about 7370-7380.
-8. It refers to measured Roblox font numbers as if a file held them; there is no such file in the project, and
-   Lilita One is on neither this PC nor Roblox's built-in list.
-
-Nothing new has been added to the game for this area since 12-07: no knockout counts, no chat code, no new remotes.
-
-## 15. What I could not check
-
-- Whether Lilita One can be used in Roblox, and its real widths.
-- Roblox's real top bar, chat, player list and touch control sizes; the `TextSize` limit.
-- Anything that needs Studio: how a piece looks, whether "3" shows under the map fade, the Reduced Motion value on
-  the owner's PC.
-- The mock was read as code, not rendered; its numbers were spot-checked at the cited lines, not all 293 inventory
-  items.
-- `HudLogic.countBeat` was read, not run.
-- This plan has not been through the independent reviewer.
-
-## 16. Questions only the owner can answer
-
-Each has my recommendation; none is answered by a source.
-
-1. **Two colour tables on one screen.** Area 1 uses the mock's colours (gold for first place, red for out); the
-   interim controls use yellow for ON and a different red for refused. Keep the mock's for area 1 and bring the
-   interim controls over when their area is done (my recommendation), or use the interim table for both?
-2. **Roblox's player list during a round.** It cannot be detected and it sits where the feed goes. Turn it off
-   from Starting to RoundOver and back on in the lobby (my recommendation: no faults, whole names), or keep it and
-   accept cut names in the feed and a covered sign on phones?
-3. **The font file.** May I download Lilita One (Google Fonts, open licence) to this PC to measure it and to make
-   the countdown glyphs in Blender, and upload the finished images? Recommended: yes.
-4. **Upright letters on leaned plates.** Roblox cannot slant text. Upright text on leaned plates, with only 3-2-1
-   and TUSSLE! as leaned images (my recommendation: real text stays sharp and can show any name), or every fixed
-   word as a leaned image with only names and numbers upright?
-5. **The ADMIN opener.** The chat lands on it. Move the opener beside the interim strip and hide chat while the
-   admin panel is open (my recommendation), or leave chat at the top left for staff?
-6. **A phone with more than ten standing.** A count plate until ten are left, then heads (my recommendation), or
-   two rows of very small heads from the start?
-7. **A round that ends with only bots.** Name the bot as the winner with its portrait (my recommendation, it is
-   what the server reports), or show "ROUND OVER" with no winner?
-8. **The countdown's voice.** Your own recordings for 3, 2, 1 and TUSSLE!, or sound only? This is question 1 of
-   `design/ui-sounds-plan.md`, still open; nothing plays until it is answered.
-
-### The owner's answers (2026-12-11): "go with all your recommendations"
-
-1. The mock's colours for area 1; the interim controls come over when their area is done.
-2. Roblox's player list is turned off from Starting to RoundOver and back on in the lobby.
-3. Yes: download Lilita One (Google Fonts, open licence), measure it, make the countdown images in Blender, and
-   upload the finished images.
-4. Upright text on leaned plates; only 3-2-1 and TUSSLE! are leaned images.
-5. The ADMIN opener moves beside the interim strip; chat hides while the admin panel is open.
-6. On a phone with more than ten standing: a count plate until ten are left, then heads.
-7. A bots-only ending names the winning bot with its portrait.
-8. No recommendation was given for the voice, so this one is my reading (Claude's), not a recommendation the
-   owner chose: sound only for now, no recorded voice. It keeps `design/ui-sounds-plan.md` question 1 open for
-   the owner, and nothing about the countdown's look depends on it.
-
-## 17. Vault notes used
-
-- `56 Field Notes/Code-Built UI - Lay Out the Whole Screen at the Smallest Window First.md`
-- `56 Field Notes/Session Review - Haymaker interim controls UI (2026-12-06).md` (its checklist: whole screen at
-  the smallest window, states before colours, every colour against one meaning table, strings from the sending
-  code, real bot names, signals from their setters, the middle band kept clear, settled answers not re-asked)
+| NEXT ROUND clock | every second | none | The lobby stays quiet. |
+| 3, 2, 1 | the frame each number starts to appear | one short, soft, dry tick, the same for all three, low (mostly under 2 kHz), about 0.15 s | A beat marker, not a beep: "too retro" rules out a tone. Reference feel: Smash's count is a spoken number over near-silence. |
+| TUSSLE! | the frame the first letter lands | one whole hit about 0.5 s long: a padded bell or ring-bell strike with a short body, the single biggest area-1 sound | It lands with the release of the hold, so it doubles as "you can move". |
+| A knockout in the feed | once per batch, when its lines arrive | one very soft tap, about 0.1 s, 8 dB under the fight | One per batch even for five lines. The fight's own hit and ring-out sounds carry the event; this only says "the feed changed". |
+| YOUR knockout (you are credited) | with that batch, in place of the soft tap | one brighter, rounder knock, about 0.25 s | The one feed sound meant to feel good. |
+| 5, 4, 3 LEFT, FINAL 2 | the frame the sign lands | the owner's voice line and nothing else | "five-fighters-left" 1.52 s, "four-left" 1.20 s, "three-left" 1.16 s, "final-two" 1.51 s, each inside the sign's 1.8 s. The batch's feed tap is skipped on a beat that has a line. |
+| Winner call | 0.8 s into RoundOver, with the call | one rising two-note sting, about 0.8 s, soft attack | On your own "YOU WIN!" the same sting a little brighter; not a second sound. |
+| ROUND OVER with no winner | 0.8 s into RoundOver | one soft low settle, about 0.5 s | |
+| Area signs, AFK note, PAUSED, ENDS IN | | none | The AFK button already has its own press. |
+
+While any voice line plays, the area-1 sounds group is lowered by 6 dB under it (a SoundGroup with a compressor
+side-chained to the voice group) so a line is never fought by a tap. If a new line is due while one is playing (6 to
+3 in two quick batches), the playing line finishes and only the newest waiting line plays after it; older ones are
+dropped with their signs.
+
+**The voice lines.** The four last-player lines are recorded (their lengths are in `Config/VoiceLines.luau`) but
+their asset ids are all empty, and the file's header says the recordings are in a vault folder, "UI Research/voice/
+edited/", that does not exist in the vault on this PC. I searched the vault, Downloads, Documents, OneDrive, Dev,
+Desktop and Music by folder name and by the four file names and found nothing. Until the files are found and
+uploaded, the signs run silent; question Q5. `design/sound_moments.md` also says a counted "three, two, one" and a
+last word in the owner's voice need four more recordings. If the owner records them, each number's voice replaces
+nothing and the tick stays under it at -6 dB: that is two sounds on one beat, the one place I break my own rule
+above, because the owner asked for "a voice AND sounds" there. If he would rather have the voice alone, the tick goes
+(question Q9). The last word should match the screen: "TUSSLE", not "fight".
+
+**Haptics (a proposal, question Q8).** On phones and gamepads: a 60 ms light pulse when TUSSLE! lands, a 90 ms
+medium pulse when you are credited with a knockout, and nothing else from area 1. It needs a Vibration switch in
+Settings, off by one tap, and it uses Roblox's HapticEffect. It is my invention from the vault's feedback-timing
+note; nothing in the owner's words asks for it.
+
+## 7. What changes in other pieces on screen
+
+Area 1 cannot be placed honestly without moving five things that are in its way or that it leaves homeless. All are
+small code edits with no Studio needed, and none changes how those pieces look.
+
+1. **The Studio move readout and the feel-mark toast** sit at the top centre (y 8 and y 44), exactly where the row
+   goes. They move to one shared slot directly above the developer readouts over the speed bar; the toast shows in
+   the readout's place for its short life.
+2. **The admin opener** sits at the bottom left, where the chat goes on a computer. It is lifted to sit just above
+   the chat window.
+3. **The Bloodlust readout** hides on a phone while Roblox's chat is open (staff only).
+4. **Roblox's chat** is set to the lower left on screens without touch (the owner's pick), and left alone on touch.
+5. **Roblox's player list** is hidden from the start of Starting to the end of RoundOver and shown in Intermission,
+   if the owner says yes to Q3.
+6. **The interim Settings panel** gets a "Fighter row" switch for the `roster` key if it does not have one.
+7. **`HudPreviewService`** (Studio only) has a hazard: its "clear" command destroys the real HT_RoundState and its
+   RingOut remote in a play test. It is fixed to restore what it replaced, and taught to fill a fake Fighters folder,
+   so the Studio visit can show every state without 25 real players.
+
+## 8. The layout proof: what it covers, what it found, what it cannot see
+
+`design/hud/area1_check.py` is run with Blender's Python and writes `design/hud/area1_check.txt`. It was written
+fresh for this plan.
+
+**What it builds.** For each of six screens (phone 667 by 375; phone 844 by 390 with 59 px notch insets left and
+right and 21 px at the bottom; a touch tablet 1024 by 768; computers 1280 by 720 and 1920 by 1080; and the short
+window 1190 by 536 in which the owner judged the old row too small), it runs every combination of: Roblox's buttons
+at 164, 200 and 260 px; a player and a staff member (all developer readouts on); normal and 1.3 times text; on
+computers, the player list hidden and kept; on touch screens, chat closed and opened. Inside each it builds the
+situations the server can publish: Intermission with nothing counting and with every second from 0:15 to 0:00;
+Starting for a held fighter at no number, 3, 2 and 1, a held start, and for lobby, AFK, training and late-joining
+watchers; the TUSSLE! moment with fighters free, with and without leavers' lines in the feed, with the row on and
+off; Fighting at every count from 75 down to 1, for a fighter, a knocked-out player, a lobby player, an AFK player,
+a training player and a late joiner, with the row on and off, with every sign that can be up and every mix that can
+queue, with no feed, one line, four worst-case lines and four bot lines; RoundOver in its hold with one and with
+nobody standing, with a worst-case winner, a bot winner, TestBot1, a short name, you, and no winner. That is
+1,907,208 situations.
+
+**What it checks.** Every string is built the way the code builds it (bot names from the same dealing rule, strip
+words from `HudLogic`, the AFK and quest sentences as written) and measured with a real font file. Every piece of
+area 1 is placed by the rules in section 5 and every other thing on screen by its code. A fault is: two things
+overlapping, a piece off the screen or in a notch, lettering or a picture under its floor, words not fitting their
+plate, a name that cannot be fitted or cut, a big call squeezed under its minimum.
+
+**What it found on the way.** An early run had 143 kinds of fault. Each one changed a rule in this plan rather than
+a number in the script: the feed starts under the top piece, not beside it; signs are limited to two slots with a
+queue; TUSSLE! and the winner stand in a band and size themselves to it; the phone's last-five heads stay in the bar
+or stay small; cards are never shorter than 51 px so their picture stays over 36; the feed's edge is settled before a
+call so a call cannot squeeze it; a note takes two lines when one does not fit; the opened-chat rule; the staff
+readout moves. The run saved with this plan ends with 0 faults.
+
+**What it cannot see, plainly.**
+
+- **Lilita One itself.** It measured Fredoka One plus 5 %. Rerunning with the real file is build step 1.
+- **Six assumed numbers**, each marked ASSUMED in the script: Roblox's bar at 58 px; the width of Roblox's buttons;
+  the box of the moved chat on a computer and of the opened chat on touch; the size of Roblox's player list; the top
+  of your own fighter at 46 % of the height; and the top of the later areas' room at 62 %. Step 10 measures the
+  first five from screenshots and the script is rerun.
+- **How anything looks.** Contrast against each map's sky, whether a 36 px head is recognisable, whether the print
+  and shine read as glass, whether a cut name looks acceptable: none of that is in a box.
+- **Motion and time.** It checks resting places. It cannot see a slide crossing another piece mid-move, a queue
+  running late, or the map fade's exact window.
+- **Things between sizes.** It runs six screens, not every size. A window between two of them can still surprise;
+  the pure layout module (step 5) gets a spec that sweeps widths and heights in steps.
+- **The interim panels.** They open over a full-screen dim, above area 1, so they are not drawn.
+- **Consoles and gamepads.** No console screen is in the list; the known console bug with top-bar safe insets in
+  `research.md` is untested.
+- **Characters outside the keyboard set** in names: their widths in the fallback face are not measured.
+
+## 9. Build steps
+
+Each step is marked. All the no-Studio steps come first; Studio is one short visit at the end.
+
+1. **No Studio. Needs the owner's yes (Q1).** Download the Lilita One font file from its public source, into its own
+   empty folder. Point the proof at it, rerun, and fix any rule that fails until it ends with 0 faults again.
+2. **No Studio. Blender (text objects, one render).** The comparison picture: six strings in Lilita One, Fredoka One,
+   Rubik Black, Rubik Black Italic and Kanit Black Italic at four sizes. Pick the fallback face from the picture.
+3. **No Studio. Blender (text objects for the letter sheets; mesh and material work for the rest; renders with a
+   clear background).** The upright and leaned letter sheets with their ink ring, and the spacing table; the plate's
+   9-slice body and slanted end caps; the slanted card mask; the crown; the grey bot silhouette; the print tile; the
+   red cross. Each is checked at its smallest drawn size before it is kept.
+4. **No Studio.** The server addition (section 4): the Fighters folder, RingOut's three added arguments, WinnerSeat,
+   credit captured at the hit. Pure parts in `src/shared/Core` with specs; the four project checks pass and the test
+   count does not go down.
+5. **No Studio.** The pure rules of area 1 as Core modules with specs: the layout rules exactly as the proof has
+   them (with a spec that sweeps screen sizes), the sign queue, the feed's batching and room, the name rule, the
+   countdown's beats and the late rule, the end-of-round timeline. `HudLogic` and `RosterLogic` are reused and
+   extended, not replaced.
+6. **No Studio.** The client: one controller and its Ui modules (`SpriteText`, plate, row, feed, signs, calls), all
+   cosmetic code isolated so a failure cannot break the round.
+7. **No Studio.** The seven changes of section 7.
+8. **No Studio.** The sound round, from section 6's beat sheet, with its own ladders for the owner.
+9. **Needs the owner's word.** Upload the images (they leave the PC). Sounds and voice lines are uploaded without
+   asking, as agreed for this project, once the recordings are found.
+10. **Studio, one visit, through the window helper.** First, plain screenshots of the game with no area 1 at each of
+    the six screens in the device emulator, a ruler over each: Roblox's bar and buttons, the chat box, the player
+    list, your fighter's head. The numbers go into the proof and it is rerun before anything else. Then every state
+    through `HudPreviewService`, a screenshot of each beside the mock. Then a real round with bots: a film at real
+    speed from the game's camera of the round start and of a round's end, with a per-frame log of the hold release
+    and the first letter (the capture tool records about 11 frames a second, too slow to trust for that). Then
+    Reduced Motion, larger text, the phone with chat opened, and the frame cost with 25 bots. Save and close.
+11. **No Studio.** Fix what the visit found, rerun the proof and the checks, run the piece reviewer on each piece,
+    and show the owner one complete example first, the round start (row, numbers, TUSSLE!, with sound), since this
+    is a new kind of thing; then the rest without stopping.
+
+## 10. Judging the whole
+
+Beyond each piece's own check: play one full round on a computer and one in the phone emulator and take a screenshot
+every second. In no screenshot do two pieces of UI touch. In no screenshot during Fighting is anything from area 1
+below your fighter's head or over the middle of the screen. In every screenshot you can answer, from area 1 alone:
+how many are left, which one is me, who is ahead, and what just happened. And the saved proof still ends in 0 faults
+with the measured numbers in place of the assumed ones.
+
+## 11. What is research and what is my invention
+
+**From the mock and the owner's words (not mine):** the plate and its print, shine, lean and motion; one purple
+strip with no round number, hidden in Starting; heads above five and cards at five; the knockout count from 0; the
+white edge for you; the gold crown; the out sequence; the stretch into cards; the feed's form and verb colours;
+pictures on phones; the sign sizes, sentences and lives; white frameless numbers; white-on-red TUSSLE!; the ROUND
+OVER strip; chat moved and the row centred.
+
+**From measurement of other games (research):** the one-second beat with each number at rest most of it; a go word
+bigger than the numbers that hides nothing; feed lives of 5 to 7 s and a short cap; fixed, findable slots for
+fighters; an end call of one or two words for a few seconds; a deciding knockout acknowledged within half a second;
+reading speed for how long a sentence stays.
+
+**My inventions, one line each:**
+
+1. Real Lilita One as a Blender-rendered letter sheet drawn by a small module, with a Roblox face only for names
+   with characters the sheet lacks.
+2. The lean made from slanted end caps and a slanted mask, since Roblox cannot skew.
+3. The two scale rules with floors (0.8 on wide screens, 0.9 on phones) and the 36 px head floor.
+4. A row that drops under the bar when it does not fit beside Roblox's buttons, and a "+N" tab past what fits.
+5. Your own head always first in the row.
+6. On a phone: the standing count instead of heads above ten fighters, and bigger heads with tabs instead of cards
+   for the last five.
+7. A bot's card name printed without "BOT ", with a BOT tab on its picture.
+8. A grey silhouette for TestBot1 and for a head shot that has not loaded.
+9. The feed starting under the top piece, its room rule, one arrival per batch, and the picture form as the
+   fallback on wide screens.
+10. Two sign slots with a queue; passing signs waiting during a big call; dropping a call that is out of date.
+11. The PAUSED and ENDS IN signs.
+12. A note on two lines where one does not fit.
+13. Countdown numbers only for a held fighter; the number at 26 % of the height standing over your own fighter.
+14. TUSSLE! started by the hold release or the phase, whichever is first, and sized into the band above your
+    fighter.
+15. The winner call ("NAME WINS!" with a picture, "YOU WIN!" for the winner) and its timeline.
+16. The opened-chat rule on touch screens.
+17. Purple instead of the mock's red for LAST ONE and for the last-player call; a white "!" on ARENA CLOSING.
+18. The Fighters folder's exact shape (the need is from `research.md`; the attribute list is mine).
+19. The sound beat sheet and the haptics proposal.
+20. Moving the staff readouts and the admin opener out of area 1's way.
+
+## 12. Questions for the owner
+
+Settled things are not asked again (bot portraits, the lean, the white edge, the crown, the feed's colours, the chat
+move, pictures in the phone feed).
+
+- **Q1. Lettering.** Lilita One is not in Roblox. May I download the free font file and upload two letter-sheet
+  images so the HUD is real Lilita One (way A), or should it use the nearest Roblox font everywhere (way B)?
+- **Q2. Server addition.** May the server publish the Fighters folder (seat, name, user id, bot look, knockouts,
+  out) and the extra RingOut arguments? Without it the row cannot count knockouts for a late joiner or tell two
+  same-named players apart.
+- **Q3. Player list.** Hide Roblox's player list during a round and bring it back in the lobby? (Asked before in
+  `design/hud-plan.md`, not answered. If no, the feed moves to the left; the proof passes both ways.)
+- **Q4. Winner call.** "NAME WINS!" with the winner's picture for 3 s, and "YOU WIN!" on the winner's own screen: yes,
+  or only the ROUND OVER strip as in the mock?
+- **Q5. Voice lines.** Where are the four recorded lines? They are not in the vault or anywhere I searched on this
+  PC. And do you want to record "three", "two", "one" and "tussle" for the count?
+- **Q6. Red.** I made LAST ONE and the last-player call purple, not the mock's red and "your colour", so red only
+  ever means "out" (TUSSLE!'s shadow aside). Agree, or keep the mock's red plate?
+- **Q7. Phones with more than ten fighters.** The standing count instead of heads until ten are left: agree, or
+  would you rather see two rows of small heads?
+- **Q8. Haptics.** A short vibration on TUSSLE! and on your own knockouts, with a Vibration switch: yes or no?
+- **Q9. Count sound.** Once the numbers are recorded: voice with a soft tick under it, or the voice alone?
+- **Q10. Numbers for watchers.** Only held fighters see 3, 2, 1; lobby and AFK players see none. Agree?
+- **Q11. Not in this plan.** `research.md` also proposes a card when you are knocked out ("OUT, 7th") and a callout
+  when you knock someone out. I left both out as belonging with the spectate and payout areas. Say if you want
+  either designed here.
+
+## 13. What I could not check, and what I found wrong in the sources
+
+**Could not check:** Lilita One's real letter widths (no file here, and a download needs the owner's yes); how
+anything looks, moves or sounds in play (no Studio was opened for this plan); the place's own settings (streaming,
+which chat system is on, the server's player limit, StarterGui); the real sizes of Roblox's bar, buttons, chat and
+player list; whether Roblox still caps text size near 100 px and how sharp large text is (way A avoids the question);
+what the larger-text setting really adds; whether UIStroke draws behind or over the fill; the cost of 25
+ViewportFrames on a phone; the order in which attributes and the RingOut event reach a client; whether
+`GetCore("ChatActive")` and the chat window's reported size behave as documented on touch; consoles; and, from the
+study of other games, Smash's two-player row, every reference's sounds, and how their counters animate.
+
+**Wrong or stale in the sources:**
+
+- "Roblox has italic faces only for Nunito and Montserrat" (`HANDOFF.md` around line 6314, repeated in the
+  inventory): twelve built-in families and two Creator Store families have them.
+- The mock's captions disagree with the mock's own code in places: cards "at 8", a head that "pops in once" (it
+  stretches), a "round head shot" (they are rounded squares), signs "under a fifth of a second", and three notes that
+  describe pieces that no longer exist ("fists in the arena", "Fighter row ... works", "its colour is your pick").
+- The Settings Guide's MaxPlayers of 30 and "TestBot1 is never in a live server" are stale: the cap is 25 and
+  TestBot1 exists live whenever one player is alone.
+- `Config/VoiceLines.luau`'s header points to a vault folder that is not in this vault.
+- `AGENTS.md` says every remote is declared in `Net.luau`; RingOut is not. It also still gives the Blender 5.2
+  Python path in one place; 5.3 is the one that runs.
+- The inventory's "worst case 51 or 75" is right for those standing at once, but Total has no ceiling, so counts
+  need three digits.
+- Several findings in `research.md` describe the contents of the failed plan; I used its measurements and its
+  readings of the code and docs, not its judgements of that plan.
+
+**External study files** (frames and measurements from the Smash, Fall Guys and Fortnite videos) are in
+`C:\Users\spicy\AppData\Local\Temp\claude\s\783456169054\scratchpad\hud`; that folder is temporary.
+
+No Studio window was opened for this plan.
