@@ -295,3 +295,45 @@ K9 or K13's numbers, apart from the foot spots, the toes and the rear hand's pos
 - The arm-in-torso volume is 0 % in every frame.
 - The two lows visibly differ: forward, then back.
 - From the game camera, the head's bounce is visible at real speed, without looking hyper.
+
+## 11. Second amendment after K14 (2026-12-11): the look leads
+
+**What happened.** K14 met every number in section 10. The owner's verdict was "the stance looks weird", then
+"Yes, restart" when I offered to rebuild from K9's posture.
+
+**Why it failed as a whole.** Section 10 made an even weight the top target. On an R6 body, an even weight forces the
+chest to sit back over a near-upright front leg. From the game camera that reads as a fighter leaning away from the
+target, recoiling. Pushing the rear arm forward to clear the chest, on top of that lean, also raised the rear hand to
+cheek height (0.92, against K13's 0.63), so it read as flinching. And the lead arm angled up and out like a bent wing.
+The weight formula is my measure; the owner's eye is the judge. K9 carried about 70 % on the front foot (block model)
+and its look was liked.
+
+**What leads now.** K9's posture, the one the owner liked:
+- the chest 3 to 5 degrees forward, with the torso over the front half of the stance;
+- the front leg nearly upright (about 1 to 4 degrees) and the rear leg leaning about 9 to 12;
+- the lead hand reaching forward toward the target at about stomach to lower-chest height, not angled up;
+- the rear hand by the jaw at about K13's height (y about 0.6), clear of the chin and the chest.
+
+K9's faults stay fixed:
+- the head stays level, with no nod at the lows (K9's head pitch swung 6 to 15 degrees);
+- no arm enters the torso (K9 had 2 %);
+- the bounce has no corners.
+
+**What K14 got right, kept:**
+- the calm 0.6 s bounce;
+- the dip of about 0.12;
+- the quicker turn at the lows (shorter handles there);
+- a visible front/back rock between the two lows;
+- the arms' small settle at each low, two and three frames late.
+
+**The weight.** It is no longer a target. It is measured and reported (both models), and is expected near K9's: about
+0.6 in human proportions, 0.7 in R6 block volume.
+
+**Acceptance.** From the game camera it reads as K9's fighter, calmer: leaning into the target, the hands loose, the
+head still, a light bounce you can see. In the side view it never leans back. The numbers that must still pass:
+- the knee rule;
+- the floor and slide;
+- the leg gap;
+- the toes;
+- the arms outside the torso and head (0 %, by volume);
+- roughness and kinks.
