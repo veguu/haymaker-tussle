@@ -26,7 +26,7 @@ it is heard at the same level everywhere.
 
 ## What reading the code turned up (read these first)
 
-**1. DONE 2026-12-07 (the owner: "Yes, one swing"): each swing now plays ONE sound (`Core/SwingSound`), heavy for the string's last punch, momentum punches, the air shot, the uppercut, the dash punch, held releases and a clash win, light otherwise, and each body has one swing voice (a new swing fades the last over 0.06 s). The light sound is the old punch swing until a pick replaces it. What was found:** Every punch plays TWO whooshes at once, and one of them is the heavy woosh. `FxController:Swing` runs on every
+**1. DONE 2026-12-07 (the owner: "Yes, one swing"): each swing now plays ONE sound (`Core/SwingSound`), heavy for the string's last punch, momentum punches, the air shot, the uppercut, the dash punch, held releases and a clash win, light otherwise, and each body has one swing voice (a new swing fades the last over 0.06 s). 2026-12-11: the light sound is the owner's pick Whoosh_low2 (71073404989645) at pitch 1, from two blind rounds in a four-punch string at the game's 0.37 s pace and a pitch round; the string's last punch (and a momentum punch) plays it at pitch 0.85, a little louder, because the heavy woosh there was "better for a special heavy punch, not fitting for an m1 string its too much". The heavy woosh stays on the air shot, uppercut, dash punch, held releases and a clash win. What was found:** Every punch plays TWO whooshes at once, and one of them is the heavy woosh. `FxController:Swing` runs on every
 M1 of the string, the air shot, the held punch's release, the swing of a won clash and the kit swings. Each time it
 plays `swing_heavy` (the owner's pick from round swing_pick, "heavy woosh", 1.96 s long) at pitch 0.88 and volume 0.5,
 and `punch_swing` ("Punch Swing Special", 0.42 s, never judged) at pitch 0.85 and volume 0.55, together. The owner
@@ -111,7 +111,8 @@ would not match the others.
 
 ### Punches
 
-**The swing of a punch** (`punch_swing` + `swing_heavy`). See finding 1. It plays the moment the punch starts, on every
+**The swing of a punch** (`punch_swing` + `swing_heavy`). See finding 1: since 2026-12-07 one sound per swing, since
+2026-12-11 Whoosh_low2 for the string (pitch 1, the last punch 0.85); the rest of this entry is how it was found. It plays the moment the punch starts, on every
 M1, the air shot, the release of a held punch and the winner's swing in a clash. The two sounds play together, at
 pitch 0.85 and 0.88 and volume 0.55 and 0.5. The heavy woosh peaks 0.09 s after the press, which at pitch 0.88 is about
 0.1 s, slightly before the fist lands (0.12 to 0.22 s, scaled by class). It is not played beyond 130 studs. For a

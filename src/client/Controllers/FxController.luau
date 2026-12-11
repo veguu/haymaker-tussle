@@ -820,7 +820,7 @@ local SWING_CUT_SECONDS = 0.06
 
 --- A swing: its sound, played as soon as the punch starts, and the ribbon its fist or foot leaves in
 --- the air (Fx/SwingTrailFx). The spark is kept for punches that land (HitBurst). `weight` (Core/SwingSound) says
---- which ONE sound it makes; left out, it is a light one.
+--- which ONE sound it makes (light, finish or heavy); left out, it is a light one.
 function FxController:Swing(character: Model, weight: SwingSound.Weight?)
 	local anim = Knit.GetController("AnimController")
 	-- An M1 of one of the four kits shows its own windup tell and, at the strike, its own swing (Fx/M1/M1Play);
@@ -852,9 +852,18 @@ function FxController:Swing(character: Model, weight: SwingSound.Weight?)
 		-- it at (it had been played at 0.88). Light (the string's first punches): the old punch swing, as it was,
 		-- until a light swing is picked for it.
 		Sfx.fadeOut(swingVoices[character], SWING_CUT_SECONDS)
+		-- The light swing is the owner's pick at pitch 1 (2026-12-11). The string's last punch plays the same sound at
+		-- pitch 0.85 ("also pretty good, for heavier hitting") and a little louder; the heavy woosh is for the special
+		-- heavy punches only (Core/SwingSound).
 		local voice = if weight == "heavy"
 			then Sfx.play("swing_heavy", root, PITCH_VARY, { volume = 0.5 })
-			else Sfx.play("punch_swing", root, PITCH_VARY, { pitch = 0.85, volume = 0.55 })
+			elseif weight == "finish" then Sfx.play(
+				"punch_swing",
+				root,
+				PITCH_VARY,
+				{ pitch = 0.85, volume = 0.7 }
+			)
+			else Sfx.play("punch_swing", root, PITCH_VARY, { pitch = 1, volume = 0.55 })
 		swingVoices[character] = voice
 	end
 end

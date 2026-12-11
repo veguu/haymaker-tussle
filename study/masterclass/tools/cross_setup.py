@@ -150,9 +150,9 @@ for poly, k in zip(mesh.polygons, mats):
     poly.material_index = k
 floor = bpy.data.objects.new("Floor", mesh)
 sc.collection.objects.link(floor)
-for z in range(0, -30, -5):  # along the line toward the target (Roblox z negative = Blender y negative)
+for z in range(0, -30, -5):
     mm = bpy.data.meshes.new("Mark%d" % z)
-    yb = z
+    yb = -z
     mm.from_pydata([(-3, yb - 0.08, 0.01), (3, yb - 0.08, 0.01), (3, yb + 0.08, 0.01), (-3, yb + 0.08, 0.01)], [], [(0, 1, 2, 3)])
     sc.collection.objects.link(bpy.data.objects.new("Mark%d" % z, mm))
 
@@ -167,12 +167,10 @@ cam.data.sensor_height = SENSOR
 cam.data.clip_start = 0.1
 tt = cam.constraints.new("TRACK_TO")
 tt.target, tt.track_axis, tt.up_axis = aim, "TRACK_NEGATIVE_Z", "UP_Y"
-# the opening, starting values (plan beat 1): the side view, 16 studs out from the midpoint, chest height, 30 degrees.
-# Blocked 2026-12-11 from the fighter's RIGHT (+x), the side he passes the target on: from the plan's side (-x) the target
-# hid the pass. So the fighter is on the left of the frame facing right, the target on the right, and the target stays on
-# screen-right across the cut into the foreground framing.
+# the opening, starting values (plan beat 1): the side view from the fighter's left, so the target is on the left of the
+# frame facing right and the fighter on the right facing left; 16 studs out from the midpoint, chest height, 30 degrees
 mid = Vector((0, 3, -D / 2))
-cam.location = M @ (mid + Vector((16, 0, 0)))
+cam.location = M @ (mid + Vector((-16, 0, 0)))
 aim.location = M @ mid
 cam.data.lens = (SENSOR / 2) / math.tan(math.radians(30) / 2)
 sc.camera = cam

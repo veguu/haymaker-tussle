@@ -25488,6 +25488,334 @@
      "a heavy body blow 0.15"
     ]
    }
+  },
+  {
+   "id": "sort-swing_pitch-1",
+   "date": "2026-12-11",
+   "verdict": "ok",
+   "theme": "movement",
+   "rung": "swing",
+   "kind": "single",
+   "sure": true,
+   "what": "Light swing pitch round swing_pitch, sound 1: whoosh_low2 at pitch 1.30 (Roblox id 71073404989645 'Whoosh_low2' by GleonoffG), heard blind, shuffled, at matched loudness, on headphones, as punches 1 to 3 of a four-punch string 0.37 s apart, the game's real pace (each cut by the next with a 0.06 s fade), the heavy woosh as punch 4; the two goods of swing_light2 each at pitch 0.85 (the game's old pitch), 1.0, 1.15, 1.3 (resampled), shuffled within each sound",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/swing_pitch/whoosh_low2_p130.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/swing_pitch/whoosh_low2_p130.wav": {
+     "sub": -12.0,
+     "body": -6.5,
+     "lowmid": -2.5,
+     "mid": -10.1,
+     "high": -12.8,
+     "sub_minus_body": -5.5,
+     "body_minus_mid": 3.6,
+     "over_2k_pct": 7.8,
+     "low_tone": -3.3,
+     "crest": 14.6,
+     "seconds": 0.2,
+     "attack_ms": 45,
+     "lows_peak_after_ms": 5,
+     "lows_last_ms": 45
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/swing_pitch/whoosh_low2_p130.wav": [
+     "a punch 0.43",
+     "a heavy body blow 0.30",
+     "a whoosh 0.29"
+    ]
+   }
+  },
+  {
+   "id": "sort-swing_pitch-2",
+   "date": "2026-12-11",
+   "verdict": "liked",
+   "theme": "movement",
+   "rung": "swing",
+   "kind": "single",
+   "sure": true,
+   "what": "Light swing pitch round swing_pitch, sound 2: whoosh_low2 at pitch 1.00 (Roblox id 71073404989645 'Whoosh_low2' by GleonoffG), heard blind, shuffled, at matched loudness, on headphones, as punches 1 to 3 of a four-punch string 0.37 s apart, the game's real pace (each cut by the next with a 0.06 s fade), the heavy woosh as punch 4; the two goods of swing_light2 each at pitch 0.85 (the game's old pitch), 1.0, 1.15, 1.3 (resampled), shuffled within each sound",
+   "words": "good (best)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/swing_pitch/whoosh_low2_p100.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/swing_pitch/whoosh_low2_p100.wav": {
+     "sub": -11.3,
+     "body": -4.7,
+     "lowmid": -3.4,
+     "mid": -10.6,
+     "high": -14.0,
+     "sub_minus_body": -6.6,
+     "body_minus_mid": 5.9,
+     "over_2k_pct": 6.3,
+     "low_tone": -2.9,
+     "crest": 14.5,
+     "seconds": 0.26,
+     "attack_ms": 55,
+     "lows_peak_after_ms": 5,
+     "lows_last_ms": 55
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/swing_pitch/whoosh_low2_p100.wav": [
+     "a punch 0.45",
+     "a heavy body blow 0.39",
+     "a whoosh 0.25"
+    ]
+   }
+  },
+  {
+   "id": "sort-swing_pitch-3",
+   "date": "2026-12-11",
+   "verdict": "liked",
+   "theme": "movement",
+   "rung": "swing",
+   "kind": "single",
+   "sure": true,
+   "what": "Light swing pitch round swing_pitch, sound 3: whoosh_low2 at pitch 0.85 (Roblox id 71073404989645 'Whoosh_low2' by GleonoffG), heard blind, shuffled, at matched loudness, on headphones, as punches 1 to 3 of a four-punch string 0.37 s apart, the game's real pace (each cut by the next with a 0.06 s fade), the heavy woosh as punch 4; the two goods of swing_light2 each at pitch 0.85 (the game's old pitch), 1.0, 1.15, 1.3 (resampled), shuffled within each sound",
+   "words": "good (also pretty good, for heavier hitting)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/swing_pitch/whoosh_low2_p085.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/swing_pitch/whoosh_low2_p085.wav": {
+     "sub": -11.3,
+     "body": -4.0,
+     "lowmid": -3.7,
+     "mid": -11.4,
+     "high": -15.8,
+     "sub_minus_body": -7.2,
+     "body_minus_mid": 7.4,
+     "over_2k_pct": 5.1,
+     "low_tone": -2.9,
+     "crest": 14.6,
+     "seconds": 0.3,
+     "attack_ms": 70,
+     "lows_peak_after_ms": 15,
+     "lows_last_ms": 50
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/swing_pitch/whoosh_low2_p085.wav": [
+     "a punch 0.52",
+     "a heavy body blow 0.47",
+     "a whoosh 0.33"
+    ]
+   }
+  },
+  {
+   "id": "sort-swing_pitch-4",
+   "date": "2026-12-11",
+   "verdict": "ok",
+   "theme": "movement",
+   "rung": "swing",
+   "kind": "single",
+   "sure": true,
+   "what": "Light swing pitch round swing_pitch, sound 4: whoosh_low2 at pitch 1.15 (Roblox id 71073404989645 'Whoosh_low2' by GleonoffG), heard blind, shuffled, at matched loudness, on headphones, as punches 1 to 3 of a four-punch string 0.37 s apart, the game's real pace (each cut by the next with a 0.06 s fade), the heavy woosh as punch 4; the two goods of swing_light2 each at pitch 0.85 (the game's old pitch), 1.0, 1.15, 1.3 (resampled), shuffled within each sound",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/swing_pitch/whoosh_low2_p115.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/swing_pitch/whoosh_low2_p115.wav": {
+     "sub": -11.4,
+     "body": -5.3,
+     "lowmid": -3.1,
+     "mid": -10.1,
+     "high": -13.4,
+     "sub_minus_body": -6.1,
+     "body_minus_mid": 4.8,
+     "over_2k_pct": 6.9,
+     "low_tone": -3.1,
+     "crest": 14.6,
+     "seconds": 0.23,
+     "attack_ms": 50,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 45
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/swing_pitch/whoosh_low2_p115.wav": [
+     "a punch 0.44",
+     "a heavy body blow 0.35",
+     "a whoosh 0.27"
+    ]
+   }
+  },
+  {
+   "id": "sort-swing_pitch-5",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "movement",
+   "rung": "swing",
+   "kind": "single",
+   "sure": true,
+   "what": "Light swing pitch round swing_pitch, sound 5: m1_small_whoosh at pitch 0.85 (Roblox id 78986231057182 'm1 small whoosh sfx' by Axellatic), heard blind, shuffled, at matched loudness, on headphones, as punches 1 to 3 of a four-punch string 0.37 s apart, the game's real pace (each cut by the next with a 0.06 s fade), the heavy woosh as punch 4; the two goods of swing_light2 each at pitch 0.85 (the game's old pitch), 1.0, 1.15, 1.3 (resampled), shuffled within each sound",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/swing_pitch/m1_small_whoosh_p085.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/swing_pitch/m1_small_whoosh_p085.wav": {
+     "sub": -1.6,
+     "body": -8.2,
+     "lowmid": -9.1,
+     "mid": -15.8,
+     "high": -22.0,
+     "sub_minus_body": 6.5,
+     "body_minus_mid": 7.6,
+     "over_2k_pct": 1.1,
+     "low_tone": -7.3,
+     "crest": 14.2,
+     "seconds": 0.5,
+     "attack_ms": 165,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 135
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/swing_pitch/m1_small_whoosh_p085.wav": [
+     "a heavy body blow 0.59",
+     "a punch 0.53",
+     "a fire explosion 0.31"
+    ]
+   }
+  },
+  {
+   "id": "sort-swing_pitch-6",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "movement",
+   "rung": "swing",
+   "kind": "single",
+   "sure": true,
+   "what": "Light swing pitch round swing_pitch, sound 6: m1_small_whoosh at pitch 1.00 (Roblox id 78986231057182 'm1 small whoosh sfx' by Axellatic), heard blind, shuffled, at matched loudness, on headphones, as punches 1 to 3 of a four-punch string 0.37 s apart, the game's real pace (each cut by the next with a 0.06 s fade), the heavy woosh as punch 4; the two goods of swing_light2 each at pitch 0.85 (the game's old pitch), 1.0, 1.15, 1.3 (resampled), shuffled within each sound",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/swing_pitch/m1_small_whoosh_p100.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/swing_pitch/m1_small_whoosh_p100.wav": {
+     "sub": -1.6,
+     "body": -8.5,
+     "lowmid": -8.7,
+     "mid": -14.9,
+     "high": -20.4,
+     "sub_minus_body": 6.9,
+     "body_minus_mid": 6.4,
+     "over_2k_pct": 1.6,
+     "low_tone": -7.4,
+     "crest": 14.2,
+     "seconds": 0.43,
+     "attack_ms": 145,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 115
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/swing_pitch/m1_small_whoosh_p100.wav": [
+     "a heavy body blow 0.52",
+     "a punch 0.41",
+     "a whoosh 0.22"
+    ]
+   }
+  },
+  {
+   "id": "sort-swing_pitch-7",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "movement",
+   "rung": "swing",
+   "kind": "single",
+   "sure": true,
+   "what": "Light swing pitch round swing_pitch, sound 7: m1_small_whoosh at pitch 1.30 (Roblox id 78986231057182 'm1 small whoosh sfx' by Axellatic), heard blind, shuffled, at matched loudness, on headphones, as punches 1 to 3 of a four-punch string 0.37 s apart, the game's real pace (each cut by the next with a 0.06 s fade), the heavy woosh as punch 4; the two goods of swing_light2 each at pitch 0.85 (the game's old pitch), 1.0, 1.15, 1.3 (resampled), shuffled within each sound",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/swing_pitch/m1_small_whoosh_p130.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/swing_pitch/m1_small_whoosh_p130.wav": {
+     "sub": -2.6,
+     "body": -6.0,
+     "lowmid": -8.5,
+     "mid": -13.1,
+     "high": -19.5,
+     "sub_minus_body": 3.3,
+     "body_minus_mid": 7.2,
+     "over_2k_pct": 2.1,
+     "low_tone": -8.0,
+     "crest": 14.2,
+     "seconds": 0.33,
+     "attack_ms": 115,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 85
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/swing_pitch/m1_small_whoosh_p130.wav": [
+     "a heavy body blow 0.52",
+     "a punch 0.47",
+     "a whoosh 0.24"
+    ]
+   }
+  },
+  {
+   "id": "sort-swing_pitch-8",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "movement",
+   "rung": "swing",
+   "kind": "single",
+   "sure": true,
+   "what": "Light swing pitch round swing_pitch, sound 8: m1_small_whoosh at pitch 1.15 (Roblox id 78986231057182 'm1 small whoosh sfx' by Axellatic), heard blind, shuffled, at matched loudness, on headphones, as punches 1 to 3 of a four-punch string 0.37 s apart, the game's real pace (each cut by the next with a 0.06 s fade), the heavy woosh as punch 4; the two goods of swing_light2 each at pitch 0.85 (the game's old pitch), 1.0, 1.15, 1.3 (resampled), shuffled within each sound",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/swing_pitch/m1_small_whoosh_p115.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/swing_pitch/m1_small_whoosh_p115.wav": {
+     "sub": -1.9,
+     "body": -7.8,
+     "lowmid": -8.6,
+     "mid": -14.0,
+     "high": -20.1,
+     "sub_minus_body": 5.9,
+     "body_minus_mid": 6.2,
+     "over_2k_pct": 1.8,
+     "low_tone": -7.8,
+     "crest": 14.2,
+     "seconds": 0.37,
+     "attack_ms": 125,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 100
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/swing_pitch/m1_small_whoosh_p115.wav": [
+     "a heavy body blow 0.48",
+     "a punch 0.40",
+     "a whoosh 0.23"
+    ]
+   }
   }
  ],
  "references": [
@@ -25845,8 +26173,8 @@
    "about": "sort swing_pitch: the two good light swings (Whoosh_low2, m1 small whoosh) each at pitch 0.85 (as the game plays punch_swing now), 1.0, 1.15, 1.3, in the 0.37 s string",
    "expect": "1.15 picked for both; 0.85 bad ('too heavy'); 1.3 heard as thin or toy-like",
    "why": "the owner called both 'a bit too heavy' at pitch 1, so lower is worse; a third to half a step up, not the extreme, by the don't-jump-to-extremes taste",
-   "outcome": null,
-   "right": null
+   "outcome": "Whoosh_low2 at pitch 1.0 'best', at 0.85 good ('also pretty good, for heavier hitting'), 1.15 and 1.3 ok; m1 small whoosh bad at every pitch",
+   "right": "wrong"
   }
  ],
  "limits": [

@@ -12,13 +12,13 @@ return {
 		end
 	end,
 
-	["the string's last punch is heavy"] = function()
-		assert(SwingSound.weight("Left", HITS, HITS) == "heavy")
-		assert(SwingSound.weight("Right", HITS, HITS) == "heavy")
+	["the string's last punch is a finish, not the heavy woosh"] = function()
+		assert(SwingSound.weight("Left", HITS, HITS) == "finish")
+		assert(SwingSound.weight("Right", HITS, HITS) == "finish")
 	end,
 
 	["a step past the end still counts as the last"] = function()
-		assert(SwingSound.weight("Right", HITS + 1, HITS) == "heavy")
+		assert(SwingSound.weight("Right", HITS + 1, HITS) == "finish")
 	end,
 
 	["a punch with no step is light"] = function()
@@ -36,6 +36,6 @@ return {
 
 	["no side at all falls back to the step"] = function()
 		assert(SwingSound.weight(nil, 1, HITS) == "light")
-		assert(SwingSound.weight(nil, HITS, HITS) == "heavy")
+		assert(SwingSound.weight(nil, HITS, HITS) == "finish")
 	end,
 }

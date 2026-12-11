@@ -25,7 +25,11 @@ hit also plays `m1_hit` on top of the kit's own sound.
   but has more impact/oomf" beside the old Firefly sound ("weird sound") and three leaps ("plain").
 - `swing_heavy` (a heavy punch being thrown): heavy woosh (82131389361395) since 2026-12-07, the owner's "best" beside the old
   PSE whoosh ("terrible") and two swings ("too swift for a heavy blow"). BUT the game plays it under every punch, light
-  jabs included, together with `punch_swing` (`design/sound_moments.md`, finding 1); proposed: one swing sound per punch.
+  jabs included, together with `punch_swing` (`design/sound_moments.md`, finding 1). Since 2026-12-07 one swing sound
+  per punch; since 2026-12-11 the heavy woosh is only for the special heavy punches ("not fitting for an m1 string").
+- `punch_swing` (the light swing, and at pitch 0.85 the string's last punch): Whoosh_low2 (71073404989645, GleonoffG)
+  since 2026-12-11, the owner's "best" at pitch 1 from rounds swing_light, swing_light2 and swing_pitch. The old
+  "Punch Swing Special" was marked bad blind.
 - `m1_hit`, `ult_haymaker`: the owner's own picks from the punch rounds (2026-11-17).
 
 ## 1b. The heavy punch landing (round hit1, 2026-12-06): five marked good, not yet in a role

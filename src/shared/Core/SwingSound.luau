@@ -3,14 +3,16 @@
 --
 -- The owner, 2026-12-07, "Yes, one swing": every swing plays one whole sound, never two layered whooshes (until then
 -- every punch played the heavy woosh and the punch swing together, light jabs included: design/sound_moments.md,
--- finding 1). A punch of the string before its last is LIGHT. The string's last punch is HEAVY: the launching hit,
--- and a momentum punch, which the rules count as the last. Every swing that is not a plain left or right punch is
--- HEAVY too: the air shot ("Charged"), the uppercut, a dash punch's strike, a held skill's release.
--- FxController:Swing plays the sound; this only decides which.
+-- finding 1). A punch of the string before its last is LIGHT. The string's last punch is a FINISH: the launching
+-- hit, and a momentum punch, which the rules count as the last. The owner, 2026-12-11, of the heavy woosh on the
+-- string's last punch: "better for a special heavy punch, not fitting for an m1 string its too much". So the heavy
+-- woosh is kept for every swing that is not a plain left or right punch, which is HEAVY: the air shot ("Charged"),
+-- the uppercut, a dash punch's strike, a held skill's release. FxController:Swing plays the sound; this only
+-- decides which.
 
 local SwingSound = {}
 
-export type Weight = "light" | "heavy"
+export type Weight = "light" | "finish" | "heavy"
 
 -- The sides of the string's punches (Core/Combat.comboSwing). Any other side is a move or a skill.
 local PUNCH_SIDES: { [string]: boolean } = { Left = true, Right = true }
@@ -22,7 +24,7 @@ function SwingSound.weight(side: string?, step: number?, comboHits: number): Wei
 		return "heavy"
 	end
 	if step ~= nil and step >= comboHits then
-		return "heavy"
+		return "finish"
 	end
 	return "light"
 end

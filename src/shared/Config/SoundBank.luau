@@ -198,12 +198,14 @@ local SoundBank: { [string]: Entry } = {
 		name = "Hollow Rumble 2 (SFX), deep steady drone",
 		creator = "ProSoundEffects",
 	},
-	-- The light air of a swing, under `swing_heavy`.
+	-- The light swing: punches 1 to 3 of the string and the air punch (one swing per swing; `swing_heavy` is the
+	-- other). The owner's pick 2026-12-11 from two blind rounds in a four-punch string at the game's pace, then a
+	-- pitch round: "best" at pitch 1 (was "Punch Swing Special" 132239386768492, marked bad blind).
 	["punch_swing"] = {
-		takes = { { id = 132239386768492, length = 0.416, start = 0.05, volume = 0.5 } },
+		takes = { { id = 71073404989645, length = 0.5, start = 0, volume = 0.5 } },
 		looped = false,
-		name = "Punch Swing Special",
-		creator = "FooledPulse",
+		name = "Whoosh_low2",
+		creator = "GleonoffG",
 	},
 	-- Weight under heavy hits and the dash's push-off: short, deep, fast attack.
 	["boom_low"] = {
