@@ -611,6 +611,8 @@ I passed over these:
 
 *To use it.* Loop the first 109 s, leaving out the tail, and check the seam in play. Start it on FIGHT with the 2 to 3 s rise, and sit it about 8 dB under the fight's sounds and under the crowds' cheers. This waits on the music player and the sound groups (part 5.3). Nothing was uploaded or changed in the game: it is a Creator Store id used by id, as the map's other sounds are. Not checked yet: that it loads in the live game, how it sits with the crowds and the dragon, and how the loop seam sounds. Those are for the first play test, and you judge it then.
 
+*In the game since 2026-12-11 (your "put it in the game so i can hear it"):* commit 36121ac on combat-study. A first, plain player: `CastleSounds.music` holds the track at volume 0.25, looped over its first 109 s. `Shared/MapSounds` plays it unplaced and follows `HT_RoundState`'s Phase: it rises over 2.5 s on Fighting and fades out over 1.5 s after. Not in yet: the ducking under big hits, the finisher's muffle, the duel track and the winner's sting.
+
 **Acceptance check.** Play a round from the lobby to the winner's moment at real speed and listen for six things:
 - the change of track at FIGHT
 - that hits stay clear over the theme
