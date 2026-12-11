@@ -23,4 +23,72 @@ return {
 	HardLandDustSpeedHeavy = 30,
 	HardLandDustLight = 12, -- clouds thrown
 	HardLandDustHeavy = 24,
+
+	-- THE PUSH DASH ON THE FLOOR (Fx/PushFloorFx, rebuilt 2026-12-11 from mI8kcuIM4zA 0:59.6, IQxr7-rXtUk 3:32.08 and
+	-- 3:35.40; design/push-dash-restart/dash-floor-plan-draft.md). Each look has its own switch (1 on, 0 off), apart
+	-- from CombatConfig.Dash.MoveFxOn. Light = the weakest push or turn, Heavy = the strongest.
+	-- The kick-off dust: DustBlast's own smoke kicked back low along the floor from the heel.
+	KickDustOn = 1, -- the kick-off dust's switch
+	KickDustHidesPuff = 1, -- a push skips DashFx's old drawn puff while the new dust plays (owner question 3)
+	KickDustLeastAdd = 20, -- studs/s the push added for the lightest dust ...
+	KickDustFullAdd = 100, -- ... and for the heaviest (a standing push adds 100, one from a run 80)
+	KickDustScaleLight = 0.2, -- size and throw against the artist's DustBlast
+	KickDustScaleHeavy = 0.25,
+	-- Times the scaled throw, so the far clouds stop 3 (light) and 4 (heavy) studs behind the heel. From Roblox's
+	-- documented drag (speed halves every 1/Drag s: distance = speed / (Drag x ln 2)); board M1 checks it.
+	KickDustSpeedLight = 0.7,
+	KickDustSpeedHeavy = 0.75,
+	KickDustLifeLight = 0.45, -- share of the artist's 1 to 1.5 s life
+	KickDustLifeHeavy = 0.6,
+	KickDustCountLight = 0.25, -- share of the artist's particle counts
+	KickDustCountHeavy = 0.35,
+	KickDustLeast = 8, -- never fewer clouds than this in all, so the wedge still merges on a phone
+	KickDustLift = 0.7, -- studs above the floor the dust leaves from (the floor-seam rule; board M2 sets it)
+	KickDustBack = 0.8, -- studs behind the root's middle: the heel
+	KickDustFan = 10, -- degrees to each side
+	KickDustTilt = 6, -- degrees the fan is lifted, and its spread up and down: level to 12 degrees up
+	KickDustRise = 1, -- studs/s per second upward in place of the artist's fall, so clouds rise as they grow
+	KickDustOpacity = 1, -- times how visible the artist's curve is (the turn ring's too: the dash has one dust)
+	DustBigLayer = 0.6, -- the artist's Size-11 layer is this much smaller again
+	DashDustRGB = { 205, 203, 199 }, -- the dash's floor dust colour (three numbers: Lune has no Color3)
+	-- The line: ONE textured trail lying flat on the floor under the middle of the body for the push's fast part
+	-- (down to CombatConfig.Dash.PushFastShare x Movement.RunSpeed, "the fast floor").
+	StreakOn = 1, -- the line's switch
+	StreakFullSpeed = 130, -- full width at this speed
+	StreakWidth = 1.2, -- studs at full speed
+	StreakSeconds = 0.45, -- life of each stretch
+	StreakWaitSeconds = 0.25, -- how long it waits for the body to reach the fast floor
+	StreakMaxSeconds = 0.9, -- the most it draws
+	StreakLift = 0.15, -- studs off the floor
+	StreakLight = 0.6, -- glow (set by eye)
+	StreakBrightness = 2.5,
+	-- The wake: a faint grey smoke trail along the same path, hidden until the line has died.
+	WakeOn = 1, -- the wake's switch
+	WakeWidth = 1.4, -- studs at full speed (70 % of it at the fast floor)
+	WakeSeconds = 1.15, -- life of each stretch
+	WakeTextureLength = 6, -- studs per tile of the smoke texture
+	-- The turn burst: thin white rays along the floor and dust thrown flat round the feet into a ragged ring.
+	TurnBurstOn = 1, -- the turn burst's switch
+	TurnFullSpeed = 110, -- the heaviest turn at this speed (the lightest at CombatConfig.Dash.TurnBurstSpeed)
+	TurnAfterPushSeconds = 1, -- only within this long after a push starts
+	TurnWallReach = 5, -- a wall this close along the old heading means a bounce: no burst
+	TurnDustScaleLight = 0.2, -- the ring 7.5 to 10.5 studs across
+	TurnDustScaleHeavy = 0.27,
+	TurnDustSpeedLight = 0.67, -- times the scaled throw (the same drag sum as the kick-off)
+	TurnDustSpeedHeavy = 0.72,
+	TurnDustCountLight = 0.5, -- share of the artist's counts
+	TurnDustCountHeavy = 0.8,
+	TurnDustLeast = 15, -- never fewer clouds than this in all
+	TurnDustLifeLight = 0.55, -- share of the artist's life
+	TurnDustLifeHeavy = 0.7,
+	TurnDustLift = 0.7, -- studs above the floor
+	TurnDustSpread = 10, -- degrees up and down (the artist's 50 would throw half of it into the floor)
+	TurnRaysLight = 3, -- rays per burst
+	TurnRaysHeavy = 5,
+	-- Ray Size as it leaves. AirFx's lines of the same texture read about 4 studs long at 0.75, so these start
+	-- about 8 to 10 studs long (board B4 measures it).
+	TurnRaySizeLight = 1.5,
+	TurnRaySizeHeavy = 1.9,
+	TurnRayBrightness = 4,
+	TurnRayLift = 0.45, -- studs above the floor: ankle height, never a punch's torso height
 }

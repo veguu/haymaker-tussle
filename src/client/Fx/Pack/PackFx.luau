@@ -47,6 +47,7 @@ type Effect = {
 	swaps: { Swap }?, -- emitters whose name holds `name` get another texture
 	drop: { string }?, -- emitters whose name holds one of these are left out (colours painted in, or the wrong theme)
 	keep: { string }?, -- if given, ONLY emitters whose name holds one of these stay: one layer picked out of an original
+	under: string?, -- if given, ONLY emitters held by something of this name stay (originals reuse layer names)
 	count: number?, -- each layer releases this many times its own count
 	tint: Color3?, -- every layer is this one colour, in place of a ramp
 	opacity: number?, -- every layer is this many times as opaque (its 1 - Transparency, never past solid)
@@ -203,6 +204,23 @@ local EFFECTS: { [string]: Effect } = {
 		tint = Color3.fromRGB(205, 203, 199),
 		glow = 0,
 	},
+	-- The push dash's floor dust (Fx/PushFloorFx; design/push-dash-restart/dash-floor-plan-draft.md, layers 1 and 4):
+	-- the same original's own smoke, the five layers under its "Smoke" attachment, unlit. Cloud1 is left out: the
+	-- landing's review said not to use it again (it rises into curls and reads tan under any tint), and the same
+	-- names under "SmokeSide" are upright sheets 4 studs up. PushFloorFx sizes, aims and colours it per play.
+	DashFloorDust = {
+		file = "DustBlast",
+		scale = 1,
+		keep = {
+			"style smoke",
+			"stylized smoke",
+			"2x2 smoke grey",
+			"grey smoke 13",
+			"realistic smoke",
+		},
+		under = "Smoke",
+		glow = 0,
+	},
 	-- ONE layer of "fancyslash" (its ground smoke, "Pure White Fog"): the low cold mist beside Frost's slide (KitFx
 	-- frostDash). The owner's pick from six fogs filmed along the real slide
 	-- (study/refs/vfx_specials/frost/mist_board/mist_board.jpg, A), 2026-12-06: "A follows the body"; then "A third
@@ -331,6 +349,16 @@ local function make(effect: Effect): Model?
 				if not wanted then
 					item:Destroy()
 				end
+			end
+		end
+	end
+	if effect.under then
+		for _, item in model:GetDescendants() do
+			if
+				item:IsA("ParticleEmitter")
+				and (item.Parent == nil or item.Parent.Name ~= effect.under)
+			then
+				item:Destroy()
 			end
 		end
 	end
@@ -676,6 +704,13 @@ function PackFx.layer(name: string): ParticleEmitter?
 	local model = ready(name)
 	local item = model and model:FindFirstChildWhichIsA("ParticleEmitter", true)
 	return if item then item:Clone() else nil
+end
+
+--- An unparented copy of a whole effect, with all its edits, for a caller that builds its own rigs from its layers
+--- (Fx/PushFloorFx). Nil if the effect's file is missing.
+function PackFx.copy(name: string): Model?
+	local model = ready(name)
+	return if model then model:Clone() else nil
 end
 
 -- Loads an effect's textures and draws each once where nobody can see it.

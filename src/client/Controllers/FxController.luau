@@ -41,6 +41,7 @@ local M1Play = require(script.Parent.Parent.Fx.M1.M1Play)
 local KitFx = require(script.Parent.Parent.Fx.Kits.KitFx)
 local Crater = require(script.Parent.Parent.Fx.Kits.Crater)
 local LandingFx = require(script.Parent.Parent.Fx.LandingFx)
+local PushFloorFx = require(script.Parent.Parent.Fx.PushFloorFx)
 local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 
 local cfg = GameConfig.Effects
@@ -90,12 +91,29 @@ function FxController:KitSpecial(character: Model, skillId: string, way: Vector3
 	KitFx.play(character, skillId, way)
 end
 
---- Whether the new movement effects' looks show (CombatConfig.Dash.MoveFxOn): off while they are rebuilt.
+--- Whether the movement looks still waiting for their rebuild show (CombatConfig.Dash.MoveFxOn): the wall
+--- push-off, the wall stick and the hard landing. The push dash's floor looks have their own switches
+--- (MoveFxConfig KickDustOn, StreakOn, WakeOn, TurnBurstOn).
 local function moveFxOn(): boolean
 	return ((CombatConfig :: any).Dash.MoveFxOn or 0) >= 0.5
 end
 
-function FxController:PropelGust(character: Model, seconds: number?, power: number?, push: number?)
+local function switchOn(value: number): boolean
+	return value >= 0.5
+end
+
+-- When each body's last push dash started, so a turn burst only follows a push.
+local pushedAt: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
+
+--- `pushDash`: this is a push dash (design/push-dash-plan.md), whose own kick-off dust (FxController:PushFloor)
+--- may stand in for DashFx's drawn puff.
+function FxController:PropelGust(
+	character: Model,
+	seconds: number?,
+	power: number?,
+	push: number?,
+	pushDash: boolean?
+)
 	local length = seconds or GameConfig.Movement.PropelSeconds
 	propelEnds[character] = os.clock() + length
 	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart? -- lihfolk-ignore: findfirstchild-chain (a type cast, nil-checked on the next line)
@@ -103,23 +121,17 @@ function FxController:PropelGust(character: Model, seconds: number?, power: numb
 		return
 	end
 	local charge = math.clamp(power or 0, 0, 1)
-	DashFx.play(character, length, charge)
+	local hidePuff = (push ~= nil or pushDash == true)
+		and switchOn(MoveFxConfig.KickDustOn)
+		and switchOn(MoveFxConfig.KickDustHidesPuff)
+	DashFx.play(character, length, charge, hidePuff)
 	-- The burst on the floor it pushes off from (nothing in the air): bigger and plainer to see the more
 	-- the dash was charged.
 	-- A push dash (design/push-dash-plan.md) sizes them by the push instead: `push` is its top speed against
-	-- Dash.PushMax, 0 to 1. The kick-off is the push's whole weight, so its dust is the heavy kind.
+	-- Dash.PushMax, 0 to 1. Its dust and floor line are its own (FxController:PushFloor, Fx/PushFloorFx).
 	local share = if push then math.clamp(push, 0, 1) else charge
 	local dashSize, dashShow = MoveFxScale.ofShare(MoveFxConfig, share)
-	StepBurstFx.play(root.Position, dashSize, push ~= nil and moveFxOn(), dashShow)
-	if push and ((CombatConfig :: any).Dash.FloorStreak or 0) >= 0.5 then
-		-- THE FLOOR STREAK: a ribbon under each foot for the fast part of the push.
-		for _, names in { { "Left Leg", "LeftFoot" }, { "Right Leg", "RightFoot" } } do
-			local leg = character:FindFirstChild(names[1]) or character:FindFirstChild(names[2])
-			if leg and leg:IsA("BasePart") then
-				AirFx.ribbon(leg, length, 0.7 * dashSize, 0.35)
-			end
-		end
-	end
+	StepBurstFx.play(root.Position, dashSize, false, dashShow)
 	-- A dash charged at least this much sets off with a shockwave (Fx/AirFx), bigger and plainer the more it was
 	-- charged; a tap dash has none, so the two never look alike.
 	local velocity = root.AssemblyLinearVelocity
@@ -138,6 +150,36 @@ function FxController:PropelGust(character: Model, seconds: number?, power: numb
 		{ pitch = 1.15 - 0.2 * charge, volume = 0.8 + 0.25 * charge, cut = 0.5 }
 	)
 	Sfx.play("propel", root, PITCH_VARY, { volume = 0.4 })
+end
+
+--- THE PUSH DASH ON THE FLOOR (Fx/PushFloorFx): a push dash by `character` going `way`, which added `added`
+--- studs/s. The kick-off dust at the heel, and the line and its wake under the body for the push's fast part.
+--- Each look has its own switch in MoveFxConfig. Its own client calls it at the press, everyone else on
+--- MoveStarted.
+function FxController:PushFloor(character: Model, way: Vector3, added: number?)
+	local root = character:FindFirstChild("HumanoidRootPart")
+	if not root or not root:IsA("BasePart") then
+		return
+	end
+	pushedAt[character] = os.clock()
+	local flat = Vector3.new(way.X, 0, way.Z)
+	if flat.Magnitude < 0.01 then
+		flat = Vector3.new(root.CFrame.LookVector.X, 0, root.CFrame.LookVector.Z)
+	end
+	if switchOn(MoveFxConfig.KickDustOn) and flat.Magnitude > 0.01 then
+		local floor = FxKit.floorUnder(root.Position, 7, { character })
+		if floor then
+			local share = MoveFxScale.between(
+				added or CombatConfig.Dash.Push,
+				MoveFxConfig.KickDustLeastAdd,
+				MoveFxConfig.KickDustFullAdd
+			)
+			PushFloorFx.kickOff(floor, flat.Unit, share)
+		end
+	end
+	if switchOn(MoveFxConfig.StreakOn) then
+		PushFloorFx.streak(character)
+	end
 end
 
 --- A blink (Tempest's Q): the body closes to nothing at `from`, a few thin streaks cross the gap, and
@@ -526,16 +568,46 @@ function FxController:WallPushOff(at: Vector3, normal: Vector3, way: Vector3)
 	self:CameraKick(0.35)
 end
 
---- A dash push turning hard (heading through Dash.TurnBurstDegrees inside Dash.TurnBurstSeconds): a small white
---- shockwave along the new way and a scuff of floor dust. AnimController sees the turn, for every fighter.
-function FxController:TurnBurst(character: Model, way: Vector3)
-	local root = character:FindFirstChild("HumanoidRootPart")
-	if not moveFxOn() or not root or not root:IsA("BasePart") or way.Magnitude < 0.01 then
+--- A dash push turning hard (heading through Dash.TurnBurstDegrees inside Dash.TurnBurstSeconds, at
+--- Dash.TurnBurstSpeed or more): thin white rays along the floor from the feet and dust thrown flat round them
+--- (Fx/PushFloorFx). No band and no shockwave. AnimController sees the turn, for every fighter. `oldWay` is the
+--- heading before the turn: a wall close along it means a bounce, which plays nothing. `_degrees` is how far it
+--- turned (always about the trigger's, so it cannot grade the size).
+function FxController:TurnBurst(character: Model, _degrees: number, oldWay: Vector3)
+	if not switchOn(MoveFxConfig.TurnBurstOn) then
 		return
 	end
-	local size, show = MoveFxScale.ofSpeed(MoveFxConfig, root.AssemblyLinearVelocity.Magnitude)
-	AirFx.boom(root.Position, way, size * 0.7, show)
-	StepBurstFx.play(root.Position, size * 0.6, false, show)
+	if os.clock() - (pushedAt[character] or -math.huge) > MoveFxConfig.TurnAfterPushSeconds then
+		return
+	end
+	local root = character:FindFirstChild("HumanoidRootPart")
+	if not root or not root:IsA("BasePart") then
+		return
+	end
+	local floor = FxKit.floorUnder(root.Position, 4.5, { character })
+	if not floor then
+		return
+	end
+	local before = Vector3.new(oldWay.X, 0, oldWay.Z)
+	if before.Magnitude > 0.01 then
+		local skip: { Instance } = CollectionService:GetTagged("HT_Combatant")
+		table.insert(skip, character)
+		local params = RaycastParams.new()
+		params.FilterType = Enum.RaycastFilterType.Exclude
+		params.FilterDescendantsInstances = skip
+		params.IgnoreWater = true
+		local wall =
+			workspace:Raycast(root.Position, before.Unit * MoveFxConfig.TurnWallReach, params)
+		if wall and math.abs(wall.Normal.Y) < 0.7 then
+			return -- a bounce off a wall, not a turn
+		end
+	end
+	local velocity = root.AssemblyLinearVelocity
+	local speed = Vector3.new(velocity.X, 0, velocity.Z).Magnitude
+	PushFloorFx.turn(
+		floor,
+		MoveFxScale.between(speed, CombatConfig.Dash.TurnBurstSpeed, MoveFxConfig.TurnFullSpeed)
+	)
 end
 
 --- A body come down hard (falling at least Movement.HardLandFallSpeed): a thin white ring on the floor and dust
@@ -1262,6 +1334,7 @@ function FxController:KnitInit()
 	task.spawn(ClashFx.preload)
 	task.spawn(AirFx.preload)
 	task.spawn(LandingFx.preload)
+	task.spawn(PushFloorFx.preload)
 	task.spawn(DrawnImpact.preload) -- the ultimate's drawn impact frames (kits-8c: first-shown images drew blank)
 end
 

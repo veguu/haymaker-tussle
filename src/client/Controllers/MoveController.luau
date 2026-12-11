@@ -346,6 +346,11 @@ function MoveController:KnitStart()
 			dashStarted(character, now, fast, power, true, to / cfg.Dash.PushMax)
 			plainDashUntil, plainDashSpeed = now + fast, to
 			send("move", "dash", dir)
+			-- its floor looks (Fx/PushFloorFx): after the send and in their own thread, so a cosmetic error can
+			-- never stop the dash reaching the server
+			task.spawn(function()
+				fx:PushFloor(character, dir, to - from)
+			end)
 			return
 		end
 		local distance = clip(root.Position, dir, speed * seconds)
@@ -985,7 +990,23 @@ function MoveController:KnitStart()
 				end
 				local size = if type(amount) == "number" then amount else 0
 				if move == "dash" or move == "propulsion" or move == "dashPunch" then
-					fx:PropelGust(character, cfg.Dash.BurstSeconds, math.clamp(size, 0, 1))
+					-- a push dash: the server sends Dash.StandingFxPower for a standing one, 0 for a running
+					-- one, and the flat aim as its point
+					local pushDash = move == "dash" and (cfg.Dash.PushOn or 0) >= 0.5
+					fx:PropelGust(
+						character,
+						cfg.Dash.BurstSeconds,
+						math.clamp(size, 0, 1),
+						nil,
+						pushDash
+					)
+					if pushDash then
+						local aim = if typeof(point) == "Vector3" then point else Vector3.zero
+						local added = if size > 0 then cfg.Dash.StandingPush else cfg.Dash.Push
+						task.spawn(function()
+							fx:PushFloor(character, aim, added)
+						end)
+					end
 					if move == "dashPunch" then
 						anim:DashLean(character)
 					end

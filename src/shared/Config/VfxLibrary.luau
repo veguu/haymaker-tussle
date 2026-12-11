@@ -200,6 +200,10 @@ local VfxLibrary: { [string]: Texture } = {
 	-- The dizzy stars of a broken guard (2026-12-05): one solid five-point star, the cartoon kind. Number 2169 on the
 	-- vault's VFX Studio sheets. The owner, of the four-point star used first: "i dont think the star texture is right".
 	VsStarFive = t(1035, "vfxstudio", "Images/shape_star_1", 12362715122, 1, 1, 1),
+	-- The push dash's wake (2026-12-11, design/push-dash-restart/dash-floor-plan-draft.md, layer 3): a soft see-through
+	-- smoke band on a clear ground, its length along the picture's height as a trail wants it. Number 3387 on the
+	-- vault's VFX Studio sheets; picked from the sheets (3387, 3388, 3464, 1990, 4020) before the Studio board.
+	VsSmokeTrail = t(1036, "vfxstudio", "Images/Smoke_Trail_04_centerfade", 15488087736, 1, 1, 1),
 	-- From the pro M1 hit effects in the owner's downloads (2026-12-05; vault "M1 Hit Effects - Study of the Owner's
 	-- References and Four Opened Pro Files"). Numbered from 1201.
 	PfHitBurst = t(1201, "downloads", "TSBG HitEffect1 hit", 10198439352, 4, 4, 16), -- a small star burst, played once

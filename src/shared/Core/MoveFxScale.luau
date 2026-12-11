@@ -34,4 +34,16 @@ function MoveFxScale.ofSpeed(cfg: Config, speed: number): (number, number)
 	return MoveFxScale.ofShare(cfg, (speed - cfg.SlowSpeed) / span)
 end
 
+--- Where `value` sits between `least` (0) and `most` (1), kept inside 0 to 1. A value that is not a number
+--- gives 0. A span with no width (or turned round) is a step: 1 at or past `most`, else 0.
+function MoveFxScale.between(value: number, least: number, most: number): number
+	if value ~= value then
+		return 0
+	end
+	if most <= least then
+		return if value >= most then 1 else 0
+	end
+	return math.clamp((value - least) / (most - least), 0, 1)
+end
+
 return MoveFxScale

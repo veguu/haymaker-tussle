@@ -736,9 +736,12 @@ local function watchTurn(model: Model, velocity: Vector3, now: number)
 		cos <= math.cos(math.rad(dash.TurnBurstDegrees))
 		and now - memo.burstAt > dash.TurnBurstSeconds * 2
 	then
+		-- the heading before the turn (a wall along it means a bounce) and how far it turned
+		local oldWay = Vector3.new(memo.x, 0, memo.z)
+		local degrees = math.deg(math.acos(math.clamp(cos, -1, 1)))
 		memo.burstAt = now
 		memo.x, memo.z, memo.at = way.X, way.Z, now
-		Knit.GetController("FxController"):TurnBurst(model, way)
+		Knit.GetController("FxController"):TurnBurst(model, degrees, oldWay)
 	end
 end
 

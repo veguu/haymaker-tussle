@@ -258,14 +258,14 @@ local CombatConfig = {
 		WallPushReach = 3.5, -- studs ahead of the body's middle that count as meeting the wall
 		WallPushes = 1,
 		-- A SHARP TURN in a push: turning this many degrees within TurnBurstSeconds, going at least TurnBurstSpeed,
-		-- sets off a small shockwave the new way (the Igris arcs). Seen by everyone.
-		-- THE FLOOR STREAK under the feet (FxController:PropelGust). OFF (2026-12-07): the stock ribbon filmed as two
-		-- solid white planks lying on the floor, not a streak; thrown away, to be rebuilt from a reference.
-		FloorStreak = 0,
-		-- THE NEW MOVEMENT EFFECTS' LOOKS (kick-off heavy dust, push-off, turn burst, hard landing, wall stick).
-		-- OFF (2026-12-07): the review failed the kick-off, push-off and landing looks (grey hard-edged flakes,
-		-- a shockwave edge-on to the wall, not built from their references) and the wall stick read as stopped,
-		-- not slammed. Their sounds and camera kicks stay; the looks come back rebuilt from the references.
+		-- sets off the turn burst (rays and a ring of dust on the floor, Fx/PushFloorFx; its switch is
+		-- MoveFxConfig.TurnBurstOn). Seen by everyone.
+		-- The push dash's floor looks (kick-off dust, floor line and wake, turn burst) were rebuilt 2026-12-11 with
+		-- their own switches in MoveFxConfig; the old FloorStreak switch here went with the leg ribbons.
+		-- THE MOVEMENT LOOKS STILL WAITING FOR THEIR REBUILD (wall push-off, wall stick, hard landing). OFF
+		-- (2026-12-07): the review failed the push-off and landing looks (a shockwave edge-on to the wall, not built
+		-- from their references) and the wall stick read as stopped, not slammed. Their sounds and camera kicks
+		-- stay; the looks come back rebuilt from the references.
 		MoveFxOn = 0,
 		TurnBurstDegrees = 30,
 		TurnBurstSeconds = 0.25,

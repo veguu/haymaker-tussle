@@ -50,6 +50,52 @@ return {
 		assert(near(size, CFG.BigSize))
 	end,
 
+	["between gives the share of a span, kept inside 0 to 1"] = function()
+		assert(near(MoveFxScale.between(15, 10, 20), 0.5))
+		assert(near(MoveFxScale.between(5, 10, 20), 0))
+		assert(near(MoveFxScale.between(25, 10, 20), 1))
+	end,
+
+	["between reads a value that is not a number as none"] = function()
+		assert(near(MoveFxScale.between(0 / 0, 10, 20), 0))
+	end,
+
+	["between on an empty or turned-round span is a step"] = function()
+		assert(near(MoveFxScale.between(10, 10, 10), 1))
+		assert(near(MoveFxScale.between(9, 10, 10), 0))
+		assert(near(MoveFxScale.between(15, 20, 10), 1))
+		assert(near(MoveFxScale.between(5, 20, 10), 0))
+	end,
+
+	["between never falls as the value rises"] = function()
+		local last = 0
+		for value = 0, 160, 5 do
+			local share = MoveFxScale.between(value, 75, 130)
+			assert(share >= last)
+			last = share
+		end
+	end,
+
+	["the push dash's floor looks have sane limits"] = function()
+		for _, key in { "KickDustOn", "KickDustHidesPuff", "StreakOn", "WakeOn", "TurnBurstOn" } do
+			local on = (CFG :: any)[key]
+			assert(on == 0 or on == 1, key)
+		end
+		assert(CFG.KickDustLeastAdd < CFG.KickDustFullAdd)
+		assert(CFG.KickDustScaleLight > 0 and CFG.KickDustScaleLight <= CFG.KickDustScaleHeavy)
+		assert(CFG.TurnDustScaleLight > 0 and CFG.TurnDustScaleLight <= CFG.TurnDustScaleHeavy)
+		assert(
+			CFG.TurnRaysLight >= 1
+				and CFG.TurnRaysLight <= CFG.TurnRaysHeavy
+				and CFG.TurnRaysHeavy <= 6
+		)
+		assert(CFG.StreakSeconds > 0 and CFG.WakeSeconds > CFG.StreakSeconds)
+		assert(#CFG.DashDustRGB == 3)
+		for _, channel in CFG.DashDustRGB do
+			assert(channel >= 0 and channel <= 255)
+		end
+	end,
+
 	["the limits are sane"] = function()
 		assert(CFG.SlowSpeed < CFG.FastSpeed)
 		assert(CFG.SmallSize > 0 and CFG.SmallSize <= CFG.BigSize)
