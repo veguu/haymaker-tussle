@@ -9,7 +9,15 @@ floor is CUT into, the ground image, the three fine tiles. meadow.py builds its 
     python meadow_floor.py over [<out>]     # over.jpg: straight down, the flat design (roads and rings only)
     python meadow_floor.py studio <out> ground=<id> grain_turf=<id> grain_tramp=<id> earth_tile=<id>
                                             # floor_setup.luau: colours, Materials and Textures once the meshes are in
+    python meadow_floor.py lush             # meadow_floor_lush.json (beside this file): the fuller stands' outlines,
+                                            # cut once with scipy; shapes() reads it (Blender has no scipy)
     <out> defaults to design/maps/out/suite/meadow_floor
+
+M4 (2026-12-11; the owner picked "A" on `Grass map sheets/7`): THE FULLER STANDS ARE CUT TOO. Their edge was the one
+boundary still painted in the ground image (2.8 px a stud: soft at the boots). Now the turf is cut once more and the
+stands are their own flat piece, Floor_Lush (the cooler green, the turf's own grain): the same shapes the image
+painted, crisp. The ground image no longer holds them. The stands never touch a trampled patch, the pond or the
+floor's edge (a strip of turf stays between), so no outline meets another part-way (no T-junction).
 
 World axes everywhere: x, z arena-local studs (Roblox), image column = +x, row = +z (ground_map_image.py's rule);
 Blender x = x, y = -z.
@@ -70,6 +78,7 @@ PIECES = {
     "lip": ("Floor_Lip", "LIP", "SmoothPlastic", None, 0),
     "shore": ("Floor_PondShore", "M", "Plastic", None, 0),
     "bed": ("Floor_PondBed", BED, "SmoothPlastic", None, 0),
+    "lush": ("Floor_Lush", "COOL", "Plastic", "grain_turf", 16),  # M4: the fuller stands, cut (only with LUSH_FILE)
 }
 
 
@@ -324,6 +333,163 @@ def design(layout="full"):
     return out
 
 
+# --- the fuller stands, cut (M4) ---------------------------------------------------------------------------------------
+LUSH_FILE = os.path.join(HERE, "meadow_floor_lush.json")
+LUSH = dict(
+    step=0.25,  # studs a cell of the cutting grid
+    ext=184.0,
+    tuft=2.6,  # the painted edge's small noise, as ground() had it
+    gap_tramp=1.6,  # studs of turf kept between a stand and a trampled patch
+    gap_pond=5.0,  # studs outside the pond's rim (the bank's own richer turf stays the image's)
+    gap_rim=2.0,  # studs of turf kept at the floor's edge
+    min_area=6.0,  # square studs: smaller islands and holes go
+    smooth=1.6,  # cells: the cut field's blur (rounds the grid's steps)
+    tol=0.11,  # studs: the outline's simplification
+)
+_LUSH = {}
+
+
+def lush_cut():
+    """The stands' outlines, from the field ground() painted them with (the edge at 0), on a fine grid: marching
+    squares, simplified. Needs scipy and PIL. -> dict(loops, depth, parent): depth even = a stand's outline, odd = a
+    hole of turf inside a stand; parent = the loop that holds it directly."""
+    import floor_tri as tri
+    from scipy import ndimage
+
+    step, ext = LUSH["step"], LUSH["ext"]
+    xs = np.arange(-ext, ext + step / 2, step)
+    X, Z = np.meshgrid(xs, xs, indexing="xy")
+    n = len(xs)
+    tuft = P.fbm2(X / 1.5 + 3.3, Z / 1.5 - 8.1, 41, 2) - 0.5
+    mid = P.fbm2(X / 7.0 - 1.9, Z / 7.0 + 4.4, 31, 2) - 0.5
+    f = np.full(X.shape, -1e9)
+    for cx, cz, a, b, turn, seed in FULL["pockets"]:
+        a, b = a * POCKET_GROW, b * POCKET_GROW
+        t = math.radians(turn)
+        u = (X - cx) * math.cos(t) + (Z - cz) * math.sin(t)
+        v = -(X - cx) * math.sin(t) + (Z - cz) * math.cos(t)
+        wob = 1.0 + 1.0 * (P.fbm2(X / 20.0 + seed, Z / 20.0 - seed, 60 + seed, 2) - 0.5)
+        f = np.maximum(f, (1.0 - np.hypot(u / a, v / b) / wob) * min(a, b) + tuft * LUSH["tuft"] + mid * 4.0)
+    D = design("full")
+    im = Image.new("L", (n, n), 0)
+    dr = ImageDraw.Draw(im)
+    for d in D:
+        dr.polygon([((x + ext) / step, (z + ext) / step) for x, z in d["tramp"]], fill=255)
+    d_tramp = ndimage.distance_transform_edt(~(np.asarray(im) > 0)) * step
+    _, rho = pond_th_rho(X, Z)
+    G = np.minimum(np.minimum(f, d_tramp - LUSH["gap_tramp"]), np.minimum((rho - 1.0) * 21.0 - LUSH["gap_pond"], RADIUS - LUSH["gap_rim"] - np.hypot(X, Z)))
+    mask = G > 0
+    for flip in (False, True):  # small islands, then small holes, go
+        lab, k = ndimage.label(mask ^ flip)
+        size = ndimage.sum(np.ones_like(lab), lab, np.arange(1, k + 1)) * step * step
+        mask = mask ^ np.isin(lab, np.nonzero(size < LUSH["min_area"])[0] + 1)
+    sd = ndimage.gaussian_filter(ndimage.distance_transform_edt(mask) - ndimage.distance_transform_edt(~mask), LUSH["smooth"])
+    loops = [np.round(_simplify(lp, LUSH["tol"]), 3) for lp in _contours(sd, xs, step)]
+    loops = [lp for lp in loops if len(lp) >= 3 and abs(tri.area2(lp)) / 2 >= LUSH["min_area"] * 0.5]
+    depth = [sum(bool(inside(o, [lp[0]])[0]) for j, o in enumerate(loops) if j != i) for i, lp in enumerate(loops)]
+    parent = []
+    for i, lp in enumerate(loops):
+        best = None
+        for j, o in enumerate(loops):
+            if j != i and depth[j] == depth[i] - 1 and inside(o, [lp[0]])[0]:
+                best = j
+        parent.append(best)
+    return dict(params=LUSH, loops=[[float(v) for p in lp for v in p] for lp in loops], depth=depth, parent=parent)
+
+
+def _contours(G, xs, step):
+    """Closed loops of G's zero level (marching squares, linear along the cell edges). -> list of (n, 2) arrays."""
+    pos = G > 0
+    cells = np.argwhere((pos[:-1, :-1] != pos[1:, :-1]) | (pos[:-1, :-1] != pos[:-1, 1:]) | (pos[:-1, :-1] != pos[1:, 1:]))
+    pts = {}
+
+    def cross(key):
+        if key not in pts:
+            kind, r, c = key
+            if kind == "h":  # the edge from (r, c) to (r, c + 1)
+                a, b = G[r, c], G[r, c + 1]
+                pts[key] = (xs[c] + a / (a - b) * step, xs[r])
+            else:  # the edge from (r, c) to (r + 1, c)
+                a, b = G[r, c], G[r + 1, c]
+                pts[key] = (xs[c], xs[r] + a / (a - b) * step)
+        return key
+
+    link = {}
+
+    def seg(k0, k1):
+        link.setdefault(k0, []).append(k1)
+        link.setdefault(k1, []).append(k0)
+
+    for r, c in cells:
+        r, c = int(r), int(c)
+        tl, tr, br, bl = pos[r, c], pos[r, c + 1], pos[r + 1, c + 1], pos[r + 1, c]
+        top, right, bottom, left = ("h", r, c), ("v", r, c + 1), ("h", r + 1, c), ("v", r, c)
+        cut = []
+        if tl != tr:
+            cut.append(cross(top))
+        if tr != br:
+            cut.append(cross(right))
+        if br != bl:
+            cut.append(cross(bottom))
+        if bl != tl:
+            cut.append(cross(left))
+        if len(cut) == 2:
+            seg(cut[0], cut[1])
+        elif len(cut) == 4:  # a saddle: the middle's sign says which corners join
+            if ((G[r, c] + G[r, c + 1] + G[r + 1, c + 1] + G[r + 1, c]) / 4 > 0) == tl:
+                seg(top, right)
+                seg(bottom, left)
+            else:
+                seg(top, left)
+                seg(bottom, right)
+    loops = []
+    seen = set()
+    for start in link:
+        if start in seen:
+            continue
+        loop = [start]
+        seen.add(start)
+        prev, cur = None, start
+        while True:
+            assert len(link[cur]) == 2, "an open contour (the field touches the grid's edge)"
+            nb = [k for k in link[cur] if k != prev]
+            nxt = nb[0] if nb else link[cur][0]
+            if nxt == start:
+                break
+            loop.append(nxt)
+            seen.add(nxt)
+            prev, cur = cur, nxt
+        loops.append(np.asarray([pts[k] for k in loop], float))
+    return loops
+
+
+def _simplify(loop, tol):
+    """Douglas-Peucker on a closed loop (split at the point farthest from its first)."""
+    def dp(p):
+        if len(p) < 3:
+            return p
+        a, b = p[0], p[-1]
+        d = b - a
+        off = np.abs(d[0] * (p[:, 1] - a[1]) - d[1] * (p[:, 0] - a[0])) / (float(np.hypot(*d)) or 1e-12)
+        k = int(off.argmax())
+        if off[k] <= tol:
+            return np.asarray([a, b])
+        return np.concatenate([dp(p[: k + 1])[:-1], dp(p[k:])])
+
+    i = int(((loop - loop[0]) ** 2).sum(1).argmax())
+    return np.concatenate([dp(loop[: i + 1])[:-1], dp(np.concatenate([loop[i:], loop[:1]]))[:-1]])
+
+
+def lush_loops():
+    """-> (loops as (n, 2) arrays, depth, parent) from LUSH_FILE, or None when the stands are not cut (no file)."""
+    if "v" not in _LUSH:
+        _LUSH["v"] = None
+        if os.path.exists(LUSH_FILE):
+            d = json.load(open(LUSH_FILE, encoding="utf-8"))
+            _LUSH["v"] = ([np.asarray(lp, float).reshape(-1, 2) for lp in d["loops"]], d["depth"], d["parent"])
+    return _LUSH["v"]
+
+
 def shapes(layout="full"):
     """The floor cut into its pieces: {layer: {"v": [x, z, ...], "t": [i, j, k, ...]}}, every triangle facing up
     (clockwise in x, z: Roblox's +Y normal). Nothing overlaps: the pieces share their outlines."""
@@ -331,6 +497,7 @@ def shapes(layout="full"):
 
     D = design(layout)
     out = {}
+    lush = lush_loops() if layout == "full" else None
 
     def add(layer, pts, T, y=None):
         m = out.setdefault(layer, {"v": [], "t": []})
@@ -366,7 +533,11 @@ def shapes(layout="full"):
     ring = [(math.cos(k / 256 * TAU) * (RADIUS + 0.1), math.sin(k / 256 * TAU) * (RADIUS + 0.1)) for k in range(256)]
     # the pond's hole is the bank's own smooth rim; the bank and the bed are radial sheets
     rw = pond_water_rho()
-    add("turf", *tri.triangulate(ring, [pond_ring(1.0)] + [d["tramp"] for d in D]))
+    add("turf", *tri.triangulate(ring, [pond_ring(1.0)] + [d["tramp"] for d in D] + ([lp for lp, dp in zip(lush[0], lush[1]) if dp == 0] if lush else [])))
+    if lush:  # M4: the fuller stands (and any turf left inside one)
+        loops, depth, parent = lush
+        for i, lp in enumerate(loops):
+            add("lush" if depth[i] % 2 == 0 else "turf", *tri.triangulate(lp, [loops[j] for j in range(len(loops)) if parent[j] == i]))
     rings("shore", [1.0, 0.975, 0.95, 0.925, 0.9, rw], False)
     rings("bed", [rw, 0.84, 0.79, 0.74, PONDP["inner"]], True)
     for d in D:
@@ -489,7 +660,8 @@ def ground(layout="full"):
         m = sstep(-0.4, 0.4, d + tuft * 2.4 + mid * 4.0) * WARM_ZONE
         col = col * (1 - m[..., None]) + np.asarray(C["WARM"], float) * m[..., None]
     # sheltered turf nobody treads: cooler and fuller
-    for cx, cz, a, b, turn, seed in L["pockets"]:
+    # (M4: once the stands are cut as their own piece, Floor_Lush, the image no longer holds them)
+    for cx, cz, a, b, turn, seed in [] if (layout == "full" and lush_loops()) else L["pockets"]:
         d = blob(cx, cz, a * POCKET_GROW, b * POCKET_GROW, turn, seed, 1.0)
         m = sstep(-0.4, 0.4, d + tuft * 2.6 + mid * 4.0)
         col = col * (1 - m[..., None]) + np.asarray(C["COOL"], float) * m[..., None]
@@ -655,6 +827,8 @@ def write_studio(out, ids):
     exactly as before; the earth's tile (256 px) stays."""
     rows = []
     for key, (mesh, colour, material, tile, studs) in PIECES.items():
+        if key == "lush" and not lush_loops():
+            continue
         rgb = C[colour] if isinstance(colour, str) else colour
         rows.append('\t{ part = "%s", colour = { %d, %d, %d }, material = "%s", tile = %s, tileSize = %d, ground = %s },' % (
             mesh, *rgb, material, ('"%s"' % tile) if tile else "nil", studs, "true" if key in ("turf", "shore") else "false"))
@@ -761,6 +935,10 @@ def main():
         D = design()
         print("pieces:", ", ".join(f"{PIECES[k][0]} {len(v['t']) // 3}" for k, v in s.items()), "| triangles", sum(len(v["t"]) // 3 for v in s.values()))
         print("worn patches", len(D), "with earth", sum(1 for d in D if d["cores"]), "specks", sum(len(d["specks"]) for d in D), "fuller stands", len(FULL["pockets"]))
+    elif cmd == "lush":
+        d = lush_cut()
+        json.dump(d, open(LUSH_FILE, "w", encoding="utf-8", newline="\n"), separators=(",", ":"))
+        print("meadow_floor_lush.json:", len(d["loops"]), "outlines,", sum(len(lp) // 2 for lp in d["loops"]), "points, depths", sorted(set(d["depth"])))
     elif cmd == "over":
         flat_map("full", ground()).resize((1472, 1472), Image.LANCZOS).save(os.path.join(out, "over.jpg"), quality=90)
         print("over.jpg written")

@@ -45,7 +45,8 @@ FLAT = set(bands) | ({land["pond"]["water"]["mesh"]} if "pond" in land else set(
 if MAP == "Meadow":
     LIKE["Map_Meadow_Floor_Tramp"] = ("Map_Meadow_Floor_Grass", None)
     LIKE["Map_Meadow_Floor_Lip"] = ("Map_Meadow_Floor_Dirt", None)
-    FLAT |= {"Map_Meadow_Floor_" + n for n in ("Grass", "Tramp", "Dirt", "Lip", "PondShore", "PondBed")}
+    LIKE["Map_Meadow_Floor_Lush"] = ("Map_Meadow_Floor_Grass", None)  # M4: the fuller stands, cut (meadow_floor.py)
+    FLAT |= {"Map_Meadow_Floor_" + n for n in ("Grass", "Tramp", "Dirt", "Lip", "Lush", "PondShore", "PondBed")}
 # artpass-8: Map 3's CUT FLOOR (harbour_floor_cut.py): Floor_Snow and Floor_Trod are replaced, four are NEW; every one
 # is a flat colour (colours, Materials and Textures come afterwards from harbour_floor_cut.py's floor_setup.luau, which
 # also takes out the old Floor_Stream, Floor_Patch and Floor_Edge)
