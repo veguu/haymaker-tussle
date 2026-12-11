@@ -709,8 +709,10 @@ MapEnvironments.Maps.meadow = {
 				"Map_Meadow_WindmillSails_Cream_N",
 				"Map_Meadow_Backdrop_Sails",
 			},
-			hub = { -375.39, 292.69, -797.7 }, -- the 1.7x mill on its lifted island (meadow.py, out/suite/meadow_r3)
-			axis = { 0.4258, 0, 0.9048 },
+			-- the 1.7x mill on its lifted island, at its NEW place (M4, 2026-12-11: the islands moved in to his distance
+			-- rule; meadow.py --next turns the mill to face the arena; design/maps/suite/meadow_sharp_studio.py prints it)
+			hub = { -319.07, 292.69, -510.68 },
+			axis = { 0.5299, 0, 0.8481 },
 			rpm = 9,
 		},
 	},
@@ -784,8 +786,10 @@ MapEnvironments.Maps.meadow = {
 		flocks = {
 			{
 				kind = "Gull",
-				centre = { -150, 70, -420 },
-				radii = { 170, 110 },
+				-- (M4: was -150, 70, -420 / 170, 110, which now cuts the mill island's edge; both loops checked against
+				-- the islands' new places, 1.2 island-radii clear and more)
+				centre = { -120, 75, -400 },
+				radii = { 150, 100 },
 				dir = 1,
 				period = 20,
 				count = 6,
@@ -795,8 +799,8 @@ MapEnvironments.Maps.meadow = {
 			},
 			{
 				kind = "Gull",
-				centre = { 420, 55, -120 },
-				radii = { 150, 120 },
+				centre = { 400, 60, -150 }, -- (M4: was 420, 55, -120 / 150, 120: through the new sunflower rise)
+				radii = { 140, 110 },
 				dir = -1,
 				period = 20,
 				count = 5,
