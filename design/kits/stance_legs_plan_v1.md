@@ -75,3 +75,95 @@ Tempest first, as one complete example with its arms, and do the rest once it's 
   keep the old rule until he says otherwise. The width and lean for each kit come from step B's measurements, and go to
   him as part of step C.
 - Still open: whether he sees the leg problem in play, in films, or both.
+
+## 5. Step B findings (2026-12-11)
+
+**The pros' idles, measured from their keys** (`study/masterclass/tools/stance_legs.py`, toolbox FistIdle, My New Idle v2,
+idle combat, the basic stances): calm and plain. The feet sit side by side, 0.85 to 1.4 studs apart centre to centre,
+with almost no stagger (0 to 0.4). The legs are close to straight, 0 to 6 degrees out and 4 to 13 degrees forward at the
+top, so a knee always leads its foot. None of them is a fighting A. Renders: `out/stance_legs/` and the scratchpad
+`pro_st/grid.jpg`.
+
+**Footage** (`out/stance_legs/footage_report.md`, partial: the helper stopped at the usage limit before Heroes
+Battlegrounds, Jujutsu Shenanigans and Type Soul). Gameplay idles seen from behind (TSB, Blitfum) are upright blocks: legs
+0 to 3 degrees, 2.0 to 2.4 studs outside to outside. Stances that read as fighting (Nullscript, an R6 pack, `1JEQCHBOfXo`)
+share one shape:
+- the feet are 3 to 3.5 studs apart outside to outside (4 for the heaviest), each leg 10 to 20 degrees out;
+- the stagger is 1 to 1.5 studs (2.5 to 3 side-on);
+- the torso is sunk 0.3 to 0.6 so it covers the leg tops: with no knee joint, the sink is the bent knee;
+- the two legs are posed differently: one leg further out, one foot ahead;
+- the loop sways the weight sideways about 0.2 stud with the feet planted, so the gap between the legs breathes,
+  instead of bouncing up and down.
+Below about 2.5 studs outside to outside, the game camera shows no gap between the legs.
+
+**What R6 allows** (measured on a rigid 1x2x1 leg standing on its lowest edge). A leg spread out by A degrees puts its
+foot 2 sin A out from its socket. The hips barely drop until about 30 degrees: 2.06 at 15, 1.98 at 30, 1.77 at 45, against
+2.00 standing. So the wide A alone doesn't make a fighter look low. The sink must come from the leg tops riding up into
+the torso. The rig allows up to 0.8, and the pros ride 0.33 to 1.26 in punches. The knee rule also means a stagger must
+come from the chest's turn (which moves the sockets fore and aft) and the rear leg's lean, never from a front foot set
+ahead of its knee. That is the fault in seven of our eight stances now: front legs 9 to 25 degrees "on the heel".
+
+## 6. The leg design for each kit (step C, for review)
+
+**Shared by all eight**, the parts every kit keeps:
+- **Width.** Each foot spreads out in a wide A, 3 to 4 studs outside to outside, so the game camera always shows daylight
+  between the legs.
+- **Sink.** The body sinks 0.2 to 0.55 by riding the leg tops up into the torso, never by pushing them out of it.
+- **Knee rule.** Both knees lead their feet: the front leg at least 2 degrees, so no foot stands on its heel.
+- **Toes.** Straight ahead, per the settled rule.
+- **Asymmetry.** The rear leg is always further out than the front, so the A is never a mirrored display pose.
+- **The loop.** The weight moves sideways and slightly down onto one leg and back, with the feet planted. Each kit does
+  this in its own rhythm. The torso, head and arms carry it, as in the Tempest plan.
+- **How it plays.** Each kit goes onto `STANCE_OWN_LEGS` when its stance is done, so the game plays exactly what was
+  keyed.
+- **Checks.** `knees.py` 0, floor and slide 0, every joint end on its parent, and renders from behind, the side and the
+  front.
+- **Judging.** Judged from the game camera at real speed.
+The numbers below are starting values; each is posed by eye in Blender and judged in the renders.
+
+**Boxing, the default stance.** A balanced boxer's base. Feet about 3.2 studs outside to outside. The front leg is
+about 12 degrees out and 4 forward. The rear leg is about 15 out and 12 forward, its heel just off the floor (the
+rear foot tipped onto its toes). The stagger is about 0.8, from a chest turned about 30 degrees. Sink 0.25. The loop
+sways the weight between the feet every 1.2 s or so, about 0.12 sideways, with a small dip on each side. It should read
+as ready, neither heavy nor light. Check: from behind you see two legs and the gap between them changing.
+
+**Kickboxing, the Inferno.** Pressure, close to the boxer but further forward. Feet about 3 studs apart. The front leg is
+10 out and 6 forward; the rear leg 14 out and 14 forward, heel up. Stagger 0.9, sink 0.2, the chest leaning forward as
+now. The loop is quicker (about 0.9 s a sway) with a light lift of the front foot's heel as the weight leaves it: a
+kicker keeps the lead leg ready to fire. Check: it looks keener than the boxer, not heavier.
+
+**Karate, the Frost: "long, low and exact".** The longest base. Feet about 3.4 apart side to side with the largest
+stagger, about 1.4, from a chest turned about 45. The front leg is nearly upright (8 out, 3 forward) and takes the
+weight. The rear leg reaches back long and straight (16 out, about 20 forward). Sink 0.45: the lowest of the light
+kits. The loop is the stillest: a slow sink and rise every 2 s or so, about 0.05, with no side sway, so it reads as
+exact and controlled. Check: the rear leg's long line reads from the side, and the body never wobbles.
+
+**Taekwondo, the Tempest.** Side-on and springy, weight back. Feet about 3 studs apart, the stagger about 1.2 from the
+side-on chest. The front leg is light (8 out, 3 forward); the rear leg carries the weight (13 out, 10 forward). Sink 0.15:
+tall, for kicking. The loop keeps K15's agreed motion (the 0.6 s bounce, the dip about 0.12 with spring, the rock), now
+carried by these legs: the bounce comes from both leg tops riding up and down together, not from the legs bending. This
+one goes first, as the complete example with the arms (the lead arm back on its shoulder, turned at the shoulder).
+
+**Jeet Kune Do, the Trickster.** Strong side forward, low hands, light. Feet about 3 studs apart, stagger about 1.0.
+The front leg is 9 out and 5 forward; the rear leg 13 out and 14 forward, heel up (the bai-jong's raised rear heel).
+Sink 0.2. The loop is a small, quick, uneven rocking of the weight forward onto the lead leg and back (about 0.8 s),
+smaller than the Tempest's bounce. It should look ready to slip in, never hopping.
+
+**Lethwei, the Beast: "crowd them".** The heaviest and widest. Feet about 4 studs apart, the stagger only about 0.6,
+squarer to the target. The legs are 20 out (front) and 24 out (rear), 6 and 10 forward. Sink 0.55, the leg tops deep in
+the torso, the chest leaning forward as now. The loop is a slow, heavy sideways sway (about 1.6 s), about 0.2 stud, so
+the whole body rolls from leg to leg like a brawler stalking. Check: it reads low and heavy from behind, the widest
+silhouette of the eight.
+
+**Muay Thai, the Dragon: "tall and heavy".** Tall, square and rhythmic, the weight on the rear leg. Feet about 3.2 studs
+apart, stagger about 0.5. The front leg is light and nearly upright (10 out, 3 forward), the rear leg 15 out and 8
+forward. Sink 0.1: the tallest stance. The loop is the Muay Thai rhythm: a slow rise and settle onto the rear leg each
+1.4 s or so, with the front heel lifting a touch at the rise. Check: tall and calm, ready to check a kick.
+
+**Kyokushin, the Bruiser.** You accepted its foot layout on 2026-12-11: both feet under the hips, 0.53 apart fore and
+aft. I keep that layout and only widen it into the A: about 3.6 studs apart, both legs about 18 out, sink 0.4, planted and
+square. The loop is almost still: a slow breath down (about 0.04) every 2 s. Its stance currently plays through the
+game's leg bend, which it was designed around. It moves onto `STANCE_OWN_LEGS` once re-posed.
+
+**Order.** The Tempest first, legs and arms together, as one complete example for you. Then the rest without stopping,
+one at a time, each rendered and reviewed before the next.
