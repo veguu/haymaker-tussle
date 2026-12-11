@@ -141,9 +141,14 @@ local FIST_WARP = 2 -- BaseWarpStrength of the body when the beta is on (the boa
 local FIST_CATCH = 0.12 -- s after the light before the crown starts to tear (the fist catches first)
 local FIST_LEAN = 25 -- degrees off vertical, leaning away from the arm, like a carried torch
 local FIST_LIFT = 0.25 -- studs above the knuckles where the body's flames are born
-local FIST_CROWN = 1.4 -- studs above that where the tongues and scraps are born
-local ROOT_RATE = 18 -- the hot heart at the knuckles, a second
-local BODY_RATE = 10 -- the body's flames a second while it burns
+-- studs along the lean from there where the tongues and scraps are born: the body's flames rise along the same lean
+-- line (fix 1, 2026-12-11), so this sits in the top third of the body, where its flames really are
+local FIST_CROWN = 1.6
+local ROOT_RATE = 14 -- the hot heart at the knuckles, a second
+local BODY_RATE = 13 -- the body's flames a second while it burns
+local BODY_SEED = 2 -- flames born at the light (born small, they grow: the fire catches at once without popping on)
+local BODY_PULL = 5 -- the body's pull, along the lean (not world up, or the flames rise straight while the crown leans)
+local TONGUE_PULL = 6 -- the tongues' pull, along the same lean
 local BODY_DASH_RATE = 26 -- on the dash, so the flames left behind join into one streak (not a row of candles)
 local BODY_LOW_RATE = 4 -- once the fist is buried in the chest: a low lick at the wrist
 local BODY_LOW_SIZE = 0.7 -- the body's size then, as a share of its full size
@@ -158,25 +163,28 @@ local function keys(list: { { any } }): ColorSequence
 	return ColorSequence.new(out)
 end
 
--- The body's size over its life, `share` times as big: starts small, full by a third of its life, ends a little smaller.
+-- The body's size over its life, `share` times as big: starts small, full by a fifth of its life (so the fire reaches
+-- full height by about 0.2 s), ends a little smaller. Fix 1: about a third bigger, the plan's 2.4 studs tall.
 local function bodySize(share: number): { { number } }
 	return {
-		{ 0, 0.3 * share },
-		{ 0.33, 1.4 * share },
-		{ 0.7, 1.5 * share },
-		{ 1, 1.0 * share },
+		{ 0, 0.35 * share },
+		{ 0.2, 1.8 * share },
+		{ 0.7, 1.9 * share },
+		{ 1, 1.3 * share },
 	}
 end
 
 local function fistRoot(): { [string]: any }
 	return {
 		name = "fistRoot",
-		tex = Lib.VsFlamePuffs, -- the round hot heart is right here, and it sits under the body
+		-- fix 1: the body's own flame, not the round "constant flame" (a dozen of those overlapping read as a cream-white
+		-- cotton puffball round the knuckles), smaller and with less glow, so it is a small gold root under the body
+		tex = FIST_BODY_TEX,
 		count = 1,
-		size = { { 0, 0.5 }, { 0.35, 0.9 }, { 1, 0.6 } },
+		size = { { 0, 0.35 }, { 0.35, 0.6 }, { 1, 0.4 } },
 		life = { 0.2, 0.28 },
 		bright = 1,
-		emit = 0.35,
+		emit = 0.2,
 		speed = { 0.5, 1 },
 		accel = Vector3.new(0, 2, 0),
 		spread = { 15, 15 },
@@ -197,10 +205,14 @@ local function fistBody(): { [string]: any }
 		life = { 0.45, 0.6 },
 		transp = { { 0, 0 }, { 0.55, 0 }, { 1, 1 } },
 		bright = 1,
-		emit = 0.2, -- 0.3 if it reads as flat paper; never back to 0.6
-		speed = { 1.5, 3 },
-		accel = Vector3.new(0, 4, 0),
-		drag = 2,
+		-- fix 1: 0.12 (was 0.2). Bigger flames overlap more, and at 0.2 five overlaps added up to a cream-yellow body for
+		-- the first 0.3 s (seen on the board); the body still glows a little. Never back to 0.6.
+		emit = 0.12,
+		-- fix 1: out fast and settling (was 1.5 to 3, drag 2): about the same rise, reached sooner, so the fire is at full
+		-- height by about 0.16 s (seen on the board)
+		speed = { 3.2, 5 },
+		accel = Vector3.new(0, BODY_PULL, 0), -- turned onto the lean every frame (cues.light)
+		drag = 3,
 		spread = { 12, 12 },
 		rot = { -8, 8 },
 		rate = BODY_RATE,
@@ -217,9 +229,9 @@ local function fistTongues(): { [string]: any }
 		-- 11 drawn frames in a 16-cell grid: gone by 65 per cent of its life, before the empty cells
 		transp = { { 0, 0 }, { 0.4, 0 }, { 0.65, 1 }, { 1, 1 } },
 		bright = 1,
-		emit = 0.2,
+		emit = 0.3, -- fix 1: was 0.2, which read muddy brown on the sky
 		speed = { 3, 5 },
-		accel = Vector3.new(0, 6, 0),
+		accel = Vector3.new(0, TONGUE_PULL, 0), -- turned onto the lean every frame (cues.light)
 		spread = { 15, 15 },
 		rot = { -12, 12 },
 		rate = TONGUE_RATE,
@@ -232,12 +244,17 @@ local function fistScraps(): { [string]: any }
 		name = "fistScraps",
 		tex = Lib.GlowingEmbers,
 		count = 1,
-		size = { { 0, 0.16, 0.04 }, { 1, 0.1, 0.03 } },
-		life = { 0.18, 0.3 },
-		over = { FIST_RED, FIST_DEEP },
+		-- fix 1: the embers are tiny specks inside their 4x4 cells, so at 0.16 studs a scrap drew 2 or 3 pixels: nearly
+		-- invisible. At 1.3 to 0.9 each speck reads as a small red scrap (seen on the board); the quad is big, the scrap is
+		-- not. Longer-lived too (was 0.18 to 0.3 s).
+		size = { { 0, 1.3, 0.2 }, { 1, 0.9, 0.15 } },
+		life = { 0.22, 0.36 },
+		over = { FIST_RED, FIST_RED, FIST_DEEP }, -- red most of their life; deep red only at the very end
 		transp = { { 0, 0 }, { 0.6, 0 }, { 1, 1 } },
-		bright = 3, -- the only layer with more glow: tiny bright points beside a darker crown
-		emit = 0.5,
+		-- fix 1: was 3 and 0.5. Glow ADDS red light to the blue sky, which reads pink-white, not red: kept low so the
+		-- scraps stay red on a bright day
+		bright = 1.5,
+		emit = 0.15,
 		speed = { 4, 7 },
 		spread = { 20, 20 },
 		rot = { 0, 360 },
@@ -390,6 +407,31 @@ function FlashoverFx.cues(tools: Tools): { [string]: (any, any) -> () }
 		local crown = Instance.new("Attachment")
 		crown.Name = "HT_FlashoverCrown"
 		crown.Parent = arm
+		local root = fire(fist, fistRoot())
+		root.Orientation = Enum.ParticleOrientation.FacingCameraWorldUp
+		-- pale gold only at birth, the Inferno's light orange for most of its life (fix 1: was cream for 40 per cent)
+		root.Color = keys({ { 0, HOT }, { 0.15, HOT }, { 0.5, FIST_LIGHT }, { 1, FIST_LIGHT } })
+		local body = fire(base, fistBody())
+		body.Orientation = Enum.ParticleOrientation.FacingCameraWorldUp
+		-- hot only where it is born, red where it dies: the reference's root-to-tip order
+		body.Color = keys({
+			{ 0, HOT },
+			{ 0.06, HOT }, -- fix 1: was 0.12 and 0.25; the flames are full size sooner, so the hot part is kept as short
+			{ 0.18, FIST_LIGHT },
+			{ 0.6, FIST_RED },
+			{ 1, FIST_DEEP },
+		})
+		local tongues = fire(crown, fistTongues())
+		tongues.Enabled = false
+		tongues.Orientation = Enum.ParticleOrientation.FacingCameraWorldUp
+		-- orange to red-orange flame; they are gone by 65 per cent of life, so no deep red (it read brown on the sky)
+		tongues.Color = keys({ { 0, FIST_LIGHT }, { 0.6, FIST_RED }, { 1, FIST_RED } })
+		local scraps = fire(crown, fistScraps())
+		scraps.Enabled = false
+
+		-- The lean (fix 1): the body and the tongues rise along the leaning line (their pull turned onto it) and their
+		-- upright pictures are turned on screen by the same lean, so the flame itself leans and the crown, on that line,
+		-- sits where the body's flames really are. A turned picture keeps the turn it was born with; only new ones follow.
 		local function place()
 			local away = -arm.CFrame.UpVector -- shoulder to hand
 			away = Vector3.new(away.X, 0, away.Z)
@@ -399,33 +441,22 @@ function FlashoverFx.cues(tools: Tools): { [string]: (any, any) -> () }
 			local born = fist.WorldPosition + UP * FIST_LIFT
 			base.WorldCFrame = M1Fx.frame(born, up, arm.CFrame.LookVector)
 			crown.WorldCFrame = M1Fx.frame(born + up * FIST_CROWN, up, arm.CFrame.LookVector)
+			-- an upright picture turned by this stands along `up` on screen (positive Rotation turns anticlockwise)
+			local lean = M1Fx.screenAngle(born, up) - 90
+			root.Rotation = NumberRange.new(lean - 15, lean + 15)
+			body.Rotation = NumberRange.new(lean - 8, lean + 8)
+			tongues.Rotation = NumberRange.new(lean - 12, lean + 12)
+			body.Acceleration = up * BODY_PULL
+			tongues.Acceleration = up * TONGUE_PULL
 		end
 		place()
-
-		local root = fire(fist, fistRoot())
-		root.Color = keys({ { 0, HOT }, { 0.4, HOT }, { 1, FIST_LIGHT } })
-		local body = fire(base, fistBody())
-		body.Orientation = Enum.ParticleOrientation.FacingCameraWorldUp
-		-- hot only where it is born, red where it dies: the reference's root-to-tip order
-		body.Color = keys({
-			{ 0, HOT },
-			{ 0.12, HOT },
-			{ 0.25, FIST_LIGHT },
-			{ 0.6, FIST_RED },
-			{ 1, FIST_DEEP },
-		})
-		local tongues = fire(crown, fistTongues())
-		tongues.Enabled = false
-		tongues.Orientation = Enum.ParticleOrientation.FacingCameraWorldUp
-		tongues.Color = keys({ { 0, FIST_LIGHT }, { 0.5, FIST_RED }, { 1, FIST_DEEP } })
-		local scraps = fire(crown, fistScraps())
-		scraps.Enabled = false
 		fistBeta(body, tongues)
 		state.fist = { root, body, tongues, scraps }
 		-- a Studio replay slowed for filming (UltimateController's HT_UltReplay) slows the fist's particles with it; 1 in play
 		for _, e in state.fist do
 			e.TimeScale = 1 / FxKit.slowness()
 		end
+		body:Emit(BODY_SEED)
 		state.fistBody, state.fistTongues = body, tongues
 		state.fistOut, state.fistLow = nil, nil
 

@@ -11,7 +11,8 @@
 --   F  the same, body on today's "constant flame": does the construction alone fix the blob?
 --   G  the picked body with warp 2, H the same with warp 3, I the same with alpha erosion (Studio beta, set at run time)
 --
--- Run: lune run lune/fist_fire_board [-- <B|C|D|E|F>]   the letter is the body G, H and I use (default B, Fire9)
+-- Run: lune run lune/fist_fire_board [-- <B|C|D|E|F> [<stands>]]   the letter is the body G, H and I use (default B,
+-- Fire9); <stands> is which stands the runner burns, in order (default ABCDEFGHI; "AB" for a fix check)
 -- Then: lune run lune/curve_check -- study/vfx_places/fist_fire/fist_fire.rbxl   (must say 0 bad)
 -- How to film it: study/vfx_places/fist_fire/CAPTURE.md.
 --
@@ -35,6 +36,7 @@ local Enum = roblox.Enum
 local DIR = "study/vfx_places/fist_fire"
 local OUT = DIR .. "/fist_fire.rbxl"
 local PICK = process.args[1] or "B"
+local FILM = process.args[2] or "ABCDEFGHI" -- the stands the runner burns, in order (e.g. AB for a fix check)
 
 -- FlashoverFx's colours: HOT, ORANGE and RED are today's fire; LIGHT, MID and DEEP are the Inferno palette's.
 local HOT = Color3.fromRGB(255, 236, 170)
@@ -150,40 +152,45 @@ assert(BODIES[PICK], "the body for G, H and I must be one of B, C, D, E, F; got 
 
 -- The new fire's four layers, as FlashoverFx's fistRoot / fistBody / fistTongues / fistScraps.
 local function newFire(body)
+	-- fix 1 (2026-12-11): the root on FIST_BODY_TEX (Fire9), smaller, less glow, gold only at birth; the body bigger,
+	-- faster, out fast and settling (drag 3), less glow (0.12), full by a fifth of its life; tongues red-orange; scraps
+	-- bigger quads (the embers are specks inside their cells) with little glow, so they read red on the sky. The lean
+	-- (Rotation and the pull turned onto the lean line) is set by the runner, as FlashoverFx's place() does.
 	local root = emitter({
 		name = "fistRoot",
-		tex = 12360893247, -- Lib.VsFlamePuffs
+		tex = 16845480590, -- FIST_BODY_TEX, Lib.PackFire9
 		grid = 4,
-		size = { { 0, 0.5 }, { 0.35, 0.9 }, { 1, 0.6 } },
+		size = { { 0, 0.35 }, { 0.35, 0.6 }, { 1, 0.4 } },
 		life = { 0.2, 0.28 },
-		colour = { { 0, HOT }, { 0.4, HOT }, { 1, LIGHT } },
+		colour = { { 0, HOT }, { 0.15, HOT }, { 0.5, LIGHT }, { 1, LIGHT } },
 		bright = 1,
-		emit = 0.35,
+		emit = 0.2,
 		speed = { 0.5, 1 },
 		accel = Vector3.new(0, 2, 0),
 		spread = 15,
 		rot = { -15, 15 },
-		rate = 18,
+		rate = 14,
 		locked = true,
 		z = 0.2,
+		upright = true,
 	})
 	local flame = emitter({
 		name = "fistBody",
 		tex = body.tex,
 		grid = body.grid,
-		size = { { 0, 0.3 }, { 0.33, 1.4 }, { 0.7, 1.5 }, { 1, 1.0 } },
+		size = { { 0, 0.35 }, { 0.2, 1.8 }, { 0.7, 1.9 }, { 1, 1.3 } },
 		squash = { { 0, 0 }, { 0.35, 0.3 }, { 1, 0.6 } },
 		life = { 0.45, 0.6 },
 		transp = body.transp or { { 0, 0 }, { 0.55, 0 }, { 1, 1 } },
-		colour = { { 0, HOT }, { 0.12, HOT }, { 0.25, LIGHT }, { 0.6, MID }, { 1, DEEP } },
+		colour = { { 0, HOT }, { 0.06, HOT }, { 0.18, LIGHT }, { 0.6, MID }, { 1, DEEP } },
 		bright = 1,
-		emit = 0.2,
-		speed = { 1.5, 3 },
-		accel = Vector3.new(0, 4, 0),
-		drag = 2,
+		emit = 0.12,
+		speed = { 3.2, 5 },
+		accel = Vector3.new(0, 5, 0), -- BODY_PULL, turned onto the lean by the runner
+		drag = 3,
 		spread = 12,
 		rot = body.rot or { -8, 8 },
-		rate = 10,
+		rate = 13,
 		upright = true,
 	})
 	local tongues = emitter({
@@ -193,11 +200,11 @@ local function newFire(body)
 		size = { { 0, 0.7 }, { 1, 1 } },
 		life = { 0.35, 0.45 },
 		transp = { { 0, 0 }, { 0.4, 0 }, { 0.65, 1 }, { 1, 1 } },
-		colour = { { 0, LIGHT }, { 0.5, MID }, { 1, DEEP } },
+		colour = { { 0, LIGHT }, { 0.6, MID }, { 1, MID } },
 		bright = 1,
-		emit = 0.2,
+		emit = 0.3,
 		speed = { 3, 5 },
-		accel = Vector3.new(0, 6, 0),
+		accel = Vector3.new(0, 6, 0), -- TONGUE_PULL, turned onto the lean by the runner
 		spread = 15,
 		rot = { -12, 12 },
 		rate = 5,
@@ -208,12 +215,12 @@ local function newFire(body)
 		name = "fistScraps",
 		tex = 80656721027970, -- Lib.GlowingEmbers
 		grid = 4,
-		size = { { 0, 0.16, 0.04 }, { 1, 0.1, 0.03 } },
-		life = { 0.18, 0.3 },
+		size = { { 0, 1.3, 0.2 }, { 1, 0.9, 0.15 } },
+		life = { 0.22, 0.36 },
 		transp = { { 0, 0 }, { 0.6, 0 }, { 1, 1 } },
-		colour = { { 0, MID }, { 1, DEEP } },
-		bright = 3,
-		emit = 0.5,
+		colour = { { 0, MID }, { 0.5, MID }, { 1, DEEP } },
+		bright = 1.5,
+		emit = 0.15,
 		speed = { 4, 7 },
 		spread = 20,
 		rot = { 0, 360 },
@@ -226,6 +233,7 @@ end
 local game = Instance.new("DataModel")
 local workspace = game:GetService("Workspace")
 workspace.StreamingEnabled = false
+workspace:SetAttribute("Order", FILM)
 local lighting = game:GetService("Lighting")
 lighting.ClockTime = 14 -- a bright day, as the arena
 
@@ -328,7 +336,15 @@ runner.Source = [=[
 -- Features > Particle Emitter Detail & Warp Effects), slows every emitter ten times, then burns one stand at a time.
 local board = workspace:WaitForChild("FistFireBoard")
 local UP = Vector3.yAxis
-local LEAN, LIFT, CROWN = 25, 0.25, 1.4 -- FlashoverFx FIST_LEAN, FIST_LIFT, FIST_CROWN
+local LEAN, LIFT, CROWN = 25, 0.25, 1.6 -- FlashoverFx FIST_LEAN, FIST_LIFT, FIST_CROWN
+local BODY_PULL, TONGUE_PULL, SEED = 5, 6, 2 -- FlashoverFx BODY_PULL, TONGUE_PULL, BODY_SEED
+
+-- FlashoverFx's lean: the on-screen angle of `up` (anticlockwise from screen-right) for the board camera (the
+-- FistFireCamera LocalScript's own sum), minus 90, added to each upright layer's Rotation.
+local function leanOnScreen(fistAt, up)
+	local cam = CFrame.lookAt(fistAt + Vector3.new(-0.6, 0.9, 9), fistAt + Vector3.new(-0.6, 1.1, 0))
+	return math.deg(math.atan2(up:Dot(cam.UpVector), up:Dot(cam.RightVector))) - 90
+end
 local CATCH = 0.12 -- FlashoverFx FIST_CATCH: tongues and scraps start this long after the rest (game seconds)
 local SLOW = 0.1 -- every emitter's TimeScale
 local BURN = 8 -- wall seconds each stand burns with the camera on it
@@ -360,11 +376,21 @@ for _, model in board:GetChildren() do
 	local born = fist.WorldPosition + UP * LIFT
 	arm.HT_FlashoverFlame.WorldCFrame = frame(born, up, arm.CFrame.LookVector)
 	arm.HT_FlashoverCrown.WorldCFrame = frame(born + up * CROWN, up, arm.CFrame.LookVector)
+	local lean = leanOnScreen(fist.WorldPosition, up)
 	for _, e in model:GetDescendants() do
 		if e:IsA("ParticleEmitter") then
 			e.TimeScale = SLOW
+			if e.Name == "fistRoot" or e.Name == "fistBody" or e.Name == "fistTongues" then
+				e.Rotation = NumberRange.new(e.Rotation.Min + lean, e.Rotation.Max + lean)
+			end
+			if e.Name == "fistBody" then
+				e.Acceleration = up * BODY_PULL
+			elseif e.Name == "fistTongues" then
+				e.Acceleration = up * TONGUE_PULL
+			end
 		end
 	end
+	print(("[fist_fire] %s lean on screen %.1f"):format(model.Name, lean))
 end
 
 -- The beta extras, each on its own stand (erosion ON TOP of the Transparency fade, ending at time 1).
@@ -381,7 +407,8 @@ try(H["Right Arm"].HT_FlashoverFlame.fistBody, "BaseWarpStrength", NumberSequenc
 try(I["Right Arm"].HT_FlashoverFlame.fistBody, "AlphaErosion", wear)
 try(I["Right Arm"].HT_FlashoverCrown.fistTongues, "AlphaErosion", wear)
 
-local ORDER = { "A", "B", "C", "D", "E", "F", "G", "H", "I" }
+-- the stands to film, in order: the builder's second argument (default all nine)
+local ORDER = string.split(workspace:GetAttribute("Order") or "ABCDEFGHI", "")
 local function burning(model, on)
 	for _, e in model:GetDescendants() do
 		if e:IsA("ParticleEmitter") and (not on or (e.Name ~= "fistTongues" and e.Name ~= "fistScraps")) then
@@ -402,6 +429,10 @@ while true do
 	task.wait(0.5)
 	print("[fist_fire] burning " .. model:GetAttribute("Label"))
 	burning(model, true)
+	local body = model:FindFirstChild("fistBody", true)
+	if body then
+		body:Emit(SEED) -- FlashoverFx's BODY_SEED: born small, they grow
+	end
 	task.delay(CATCH / SLOW, function()
 		if workspace:GetAttribute("Focus") == model.Name then
 			for _, e in model:GetDescendants() do
