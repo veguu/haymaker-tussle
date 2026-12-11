@@ -38,10 +38,12 @@ PARTS = ("Torso", "Head", "Right Arm", "Left Arm", "Right Leg", "Left Leg")
 # the legs on their plain clip keys (no foot lock): the same retime with the legs left as the clip has them (R4f)
 FKSRC = json.load(open(os.path.join(ROOT, "study", "masterclass", "out", "tempest", "R4f_eclipse_fk_legs.json")))
 FKSRC = next(x for x in FKSRC if x["id"] == "new")["keys"]
-# B7: the clip ends on the Tempest's rebuilt stance (S2, animations/hand/tempest_stance_blender.py: same body and foot spots, the
-# front leg leaning forward so its foot is behind its knee); its legs are the stance's legs from 44
-NEWST = json.load(open(os.path.join(ROOT, "study", "masterclass", "out", "tempest", "S2.json")))
-NEWST = next(x for x in NEWST if x["id"] == "new")["keys"][0]["poses"]
+# B8: the clip ends on the Tempest's new taekwondo stance (K13, animations/hand/tempest_stance_tkd.py, plan
+# design/kits/tempest_stance_plan_v1.md): from 44 every part is the stance itself, carried on into its bounce, so 44 is the
+# stance's frame 68 (on the way down from its top at 63) and 48 its frame 0, where the game's stance picks up.
+STANCE_CLIP = json.load(open(os.path.join(ROOT, "study", "masterclass", "out", "tempest", "K13.json")))
+STANCE_CLIP = next(x for x in STANCE_CLIP if x["id"] == "new")["keys"]
+INTO = 44  # from here on, the stance
 
 
 def cfm(cf):
@@ -51,11 +53,11 @@ def cfm(cf):
 
 
 def src(part, f):
-    """The approved body (R4p) for the torso, head and arms; the clip's own legs (R4f) before the stance."""
-    if "Leg" in part and f < 44:
-        return cfm(FKSRC[min(f, 48)]["poses"][part]["cf"])
+    """The approved body (R4p) for the torso, head and arms and the clip's own legs (R4f), until the stance takes over at 44."""
+    if f >= INTO:
+        return cfm(STANCE_CLIP[(f - END) % (len(STANCE_CLIP) - 1)]["poses"][part]["cf"])
     if "Leg" in part:
-        return cfm(NEWST[part]["cf"])
+        return cfm(FKSRC[min(f, 48)]["poses"][part]["cf"])
     return cfm(SRC[min(f, 48)]["poses"][part]["cf"])
 
 
@@ -212,12 +214,14 @@ HL, HR = HOME["Left Leg"], HOME["Right Leg"]
 # leg from 7 to 24), then is pulled back close under its hip, round the outside of the standing leg (not through it, not out to
 # the clip's old landing spot), and set down on its spot. (frame, spot, lift, heading); lift None = the clip's own height.
 OWN = "own"
+TURN33 = float(os.environ.get("TURN33", "-15"))  # the returning foot's heading as it passes the standing leg
+PASS33 = float(os.environ.get("PASS33", "0.9"))  # how far out (x) the returning foot passes the standing leg
 PLAN = {
     "Left Leg": [(0, HL, 0, "home"), (3, HL, 0.25, "home"), (7, HL, 0.9, OWN), (10, HL, 0.35, OWN), (12, HL, 0, OWN)]
                 + [(f, HL, 0, OWN) for f in (15, 18, 21, 24, 28, 32, 36, 40)] + [(44, HL, 0, "home"), (48, HL, 0, "home")],
-    "Right Leg": [(0, HR, 0, "home"), (3, OWN, None, OWN), (5, OWN, None, OWN), (7, OWN, None, OWN),
+    "Right Leg": [(0, HR, 0, "home"), (1, HR, 0.12, "home"), (3, OWN, None, OWN), (5, OWN, None, OWN), (7, OWN, None, OWN),
                   (24, OWN, None, OWN), (25, OWN, None, OWN), (26, OWN, None, OWN),
-                  (29, Vector((0.55, 0, -2.0)), 0.7, OWN), (33, Vector((0.75, 0, -0.6)), 0.35, "half"),
+                  (29, Vector((0.55, 0, -2.0)), 0.7, OWN), (33, Vector((PASS33, 0, -0.6)), 0.35, TURN33),
                   (36, Vector((0.95 * HR.x + 0.0375, 0, 0.95 * HR.z - 0.03)), 0.05, "home"), (37, HR, 0, "home"),  # just over its spot, then down: no skid
                   (40, HR, 0, "home"), (44, HR, 0, "home"), (48, HR, 0, "home")],
 }
@@ -233,7 +237,10 @@ for lg, keys in PLAN.items():
         if last is not None:
             while h_home - last > math.pi: h_home -= 2 * math.pi
             while h_home - last < -math.pi: h_home += 2 * math.pi
-        yaw = h_own if turn == OWN else h_home if turn == "home" else (last + h_home) / 2
+        if isinstance(turn, (int, float)):  # degrees off the stance's heading
+            yaw = h_home + math.radians(turn)
+        else:
+            yaw = h_own if turn == OWN else h_home if turn == "home" else (last + h_home) / 2
         last = key_foot(lg, f, pos, yaw, last)
 for lg, on in INFL.items():
     c = ctl[lg][1]
@@ -245,10 +252,12 @@ for lg, on in INFL.items():
 # 0.6 (the pros' furthest). From 44 both are the stance's own tops.
 WAY = lambda m: (lambda w: Vector((w.x, 0, w.z)).normalized())(-(m.to_3x3() @ Vector((0, 0, 1))))
 SLIDES = {}
+# B8: at 0 the legs are the stance's own legs, where the stance has them (the game holds the stance's feet and legs through
+# hits 1 to 3, so the clip takes them over as they are)
 for lg, hip in hips.items():
     for f in sorted(set(BODY) | {k[0] for k in PLAN[lg]}):
-        top = top_of(FK[f][lg])
-        if lg == "Left Leg" and f < 44:  # through the hop too, so the lean builds without a jump
+        top = top_of(STANCE[lg]) if f == 0 or (f == 1 and lg == "Right Leg") else top_of(FK[f][lg])  # the kicking leg rises first
+        if lg == "Left Leg" and 0 < f < 44:  # through the hop too, so the lean builds without a jump
             way = WAY(FK[f][lg])
             s = max(0.0, min(0.6, (HL - top).dot(way) + 0.12))
             top = top + way * s
