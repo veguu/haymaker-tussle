@@ -577,6 +577,40 @@ It ends when they land, or hands into M3 if they go out. It tells you that you a
 
 **Picking the music.** Each theme is picked by ear, against its map, from a short list, and one theme is judged in play before the rest are chosen. Your sound rules apply to the stings: one whole sound per event, picked from a beat-by-beat plan.
 
+**The first theme: the medieval map (picked 2026-12-11, your "Yes, pick one"; not yet heard in the game).**
+
+*Why this map.* It is finished, sound included (commit 0165e6e, `src/shared/Config/CastleSounds.luau`). It is a tournament ground: three crowds that cheer, the king and queen's box, flags, a bell, a smithy, horses, and the king's dragon passing overhead. That gives its theme a clear brief.
+
+*What the theme needs.*
+- Drive for a fight: steady energy from the first bar, with no long quiet intro and no breakdown mid-loop.
+- A medieval colour (drums, brass, strings) without being a folk dance; this is a brawl, not a feast.
+- No singing.
+- Room left in the lows for the punches.
+- At least about 100 s long, so the loop doesn't repeat too often.
+
+*How it was found.* I searched Roblox's Creator Store in plain words: "medieval battle", "knight battle", "castle siege", "crusade", "age of chivalry" and others, 22 queries in all. That gave about 1,100 music results. I kept only APMOfficial, Roblox's licensed library partner and the lowest-risk source by the vault's licensing note. From those I picked 22 by title and album and added 2 DistroKid uploads for comparison. I downloaded all 24 and measured each:
+- level every 3 s
+- the low, mid and high balance
+- the CLAP ear's scores against descriptions such as "energetic medieval battle music with war drums and brass", "music from a medieval fantasy film", "slow calm peaceful music" and "comedy cartoon music".
+
+The ear's scores only compare tracks with each other, and nobody has listened to any of them.
+
+*The pick: "Sword of Fire" by Thierry Caroubi, from the APM album "CINEMATIC ODYSSEY", Creator Store id 1837222413, 115 s.*
+- It is at full energy from the first second and stays level the whole way: between -16 and -10 dB every 3 s until a 6-second tail at the end. That means no intro to wait through and no breakdown to break the fight.
+- Its energy sits mostly in the mids (about 70 percent between 250 Hz and 2 kHz in most of its 15-second stretches), so the punches' lows stay clear.
+- It scored among the top APM tracks for "medieval fantasy film", near the top for battle music with war drums and brass, and low for comedy and calm.
+
+*Runners-up, if it doesn't fit in play:*
+- "Crusade" by Veigar Margeirsson (ACTION ADVENTURE 2, id 1845086395, 141 s). More medieval by the ear, but it drops into a breakdown from about 45 to 70 s and is very bass-heavy there.
+- "The Might Of Rome (A)" by Robert John Foster (Ancient Empires 2, id 1840866450, 105 s). The most fanfare and just as steady, but more ancient than medieval.
+
+I passed over these:
+- The "AGE OF CHIVALRY" dances: they scored as folk and comedy, too light for a fight.
+- The 88 to 97 s trailer cues: too short, bass-heavy, and ending in big stingers.
+- The DistroKid uploads: a less certain licence.
+
+*To use it.* Loop the first 109 s, leaving out the tail, and check the seam in play. Start it on FIGHT with the 2 to 3 s rise, and sit it about 8 dB under the fight's sounds and under the crowds' cheers. This waits on the music player and the sound groups (part 5.3). Nothing was uploaded or changed in the game: it is a Creator Store id used by id, as the map's other sounds are. Not checked yet: that it loads in the live game, how it sits with the crowds and the dragon, and how the loop seam sounds. Those are for the first play test, and you judge it then.
+
 **Acceptance check.** Play a round from the lobby to the winner's moment at real speed and listen for six things:
 - the change of track at FIGHT
 - that hits stay clear over the theme
