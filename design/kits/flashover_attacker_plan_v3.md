@@ -3,7 +3,7 @@
 Written 2026-12-11. This is a plan only. Nothing has been keyed, rendered, uploaded or committed.
 
 Every number in this plan was computed by the pose-study scripts in
-`C:\Users\spicy\AppData\Local\Temp\claude\s\235873283874\scratchpad\v3\`. The key poses are in `study_final.py` and the measuring is in `measure.py`. The printed results are in:
+`design/kits/flashover_v3_study/` (copied there from the session's scratch folder). The key poses are in `study_final.py` and the measuring is in `measure.py`. The printed results are in:
 
 - `poses_v3_out.txt`: key frames, overlaps, speeds, and the repo's flowcheck, smooth, knees, act and bodystats;
 - `cams_out.txt`, `statue_out.txt`, `cam_ref_out.txt`, `cam_insert_out.txt`: the cameras and the still-frame test;
