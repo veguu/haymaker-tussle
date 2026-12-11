@@ -30,6 +30,7 @@ The owner: "1. round bombs 2. three the same 3. 0.15 is fine 4. doesnt need much
   colours in the blast. **Still open: question 14**, uploading the bomb's mesh and texture (importing into Studio uploads
   them), which waits for the owner's word after the blockout.
 - The pacing films (step 2 of section 8) are skipped: the owner picked the spacing.
+- **Size and upload, 2026-12-11.** Of the 1.3-stud blockout the owner said "smaller", then "should be like palm sized": the  bomb is 0.8 studs across (an R6 hand is 1), collar, cord, fuses (0.38 to 0.62) and spacing (1.1) scaled with it. Of  that blockout: "Yes to both", signed off, and the finished model may be uploaded (question 14 answered). The detailed  pieces (`design/kits/trickster_bomb.py detail`): TricksterBomb, 648 triangles, and TricksterFuse, a straight cord 1 stud  tall that the game shortens from its tip (a hooked cord can't be shortened that way: the reviewer's point).
 
 ## 1. What exists now, and what is wrong with it
 
