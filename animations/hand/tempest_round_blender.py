@@ -38,10 +38,10 @@ PARTS = ("Torso", "Head", "Right Arm", "Left Arm", "Right Leg", "Left Leg")
 # the legs on their plain clip keys (no foot lock): the same retime with the legs left as the clip has them (R4f)
 FKSRC = json.load(open(os.path.join(ROOT, "study", "masterclass", "out", "tempest", "R4f_eclipse_fk_legs.json")))
 FKSRC = next(x for x in FKSRC if x["id"] == "new")["keys"]
-# B8: the clip ends on the Tempest's new taekwondo stance (K13, animations/hand/tempest_stance_tkd.py, plan
+# B8: the clip ends on the Tempest's new taekwondo stance (K15f, animations/hand/tempest_stance_k15.py, plan
 # design/kits/tempest_stance_plan_v1.md): from 44 every part is the stance itself, carried on into its bounce, so 44 is the
 # stance's frame 68 (on the way down from its top at 63) and 48 its frame 0, where the game's stance picks up.
-STANCE_CLIP = json.load(open(os.path.join(ROOT, "study", "masterclass", "out", "tempest", "K13.json")))
+STANCE_CLIP = json.load(open(os.path.join(ROOT, "study", "masterclass", "out", "tempest", "K15f.json")))
 STANCE_CLIP = next(x for x in STANCE_CLIP if x["id"] == "new")["keys"]
 INTO = 44  # from here on, the stance
 
@@ -74,7 +74,9 @@ BODY = (0, 8, 10, 11, 12, 15, 18, 21, 28, 36, 44, 48)
 KEYS = {
     "Torso": BODY, "Head": BODY,
     "Right Arm": (0, 3) + BODY[1:],                # passes through the stance guard at 3, as the plan has it
-    "Left Arm": (0, 4) + BODY[1:],                 # the hook hand: back to the guard by 4 (the stance's own left arm)
+    # the hook hand: back to the guard by 4 (the stance's own left arm). B10: no key at 36, where the approved kick
+    # lowered it toward the old stance's low guard; it now carries on from 28 straight up into the new guard at 44.
+    "Left Arm": (0, 4) + tuple(f for f in BODY[1:] if f != 36),
     "Right Leg": (0, 8, 10, 11, 12, 15, 18, 21, 28, 44, 48),  # FK until its foot control takes it (26-29)
     "Left Leg": (0, 4, 8, 10, 44, 48),                        # FK until its control takes it in the hop (4-6)
 }

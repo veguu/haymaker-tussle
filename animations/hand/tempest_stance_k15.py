@@ -51,23 +51,23 @@ H0 = (4, 0, 45, 0, 0, 0)
 LA0 = (0, 40, -82, 0, -0.1, 0.37)
 RA0 = (0, 75, 135, 0.72, -0.6, -0.92)
 TORSO = {
-    9: (6.5, 0, -50.5, -0.2, -0.25, -0.21),
-    27: (5, 0, -50, -0.2, -0.18, -0.09),
-    45: (4, 0, -49.5, -0.2, -0.13, -0.21),
-    63: (5, 0, -50, -0.2, -0.18, -0.09),
+    9: (6.3, 0, -50.5, -0.2, -0.25, -0.21),
+    27: (5.8, 0, -50, -0.2, -0.18, -0.09),
+    45: (5.3, 0, -49.5, -0.2, -0.15, -0.21),
+    63: (5.8, 0, -50, -0.2, -0.18, -0.09),
 }
-# The head has its own beat: it arrives three frames after the body, dips its eyes a touch at each low (the weight of the
+# The head has its own beat: it arrives four frames after the body, dips its eyes about 4 degrees at each low (the weight of the
 # head carrying on down) and lifts them again at the top, and looks a degree to each side as the weight rocks. Its tilt
 # also takes back the chest's lean, so the eyes stay on the target.
-HEAD_LAG = 3
-HEAD = {9: (4.5, 0, 45.5, 0, 0, 0), 27: (4, 0, 45, 0, 0, 0), 45: (6.5, 0, 44, 0, 0, 0), 63: (4, 0, 45, 0, 0, 0)}
+HEAD_LAG = 4
+HEAD = {9: (7, 0, 46, 0, 0, 0), 27: (3, 0, 45, 0, 0, 0), 45: (8, 0, 44, 0, 0, 0), 63: (3, 0, 45, 0, 0, 0)}
 # The arms answer the two lows differently. The lead (left) hand reaches a little toward the target as the weight goes
 # forward and draws back and down as it goes back; it arrives three frames late. The rear (right) hand sinks a touch with
 # the forward low and comes up to the jaw with the back low; it arrives four frames late, so the two hands never move as twins.
 LA_LAG, RA_LAG = 3, 4
-LEFT_ARM = {9: (0, 42, -86, 0, -0.13, 0.37), 27: (0, 40, -83, 0, -0.08, 0.37), 45: (0, 37, -76, 0, -0.14, 0.38),
-            63: (0, 40, -81, 0, -0.09, 0.37)}
-RIGHT_ARM = {9: (0, 74, 132, 0.72, -0.64, -0.92), 27: (0, 75, 135, 0.72, -0.59, -0.92), 45: (0, 77, 138, 0.7, -0.6, -0.93),
+LEFT_ARM = {9: (0, 42, -86, 1.0, -0.13, 0.37), 27: (0, 40, -83, 1.0, -0.08, 0.37), 45: (0, 37, -76, 1.0, -0.14, 0.38),
+            63: (0, 40, -81, 1.0, -0.09, 0.37)}
+RIGHT_ARM = {9: (0, 74.5, 135, 0.72, -0.58, -0.92), 27: (0, 75, 135, 0.72, -0.59, -0.92), 45: (0, 77, 138, 0.7, -0.6, -0.93),
              63: (0, 75, 135, 0.72, -0.59, -0.92)}
 # the spring: the torso turns quicker at the lows than at the tops (its handles there are shortened, the tops' lengthened)
 LOWS, TOPS = (9, 45), (27, 63)
