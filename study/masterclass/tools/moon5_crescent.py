@@ -24,6 +24,7 @@ from mathutils import Matrix, Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "animations", "hand"))
 import r6_rig  # noqa: E402
+import q_rig  # noqa: E402
 
 M = r6_rig.M
 M3 = M.to_3x3()
@@ -135,6 +136,29 @@ for f, p, roll in path:
     key_basis(f, turn, roblox_point(*p))
     prev = here
 
+# the lodge, 141: the target's slice pose decides where the chest is. The grip sits so that at the lodged size (5 studs,
+# reached on 150) half the blade's width, about 0.6 studs, is inside the chest, upright, outer curve leading; from 141
+# the Chest constraint (inverse set on 141) carries it with the body
+T = bpy.data.objects["Target"]
+LODGED = 3.0  # a 5-stud blade swung its lower horn 1.3 under the floor once the target doubled over
+sc.frame_set(141)
+chest_w = T.matrix_world @ T.pose.bones["TRK-Chest"].matrix
+torso = q_rig.part_world(T, "Torso").to_3x3().normalized()
+fwd = (torso @ Vector((0, 0, -1))).normalized()
+front = chest_w.translation + fwd * 0.5
+depth = (0.5 - 0.25) * LODGED  # the outer curve's lead over the grip at the lodged size
+grip = front + fwd * (depth / 2)
+key_basis(141, upright(tuple(M.inverted().to_3x3() @ -fwd)), grip)
+chest.inverse_matrix = chest_w.inverted()
+for f, h, c in ((140, 0.0, 0.0), (141, 0.0, 1.0)):
+    hand.influence, chest.influence = h, c
+    hand.keyframe_insert("influence", frame=f)
+    chest.keyframe_insert("influence", frame=f)
+key_scale(141, 6.0)  # 8 would cut the floor at the chest's height
+key_scale(150, LODGED)
+print("lodge 141: chest front (Roblox) %s, grip %s" % (tuple(round(v, 2) for v in M.inverted() @ front),
+                                                      tuple(round(v, 2) for v in M.inverted() @ grip)))
+
 # the hand phase holds still in its own space; the flight is smooth; switches are steps
 for fc in cr.animation_data.action.fcurves if hasattr(cr.animation_data.action, "fcurves") else []:
     pass
@@ -155,7 +179,7 @@ for fc in bag.fcurves:
             k.interpolation = "BEZIER"
         fc.update()
 
-for f in (14, 44, 70, 98, 109, 110, 117, 125, 133, 141):
+for f in (14, 44, 70, 98, 109, 110, 117, 125, 133, 141, 150, 165):
     sc.frame_set(f)
     w = cr.matrix_world
     low = min((w @ v.co).z for v in cr.data.vertices)
