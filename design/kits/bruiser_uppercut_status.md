@@ -158,3 +158,22 @@ Why it failed as a whole: it was built as an arm moving over a body that stays c
 - The reviewer also failed "typed numbers by a script" and "patched between attempts". Under the owner's Blender rule, key the poses in Blender by hand from the references rather than generating them in bruiser_pose.py.
 - Smaller: the coil turn is 21 degrees (the plan says about 30), the head turns 32 degrees (pros 47+), the lean peaks at 25 degrees (pros 35+), and the fist goes behind the hip on frame 7.
 - Not checked: feel at the game camera, and the handoff in the game.
+
+## Attempt 21 (2026-12-11): built from plan v3, sent to the owner for a fix-or-restart call
+Rig: `study/masterclass/tools/bruiser_up21_rig.py` in Blender 5.3 (open it with `--online-mode`, or the MCP add-on will not
+start its server). Saved scene: `study/masterclass/out/bruiser/BrzUp_a21_wip.blend`. Film:
+`study/masterclass/out/bruiser/BrzUp_a21_film.mp4` (game camera left, side camera right, real speed, three loops).
+- Legs: rigid R6 legs standing on a corner peak at the stance height, so any dip forces a ~1-stud lunge or a ride-up into
+  the torso. The pros ride up 0.33 to 1.26 (median 0.6) with the legs leaning 33 to 64 degrees. The load now dips 0.12,
+  the hips go 0.75 forward, and the leg tops ride up 0.1 to 0.26 with the legs leaning about 33 (rear) and 43 (front).
+- Arm: joint-angle keys on snapped poses swung the fist over the top between keys, so the punching arm is now rigged like
+  the legs: a fist control and a shoulder control, both riding with the chest, the arm standing on the fist and aiming at
+  the shoulder (Track To, up = the chest's side axis, so its roll never flips). Every key holds a true arm's length.
+- The load and drive follow the pros' arm (`study/masterclass/tools/uppercut_arm.py`, clip 133421301201396): the fist out
+  to the side at waist height with the arm's top slid about 1.6 back, then the arm turning end over end through the
+  drive while the fist sweeps forward and up. Shoulder slide 1.48 (pros 1.14 to 1.89).
+- Checks: knees 0 clips on their heels; smooth.py: arm never through the body, most spin 18 deg/frame, roughness 2.01;
+  bodystats inside the pros' range except leg gap (0.49, from the stance's own front leg) and legs differ in angle (25,
+  pros 26 to 50). One tiny fix made before showing: frame 4's shoulder key moved 0.35 out (the arm's top cut the chest).
+- Not done yet: legs_in_game on this bake, the left glove and head re-checked against the new arm, the rear foot 0.04
+  under the floor at frames 25 to 27, Studio play test.

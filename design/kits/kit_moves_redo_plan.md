@@ -476,6 +476,11 @@ The hit-stop frame (11) is where the hit effect lands.
 
 #### Questions for you
 
+**Answered 2026-12-07.** All three recommended options, and "Build it":
+- 1 (a): keep own legs. Done in `AnimController`'s `OWN_LEGS` (commit e2e51ce).
+- 2 (a): chin, then overhead.
+- 3 (a): mostly planted.
+
 1. **The rear foot's pivot in play.** The game's live leg code turns every foot back to straight, so the pivot you picked shows as 0 degrees in play. Two options:
    - **(a) Recommended:** the uppercut keeps its own legs in play. Kicks already do this. It is a small change in `LiveLegs` and `to_game.py`, and only clips that ask for it are affected. The leg rig and `knees.py` now hold the knee rule themselves.
    - **(b)** Drop the pivot. The rear heel still lifts and the foot still slides.
