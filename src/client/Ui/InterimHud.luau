@@ -16,7 +16,7 @@
 --               the foot line centred in them, so the space above and below the content is equal.
 --               Foot line: the standing hint (stone), a note (ivory), or the server's refusal (red).
 --   KIT CARD    normal          face ink.800, outline line.300, name ivory, value under it
---               under pointer   face ink.700 (only a normal card; a locked one does not react)
+--               under pointer   face ink.500 (only a normal card; a locked one does not react)
 --               picked          outline ivory. The panel describes exactly the picked card (one variable), or
 --                               the worn kit when none is picked
 --               waiting         picked, value PRESS AGAIN in ivory (a second press buys)
@@ -26,12 +26,12 @@
 --               values          price: an ivory ring and the number in ivory (stone.500 when locked);
 --                               OWNED in stone.300; WORN; PRESS AGAIN
 --   STRIP BTN   normal          face ink.800, outline line.300, icon ivory
---               under pointer   face ink.700, and its hint beside it (a plate like the button's), only while no
+--               under pointer   face ink.500, and its hint beside it (a plate like the button's), only while no
 --                               panel is open, so a hint can never meet a panel
 --               panel open      outline ivory
 --               AFK on          face and outline yellow, icon ink.950
 --   SWITCH      on              face and outline yellow, ON in ink.950
---               off             face ink.600, outline line.300, OFF in stone.300; under the pointer face ink.700
+--               off             face ink.600, outline line.300, OFF in stone.300; under the pointer face ink.500
 --   KEY CAP     ivory face, letter ink.950, then the skill's name in ivory
 --   COIN RING   a 2-unit ivory ring (stone.500 on a locked card). There is no coin picture: the gold art would be
 --               a second yellow.
@@ -52,7 +52,7 @@
 --   stone.300          quiet text (hints, OWNED, OFF) and the speed bar's fill
 --   stone.500          locked
 --   teal.400           a full meter
---   ink.700/800/900/600/950, line.300   faces, the dim, edges and dark text, as in the table
+--   ink.500/800/900/600/950, line.300   faces, the dim, edges and dark text, as in the table
 -- Not used, by the owner's word ("Drop kit colours", 2026-12-06): kit colours, coloured emblems, the gold coin.
 --
 -- LAYOUT: every piece placed together at the smallest window first (a phone, about 300 px of usable height), and
@@ -100,7 +100,7 @@ InterimHud.Tone = {
 	Line = "line.300",
 	Panel = "ink.900",
 	Plate = "ink.800",
-	Pointer = "ink.700",
+	Pointer = "ink.500",
 	Off = "ink.600",
 }
 
