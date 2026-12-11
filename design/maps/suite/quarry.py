@@ -816,6 +816,25 @@ def grp(name):
     return GROUP.get(name, name)
 
 
+# M3 (2026-12-09) QUARRY_NEXT: `--next` = the owner's distance (big near pieces about 470 studs out at their nearest, the next about
+# 580, nothing under 375) and six new islands (quarry_more.py). Every island moves by one step of its centre (quarry_places.py STEP:
+# old_isle() takes it, and everything on an island is placed from its matrix); the derrick and the loose blocks, placed in fixed
+# numbers, take their own steps. Without `--next` the build is the map as it stands in the place.
+NEXT = "--next" in sys.argv
+STEP, NEW_FIXED = {}, {}
+# M3: the triangles the new islands cost are paid for under the islands: 0.7 of the rock chunks, each about 1.35 times the size (each
+# chunk costs the same triangles whatever its size), so the cover is the same and the faceting a little chunkier (the medieval map's)
+ROCK_K = 0.7
+if NEXT:
+    if _d not in sys.path:
+        sys.path.insert(0, _d)
+    import quarry_places
+
+    STEP, NEW_FIXED = quarry_places.STEP, quarry_places.NEW_FIXED
+    assert STEP and NEW_FIXED, "quarry_places.STEP / NEW_FIXED are empty"
+    GROUP.update({"Giant": "S", "Aqueduct": "S", "Kilns": "W", "Tree": "N", "Geode": "N", "Pillar": "E"})
+
+
 def _orient(bm, up=None, toward=None):
     """Turn every face of an open surface the right way: up (normal z > 0) or toward a vertical axis point."""
     bm.normal_update()
@@ -841,6 +860,8 @@ def old_isle(name, cx, cz, rx, rz, top, yaw, depth, rng, courses=3, region=None,
     ivy curtains, the natural rock below in faceted chunks to a keel, a hidden core. `circle` = the arena (a true
     circle, no island registered). Returns the island's matrix."""
     reg = region if region is not None else grp(name)
+    if NEXT and name in STEP:
+        cx, cz = cx + STEP[name][0], cz + STEP[name][1]
     if not circle:
         isle(name, cx, cz, rx, rz, top, flat=(cx, cz, max(rx, rz) * 2.2, top))["yaw"] = yaw
     if soil:
@@ -930,11 +951,11 @@ def old_isle(name, cx, cz, rx, rz, top, yaw, depth, rng, courses=3, region=None,
     base_h = h
     for frac, drop, sz, rkey in ((0.86, 0.05, 0.28, "stone_rock"), (0.66, 0.3, 0.34, "stone_rock"), (0.42, 0.6, 0.4, "stone_deep")):
         per = math.pi * (rx + rz) * frac
-        cnt = max(5, int(per / (size * sz * 0.85) * rock))
+        cnt = max(5, int(per / (size * sz * 0.85) * rock * (ROCK_K if NEXT else 1.0)))
         for k in range(cnt):
             a = (k + rng.uniform(-0.3, 0.3)) / cnt * math.tau
             ok = shape(a) * frac
-            big = rng.uniform(0.6, 1.4)
+            big = rng.uniform(0.6, 1.4) * ((1.0 / ROCK_K) ** 0.85 if NEXT else 1.0)  # ROCK_K: fewer chunks, each bigger, the same cover
             s3 = (size * sz * big * 1.3, size * sz * big * 1.15, size * sz * big * 1.4)
             cb = chunk(s3, rng, cuts=rng.randint(8, 11), bevel=0.0)
             foot = base_h - depth * drop - s3[2] * 0.6 + rng.uniform(-0.1, 0.1) * depth
@@ -1544,7 +1565,10 @@ def island_set():
     # loose blocks drifting, mossy
     rng = R(2001)
     for x, z, h, s in ((90, -650, 110, 30), (-60, -880, 170, 24), (330, -560, 140, 22), (-420, -1000, 150, 34), (300, -1300, 210, 26), (-1000, -880, 120, 28), (1000, -900, 110, 30), (-260, -560, 80, 20), (760, -1080, 220, 22), (-560, -1500, 190, 30), (820, 520, 170, 26), (-820, 520, 160, 24)):
-        isle(f"Loose{x}", x, z, s / 2, s / 2, h)
+        nm = f"Loose{x}"
+        if NEXT and nm in STEP:
+            x, z = x + STEP[nm][0], z + STEP[nm][1]
+        isle(nm, x, z, s / 2, s / 2, h)
         yaw_, tilt_ = rng.uniform(0, 6.28), rng.uniform(-0.15, 0.15)  # (the same draws in the same order as before)
         mm = at(x, z, h, yaw_) @ Rx(tilt_)
         g = "N" if (z < -500 and abs(x) < 700) else ("E" if x > 0 else "W")
@@ -1552,8 +1576,17 @@ def island_set():
         place("Loose", key, bbox((s * 1.3, s, s * 0.8), 0.8), mm, g)
         DATA.setdefault("loose", []).append({"x": x, "z": z, "h": h, "s": s, "yaw": round(yaw_, 4), "tilt": round(tilt_, 4), "key": key})
         place("Loose", "leaf_mossolive", bbox((s * 0.9, s * 0.7, 0.8), 0.3), mm @ T(0, 0, s * 0.8 - 0.2), g)
+    if NEXT:  # the six new islands (quarry_more.py), after every older one, before the landmark
+        _p = os.path.join(_d, "quarry_more.py")
+        exec(compile(open(_p, encoding="utf-8").read(), _p, "exec"), globals())
+        more_islands()
     # the landmark last (it reads H on its island)
-    derrick(560.0, -760.0, 160.0, -640.0, old=True)
+    ddx, ddz = STEP.get("Derrick", (0.0, 0.0)) if NEXT else (0.0, 0.0)
+    bx, bz = 160.0 - 560.0, -640.0 + 760.0  # the boom's aim from the mast
+    if NEXT:  # BOOM_TURN: the whole derrick turned clockwise about its mast (quarry_places.BOOM: its swing kept past 375 and off the lake)
+        r = math.radians(quarry_places.BOOM["turn"])
+        bx, bz = bx * math.cos(r) - bz * math.sin(r), bx * math.sin(r) + bz * math.cos(r)
+    derrick(560.0 + ddx, -760.0 + ddz, 560.0 + ddx + bx, -760.0 + ddz + bz, old=True)
 
 
 # --- the arena (owner: "then make the actual arena") ----------------------------------------------------------

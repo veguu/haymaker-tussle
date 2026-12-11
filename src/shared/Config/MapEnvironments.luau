@@ -938,9 +938,11 @@ quarryEnvironment.motes = { list = {} }
 -- block swinging 25 degrees each way round the mast. Two boxes from the painted build's own vertices (map2s-2,
 -- work/map2s-2/derrick_bounds.py): the mast and its island (x 489..725, y 45..458, z -899..-671) and everything the
 -- boom sweeps over the whole swing (x 173..561, y 22..430, z -865..-468). Map 1's landmarks don't exist here.
+-- M3 (2026-12-11): those boxes are the OLD place's; both centres below took the derrick's move with the islands (about
+-- the old mast 560, -760 turned 30 degrees clockwise seen from above, to the new mast 298.1, -560.7), the radii kept.
 quarryEnvironment.landmarks = {
-	{ name = "Great Derrick", x = 607, y = 251, z = -785, radius = 207 },
-	{ name = "Derrick boom", x = 367, y = 226, z = -666, radius = 204 },
+	{ name = "Great Derrick", x = 351, y = 251, z = -559, radius = 207 },
+	{ name = "Derrick boom", x = 84, y = 226, z = -576, radius = 204 },
 }
 -- so the north side's drift lanes fly HIGH, over the derrick's head (Map 1's six north lanes at 210-350 studs all
 -- crossed its view); the lobby side's lanes are Map 1's
@@ -948,6 +950,14 @@ do
 	local lanes = {}
 	for _, lane in quarryEnvironment.clouds.drift.lanes do
 		if lane.across > 0 then
+			-- M3 (2026-12-11): the islands moved in and six new ones stand 110 to 170 up: the three lowest lanes (160,
+			-- 185, 210) drifted through the western ones (tops to 234); at these heights they clear every island
+			-- (work/m3/lanes_q.luau: the build's own vertices as a height field)
+			local raised = ({ [160] = 285, [185] = 260, [210] = 235 })[lane.y]
+			if raised then
+				lane = table.clone(lane)
+				lane.y = raised
+			end
 			table.insert(lanes, lane)
 		end
 	end
@@ -956,8 +966,10 @@ do
 			-- high over the derrick (a scan of across x height on 2026-11-21: on this side only lanes about 700+ studs up
 			-- clear its view, which the check sweeps as a box out to twice its distance; re-scanned 2026-11-27 for the
 			-- rebuilt derrick and its wider swing, map2s-2: the middle lane 800 -> 850, the others still clear)
-			{ across = -650, y = 700, length = 150, speed = 1.0, phase = 0.15, stretched = 0.5 },
-			{ across = -900, y = 850, length = 160, speed = 0.9, phase = 0.6, stretched = 0.6 },
+			-- M3 (2026-12-11): the derrick now stands 467 out instead of 764, so its view from the floor climbs steeper:
+			-- the first two lanes 700 -> 900 and 850 -> 950 (the same scan)
+			{ across = -650, y = 900, length = 150, speed = 1.0, phase = 0.15, stretched = 0.5 },
+			{ across = -900, y = 950, length = 160, speed = 0.9, phase = 0.6, stretched = 0.6 },
 			{ across = -1300, y = 950, length = 150, speed = 1.1, phase = 0.85, stretched = 0.5 },
 		}
 	do
@@ -980,7 +992,8 @@ MapEnvironments.Maps.quarry = {
 	-- Shared/MapExtras: the derrick's boom, its ropes and its hanging block swing round the mast (5 parts), and the
 	-- lowest-quality backdrop's boom with them (Map_Quarry_Backdrop_Boom sits inside the real one: quarry_backdrop.py),
 	-- 25 degrees each way, a full swing every 16 s, as in his preview. The hub is the mast's foot on its island
-	-- (landmarks.json "derrick" mast, arena-local), so the stay from the mast head stays on the mast.
+	-- (landmarks.json "derrick" mast, arena-local), so the stay from the mast head stays on the mast. M3 (2026-12-11): the
+	-- islands moved in to his 470 / 580 rule, the derrick with them (its mast was at 560, -760) and turned 30 degrees.
 	spinners = {
 		{
 			mode = "swing",
@@ -992,7 +1005,7 @@ MapEnvironments.Maps.quarry = {
 				"Map_Quarry_DerrickBoom_Rose_Derrick",
 				"Map_Quarry_Backdrop_Boom",
 			},
-			hub = { 560, 50, -760 },
+			hub = { 298.1, 50, -560.7 },
 			axis = { 0, 1, 0 },
 			amp = 25, -- degrees each way: the hanging block sweeps about 290 studs
 			period = 16, -- seconds a full swing
@@ -1013,12 +1026,12 @@ MapEnvironments.Maps.quarry = {
 	life = {
 		near = 260,
 		far = 1600,
-		-- six jackdaws wheeling round the derrick's mast head (its top: 560, 410, -760), each on its own circle as in
+		-- six jackdaws wheeling round the derrick's mast head (its top: 298.1, 410, -560.7), each on its own circle as in
 		-- his preview (radius, height, way round, 2 or 3 laps in 16 s, where it starts), flapping then gliding
 		flocks = {
 			{
 				kind = "Jackdaw",
-				centre = { 560, 411.7, -760 },
+				centre = { 298.1, 411.7, -560.7 },
 				radii = { 80.6, 68.5 },
 				dir = -1,
 				period = 8,
@@ -1030,7 +1043,7 @@ MapEnvironments.Maps.quarry = {
 			},
 			{
 				kind = "Jackdaw",
-				centre = { 560, 423.4, -760 },
+				centre = { 298.1, 423.4, -560.7 },
 				radii = { 65.1, 55.4 },
 				dir = -1,
 				period = 8,
@@ -1042,7 +1055,7 @@ MapEnvironments.Maps.quarry = {
 			},
 			{
 				kind = "Jackdaw",
-				centre = { 560, 407.5, -760 },
+				centre = { 298.1, 407.5, -560.7 },
 				radii = { 89.4, 76 },
 				dir = 1,
 				period = 5.333,
@@ -1054,7 +1067,7 @@ MapEnvironments.Maps.quarry = {
 			},
 			{
 				kind = "Jackdaw",
-				centre = { 560, 427.3, -760 },
+				centre = { 298.1, 427.3, -560.7 },
 				radii = { 81.6, 69.4 },
 				dir = 1,
 				period = 8,
@@ -1066,7 +1079,7 @@ MapEnvironments.Maps.quarry = {
 			},
 			{
 				kind = "Jackdaw",
-				centre = { 560, 414.5, -760 },
+				centre = { 298.1, 414.5, -560.7 },
 				radii = { 93.5, 79.4 },
 				dir = 1,
 				period = 8,
@@ -1078,7 +1091,7 @@ MapEnvironments.Maps.quarry = {
 			},
 			{
 				kind = "Jackdaw",
-				centre = { 560, 422.7, -760 },
+				centre = { 298.1, 422.7, -560.7 },
 				radii = { 79, 67.2 },
 				dir = 1,
 				period = 8,
@@ -1111,8 +1124,8 @@ MapEnvironments.Maps.quarry = {
 			amp = 0.35,
 			see = 300,
 			lakes = {
-				{ centre = { -150, 118.1, -1205 }, radius = 60 },
-				{ centre = { 1180, 98.2, -560 }, radius = 28 },
+				{ centre = { -390.7, 118.1, -698.6 }, radius = 60 },
+				{ centre = { 678.4, 98.2, -423.9 }, radius = 28 },
 			},
 		},
 		-- TUMBLEWEEDS (his picks, map2-15: "1-2 in random positions ... appear randomly ... subtle but noticable most of
