@@ -221,6 +221,14 @@ local VfxLibrary: { [string]: Texture } = {
 	MxSpeck = t(1106, "masterclass", "speck", 13047163430, 1, 1, 1),
 	MxSmokeRollA = t(1107, "masterclass", "rolling smoke A", 16867375106, 4, 4, 16),
 	MxSmokeRollB = t(1108, "masterclass", "rolling smoke B", 135225004857852, 4, 4, 16),
+	-- The Trickster bombs' blast (design/kits/plans_v2/research/trickster_bomb_studio_prep.md: VFX Studio pictures,
+	-- none used by another piece). Numbers are the catalogue's.
+	BombFireLobes = t(1253, "vfxstudio", "fire_push_out_explode", 82201938834946, 4, 4, 16),
+	BombFireCore = t(983, "vfxstudio", "explosionfire", 16924518099, 2, 2, 4),
+	BombSmoke = t(1144, "vfxstudio", "dark realistic smoke", 73401369007395, 4, 4, 16),
+	BombHaze = t(335, "vfxstudio", "realistic smoke that tears apart", 11989899750, 4, 4, 16),
+	BombArc = t(3331, "vfxstudio", "brush arc, black with white hairs", 15149886056, 1, 1, 1),
+	BombEmbers = t(1244, "vfxstudio", "scattered red-orange dots", 81341549421996, 4, 4, 16),
 }
 
 return VfxLibrary
