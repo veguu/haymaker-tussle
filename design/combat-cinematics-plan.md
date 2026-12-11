@@ -27,7 +27,7 @@ In a 25-player ring-out game, nobody loses anything by giving up their camera at
 
 I propose a short cinematic, keyed in Blender, for each of those. The rule under all of it: the camera is never taken from anyone who can still hit or be hit. Fighters in live play get only effects that add to their own camera: a pull-back, speed streaks, a change of light.
 
-Every player would then see four or five cinematic beats of 2 to 4 seconds per round, with plain play between them. That is MGR's rhythm, scaled to a party brawler. Music is a separate question because of your 2026-12-05 ruling of no music on maps; it is question 1 in part 6.
+Every player would then see four or five cinematic beats of 2 to 4 seconds per round, with plain play between them. That is MGR's rhythm, scaled to a party brawler. Music on maps is now allowed (your answer of 2026-12-11, which replaces the 2026-12-05 ruling), and the design for it is M9.
 
 ---
 
@@ -559,18 +559,33 @@ It ends when they land, or hands into M3 if they go out. It tells you that you a
 
 #### M9. Music across the round
 
-The question comes first (question 1). If music is allowed, I propose the layered version, with the round's state deciding the layers (P9, P11). From written sources: MGR's music is built from stems, and Tetris 99, a 99-player last-one-standing game, sets its music by how many are left: one track, sped up at 50 left, a new track for the last ten, and a win or lose sting at the end.
+**Decided.** Your answer (2026-12-11): "honestly i dont mind music on maps, i think its typical for fighting games. just go with your call". This replaces the 2026-12-05 ruling of no music on a map. The comment in `src/shared/Config/CastleSounds.luau` that records the old ruling is now out of date; this session could not change code, so it is a follow-up.
 
-1. **The opening.** Near-silence under M1. The music starts on FIGHT, as Sam's does on the cut to play.
-2. **The field thinning.** A bed of drums and bass from FIGHT; a second layer once half the field is out.
-3. **The final two.** The top layer, the lead.
-4. **A finisher.** On the two fighters' screens, the music is filtered (M7a).
-5. **The last blow.** Thinning into silence at the freeze (Sam 6:59 to 7:05).
-6. **The winner's moment.** A sting of its own, not more of the fight (Sam's aftermath, Armstrong's ending).
+**My call: every map gets its own fight theme, as a stage theme does in a fighting game, and the round's state decides what the music does (P9, P11).** Two lessons hold it together. MGR's music never stops for a cut and is built in layers (written sources). Tetris 99, a 99-player last-one-standing game, changes its music by how many are left: one track, sped up at 50 left, a new track for the last ten, and a win or lose sting at the end (written sources). Through the round:
 
-**A lighter version.** Three separate pieces only (a FIGHT sting, a final-two loop and a winner's sting), with silence the rest of the time.
+1. **The lobby, between rounds.** A calm track of its own, quieter than any fight theme, so that the fight's start is a change you hear.
+2. **The opening.** Near-silence under M1: the map's ambience only. The map's theme starts on FIGHT, as Sam's music swells in on the cut to play (3:28.6). It reaches full level over about 2 to 3 s, not at once, so it lands under the FIGHT sound rather than on top of it.
+3. **The fight.** The map's theme, looping, for as long as more than two are left. Each theme is chosen to fit its map: the quarry's, the snowy map's and the medieval map's should not sound alike.
+4. **The final two.** The music steps up, because the stakes changed. The first version crossfades over about 1.5 s into one shared duel track, the same on every map, as Tetris 99 changes track for the last ten. A change of track is the clearest signal everyone gets. If a map's theme comes with stems or a more intense alternate version, that map can use its own lifted version instead; that is a later refinement, not a condition.
+5. **A finisher.** On the two fighters' screens only, the music is filtered (M7a); everyone else hears it as normal.
+6. **The last blow.** The music thins into silence at the freeze (Sam 6:59 to 7:05) and stays silent through the replay.
+7. **The winner's moment.** A sting of its own, not more of the fight (Sam's aftermath, Armstrong's ending), after about 0.5 s of silence.
 
-**Sources.** Licensed only. The vault's licensing note calls Roblox's own licensed library the lowest risk. MGR's songs are commercial and can never be used. Layered stems need either a commissioned piece or a licensed track that comes with stems; I don't know whether Roblox's licensed library offers stems, and that is to check.
+**Levels, as starting values.** The music sits about 8 dB under the fight's sounds, so every hit stays readable. It ducks about 3 to 4 dB under a big hit or a launch and comes back over about 0.5 s. Players expect to set music apart from sound, so the menu gets a Music volume control (question 12).
+
+**Sources.** Licensed only. The vault's licensing note calls Roblox's own licensed library the lowest risk, so the themes, the duel track and the stings come from there first. MGR's songs are commercial and can never be used. Stems need a commissioned piece or a licensed track that ships with them; I don't know whether Roblox's library offers any, which is why the first version uses whole tracks and a change of track.
+
+**Picking the music.** Each theme is picked by ear, against its map, from a short list, and one theme is judged in play before the rest are chosen. Your sound rules apply to the stings: one whole sound per event, picked from a beat-by-beat plan.
+
+**Acceptance check.** Play a round from the lobby to the winner's moment at real speed and listen for six things:
+- the change of track at FIGHT
+- that hits stay clear over the theme
+- the step up at the final two
+- the muffle only on the finisher's two screens
+- the silence on the freeze
+- the sting.
+
+The music must never restart on a cut.
 
 ### 3.5 The risks in detail
 
@@ -803,7 +818,7 @@ All of these are on `combat-study` unless a file's line says otherwise.
 **Sound:**
 - **`src/shared/Config/SoundBank.luau`.** Creator Store sounds used by id; licensed partners ProSoundEffects and APMOfficial; nothing uploaded.
 - **`src/shared/Sfx.luau`.** Plays sounds with the older Sound objects and a per-sound EqualizerSoundEffect.
-- **`src/shared/Config/CastleSounds.luau`.** Holds the ruling: no music on a map, 2026-12-05.
+- **`src/shared/Config/CastleSounds.luau`.** Its comment still records the 2026-12-05 ruling of no music on a map. Your 2026-12-11 answer replaced that ruling, so the comment needs updating.
 - **`design/sound_moments.md`.** The map of the game's sounds. Ring-outs are silent; round-flow sounds and voice lines are not wired; Haymaker Rush has its bed, its silence and the haymaker.
 
 **Settings:** `src/client/Controllers/MenuController.luau`, with `roster`, `shake`, `flash` and `effects`.
@@ -832,7 +847,7 @@ All of these are on `combat-study` unless a file's line says otherwise.
 7. **A Cinematics setting.**
 8. **The new HUD's round pieces:** the countdown, FINAL TWO, the ring-out feed, spectating, the winner's strip.
 9. **A rebuilt spectate view.**
-10. **Music.** No player, no layers, no licence chosen, and first, your ruling.
+10. **Music.** Allowed now (2026-12-11), but there is no music player, no track chosen and no Music volume control yet.
 11. **The streak and vignette textures**, if the library has none.
 
 ---
@@ -842,14 +857,7 @@ Each question stands on its own, with my suggestion first. Where your answer con
 
 **1. Music in the fight.**
 
-On 2026-12-05 you ruled out music on maps. On 2026-12-07 you said "maybe in the future we can think of screen fx and music". Which holds for the fight itself?
-- (a) Still no music. The moments get single sounds and silence.
-- (b) Music only at moments: a FIGHT sting, a final-two loop, a winner's sting.
-- (c) A full layered score for the round, MGR-style, from stems.
-
-My suggestion is (b) first. It gives the round its starting gun, its duel and its ending, and it can grow into (c) later without throwing anything away. The evidence:
-- MGR's music is what makes its cuts feel like one fight (P9).
-- Tetris 99 sets its music by how many players are left, from written sources, which is the nearest thing to our round.
+**Answered 2026-12-11:** "honestly i dont mind music on maps, i think its typical for fighting games. just go with your call". The latest answer wins over the 2026-12-05 ruling. My call is in M9: a fight theme per map, a shared duel track for the final two, a winner's sting and a calm lobby track. The round's state decides what the music does, and it never restarts on a cut.
 
 **2. The opening.**
 
@@ -929,7 +937,7 @@ My suggestion:
 
 Should there be a Cinematics on/off setting beside Screen shake, Flashes and Effects? With it off you would see today's views and nothing else would change: no timing, no invulnerability, no combo window.
 
-My suggestion: yes.
+My suggestion: yes. And now that maps have music, add a Music volume control beside it, separate from the sound effects.
 
 ### My suggestions beyond the questions
 
@@ -938,7 +946,7 @@ My suggestion: yes.
 2. **The opening**, on the same map.
 3. **The replay version** of the last blow.
 4. **Then, one at a time:** the ring-out camera, the final two, the spectators' views, and the finisher's additions.
-5. **Music last**, after question 1.
+5. **Music** (M9). It can be picked meanwhile, because it needs no camera work, but it plays only once the sound groups are in.
 
 **Camera first.** In every moment, the shots are settled from stills on a ladder before any body or effect is made, as you ruled for cutscenes. Every finished moment is compared side by side with its one reference before you see it.
 
