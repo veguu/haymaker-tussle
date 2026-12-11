@@ -416,7 +416,7 @@ def stance_error(f):
 
 def arm_rig(side="R"):
     """the punching arm rigged like the legs (added 2026-12-11, after joint-angle keys swung the fist over the top between
-    snapped poses): FIST.x, a control in the root's space (its location keyed: the fist's path IS its curve), and SHOULDER.x,
+    snapped poses): FIST.x, a control riding with the chest (its location keyed: the fist's path IS its curve), and SHOULDER.x,
     a control riding with the chest (its location keyed in chest space, starting where the stance has the arm's top). The arm
     stands on the fist and aims its top at the shoulder control (Copy Location + Damped Track from the stance arm's own
     orientation in the chest, so its roll follows the chest). The bone's own keys are overridden."""
@@ -437,18 +437,30 @@ def arm_rig(side="R"):
         e.matrix_basis = local
         return e
 
+    # Changed in the session after the first build (2026-12-11), all needed to stop the arm flipping between keys:
+    # both controls ride with the chest (the fist is keyed in CHEST space too: convert a root-space target with the
+    # torso's matrix at that frame, and keep every key an arm's length, 2 studs, from its shoulder key); the aim is a
+    # Track To whose up axis is the chest's SIDE axis (the shoulder control turned 90 degrees about Y so its Z is the
+    # chest's X), since a Damped Track rolled and a Track To with the chest's Z as up flipped 180 degrees.
     arm0 = U.ARM0[part]
-    fist = empty("Fist." + side, base, Matrix.Translation(tuple(U.pt(U.T0 @ arm0, (0, -1, 0)))), 0.35, "CUBE")
+    fist = empty("Fist." + side, torso_part, Matrix.Translation(tuple(U.pt(arm0, (0, -1, 0)))), 0.35, "CUBE")
     shoulder = empty("Shoulder." + side, torso_part, Matrix.Translation(tuple(U.pt(arm0, (0, 1, 0)))), 0.25, "SPHERE")
+    shoulder.rotation_euler = (0.0, math.pi / 2, 0.0)
     for f in (0, END):
         fist.keyframe_insert("location", frame=f)
         shoulder.keyframe_insert("location", frame=f)
     ctl = empty("ArmCtl." + side, torso_part, bm(arm0 @ U.tr((0, -1, 0))))
     c = ctl.constraints.new("COPY_LOCATION")
     c.target = fist
-    c = ctl.constraints.new("DAMPED_TRACK")
-    c.target, c.track_axis = shoulder, "TRACK_Y"
-    p = empty("ArmPart." + side, ctl, Matrix.Translation((0, 1, 0)))
+    c = ctl.constraints.new("TRACK_TO")
+    c.target, c.track_axis, c.up_axis, c.use_target_z = shoulder, "TRACK_Y", "UP_X", True
+    # the roll the Track To leaves at the stance, taken back out so frame 0 is the stance arm exactly
+    bpy.context.scene.frame_set(0)
+    bpy.context.view_layer.update()
+    want = torso_part.matrix_world @ bm(arm0 @ U.tr((0, -1, 0)))
+    offset = ctl.matrix_world.inverted() @ want
+    offset.translation = Vector((0, 0, 0))
+    p = empty("ArmPart." + side, ctl, offset @ Matrix.Translation((0, 1, 0)))
     j = empty("ArmJoint." + side, p, JF[part][1])
     pb = rig().pose.bones[part]
     for old in [k for k in pb.constraints if k.name == "Arm rig"]:
