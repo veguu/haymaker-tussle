@@ -230,3 +230,21 @@ Keys cleared and rebuilt in `study/masterclass/out/bruiser/BrzUp_v4.blend` (rig:
 - Checks: knees 0; arm never through the body; arm in leg 0.04 at most (frame 10); smooth.py roughness 1.72,
   "stops" at 6 (the load reversing into the drive) and 16, 22 (the hit hold); bodystats lean 18, twist 40, head turn
   23 (flagged, under the pros: the planted feet cap the turn), shoulder slide 1.43.
+
+## The Bruiser stance remade (2026-12-11)
+The owner, on the v4 film: "ok i dont want the leg to be planted so much in front, looks like a step forward. legs should
+be more close. centered under the torso like a typical stance. can be a little front or a little back but nothing too
+much". Asked whether that meant the stance itself or only the uppercut, they picked "Change the stance".
+- New BrzStance legs from `study/masterclass/tools/bruiser_stance_v2.py` (the design is the legs as the game shows them,
+  after Core/Legs.bend; the clip values are searched so the game's bend lands on it, within 0.015). Feet: front sole
+  0.22 ahead of the hips, rear 0.51 behind, 1.04 apart across (old: 0.84 ahead, 0.46 behind, 1.46 across); sockets
+  under the torso; foot 0.37 behind the knee; lowest corners on the floor (old ones were 0.08 to 0.13 under).
+  Written to gold/anim/stance_bruiser.json, out/bruiser/stance_bent.json and BrzStance in AnimClipsKitStyles.luau
+  (frames 0, 66, 144; 66 keeps its old breathing difference). Torso, head and arms unchanged. NOT uploaded yet.
+- The uppercut re-keyed on it: the narrow stance lets the chest turn 20 away and 28 to 30 toward the target with the
+  legs within 5 degrees of their fore-aft planes; legs ride up at most 0.15; feet planted every frame. Contact clears
+  the head by 0.38, the left hand tucks to the chin without touching. Checks: knees 0, arms never through the body,
+  arm in leg 0.05 at most (frame 10), roughness 1.85, bodystats: leg gap 0.00 (was 0.49), twist 50, head 28, legs
+  differ 20 (flagged: both legs now stand alike), shoulder slide 1.38. lune run test: 957 passed, 0 failed.
+- Still to do for the stance: upload BrzStance; the other Bruiser clips (BrzHit1 and the rest) still start and end on
+  the OLD stance legs, so they will blend from the new stance at their start until they are redone.
