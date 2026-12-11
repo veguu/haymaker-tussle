@@ -307,3 +307,18 @@ Needed before building: 1, 2, 3, 4, 11. The rest have a default I will follow un
 14. **Upload?** May the bomb's mesh and texture go up to Roblox once you have signed off the blockout?
 15. **Colour in the blast?** Real explosion colours with the Trickster's colours only on the bombs (mine), or some gold and
     magenta sparks in the blast too?
+
+## Studio visit, 2026-12-11 (first part)
+
+- Uploaded to group 2970443, approved: TricksterBomb 131894934608775, TricksterFuse 113241231016096. In the place
+  under `ReplicatedStorage.HT_KitModels` (`TricksterBomb_Node`, `TricksterFuse_Node`), unlinked from the package,
+  anchored. The place is NOT saved yet (it also holds two other sessions' unsaved scripts).
+- Code written into the place with `tools/write_scripts.py` after `tools/sync_guard.py` (only files the guard cleared;
+  MapEnvironments and UltimateController hold other sessions' unsaved work and were left alone). A first test showed
+  the client failing to start: `Core.SwingSound` (committed, never put in the place) was missing. Added, and eight
+  scripts older than git brought up to date.
+- Play test on a frozen bot, set off 3 studs beside it: three own-hits on the bot at 0.62, 0.75, 0.88 s after the
+  press (planned 0.50, 0.65, 0.80 plus network delay), launches 0, 0, 55; the third threw it about 23 studs. Film:
+  `design/kits/out/trickster_bomb/first_play_test_real_speed.mp4` (set off near the arena's edge, so the roll left it).
+- Not done: the Roblox library sound search, the real blast from the shortlist, a clean film in mid-arena, and
+  judging the bombs' landing and fuses on screen (a client scan could not run in the background).
