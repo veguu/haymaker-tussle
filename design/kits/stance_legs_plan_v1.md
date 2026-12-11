@@ -66,3 +66,12 @@ Tempest first, as one complete example with its arms, and do the rest once it's 
 2. Width: may stance legs lean out to the sides in a wide A, as the pros' fighting stances do? That would override "legs
    never lean out to the sides" (2026-12-03) for stances only.
 3. Should the Tempest wait for this (my suggestion), or should I finish the K15f arm fix first?
+
+## 4. The owner's answers
+
+- 2026-12-11, "Yes, legs first": the Tempest arm fix waits for this.
+- 2026-12-11, "Yes, wide A": kit stance legs may spread out to the sides in a wide A, as the pros' fighting stances do.
+  This overrides "legs never lean out to the sides" (2026-12-03) for KIT STANCES ONLY; walks, punches and other moves
+  keep the old rule until he says otherwise. The width and lean for each kit come from step B's measurements, and go to
+  him as part of step C.
+- Still open: whether he sees the leg problem in play, in films, or both.
