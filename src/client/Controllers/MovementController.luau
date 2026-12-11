@@ -2030,7 +2030,7 @@ function MovementController:_bind(
 						perSpeed = pushing.perSpeed,
 					})
 					pushGraceUntil = now + dashCfg.PushOnset + PUSH_GRACE_SECONDS
-					fx:WallPushOff(hit.Position, hit.Normal, Vector3.new(dx, 0, dz))
+					fx:WallPushOff(hit.Position, hit.Normal, Vector3.new(dx, 0, dz), goingSpeed)
 					wantX, wantZ = Momentum.velocity(state, travelShare)
 				end
 			end

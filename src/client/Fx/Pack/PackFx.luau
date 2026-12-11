@@ -221,6 +221,17 @@ local EFFECTS: { [string]: Effect } = {
 		under = "Smoke",
 		glow = 0,
 	},
+	-- The wall push-off's ring (Fx/WallPushFx; design/push-dash-restart/wall-push-off-plan-draft.md), from Jinwoo's
+	-- pillar kick, IQxr7-rXtUk 3:37.926-3:38.051: the same original's six layers on its "Main" attachment, all of
+	-- them (Wind5, Wind44, Wind24, both "Transparenct Blast 5", Drawn Crescent). No tint, ramp or glow on purpose: the
+	-- artist's neutral grey added as light is the reference ring's soft pale wind. WallPushFx lays it on the wall
+	-- and sets its size, life and fade per play.
+	WallRing = {
+		file = "DustBlast",
+		scale = 1,
+		keep = { "wind", "blast 5", "drawn crescent" },
+		under = "Main",
+	},
 	-- ONE layer of "fancyslash" (its ground smoke, "Pure White Fog"): the low cold mist beside Frost's slide (KitFx
 	-- frostDash). The owner's pick from six fogs filmed along the real slide
 	-- (study/refs/vfx_specials/frost/mist_board/mist_board.jpg, A), 2026-12-06: "A follows the body"; then "A third
@@ -707,7 +718,7 @@ function PackFx.layer(name: string): ParticleEmitter?
 end
 
 --- An unparented copy of a whole effect, with all its edits, for a caller that builds its own rigs from its layers
---- (Fx/PushFloorFx). Nil if the effect's file is missing.
+--- (Fx/PushFloorFx, Fx/WallPushFx). Nil if the effect's file is missing.
 function PackFx.copy(name: string): Model?
 	local model = ready(name)
 	return if model then model:Clone() else nil

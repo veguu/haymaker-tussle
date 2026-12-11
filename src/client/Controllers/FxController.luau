@@ -42,6 +42,7 @@ local KitFx = require(script.Parent.Parent.Fx.Kits.KitFx)
 local Crater = require(script.Parent.Parent.Fx.Kits.Crater)
 local LandingFx = require(script.Parent.Parent.Fx.LandingFx)
 local PushFloorFx = require(script.Parent.Parent.Fx.PushFloorFx)
+local WallPushFx = require(script.Parent.Parent.Fx.WallPushFx)
 local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 
 local cfg = GameConfig.Effects
@@ -92,8 +93,8 @@ function FxController:KitSpecial(character: Model, skillId: string, way: Vector3
 end
 
 --- Whether the movement looks still waiting for their rebuild show (CombatConfig.Dash.MoveFxOn): the wall
---- push-off, the wall stick and the hard landing. The push dash's floor looks have their own switches
---- (MoveFxConfig KickDustOn, StreakOn, WakeOn, TurnBurstOn).
+--- stick and the hard landing. The push dash's floor looks and the wall push-off have their own switches
+--- (MoveFxConfig KickDustOn, StreakOn, WakeOn, TurnBurstOn; WallPushRingOn, WallPushShadeOn, WallPushRemnantOn).
 local function moveFxOn(): boolean
 	return ((CombatConfig :: any).Dash.MoveFxOn or 0) >= 0.5
 end
@@ -104,6 +105,8 @@ end
 
 -- When each body's last push dash started, so a turn burst only follows a push.
 local pushedAt: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
+-- When each body last pushed off a wall, so the same kick never also sets off a turn burst.
+local pushedOffAt: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
 
 --- `pushDash`: this is a push dash (design/push-dash-plan.md), whose own kick-off dust (FxController:PushFloor)
 --- may stand in for DashFx's drawn puff.
@@ -551,18 +554,25 @@ function FxController:CameraKick(size: number)
 	end)
 end
 
---- THE WALL PUSH-OFF (design/push-dash-plan.md): a push dash kicked off a wall at `at` (its face along `normal`),
---- leaving along `way`. A white shockwave off the wall, grit thrown from it, a hard gust of sound.
-function FxController:WallPushOff(at: Vector3, normal: Vector3, way: Vector3)
-	if moveFxOn() then
-		local off = at + normal * 0.5
-		AirFx.boom(off, way, 1, 1)
-		Crater.throw(off, 4, 22, 0.6)
-		AirFx.puff(off, normal, 0.8, 0.8)
-	end
+--- THE WALL PUSH-OFF (design/push-dash-restart/wall-push-off-plan-draft.md): the local body's push dash kicked off a
+--- wall at `at` (its face along `normal`), leaving along `way`, having met it at `arrival` studs/s. A soft pale ring
+--- of wind lying flat on the wall beside the body, sized by the arrival (Fx/WallPushFx; its switches are in
+--- MoveFxConfig), and a hard gust of sound. Only the pusher's own client sees it: the push-off has no remote.
+function FxController:WallPushOff(at: Vector3, normal: Vector3, way: Vector3, arrival: number?)
 	local mine = Players.LocalPlayer.Character
 	local root = mine and mine:FindFirstChild("HumanoidRootPart")
-	if root and root:IsA("BasePart") then
+	if mine and root and root:IsA("BasePart") then
+		pushedOffAt[mine] = os.clock()
+		local velocity = root.AssemblyLinearVelocity
+		local spec = {
+			at = at,
+			normal = normal,
+			from = root.Position,
+			way = way,
+			arrival = arrival or Vector3.new(velocity.X, 0, velocity.Z).Magnitude,
+		}
+		-- in its own thread: called from the movement step, so a cosmetic error can never stop the push-off
+		task.spawn(WallPushFx.play, spec)
 		Sfx.play("dash", root, PITCH_VARY, { pitch = 0.95, volume = 0.9, cut = 0.45 })
 	end
 	self:CameraKick(0.35)
@@ -579,6 +589,9 @@ function FxController:TurnBurst(character: Model, _degrees: number, oldWay: Vect
 	end
 	if os.clock() - (pushedAt[character] or -math.huge) > MoveFxConfig.TurnAfterPushSeconds then
 		return
+	end
+	if os.clock() - (pushedOffAt[character] or -math.huge) < MoveFxConfig.WallPushHoldsTurn then
+		return -- the turn of a wall push-off, which has its own look
 	end
 	local root = character:FindFirstChild("HumanoidRootPart")
 	if not root or not root:IsA("BasePart") then
@@ -1335,6 +1348,7 @@ function FxController:KnitInit()
 	task.spawn(AirFx.preload)
 	task.spawn(LandingFx.preload)
 	task.spawn(PushFloorFx.preload)
+	task.spawn(WallPushFx.preload)
 	task.spawn(DrawnImpact.preload) -- the ultimate's drawn impact frames (kits-8c: first-shown images drew blank)
 end
 

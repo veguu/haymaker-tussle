@@ -251,7 +251,7 @@ local CombatConfig = {
 		PushFastShare = 1.5,
 		-- THE WALL PUSH-OFF (2026-12-07, the owner: "Build all six"; the Igris pillar kick). A pushed body still in its
 		-- fast part that meets a wall while you steer away from it is pushed off the wall that way, at the push's top
-		-- speed times WallPushKeep, with a white shockwave at the wall. WallPushes per dash.
+		-- speed times WallPushKeep, with a ring of wind on the wall (Fx/WallPushFx). WallPushes per dash.
 		WallPushOn = 1,
 		WallPushKeep = 0.9,
 		WallPushMinDot = 0.25, -- how far away from the wall the keys must point (0 along it, 1 straight out)
@@ -262,10 +262,10 @@ local CombatConfig = {
 		-- MoveFxConfig.TurnBurstOn). Seen by everyone.
 		-- The push dash's floor looks (kick-off dust, floor line and wake, turn burst) were rebuilt 2026-12-11 with
 		-- their own switches in MoveFxConfig; the old FloorStreak switch here went with the leg ribbons.
-		-- THE MOVEMENT LOOKS STILL WAITING FOR THEIR REBUILD (wall push-off, wall stick, hard landing). OFF
-		-- (2026-12-07): the review failed the push-off and landing looks (a shockwave edge-on to the wall, not built
-		-- from their references) and the wall stick read as stopped, not slammed. Their sounds and camera kicks
-		-- stay; the looks come back rebuilt from the references.
+		-- The wall push-off's look was rebuilt 2026-12-11 (Fx/WallPushFx) with its own switches in MoveFxConfig.
+		-- THE MOVEMENT LOOKS STILL WAITING FOR THEIR REBUILD (wall stick, hard landing). OFF (2026-12-07): the
+		-- review failed the landing look (not built from its references) and the wall stick read as stopped, not
+		-- slammed. Their sounds and camera kicks stay; the looks come back rebuilt from the references.
 		MoveFxOn = 0,
 		TurnBurstDegrees = 30,
 		TurnBurstSeconds = 0.25,

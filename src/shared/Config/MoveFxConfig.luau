@@ -91,4 +91,31 @@ return {
 	TurnRaySizeHeavy = 1.9,
 	TurnRayBrightness = 4,
 	TurnRayLift = 0.45, -- studs above the floor: ankle height, never a punch's torso height
+
+	-- THE WALL PUSH-OFF (Fx/WallPushFx, rebuilt 2026-12-11 from IQxr7-rXtUk 3:37.884-3:38.301, Jinwoo's pillar kick;
+	-- design/push-dash-restart/wall-push-off-plan-draft.md). A soft pale ring of wind lying flat on the wall where the
+	-- body kicked off, made of the WindAndSmokeOS original's six "Main" layers (PackFx WallRing), with a faint matte
+	-- shade under it so it reads on pale stone, and a thin remnant stroke after it. Its own switches (1 on, 0 off),
+	-- apart from CombatConfig.Dash.MoveFxOn. STARTING VALUES: the Studio visit measures size, turn and brightness.
+	WallPushRingOn = 1, -- the ring's switch
+	WallPushShadeOn = 1, -- the matte shade under it (not in the reference: the pale-stone necessity, owner question 1)
+	WallPushRemnantOn = 0, -- the remnant stroke: off until the owner has seen the ring alone (owner question 9)
+	-- Arrival speed (studs/s) for the biggest, plainest ring; the smallest is at the slowest a push-off can happen,
+	-- Movement.RunSpeed x Dash.PushFastShare (75). The reference size (multiplier 1) falls at about 100.
+	WallPushFullSpeed = 115,
+	WallPushRingSize = 3.75, -- particle Size of the full ring at the reference size: drawn 7.5 studs across
+	WallPushRingStart = 0.6, -- share of the full size the ring is born at (the reference's first frame)
+	WallPushRingSpread = 0.5, -- times the artist's size envelope: strokes within +-20 % of the radius, one band
+	WallPushRingSeconds = 0.16, -- the ring's life, +-0.02 (the reference's is gone by 0.15 s)
+	WallPushRingBright = 1, -- times the artist's own Brightness
+	WallPushRingGap = 0.4, -- studs off the wall's face
+	WallPushShadeOpacity = 0.3, -- the shade's opacity at birth (0.2 if it greys the white on dark walls)
+	WallPushRemnantSize = 1.8, -- particle Size of the remnant stroke at the reference size (about 2.35 studs tall)
+	WallPushRemnantSeconds = 0.35,
+	WallPushRemnantTurn = 0, -- degrees: the texture's own lean, so the stroke opens toward the leave side (measured)
+	WallPushFaintBelow = 0.75, -- under this FxKit.QUALITY the two faintest ring layers are skipped
+	WallPushHoldsTurn = 0.35, -- seconds after a push-off in which no turn burst fires for the same body
+	-- Fitting the ring so no floor, side wall or ceiling cuts it (Core/WallRingFit): clearance, most lift, most
+	-- sideways shift (studs), and the smallest it may be shrunk to (share of its size).
+	WallPushFit = { Clear = 0.3, MaxLift = 2, MaxShift = 1.5, Least = 0.6 },
 }

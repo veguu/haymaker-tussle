@@ -25,13 +25,25 @@ function MoveFxScale.ofShare(cfg: Config, share: number): (number, number)
 	return lerp(cfg.SmallSize, cfg.BigSize, t), lerp(cfg.FaintShow, cfg.FullShow, t)
 end
 
+--- Size and visibility for a body moving at `speed` studs a second, over a speed window of the effect's own:
+--- smallest and faintest at `slow`, biggest and plainest at `fast`. A window with no width (or turned round) is a
+--- step at `fast`.
+function MoveFxScale.ofSpeedBetween(
+	cfg: Config,
+	slow: number,
+	fast: number,
+	speed: number
+): (number, number)
+	local span = fast - slow
+	if span <= 0 then
+		return MoveFxScale.ofShare(cfg, if speed >= fast then 1 else 0)
+	end
+	return MoveFxScale.ofShare(cfg, (speed - slow) / span)
+end
+
 --- Size and visibility for a body moving at `speed` studs a second.
 function MoveFxScale.ofSpeed(cfg: Config, speed: number): (number, number)
-	local span = cfg.FastSpeed - cfg.SlowSpeed
-	if span <= 0 then
-		return MoveFxScale.ofShare(cfg, if speed >= cfg.FastSpeed then 1 else 0)
-	end
-	return MoveFxScale.ofShare(cfg, (speed - cfg.SlowSpeed) / span)
+	return MoveFxScale.ofSpeedBetween(cfg, cfg.SlowSpeed, cfg.FastSpeed, speed)
 end
 
 --- Where `value` sits between `least` (0) and `most` (1), kept inside 0 to 1. A value that is not a number
