@@ -232,3 +232,66 @@ Look at the film from the game camera at real speed, and at the side film, besid
 - Keep the foot spots, so nothing else has to be re-keyed; this plan assumes it.
 - Once the stance is agreed, the same footage can serve the Tempest's block and its dash later. That is a suggestion
   only, not part of this piece.
+
+## 10. Amendment after K13 (2026-12-11): what the plan missed
+
+**How the build went.** K9 was the first build of this plan. The owner liked it, but said: "i think its a little too
+exaggerated and bouncy. looks like some hyper kid". The reviewer said to restart it. K13 was the calmer rebuild. It also
+failed review, and the owner said "Restart" on 2026-12-11. K13's motion was right: no cornered landing, a level head,
+a forearm clear of the chin and even bounces. Its body layout was the old one, and that is where it failed. The weight
+sat 74 to 78 % on the front foot. The front leg leaned 5 to 7 degrees. The lead arm's shoulder half sat inside the
+torso, up to 0.31 studs deep. The front/back rock was 0.03 studs, too small to see. The dip, 0.09, read as breathing.
+
+**Why it failed as a whole.** The plan asked for four things that R6 cannot give together, and nobody checked that
+before keying:
+- both legs leaning well forward (8 to 12 and 12 to 18 degrees);
+- a chest leaning forward 3 to 6 degrees;
+- a torso turned side-on;
+- the weight even or slightly back.
+
+R6 legs are rigid blocks 2 studs long. Each degree of forward lean moves that leg's top, and so the hips, ahead of its
+foot: at 10 degrees that is 0.35 studs, at 15 degrees 0.52. With both legs leaning that far, the hips sit about 0.45
+ahead of the midpoint between the feet. To bring the mass centre back to the middle, the upper body would then have to
+sit half a stud behind the hips, which means leaning back hard. A forward-leaning chest moves it the other way. So
+the weight targets and the lean targets pulled against each other. The builds kept the leans close to the plan and
+gave up the weight.
+
+**What wins.** Taekwondo's point is a front leg free to kick, so an even weight matters most. The soft-knee look comes
+second, and the chest lean last. The revised targets, measured on frame 0 before any motion is keyed:
+
+- **Weight.** The front foot carries 45 to 55 % across the loop, from the same mass check as before (`stance_check.py`).
+- **Front leg.** It leans forward 2 to 5 degrees, nearly upright, and is never behind upright (the knee rule). This is
+  the K9 look the owner liked: about 3 degrees there.
+- **Rear leg.** It carries the bent-knee read, leaning 10 to 15 degrees.
+- **Side lean.** Neither leg leans sideways more than 3 degrees from behind.
+- **Hip points.** They are wherever the two legs meet the torso without leaning sideways. They are found on frame 0,
+  not carried over from K9 or K13.
+- **Chest.** Upright, from 2 degrees forward to 3 degrees back. Real WT fighters stand tall, and many sit back a
+  little (seen in the footage).
+- **Head.** Level with the eyes on the target. It is the upper body's highest mass, so carrying it over the hips or a
+  touch behind is the main lever on the weight.
+- **Lead (left) arm.** No part of it is inside the torso. This is checked by volume (`armtorso.py`: 0 %), not by
+  `smooth.py`, which missed it. The hand is at stomach to lower chest height and forward of the body. From the game
+  camera it reads as a hand and forearm reaching toward the target, not as a block coming out of the shoulder.
+- **Rear (right) hand.** At the jaw and clear of it, as in K13, which passed.
+- **The rock.** It must be visible. At the first low the weight goes forward, to about 55 %. At the second it goes
+  back, to about 45 %. The torso is about 0.10 to 0.15 studs further forward at the first low than at the second.
+- **The bounce depth.** The dip is 0.11 to 0.13 studs. That is a third of the way back from K13's 0.09 toward K9's
+  0.18 (following "do not jump to extremes"): visible as a bounce, still well short of the "hyper kid" version.
+- **The bounce's spring.** The body turns quicker at the low than at the top, like pushing off the balls of the feet.
+  This is keyed with shorter f-curve handles at the lows and longer ones at the tops, and never with a corner: the
+  worst one-frame acceleration stays far below K9's 115.
+- **Timing.** The loop stays at 72 frames, a bounce every 0.6 s, as K13 had it. That is my answer to "too bouncy". It
+  changes this plan's 0.5 s, and it is flagged to the owner.
+
+**Method change.** Frame 0 is posed and measured on its own first. All the targets above are checked together, plus
+the knee rule, the leg gap, the toes and the floor. No motion is keyed until frame 0 passes all of them. The two lows
+are then posed and measured the same way, and only then is the loop keyed between them. Nothing is carried over from
+K9 or K13's numbers, apart from the foot spots, the toes and the rear hand's position, which passed.
+
+**Acceptance check additions.**
+- The front share stays at 0.45 to 0.55 in every frame.
+- Leg leans: front 2 to 5 degrees, rear 10 to 15.
+- The arm-in-torso volume is 0 % in every frame.
+- The two lows visibly differ: forward, then back.
+- From the game camera, the head's bounce is visible at real speed, without looking hyper.
