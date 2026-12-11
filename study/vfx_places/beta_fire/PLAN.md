@@ -52,3 +52,7 @@ is not white (a separate question). Stopped here instead of stacking changes.
 
 **Seen in passing (not judged):** the fist fire is a white ball in this lighting. The game's own Lighting may differ;
 check it in a real Flashover take before calling it a problem.
+
+**Owner's verdict (2026-12-11):** "not sure which is better between B and A, C looks bad tho. not sure how to tell the
+others tho". So: A and B can't be told apart at default strength (matches my read); the upward-flowing warp (C) looks
+bad on this fire. For this fist fire only; not a rule about warp.
