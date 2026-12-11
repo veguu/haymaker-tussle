@@ -473,11 +473,15 @@ local SoundBank: { [string]: Entry } = {
 		name = "speed woosh compressed cloth sfx dash",
 		creator = "Axellatic",
 	},
-	["trick_pops"] = {
-		takes = { { id = 114395402804492, length = 1.8, start = 0, volume = 0.85 } },
+	-- One bomb of the Trickster's Roll going off, played at that bomb in 3D, once per bomb (each cuts the last one's
+	-- tail). The firecrackers' trick_pops went with them (design/kits/plans_v2/trickster_bombs_plan_v1.md, section 5).
+	-- STAND-IN until the owner's blind round picks the real one: boom_mid's recording, which reads as weight, not as
+	-- a bomb. Not fire_blast or its family (the Inferno's).
+	["trick_bomb"] = {
+		takes = { { id = 1837830667, length = 3.14, start = 0.045, volume = 0.8 } },
 		looped = false,
-		name = "HT trick_pops (Trickster Flip firecrackers)",
-		creator = "Haymaker Tussle (Adobe Firefly)",
+		name = "STAND-IN BOOM-Mid Boom 07 (Trickster Roll bomb, until the sound round)",
+		creator = "APMOfficial",
 	},
 	-- 2026-12-06: the Firefly whoosh (marked "bad") swapped for combat_weapon_whoosh4, marked "good" when heard blind FOR
 	-- this role (sort-game_kits-22). Its recording is about 8 dB louder than the old one, hence the lower volume.

@@ -31,6 +31,7 @@ local RunService = game:GetService("RunService")
 
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local Abilities = require(ReplicatedStorage.Shared.Config.Abilities)
+local BombDrop = require(ReplicatedStorage.Shared.Core.BombDrop)
 local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local KitThrow = require(ReplicatedStorage.Shared.Core.KitThrow)
@@ -199,8 +200,13 @@ function SpecialService:Cancel(character: Model, why: string?)
 	-- not an ordinary hit on the thrower: a released projectile is on its own)
 	if why == nil or why == "cancelled" then
 		for released, owner in loose do
-			if owner == character then
+			if owner == character and not released.cancelled then
 				released.cancelled = true
+				-- The Trickster's bombs are drawn on every screen until they go off: tell them the rest are defused, or
+				-- every client would still show them blowing up and hitting nobody.
+				if released.id == "FlipTrap" then
+					self._ended:FireAllClients(character, released.id, "defused")
+				end
 			end
 		end
 	end
@@ -1154,33 +1160,48 @@ function SpecialService:KnitStart()
 		})
 	end
 
-	-- TRICKSTER T. The flip is the client's; firecrackers pop where it took off.
+	-- TRICKSTER T. The roll is the client's; bombs drop where it set off and go off one after another (Core/BombDrop:
+	-- where they fall and when, the same rule every client draws them with).
 	run.FlipTrap = function(cast, character, _flat, _aim, cfg)
-		local spot = cast.from
+		local from = cast.from
+		local pressed = os.clock()
 		-- the dive dodges every hit in the middle of the roll (timed from the press, as the client's roll is)
 		combat:Dodge(character, cfg.DodgeFrom, cfg.DodgeSeconds)
-		if not spot or not hold(cast, character, cfg.Startup) then
+		if not from or not hold(cast, character, cfg.Startup) then
 			return
 		end
 		detach(cast, character)
 		-- The trap is on its own once laid: only a counter (which cancels the cast) defuses it.
-		task.wait(cfg.Fuse)
-		for pop = 1, cfg.Pops do
+		local bombs = cfg.Bombs
+		local floor = workspace:Raycast(
+			from + Vector3.yAxis * 2,
+			Vector3.new(0, -bombs.FloorReach, 0),
+			solidParams()
+		)
+		local floorY = if floor then floor.Position.Y else nil
+		for index = 1, cfg.Pops do
+			task.wait(math.max(pressed + BombDrop.bangAt(cfg, index) - os.clock(), 0))
 			if cast.cancelled then
 				return
 			end
-			local last = pop == cfg.Pops
-			for _, hit in around(character, spot, cfg.Radius, cfg.Tall) do
-				strike(cast, character, hit.model, hit.out, {
-					launch = if last then cfg.LastLaunch else 0,
-					up = if last then cfg.LastUp else 0,
-					hitstun = if last then cfg.LastHitstun else cfg.Hitstun,
-					stagger = if last then cfg.LastStagger else cfg.Stagger,
-					gain = cfg.Gain,
-				})
-			end
-			if not last then
-				task.wait(cfg.PopSeconds)
+			local last = index == cfg.Pops
+			local centre = Vector3.new(
+				from.X,
+				BombDrop.blastY(cfg, index, from.Y, floorY, workspace.Gravity),
+				from.Z
+			)
+			for _, hit in around(character, centre, cfg.Radius, cfg.Tall) do
+				if not covered(centre, hit.at) then
+					strike(cast, character, hit.model, hit.out, {
+						launch = if last then cfg.LastLaunch else 0,
+						up = if last then cfg.LastUp else 0,
+						hitstun = if last then cfg.LastHitstun else cfg.Hitstun,
+						stagger = if last then cfg.LastStagger else cfg.Stagger,
+						gain = cfg.Gain,
+						-- the blast is its hit on screen: no punch burst or punch sound on top (plan section 5)
+						ownHit = true,
+					})
+				end
 			end
 		end
 	end

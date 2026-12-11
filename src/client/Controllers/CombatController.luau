@@ -968,7 +968,7 @@ function CombatController:KnitStart()
 	)
 
 	confirmed.OnClientEvent:Connect(
-		function(attacker: Model, target: Model, strength: number, step: number?)
+		function(attacker: Model, target: Model, strength: number, step: number?, ownHit: boolean?)
 			if FeelTap.on then
 				FeelTap.note("recv", {
 					remote = "HitConfirmed",
@@ -981,6 +981,13 @@ function CombatController:KnitStart()
 			-- Hit while charging: the charge is gone (the server drops it too).
 			if target == player.Character and charge then
 				dropCharge(target, true)
+			end
+			if ownHit == true and target and target.Parent then
+				-- A special whose effect is its hit (the Trickster's bombs): the body flinches now, with no punch
+				-- burst, punch sound or freeze on the attacker, who is somewhere else (plan: trickster_bombs_plan_v1.md).
+				flash(target)
+				anim:HitLanded(nil, target, strength, nil, nil, false)
+				return
 			end
 			if target and target.Parent then
 				-- What this screen already showed at the contact isn't shown again.

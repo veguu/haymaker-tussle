@@ -78,8 +78,8 @@ them cannot be heard at all:
   in it. Only the camera kicks.
 - The Frost Ice Wall's spikes breaking 1.5 s after they rise. Nothing in the Frost effects plays a sound.
 
-**5. Two placement faults.** `trick_pops` plays attached to nothing, so the Trickster's trap is heard at full level
-across the whole map, wherever it went off. As real bombs it should sit where they explode. `bruiser_tackle`, the
+**5. Two placement faults.** `trick_pops` played attached to nothing, so the Trickster's trap was heard at full level
+across the whole map, wherever it went off. Fixed 2026-12-11 with the bombs: `trick_bomb` plays at each bomb. `bruiser_tackle`, the
 shoulder's thud, plays when the shoulder drives off, hit or miss. The code says no contact cue reaches the client, so
 a missed Tackle still thuds.
 
@@ -216,9 +216,10 @@ the press. At 0.3 s, at the stomp, ONE `ice_wall` (1.45 s) plays for the whole r
 1.5 s and break in silence. `ice_wall` was marked bad ("no impact"). The moment is "a stomp that bursts a wall of ice
 out of the floor", one sound with a hard start. Search words: "ice", "ice break", "ice burst", "earth wall".
 
-**Trickster, Flip Trap (T).** `dash` plays at pitch 1.6 at the press, for the dive roll (0.22 s). The trap goes off at
-0.50, 0.58 and 0.66 s, and `trick_pops` (1.8 s) plays once at the first pop, flat across the map (finding 5). The
-bombs decision is above.
+**Trickster, Flip Trap (T).** `dash` plays at pitch 1.6 at the press, for the dive roll (0.22 s). Since 2026-12-11
+three bombs go off at 0.50, 0.65 and 0.80 s, each with `trick_bomb` played in 3D at that bomb (pitch varied 4 %), each
+fading the last one's tail over 0.08 s; a stand-in recording until the round. The bomb hits play no `m1_hit` on the
+victim (the blast is the hit). A quiet fuse hiss is agreed, not yet sourced.
 
 **Trickster, Feint (R).** It is silent while the afterimage taunts (0.12 s plus 0.3 s). If somebody attacks into it,
 `trick_whoosh` (combat_weapon_whoosh4, the owner's pick, 0.46 s) plays as he blinks behind them, and 0.08 s later

@@ -189,7 +189,7 @@ Abilities.Kits = {
 		mobility = {
 			id = "FlipTrap",
 			name = "Roll",
-			blurb = "A low roll the way you're moving (back if you aren't). Firecrackers pop where you set off.",
+			blurb = "A low roll the way you're moving (back if you aren't). Three bombs drop where you set off and go off one after another.",
 			built = true,
 		},
 		attack = {

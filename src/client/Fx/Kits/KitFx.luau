@@ -13,8 +13,10 @@ local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
+local BombDrop = require(ReplicatedStorage.Shared.Core.BombDrop)
 local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local Lib = require(ReplicatedStorage.Shared.Config.VfxLibrary)
 local Sfx = require(ReplicatedStorage.Shared.Sfx)
@@ -25,6 +27,7 @@ local DashFx = require(script.Parent.Parent.DashFx)
 local StepBurstFx = require(script.Parent.Parent.StepBurstFx)
 local Tornado = require(script.Parent.Tornado)
 local FrostFx = require(script.Parent.Parent.FrostFx)
+local KitModels = require(script.Parent.Parent.KitModels)
 local M1Fx = require(script.Parent.Parent.M1.M1Fx)
 local PackFx = require(script.Parent.Parent.Pack.PackFx)
 local Sets = require(script.Parent.KitM1Sets)
@@ -877,83 +880,274 @@ local function feintEvade(character: Model, foeAt: Vector3)
 	end)
 end
 
-local function flipTrap(_character: Model, root: BasePart, _look: Vector3)
-	local cfg = specials.FlipTrap
-	local at = floorAt(root.Position) + UP * 0.6
-	sound("dash", root, { pitch = 1.6, volume = 0.7 })
-	burst("FlipTrap", CFrame.new(at), {
+-- ---- TRICKSTER T: the Roll's bombs (design/kits/plans_v2/trickster_bombs_plan_v1.md) ---------------------------------
+-- The owner, 2026-12-11: "round bombs", "three the same", 0.15 s apart. Three bombs leave a hand low by the hip in the
+-- startup, fall (Core/BombDrop, the rule the server hits by), bounce once and sit in a row across the roll. Each fuse
+-- burns down at one speed with a spark on its tip, so the shortest goes first; when its spark reaches the bomb, it goes
+-- off. The bombs are drawn from the Blender model in the place (HT_KitModels.TricksterBomb and TricksterFuse); until it is
+-- there, plain stand-ins show where they are. The blast is a STAND-IN too, until its pack entry is built in Studio from
+-- the reference (plan section 4); the sound, trick_bomb, is a stand-in until the owner's round.
+
+-- Bombs laid and not yet gone off, per Trickster, so a counter can put them out on every screen (KitFx.play
+-- "FlipTrapDefused").
+type Bomb = { body: BasePart, fuse: BasePart, spark: ParticleEmitter, tip: Attachment, gone: boolean }
+local laidBombs: { [Model]: { Bomb } } = {}
+
+local BOMB_COLLAR = 0.12 -- the model's collar above its ball (studs; the stand-in ball has none)
+local BOMB_SPREAD_SECONDS = 0.12 -- from the hand into their row, as they fall
+local BOMB_HAND_SIDE = 0.9 -- the hand they leave is this far to the right of the root
+local STANDIN_CORD = 0.07
+local STANDIN_COLOUR = Color3.fromRGB(45, 40, 52)
+local BLAST_FIRE =
+	{ Color3.fromRGB(255, 250, 220), Color3.fromRGB(255, 130, 30), Color3.fromRGB(170, 40, 15) }
+local BLAST_SMOKE = { Color3.fromRGB(40, 38, 42), Color3.fromRGB(120, 118, 120) }
+
+local function hidden(part: BasePart)
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CanTouch = false
+	part.CastShadow = false
+	part.CFrame = CFrame.new(0, -1000, 0)
+end
+
+-- A bomb's body and its fuse, from the model when it is in the place, else plain stand-ins. Returns the body, its
+-- height, the fuse and the fuse's cross-section (it is stretched to its length every frame).
+local function bombPieces(size: number): (BasePart, number, BasePart, Vector3)
+	local body: BasePart
+	local tall: number
+	if KitModels.has("TricksterBomb") then
+		local part, full = KitModels.piece("TricksterBomb", size + BOMB_COLLAR)
+		body, tall = part, full.Y
+	else
+		local ball = Instance.new("Part")
+		ball.Name = "TricksterBomb (stand-in)"
+		ball.Shape = Enum.PartType.Ball
+		ball.Size = Vector3.one * size
+		ball.Material = Enum.Material.SmoothPlastic
+		ball.Color = STANDIN_COLOUR
+		hidden(ball)
+		ball.Parent = workspace
+		body, tall = ball, size
+	end
+	local fuse: BasePart
+	local section: Vector3
+	if KitModels.has("TricksterFuse") then
+		local part, full = KitModels.piece("TricksterFuse", 1)
+		fuse, section = part, full
+	else
+		local cord = Instance.new("Part")
+		cord.Name = "TricksterFuse (stand-in)"
+		cord.Material = Enum.Material.SmoothPlastic
+		cord.Color = Color3.fromRGB(70, 60, 50)
+		hidden(cord)
+		cord.Parent = workspace
+		fuse, section = cord, Vector3.new(STANDIN_CORD, 1, STANDIN_CORD)
+	end
+	return body, tall, fuse, section
+end
+
+local function fuseSpark(fuse: BasePart): (ParticleEmitter, Attachment)
+	local tip = Instance.new("Attachment")
+	tip.Name = "Tip"
+	tip.Parent = fuse
+	local spark = M1Fx.emitter(
 		L({
-			name = "laid sparks",
-			tex = Lib.VsSparkles,
-			size = { { 0, 0.6 }, { 1, 0 } },
-			life = { 0.45 },
-			count = 5,
+			name = "fuse spark",
+			tex = Lib.LibSpark,
+			size = { { 0, 0.35 }, { 1, 0 } },
+			life = { 0.1, 0.2 },
+			loop = 45,
 			colour = "hot",
+			bright = 6,
+			emit = 1,
+			speed = { 3, 6 },
+			drag = 3,
+			spread = { 60, 60 },
+			accel = Vector3.new(0, -20, 0),
+			world = true, -- the sparks stay where they flew, as the bomb falls
+		}),
+		paletteOf("FlipTrap"),
+		1,
+		1
+	)
+	spark.Parent = tip
+	spark.Enabled = true
+	return spark, tip
+end
+
+-- STAND-IN BLAST (plan section 4 is the real one): a solid flash ball, the white floor ring out to the blast's reach,
+-- a short fire flash and dark smoke that outgrows it, all in real explosion colours.
+local function bombBlast(at: Vector3, floorY: number?)
+	local cfg = specials.FlipTrap
+	burst("FlipTrap", CFrame.new(at + UP * 0.8), {
+		L({
+			name = "flash ball",
+			tex = Lib.Flare134New,
+			size = { { 0, 3 }, { 1, 4 } },
+			life = { 0.05 },
+			over = { BLAST_FIRE[1], BLAST_FIRE[1] },
 			bright = 5,
 			emit = 1,
-			speed = { 1, 3 },
-			spread = { 90, 90 },
+			z = 2,
 		}),
 		L({
-			name = "fuse",
-			tex = Lib.LibSpark,
-			size = { { 0, 0.3 }, { 1, 0 } },
-			life = { cfg.Fuse },
+			name = "fire (stand-in)",
+			tex = Lib.SmokePuffRing,
+			size = { { 0, 3 }, { 0.4, 9 }, { 1, 11 } },
+			life = { 0.35, 0.45 },
 			count = 3,
-			colour = "hot",
-			bright = 8,
-			emit = 1,
-			speed = { 4, 8 },
-			drag = 2,
-			spread = { 40, 40 },
-			accel = Vector3.new(0, -15, 0),
+			over = BLAST_FIRE,
+			bright = 3,
+			emit = 0.8,
+			speed = { 2, 5 },
+			drag = 4,
+			spread = { 80, 80 },
+			rot = { 0, 360 },
+			z = 1,
 		}),
-	}, 1, nil, cfg.Startup + cfg.Fuse + 0.1)
-	for pop = 1, cfg.Pops do
-		later(cfg.Startup + cfg.Fuse + (pop - 1) * cfg.PopSeconds, function()
-			local last = pop == cfg.Pops
-			local jitter = Vector3.new(math.random() - 0.5, 0, math.random() - 0.5)
-				* (if last then 0 else 4)
-			burst("FlipTrap", CFrame.new(at + jitter + UP * 0.6), {
-				flash(if last then 5 else 3),
-				L({
-					name = "pop",
-					tex = Lib.VsSparkles,
-					size = if last then 5 else 3,
-					life = { 0.25 },
-					colour = if pop % 2 == 0 then "light" else "hot",
-					bright = 5,
-					emit = 1,
-					z = 1,
-				}),
-				L({
-					name = "pop star",
-					tex = Lib.Star149,
-					size = { { 0, if last then 3 else 2 }, { 1, 0 } },
-					life = { 0.12 },
-					colour = "hot",
-					bright = 7,
-					emit = 1,
-					rot = { 0, 90 },
-					z = 1.2,
-				}),
-				L({
-					name = "pop smoke",
-					tex = Lib.SmokePuffRing,
-					size = if last then 4 else 2.5,
-					life = { 0.45 },
-					colour = "deep",
-					bright = 0.9,
-					emit = 0,
-					z = -0.3,
-				}),
-				sparks(Lib.VsConfetti, if last then 12 else 5, 22, "light"),
-			}, 1, nil, 0.6)
-			if pop == 1 then
-				-- one sound holds all the pops
-				sound("trick_pops", nil)
+		L({
+			name = "smoke (stand-in)",
+			tex = Lib.SmokePuffRing,
+			size = { { 0, 4 }, { 0.5, 12 }, { 1, 15 } },
+			life = { 1.0, 1.4 },
+			count = 3,
+			over = BLAST_SMOKE,
+			bright = 0.9,
+			emit = 0,
+			transp = { { 0, 0.2 }, { 0.6, 0.5 }, { 1, 1 } },
+			speed = { 3, 6 },
+			drag = 3,
+			spread = { 70, 70 },
+			rot = { 0, 360 },
+			z = 0.5,
+		}),
+	}, 1, nil, 1.6)
+	if floorY then
+		burst("FlipTrap", CFrame.new(at.X, floorY + 0.15, at.Z), {
+			groundRing(Lib.VsRingShock, 1, cfg.Radius * 2, "white", 0.25),
+		}, 1, nil, 0.8)
+	end
+end
+
+local function flipTrap(character: Model, root: BasePart, look: Vector3)
+	local cfg = specials.FlipTrap
+	local bombs = cfg.Bombs
+	local gravity = workspace.Gravity
+	local from = root.Position
+	local floor = FxKit.floorUnder(from + UP * 2, bombs.FloorReach)
+	local floorY = if floor then floor.Y else nil
+	local across = look:Cross(UP)
+	across = if across.Magnitude > 0.01 then across.Unit else Vector3.xAxis
+	local hand = Vector3.new(from.X, 0, from.Z) + across * BOMB_HAND_SIDE
+	sound("dash", root, { pitch = 1.6, volume = 0.7 })
+
+	local laid: { Bomb } = {}
+	local tall: { number } = {}
+	local sections: { Vector3 } = {}
+	for index = 1, cfg.Pops do
+		local body, height, fuse, section = bombPieces(bombs.Size)
+		local spark, tip = fuseSpark(fuse)
+		spark.Enabled = false
+		laid[index] = { body = body, fuse = fuse, spark = spark, tip = tip, gone = false }
+		tall[index] = height
+		sections[index] = section
+	end
+	laidBombs[character] = laid
+
+	local function remove(bomb: Bomb)
+		bomb.gone = true
+		bomb.spark.Enabled = false
+		bomb.body:Destroy()
+		-- the fuse keeps its last sparks a moment (they are in the world, but their emitter is on the fuse)
+		Debris:AddItem(bomb.fuse, 0.3)
+		bomb.fuse.Transparency = 1
+	end
+
+	-- Where every bomb is, each frame: falling from the hand into its row, bouncing, sitting; the fuse burning down.
+	local lastBang = BombDrop.bangAt(cfg, cfg.Pops)
+	every(lastBang + 0.1, function(t)
+		local any = false
+		for index, bomb in laid do
+			if not bomb.gone then
+				any = true
+				if t >= bombs.Release then
+					local bottom = BombDrop.bottomY(cfg, from.Y, floorY, gravity, t)
+					local row = Vector3.new(from.X, 0, from.Z)
+						+ across * BombDrop.across(cfg, index)
+					local share = math.clamp((t - bombs.Release) / BOMB_SPREAD_SECONDS, 0, 1)
+					local level = hand:Lerp(row, 1 - (1 - share) * (1 - share))
+					local turn = CFrame.Angles(0, math.rad(40 + index * 75), 0) -- each fuse leans its own way
+					local base = CFrame.new(level.X, bottom, level.Z) * turn
+					bomb.body.CFrame = base * CFrame.new(0, tall[index] / 2, 0)
+					local left = BombDrop.fuseLeft(cfg, index, t)
+					local section = sections[index]
+					bomb.fuse.Size = Vector3.new(section.X, math.max(left, 0.02), section.Z)
+					bomb.fuse.CFrame = base * CFrame.new(0, tall[index] - 0.04 + left / 2, 0)
+					bomb.tip.Position = Vector3.new(0, left / 2, 0)
+					bomb.spark.Enabled = true
+				end
+			end
+		end
+		return any
+	end)
+
+	-- Each bomb goes off when its fuse has burnt down: its blast, and its own sound at it, cutting the last one's tail.
+	local lastSound: Sound? = nil
+	for index = 1, cfg.Pops do
+		later(BombDrop.bangAt(cfg, index), function()
+			local bomb = laid[index]
+			if bomb.gone then
+				return -- defused
+			end
+			local bottom =
+				BombDrop.bottomY(cfg, from.Y, floorY, gravity, BombDrop.bangAt(cfg, index))
+			local row = Vector3.new(from.X, bottom, from.Z) + across * BombDrop.across(cfg, index)
+			remove(bomb)
+			bombBlast(row + UP * (bombs.Size / 2), floorY)
+			Sfx.fadeOut(lastSound, 0.08)
+			lastSound = Sfx.play("trick_bomb", spot(CFrame.new(row + UP), 3.5), 0.04)
+			if index == cfg.Pops and laidBombs[character] == laid then
+				laidBombs[character] = nil
 			end
 		end)
+	end
+end
+
+-- A counter put out this Trickster's laid bombs (SpecialEnded "defused"): the sparks go out with a small grey puff and
+-- the bombs fade away.
+local function flipTrapDefused(character: Model)
+	local laid = laidBombs[character]
+	if not laid then
+		return
+	end
+	laidBombs[character] = nil
+	for _, bomb in laid do
+		if not bomb.gone then
+			bomb.gone = true
+			bomb.spark.Enabled = false
+			burst("FlipTrap", CFrame.new(bomb.tip.WorldPosition), {
+				L({
+					name = "fizzle puff",
+					tex = Lib.SmokePuffRing,
+					size = { { 0, 0.4 }, { 1, 1.6 } },
+					life = { 0.4, 0.6 },
+					count = 2,
+					over = BLAST_SMOKE,
+					bright = 0.9,
+					emit = 0,
+					speed = { 1, 2 },
+					spread = { 30, 30 },
+					rot = { 0, 360 },
+				}),
+			}, 1, nil, 0.7)
+			for _, part in { bomb.body, bomb.fuse } do
+				TweenService
+					:Create(part, TweenInfo.new(0.3 * FxKit.slowness()), { Transparency = 1 })
+					:Play()
+				Debris:AddItem(part, 0.35 * FxKit.slowness())
+			end
+		end
 	end
 end
 
@@ -1486,9 +1680,9 @@ local PLAYERS: { [string]: (Model, BasePart, Vector3) -> () } = {
 	Tackle = tackle,
 }
 
---- Is this one of the remade kits' specials (or one of their moments, like "FeintEvade")?
+--- Is this one of the remade kits' specials (or one of their moments, like "FeintEvade" or "FlipTrapDefused")?
 function KitFx.has(skillId: string): boolean
-	return PLAYERS[skillId] ~= nil or skillId == "FeintEvade"
+	return PLAYERS[skillId] ~= nil or skillId == "FeintEvade" or skillId == "FlipTrapDefused"
 end
 
 --- Shows `character`'s special `skillId` starting now. `way` is the flat way it faces (a direction) or, for
@@ -1500,6 +1694,10 @@ function KitFx.play(character: Model, skillId: string, way: Vector3)
 	end
 	if skillId == "FeintEvade" then
 		feintEvade(character, way)
+		return
+	end
+	if skillId == "FlipTrapDefused" then
+		flipTrapDefused(character)
 		return
 	end
 	local player = PLAYERS[skillId]

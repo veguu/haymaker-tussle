@@ -667,6 +667,11 @@ function SpecialController:KnitStart()
 	-- still to come of it here is dropped.
 	if ended then
 		ended.OnClientEvent:Connect(function(character: any, skillId: any, why: any, other: any)
+			-- A counter put out the Trickster's laid bombs: the ones still to go fizzle out on every screen.
+			if why == "defused" and typeof(character) == "Instance" and character:IsA("Model") then
+				fx:KitSpecial(character, "FlipTrapDefused", Vector3.zero)
+				return
+			end
 			-- The Trickster's Afterimage strike found its target ("evaded", a name kept from the old counter): everyone
 			-- sees the afterimage pop where it stood and the backfist; its own client moves the body past the target.
 			if why == "evaded" and typeof(character) == "Instance" and character:IsA("Model") then

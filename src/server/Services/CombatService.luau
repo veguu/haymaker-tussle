@@ -1240,7 +1240,8 @@ end
 
 --- ONE hit of a kit special (SpecialService decides who it reaches and when) lands on `target`. `spec`:
 --- away (the flat unit way it throws), launch (studs/s; 0 for a hit that only stuns and staggers), up (lift),
---- hitstun, stagger, gain (Bloodlust) and breaksGuard. It is a hit like any other: refused between fighters
+--- hitstun, stagger, gain (Bloodlust), breaksGuard and ownHit (its effect is its hit on screen: no punch burst or
+--- punch sound on the target). It is a hit like any other: refused between fighters
 --- who may not fight, and it goes through the one block / guard-break / counter rule first.
 --- Returns "hit", "break", "block" or "counter", or nil if it can't land.
 function CombatService:Strike(attacker: Model, target: Model, spec: { [string]: any }): string?
@@ -1294,7 +1295,14 @@ function CombatService:Strike(attacker: Model, target: Model, spec: { [string]: 
 	local ultimate = Knit.GetService("UltimateService")
 	ultimate:Gain(attacker, target, spec.gain or 0)
 	ultimate:OpenWindow(attacker, target, launch)
-	self._hitConfirmed:FireAllClients(attacker, target, math.floor(launch))
+	-- (`ownHit`: the special shows its own hit, like the Trickster's bombs: no punch burst or punch sound on top)
+	self._hitConfirmed:FireAllClients(
+		attacker,
+		target,
+		math.floor(launch),
+		nil,
+		spec.ownHit == true
+	)
 	trace(
 		`{attacker.Name} special hit {target.Name}: {defence.result}, launch {math.floor(launch)}, stagger {math.floor(
 			defence.stagger

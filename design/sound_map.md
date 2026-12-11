@@ -68,8 +68,11 @@ In order of how often the game plays them and how strongly the owner reacted:
 2. `wind_twister`: bad, "no impact, sounds like a spinning twist thing rather than a strong tornado". Words: "tornado", "whirlwind".
 3. `dragon_roar`: bad, "sounds like ur breathing... we want it exaggerated". Words: "dragon roar", "roar", "monster roar".
 4. `ice_wall`: bad, "no impact". The moment is a wall of ice bursting up. Words: "ice", "ice break", "ice wall", "earth wall".
-5. `trick_pops`: ok. The owner, 2026-12-07: the firecrackers become real bombs. The round waits for the bombs' design
-   plan (how many, how far apart: three pops 0.08 s apart read as a crackle, not bombs).
+5. `trick_bomb` (was `trick_pops`, the firecrackers). The owner, 2026-12-11: three round bombs, the same, 0.15 s apart
+   (design/kits/plans_v2/trickster_bombs_plan_v1.md). One sound per bomb, in 3D at that bomb, each cutting the last
+   one's tail. In the game now: a STAND-IN (boom_mid's recording) until the round. Words: "small bomb explosion", "bomb
+   explosion", "cartoon bomb explosion", "grenade explosion", "small explosion"; the fuse: "fuse burning", "lit fuse",
+   "fuse hiss". Played to the owner three in a row at 0.15 s, not one at a time. Not fire_blast or its family.
 
 ## 5. Never judged blind (the owner has not heard these for their role)
 

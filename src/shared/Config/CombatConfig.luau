@@ -680,9 +680,12 @@ local CombatConfig = {
 		},
 		-- TRICKSTER T: a low dive roll Distance studs the way the keys point (with none, straight back from the facing,
 		-- where the old back-flip went), on the floor or flat in the air (the client's run; it was a high flip away
-		-- from the nearest fighter, which could throw the Trickster off the edge). Where it set off, firecrackers pop
-		-- Fuse seconds later: Pops beats PopSeconds apart on everyone within Radius; the last throws them away from
-		-- that spot.
+		-- from the nearest fighter, which could throw the Trickster off the edge). Where it set off, Pops bombs drop
+		-- (design/kits/plans_v2/trickster_bombs_plan_v1.md; the owner, 2026-12-11: "round bombs", "three the same",
+		-- "0.15 is fine", "doesnt need much stun"): the first goes off Fuse seconds after the startup, the rest
+		-- PopSeconds apart, each on everyone within Radius of its blast and not behind cover; the last throws them
+		-- away from that spot. Bombs: where they fall and when they go off (Core/BombDrop, the same on the server and
+		-- on every client).
 		-- Its own feel (design/kits/ringout_q_feel_plan_v1.md, 2026-12-07; Core/QShape): a short front-loaded DIVE, From
 		-- falling to To studs/s over Seconds (about 16 studs), ending nearly stopped and ready to act. It dodges every
 		-- hit from DodgeFrom seconds after the press for DodgeSeconds (the owner picked the real dodge).
@@ -698,7 +701,7 @@ local CombatConfig = {
 			FovPerSpeed = 0,
 			Fuse = 0.45,
 			Pops = 3,
-			PopSeconds = 0.08,
+			PopSeconds = 0.15, -- the owner, 2026-12-11 (0.08 when they were firecrackers)
 			Radius = 8,
 			Tall = 5,
 			Recovery = 0.15,
@@ -709,6 +712,16 @@ local CombatConfig = {
 			LastUp = 25,
 			LastHitstun = 0.3,
 			LastStagger = 12,
+			Bombs = {
+				Release = 0.03, -- seconds after the press the bombs leave the hand (in the startup, before the roll)
+				HandBelowRoot = 1.8, -- the hand they leave is this far below the root (about 1.2 studs off the floor)
+				Bounce = 0.3, -- studs a bomb bounces up after it first lands
+				FloorReach = 12, -- a floor within this far below 2 studs over the root catches them (the effects' rule)
+				CentreUp = 3, -- a blast's middle is this far over its bomb's bottom (a root's height: the Tall check)
+				Size = 1.3, -- studs across (an R6 head is 1.2); the look only
+				Spacing = 1.6, -- studs between bombs in a row across the roll; the look only (each blast's middle is the row's)
+				FuseSpeed = 1.3, -- studs a second a fuse burns, so its laid length is its time; the look only
+			},
 		},
 		-- BEAST R: a lunge (the client's burst) with Rakes rakes RakeSeconds apart, the first at the end of the
 		-- startup. Each reaches Range in a Degrees fan ahead; all but the last drag whoever they reach along at
