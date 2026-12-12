@@ -165,3 +165,40 @@ In a play test, knock a bot off the edge with an ordinary class, then with a Dra
    probably mean generating or building one.
 3. **Level:** should the finisher be as loud as `crit_hit` (my pick, since it is the confirmation), or a step under it
    so the hit stays the loudest moment of a KO?
+
+## The owner's answers (2026-12-11)
+
+"Yes, all your picks":
+- each class's scene sounds entirely its own, with no shared sting;
+- the Dragon gets two sounds, the bite and the fire, with the gulp silent;
+- the finisher is as loud as `crit_hit`.
+
+Then: "make sure to find references for the kind of sfx we want before we find our own or make our own". So a reference round comes before any search.
+
+## References (found 2026-12-11, measured; audio kept locally in `study/refs/ringout_sound/`, not committed)
+
+**The light.**
+- Smash Bros (3DS/Wii U, Ultimate) "Blast KO sound", `F-dNZAFzHuo`, 3.4 s:
+  - shape: full level at once, loudest 0.1 to 0.3 s, then about 1 dB down per 0.1 s; -20 dB at 1.8 s, gone at 2.8 s;
+  - colour: 76 % lows, centre 440 Hz, almost nothing over 2 kHz, rough 31 %.
+  - So the real Smash blast KO is a big, warm, low-weighted boom with a long, even tail. Measured, it is not a sparkle.
+- Smash Ultimate "Star KO", `ZtArf3lmkVs`:
+  - a low whoosh (70 to 93 % lows) for 1.2 s, then a separate twinkle at 1.5 s that is entirely over 2 kHz (centre 5 kHz).
+  - That twinkle is where the "starry" in the owner's word comes from.
+- Smash Ultimate "Final KO", `0fyY5AfQtt0`, 4.6 s:
+  - held near full level for 2.8 s; bright in its first second (up to 70 % over 2 kHz), then mid (centre 1.2 to 1.8 kHz).
+
+**The bite.**
+- Overwatch, Hanzo's spirit-dragon ultimate "with and without dragon", `rytnYuhTYU0`. The dragon part runs from 2.7 s:
+  - a growl rising over 0.5 s into a long, deep roar held about 5 s (centre 80 to 200 Hz, over 90 % lows).
+  - The same spirit-dragon idea as our scene, but far longer than our 1 s bite.
+  - A second upload of the same, `6wxoggz6AkE`, was saved, but its title lookup hit YouTube's bot check; not retried.
+- "Dragon Fire Breath and Roar Sound Effect", `KyrpjXy9z6w`, first 1.6 s: a deep roar (94 % lows, centre 140 Hz, rough 50 %).
+
+**The fire.**
+- `KyrpjXy9z6w` from 1.4 s: the breath, held about 2.5 s, as deep as the roar.
+- Looked at and dropped: Charizard's Smash clips (`MBCoI3hUDnE`, 114 s of mostly voice, no timestamps).
+
+What the measurements say against the owner's past marks: the owner's good marks have had their loudest band under 90 Hz for hits, but sounds near 94 % lows with no top were called "muffled". The dragon references sit right there. So the bite and fire pools need roars with a top to them, not just rumble. That is my reading, for the owner's ear.
+
+**Reference round `ringout_refs1`** (`study/masterclass/out/picks/ringout_refs1.html`). These six clips are grouped by moment, and the owner marks the KIND of sound wanted for each. The search words and the candidate pools follow from the marks.
