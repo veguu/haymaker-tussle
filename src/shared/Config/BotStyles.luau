@@ -38,4 +38,5 @@ return {
 		GuardLowShare = 0.35,
 	},
 	TrackingLag = 0.2, -- the same, for the caller
+	Kit = "Boxer", -- every bot fights as the Boxer until the bots' own simple kits exist (plan section 5)
 }

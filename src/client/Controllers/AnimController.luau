@@ -157,10 +157,10 @@ for kitId, prefix in ELEMENTAL_PREFIX do
 	CLIP_ARMS[prefix .. "T"] = "Right Arm"
 end
 
--- The kit a fighter is wearing, for the punches it throws. Nil for bots and bodies with no player.
+-- The kit a fighter is wearing, for the punches it throws: a player's HT_Kit, or a round bot's own. Nil otherwise.
 local function kitOf(model: Model): string?
 	local player = game:GetService("Players"):GetPlayerFromCharacter(model)
-	local kit = player and player:GetAttribute("HT_Kit")
+	local kit = if player then player:GetAttribute("HT_Kit") else model:GetAttribute("HT_Kit") -- a round's bot wears its kit on its body (DummyService)
 	return if typeof(kit) == "string" then kit else nil
 end
 local maxSpeed = GameConfig.Movement.MaxSpeed

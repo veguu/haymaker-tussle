@@ -54,7 +54,7 @@ local SETS: { [string]: string } = {}
 
 local function kitOf(character: Model): string?
 	local player = Players:GetPlayerFromCharacter(character)
-	local kit = player and player:GetAttribute("HT_Kit")
+	local kit = if player then player:GetAttribute("HT_Kit") else character:GetAttribute("HT_Kit") -- a round's bot wears its kit on its body (DummyService)
 	return if typeof(kit) == "string" then kit else nil
 end
 

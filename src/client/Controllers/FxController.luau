@@ -292,10 +292,13 @@ function FxController:AirPunchGust(character: Model, direction: Vector3)
 end
 
 -- The kit a body is wearing, for the looks a kit gives its ordinary moves (its own punch hit, its own
--- landing). Nil for bots and bodies with no player.
+-- landing): a player's HT_Kit, or a round bot's own. Nil otherwise.
 local function kitOf(character: Model?): string?
 	local player = character and Players:GetPlayerFromCharacter(character)
-	local kit = player and player:GetAttribute("HT_Kit")
+	local kit = if player
+		then player:GetAttribute("HT_Kit")
+		else character
+			and character:GetAttribute("HT_Kit") -- a round's bot wears its kit on its body (DummyService)
 	return if typeof(kit) == "string" then kit else nil
 end
 

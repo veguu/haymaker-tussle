@@ -397,6 +397,7 @@ function DummyService:Spawn(spec: Spec): Model
 	end
 	if spec.fill then
 		model:SetAttribute(FILL_ATTRIBUTE, true)
+		model:SetAttribute("HT_Kit", BotStyles.Kit) -- the kit it fights with, read by every client's looks
 	end
 	placeAt(model, spec.home)
 	local humanoid = model:FindFirstChildOfClass("Humanoid") :: Humanoid
