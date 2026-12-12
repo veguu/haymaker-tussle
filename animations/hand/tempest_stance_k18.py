@@ -81,6 +81,9 @@ LOWS, TOPS = (9, 45), (27, 63)
 # K17, layout C (the owner's pick from R6 references, 2026-12-11: "C, staggered"): the front leg nearly straight
 # under its hip, the rear leg set back about 22 degrees, a slight A, the body sunk a little (Untitled Boxing Game,
 # Devlo and Kaks R6 stances: design/kits/out/stance_legs/layout_C_staggered.jpg).
+# K18: both feet turned 25 degrees with the chest (the owner: "Fix waist first"), so the leg tops sit square under the
+# side-on torso instead of poking their corners out of the waist. This goes against "toes straight ahead" for this
+# stance: the waist read as broken with them straight.
 HIPS = {"Left Leg": (-0.55, -1.0, 0.0), "Right Leg": (0.55, -1.0, 0.0)}
 # the feet: the old stance's own sole spots (root space), toes straight ahead
 SPOTS = {"Left Leg": (-0.27, -0.47), "Right Leg": (0.72, 0.94)}
@@ -154,7 +157,7 @@ for side, lg in (("L", "Left Leg"), ("R", "Right Leg")):
     hip.location = JF["Torso"][1].inverted() @ Vector(HIPS[lg])  # the torso bone's frame is the part's @ C1
     foot = empty("Foot." + side, BASE, Matrix.Identity(4), 0.6, "CIRCLE")
     foot.rotation_mode = "XYZ"
-    foot.rotation_euler = Euler((0, 0, 0), "XYZ")  # toes straight ahead
+    foot.rotation_euler = Euler((0, math.radians(float(os.environ.get("FOOTYAW", "25"))), 0), "XYZ")
     for f in FOOTF:
         foot.location = Vector((SPOTS[lg][0], FLOOR + 0.0, SPOTS[lg][1]))
         foot.keyframe_insert("location", frame=f)
