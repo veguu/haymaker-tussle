@@ -613,6 +613,15 @@ I passed over these:
 
 *In the game since 2026-12-11 (your "put it in the game so i can hear it"):* commit 36121ac on combat-study. A first, plain player: `CastleSounds.music` holds the track at volume 0.25, looped over its first 109 s. `Shared/MapSounds` plays it unplaced and follows `HT_RoundState`'s Phase: it rises over 2.5 s on Fighting and fades out over 1.5 s after. Not in yet: the ducking under big hits, the finisher's muffle, the duel track and the winner's sting.
 
+**The other maps and the lobby (2026-12-11, your "ok yeah its fine": in the game, commit f783cc8 on combat-study).** I took each brief from the map's own description in `Config/MapEnvironments` and searched Roblox's licensed APM library the same way. I downloaded 27 candidates and measured them for steadiness and tone, plus ear scores against descriptions written for each map. Each fight theme's volume is matched by measured loudness to the medieval theme's 0.25. None of them has been heard yet.
+
+- *Map 1, Grassy Plains* (a bright, windy field in the sky): "Adventure of the Skies (A)", Aaron Sapp, APM EPIC ACTION & ADVENTURE Vol. 11, id 1837824805, 120 s. It scored highest of the seven for "bright heroic adventure music for a video game", is level throughout, and isn't comic. Volume 0.17, looping over the first 114 s. Runner-up: "The Adventurers a" (1837791197), which is just as steady but leans more toward a kids' cartoon.
+- *Map 2, The Old Quarry* (dusty ruins and a swinging derrick in golden afternoon light): "Hideout Canyon", Kingdom 2, APM Spaghetti Western Tales, id 9042768313, 191 s. It scored highest of six for "driving western action" and is very steady, though heavy in the bass. Volume 0.18, looping over 186 s. Runner-up: "Outlaws" (1848323195), with lighter bass but less drive.
+- *Map 3, The Frozen Harbour* (a fishing town frozen in by a huge lighthouse): "Harbour A", Ross John Hardy, APM MODERN COUNTRY & CELTIC ROCK, id 1847317061, 161 s. It's the most Celtic of eight, with nothing that sounds like singing, and steady. Volume 0.24, looping over 156 s. Runner-up, for a heavier Nordic feel: "Dragons Attack A" (9038842025, from THE VIKINGS II).
+- *The lobby* (the sunny courtyard): "Not Busy At All A", Sonoton Vanguard, APM VINYL CHILLHOP, id 9043991197, 156 s. It's relaxed and the steadiest of six, and scored least like singing among the chill tracks. It plays the whole time the lobby is up (`when = "always"`), at volume 0.18, looping over 150 s. Runner-up: "Chilling Vibes A" (9043990074).
+
+Each map's music now fades out over 1.5 s when the map changes, instead of stopping dead. So the round goes like this: the lobby track plays, it fades as the arena comes up, the countdown is quiet, the arena's theme starts on FIGHT, and it fades out at the round's end. Not checked: how each loop point sounds, and how each theme sits with its map's own sounds (only the medieval map has those).
+
 **Acceptance check.** Play a round from the lobby to the winner's moment at real speed and listen for six things:
 - the change of track at FIGHT
 - that hits stay clear over the theme
