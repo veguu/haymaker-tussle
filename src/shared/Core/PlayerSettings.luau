@@ -14,6 +14,7 @@ local KNOWN: { [string]: boolean } = {
 	flash = true,
 	effects = true,
 	cinematics = true, -- the round-end camera (design/combat-cinematics-plan.md M4, M5)
+	vibration = true, -- HUD area 1's pulses on TUSSLE! and knockouts (design/hud-area1-plan.md section 6, Q8)
 }
 
 --- The switched-off settings in `raw` (a save, or anything), with everything that isn't one left out. Nil for none.
