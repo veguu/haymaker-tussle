@@ -24,6 +24,8 @@ How sessions use it:
 
 ## Suggested by sessions
 
+- (Cinematics, 2026-12-11) Sync slices 2-4 into the game place with `tools/sync_guard.py` (CinematicController, RoundEndCinematic, CameraTracksEclipse, RoundService, new Core/RoundCinema), then a quick round in play: ring-out camera, final two, launch streaks, and hear the new winner sting ("Through the Roof", not yet heard).
+- (Cinematics) Still unbuilt from `design/combat-cinematics-plan.md`: M1 opening (per-map arena shot + one ready move per kit), a wind loop for launches, and the Music volume control (waits on the new HUD's settings screen).
 - (Trickster bombs session) In a round, the bot portraits in `HT_Round.Portraits` showed at full-screen size (23 ViewportFrames of 1597x584 over the whole view, seen in Play 2026-12-11), so the fight could not be seen. Probably from the HUD fighter-row work; not checked which commit.
 
 ## Done
