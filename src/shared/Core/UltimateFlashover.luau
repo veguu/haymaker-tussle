@@ -65,7 +65,7 @@ return {
 			t = THROWN,
 			attacker = V(0, 0, GAP),
 			target = V(0, 4.2, -13),
-			targetTilt = V(40, 0, 10),
+			-- upright: no tumble (the owner, 2026-12-11: "why is he rolling")
 			ease = "throw",
 		},
 	},
