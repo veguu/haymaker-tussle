@@ -960,10 +960,16 @@ function MoveController:KnitStart()
 		-- THE VIEW: wider with real speed, narrower while a dash is flying, as ONE eased number
 		-- (FxController adds it to its own kick and zoom), so sprint and dash never fight over the camera. A kit's Q
 		-- move is not narrowed like the Shift dash: its view follows its own speed (design/kits/ringout_q_feel_plan_v1.md).
+		-- A body still carried by a HIT's knock (the knock lock, Hud.knockWait, set only by a hit and never by a
+		-- push of its own) is not widened by that speed: a launching hit's camera move is the pull-back alone
+		-- (FxController:PullBack, out and home in 0.45 s, design/push-dash-plan.md item 6). Stacked on it, the
+		-- knock's speed held the view wide for about 1.7 s (Studio visit 66bdc80: 70 to 86.3).
 		local view = cfg.Camera
 		local want
 		if now < dashUntil or (movement:IsFlying() and not movement:IsShapedFlight()) then
 			want = -view.DashFov
+		elseif movement.Hud.knockWait > 0 then
+			want = 0
 		else
 			local share = math.clamp(
 				(movement.Hud.speed - view.SpeedFovStart) / (view.SpeedFovFull - view.SpeedFovStart),

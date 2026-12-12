@@ -67,3 +67,7 @@ Size and visibility come from `MoveFxScale.ofShare(HardLand, share)`: size 0.7 t
 - Check that 22 puffs merge into one band from the front, the sides and above, and that a light landing's band still closes.
 - Check the stop distance from drag (the drag law) and the spread on the Top face (aimed by turning each spoke's attachment).
 - Pick the splash texture (Blast 1 against Blast 3) beside the reference frame f3954.
+
+## Fix after the Studio visit (2026-12-11, commit 66bdc80)
+
+The films (`work/push-dash-films/studio/4+5-hard-landing-*`) showed the cloud as about 8 separate clumps a ring, not one band. Two causes, both measured on the film. First, a soft smoke texture fills only about 0.6 of its drawn square: the dark cores drew about 2 studs across, against the 3.4 to 4.1 studs the particle square is drawn at, so puffs 1.9 studs apart round the band only touched. Second, the three textures alternate round the spokes and one of them draws as a pale, thin, outlined wisp, so every third spoke was a gap: 22 spokes over 3 textures is the 7 to 8 clumps seen. The fix, in place: 28 spokes, each throwing two puffs fanned 9 degrees each way round the band, at Size 2.1 (was 1.7), so about three visible puffs lie over every point of the band and the wisps no longer leave holes; each puff starts thinner (transparency 0.5, was 0.3) so the band stays see-through grey, and the lives are narrowed to 2.6 to 3 s so it fades as one. The band's top stays at about 4 studs (the start height still follows the largest size). Not yet filmed after the fix.

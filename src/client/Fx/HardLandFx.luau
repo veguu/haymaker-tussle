@@ -8,9 +8,10 @@
 --   ring    DustBlast's soft dappled ring ("Transparenct Blast 5" under "Main", PackFx LandRing), flat on the floor,
 --           born 45 % open, white, dimming from its first frame so it never pops; the cloud rising at its edge covers it.
 --   splash  DustBlast's "Transparenct Blast 1" under "Wind" (PackFx LandSplash), flat, matte grey-white, under the ring.
---   cloud   DustBlast's realistic smokes under "Smoke" (PackFx LandCloud), one puff PLACED on each of 22 even spokes at
---           the ring's edge (one random turn per landing, a little jitter in and out), each thrown straight out along
---           its spoke and stopped by drag at about 1.35 ring radii, so the band is even and never lopsided. Each starts
+--   cloud   DustBlast's realistic smokes under "Smoke" (PackFx LandCloud), PLACED on 28 even spokes at the ring's edge
+--           (one random turn per landing, a little jitter in and out), each spoke throwing two puffs fanned a few
+--           degrees round the band, out along its spoke and stopped by drag at about 1.35 ring radii, so the band
+--           is even, never lopsided, and about three puffs deep at every point, so it merges into one mass. Each starts
 --           as high as its largest size, so no puff is ever cut by the floor; a heavy landing at good quality adds a
 --           second ring half a step round and further out.
 -- Size and visibility follow the fall (Core/MoveFxScale). Every colour is white or neutral grey-white, the same for every
@@ -169,7 +170,7 @@ local function newRig(parent: Folder): Rig
 		quiet(cloud)
 		cloud.Orientation = Enum.ParticleOrientation.FacingCamera
 		cloud.EmissionDirection = Enum.NormalId.Top -- out along the spoke (its +Y)
-		cloud.SpreadAngle = Vector2.new(4, 4)
+		cloud.SpreadAngle = Vector2.new(CFG.CloudSpread, CFG.CloudSpread) -- the spoke's puffs fan round the band
 		cloud.Drag = CFG.CloudDrag
 		cloud.Acceleration = Vector3.new(0, CFG.CloudRise, 0) -- rises as it billows, never pulled into the floor
 		cloud.LightEmission = 0
@@ -282,7 +283,7 @@ function HardLandFx.play(floor: Vector3, share: number)
 		splash:Emit(if second then 2 else 1)
 	end
 
-	-- the cloud: one puff per spoke, placed on purpose round the ring's edge
+	-- the cloud: CloudPerSpoke puffs per spoke, placed on purpose round the ring's edge
 	local count = CFG.CloudCount
 	local size = CFG.CloudSize * mult
 	local high = CFG.CloudGrowTo * size -- its largest size: its drawn bottom edge never reaches the floor
@@ -325,7 +326,7 @@ function HardLandFx.play(floor: Vector3, share: number)
 	task.delay(CFG.CloudDelay * slow, function()
 		for _, cloud in placed do
 			if cloud.Parent then
-				cloud:Emit(1)
+				cloud:Emit(CFG.CloudPerSpoke)
 			end
 		end
 	end)

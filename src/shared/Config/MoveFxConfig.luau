@@ -39,8 +39,15 @@ return {
 		SplashLift = 0.08,
 		SplashRGB = { 200, 199, 198 },
 		-- The cloud ring: DustBlast's realistic smokes under "Smoke", one puff per spoke.
-		CloudCount = 22, -- puffs per ring: centres about one Size apart round the band, so they merge
-		CloudSize = 1.7, -- particle Size (drawn about twice that across)
+		-- Studio visit 66bdc80: 22 single puffs of Size 1.7 filmed as about 8 separate clumps a ring. A soft smoke
+		-- fills only about 0.6 of its drawn square (dark cores about 2 studs across against 3.4 to 4.1 drawn), so
+		-- neighbours 1.9 studs apart only touched, and one of the three textures draws as a pale thin wisp, which
+		-- opened a gap at every third spoke. Now each spoke throws CloudPerSpoke puffs fanned CloudSpread each way,
+		-- on more spokes, each bigger: about three visible puffs over every point of the band, wisp or not.
+		CloudCount = 28, -- spokes per ring (was 22)
+		CloudPerSpoke = 2, -- puffs thrown from each spoke
+		CloudSpread = 9, -- degrees each way the puffs of one spoke fan round (and up and down) the band
+		CloudSize = 2.1, -- particle Size (drawn about twice that across; was 1.7)
 		CloudGrowFrom = 0.75, -- size at birth and at death, against CloudSize ...
 		CloudGrowTo = 1.2, -- ... so it starts CloudGrowTo x Size up: never cut by the floor
 		CloudFrom = 0.9, -- ring radii out where each puff leaves (the ring's open edge)
@@ -49,8 +56,9 @@ return {
 		CloudDrag = 4, -- speed halves every 1/Drag s: distance = speed / (Drag x ln 2)
 		CloudRise = 0.4, -- studs/s per second upward as it billows
 		CloudSpin = 12, -- degrees/s each way
-		CloudLife = { 2.4, 3 },
-		CloudBirth = 0.3, -- transparency at birth, held to CloudHold of its life, then gone
+		CloudLife = { 2.6, 3 }, -- (was 2.4 to 3: a narrow range so the band fades as one, not puff by puff)
+		CloudBirth = 0.5, -- transparency at birth, held to CloudHold of its life, then gone (was 0.3: puffs now
+		-- lie about three deep, so each is thinner and the band keeps the reference's see-through grey)
 		CloudHold = 0.55,
 		CloudDelay = 0.08, -- seconds after the ring: when the ring reaches its edge
 		CloudRGB = { 188, 186, 187 },
