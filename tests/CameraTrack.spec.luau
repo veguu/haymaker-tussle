@@ -106,4 +106,32 @@ return {
 		input.attacker = table.clone(input.target)
 		fails(input, "same place")
 	end,
+	["sample: blends between frames and holds across a cut"] = function()
+		local frames = {
+			{ 0, 0, 0, 0, 0, 0, -1, 50, 0, 0 },
+			{ 1, 2, 0, 0, 0, 0, -1, 40, 2, 0 },
+			{ 2, 2, 0, 0, 0, 0, -1, 40, 2, 0 },
+			{ 3, 9, 9, 9, 0, 0, -1, 30, 0, 1 },
+		}
+		local mid = CameraTrack.sample(frames, 0.5)
+		assert(
+			math.abs(mid[1] - 1) < 1e-9 and math.abs(mid[7] - 45) < 1e-9,
+			"halfway blends camera and fov"
+		)
+		local held = CameraTrack.sample(frames, 2.9)
+		assert(held[1] == 2 and held[7] == 40, "no blend into a cut")
+		local after = CameraTrack.sample(frames, 3.5)
+		assert(after[1] == 9 and after[7] == 30, "past the end holds the last frame")
+		local before = CameraTrack.sample(frames, -1)
+		assert(before[1] == 0 and before[7] == 50, "before the start holds the first frame")
+	end,
+	["sample: the baked round-end tracks start and end where they were keyed"] = function()
+		local tracks = require("../src/shared/Config/CameraTracksEclipse")
+		for _, name in { "RoundEndLastBlow", "RoundEndWinner" } do
+			local track = tracks[name]
+			assert(track, `{name} is baked`)
+			local first = CameraTrack.sample(track.frames, 0)
+			assert(first[7] > 20 and first[7] < 90, `{name} starts with a sane fov`)
+		end
+	end,
 }
