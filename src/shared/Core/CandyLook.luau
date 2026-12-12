@@ -15,11 +15,14 @@
 --   menu   blue   opening a menu: the strip buttons, a panel's header
 --   money  gold   money and prizes only (a price, the coin)
 --   plain  slate  everything else
+--   fact   purple a fact about the round (HUD area 1: the clock, the count, the last ones, the lobby sign)
+--   train  teal   the training area (HUD area 1's TRAINING AREA sign)
+--   (fact and train were added for HUD area 1, design/hud-area1-plan.md section 5.1; the menus never use them)
 -- Kit colours are never used (the owner, 2026-12-06, widened 2026-12-07).
 
 local CandyLook = {}
 
-export type Job = "go" | "no" | "menu" | "money" | "plain"
+export type Job = "go" | "no" | "menu" | "money" | "plain" | "fact" | "train"
 export type State = "rest" | "pointed" | "pressed" | "locked"
 
 -- Each job's three tones: the face's lit top, the face's base (its bottom), and the lip under it.
@@ -29,6 +32,8 @@ CandyLook.Jobs = {
 	menu = { lit = "#7DB5FF", base = "#3D7FE6", lip = "#2456A8" },
 	money = { lit = "#FFE27A", base = "#FFC21F", lip = "#C9860E" },
 	plain = { lit = "#E3E9F4", base = "#B9C4D8", lip = "#7E8AA3" },
+	fact = { lit = "#C77BEA", base = "#A63CD6", lip = "#74239A" },
+	train = { lit = "#6FE8DD", base = "#1FCFC0", lip = "#14968B" },
 } :: { [string]: { lit: string, base: string, lip: string } }
 
 -- A locked slab: flat stone, no gradient, its lip still showing (it is a button, just not now).

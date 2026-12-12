@@ -26,13 +26,16 @@ return {
 		end
 	end,
 
-	["the five jobs are exactly go, no, menu, money and plain (one meaning per colour)"] = function()
+	["the jobs are exactly go, no, menu, money, plain, and HUD area 1's fact and train (one meaning per colour)"] = function()
 		local names = {}
 		for job in CandyLook.Jobs do
 			table.insert(names, job)
 		end
 		table.sort(names)
-		assert(table.concat(names, ",") == "go,menu,money,no,plain", table.concat(names, ","))
+		assert(
+			table.concat(names, ",") == "fact,go,menu,money,no,plain,train",
+			table.concat(names, ",")
+		)
 	end,
 
 	["a pointed slab lightens, a locked one goes flat stone, a pressed one keeps its colours"] = function()
