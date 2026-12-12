@@ -50,3 +50,22 @@ cross_break, cross_props, cross_preview). Only the two bodies' keys are redone.
 - Whether the toolbox keys can be put on q_rig directly (its controls are IK-like: Body, Foot/Knee pins). Unchecked: read
   q_rig and the clip format before step 2.
 - Which bank clip has a good R6 turn-on-the-spot for the target. Unchecked.
+
+## Owner notes on the splined film (2026-12-12) and the next round
+
+The owner: "remove the final arm movement, theres no sword for this its just hands", "the thing plays wayyy too slow, like
+the windup and the delayed impact are so slow", "the pose reads like a sword slash not a hand slash", "the leap still looks
+not like someone running thru slashing through someone. just looks like theyre jumping forward".
+
+What each means and the fix proposed:
+1. **The blood-shake flick goes.** It is a sword gesture (chiburi). Keys 478-490 removed; the fighter stands still to the end.
+2. **Pace.** The crouch hold is 56-169 (1.9 s) and the stillness before the burst 212-336 (2.1 s). Both came from plan 02's
+   pacing study. Proposed: hold about 0.6 s and stillness about 0.8 s, so the whole move goes from 9.5 s to about 5 s. Every
+   timed thing moves with one frame map (bodies, camera keys, props, look channels, markers, break frame), so nothing is
+   re-keyed by hand.
+3. **A hand slash, not a sword slash.** The Juni crouch (both hands at one hip) and the arms flung wide are a sword draw.
+   A hand strike needs its own R6 reference: a battlegrounds-style pass-through chop or knife-hand, found in footage first
+   (TSB, Heroes Battlegrounds, Type Soul), then matched with the clips in the bank.
+4. **Running through, not leaping.** The Dash clip's stride lifts the body: it jumps. The reference needs to show a low,
+   grounded run or blink-step through the target with the strike landing as they pass. Same search as 3.
+Studio: none for any of this.
