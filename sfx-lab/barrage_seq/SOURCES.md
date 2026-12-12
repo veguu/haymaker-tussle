@@ -9,3 +9,9 @@ Bombs (`sfx-lab/trick_bomb/multi/`): 138216310285264 explosion_chain (BWMixezz; 
 Barrage (`sfx-lab/barrage_seq/`): 117958044865545 dio punching barrage 1 s, 87361464437966 Dragon Ball Rapid Punches, 108575892208319 punch barrage sfx, 79278172623758 Punch barrage impacts, 75722719022420 Punches Barrage, 96316672121204 punch barrage (LazyJonga), 114289646726161 Rapid punches sfx, 91327310100166 Barrage_Punch, 83448788712839 Punch barrage (arthurchazjr).
 
 Pick pages: `study/masterclass/out/picks/trick_bomb_multi.html` and `boxer_barrage.html` (their .json holds the letter key).
+
+## The owner's picks (2026-12-11, headphones)
+
+Bombs, all no: `picks "trick_bomb_multi A=no B=no C=no D=no E=no F=no G=no"`. Their words: "all either not sequential or just bad and not sounding of a bomb. closest one is F but it has a weird laugh" (F = explosion_chain 138216310285264). Key: A Sonniss fireworks row, B 106208557448354, C 99650692869075, D 15176243053, E 89568781479045, F 138216310285264, G 122046002817163.
+
+Barrage: `picks "boxer_barrage A=yes B=no C=yes(best) D=yes(more like a combo than a barrage but sstill good sound) E=no F=almost G=no H=yes(my favorite, but it lacks a finish and cuts short) I=yes"`. Key: A 79278172623758, B 96316672121204, C 108575892208319 (in the game as boxer_barrage), D 91327310100166, E 83448788712839, F 75722719022420, G 87361464437966, H 114289646726161, I 117958044865545.
