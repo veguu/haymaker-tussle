@@ -1,17 +1,25 @@
-"""HardLand, the landing crouch after a hard landing (the Saitama landing), keyed in BLENDER on the project's R6 rig.
+"""HardLand, the landing crouch after a hard landing (a superhero landing), keyed in BLENDER on the project's R6 rig.
 
   blender.exe -b --factory-startup --python-exit-code 1 --python animations/hand/hard_land_blender.py
 
-Plan: design/push-dash-restart/landing-crouch-plan.md. The body lands already a third of the way down, sinks to its
-deepest by frame 5 (fast, then slowing to a stop), eases up a little into the hold by 12, HOLDS STILL to 40 and rises
-on an S-curve to standing by 70. The arms trail the torso by about three frames: the right one hangs down past the
-right knee, the left one is thrown out to the side. Simple, no wobble: the hold is the same pose on both ends.
+Plan: design/push-dash-restart/landing-crouch-plan.md (second version: the first one slid both legs up into the torso
+and read as the body shrinking, with both arms out like a shrug). The pose is now taken from R6 references, not from a
+real body: R6 has no knee, so the depth comes from ANGLED legs. The right leg is the kneeling leg, thrown back on a long
+diagonal standing on its toe edge (the top of the leg, the knee, low and forward, the foot far behind). The left leg is
+the front leg, its shin angled forward with the knee ahead of the foot. The hips drop and the torso pitches well
+forward over the front knee. The right hand reaches down toward the floor by the front foot; the left arm trails down
+and back for balance. The head comes up to look ahead.
+
+Timing kept from the first version: lands a third of the way down, sinks to its deepest by frame 5 (fast, then slowing
+to a stop), eases up a little into the hold by 12, HOLDS STILL to 40, rises on an S-curve to standing by 70; the back
+foot steps in under the body during the rise. 72 frames at 60 fps.
 
 How it is keyed (no per-frame solver, no formulas in time): a handful of key poses on F-curves, Auto Clamped handles,
-flat at the hold. Torso, head and arms are bone keys. The LEGS are a leg rig: per foot a Toe control on the floor at the
-front edge of the sole, keyed once and never moved (foot locking), and a Knee control keyed at the beats; the leg stands
-on its toe edge (COPY_TRANSFORMS) and aims at the Knee (DAMPED_TRACK), and the leg bone copies the result. So a knee
-going forward lifts the heel instead of pushing the toe under the floor, and the sole cannot slide.
+flat at the hold. Torso, head and arms are bone keys. The LEGS are a leg rig: per foot a Toe control at the front edge
+of the sole (planted through the landing and the hold = foot locking; the back toe steps in during the rise), and a
+Knee control keyed at the same beats; the leg stands on its toe edge (COPY_TRANSFORMS) and aims at the Knee
+(DAMPED_TRACK), and the leg bone copies the result. So a knee going forward lifts the heel instead of pushing the toe
+under the floor, and the sole cannot slide.
 
 The pose numbers below are the key poses, in the game's root space (x right, y up, z back; studs, degrees): what a
 pose looks like, not motion. Writes animations/hand/out/hard_land.json (every evaluated frame, r6 clip format, id and
@@ -28,7 +36,7 @@ from mathutils import Matrix, Vector
 ROOT = os.getcwd()
 sys.path[:0] = [os.path.join(ROOT, "animations", "hand")]
 import r6_rig  # noqa: E402
-from hand_actions import curve, key_values, new_clip  # noqa: E402
+from hand_actions import key_values, new_clip  # noqa: E402
 
 NAME = "HardLand"
 DEEP, HOLD, HOLD_END, UP, END = 5, 12, 40, 70, 72
@@ -36,42 +44,57 @@ PARTS = ("Torso", "Head", "Right Arm", "Left Arm", "Right Leg", "Left Leg")
 JF = r6_rig.joint_frames()
 
 # ---------------------------------------------------------------- the key poses
-# TORSO: frame -> (drop, pitch forward, back, turn, roll)   drop = how far the torso centre is below standing
+# TORSO: frame -> (drop, pitch forward, back, turn, roll). drop = how far the torso centre is below standing;
+# back < 0 = the torso carried forward over the front knee. turn > 0 brings the right shoulder forward (toward the
+# reaching hand), roll < 0 dips the right side.   R6 references: drop 0.9-1.4, pitch 30-45, forward 0.1-0.9.
 TORSO = {
-    0: (0.35, 12, 0.03, 0, 0),        # contact: the fall carries straight into the sink
-    DEEP: (1.06, 30, 0.16, -5, -3),   # the deepest, at once
-    HOLD: (0.96, 26, 0.14, -5, -3),   # eased up a little: the hold
-    HOLD_END: (0.96, 26, 0.14, -5, -3),
-    UP: (0.0, 7, 0.0, 0, 0),          # standing, near the default Stance
+    0: (0.40, 14, -0.10, 0, 0),         # contact: the fall carries straight into the sink
+    DEEP: (1.24, 41, -0.44, 7, -5),     # the deepest, at once
+    HOLD: (1.14, 38, -0.42, 7, -5),     # eased up a little: the hold
+    HOLD_END: (1.14, 38, -0.42, 7, -5),
+    UP: (0.0, 7, 0.0, 0, 0),            # standing, near the default Stance
     END: (0.0, 7, 0.0, 0, 0),
 }
 # ARMS: frame -> the way the arm points from the shoulder to the fist, in ROOT space (x right, y up, z back)
-R_ARM = {
-    0: (0.85, -0.55, -0.05),          # out from the air
-    9: (0.58, -1.0, -0.66),           # hangs down, forward and out past the right knee
-    HOLD_END: (0.58, -1.0, -0.66),
-    UP: (0.12, -1.0, -0.12),
-    END: (0.12, -1.0, -0.12),
+R_ARM = {                               # the reaching hand: down and a little forward, toward the floor
+    0: (0.62, -0.78, 0.05),             # out from the air
+    7: (0.10, -0.92, -0.40),
+    HOLD_END: (0.10, -0.92, -0.40),
+    UP - 2: (0.12, -1.0, -0.10),
+    END: (0.12, -1.0, -0.10),
 }
-L_ARM = {
-    0: (-0.85, -0.45, 0.0),
-    9: (-1.0, -0.28, 0.38),           # thrown out to the side and a little back
-    HOLD_END - 2: (-1.0, -0.28, 0.38),
-    UP - 4: (-0.14, -1.0, -0.06),
+L_ARM = {                               # the balance arm: down, out a little and back (not flung out)
+    0: (-0.62, -0.78, 0.05),
+    8: (-0.54, -0.76, 0.46),
+    HOLD_END: (-0.54, -0.76, 0.46),
+    UP: (-0.14, -1.0, -0.06),
     END: (-0.14, -1.0, -0.06),
 }
 # HEAD: frame -> look up (degrees, relative to the torso), turn
-HEAD = {0: (-4, 0), 7: (21, 4), HOLD_END: (19, 4), UP: (2, 0), END: (2, 0)}
-# FEET: planted the whole clip. sole centre (x, z) and toe turn (degrees, + = toes out)
-FEET = {"Right Leg": ((0.5, 0.10), 6), "Left Leg": ((-0.6, -0.12), 6)}
-# KNEES: frame -> per leg (tilt forward, tilt out) in degrees: where the leg aims from its toe edge
-KNEES = {
-    0: {"Right Leg": (4, 0), "Left Leg": (5, 0)},
-    DEEP: {"Right Leg": (15, 0), "Left Leg": (13, 0)},
-    HOLD: {"Right Leg": (14, 0), "Left Leg": (12, 0)},
-    HOLD_END: {"Right Leg": (14, 0), "Left Leg": (12, 0)},
-    UP: {"Right Leg": (1, 0), "Left Leg": (1, 0)},
-    END: {"Right Leg": (1, 0), "Left Leg": (1, 0)},
+HEAD = {0: (-4, 0), 7: (30, -3), HOLD_END: (28, -3), UP: (2, 0), END: (2, 0)}
+# LEGS: per leg, frame -> (toe edge x, toe edge z, lift, tilt forward, tilt out). The toe edge is the front edge of the
+# sole (it stands on the floor; lift raises it); tilt forward = how far the leg's top (the knee) leans ahead of the toe.
+# R6 references: back leg 50-70 degrees, knee 1.3-1.4 up, foot 1.5-1.8 behind; front leg near upright, knee forward.
+TOE_OUT = 6  # toes turned out, degrees, the whole clip
+LEGS = {
+    "Right Leg": {                      # the kneeling leg: thrown back on a long diagonal, up on its toe edge
+        0: (0.50, 1.60, 0.0, 34, 2),
+        DEEP: (0.50, 1.60, 0.0, 63, 3),
+        HOLD: (0.50, 1.60, 0.0, 61, 3),
+        HOLD_END: (0.50, 1.60, 0.0, 61, 3),
+        48: (0.52, 1.05, 0.10, 40, 2),  # the back foot leaves the floor and steps in under the body
+        55: (0.54, 0.20, 0.22, 14, 1),
+        62: (0.56, -0.40, 0.0, 2, 0),   # planted again under the hip
+        END: (0.56, -0.40, 0.0, 1, 0),
+    },
+    "Left Leg": {                       # the front leg: shin angled forward, knee ahead of the foot
+        0: (-0.47, -0.58, 0.0, 8, 0),
+        DEEP: (-0.47, -0.58, 0.0, 24, 0),
+        HOLD: (-0.47, -0.58, 0.0, 22, 0),
+        HOLD_END: (-0.47, -0.58, 0.0, 22, 0),
+        UP - 6: (-0.62, -0.60, 0.0, 3, 0),
+        END: (-0.62, -0.60, 0.0, 1, 0),
+    },
 }
 FAST_START = {"Torso": 0}  # the first key of these leaves at speed (the fall goes on into the sink)
 
@@ -163,18 +186,18 @@ def empty(name, parent, local=Matrix.Identity(4), size=0.3, shape="PLAIN_AXES"):
 
 
 toes, knees = {}, {}
-for leg, ((x, z), toe_out) in FEET.items():
+for leg, keys in LEGS.items():
     side = 1 if leg == "Right Leg" else -1
-    turn = rot_y(-side * toe_out)
-    edge = Vector((x, r6_rig.ROOT_HEIGHT * -1, z)) + turn.to_3x3() @ Vector((0, 0, -0.5))  # front edge of the sole
-    toe = empty("Toe." + leg[0], base, Matrix.Translation(edge) @ turn, 0.6, "CIRCLE")
+    turn = rot_y(-side * TOE_OUT)
+    toe = empty("Toe." + leg[0], base, turn, 0.6, "CIRCLE")
     toe.rotation_mode = "XYZ"
-    for f in (0, END):  # planted: the same key at both ends
+    knee = empty("Knee." + leg[0], base, Matrix.Identity(4), 0.25, "SPHERE")
+    for f, (x, z, lift, forward, out) in keys.items():
+        # a leg tilted out stands on the outer corner of its toe edge: lift it by that much so the inner one stays up
+        edge = Vector((x, -r6_rig.ROOT_HEIGHT + lift + 0.5 * math.sin(math.radians(abs(out))) + 0.008, z))
+        toe.location = edge
         toe.keyframe_insert("location", frame=f)
         toe.keyframe_insert("rotation_euler", frame=f)
-    knee = empty("Knee." + leg[0], base, Matrix.Identity(4), 0.25, "SPHERE")
-    for f, legs in KNEES.items():
-        forward, out = legs[leg]
         way = turn.to_3x3() @ Vector((side * math.sin(math.radians(out)), math.cos(math.radians(forward)),
                                       -math.sin(math.radians(forward))))
         knee.location = edge + 2 * way.normalized()
@@ -238,6 +261,7 @@ def overlap(a, b):
 
 
 SIZES = dict(r6_rig.SIZES, Head=(1.25, 1.25, 1.25))  # the R6 head mesh, not its 2x1x1 part box
+CORNERS = [(x, y, z) for x in (-0.5, 0.5) for y in (-1, 1) for z in (-0.5, 0.5)]
 frames, notes = [], []
 pins = {}
 for f in range(END + 1):
@@ -248,7 +272,7 @@ for f in range(END + 1):
         row += [m[0][3], m[1][3], m[2][3]] + [m[i][j] for i in range(3) for j in range(3)]
     frames.append([round(v, 5) for v in row])
     pm = r6_rig.part_matrices(rig)
-    low = min((pm[lg] @ Vector((x, -1, z))).y for lg in ("Right Leg", "Left Leg") for x in (-0.5, 0.5) for z in (-0.5, 0.5))
+    low = min((pm[p] @ Vector(c)).y for p in ("Right Leg", "Left Leg", "Right Arm", "Left Arm") for c in CORNERS)
     hits = []
     for arm in ("Right Arm", "Left Arm"):
         for other in ("Right Leg", "Left Leg", "Head"):
@@ -262,10 +286,11 @@ for f in range(END + 1):
     for lg in ("Right Leg", "Left Leg"):
         top_local = pm["Torso"].inverted() @ (pm[lg] @ Vector((0, 1, 0)))
         sole_edge = pm[lg] @ Vector((0, -1, -0.5))
-        pins.setdefault(lg, sole_edge.copy())
         ahead = (pm[lg] @ Vector((0, 1, 0))).z - (pm[lg] @ Vector((0, -1, 0))).z  # < 0: knee in front of the sole
-        tops.append(f"{lg[0]} top({top_local.x:.2f},{top_local.y:.2f},{top_local.z:.2f}) knee-ahead {-ahead:.2f} "
-                    f"toe-slide {(sole_edge - pins[lg]).length:.3f}")
+        slide = (sole_edge - pins[lg]).length if lg in pins else 0.0
+        pins[lg] = sole_edge.copy()
+        tops.append(f"{lg[0]} top({top_local.x:.2f},{top_local.y:.2f},{top_local.z:.2f}) knee-ahead {-ahead:+.2f} "
+                    f"toe-move {slide:.3f}")
     head = (pm["Head"] @ Vector((0, 0.5, 0))).y
     fists = [(pm[a] @ Vector((0, -1, 0))).y + 3 for a in ("Right Arm", "Left Arm")]
     notes.append(f"{f:3d} torso {pm['Torso'].translation.y:+.2f} crown {head + 3:.2f} fists {fists[0]:.2f}/{fists[1]:.2f} "
