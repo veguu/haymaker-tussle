@@ -52,7 +52,7 @@ SHOTS = {
         ]),
         (1.3, 2.6, [  # the rise from below to the face and fists
             (1.3, (-1.0, -2.1, -5.4), (0.0, -0.3, 0.0), 44, -3),
-            (2.6, (-1.35, 0.3, -6.1), (0.0, 1.25, 0.0), 40, 0),
+            (2.6, (-1.35, 0.4, -6.1), (0.0, 1.55, 0.0), 43, 0),  # head clear of the top letterbox bar (film 1 cut it)
         ]),
         (2.6, 3.5, [  # the wide: alone in the ring
             (2.6, (5.0, 3.5, -18.0), (0.0, 0.4, 0.0), 48, 0),
