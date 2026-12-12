@@ -439,9 +439,15 @@ local CombatConfig = {
 	-- projectile), its active time (named per move) and Recovery (seconds before normal actions resume).
 	-- Launch is knockback speed (studs/s), Hitstun seconds of action lock, Stagger the stagger added, Gain the
 	-- Bloodlust one landed hit is worth (kept small per beat on the multi-hit ones, so one cast can't fill it).
+	-- ArmoredWindup = true: HYPERARMOUR. A hit on the caster does not cancel it, from the press to its end (Core/Combat.hitCancels;
+	-- SpecialService). Only the heavy specials with a long windup have it (the owner, 2026-12-11: "only really heavy ones
+	-- with longer windup to make it fair. but the lighter ones with quick windup stay cancellable"); without it a hit that
+	-- lands first cancels the special, as it does a punch. A switch per move, on or off by hand: not worked out from Startup.
 	Specials = {
 		-- BOXER R: a planted lane of rapid punches. Blockable throughout; R again (or F) stops it between
-		-- beats; a counter on one beat ends all later ones. Only the last beat launches.
+		-- beats; a counter on one beat ends all later ones. Each beat that lands drives them back along the lane
+		-- at DragPush (the ring-out rework, 2026-12-06: the barrage walks them toward the edge); only the last
+		-- beat launches.
 		Barrage = {
 			Cooldown = 6,
 			Startup = 0.2,
@@ -455,11 +461,15 @@ local CombatConfig = {
 			Hitstun = 0.18,
 			Stagger = 5,
 			Gain = 2,
-			LastLaunch = 55,
+			DragPush = 10, -- studs/s each landed beat tops them up to, back along the lane (about a stud a beat)
+			LastReachExtra = 3, -- the last beat reaches this much past Length (the beats have walked them back)
+			LastLaunch = 85, -- was 55 (about 25 studs); now about 70 (KitThrow.carry)
+			LastUp = 20,
 			LastHitstun = 0.3,
 			LastStagger = 12,
 		},
-		-- BOXER T: a short steering-limited run; the first fighter reached takes one launching gut punch.
+		-- BOXER T: a short run the way the keys point (the ring-out rework: a mobility move first); the first
+		-- fighter reached ahead takes one gut punch, which sets up a string rather than ending it.
 		GutPunch = {
 			Cooldown = 7,
 			Startup = 0.15,
@@ -467,7 +477,7 @@ local CombatConfig = {
 			MaxSeconds = 0.5, -- the run's cap (37 studs)
 			Recovery = 0.26,
 			Contact = 6.5, -- within this of someone ahead, the punch goes
-			Launch = 95,
+			Launch = 65, -- was 95 (about 75 studs); now about 35
 			Hitstun = 0.35,
 			Stagger = 25,
 			Gain = 16,
@@ -551,9 +561,10 @@ local CombatConfig = {
 			Gain = 3,
 			HitsPerTarget = 3,
 		},
-		-- GREATAXE R: a committed overhead chop. Its owner can't stop it; ordinary hits interrupt only the
-		-- windup. A direct hit BREAKS an ordinary block. It chiefly staggers.
+		-- GREATAXE R: a committed overhead chop. Its owner can't stop it; hyperarmoured from the press (ArmoredWindup), so
+		-- ordinary hits don't interrupt it. A direct hit BREAKS an ordinary block. It chiefly staggers.
 		Chop = {
+			ArmoredWindup = true,
 			Cooldown = 8,
 			Startup = 0.43,
 			Active = 0.12,
@@ -586,6 +597,7 @@ local CombatConfig = {
 
 		-- INFERNO R: a fire ball down the facing; it explodes on the first fighter (within Radius of its path) or
 		-- solid thing, or at the end of its Range, throwing everyone within Blast outward from that point.
+		-- (ring-out rework: its blast throws away from the Inferno, not out from the blast's middle)
 		Fireball = {
 			Cooldown = 7,
 			Startup = 0.22,
@@ -601,24 +613,38 @@ local CombatConfig = {
 			Stagger = 22,
 			Gain = 18,
 		},
-		-- INFERNO T: an explosion under the feet throws the Inferno up and the way the keys point (the client's own
-		-- leap); everyone within Radius of the blast is blown away from it.
+		-- INFERNO T, the Jet Dash (replaced the Blastoff leap, 2026-12-06: "the blast off and pounce aarent really
+		-- moves i like"): fire from the hands drives the Inferno Distance studs the way the keys point, low, on the
+		-- floor or flat in the air (the client's own run). Everyone it passes within Radius is shoved aside, away
+		-- from its path, once.
+		-- Its own feel (design/kits/ringout_q_feel_plan_v1.md, 2026-12-07; Core/QShape): a jet that BUILDS, the opposite
+		-- of the Shift dash's burst. From From to To studs/s over Seconds (about 40 studs), A and D steer it by up to
+		-- SteerDegrees a second, and it leaves the body at ExitRun times the running speed. Its shove grows with the speed
+		-- it has built (ShoveRef studs/s gives Launch; ShoveLeast to ShoveMost times that).
 		Combust = {
 			Cooldown = 7,
-			Startup = 0.12,
-			Up = 78, -- the Inferno's own leap: upward speed ...
-			Speed = 50, -- ... and flat speed, the way the keys point
-			Radius = 9,
-			Tall = 6,
+			Startup = 0.08,
+			Shape = "build",
+			From = 50,
+			To = 140,
+			Seconds = 0.42,
+			SteerDegrees = 90,
+			ExitRun = 1.6,
+			FovPerSpeed = 0.06, -- the camera widens with the speed above running: a push-in as it builds
+			ShoveRef = 95,
+			ShoveLeast = 0.7,
+			ShoveMost = 1.3,
+			Radius = 4,
+			Tall = 5,
 			Recovery = 0.2,
-			Launch = 80,
-			Lift = 45,
-			Hitstun = 0.3,
-			Stagger = 18,
-			Gain = 14,
+			Launch = 45, -- about 25 studs: it clears a way, it does not carry
+			Lift = 15,
+			Hitstun = 0.25,
+			Stagger = 12,
+			Gain = 8,
 		},
 		-- FROST R: a stomp, then a wall of ice spikes runs forward along the floor; each fighter it reaches is thrown
-		-- straight up (each once). Solid cover stops the wall.
+		-- forward along the run and up (each once). Solid cover stops the wall.
 		IceWall = {
 			Cooldown = 8,
 			Startup = 0.3,
@@ -632,14 +658,15 @@ local CombatConfig = {
 			BurstTo = 12,
 			Tall = 6,
 			Recovery = 0.35,
-			Launch = 25, -- along the run
-			Up = 110,
+			Launch = 80, -- along the run; was 25 with 110 up (about 16 studs: they landed where they stood)
+			Up = 50, -- now about 79 studs (KitThrow.carry)
 			Hitstun = 0.4,
 			Stagger = 25,
 			Gain = 16,
 			SpikeSeconds = 1.5, -- how long the spikes stand before they break (only what's shown)
 		},
-		-- FROST T: a fast skate the way the keys point (the client's burst); every fighter within Radius of the body
+		-- FROST T: a fast skate the way the keys point, on the floor or flat in the air (the client's run); every
+		-- fighter within Radius of the body
 		-- while it runs is frozen for FreezeSeconds; the next hit on them shatters it, ShatterBonus times as hard.
 		FrostDash = {
 			Cooldown = 8,
@@ -655,7 +682,8 @@ local CombatConfig = {
 			Gain = 8,
 		},
 		-- TEMPEST R: a whirlwind crawls forward from Ahead studs in front; every Every seconds it hits everyone within
-		-- Radius of its centre and pulls them in (at most MaxHits each); at the end it flings whoever is inside.
+		-- Radius of its centre and pulls them in (at most MaxHits each); at the end it flings whoever is inside, away
+		-- from the Tempest (ring-out rework: never back over the Tempest's head).
 		Twister = {
 			Cooldown = 9,
 			Startup = 0.25,
@@ -691,34 +719,50 @@ local CombatConfig = {
 			Stagger = 8,
 			Gain = 8,
 		},
-		-- TRICKSTER R: an open, taunting stance for Window seconds. The first hit that would land on it is evaded
-		-- (MoveService:Defend asks Evade): the attacker's move is cancelled and Punish seconds later the Trickster,
-		-- now behind them (its client blinks it there), backfists them. No hit: Recovery, open.
+		-- TRICKSTER R, the Afterimage strike (was a counter stance; the owner, 2026-12-06: counters are F's job): an
+		-- afterimage stays where the Trickster stood; the Trickster blinks Behind studs past the nearest fighter within
+		-- Reach in front (its client moves it) and Punish seconds later backfists them back through the afterimage.
+		-- Nobody in front: a whiff where it stands.
 		Feint = {
 			Cooldown = 8,
-			Startup = 0.05,
-			Window = 0.7,
-			Behind = 3, -- studs behind the attacker the Trickster appears
+			Startup = 0.12,
+			Window = 0.3, -- the afterimage's taunt before the blink (and the whiff's length)
+			Reach = 18,
+			Degrees = 70, -- the fan in front it looks in
+			Tall = 6,
+			Behind = 3, -- studs past the target the Trickster appears
 			Punish = 0.08,
 			Recovery = 0.35,
-			Launch = 75,
+			Launch = 85, -- was 75 (about 57 studs); now about 71
 			Up = 20,
 			Hitstun = 0.35,
 			Stagger = 25,
 			Gain = 20,
 		},
-		-- TRICKSTER T: a back-flip leap away from the nearest fighter within Range (the client's own leap). Where it
-		-- took off, firecrackers pop Fuse seconds later: Pops beats PopSeconds apart on everyone within Radius; the
-		-- last throws them away from that spot.
+		-- TRICKSTER T: a low dive roll Distance studs the way the keys point (with none, straight back from the facing,
+		-- where the old back-flip went), on the floor or flat in the air (the client's run; it was a high flip away
+		-- from the nearest fighter, which could throw the Trickster off the edge). Where it set off, Pops bombs drop
+		-- (design/kits/plans_v2/trickster_bombs_plan_v1.md; the owner, 2026-12-11: "round bombs", "three the same",
+		-- "0.15 is fine", "doesnt need much stun"): the first goes off Fuse seconds after the startup, the rest
+		-- PopSeconds apart, each on everyone within Radius of its blast and not behind cover; the last throws them
+		-- away from that spot. Bombs: where they fall and when they go off (Core/BombDrop, the same on the server and
+		-- on every client).
+		-- Its own feel (design/kits/ringout_q_feel_plan_v1.md, 2026-12-07; Core/QShape): a short front-loaded DIVE, From
+		-- falling to To studs/s over Seconds (about 16 studs), ending nearly stopped and ready to act. It dodges every
+		-- hit from DodgeFrom seconds after the press for DodgeSeconds (the owner picked the real dodge).
 		FlipTrap = {
 			Cooldown = 6,
 			Startup = 0.05,
-			Up = 56,
-			Speed = 58,
-			Range = 40,
+			Shape = "dive",
+			From = 135,
+			To = 10,
+			Seconds = 0.22,
+			DodgeFrom = 0.085,
+			DodgeSeconds = 0.15,
+			FovPerSpeed = 0,
 			Fuse = 0.45,
 			Pops = 3,
-			PopSeconds = 0.08,
+			PopSeconds = 0.15, -- the owner, 2026-12-11 (0.08 when they were firecrackers)
 			Radius = 8,
 			Tall = 5,
 			Recovery = 0.15,
@@ -729,6 +773,16 @@ local CombatConfig = {
 			LastUp = 25,
 			LastHitstun = 0.3,
 			LastStagger = 12,
+			Bombs = {
+				Release = 0.03, -- seconds after the press the bombs leave the hand (in the startup, before the roll)
+				HandBelowRoot = 1.8, -- the hand they leave is this far below the root (about 1.2 studs off the floor)
+				Bounce = 0.3, -- studs a bomb bounces up after it first lands
+				FloorReach = 12, -- a floor within this far below 2 studs over the root catches them (the effects' rule)
+				CentreUp = 3, -- a blast's middle is this far over its bomb's bottom (a root's height: the Tall check)
+				Size = 0.8, -- studs across: palm sized (the owner, 2026-12-11, of 1.3: "smaller", "should be like palm sized"; an R6 hand is 1)
+				Spacing = 1.1, -- studs between bombs in a row across the roll; the look only (each blast's middle is the row's)
+				FuseSpeed = 0.8, -- studs a second a fuse burns, so its laid length is its time; the look only
+			},
 		},
 		-- BEAST R: a lunge (the client's burst) with Rakes rakes RakeSeconds apart, the first at the end of the
 		-- startup. Each reaches Range in a Degrees fan ahead; all but the last drag whoever they reach along at
@@ -750,35 +804,46 @@ local CombatConfig = {
 			Stagger = 6,
 			Gain = 4,
 			LastReach = 11,
-			LastLaunch = 105,
-			LastUp = 40,
+			LastLaunch = 95, -- was 105 with 40 up (about 119 studs); now about 99, still the strongest R
+			LastUp = 35,
 			LastHitstun = 0.35,
 			LastStagger = 22,
 			Recovery = 0.3,
 		},
-		-- BEAST T: a leap onto the nearest fighter within Range (the client's own leap, aimed to land on them). When
-		-- the body comes down (within WatchSeconds), everyone within Radius of the landing is crushed.
+		-- BEAST T, the Claw Drag (replaced the Pounce leap, 2026-12-06): a low lunge Distance studs the way the keys
+		-- point, the claws driving it along the floor (flat in the air), the client's own run. The first fighter met
+		-- within Contact is raked and carried to the end of it, then thrown on.
+		-- Its own feel (design/kits/ringout_q_feel_plan_v1.md, 2026-12-07; Core/QShape): three SURGES, one per claw bite
+		-- (each from Peak easing to Low, Every seconds apart, about 9 studs), then a skid from Low to nothing over
+		-- SkidSeconds: about 31 studs in all, hugging the floor.
 		BeastLeap = {
 			Cooldown = 7,
 			Startup = 0.1,
-			Up = 46,
-			Speed = 62,
-			Range = 50,
-			MaxSpeed = 120,
-			Hang = 1.6,
-			WatchSeconds = 1.6,
-			Radius = 8,
-			Tall = 6,
-			Recovery = 0.2,
-			Launch = 45,
-			Lift = 50,
-			Hitstun = 0.45,
-			Stagger = 30,
-			Gain = 18,
+			Shape = "surges",
+			Count = 3,
+			Every = 0.13,
+			Peak = 148,
+			Low = 30,
+			SkidSeconds = 0.27,
+			FovPerSpeed = 0.04, -- each bite bumps the camera
+			Contact = 5,
+			-- The catch is kept CarryGap studs ahead of the Beast at the Beast's own speed, so each bite shoves it on
+			-- (measured in play 2026-12-07: carried on the drag's own clock, it shot 37 studs ahead while the Beast
+			-- still waited a step behind for the carry to show). CarryCatchUp studs/s for each stud off that gap.
+			CarryEvery = 0.03,
+			CarryGap = 3.5,
+			CarryCatchUp = 8,
+			Recovery = 0.22,
+			Launch = 50, -- about 35 studs
+			Lift = 10,
+			Hitstun = 0.35,
+			Stagger = 20,
+			Gain = 14,
 		},
 		-- DRAGON R: rooted (it may turn), fire pours out for Seconds in a cone Length long, MouthWidth wide at the
 		-- mouth and EndWidth at its end. Every Every seconds everyone in it is pushed back (a steady shove, not a
-		-- throw); at most MaxTicks each. Solid cover stops it.
+		-- throw); at most MaxTicks each. Solid cover stops it. The pour ends with a last gout that throws whoever is
+		-- still in the cone (ring-out rework, 2026-12-06).
 		DragonBreath = {
 			Cooldown = 9,
 			Startup = 0.35,
@@ -788,32 +853,49 @@ local CombatConfig = {
 			MouthWidth = 2,
 			EndWidth = 9,
 			Tall = 6,
-			Push = 30, -- the speed each tick tops a fighter up to (knockback adds: SpecialService flatVelocity)
+			Push = 40, -- the speed each tick tops a fighter up to (knockback adds: SpecialService flatVelocity); was 30
 			Hitstun = 0.12,
 			Stagger = 3,
 			MaxTicks = 8,
 			Gain = 2,
+			LastLaunch = 75, -- the last gout: about 60 studs on its own
+			LastReach = 40, -- how far down the lane the last gout reaches whoever the breath was pushing
+			LastUp = 20,
+			LastHitstun = 0.3,
+			LastStagger = 15,
 			Recovery = 0.3,
 		},
-		-- DRAGON T: one wingbeat straight up, from the floor or the air (the client's own push). Its downdraft hits
-		-- everyone within Radius below the Dragon (to Depth under it): slammed down and stunned.
+		-- DRAGON T: one wingbeat drives the Dragon Distance studs the way the keys point, low along the floor or flat
+		-- in the air (the client's own run; it was a beat straight up, 2026-12-06: "a bigger focus on horizontal
+		-- movement"). Its gust shoves everyone within Radius of where it beat, behind or beside it, away from there.
+		-- Its own feel (design/kits/ringout_q_feel_plan_v1.md, 2026-12-07; Core/QShape): one beat, then a GLIDE. Forward
+		-- From easing to To studs/s over Seconds (about 33 studs) along a shallow arc Rise studs high under
+		-- GravityShare of gravity (the owner agreed 4 over the plan's 3); in the air it resets the fall. A and D steer
+		-- it gently (SteerDegrees a second).
 		Wingbeat = {
 			Cooldown = 8,
 			Startup = 0.1,
-			Up = 92,
-			Drift = 20,
-			Radius = 11,
-			Depth = 30,
+			Shape = "glide",
+			From = 90,
+			To = 25,
+			Seconds = 0.7,
+			Rise = 4,
+			GravityShare = 0.33,
+			SteerDegrees = 45,
+			FovPerSpeed = 0.05,
+			Radius = 9,
+			Tall = 6,
 			Recovery = 0.2,
-			Down = 60,
-			Hitstun = 0.35,
-			Stagger = 15,
-			Gain = 10,
+			Launch = 40, -- about 13 studs: a gust, not a throw
+			Hitstun = 0.2,
+			Stagger = 8,
+			Gain = 6,
 		},
-		-- BRUISER R: a ground pound (armored from the pound). A ring spreads out to Radius in Spread seconds; each
+		-- BRUISER R: a ground pound (hyperarmoured from the press: ArmoredWindup). A ring spreads out to Radius in Spread seconds; each
 		-- fighter it passes (on or near the floor, within Tall up) is thrown outward once; inside Centre it breaks
 		-- a guard.
 		Quake = {
+			ArmoredWindup = true,
 			Cooldown = 9,
 			Startup = 0.4,
 			Spread = 0.4,
@@ -821,14 +903,15 @@ local CombatConfig = {
 			Centre = 4,
 			Tall = 4,
 			Recovery = 0.4,
-			Launch = 70,
-			Up = 70,
+			Launch = 80, -- was 70 out, 70 up (about 71 studs, half of it height); now about 79 and flatter
+			Up = 50,
 			Hitstun = 0.35,
 			Stagger = 28,
 			Gain = 20,
 		},
-		-- BRUISER T: a shoulder charge the way it travels (the client's burst). Armored for ArmorSeconds: the first
-		-- hit that lands throws it only ArmorShare as hard. The first fighter met within Contact is carried along
+		-- BRUISER T: a shoulder charge the way the keys point (the client's run). Light and quick, so no ArmoredWindup: a hit
+		-- cancels it. (With ArmoredWindup it would also be armoured for ArmorSeconds: the first hit that lands throws it
+		-- only ArmorShare as hard.) The first fighter met within Contact is carried along
 		-- and dumped at the end.
 		Tackle = {
 			Cooldown = 8,
@@ -841,8 +924,8 @@ local CombatConfig = {
 			ArmorShare = 0.2,
 			CarryEvery = 0.1,
 			Recovery = 0.26,
-			Launch = 85,
-			Up = 30,
+			Launch = 70, -- was 85 with 30 up (about 77 studs); now about 50: it sets up, R sends
+			Up = 20,
 			Hitstun = 0.35,
 			Stagger = 22,
 			Gain = 16,
@@ -1142,6 +1225,15 @@ function CombatConfig.applyOverrides(gameConfig: { [string]: any })
 	end
 end
 
+-- Each kit's Q move travels in its own shape (Core/QShape): its length decides how long it keeps the body busy.
+local QShape: any
+if script then
+	QShape = require((script :: any).Parent.Parent.Core.QShape)
+else
+	local beside = "../Core/QShape"
+	QShape = (require :: any)(beside)
+end
+
 --- How long a special runs from its press until its recovery starts: its startup plus its active time.
 function CombatConfig.specialLead(skillId: string): number
 	local special = (CombatConfig.Specials :: any)[skillId]
@@ -1162,16 +1254,20 @@ function CombatConfig.specialLead(skillId: string): number
 		or skillId == "Fireball"
 		or skillId == "IceWall"
 		or skillId == "Twister"
-		or skillId == "Combust"
+	then
+		-- the projectile, the wall, the whirlwind go on their own: the thrower is free after the release (the hits
+		-- are the server's)
+		active = 0
+	elseif
+		skillId == "Combust"
 		or skillId == "BeastLeap"
 		or skillId == "Wingbeat"
 		or skillId == "FlipTrap"
 	then
-		-- the projectile, the wall, the whirlwind go on their own, and a leap carries the body by itself: the thrower
-		-- is free after the release (the hits are the server's)
-		active = 0
+		-- the ring-out rework's runs (2026-12-06): busy for the length of the run itself, its own shape (Core/QShape)
+		active = QShape.seconds(special)
 	elseif skillId == "Feint" then
-		active = special.Window
+		active = special.Window + special.Punish
 	elseif skillId == "Maul" then
 		active = special.Rakes * special.RakeSeconds
 	elseif skillId == "Quake" then

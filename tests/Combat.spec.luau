@@ -437,19 +437,73 @@ return {
 		assert(not Combat.punchCancelled(off, 10, 10.05), "the setting turns it off")
 	end,
 
-	["a punch already thrown can't be taken back: two that meet both land (a trade)"] = function()
-		local cfg = table.clone(PUNCH) :: any
-		cfg.TradeGrace = 0.04
-		-- pressed at 10, live from 10.1
-		assert(Combat.punchCancelled(cfg, 10, 10.02, 10.1), "hit early in the windup: beaten")
+	["no trade: a hit in a punch's active frames cancels it too, if it hasn't landed"] = function()
+		-- pressed at 10, live from 10.1: the trade (2026-11-23) let a live punch land anyway; now it is cancelled
+		assert(Combat.punchCancelled(PUNCH, 10, 10.02, false), "hit early in the windup: beaten")
 		assert(
-			not Combat.punchCancelled(cfg, 10, 10.12, 10.1),
-			"hit while it is live: it still lands"
+			Combat.punchCancelled(PUNCH, 10, 10.08, false),
+			"hit just before it goes live: beaten"
 		)
-		assert(not Combat.punchCancelled(cfg, 10, 10.08, 10.1), "nearly thrown counts as thrown")
+		assert(Combat.punchCancelled(PUNCH, 10, 10.12, false), "hit while it is live: beaten too")
+		assert(Combat.punchCancelled(PUNCH, 10, 10, false), "hit at the very press: beaten")
+	end,
+
+	["a punch that landed first has won: a later hit on its thrower doesn't take it back"] = function()
+		assert(not Combat.punchCancelled(PUNCH, 10, 10.2, true), "it landed: it stands")
+		assert(not Combat.hitCancels(10, 10.2, true, false), "the same in the plain rule")
+	end,
+
+	["a hit cancels an unarmoured special, never an armoured one (ArmoredWindup)"] = function()
 		assert(
-			not Combat.punchCancelled(cfg, 10, 9.9, 10.1),
-			"hit before the press: nothing to beat"
+			Combat.hitCancels(10, 10.1, false, false),
+			"a light special is cancelled like a punch"
+		)
+		assert(not Combat.hitCancels(10, 10.1, false, true), "an armoured windup goes on")
+		assert(not Combat.hitCancels(10, 10.6, false, true), "and so does its strike")
+		assert(
+			not Combat.hitCancels(10, 9.9, false, false),
+			"a hit before the press: nothing to beat"
+		)
+		assert(not Combat.hitCancels(nil, 10.1, false, false), "nothing pressed: nothing to cancel")
+	end,
+
+	["ArmoredWindup is a switch per special, on only the heavy long-windup ones to start"] = function()
+		local CombatConfig = require("../src/shared/Config/CombatConfig") :: any
+		local armoured = 0
+		for id, move in CombatConfig.Specials do
+			local flag = move.ArmoredWindup
+			assert(
+				flag == nil or type(flag) == "boolean",
+				`{id}: ArmoredWindup is true, false or absent`
+			)
+			if flag then
+				armoured += 1
+			end
+		end
+		assert(
+			CombatConfig.Specials.Chop.ArmoredWindup == true,
+			"the Greataxe's Chop starts armoured"
+		)
+		assert(
+			CombatConfig.Specials.Quake.ArmoredWindup == true,
+			"the Bruiser's Quake starts armoured"
+		)
+		assert(not CombatConfig.Specials.Barrage.ArmoredWindup, "a quick special stays cancellable")
+		assert(armoured < 6, "most specials are not armoured")
+		assert((PUNCH :: any).ArmoredWindup == nil, "a punch has no armour")
+	end,
+
+	["first to land wins: of two swings that reach each other, the earlier strike lands"] = function()
+		assert(Combat.firstToLand(10.1, 10.2) == "a", "a strikes first")
+		assert(Combat.firstToLand(10.2, 10.1) == "b", "b strikes first")
+		assert(Combat.firstToLand(10.1, 10.1001) == "a", "however small the lead")
+	end,
+
+	["an exact tie lands neither: the fair way, favouring nobody"] = function()
+		assert(Combat.firstToLand(10.1, 10.1) == "neither", "a dead tie")
+		assert(
+			Combat.firstToLand(10.1, 10.1) == Combat.firstToLand(10.1, 10.1),
+			"and always the same answer"
 		)
 	end,
 

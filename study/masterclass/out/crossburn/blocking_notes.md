@@ -1,0 +1,90 @@
+# Cross Burn rebuild: blocking notes (working notes, 2026-12-11)
+
+What the first poses taught, so they are not relearned after a break. These are notes on this rig and this piece, not rules.
+
+## How to pose on q_rig (animations/hand/q_edit.py, the Moonburst session's tool)
+
+- Use the intent edits, not raw turns: `place Body X Y Z world` (the hip line's spot), `orient Body H P R` (heading right of -z,
+  pitch forward, roll), `aim 'Right Arm' X Y Z body` (the hand points at a spot, body space from the hip centre: x right,
+  y up, z back), `aim Head X Y Z world` (eyes on a spot), then `seat L; seat R; ground L; ground R; seat L; seat R; key all`.
+- Raw `turn ... body` on arms after a body turn gave poses that were hard to predict (the right arm went up into the head
+  three times). `value X rot 0` then turns works, but the aims are faster.
+- In a dry run (`--dry`) the readout re-evaluates the keys, so an edit without `key` is not seen.
+- `delete` in q_edit now works (fixed by that session); `tools/unkey.py` is the fallback.
+
+## The R6 crouch on this rig
+
+- The legs are rigid 2-stud blocks. A crouch is the legs sliding up into the torso (`seat`, up to 0.8), so the hips
+  cannot go much under about 1.45 studs (standing is 2.0). At 1.3 seat needed 0.9 to 1.0 and failed.
+- So the plan's extra sinks in the hold (0.05, 0.15, 0.1, 0.05) cannot all be hip drops. They are made by leaning and
+  winding further (the chest top lowers), with the hips at most 0.05 to 0.1 lower.
+- A rear step of 0.8 tilted the rear leg 12 degrees and dipped the toe corner 0.17 under the floor; the step is now 0.4
+  (lift 22, land 34). `ground` raises a planted pin so a slanted leg stands on its sole's edge (a coiled foot on its toe).
+
+## The pose at 56 (the crouch), as keyed
+
+- Hips at (-0.05, 1.45, 0.55) world, heading 35 right, pitch 35 forward.
+- Right arm slid in 0.6 and forward 0.5, hand aimed at (-0.5, 0.45, -1.2) body (over the left hip, in front).
+- Left hand aimed at (-1.0, 0.2, -0.75) body (at the left hip, behind the right in depth).
+- Head aimed at the target's head (0, 4, -9.5) world.
+- Checks at 56: no flags (sockets, soles, overlaps).
+
+## The held draw, as keyed (v014, no flags)
+
+- 80 copy of 56; rear foot lift 82, up 0.08 and back 0.1 at 85, back another 0.1 and landed 88.
+- 100 surge 1 (EXTREME): hips (-0.05, 1.55, 0.62), heading 37, pitch 40; hands re-aimed a touch deeper.
+- 125 copy of 100. 145 surge 2 (EXTREME): hips (-0.05, 1.54, 0.65), heading 39, pitch 42. 160 copy of 145.
+- 170 last coil: hips (-0.05, 1.53, 0.66), heading 40, pitch 43, hands deepest (right -0.6 0.33 -1.1, left -1.1 0.08 -0.65).
+- Chest top heights 3.09, 3.08, 3.03, 2.99: the sink is the lean.
+
+## The fighter's blocking, finished (commit 3230517, every key passes q_edit's flags)
+
+- 170 lift R, 171 lift L (both carried through the dash). 172 rising, heading 20.8 pitch 30, right hand sweeping across
+  (0.4 0.4 -1.7 body). 174 the pass (EXTREME): hips (3.62, 1.8, -9.54), pitch 60, right hand (5.24, 3.53, -9.03) world,
+  left lagging low (2.08, 1.6, -10.4). 176: pitch 55, left trailing back (3.17, 2.3, -13.6).
+- Arm slides from the crouch are zeroed from 172 on (they left the right arm's top beside the head).
+- Skid: 184 hips (5.64, 1.5, -14.87) lean back 20; 196 lean back 14; 212 lean back 10, both feet landed at
+  R (7.20, 0, -17.42), L (6.28, 0, -18.10). The knees slide 0.65 to 1.0 ahead so the feet stay behind the knees (the owner's
+  knee rule) while the hips stay behind the feet (braking).
+- Rise: 240 hips 1.72, 280 standing (6.74, 1.95, -17.76), arms hanging from rest, head straight with 15 degrees toward the lens
+  (aiming the head at a spot past the lens rolled it: use `value Head rot 0` plus `turn Head y 15 body`).
+- 322 hold, 326 right fist (arm turned in 10, shoulders up 0.03), 328 left fist, 338 settle (head tilt 3), 470 hold,
+  478 right arm up 45 in front, 480 chest turns 3 right, 482 arm snapped out 32 and back 10 (EXTREME), 490 back, 570 end
+  (head lifts 2).
+- Known weak spot: at 174 the spread right arm points toward the opening camera and reads as a block (2 frames before
+  the card). Judge it at speed; if it reads badly, swing it further back.
+- Stale keys bit three times (head roll, left arm, arm slides): when re-keying a span, `delete` that control's keys there first.
+
+## Next (in order)
+
+1. The target: guard 0-170 (fists up, forearms 0.4 apart, weight back), 100-130 its small retreat step (lift 118, land 130),
+   the flinch 178-196, the head turn 196-210, the two turning steps (lift 205 land 222, lift 228 land 248) ending
+   facing the fighter's back, head down 255-285, right hand up 280-318, breath 326-332, jolt 336-342, hang drift to 376,
+   then hidden at 384 when the six Loose-* parts take over (head 384, arms 388, torso 392, legs; land 398-420, settle 450).
+2. The props: wound stage/scale at 176+, floor X crack 186-205, flood 350-420, ember 380-470.
+3. The look channels on CrossCam (saturation, vignette), CONSTANT pose sheet beside the references, then spline,
+   life layer, cleanup, bake, checks (section 10 of the plan).
+
+## Where it stopped before (2026-12-11, usage at 62 percent of the 5-hour window)
+
+Next: the release and dash, 170 to 176 (plan beat 5): lift both feet at 170, the stand-in Travel path is already keyed;
+pitch about 60 forward by 174; the right arm sweeps to full spread at 174 (25 above level, back); the left lags 172 to
+176 and trails at least 60 back with reach under 2.4 to the target side; the reference is clip frames 42 to 48 of
+`%TEMP%\claude-yt\8YagvNMND9I\hq_295.9.mp4` (arms cross low as the body rises, then open level wide). Then the skid
+184 to 212 (feet ahead, hips 0.7 low, lean back 20 to 10), the rise 212 to 280, fists 322 to 328, the burst settle
+338, the chiburi 470 to 490. Then the target, then CONSTANT pose sheet, spline, life layer.
+
+## Camera (blocked, v004, stills sent)
+
+- Opening from the fighter's right (+x 16, then 15 at 160, lens 30 to 28); aim follows the dash to (2, 3, -8.5) by 174.
+- Jump on 180 (the card's black-to-white flip): camera (4.587, 2.6, -27.014) Roblox, aim (4.225, 2.7, -15.02), lens 45;
+  creep 0.4 by 322, back by 342, push 1 stud and lens 42 by 570.
+- Stand-in dash: Travel heading -20.8 (path direction (0.355, -0.935)); 2.6 studs by 172, 10.2 by 174 (the pass, 3.6 to
+  the side of the target), 14.0 by 176, 15.3 by 180, 15.9 by 184, 17.6 by 196, 18.4 by 212.
+
+## Promised to the Moonburst session (2026-12-11)
+
+Write `study/masterclass/tools/qbake.py <master.blend> --rigs Fighter,Target --out bodies.json`: every frame, the six deform parts read
+through `q_rig.part_world(rig, part)`, converted to Roblox axes with `r6_rig.M` inverse, relative to each body root as
+`moon_blender.py` line 305 writes them (the format twobody.py and moon_clips.py read). Check with a round trip through
+`moon_clips.py` (the v4 round trip gave 0.000024). Moonburst will use it, not write a second. Do this first, before the target.

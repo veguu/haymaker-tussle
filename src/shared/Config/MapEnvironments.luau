@@ -709,9 +709,85 @@ MapEnvironments.Maps.meadow = {
 				"Map_Meadow_WindmillSails_Cream_N",
 				"Map_Meadow_Backdrop_Sails",
 			},
-			hub = { -375.39, 292.69, -797.7 }, -- the 1.7x mill on its lifted island (meadow.py, out/suite/meadow_r3)
-			axis = { 0.4258, 0, 0.9048 },
+			-- the 1.7x mill on its lifted island, at its NEW place (M4, 2026-12-11: the islands moved in to his distance
+			-- rule; meadow.py --next turns the mill to face the arena; design/maps/suite/meadow_sharp_studio.py prints it)
+			hub = { -319.07, 292.69, -510.68 },
+			axis = { 0.5299, 0, 0.8481 },
 			rpm = 9,
+		},
+		-- M4 (2026-12-11), the six new islands' moving pieces (design/maps/suite/meadow_more.py; hubs from
+		-- out/suite/meadow_sharp/more.json, read back in the place). The watermill's wheel turns on its axle the way its
+		-- race drives it (the bottom of the wheel runs toward the arena with the water).
+		{
+			parts = { "Map_Meadow_Wheel" },
+			hub = { -360.62, 103.15, 409.49 },
+			axis = { 0.766, 0, 0.6428 },
+			rpm = 4,
+		},
+		-- the maypole's twelve ribbons and their tassels go round the pole
+		{
+			parts = { "Map_Meadow_Ribbons" },
+			hub = { 279.22, 76.71, -446.91 },
+			axis = { 0, 1, 0 },
+			rpm = 2,
+		},
+		-- the six kites lean from side to side on their strings, each about its own peg on the hill (the hub). The axis
+		-- runs from the peg to the kite's anchor triangle under the arena (-150, -40, 0: meadow_sharp_game.py), so the
+		-- anchor never moves and the kite still draws at the lowest graphics; from the arena that is a sway left and
+		-- right. Each its own reach, pace and start so they never move together.
+		{
+			mode = "swing",
+			parts = { "Map_Meadow_Kite_01" },
+			hub = { -539.55, 87.18, -8.87 },
+			axis = { 0.9504, -0.3103, 0.0216 },
+			amp = 4,
+			period = 9,
+			phase = 0,
+		},
+		{
+			mode = "swing",
+			parts = { "Map_Meadow_Kite_02" },
+			hub = { -542.33, 87.18, -20.97 },
+			axis = { 0.95, -0.308, 0.0508 },
+			amp = 3,
+			period = 12,
+			phase = 0.35,
+		},
+		{
+			mode = "swing",
+			parts = { "Map_Meadow_Kite_03" },
+			hub = { -537.55, 87.18, -31.81 },
+			axis = { 0.9473, -0.3109, 0.0778 },
+			amp = 5,
+			period = 7.5,
+			phase = 0.6,
+		},
+		{
+			mode = "swing",
+			parts = { "Map_Meadow_Kite_04" },
+			hub = { -534.46, 87.18, -17.19 },
+			axis = { 0.9485, -0.3138, 0.0424 },
+			amp = 5,
+			period = 8.5,
+			phase = 0.15,
+		},
+		{
+			mode = "swing",
+			parts = { "Map_Meadow_Kite_05" },
+			hub = { -542.47, 87.18, -39.99 },
+			axis = { 0.9469, -0.3068, 0.0965 },
+			amp = 3.5,
+			period = 10.5,
+			phase = 0.8,
+		},
+		{
+			mode = "swing",
+			parts = { "Map_Meadow_Kite_06" },
+			hub = { -544.73, 87.18, 1.96 },
+			axis = { 0.9518, -0.3067, -0.0047 },
+			amp = 4.5,
+			period = 11,
+			phase = 0.5,
 		},
 	},
 	-- the phone path: far islands and small far detail come out of a phone's copy of the map, and so does the floor
@@ -784,8 +860,10 @@ MapEnvironments.Maps.meadow = {
 		flocks = {
 			{
 				kind = "Gull",
-				centre = { -150, 70, -420 },
-				radii = { 170, 110 },
+				-- (M4: was -150, 70, -420 / 170, 110, which now cuts the mill island's edge; both loops checked against
+				-- the islands' new places, 1.2 island-radii clear and more)
+				centre = { -120, 75, -400 },
+				radii = { 150, 100 },
 				dir = 1,
 				period = 20,
 				count = 6,
@@ -795,8 +873,8 @@ MapEnvironments.Maps.meadow = {
 			},
 			{
 				kind = "Gull",
-				centre = { 420, 55, -120 },
-				radii = { 150, 120 },
+				centre = { 400, 60, -150 }, -- (M4: was 420, 55, -120 / 150, 120: through the new sunflower rise)
+				radii = { 140, 110 },
 				dir = -1,
 				period = 20,
 				count = 5,
@@ -938,9 +1016,11 @@ quarryEnvironment.motes = { list = {} }
 -- block swinging 25 degrees each way round the mast. Two boxes from the painted build's own vertices (map2s-2,
 -- work/map2s-2/derrick_bounds.py): the mast and its island (x 489..725, y 45..458, z -899..-671) and everything the
 -- boom sweeps over the whole swing (x 173..561, y 22..430, z -865..-468). Map 1's landmarks don't exist here.
+-- M3 (2026-12-11): those boxes are the OLD place's; both centres below took the derrick's move with the islands (about
+-- the old mast 560, -760 turned 30 degrees clockwise seen from above, to the new mast 298.1, -560.7), the radii kept.
 quarryEnvironment.landmarks = {
-	{ name = "Great Derrick", x = 607, y = 251, z = -785, radius = 207 },
-	{ name = "Derrick boom", x = 367, y = 226, z = -666, radius = 204 },
+	{ name = "Great Derrick", x = 351, y = 251, z = -559, radius = 207 },
+	{ name = "Derrick boom", x = 84, y = 226, z = -576, radius = 204 },
 }
 -- so the north side's drift lanes fly HIGH, over the derrick's head (Map 1's six north lanes at 210-350 studs all
 -- crossed its view); the lobby side's lanes are Map 1's
@@ -948,6 +1028,14 @@ do
 	local lanes = {}
 	for _, lane in quarryEnvironment.clouds.drift.lanes do
 		if lane.across > 0 then
+			-- M3 (2026-12-11): the islands moved in and six new ones stand 110 to 170 up: the three lowest lanes (160,
+			-- 185, 210) drifted through the western ones (tops to 234); at these heights they clear every island
+			-- (work/m3/lanes_q.luau: the build's own vertices as a height field)
+			local raised = ({ [160] = 285, [185] = 260, [210] = 235 })[lane.y]
+			if raised then
+				lane = table.clone(lane)
+				lane.y = raised
+			end
 			table.insert(lanes, lane)
 		end
 	end
@@ -956,8 +1044,10 @@ do
 			-- high over the derrick (a scan of across x height on 2026-11-21: on this side only lanes about 700+ studs up
 			-- clear its view, which the check sweeps as a box out to twice its distance; re-scanned 2026-11-27 for the
 			-- rebuilt derrick and its wider swing, map2s-2: the middle lane 800 -> 850, the others still clear)
-			{ across = -650, y = 700, length = 150, speed = 1.0, phase = 0.15, stretched = 0.5 },
-			{ across = -900, y = 850, length = 160, speed = 0.9, phase = 0.6, stretched = 0.6 },
+			-- M3 (2026-12-11): the derrick now stands 467 out instead of 764, so its view from the floor climbs steeper:
+			-- the first two lanes 700 -> 900 and 850 -> 950 (the same scan)
+			{ across = -650, y = 900, length = 150, speed = 1.0, phase = 0.15, stretched = 0.5 },
+			{ across = -900, y = 950, length = 160, speed = 0.9, phase = 0.6, stretched = 0.6 },
 			{ across = -1300, y = 950, length = 150, speed = 1.1, phase = 0.85, stretched = 0.5 },
 		}
 	do
@@ -980,7 +1070,8 @@ MapEnvironments.Maps.quarry = {
 	-- Shared/MapExtras: the derrick's boom, its ropes and its hanging block swing round the mast (5 parts), and the
 	-- lowest-quality backdrop's boom with them (Map_Quarry_Backdrop_Boom sits inside the real one: quarry_backdrop.py),
 	-- 25 degrees each way, a full swing every 16 s, as in his preview. The hub is the mast's foot on its island
-	-- (landmarks.json "derrick" mast, arena-local), so the stay from the mast head stays on the mast.
+	-- (landmarks.json "derrick" mast, arena-local), so the stay from the mast head stays on the mast. M3 (2026-12-11): the
+	-- islands moved in to his 470 / 580 rule, the derrick with them (its mast was at 560, -760) and turned 30 degrees.
 	spinners = {
 		{
 			mode = "swing",
@@ -992,7 +1083,7 @@ MapEnvironments.Maps.quarry = {
 				"Map_Quarry_DerrickBoom_Rose_Derrick",
 				"Map_Quarry_Backdrop_Boom",
 			},
-			hub = { 560, 50, -760 },
+			hub = { 298.1, 50, -560.7 },
 			axis = { 0, 1, 0 },
 			amp = 25, -- degrees each way: the hanging block sweeps about 290 studs
 			period = 16, -- seconds a full swing
@@ -1013,12 +1104,12 @@ MapEnvironments.Maps.quarry = {
 	life = {
 		near = 260,
 		far = 1600,
-		-- six jackdaws wheeling round the derrick's mast head (its top: 560, 410, -760), each on its own circle as in
+		-- six jackdaws wheeling round the derrick's mast head (its top: 298.1, 410, -560.7), each on its own circle as in
 		-- his preview (radius, height, way round, 2 or 3 laps in 16 s, where it starts), flapping then gliding
 		flocks = {
 			{
 				kind = "Jackdaw",
-				centre = { 560, 411.7, -760 },
+				centre = { 298.1, 411.7, -560.7 },
 				radii = { 80.6, 68.5 },
 				dir = -1,
 				period = 8,
@@ -1030,7 +1121,7 @@ MapEnvironments.Maps.quarry = {
 			},
 			{
 				kind = "Jackdaw",
-				centre = { 560, 423.4, -760 },
+				centre = { 298.1, 423.4, -560.7 },
 				radii = { 65.1, 55.4 },
 				dir = -1,
 				period = 8,
@@ -1042,7 +1133,7 @@ MapEnvironments.Maps.quarry = {
 			},
 			{
 				kind = "Jackdaw",
-				centre = { 560, 407.5, -760 },
+				centre = { 298.1, 407.5, -560.7 },
 				radii = { 89.4, 76 },
 				dir = 1,
 				period = 5.333,
@@ -1054,7 +1145,7 @@ MapEnvironments.Maps.quarry = {
 			},
 			{
 				kind = "Jackdaw",
-				centre = { 560, 427.3, -760 },
+				centre = { 298.1, 427.3, -560.7 },
 				radii = { 81.6, 69.4 },
 				dir = 1,
 				period = 8,
@@ -1066,7 +1157,7 @@ MapEnvironments.Maps.quarry = {
 			},
 			{
 				kind = "Jackdaw",
-				centre = { 560, 414.5, -760 },
+				centre = { 298.1, 414.5, -560.7 },
 				radii = { 93.5, 79.4 },
 				dir = 1,
 				period = 8,
@@ -1078,7 +1169,7 @@ MapEnvironments.Maps.quarry = {
 			},
 			{
 				kind = "Jackdaw",
-				centre = { 560, 422.7, -760 },
+				centre = { 298.1, 422.7, -560.7 },
 				radii = { 79, 67.2 },
 				dir = 1,
 				period = 8,
@@ -1111,8 +1202,8 @@ MapEnvironments.Maps.quarry = {
 			amp = 0.35,
 			see = 300,
 			lakes = {
-				{ centre = { -150, 118.1, -1205 }, radius = 60 },
-				{ centre = { 1180, 98.2, -560 }, radius = 28 },
+				{ centre = { -390.7, 118.1, -698.6 }, radius = 60 },
+				{ centre = { 678.4, 98.2, -423.9 }, radius = 28 },
 			},
 		},
 		-- TUMBLEWEEDS (his picks, map2-15: "1-2 in random positions ... appear randomly ... subtle but noticable most of

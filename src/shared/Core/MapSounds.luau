@@ -41,6 +41,13 @@ function MapSounds.frames(frames: { number }, every: number?, loop: number): { n
 	return out
 end
 
+--- Whether the map's theme plays in round phase `phase` (Server/RoundService's ReplicatedStorage.HT_RoundState "Phase"):
+--- from FIGHT until the round is over. The countdown before it stays quiet, and so do the round's end and the lobby
+--- (design/combat-cinematics-plan.md, M9).
+function MapSounds.musicOn(phase: any): boolean
+	return phase == "Fighting"
+end
+
 local TAU = 2 * math.pi
 
 local function wrap(a: number): number

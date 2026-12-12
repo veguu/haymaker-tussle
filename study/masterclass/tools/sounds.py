@@ -147,8 +147,35 @@ def dawn():
     m.put(g,14,-5-7+ladder.loud_hit(f)-ladder.loud_hit(g)); boom(m,f,81,-5); return m                 # the boom one frame before the beam opens (it was 12 frames after)
 def claw():
     m=Mix(5); at(m,G("claw1",150,7000),61,-18); at(m,G("clawb1",90,8500),75,-7); return m
-def moon():
+def moon_v2():                                                                         # the second Moonburst's mix, replaced 2026-12-07
     m=Mix(5); at(m,G("moonthrow3",150,9000),55,-17); at(m,G("mblock1",140),75,-15); m.hush(101,106); at(m,M("mburst1",110),107,-5); return m
+def moon_v3():                                                                         # the third Moonburst's mix, replaced 2026-12-07
+    V=lambda n: L("moon2/"+n); m=Mix(6.8); burst=V("burst_glimpse_finisher"); B=-3.
+    charge=cutfade(V("charge_cosmic_orb_3"),0,(104-12)/60,out=.03); m.put(charge/np.abs(charge).max()*1.,12,as_loud(charge,burst,B,-9))
+    boom(m,V("throw_carian"),104,as_loud(V("throw_carian"),burst,B,-6))
+    boom(m,V("clash_severed_universe"),136,as_loud(V("clash_severed_universe"),burst,B,-8)); m.hush(207,209)
+    pu=L("hit1/victim_impact"); boom(m,pu,210,as_loud(pu,burst,B,-4)); m.hush(217,223)
+    boom(m,burst,224,B); tw=V("twinkle_crystal_3"); boom(m,tw,262,as_loud(tw,burst,B,-16)); return m
+def moon():
+    # Moonburst, fourth version (plans/08 Moonburst - rebuild.md). The owner on the third's slice: "sounds non existent, it does like a low boom but i want
+    # it to have a more impact, maybe slashlike since its thin". Three short sharp candidates were filmed on the slice; the owner picked C (2026-12-07).
+    # Every sound is a Roblox library sound (recordings in out/sfx/moon2/, not in git; the game would use the ids), one per event, quiet between, the
+    # burst the loudest. The new timing: the slice at 136, the crashing leap's punch at 208, a 0.9 s sink-in, the burst at 262.
+    #   wind-up 12-104  138768338499130 "Cosmic Orb Charge 3" (GleonoffG): rises for 1.4 s and holds; cut dead at the release
+    #   throw   104     137676109228596 "carian sword magic slash": loudest on the release, carries 0.8 s, the flight
+    #   slice   136     110036535974563 "Energy Clash": the owner's pick C, a 44 ms attack; louder than the third's catch, the second loudest after the punch
+    #   punch   208     96359585058783  victim_impact (owner, hit1: "i like this"), left to ring into the sink-in, hushed just before the burst
+    #   burst   262     115262706111822 "GlimpseOfPowerFinisherExplode" (GleonoffG): 7 s with a long bright tail, played whole
+    #   glitter 300     132381858621446 "Magic crystal sparkle sound effect 3": quiet, while the small moons fall
+    V=lambda n: L("moon2/"+n); m=Mix(6.8)
+    burst=V("burst_glimpse_finisher"); B=-3.
+    charge=cutfade(V("charge_cosmic_orb_3"),0,(104-12)/60,out=.03); m.put(charge/np.abs(charge).max()*1.,12,as_loud(charge,burst,B,-9))
+    boom(m,V("throw_carian"),104,as_loud(V("throw_carian"),burst,B,-6))
+    sl=V("clash_energy_clash"); boom(m,sl,136,as_loud(sl,burst,B,-5)); m.hush(205,207)
+    pu=L("hit1/victim_impact"); boom(m,pu,208,as_loud(pu,burst,B,-4)); m.hush(255,261)
+    boom(m,burst,262,B)
+    tw=V("twinkle_crystal_3"); boom(m,tw,300,as_loud(tw,burst,B,-16))
+    return m
 # Version 10 (2026-12-04), Cube Spike. The owner on its generated sounds: "both are pretty bad, sounds like ping pong hits and none of them sound impactful at
 # all". They then sorted the 70 sounds recorded from their own downloaded effect files (sorting round pool1: 17 good, 22 ok, 30 bad); every sound here is one
 # they marked GOOD. Each goes in as loud as the generated sound it replaces, plus their rule from Ink Rise (+3 dB a regular hit, +6 "a huge hit"): the spike

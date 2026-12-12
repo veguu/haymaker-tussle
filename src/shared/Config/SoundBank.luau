@@ -104,17 +104,15 @@ local SoundBank: { [string]: Entry } = {
 		name = "Doppler Whooshes Crackly Airy Bursts (SFX)",
 		creator = "ProSoundEffects",
 	},
-	-- The weight of a punch being thrown: a whoosh with a whipping thud in it (it was the dash in
-	-- move-2). Each take starts so its peak lands about 0.08 s after the press, as the punch goes active.
+	-- The weight of a punch being thrown. 2026-12-07: the owner's pick heard blind beside the old sound and two
+	-- other heavy swings (sort-swing_pick-4, "best"; the old ProSoundEffects whipping-thud whoosh "terrible"). Its
+	-- peak lands 0.09 s after the press, as the punch goes active, so start = 0. Its level relative to its peak is
+	-- 2.8 dB under the old take's, so `volume` is 0.88 x 1.38; not yet heard in a play test.
 	["swing_heavy"] = {
-		takes = {
-			{ id = 9126229267, length = 0.6, start = 0.1, volume = 0.88 },
-			{ id = 9126229715, length = 0.91, start = 0.07, volume = 0.81 },
-			{ id = 9126229710, length = 0.86, start = 0.12, volume = 0.87 },
-		},
+		takes = { { id = 82131389361395, length = 1.96, start = 0, volume = 1.2 } },
 		looped = false,
-		name = "Whoosh By Fast Airy Swooshing Whipping Thuds (SFX)",
-		creator = "ProSoundEffects",
+		name = "heavy woosh",
+		creator = "Holtels",
 	},
 	-- The old dash whoosh, now a soft air tail under `dash`.
 	["propel"] = {
@@ -162,13 +160,15 @@ local SoundBank: { [string]: Entry } = {
 		name = "HT M1 Hit 1-3",
 		creator = "Haymaker Tussle (Sonniss GDC 2026 sources)",
 	},
-	-- The launching hit (hit 4 of a string, and kit hits that launch; FxController adds the launch whoosh): one
-	-- heavy swing-thud recording pitched down 8 % (the user: "could be a 4th m1 with knockback").
+	-- The launching hit (hit 4 of a string, and kit hits that launch; FxController adds the launch whoosh).
+	-- 2026-12-07: the owner's pick heard blind beside the old finisher and four other heavy hits (sort-hit1_pick-1,
+	-- "best"; the old HT M1 Finish, id 72542289493940, "dont like this sound ngl"). Its level relative to its peak
+	-- is 6.2 dB above the old finisher's, so `volume` starts at 0.5; not yet heard in a play test.
 	["m1_finish"] = {
-		takes = { { id = 72542289493940, length = 0.45, start = 0, volume = 1 } },
+		takes = { { id = 96359585058783, length = 1.27, start = 0, volume = 0.5 } },
 		looped = false,
-		name = "HT M1 Finish",
-		creator = "Haymaker Tussle (Sonniss GDC 2026 sources)",
+		name = "victim impact punch hit sfx attack",
+		creator = "Roblox audio library",
 	},
 	-- The ultimate meter filling (Ui/UltimateNotice plays it up to 2.6 s, nothing under it): a big beefy impact
 	-- with a glowing tonal tail. Its hit is 0.07 s in.
@@ -198,12 +198,14 @@ local SoundBank: { [string]: Entry } = {
 		name = "Hollow Rumble 2 (SFX), deep steady drone",
 		creator = "ProSoundEffects",
 	},
-	-- The light air of a swing, under `swing_heavy`.
+	-- The light swing: punches 1 to 3 of the string and the air punch (one swing per swing; `swing_heavy` is the
+	-- other). The owner's pick 2026-12-11 from two blind rounds in a four-punch string at the game's pace, then a
+	-- pitch round: "best" at pitch 1 (was "Punch Swing Special" 132239386768492, marked bad blind).
 	["punch_swing"] = {
-		takes = { { id = 132239386768492, length = 0.416, start = 0.05, volume = 0.5 } },
+		takes = { { id = 71073404989645, length = 0.5, start = 0, volume = 0.5 } },
 		looped = false,
-		name = "Punch Swing Special",
-		creator = "FooledPulse",
+		name = "Whoosh_low2",
+		creator = "GleonoffG",
 	},
 	-- Weight under heavy hits and the dash's push-off: short, deep, fast attack.
 	["boom_low"] = {
@@ -428,10 +430,13 @@ local SoundBank: { [string]: Entry } = {
 	-- the steady loud ones (howl, roar) and higher on the quiet, thin ones (ice, shimmer), by their measured RMS.
 	-- 2026-12-06: the Firefly burst (marked "ok (a little low)") swapped for Fire Fury's FireHit, marked "good" when
 	-- heard blind FOR this role (design/sound_verdicts.json sort-game_kits-4). Its recording is as loud as the old one.
+	-- 2026-12-06, later: the owner's pick between the three marked good, heard blind side by side (sort-fire_pick-3):
+	-- Fire Fury Explosion3, "probably the best" (FireHit good, FireBurst2 "more like a throw than a hit", the old Firefly
+	-- burst bad). Recorded at the same Sound volume as FireHit and 1.4 dB quieter, so `volume` is 0.8 x 1.17.
 	["fire_blast"] = {
-		takes = { { id = 7128851174, length = 2.05, start = 0, volume = 0.8 } },
+		takes = { { id = 262562442, length = 2.28, start = 0, volume = 0.94 } },
 		looped = false,
-		name = "Fire Fury FireHit (Inferno fireball burst)",
+		name = "Fire Fury Explosion3 (Inferno fireball burst)",
 		creator = "Roblox Fire Fury kit",
 	},
 	["fire_launch"] = {
@@ -460,17 +465,25 @@ local SoundBank: { [string]: Entry } = {
 		name = "HT wind_twister (Tempest cyclone howl)",
 		creator = "Haymaker Tussle (Adobe Firefly)",
 	},
+	-- Tempest's Gale Step. 2026-12-07: the owner's pick heard blind beside the old sound and three leaps
+	-- (sort-gale_pick-3, "best one, not perfect but has more impact/oomf than the other ones which all feel plain";
+	-- the old Firefly wind_pop, id 129968853746317, "weird sound"). Level matched to the old sound by its loudness
+	-- relative to its peak (0.6 dB louder, so 0.75 x 0.93); not yet heard in a play test.
 	["wind_pop"] = {
-		takes = { { id = 129968853746317, length = 1.1, start = 0, volume = 0.75 } },
+		takes = { { id = 79833203443837, length = 1.25, start = 0, volume = 0.7 } },
 		looped = false,
-		name = "HT wind_pop (Tempest Gale Step arrival)",
-		creator = "Haymaker Tussle (Adobe Firefly)",
+		name = "speed woosh compressed cloth sfx dash",
+		creator = "Axellatic",
 	},
-	["trick_pops"] = {
-		takes = { { id = 114395402804492, length = 1.8, start = 0, volume = 0.85 } },
+	-- One bomb of the Trickster's Roll going off, played at that bomb in 3D, once per bomb (each cuts the last one's
+	-- tail). The firecrackers' trick_pops went with them (design/kits/plans_v2/trickster_bombs_plan_v1.md, section 5).
+	-- STAND-IN until the owner's blind round picks the real one: boom_mid's recording, which reads as weight, not as
+	-- a bomb. Not fire_blast or its family (the Inferno's).
+	["trick_bomb"] = {
+		takes = { { id = 1837830667, length = 3.14, start = 0.045, volume = 0.8 } },
 		looped = false,
-		name = "HT trick_pops (Trickster Flip firecrackers)",
-		creator = "Haymaker Tussle (Adobe Firefly)",
+		name = "STAND-IN BOOM-Mid Boom 07 (Trickster Roll bomb, until the sound round)",
+		creator = "APMOfficial",
 	},
 	-- 2026-12-06: the Firefly whoosh (marked "bad") swapped for combat_weapon_whoosh4, marked "good" when heard blind FOR
 	-- this role (sort-game_kits-22). Its recording is about 8 dB louder than the old one, hence the lower volume.
@@ -480,11 +493,16 @@ local SoundBank: { [string]: Entry } = {
 		name = "combat_weapon_whoosh4 (Trickster Feint evade)",
 		creator = "BWMixezz",
 	},
+	-- Beast's Maul: four claw rakes 0.13 s apart. 2026-12-07: the owner's one good from a blind barrage round
+	-- (sort-claw2-2), after every single-strike claw sound was marked bad for it ("all are single strikes? no
+	-- barrages"; the old Firefly sound, id 77158742323702, bad). A dense flurry, loud for 0.8 s; KitFx plays it ONCE
+	-- at the first rake. Its level relative to its peak is 3.1 dB above the old sound's, so `volume` is 0.75 x 0.70;
+	-- not yet heard in a play test.
 	["beast_rake"] = {
-		takes = { { id = 77158742323702, length = 1.1, start = 0, volume = 0.75 } },
+		takes = { { id = 116815008338657, length = 2.03, start = 0, volume = 0.53 } },
 		looped = false,
-		name = "HT beast_rake (Beast Frenzy claw)",
-		creator = "Haymaker Tussle (Adobe Firefly)",
+		name = "Jedah - Flurry SFX",
+		creator = "Roblox audio library",
 	},
 	["dragon_roar"] = {
 		takes = { { id = 135089079835301, length = 1.6, start = 0, volume = 0.6 } },

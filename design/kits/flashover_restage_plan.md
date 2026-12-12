@@ -443,3 +443,512 @@ Build 6 source, after the owner said "Yes, build it" (2026-12-06): the Creator S
 "R6 combat animations keyframesequence", "R6 stomach punch" with the uppercut and fighting facets) returns models only (R15 punch
 packs, morphs, statues), no R6 gut punch. Every bank on disk was already ruled out. The plan's fallback applies: the body needs a
 clip id from the owner, or the owner's word to key it by hand in Eclipse. Nothing keyed; the place is unchanged.
+
+### Build 6 body, as built (2026-12-06)
+
+The owner sent the body reference: "the blue punch", Sorcerer Battlegrounds Yuji `YSf3yNcJFyA` at 20.2-22.2 s (filed in the VFX
+Reference Library). Read frame by frame: a right-hand body blow, the attacker bent forward and low with the head down at the
+target's chest, the fist in the stomach, the left arm low by the hip, legs wide; the fist lands quietly and the cyan flash fires about
+0.3 s later. It is a video, not a clip, so the body is still ONE real clip carried onto the beats (tools/flashover_keys6.py):
+Punch2 (107095354160034), whose front foot really lifts and lands about 1.3 forward while the torso whips 120 degrees into the
+straight. Mirrored to the right hand. Carried with these choices, all in the script:
+- Time map: the stance holds Punch2's coiled first frame to GO; hidden GO..42 (the vanish); 42..47 the whip and step at the clip's
+  own speed, contact on 47; 47..101 the clip's press-through drawn out (source 8 to 8.4); then the arm carries through as the target
+  leaves and the body settles still turned into the blow (source 12.3 at the end, not the clip's neutral stand).
+- One whole-body change toward the reference, a third of the way (not the whole bent-over look): 8 degrees more forward lean about
+  the planted front foot from the contact, growing to 10.4 through the hold so the weight keeps driving in (the hold is never a
+  statue), and a constant 0.25 crouch. The fist lands at 2.30 above the floor (the stomach), pressing to 2.18 by the boom.
+- Feet locked (the script's own lock, pinned point and heading, the leg aimed from the pin to the hip): both in the stance, the rear
+  foot from the reappearing frame, the front foot from the contact. Checks on the carried poses: foot past the knee 0.00, planted
+  slide 0.000, leg top from torso 0.08, hip slide at most 0.09.
+- Head life on the hold (a nod on the carried head): drops onto the blow, flinches at the boom, comes up to watch the throw.
+- Root travel on Eclipse's Master Control while hidden: 8.24 studs along -Z, so the fist (3.31 ahead of the root at contact)
+  lands on the target's front at z 500.45.
+Tried and dropped on the way: a 12-degree tilt with no crouch (the rear hip rose over 2 studs, so that foot could not reach the floor);
+planting by swinging legs about the torso's right axis (it dragged the rear foot 1.4 sideways in the whip); following the clip back
+to its neutral stand with the feet locked (the rear foot ended 0.27 in front of its hip).
+
+### Builds 6 and 7 thrown away; the target built (2026-12-06)
+
+Build 6 was keyed in Eclipse (project 199: every old Attacker key deleted, IK off, the carried Punch2 keys, Master Control travel of
+8.24 along -Z keyed at frames 30 to 31 in LocalPose), baked (177 frames, 2.93 s) and saved. Read back, the fist landed at 2.30 above
+the floor on z 500.45 and the feet were still, but flowcheck and smooth.py showed the whole body stopping dead on the contact frame,
+and the stepping foot skidded 0.55 studs into its plant (the 0.25 crouch lowered the airborne foot onto the floor a frame early).
+Why it failed as a whole: the time map stopped the body dead at the contact, and the crouch turned the clip's step into a skid.
+
+Build 7 (`tools/flashover_keys7.py`) was rebuilt offline from the plan: the impact carries the body on for 6 frames, the lean speeds
+up into the contact, and the stepping foot keeps the clip's own height until it lands. All offline checks were clean (knee 0.00,
+slide 0.000, roughness 0.031). The piece-reviewer still said RESTART, and its reason is right. Punch2 is a chest-high straight: the
+fist comes DOWN from head height (3.53 at frame 44) into the stomach, the body leans back during the whip, a visible wind-up shows
+after the teleport, the front foot is in the air at reappearance (the plan wants both feet planted), and the hold from 54 to 101 is a
+statue (0 to 2 changed pixels a frame). Why it failed as a whole: the source's path is the opposite of the plan's rising gut punch,
+and no lean or crouch changes that. Not keyed.
+
+The attacker therefore needs the plan's fallback: a clip id from the owner of a real rising body blow, or the owner's word to key
+it by hand in Eclipse against this plan.
+
+The target (`tools/flashover_target7.py`, offline, not keyed): the game's Stance to 46; HeavyHitAnim from 47 (knocked back 0.51 in
+4 frames, its settle slowed through the sink-in) with both feet pinned and skidding back 0.4 with the knock, and a 0.2 buckle; the
+game's own AirTumble from 119 after a 3-frame snap, with the root thrown 13 back and 4.2 up by 176 (the current rule's hand-off
+point). Checks: knee 0.01, slide 0.000 outside the 4-frame skid, leg top 0.13, roughness 0.045. The fist sits 0.22 into the stomach
+through the white. Faults inside the game's own kept clips, left as they are: Stance pushes the right fist 0.20 into the body, and
+AirTumble puts the right arm 0.31 into the head.
+
+### Target build 7 thrown away, build 8 built offline (2026-12-06)
+
+The reviewer restarted target build 7. In one line, why it failed as a whole: it kept HeavyHitAnim's own root travel, so the body
+left the fist (frames 48 to 74) and then drove 0.22 studs through it (101 to 119). Its sunk, rigid legs pushed their corners 0.32 into
+the floor, the feet skidded although this plan keeps them still, and the throw used AirTumble instead of the pick above (the JoJo flight,
+starting from the owner's `aerial backdash`). I had not read the thrown-body section before building.
+
+Build 8 (`study/masterclass/tools/flashover_target8.py`, keys in `out/flashover/target8_keys.luau`) was rebuilt from the sources, not from
+build 7:
+- **Before the hit:** the owner's own idle "My New Fixed Idle" (114955251361563), timed so the hit lands on its first frame. Of every
+  idle, that frame is the closest to the hit clip's first frame. The dummy idle tried first stood still (0.0004 studs a frame).
+- **The hold (47 to 119):** HeavyHitAnim's acting with its torso travel taken out, so the torso stays where the contact puts it (drift
+  0.000). The knock carries the idle's pose into the hit over 5 frames. The head and arms trail the torso by 2, 3 and 4 frames. Both feet
+  stay on the hit clip's own spots, with the lowest corner on the floor. The arms turn out up to 13 degrees where the clip's forearms cut
+  into the torso.
+- **The throw (119 to 176):** the aerial backdash's leaned-back frames (6 to 12, 43 to 33 degrees back) as one held pose with a slow sway,
+  entered over 8 frames, with the root thrown 13 back and 4.2 up. The legs trail in front, toward the attacker, as the pick describes.
+  They read as "foot in front of the knee" to the standing-foot check, which does not apply to a body in the air.
+
+**Stopped before review (2026-12-06, later the same day).** Two rules the owner gave today replace this piece's method:
+- Eclipse is dropped and everything is created in Blender ("just use blender").
+- New animation is our own, posed from a video reference using R6 principles. Downloaded clips are study material only ("rather than copying specific anims its better to just learn r6 principles so that we can make our own just from looking at a video").
+
+Build 8 is three copied clips meant for Eclipse, so it was not sent for review. It stays only as a record of the measured problems:
+- a carried hit keeps its own root travel unless that is taken out;
+- the hit clip's pose differs from any idle by up to 1.6 studs;
+- no clip on disk folds forward onto a gut blow: HeavyHitAnim, hurt_1 (9922603631) and every Hit1/Hit2/Hit3 tip back.
+
+The beats, poses and acceptance checks above still stand. Both bodies (and the camera) are to be keyed by hand in Blender: the attacker from the blue punch (YSf3yNcJFyA) and the Type Soul teleport gut punch; the target folded a little onto the fist, held, then thrown in the JoJo flight (IB0EXAeJWms 107.8 to 109.3 s). They reach the game through the project's exporter.
+
+### Attacker keyed by hand in Blender: stopped mid-build (2026-12-06, wrap-up before midnight)
+
+`animations/hand/flashover_attacker.py` (punch_clip's method; saves `flashover_attacker.blend`, sheets in `animations/hand/out/`).
+Blocked and splined, not yet reviewed:
+- The stance runs 0 to 18, and the body is hidden 18 to 41. The feet switch at frame 30, which is hidden: that switch is all of the sole slide and twist the checks report.
+- At 41 he reappears coiled with the fist at the hip. It drives up into the stomach and lands at 47 at 2.36 studs (the fastest frame is the contact, 0.96 studs a frame).
+- The fist stays buried, within 0.1, through 119.
+- After that the arm carries up, and he holds and watches the throw to 176.
+
+Fixed on the way:
+- The first split put the rear foot out of a leg's reach, so the leg lay flat and floated 0.95.
+- The hip-tilt solver jumped between two answers on the wide stance, so the fist leapt 0.88 in single frames. The tilt now follows the previous frame.
+
+Left to do, in order:
+1. The rear foot lifts up to 0.19 in the follow-through (120 to 137) and 0.16 at the strike (44 to 46). Decide whether that heel lift is wanted, or bring the feet in.
+2. The hold (51 to 121) and the last 38 frames keep the fist near-still by design. Check that the body's life (lean, head, off arm) reads on film.
+3. Render the real-speed video (`-- video`). Run the piece-reviewer on it with the blue punch sheet (`%TEMP%\claude-yt\YSf3yNcJFyA\z\blue_body.jpg`) and this plan.
+4. Key the target the same way: upright, folded a little onto the fist, held, then thrown in the JoJo flight.
+5. Camera keyed in Blender, then the exporter.
+
+Checks that do not apply to a cutscene clip: the game-camera visibility, and guard-pose ends.
+
+## Attacker build 2 thrown away, build 3 keyed in Blender (2026-12-07)
+
+Why build 2 failed as a whole (reviewer RESTART): it was typed pose sets with the legs solved frame by frame and clamped
+handles on every key, so the body stopped dead at the contact, every hold was a statue, and the off arm went forward into
+the belly instead of pulling back. Build 3 (`animations/hand/flashover_attacker.py`, tag A3) is keyed as an animator would
+in Blender: key poses on bezier F-curves with Auto handles through the strike and the press (47 and 52), an additive NLA
+"Life" layer on the torso and head through 52-119 and 128-176, and foot-control empties that the legs stand on (Copy
+Transforms) and aim from (Damped Track to the torso's hip points). The punch stance puts the front foot at z 0.32 (just
+behind its hip under the 18-23 degree lean) and the rear foot at (0.95, 1.0); the torso's height at each key is set so the
+farther leg just reaches its hip. The fist rises from behind the hip at 41 and lands 2.40 up, 2.90 ahead at 47, then
+carries on 0.25 into the press by 52. Quick checks: 0 sole errors over 0.03, no foot ahead of its leg top, no still of 6
+frames, roughness 0.014. A first film went out with the Life strip placed at frame 0 (its keys played 52 frames early);
+caught by a mute test before the reviewer finished, rebuilt with the strip at its own keys, and re-filmed.
+
+**Build 3 thrown away (reviewer RESTART, 2026-12-07).** Why it failed as a whole: the poses were solved by script
+(heights by bisection, feet snapped in a loop), never posed and judged from the film cameras. So the off arm still went
+forward and then into the torso and thigh, the rear leg lay out at 50 degrees with the torso cutting into its top, and the
+Auto handles on the contact looped the fist 0.6 over the stomach. Build 4 route: type every key's height and pose by hand,
+render each key pose from both review cameras and judge it before filming; the off arm starts low by the hip (never a
+guard) and keeps measured clearance outside the thigh; chest leads at 44, the arm lands at 47 on clamped handles and stays
+within 0.1 through 119; the rear foot sits nearer (leg near the pros' range); the body lifts a little at contact; the legs
+act (front toe pivot on the drive, the rear foot steps in on the recovery).
+
+## The reference, restated by the owner (2026-12-07): Benimaru, `Ux5899n3pek`
+
+After build 4 ("it looks super weird why is it wobbling and looking/aiming down") the owner: "remember that this is the
+reference right https://www.youtube.com/watch?v=Ux5899n3pek". It is the full Benimaru vs Demon fight (Fire Force, 4K 60 fps);
+the finisher is 2:13.5-2:18.5, the same Crimson Moon as `tTUEM9KdxfQ`. Read frame by frame at 10 fps
+(`%TEMP%\claude-yt\Ux5899n3pek\hand.jpg`, `fin.jpg`): the arm comes in from the right STRAIGHT and LEVEL, the hand is driven
+flat into the MIDDLE OF THE CHEST, and then everything HOLDS while the fire does the work (gold ring 2:14.1-2:14.8, blue second
+ignition 2:14.9, white 2:15.9). Latest word wins over the blue punch: builds 1-4 aimed a rising/dug-down fist at the stomach,
+and build 4's head nodded 55 degrees to the floor; the reference has neither. The attacker rebuild therefore drives a level
+arm into the target's chest (about 3 studs up), the head and eyes on the target, the body still and set through the hold
+(one slow weight settle, no sways). The target clip changes with it (struck at the chest, not folded over a gut blow).
+
+**Attacker build 5 (2026-12-07), from Benimaru `Ux5899n3pek`.** Build 4 thrown away: it followed the wrong reference
+(a dug-down fist at the stomach) and its sway layer and 55-degree head nod read as wobbling and looking at the floor.
+Build 5: upright (lean 10 at the hit), the right shoulder drives and the arm lands LEVEL in the chest at 47 (3.08 up,
+2.86 ahead), the off arm draws back to the hip with it, the eyes on the target's upper chest within 2 degrees sideways
+through the hold. The hold has no sway layer: a shove when the gold ring opens (60) and a steady press to the boom (100,
+lean 17, the hand 0.2 deeper), the boom jolts him back (104), the arm pushes through at 126, then lowers while the head
+lifts to follow the throw. Heights typed by hand about 0.06 above the nearer leg's reach (the pros' leg-top gap).
+Checks: no limb through another beyond 0.02, soles within 0.03, no still, rear leg top 0.26 into the hip over 35 frames.
+
+**Attacker build 5 thrown away (reviewer RESTART).** Why it failed as a whole: its entry was still the gut punch's (the fist
+cocked at the hip swinging up 1.2 studs in three frames into the chest; Benimaru's arm is level), and its feet and toe turns
+put the thighs 0.15-0.25 inside each other on every frame (my overlap check had skipped the leg pair). Build 6: the arm is
+level from the reappearance, drawn back with the shoulder (the torso turned away, the arm tucked) and driven straight in
+by the turn and the reach; feet wider with small toe turns; every pair of parts checked on every frame, legs included.
+Build 6 checks: the hand stays level (3.08-3.20 up) from 41 to 47 and drives 0.85 -> 2.86 ahead over frames 43-47 at about
+0.6 studs a frame, landing at full speed (the contact key's arriving handle is Vector) and stopping in the chest. The feet
+pivot with the hips (toe turn about 0.7 of the torso's turn), which cleared the thighs: leg against leg at most 0.04 on any
+frame (0.12-0.26 in build 5). No limb through another beyond 0.02; soles within 0.03. The press 60-100 moves slowly (the
+torso under 0.008 studs a frame from 65), kept as the reference's hold.
+
+**Attacker build 6 thrown away (reviewer RESTART, 2026-12-07).** Why it failed as a whole: one pose table set every part on
+the same frames, so the whole body started and stopped together (a 4-frame block snap at 44-48, the torso turning 65 degrees
+in 4 frames, flowcheck STIFF), the chest could not throw the arm, the coiled arm lay across the jaw (0.06-0.10 into the head
+at 41-46), and the press 64-100 was a statue (torso still share 0.39 against the pros' 0.13; the plan's "still and set" broke
+the no-statue rule, and the rule wins). Build 7 route: every part keyed on ITS OWN frames. The torso winds on from the
+reappearance (41-43, so the drive has a build-up), turns over 7 frames (43-50) and carries past the landing; the arm lags
+the chest by about two frames and lands at 47; the off arm and the head land after it (48-52). Through the press the parts
+take turns on staggered keys (torso, hand pushing 0.1 deeper, off arm clenching back, rear foot driving its toe round), so
+something always moves at more than 0.5 studs a second and nothing sways. The film shows a floor and a stand-in target.
+
+**Attacker build 7 thrown away (reviewer RESTART, 2026-12-07).** Why it failed as a whole: it was build 6's pose numbers
+re-timed, not a rebuild from the plan, so it kept the coiled arm in the jaw (0.05-0.07, frames 41-47), a 60-degree torso turn
+in 4 frames with the feet and head turning on the same frames, a torso still 56 % of the press, and legs 0.08 into each other.
+Under the owner's planning-first rule (2026-12-07) no build 8 until the attacker plan is rewritten beat by beat, part by part,
+with every check it must pass written down, and agreed by the owner.
+
+
+## Attacker plan v2: written in full before build 8 (2026-12-07, for the owner's review)
+
+Under the owner's planning-first rule ("focus 90% of our power on planning ... no cut corners") nothing more is keyed until this
+plan is agreed. It replaces every earlier attacker section of this file. The target clip gets its own plan after this one,
+because the target is placed and moved by what this plan decides.
+
+### What the plan missed seven times, and how this plan closes each gap
+
+Seven attacker builds were thrown away. Read together, the reviewer's verdicts point at five things the plan never said, not
+at bad luck in the keying.
+
+First, the arms were placed by their hands. Every build from 3 to 7 told the right arm "put the fist at this point in the
+world" and let a helper turn the arm to reach it. That is the first mistake in the vault's own note on pro bodies
+(`08 Animation/03 Authoring/How a Pro R6 Body Moves - Rebuilt From Downloads.md`, "Moving the hand and letting the body
+follow"). Because the hand was fixed in the world, the arm swung against the chest instead of riding on it. It scooped up
+from the hip in build 5. With a short reach it slid back into the jaw in builds 6 and 7. And the chest could never throw it,
+because the chest and the arm were never joined. That note was on disk the whole time, with the measured median of 67 pro
+strikes frame by frame, and none of the seven builds used it. This plan is built on it.
+
+Second, the plan gave positions for the hand, not a motion for each part. It said where the fist lands and when, and left
+the order in which the parts move to whatever the keys happened to do. So builds 6 and 7 moved as one block. This plan
+writes the chain for every beat: which part starts, which part follows it and by how many frames, and which settles last.
+
+Third, the plan never said which camera sees which beat. The shot list in this file (shot 2 close over his shoulder from
+0.55 s, shot 3 a side view of both bodies as black shapes on white at the boom, shot 4 travelling with the target, shot 5
+low behind him) decides what has to read and from where. Builds were judged from cameras that are not in the cutscene. This
+plan designs each beat for the camera that shows it, and each acceptance check is made from that camera.
+
+Fourth, the hold was designed against a rule instead of from the reference and from pro evidence. Build 6 pressed so slowly
+it read as a statue, and build 7 added surges on top of the same numbers. This plan takes the hold from what the reference
+does, what a pro finisher does (measured below), and the owner's taste for an alive hold, and says exactly how much moves.
+
+Fifth, the rebuilds started from the failed files. Build 7 was build 6's numbers re-timed. This plan's starting values come
+from the pro recipe and the reference. No number is carried over from builds 1 to 7.
+
+### The method, decided (an override, stated once)
+
+The checklist line "nothing typed as numbers" has failed every build, so it needs a ruling. Under the owner's
+judgment-over-rules word, my ruling is this. A key pose written as joint turns and keyed onto Blender's F-curves is
+keyframing, the same act as an animator typing a value into the channel box. What the art rule forbids is a body computed by
+formula or streamed frame by frame, and nothing here does that. What actually failed was what the numbers described:
+hand-placed arms, one shared timing, and no pro measurements behind them. So build 8 keys poses in Blender through a script.
+The difference from builds 3 to 7 is how each pose is described.
+
+- **Joint turns, part by part.** Every pose is the turn of each part at its own joint, in the conventions of
+  `study/masterclass/tools/fk.py`:
+  - the chest turns and leans at the hips;
+  - each arm swings forward, out and round at its shoulder, relative to the chest;
+  - the head turns and nods on the neck, relative to the chest.
+- **No hand targets.** No arm is ever aimed at a point in the world. Where the hand ends up is a result of the joints.
+- **Hand to Blender.** Each pose is turned into the joints' Transforms with `fk.world`, then `r6_rig.read_values`, and keyed
+  with `key_values`. Jet Dash used this same route this week.
+- **One curve per joint.** Each part's curve is its own continuous bezier through its own keys. Auto handles go where the
+  motion runs through a key, Auto Clamped only at a real stop or turn, and a Vector arriving handle only on the hand's landing.
+- **Number of keys.** About six keys a second per joint where the motion is changing (the vault's measure for rebuilding a
+  pro performance), and fewer in the press.
+- **The feet.** They are footprints (where each foot stands, how it is turned, when it lifts), and the legs follow through the
+  existing foot rig (Copy Transforms plus Damped Track to the hips).
+- **What scripts may do.** A script may only key these poses and read back what was keyed. It never makes a frame.
+
+### What each camera sees (the shot list, matched to frames)
+
+- **Frames 0 to 18, shot 1.** He is in his lit stance, seen from in front, beside the target. The whole body reads.
+- **Frames 19 to 36, hidden.** He is gone in the vanish, and nothing of the body is seen.
+- **Frames 37 to 101, shot 2.** The camera is "just over head height, a little behind his shoulder", and "fist and chest fill
+  the frame": it holds still on the cocked fist, then creeps in slowly. From here the beat reads through:
+  - his right shoulder and upper back;
+  - the back and side of his head;
+  - the whole right arm, the hand and the target's chest.
+
+  The legs and the off arm are mostly out of frame. So the strike and the press must read through the shoulder, the arm and
+  the head. Nothing may cross the line from the camera to the hand: his head must stay left of it and his shoulder under it.
+- **Frames 101 to 119, shot 3.** Square-on from the side, further back, both bodies whole, black on white. Everything here
+  is silhouette. The boom must read as a change of outline:
+  - the level arm joining the two bodies;
+  - the gap under the arm opening and closing;
+  - his lean;
+  - the off arm flung out.
+- **Frames 119 to 143, shot 4.** The camera travels with the thrown target, so he is seen only at the start, from beside the
+  target.
+- **Frames 143 to 176, shot 5.** Low behind his side, in line with the throw: him whole in the follow-through, the target
+  shrinking. The follow-through pose and the recovery read here, legs included.
+- **After 176.** The game dips the screen to black before handing the camera back and swaps the bodies under the black
+  (`UltimateController.luau`), so the last frame does not have to meet the idle exactly.
+
+### Beat by beat
+
+The timing stays as agreed: GO at 18, HIT at 47, BOOM at 101, RELEASE at 119, the wide at 143, END at 176, at 60 frames a
+second. Below, "the pros" means the median of the 67 measured strikes in the vault note, laid out in `strike.py`'s `punch()`.
+The numbers are starting values in the joint conventions above. For the chest turn, plus means the right shoulder comes
+forward.
+
+**The lit stance (0 to 18), seen in shot 1.**
+- **Pose and start.** He holds the Inferno's own stance, its first frame exactly (`AnimClipsKitStyles` InfStance frame 0,
+  read the way Jet Dash reads it), so the cutscene starts from the pose the player was in.
+- **Frames 0 to 10, the fist lights.** He looks down at his right fist as it lights: the head nods about 8 degrees toward
+  it, the chest turns about 4 degrees more toward the fist, and the fist lifts about 0.1 studs.
+- **Frames 10 to 18, the loading.** He looks back up at the target and starts loading: the hips sink about 0.05, the chest
+  turns about 8 degrees further away (the right shoulder going back), and the guard tightens.
+- **Chain.** The head moves first in both halves; the chest follows two frames later and the arms three.
+- **Legs.** If the stance itself puts the legs into each other (the reviewer measured 0.06 to 0.08 in builds 6 and 7, from
+  my changed stance, not the game's), the build uses the game's stance numbers unchanged and only checks them.
+
+**Hidden (19 to 36).**
+- The body is not seen. The root moves from his start mark to the strike mark here (the timeline's DASH key).
+- The body is keyed to the reappearing pose by frame 36, so the clip has nothing to catch up on.
+
+**The reappearance and the throw (37 to 47), shot 2.** This is the change from every earlier build. He reappears ten frames
+before the hit, not six. That is enough for the pros' build-up to be seen: they unwind slowly for about eight frames, then
+fast for five. It also matches the shot list's "still for the cocked fist". The vanish still lasts the reference's 12 frames
+from GO. He simply stays hidden a little less long, 18 frames instead of 22.
+
+- **Frame 37, the reappearing pose.** He is already coiled and already beginning to unwind.
+  - **Chest:** turned to -110 (between the pros' median wind-up of -103 and their outer quarter of -119, which the vault
+    note gives for bigger moves), leaning forward 6, the hips 0.08 lower than the stance.
+  - **Right arm:** level along the way the chest faces. That is forward about 85 from the chest, out about 35, turned round
+    20 (the pros' 80, 37, 20 at the same moment). With the chest turned so far, that puts the hand out to his right, about
+    3.3 studs up, a stud and a half wide of the target's chest. This is the reference's arm "coming in from the right". It
+    points away from his head, so it cannot touch the jaw.
+  - **Left arm:** up as a guard in front of the left side of his chest. It is forward about 60, so the hand is near the chin
+    (the pros' other arm at this moment is about 55).
+  - **Head:** turned about 70 degrees against the chest, so the face looks at the target's chest. This is the pros' rule:
+    the head turns half as much as the chest, so the eyes stay near the target.
+  - **Weight:** on the rear (right) foot. The rear heel is down; the front foot is planted under its hip.
+- **Frames 37 to 42, the slow part.**
+  - The chest unwinds from -110 to about -82. That is 28 degrees over 5 frames, slow enough to read as the cocked moment.
+  - The arm stays fixed against the chest, rising toward 100 forward and closing toward 26 out, the pros' values.
+  - The rear heel starts to lift at 39. The rear foot starts pivoting on its ball at 40, two frames ahead of the hips' fast
+    part. The ground starts the turn, then the hips, then the chest, then the arm. This is how a cross is thrown (the kinetic
+    chain, research). The vault note measures the legs turning with the body by about half, but not the order.
+- **Frames 42 to 47, the fast part.**
+  - The chest goes from -82 through about -50 at 44 and -20 at 46 to about +2 at 47. That is the pros' -76, -49, -21, +4,
+    scaled to start from our deeper coil.
+  - Its fastest frames are 44 to 45. The rear foot's fastest pivot is a frame earlier (43 to 44). The arm's fastest frame is
+    46 to 47, so the hand arrives at full speed.
+  - The lean goes from 6 to 14 over these frames, a little less than the pros' 16 because the reference stands tall.
+  - The arm against the chest goes from 100 forward and 26 out to about 94 forward and 15 out at the hit (the pros' exact
+    path). The hand's path is therefore an arc that sweeps in from his right and flattens straight into the chest. That is
+    the reference's level arm, and also the pros' hand path, which is never a straight line (flowcheck wants a hand path at
+    least 1.25 times the straight distance).
+  - The left arm stays fixed against the chest (about 60 to 70 forward), so as the chest turns, the guard hand swings back
+    past the ribs by itself. That is the counter-pull with no separate motion, which is how the pros do it (their other arm
+    goes 40, 52, 60, 75, 77 against the chest through the strike).
+  - The head turns against the chest from +70 to about +10, landing one frame after the hand. Its eyes stay on the chest of
+    the target throughout.
+
+**Contact (47 to 52).**
+- **Where the hand lands.** The hand lands where the joints put it. Starting values put it about 3.3 studs up, near his
+  centre line and about 2.8 studs ahead. The target's chest is placed there. The target is placed where the hand lands, not
+  the other way round: the root marks in the timeline are free while he is hidden, so the attacker is never bent to reach a
+  fixed spot. That bending is what pulled the arm out of line in the earlier builds.
+- **The landing.** The hand stops dead, but the body does not. The chest carries on turning from +2 to about +12 by frame
+  50, where the pros carry on to +15 at two frames after.
+  - The arm is rigid and the hand is in the target's chest. So the shoulder coming forward 0.15 to 0.2 drives the hand that
+    much deeper, and the target is pushed back by the same amount. The impact shows as the target giving way, not as the hand
+    going into it.
+  - The lean carries on from 14 to 16.
+  - The head settles a frame after the chest; the guard hand a frame after the head.
+  - Last, at 51 to 52, the rear foot finishes its pivot and its heel settles (still lifted, about 0.1).
+- **Order of stopping.** Hand at 47, chest at 50, head at 51, guard and rear foot at 52. Nothing stops on the same frame as
+  anything else.
+
+**The press (52 to 101), shot 2 creeping in.**
+
+*What the evidence says.*
+- **The reference.** Benimaru's open hand is pressed flat into the chest. His arm and hand do not move for the whole of
+  about 1.5 seconds while the fire works (`hand.jpg`, 2:14.0 to 2:15.4); everything that moves is effect.
+- **A pro finisher.** The TSBG pro finisher (`Roblox_TSBG_Combat 1 finisher`, measured today) strikes and then holds every
+  part dead still for a full second (frames 60 to 120, hands moving 0.07 studs a second).
+- **The owner's taste.** From the jab test, the owner wants a hold that is alive, and "every part acts in every beat".
+
+*My design.* A held strain. The hand stays in the chest, the arm stays straight and level, nothing sways. The body behind the
+arm keeps driving in, so the shoulder, the back and the head (what shot 2 sees) are never frozen. It comes in two surges tied
+to the fire, with a slow drive between.
+
+- **First surge (53 to 60): the gold ring opens.**
+  - He shoves. The lean goes from 16 to 19, the hips forward 0.1, the chest from +12 to +15.
+  - The hand (and the target with it) goes 0.1 deeper.
+  - The head nods into the push about 3 degrees, two frames after the chest.
+  - The guard fist pulls tighter by about 5 degrees, a frame after the head.
+- **The drive (60 to 88).**
+  - The lean creeps from 19 to 21 and the hips sink 0.04.
+  - The chest holds its turn within a degree, so the shoulder never slides off the arm's line.
+  - Every frame some part visible from shot 2 moves at least 0.3 studs a second. Mostly that is the shoulder line and the
+    head, which settles in small counter-moves to the chest, never back and forth on a rhythm (build 4's waves read as
+    wobbling and stay banned).
+- **Second surge (88 to 100): the blue second ignition building.**
+  - This is the stronger push, and it accelerates. The lean goes from 21 to 24, the hips forward 0.12 and down 0.06.
+  - The hand and target go 0.12 deeper.
+  - The fastest frame is 99 to 100, so the boom lands at the peak of his push.
+- **Totals.**
+  - Over the whole press the hand goes about 0.3 studs deeper. The target gives way by exactly that much, which is a
+    contract with the target plan.
+  - The timeline's own drift (both roots sliding back together by 0.5 by BOOM) is separate. It moves the pair, not the
+    contact.
+- **The feet.** Planted throughout. The rear heel stays lifted, and the rear foot turns its toe in about 3 degrees more at
+  each surge, so the legs show the drive too.
+
+**The boom (101 to 112), shot 3: silhouettes from the side.** The blue ignition goes off in the target's chest and the blast
+comes back up his arm. It is the one sudden thing in the hold.
+
+- **101 to 104, the hit.**
+  - The chest is shoved back: lean from 24 to about 12 in three frames, the turn from +15 back to +6 (the right shoulder
+    knocked back), and the hips back 0.15.
+  - The hand is blown out of the chest by about 0.25. In silhouette, a sliver of white opens between his hand and the
+    target.
+  - The head whips back about 10 degrees and lands two frames after the chest.
+  - The guard arm is flung out, forward and up about 25 degrees, and lands three frames after the chest.
+- **104 to 112, he resets.**
+  - He drives back in: lean to 18, the turn to +12, the hand back in the chest by 110.
+  - The head and the off arm return two and three frames behind.
+- **From the side** the outline goes:
+  - the level arm joining the bodies;
+  - a white gap at the hand and the body rocked upright;
+  - the arm joining again.
+
+  Shot 3 shows exactly that change.
+- **The feet.** Planted. The front heel may lift about 0.05 in the shove-back; the build checks it against the knee rule.
+
+**The gather (112 to 119), still shot 3.**
+- A short load before the release, so the release reads.
+- The hips sink 0.05 and the chest winds back about 4 degrees (+12 to +8), with the hand held in the chest. The rear heel
+  comes down onto the floor.
+- It is slow at first and quickest at 117 to 118, leading straight into the release.
+
+**The release and the follow-through (119 to 143), shots 4 and 5.**
+- **The idea.** The follow-through the chest could not do at the hit, because the hand was pinned, happens now. The target
+  is let go, and the turn that was held back is spent at once.
+- **The chest.** From +8 to about +44 by 127. That is the pros' follow-through of +44 at seven frames after the hit, spent
+  here instead.
+- **The lean.** From 16 to 22.
+- **The arm.** Fixed against the chest, it travels with it, so the hand sweeps on through where the chest was, about a stud
+  forward and a little to his left. It rises about 10 degrees against the chest as the target is thrown up and away.
+- **The rear foot.** It steps through with the throw, as the pros' rear foot does with their hit. It lifts at 120 (about 0.15
+  up), swings in about 0.6 studs, and plants again at 130 under its hip, turned in. This is the only step in the clip, and
+  it is the step that gives the follow-through its weight.
+- **The guard arm.** Pulled back hard past the ribs as the chest turns. Again this comes from riding the chest, not from a
+  separate swing.
+- **The head.** Stays on the thrown target, lifting as it flies up and away, about 20 degrees by 140.
+- **Order of stopping.** The chest peaks at 127. The hand peaks a frame later. The head keeps tracking the target until 143.
+
+**The recovery (143 to 176), shot 5: him whole, from low behind his side.**
+- **Coming down.** The chest comes back from +44 to about +22 by 160 (the pros' +22 at 18 frames after) and to +10 by 176.
+  The lean goes from 22 to about 8.
+- **The arms.** The punching arm comes down against the chest from about 95 to 45 forward. It eases out over the last 25
+  frames so there is no dead tail. The guard arm drops to a low, loose guard.
+- **The head.** Follows the target into the distance, then drops back to level.
+- **The feet.** Stay where the step put them.
+- **The end pose (176).** An upright "done" stance, not the fighting guard. The screen goes to black over it, and the game
+  puts the idle back under the black.
+
+### What must be kept
+
+- **The beats:** GO 18, HIT 47, BOOM 101, RELEASE 119, the wide at 143, END 176. Effects, sound and the camera are cued to
+  them.
+- **The arm and the eyes:** the level arm coming in from his right; the hand flat in the middle of the chest through the
+  press; eyes on the target.
+- **No waves:** no sway or other repeating wobble.
+- **The first frame:** exactly the Inferno stance.
+- **The knee rule:** knee in front, foot behind, on every planted frame. The step at 119 to 130 is the only time a foot
+  leaves the floor.
+
+### What this needs from the project, all checked to exist
+
+- The fk conventions and `fk.world`, `r6_rig.read_values` and `key_values`. The Jet Dash script already keys this way.
+- The foot rig from build 6, which works.
+- The Inferno stance from `AnimClipsKitStyles`.
+- The review films from the cutscene's own shots. Their camera positions come from the shot list now. When the camera piece
+  is keyed, its real cameras replace these.
+- No Studio for this piece. The body is judged in Blender films from the three shot cameras plus a plain side view, and
+  Studio comes only when the whole cutscene is played in the game.
+
+### What I am unsure of (the questions, each with my recommendation)
+
+1. **Reappearing at 37 instead of 41.** Ten frames before the hit instead of six. I recommend 37: it is the pros' build-up,
+   and the shot list's "still for the cocked fist". The cost is that the body is hidden for 18 frames, not 22.
+2. **The step-through at the release.** The pros step through at the hit. I recommend moving it to the release, where the
+   held-back follow-through is spent. The other choice is no step at all, which keeps both feet planted to the end, but the
+   follow-through then has nothing under it.
+3. **Open hand or fist.** The reference presses an open palm, which an R6 arm cannot show. I recommend the effects show it
+   (the flame shaped like a palm print, a cue for the effects pass), since the body cannot.
+4. **Where the hand lands.** I recommend placing the target wherever the hand lands, about 3.3 up, rather than bending the
+   attacker to a fixed point. The timeline's marks move with it.
+
+### Acceptance checks (written before building; a value exactly on a limit counts as a fail)
+
+**Chain and flow.**
+- Measured frame by frame from the motion data, the order of first movement through the throw is: rear foot, then hips,
+  then chest, then arm. The fastest frames go: rear foot 43 to 44, chest 44 to 45, arm 46 to 47, head 48, guard arm 49.
+- No two parts peak on the same frame through the throw.
+- flowcheck, with margins:
+  - build-up 0.15 or more (the limit is 0.10);
+  - torso turn 8 frames or more (the limit is 6);
+  - parts peaking together 70% or less (the limit is 80);
+  - no misses.
+- smooth.py: "arm through the body: never", and no stops between poses on a visible frame.
+
+**Contact.**
+- Arm against head, arm against torso, leg against leg and arm against leg all stay under 0.02 on every visible frame. This
+  is checked by box against box (the checker counts the leg pair too, and the head at its true size).
+- The hand lands at frame 47, 3.2 to 3.4 studs up, and stops within one frame.
+
+**The press.**
+- Every frame from 52 to 101 has a part visible from shot 2 moving at 0.3 studs a second or more.
+- The hand moves 0.25 to 0.35 studs deeper in total, and is never pulled back except by the boom.
+- No repeating back-and-forth motion.
+
+**The boom.** The silhouette from the side opens a gap at the hand at 103 to 105 and closes it by 110.
+
+**Legs.**
+- knees.py passes with no foot further than 0.10 in front of the top of its leg. That leaves room under its 0.12.
+- Planted soles slide under 0.02 a frame and sit within 0.02 of the floor.
+
+**Against the pros (bodystats).** The torso turn range, the lean and the feet apart all sit inside the pros' middle range.
+Still share and hand travel are judged against the TSBG finisher, not against strike clips, because this is a held finisher.
+
+**By eye, from each shot camera at real speed.**
+- In shot 2, the hand in the chest is never hidden by his head or shoulder.
+- In shot 3, the boom reads as a change of outline.
+- In shot 5, the follow-through and the step read as one move.
+
+**The review.** Only after all of that, the piece-reviewer, given the films, the motion data, the reference and this
+section.
+
+**Attacker plan v2 checked and failed (2026-12-07 to 12-11).** Seven independent checkers (pro data, geometry, cameras, the
+reference, project facts, the reviewer's checklist, the owner's taste) found 121 problems, 17 of them blockers; every finding
+with its evidence is in `design/kits/flashover_attacker_plan_check.md`. Why it failed as a whole: its numbers were written
+from the pros' table and from intent, never computed. Built with fk.world, its own poses put the coiled fist 2.46 studs behind
+his back at 37 (not "out to his right", and out of shot 2), the hand at 47 1.4-1.8 studs right of his centre line and only
+1.5 ahead (not 2.8), and the face 40 degrees off the target. The game aims his root at the target's root every frame
+(UltimateController.luau:464), so the target cannot be moved sideways to meet the hand. The pros do not strike in the
+foot-hips-chest-arm order the plan claimed (every part peaks within a frame of the hand; the arm swings about 35 degrees
+against the chest in the last five frames and slides 0.3-0.5 forward). Plan v3 must be written from computed poses: every
+key built with fk.world and checked (hand position, overlaps, eye line, feet) before a number goes into the prose.

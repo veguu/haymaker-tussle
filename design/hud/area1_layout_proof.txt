@@ -1,0 +1,365 @@
+HUD area 1: layout proof. Made by design/hud/area1_layout_proof.py; do not edit by hand.
+Measuring font: C:\Users\spicy\AppData\Local\Roblox\Versions\version-1c723b482cbb4ba4\content\fonts\FredokaOne-Regular.ttf
+  line height 1.210 em (hhea ascender minus descender), so a TextSize of 15 is an em of 12.4
+Strings read from the code today: 50 bot names, patterns ['BOT %s', 'BOT %s Junior', 'BOT Old %s'], looks ['Rook', 'Spike', 'Dock', 'Granite', 'Hush', 'Cloud', 'Ace', 'Champ']
+  a normal round's longest: 'BOT Granite Junior' (18 characters); within the admin's 50: 'BOT Granite Junior 2' (20)
+  strip words: 'NEXT ROUND', 'STANDING', 'FINAL TWO', 'LAST ONE', 'ROUND OVER' (Core/HudLogic.luau); MaxPlayers 25
+  toasts and signs (the mock, hud.src.html): "AFK on. You'll sit out the next round.", "AFK off. You're in for the next round.", 'TRAINING AREA', 'LOBBY AREA'
+Tokens.textFloor = 15. Text sizes under it: none
+  full layout {'strip': 22, 'sign': 20, 'signnum': 25, 'small': 16, 'toast': 15, 'result': 20, 'cardname': 16, 'cardko': 15, 'tab': 15, 'feed': 18, 'bot': 15, 'more': 16}
+  phone layout {'strip': 17, 'sign': 17, 'signnum': 20, 'small': 16, 'toast': 15, 'result': 16, 'cardko': 16, 'feed': 15, 'bot': 15}
+
+==============================================================================================================
+PASS 1: test values as written (top-bar buttons 164 px touch / 200 px computer), widths as measured
+==============================================================================================================
+phone 667x375            situations   5352  distinct layouts   696  FAULTS   0  fit notes  0  more faults if Roblox's player list is kept  1  existing overlaps  4  accepted crossings  5
+    LIST KEPT Roblox player list  x  sign slot   (459, 62, 659, 262) against (296.1, 62, 559, 92)
+    crossing Roblox chat  x  TUSSLE!   (lettering in the middle for about a second; listed, not a fault)
+    crossing Roblox chat  x  countdown number   (lettering in the middle for about a second; listed, not a fault)
+    crossing Roblox jump and move buttons  x  TUSSLE!   (lettering in the middle for about a second; listed, not a fault)
+    crossing Roblox player list  x  TUSSLE!   (lettering in the middle for about a second; listed, not a fault)
+    crossing Roblox thumbstick zone  x  TUSSLE!   (lettering in the middle for about a second; listed, not a fault)
+    today Roblox jump and move buttons  x  Roblox player list   (neither is an area-1 piece; listed, not counted)
+    today interim speed bar  x  Roblox jump and move buttons   (neither is an area-1 piece; listed, not counted)
+    today interim strip  x  Roblox chat   (neither is an area-1 piece; listed, not counted)
+    today interim strip  x  Roblox thumbstick zone   (neither is an area-1 piece; listed, not counted)
+phone 844x390 notch      situations   5352  distinct layouts   728  FAULTS   0  fit notes  0  more faults if Roblox's player list is kept  1  existing overlaps  3  accepted crossings  5
+    LIST KEPT Roblox player list  x  sign slot   (589, 62, 789, 262) against (417.5, 62, 689, 92)
+    crossing Roblox chat  x  TUSSLE!   (lettering in the middle for about a second; listed, not a fault)
+    crossing Roblox chat  x  countdown number   (lettering in the middle for about a second; listed, not a fault)
+    crossing Roblox jump and move buttons  x  TUSSLE!   (lettering in the middle for about a second; listed, not a fault)
+    crossing Roblox player list  x  TUSSLE!   (lettering in the middle for about a second; listed, not a fault)
+    crossing Roblox thumbstick zone  x  TUSSLE!   (lettering in the middle for about a second; listed, not a fault)
+    today Roblox jump and move buttons  x  Roblox player list   (neither is an area-1 piece; listed, not counted)
+    today interim strip  x  Roblox chat   (neither is an area-1 piece; listed, not counted)
+    today interim strip  x  Roblox thumbstick zone   (neither is an area-1 piece; listed, not counted)
+tablet 1024x768 touch    situations   2676  distinct layouts   516  FAULTS   0  fit notes  0  more faults if Roblox's player list is kept  0  existing overlaps  1  accepted crossings  3
+    crossing Roblox chat  x  TUSSLE!   (lettering in the middle for about a second; listed, not a fault)
+    crossing Roblox player list  x  TUSSLE!   (lettering in the middle for about a second; listed, not a fault)
+    crossing Roblox thumbstick zone  x  TUSSLE!   (lettering in the middle for about a second; listed, not a fault)
+    today interim strip  x  Roblox chat   (neither is an area-1 piece; listed, not counted)
+window 1024x576          situations   8028  distinct layouts  1548  FAULTS   0  fit notes  0  more faults if Roblox's player list is kept  0  existing overlaps  1  accepted crossings  1
+    crossing admin panel  x  TUSSLE!   (lettering in the middle for about a second; listed, not a fault)
+    today dev: Bloodlust  x  Roblox player list   (neither is an area-1 piece; listed, not counted)
+window 1280x720          situations   8028  distinct layouts  1602  FAULTS   0  fit notes  0  more faults if Roblox's player list is kept  0  existing overlaps  1  accepted crossings  2
+    crossing Roblox chat (moved)  x  TUSSLE!   (lettering in the middle for about a second; listed, not a fault)
+    crossing admin panel  x  TUSSLE!   (lettering in the middle for about a second; listed, not a fault)
+    today dev: Bloodlust  x  Roblox player list   (neither is an area-1 piece; listed, not counted)
+window 1366x768          situations   8028  distinct layouts  1548  FAULTS   0  fit notes  0  more faults if Roblox's player list is kept  0  existing overlaps  1  accepted crossings  1
+    crossing admin panel  x  TUSSLE!   (lettering in the middle for about a second; listed, not a fault)
+    today dev: Bloodlust  x  Roblox player list   (neither is an area-1 piece; listed, not counted)
+short window 1597x515    situations   8028  distinct layouts  1602  FAULTS   0  fit notes  0  more faults if Roblox's player list is kept  0  existing overlaps  1  accepted crossings  0
+    today dev: Bloodlust  x  Roblox player list   (neither is an area-1 piece; listed, not counted)
+screen 1920x1080         situations   8028  distinct layouts  1548  FAULTS   0  fit notes  0  more faults if Roblox's player list is kept  1  existing overlaps  0  accepted crossings  1
+    LIST KEPT Roblox player list  x  row: head shots   (1712, 62, 1912, 362) against (224.6, 18.5, 1817.4, 74.9)
+    crossing admin panel  x  TUSSLE!   (lettering in the middle for about a second; listed, not a fault)
+screen 2560x1440         situations   8028  distinct layouts  1602  FAULTS   0  fit notes  0  more faults if Roblox's player list is kept  1  existing overlaps  0  accepted crossings  0
+    LIST KEPT Roblox player list  x  row: head shots   (2352, 62, 2552, 362) against (213.1, 18.5, 2468.9, 74.9)
+TOTAL in this pass: 0 faults and fit notes with Roblox's player list off (the plan's recommendation); 4 more if it is kept
+
+==============================================================================================================
+PASS 2: every text 15% wider (in case Lilita One is wider than the stand-in)
+==============================================================================================================
+phone 667x375            situations   5352  distinct layouts   696  FAULTS   0  fit notes  0  more faults if Roblox's player list is kept  1  existing overlaps  4  accepted crossings  5
+    LIST KEPT Roblox player list  x  sign slot   (459, 62, 659, 262) against (296.1, 62, 559, 109)
+    crossing Roblox chat  x  TUSSLE!   (lettering in the middle for about a second; listed, not a fault)
+    crossing Roblox chat  x  countdown number   (lettering in the middle for about a second; listed, not a fault)
+    crossing Roblox jump and move buttons  x  TUSSLE!   (lettering in the middle for about a second; listed, not a fault)
+    crossing Roblox player list  x  TUSSLE!   (lettering in the middle for about a second; listed, not a fault)
+    crossing Roblox thumbstick zone  x  TUSSLE!   (lettering in the middle for about a second; listed, not a fault)
+    today Roblox jump and move buttons  x  Roblox player list   (neither is an area-1 piece; listed, not counted)
+    today interim speed bar  x  Roblox jump and move buttons   (neither is an area-1 piece; listed, not counted)
+    today interim strip  x  Roblox chat   (neither is an area-1 piece; listed, not counted)
+    today interim strip  x  Roblox thumbstick zone   (neither is an area-1 piece; listed, not counted)
+phone 844x390 notch      situations   5352  distinct layouts   728  FAULTS   0  fit notes  0  more faults if Roblox's player list is kept  1  existing overlaps  3  accepted crossings  5
+    LIST KEPT Roblox player list  x  sign slot   (589, 62, 789, 262) against (417.5, 62, 689, 109)
+    crossing Roblox chat  x  TUSSLE!   (lettering in the middle for about a second; listed, not a fault)
+    crossing Roblox chat  x  countdown number   (lettering in the middle for about a second; listed, not a fault)
+    crossing Roblox jump and move buttons  x  TUSSLE!   (lettering in the middle for about a second; listed, not a fault)
+    crossing Roblox player list  x  TUSSLE!   (lettering in the middle for about a second; listed, not a fault)
+    crossing Roblox thumbstick zone  x  TUSSLE!   (lettering in the middle for about a second; listed, not a fault)
+    today Roblox jump and move buttons  x  Roblox player list   (neither is an area-1 piece; listed, not counted)
+    today interim strip  x  Roblox chat   (neither is an area-1 piece; listed, not counted)
+    today interim strip  x  Roblox thumbstick zone   (neither is an area-1 piece; listed, not counted)
+tablet 1024x768 touch    situations   2676  distinct layouts   516  FAULTS   0  fit notes  0  more faults if Roblox's player list is kept  0  existing overlaps  1  accepted crossings  3
+    crossing Roblox chat  x  TUSSLE!   (lettering in the middle for about a second; listed, not a fault)
+    crossing Roblox player list  x  TUSSLE!   (lettering in the middle for about a second; listed, not a fault)
+    crossing Roblox thumbstick zone  x  TUSSLE!   (lettering in the middle for about a second; listed, not a fault)
+    today interim strip  x  Roblox chat   (neither is an area-1 piece; listed, not counted)
+window 1024x576          situations   8028  distinct layouts  1548  FAULTS   0  fit notes  0  more faults if Roblox's player list is kept  0  existing overlaps  1  accepted crossings  1
+    crossing admin panel  x  TUSSLE!   (lettering in the middle for about a second; listed, not a fault)
+    today dev: Bloodlust  x  Roblox player list   (neither is an area-1 piece; listed, not counted)
+window 1280x720          situations   8028  distinct layouts  1548  FAULTS   0  fit notes  0  more faults if Roblox's player list is kept  0  existing overlaps  1  accepted crossings  2
+    crossing Roblox chat (moved)  x  TUSSLE!   (lettering in the middle for about a second; listed, not a fault)
+    crossing admin panel  x  TUSSLE!   (lettering in the middle for about a second; listed, not a fault)
+    today dev: Bloodlust  x  Roblox player list   (neither is an area-1 piece; listed, not counted)
+window 1366x768          situations   8028  distinct layouts  1548  FAULTS   0  fit notes  0  more faults if Roblox's player list is kept  0  existing overlaps  1  accepted crossings  1
+    crossing admin panel  x  TUSSLE!   (lettering in the middle for about a second; listed, not a fault)
+    today dev: Bloodlust  x  Roblox player list   (neither is an area-1 piece; listed, not counted)
+short window 1597x515    situations   8028  distinct layouts  1602  FAULTS   0  fit notes  0  more faults if Roblox's player list is kept  0  existing overlaps  1  accepted crossings  0
+    today dev: Bloodlust  x  Roblox player list   (neither is an area-1 piece; listed, not counted)
+screen 1920x1080         situations   8028  distinct layouts  1548  FAULTS   0  fit notes  0  more faults if Roblox's player list is kept  1  existing overlaps  0  accepted crossings  1
+    LIST KEPT Roblox player list  x  row: head shots   (1712, 62, 1912, 362) against (224.6, 18.5, 1817.4, 74.9)
+    crossing admin panel  x  TUSSLE!   (lettering in the middle for about a second; listed, not a fault)
+screen 2560x1440         situations   8028  distinct layouts  1602  FAULTS   0  fit notes  0  more faults if Roblox's player list is kept  1  existing overlaps  0  accepted crossings  0
+    LIST KEPT Roblox player list  x  row: head shots   (2352, 62, 2552, 362) against (213.1, 18.5, 2468.9, 74.9)
+TOTAL in this pass: 0 faults and fit notes with Roblox's player list off (the plan's recommendation); 4 more if it is kept
+
+==============================================================================================================
+PASS 3: Roblox's top-bar buttons 80 px wider (244 px touch / 280 px computer)
+==============================================================================================================
+phone 667x375            situations   5352  distinct layouts   632  FAULTS   0  fit notes  0  more faults if Roblox's player list is kept  1  existing overlaps  4  accepted crossings  5
+    LIST KEPT Roblox player list  x  sign slot   (459, 62, 659, 262) against (296.1, 62, 559, 92)
+    crossing Roblox chat  x  TUSSLE!   (lettering in the middle for about a second; listed, not a fault)
+    crossing Roblox chat  x  countdown number   (lettering in the middle for about a second; listed, not a fault)
+    crossing Roblox jump and move buttons  x  TUSSLE!   (lettering in the middle for about a second; listed, not a fault)
+    crossing Roblox player list  x  TUSSLE!   (lettering in the middle for about a second; listed, not a fault)
+    crossing Roblox thumbstick zone  x  TUSSLE!   (lettering in the middle for about a second; listed, not a fault)
+    today Roblox jump and move buttons  x  Roblox player list   (neither is an area-1 piece; listed, not counted)
+    today interim speed bar  x  Roblox jump and move buttons   (neither is an area-1 piece; listed, not counted)
+    today interim strip  x  Roblox chat   (neither is an area-1 piece; listed, not counted)
+    today interim strip  x  Roblox thumbstick zone   (neither is an area-1 piece; listed, not counted)
+phone 844x390 notch      situations   5352  distinct layouts   664  FAULTS   0  fit notes  0  more faults if Roblox's player list is kept  1  existing overlaps  3  accepted crossings  5
+    LIST KEPT Roblox player list  x  sign slot   (589, 62, 789, 262) against (417.5, 62, 689, 92)
+    crossing Roblox chat  x  TUSSLE!   (lettering in the middle for about a second; listed, not a fault)
+    crossing Roblox chat  x  countdown number   (lettering in the middle for about a second; listed, not a fault)
+    crossing Roblox jump and move buttons  x  TUSSLE!   (lettering in the middle for about a second; listed, not a fault)
+    crossing Roblox player list  x  TUSSLE!   (lettering in the middle for about a second; listed, not a fault)
+    crossing Roblox thumbstick zone  x  TUSSLE!   (lettering in the middle for about a second; listed, not a fault)
+    today Roblox jump and move buttons  x  Roblox player list   (neither is an area-1 piece; listed, not counted)
+    today interim strip  x  Roblox chat   (neither is an area-1 piece; listed, not counted)
+    today interim strip  x  Roblox thumbstick zone   (neither is an area-1 piece; listed, not counted)
+tablet 1024x768 touch    situations   2676  distinct layouts   516  FAULTS   0  fit notes  0  more faults if Roblox's player list is kept  0  existing overlaps  1  accepted crossings  3
+    crossing Roblox chat  x  TUSSLE!   (lettering in the middle for about a second; listed, not a fault)
+    crossing Roblox player list  x  TUSSLE!   (lettering in the middle for about a second; listed, not a fault)
+    crossing Roblox thumbstick zone  x  TUSSLE!   (lettering in the middle for about a second; listed, not a fault)
+    today interim strip  x  Roblox chat   (neither is an area-1 piece; listed, not counted)
+window 1024x576          situations   8028  distinct layouts  1548  FAULTS   0  fit notes  0  more faults if Roblox's player list is kept  0  existing overlaps  1  accepted crossings  1
+    crossing admin panel  x  TUSSLE!   (lettering in the middle for about a second; listed, not a fault)
+    today dev: Bloodlust  x  Roblox player list   (neither is an area-1 piece; listed, not counted)
+window 1280x720          situations   8028  distinct layouts  1602  FAULTS   0  fit notes  0  more faults if Roblox's player list is kept  0  existing overlaps  1  accepted crossings  2
+    crossing Roblox chat (moved)  x  TUSSLE!   (lettering in the middle for about a second; listed, not a fault)
+    crossing admin panel  x  TUSSLE!   (lettering in the middle for about a second; listed, not a fault)
+    today dev: Bloodlust  x  Roblox player list   (neither is an area-1 piece; listed, not counted)
+window 1366x768          situations   8028  distinct layouts  1548  FAULTS   0  fit notes  0  more faults if Roblox's player list is kept  0  existing overlaps  1  accepted crossings  1
+    crossing admin panel  x  TUSSLE!   (lettering in the middle for about a second; listed, not a fault)
+    today dev: Bloodlust  x  Roblox player list   (neither is an area-1 piece; listed, not counted)
+short window 1597x515    situations   8028  distinct layouts  1602  FAULTS   0  fit notes  0  more faults if Roblox's player list is kept  0  existing overlaps  1  accepted crossings  0
+    today dev: Bloodlust  x  Roblox player list   (neither is an area-1 piece; listed, not counted)
+screen 1920x1080         situations   8028  distinct layouts  1548  FAULTS   0  fit notes  0  more faults if Roblox's player list is kept  1  existing overlaps  0  accepted crossings  1
+    LIST KEPT Roblox player list  x  row: head shots   (1712, 62, 1912, 362) against (303.6, 18.5, 1818.4, 74.9)
+    crossing admin panel  x  TUSSLE!   (lettering in the middle for about a second; listed, not a fault)
+screen 2560x1440         situations   8028  distinct layouts  1602  FAULTS   0  fit notes  0  more faults if Roblox's player list is kept  1  existing overlaps  0  accepted crossings  0
+    LIST KEPT Roblox player list  x  row: head shots   (2352, 62, 2552, 362) against (292.1, 18.5, 2469.9, 74.9)
+TOTAL in this pass: 0 faults and fit notes with Roblox's player list off (the plan's recommendation); 4 more if it is kept
+
+==============================================================================================================
+NAMES: what is printed whole and what is cut (pass 1 widths)
+==============================================================================================================
+phone 667x375
+  phone: cards carry a picture and a count, the feed is pictures: no name is printed, so none is cut
+phone 844x390 notch
+  phone: cards carry a picture and a count, the feed is pictures: no name is printed, so none is cut
+tablet 1024x768 touch
+  card name room 80 px at TextSize 14.7: bot names cut 2 of 25 in a normal round (Granite Junior, Champ Junior); 6 of 50 at the admin's cap
+      card: 'WWWWWWWWWWWWWWWWWWWW' -> 'WWWWW...'
+      card: 'Xx_DarkSlayer_9000_x' -> 'Xx_DarkSl...'
+      card: 'mmmmmmmmmmmmmmmmmmmm' -> 'mmmmmm...'
+      card: 'Aleksandra_Nowak2014' -> 'Aleksandra...'
+      card: 'iiiiiiiiiiiiiiiiiiii' -> 'iiiiiiiiiiiiiiiiiiii' (whole)
+  feed, player list off: line room 342 px, 158 px a name: 25 of 25 real bot names whole
+      feed: 'WWWWWWWWWWWWWWWWWWWW' -> 'WWWWWWWWWW...'
+      feed: 'Xx_DarkSlayer_9000_x' -> 'Xx_DarkSlayer_9000...'
+      feed: 'BOT Granite Junior' -> 'BOT Granite Junior' (whole)
+  feed, player list kept: line room 138 px, 56 px a name: 0 of 25 real bot names whole
+      feed: 'WWWWWWWWWWWWWWWWWWWW' -> 'WWW...'
+      feed: 'Xx_DarkSlayer_9000_x' -> 'Xx_D...'
+      feed: 'BOT Granite Junior' -> 'BOT G...'
+window 1024x576
+  card name room 66 px at TextSize 14.7: bot names cut 8 of 25 in a normal round (Rook Junior, Spike Junior, Dock Junior, Granite Junior, Hush Junior, Cloud Junior, Champ Junior, Old Granite); 19 of 50 at the admin's cap
+      card: 'WWWWWWWWWWWWWWWWWWWW' -> 'WWWW...'
+      card: 'Xx_DarkSlayer_9000_x' -> 'Xx_Dark...'
+      card: 'mmmmmmmmmmmmmmmmmmmm' -> 'mmmmm...'
+      card: 'Aleksandra_Nowak2014' -> 'Aleksand...'
+      card: 'iiiiiiiiiiiiiiiiiiii' -> 'iiiiiiiiiiiiiiiiiiii' (whole)
+  feed, player list off: line room 342 px, 158 px a name: 25 of 25 real bot names whole
+      feed: 'WWWWWWWWWWWWWWWWWWWW' -> 'WWWWWWWWWW...'
+      feed: 'Xx_DarkSlayer_9000_x' -> 'Xx_DarkSlayer_9000...'
+      feed: 'BOT Granite Junior' -> 'BOT Granite Junior' (whole)
+  feed, player list kept: line room 138 px, 56 px a name: 0 of 25 real bot names whole
+      feed: 'WWWWWWWWWWWWWWWWWWWW' -> 'WWW...'
+      feed: 'Xx_DarkSlayer_9000_x' -> 'Xx_D...'
+      feed: 'BOT Granite Junior' -> 'BOT G...'
+window 1280x720
+  card name room 112 px at TextSize 16.0: bot names cut 0 of 25 in a normal round (none); 0 of 50 at the admin's cap
+      card: 'WWWWWWWWWWWWWWWWWWWW' -> 'WWWWWWW...'
+      card: 'Xx_DarkSlayer_9000_x' -> 'Xx_DarkSlayer...'
+      card: 'mmmmmmmmmmmmmmmmmmmm' -> 'mmmmmmmmm...'
+      card: 'Aleksandra_Nowak2014' -> 'Aleksandra_No...'
+      card: 'iiiiiiiiiiiiiiiiiiii' -> 'iiiiiiiiiiiiiiiiiiii' (whole)
+  feed, player list off: line room 456 px, 214 px a name: 25 of 25 real bot names whole
+      feed: 'WWWWWWWWWWWWWWWWWWWW' -> 'WWWWWWWWWWWWW...'
+      feed: 'Xx_DarkSlayer_9000_x' -> 'Xx_DarkSlayer_9000_x' (whole)
+      feed: 'BOT Granite Junior' -> 'BOT Granite Junior' (whole)
+  feed, player list kept: line room 252 px, 112 px a name: 15 of 25 real bot names whole
+      feed: 'WWWWWWWWWWWWWWWWWWWW' -> 'WWWWWW...'
+      feed: 'Xx_DarkSlayer_9000_x' -> 'Xx_DarkSlay...'
+      feed: 'BOT Granite Junior' -> 'BOT Granite ...'
+window 1366x768
+  card name room 126 px at TextSize 17.1: bot names cut 0 of 25 in a normal round (none); 0 of 50 at the admin's cap
+      card: 'WWWWWWWWWWWWWWWWWWWW' -> 'WWWWWWWW...'
+      card: 'Xx_DarkSlayer_9000_x' -> 'Xx_DarkSlayer...'
+      card: 'mmmmmmmmmmmmmmmmmmmm' -> 'mmmmmmmmm...'
+      card: 'Aleksandra_Nowak2014' -> 'Aleksandra_No...'
+      card: 'iiiiiiiiiiiiiiiiiiii' -> 'iiiiiiiiiiiiiiiiiiii' (whole)
+  feed, player list off: line room 488 px, 229 px a name: 25 of 25 real bot names whole
+      feed: 'WWWWWWWWWWWWWWWWWWWW' -> 'WWWWWWWWWWWWW...'
+      feed: 'Xx_DarkSlayer_9000_x' -> 'Xx_DarkSlayer_9000_x' (whole)
+      feed: 'BOT Granite Junior' -> 'BOT Granite Junior' (whole)
+  feed, player list kept: line room 284 px, 127 px a name: 17 of 25 real bot names whole
+      feed: 'WWWWWWWWWWWWWWWWWWWW' -> 'WWWWWWW...'
+      feed: 'Xx_DarkSlayer_9000_x' -> 'Xx_DarkSlaye...'
+      feed: 'BOT Granite Junior' -> 'BOT Granite J...'
+short window 1597x515
+  card name room 111 px at TextSize 14.7: bot names cut 0 of 25 in a normal round (none); 0 of 50 at the admin's cap
+      card: 'WWWWWWWWWWWWWWWWWWWW' -> 'WWWWWWWW...'
+      card: 'Xx_DarkSlayer_9000_x' -> 'Xx_DarkSlayer...'
+      card: 'mmmmmmmmmmmmmmmmmmmm' -> 'mmmmmmmmm...'
+      card: 'Aleksandra_Nowak2014' -> 'Aleksandra_No...'
+      card: 'iiiiiiiiiiiiiiiiiiii' -> 'iiiiiiiiiiiiiiiiiiii' (whole)
+  feed, player list off: line room 628 px, 301 px a name: 25 of 25 real bot names whole
+      feed: 'WWWWWWWWWWWWWWWWWWWW' -> 'WWWWWWWWWWWWWWWWWWWW' (whole)
+      feed: 'Xx_DarkSlayer_9000_x' -> 'Xx_DarkSlayer_9000_x' (whole)
+      feed: 'BOT Granite Junior' -> 'BOT Granite Junior' (whole)
+  feed, player list kept: line room 424 px, 199 px a name: 25 of 25 real bot names whole
+      feed: 'WWWWWWWWWWWWWWWWWWWW' -> 'WWWWWWWWWWWWW...'
+      feed: 'Xx_DarkSlayer_9000_x' -> 'Xx_DarkSlayer_9000_x' (whole)
+      feed: 'BOT Granite Junior' -> 'BOT Granite Junior' (whole)
+screen 1920x1080
+  card name room 180 px at TextSize 24.0: bot names cut 0 of 25 in a normal round (none); 0 of 50 at the admin's cap
+      card: 'WWWWWWWWWWWWWWWWWWWW' -> 'WWWWWWWW...'
+      card: 'Xx_DarkSlayer_9000_x' -> 'Xx_DarkSlayer...'
+      card: 'mmmmmmmmmmmmmmmmmmmm' -> 'mmmmmmmmm...'
+      card: 'Aleksandra_Nowak2014' -> 'Aleksandra_No...'
+      card: 'iiiiiiiiiiiiiiiiiiii' -> 'iiiiiiiiiiiiiiiiiiii' (whole)
+  feed, player list off: line room 690 px, 324 px a name: 25 of 25 real bot names whole
+      feed: 'WWWWWWWWWWWWWWWWWWWW' -> 'WWWWWWWWWWWWW...'
+      feed: 'Xx_DarkSlayer_9000_x' -> 'Xx_DarkSlayer_9000_x' (whole)
+      feed: 'BOT Granite Junior' -> 'BOT Granite Junior' (whole)
+  feed, player list kept: line room 486 px, 222 px a name: 25 of 25 real bot names whole
+      feed: 'WWWWWWWWWWWWWWWWWWWW' -> 'WWWWWWWWW...'
+      feed: 'Xx_DarkSlayer_9000_x' -> 'Xx_DarkSlayer_9...'
+      feed: 'BOT Granite Junior' -> 'BOT Granite Junior' (whole)
+screen 2560x1440
+  card name room 180 px at TextSize 24.0: bot names cut 0 of 25 in a normal round (none); 0 of 50 at the admin's cap
+      card: 'WWWWWWWWWWWWWWWWWWWW' -> 'WWWWWWWW...'
+      card: 'Xx_DarkSlayer_9000_x' -> 'Xx_DarkSlayer...'
+      card: 'mmmmmmmmmmmmmmmmmmmm' -> 'mmmmmmmmm...'
+      card: 'Aleksandra_Nowak2014' -> 'Aleksandra_No...'
+      card: 'iiiiiiiiiiiiiiiiiiii' -> 'iiiiiiiiiiiiiiiiiiii' (whole)
+  feed, player list off: line room 1010 px, 484 px a name: 25 of 25 real bot names whole
+      feed: 'WWWWWWWWWWWWWWWWWWWW' -> 'WWWWWWWWWWWWWWWWWWWW' (whole)
+      feed: 'Xx_DarkSlayer_9000_x' -> 'Xx_DarkSlayer_9000_x' (whole)
+      feed: 'BOT Granite Junior' -> 'BOT Granite Junior' (whole)
+  feed, player list kept: line room 806 px, 382 px a name: 25 of 25 real bot names whole
+      feed: 'WWWWWWWWWWWWWWWWWWWW' -> 'WWWWWWWWWWWWWWWW...'
+      feed: 'Xx_DarkSlayer_9000_x' -> 'Xx_DarkSlayer_9000_x' (whole)
+      feed: 'BOT Granite Junior' -> 'BOT Granite Junior' (whole)
+
+==============================================================================================================
+SIGN WORDS: width at the size they are printed, against the slot
+==============================================================================================================
+phone 667x375: slot 331 px
+    "AFK on. You'll sit out the next round."         toast      250 px  fits
+    "AFK off. You're in for the next round."         toast      253 px  fits
+    'TRAINING AREA'                                  small      154 px  fits
+    'LOBBY AREA'                                     small      135 px  fits
+    '5 LEFT'                                         sign       117 px  fits
+    'FINAL 2'                                        sign       124 px  fits
+    'ROUND OVER'                                     result     138 px  fits
+    'WWWWWWWWWWWWWWWWWWWW WINS'                      result     391 px  CUT or wrapped: see the plan
+    'BOT Granite Junior WINS'                        result     251 px  fits
+    'YOU WIN'                                        result     148 px  fits
+    'PAUSED'                                         strip      107 px  fits
+    'NEXT ROUND 0:15'                                strip      172 px  fits
+    '75 / 75 STANDING'                               strip      172 px  fits
+window 1024x576: slot 294 px
+    "AFK on. You'll sit out the next round."         toast      230 px  fits
+    "AFK off. You're in for the next round."         toast      233 px  fits
+    'TRAINING AREA'                                  small      141 px  fits
+    'LOBBY AREA'                                     small      124 px  fits
+    '5 LEFT'                                         sign       116 px  fits
+    'FINAL 2'                                        sign       123 px  fits
+    'ROUND OVER'                                     result     147 px  fits
+    'WWWWWWWWWWWWWWWWWWWW WINS'                      result     429 px  CUT or wrapped: see the plan
+    'BOT Granite Junior WINS'                        result     268 px  fits
+    'YOU WIN'                                        result     150 px  fits
+    'PAUSED'                                         strip      114 px  fits
+    'NEXT ROUND 0:15'                                strip      191 px  fits
+    '75 / 75 STANDING'                               strip      191 px  fits
+window 1280x720: slot 320 px
+    "AFK on. You'll sit out the next round."         toast      250 px  fits
+    "AFK off. You're in for the next round."         toast      253 px  fits
+    'TRAINING AREA'                                  small      154 px  fits
+    'LOBBY AREA'                                     small      135 px  fits
+    '5 LEFT'                                         sign       126 px  fits
+    'FINAL 2'                                        sign       133 px  fits
+    'ROUND OVER'                                     result     160 px  fits
+    'WWWWWWWWWWWWWWWWWWWW WINS'                      result     467 px  CUT or wrapped: see the plan
+    'BOT Granite Junior WINS'                        result     292 px  fits
+    'YOU WIN'                                        result     163 px  fits
+    'PAUSED'                                         strip      124 px  fits
+    'NEXT ROUND 0:15'                                strip      208 px  fits
+    '75 / 75 STANDING'                               strip      207 px  fits
+screen 1920x1080: slot 480 px
+    "AFK on. You'll sit out the next round."         toast      376 px  fits
+    "AFK off. You're in for the next round."         toast      379 px  fits
+    'TRAINING AREA'                                  small      231 px  fits
+    'LOBBY AREA'                                     small      202 px  fits
+    '5 LEFT'                                         sign       189 px  fits
+    'FINAL 2'                                        sign       200 px  fits
+    'ROUND OVER'                                     result     240 px  fits
+    'WWWWWWWWWWWWWWWWWWWW WINS'                      result     700 px  CUT or wrapped: see the plan
+    'BOT Granite Junior WINS'                        result     437 px  fits
+    'YOU WIN'                                        result     244 px  fits
+    'PAUSED'                                         strip      185 px  fits
+    'NEXT ROUND 0:15'                                strip      312 px  fits
+    '75 / 75 STANDING'                               strip      311 px  fits
+
+==============================================================================================================
+THE SMALLEST SCREEN, the fullest situation: every rectangle (x0, y0, x1, y1 in screen px)
+==============================================================================================================
+phone 667x375: {'phase': 'Fighting', 'held': False, 'alive': 75, 'total': 75, 'row': True, 'panel': 'none', 'viewer': 'player', 'list': 'kept', 'chat': 'open', 'signs': 'max', 'feed': True, 'big': 'tussle'}
+    Roblox top-bar buttons             roblox         0       0     164      58      164 x 58    
+    interim strip                      interim       12    98.5    56.2   245.7       44 x 147   
+    interim speed bar                  interim    232.3   340.4   434.7   349.6      202 x 9     
+    Roblox chat                        roblox         8      62   288.1   204.7      280 x 143   
+    Roblox thumbstick zone             roblox         0   206.3   200.1     375      200 x 169   
+    Roblox jump and move buttons       roblox       397     160     667     375      270 x 215   
+    Roblox player list                 roblox       459      62     659     262      200 x 200   
+    top strip                          hud        254.7    13.0   412.3    45.0      158 x 32    
+    sign slot                          hud        296.1      62     559      92      263 x 30    
+    feed (pictures)                    hud          567       8     659      46       92 x 38    
+    TUSSLE!                            centre     172.2   146.2   494.8   228.8      323 x 83    
+    the character band (kept clear): y 131 to 300
+window 1280x720: {'phase': 'Fighting', 'held': False, 'alive': 75, 'total': 75, 'row': True, 'panel': 'none', 'viewer': 'staff', 'list': 'kept', 'chat': 'open', 'signs': 'max', 'feed': True, 'big': 'tussle'}
+    Roblox top-bar buttons             roblox         0       0     200      58      200 x 58    
+    interim strip                      interim       12   222.7    56.2   369.9       44 x 147   
+    interim speed bar                  interim    538.8   657.8   741.2   667.0      202 x 9     
+    dev: meter and move lines          dev        465.2   622.9   814.8   657.8      350 x 35    
+    dev: Bloodlust                     dev         1078   261.0    1268   411.0      190 x 150   
+    Roblox chat (moved)                roblox         8   423.9     428     712      420 x 288   
+    Roblox player list                 roblox      1072      62    1272     362      200 x 300   
+    admin opener (moved)               dev         64.2   380.4   187.7   415.9      123 x 36    
+    dev: move readout (moved)          dev          924     676    1264     704      340 x 28    
+    dev: feel mark (moved)             dev         1044     638    1264     668      220 x 30    
+    row: +N plate                      hud       1210.0    19.0  1258.0    41.0       48 x 22    
+    row: head shots                    hud        222.1    12.3  1205.9    49.9      984 x 38    
+    sign slot 1                        hud        480.0    62.0   800.0    95.3      320 x 33    
+    sign slot 2                        hud        480.0    99.3   800.0   132.7      320 x 33    
+    sign slot 3                        hud        480.0   136.7   800.0   170.0      320 x 33    
+    feed (lettering)                   hud        812.0    64.0    1064   170.0      252 x 106   
+    TUSSLE!                            centre     330.4   280.8   949.6   439.2      619 x 158   
+    the character band (kept clear): y 252 to 576
+
+WHAT THIS PROOF DOES NOT COVER: see section 3 of design/hud-area1-plan.md.

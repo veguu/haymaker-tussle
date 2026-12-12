@@ -6,7 +6,10 @@
 -- game with its length measured (work/map4s-6/sfx/report6.txt). Positions are the map's own (Roblox axes, studs from the
 -- map's pivot): every source stands 470 to 850 studs from the middle, so the roll-off is long and soft (InverseTapered,
 -- full volume within `near`, silent past `far`) and every volume is low: a fight on the floor stays clear.
--- NO MUSIC on a map (his ruling, 2026-12-05).
+-- MUSIC: allowed since 2026-12-11 ("honestly i dont mind music on maps, i think its typical for fighting games"; this
+-- replaces the 2026-12-05 no-music ruling). `music` is the map's theme: not placed in the world, it starts on FIGHT and rises
+-- over `rise` seconds, fades out over `fall` when the round ends, and loops over its first `loopEnd` seconds (the
+-- track's own tail is never heard). Picked by measurement, not yet judged by ear (design/combat-cinematics-plan.md M9).
 --   beds    loop from the map's start (`start`: seconds into the sound, so copies of one sound are not in step)
 --   cues    one-shots at `frames` of the loop (`every`: repeated through it; `cut`: stopped after seconds); `follow = "dragon"`
 --           rides with the dragon
@@ -16,6 +19,16 @@ return {
 	fps = 24,
 	loop = 576,
 	dragon = { data = "CastleLife", module = "Dragon_1", node = "Dragon" },
+	-- "Sword of Fire", Thierry Caroubi (APM, CINEMATIC ODYSSEY), Roblox's licensed library: 115 s, level from its first
+	-- second to a 6 s tail. Runners-up: 1845086395 "Crusade", 1840866450 "The Might Of Rome (A)".
+	music = {
+		name = "SwordOfFire",
+		id = 1837222413,
+		volume = 0.25,
+		loopEnd = 109,
+		rise = 2.5,
+		fall = 1.5,
+	},
 	beds = {
 		{
 			name = "CrowdGreat",

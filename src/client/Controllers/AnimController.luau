@@ -28,6 +28,7 @@ local AnimVariants = require(ReplicatedStorage.Shared.AnimVariants)
 local ClipData = require(ReplicatedStorage.Shared.ClipData)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Moves = require(ReplicatedStorage.Shared.Core.Moves)
+local QClip = require(ReplicatedStorage.Shared.Core.QClip)
 local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local FeelTap = require(ReplicatedStorage.Shared.FeelTap)
 local LiveLegs = require(script.Parent.Parent.LiveLegs)
@@ -65,6 +66,16 @@ local CHAIN_SWINGS: { [string]: { string } } = {
 local STEPPING: { [string]: boolean } =
 	{ JabLeft = true, JabRight = true, BoxHookLeft = true, StraightRight = true, BoxCharged = true }
 local STEP_MAX_SPEED = 32
+-- Clips that keep BOTH their keyed legs (LiveLegs leaves them as keyed, as it does a kick's kicking leg). Their legs were
+-- posed with the Blender leg rig and pass the knee checks on their own, and a foot that turns on its ball is part of the
+-- move: LiveLegs' straightening (Core/Legs.bend) turned the Bruiser uppercut's rear-foot pivot from 41 degrees to 0. The
+-- owner, 2026-12-07: "Keep own legs" (design/kits/kit_moves_redo_plan.md 4.1).
+local OWN_LEGS: { [string]: boolean } = { BrzUp = true }
+-- Kit stances whose legs were posed to be played as keyed: while the fighter stands in one, LiveLegs leaves both legs
+-- alone. Core/Legs.bend otherwise moved the front leg's top 0.7 to 1.24 studs off its hip in seven of the eight stances
+-- (the owner, 2026-12-11: "the legs are the biggest issue out of everything"; design/kits/stance_legs_plan_v1.md, step A).
+-- A kit joins this list once its stance has been re-posed for it (step C); until then its stance plays as before.
+local STANCE_OWN_LEGS: { [string]: boolean } = {}
 -- Between these speeds a fighter walks (LiveLegs) in place of Roblox's stock walk, which swings straight legs and never lifts
 -- them. Faster is the sprint.
 local WALK_FROM, WALK_TO = 1.5, 18
@@ -176,6 +187,11 @@ for _, prefix in ELEMENTAL_PREFIX do
 		if clip and clip.hold then
 			WAITS[prefix .. name], FREE_AFTER[prefix .. name] = move, clip.free
 		end
+	end
+	-- A Q move's own clip (KitMoves/BlenderMoves) with an arrival: running off after it takes the legs back.
+	local q = Clips[prefix .. "T"]
+	if q and q.free then
+		FREE_AFTER[prefix .. "T"] = q.free
 	end
 	for hit = 1, 4 do -- a kick that keeps both its own legs: they go back to the run once it has landed
 		local clip = Clips[`{prefix}Hit{hit}`]
@@ -296,6 +312,7 @@ local AnimController = Knit.CreateController({
 
 type Fighter = {
 	tracks: { [string]: AnimationTrack },
+	stanceLegs: boolean?, -- standing still in a kit stance that keeps its own legs (STANCE_OWN_LEGS)
 	runTime: number,
 	lastSpeed: number,
 	brakingFor: number,
@@ -1050,6 +1067,9 @@ local function updateFighter(model: Model, dt: number)
 	local ownName = kit and ELEMENTAL_STANCES[kit]
 	local ownStance = if ownName then fighter.tracks[ownName] else nil
 	setWeight(fighter, ownStance, standing)
+	fighter.stanceLegs = ownStance ~= nil
+		and standing == 1
+		and STANCE_OWN_LEGS[ownName :: string] == true
 	setWeight(fighter, fighter.tracks.Stance, if ownStance then 0 else standing)
 	setWeight(fighter, fighter.tracks.Guard, if ownStance then 1 - standing else 1, 0.15)
 	-- Blocking (F held; the server's HT_Blocking): the high guard, over everything but a swing.
@@ -1459,6 +1479,27 @@ function AnimController:CancelSwing(model: Model?, fade: number?)
 		for _, callback in waiting do
 			callback(true)
 		end
+	end
+end
+
+--- A Q move's run ended (MovementController's flight, for `reason`). Its own clip is keyed to the run's shape, so a
+--- run that went its whole way plays on; one cut short jumps to the clip's arrival, and a stun or knock ends it
+--- (Core/QClip). Only the clip still playing as the swing is touched.
+function AnimController:QRunEnded(model: Model?, reason: string)
+	local fighter = model and fighters[model]
+	local name = fighter and fighter.swingName
+	if not fighter or not name or not Clips[name] then
+		return
+	end
+	local track = fighter.tracks[name]
+	if not track or not track.IsPlaying or Clips[name].free == nil then
+		return
+	end
+	local what, to = QClip.onRunEnd(Clips[name], reason, track.TimePosition)
+	if what == "jump" and to then
+		track.TimePosition = to
+	elseif what == "stop" then
+		self:CancelSwing(model)
 	end
 end
 
@@ -1916,7 +1957,10 @@ function AnimController:KnitStart()
 				model,
 				dt,
 				steps and not fighter.wasAirborne,
-				if playing then fighter.strikeArm else nil
+				if playing then fighter.strikeArm else nil,
+				playing and Clips[name :: string] ~= nil and Clips[name :: string].plant == true,
+				(playing and OWN_LEGS[name :: string] == true)
+					or (not playing and not steps and fighter.stanceLegs == true)
 			)
 		end
 	end)

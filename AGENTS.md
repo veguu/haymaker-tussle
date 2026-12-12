@@ -89,7 +89,7 @@ What each gave on 2026-12-05, before you changed anything. Your change must not 
 Format only the files you changed, with `stylua <paths>`.
 
 This PC has no system Python or Node: `python` only opens the Microsoft Store. If a task needs a `.py`
-file, run it with `"C:\Program Files\Blender Foundation\Blender 5.2\5.2\python\bin\python.exe"`.
+file, run it with `"C:\Program Files\Blender Foundation\Blender 5.3\5.3\python\bin\python.exe"`.
 
 A fifth check, `<that python> tools\gen_config.py --check`, passes today and must keep passing. Only
 run `tools/gen_config.py` without `--check` when the task changes `design/game.json`.

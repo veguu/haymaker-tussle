@@ -213,6 +213,10 @@ local VfxLibrary: { [string]: Texture } = {
 	PfSparkle = t(1205, "downloads", "battlegrounds MainHit Sparkles", 10310289435, 1, 1, 1), -- small four-point star
 	PfCrack = t(1206, "downloads", "battlegrounds MainHit Crack", 10516131606, 1, 1, 1), -- spiky burst with crack tendrils
 	PfFire50 = t(1207, "downloads", "redcube Fire50", 16860461660, 4, 4, 16), -- a flame that plays once
+	-- The artists' own fire, from the originals in Fx/Pack (2026-12-11), numbered from 1301: the flame of "flame spell
+	-- os" (FirePillar.rbxm, emitter "Fire9"), already shipped there; the body of Flashover's burning fist
+	-- (design/kits/plans_v2/flashover_fist_fire_plan.md, section 5). Grid as the artist's emitter sets it.
+	PackFire9 = t(1301, "pack", "FlameSpell Fire9", 16845480590, 4, 4, 16),
 	MxGlow = t(1101, "masterclass", "soft glow", 284205403, 1, 1, 1),
 	MxBurstA = t(1102, "masterclass", "impact burst A", 115257157082446, 4, 4, 16),
 	MxBurstB = t(1103, "masterclass", "impact burst B", 13736993818, 4, 4, 16),
@@ -221,6 +225,14 @@ local VfxLibrary: { [string]: Texture } = {
 	MxSpeck = t(1106, "masterclass", "speck", 13047163430, 1, 1, 1),
 	MxSmokeRollA = t(1107, "masterclass", "rolling smoke A", 16867375106, 4, 4, 16),
 	MxSmokeRollB = t(1108, "masterclass", "rolling smoke B", 135225004857852, 4, 4, 16),
+	-- The Trickster bombs' blast (design/kits/plans_v2/research/trickster_bomb_studio_prep.md: VFX Studio pictures,
+	-- none used by another piece). Numbers are the catalogue's.
+	BombFireLobes = t(1253, "vfxstudio", "fire_push_out_explode", 82201938834946, 4, 4, 16),
+	BombFireCore = t(983, "vfxstudio", "explosionfire", 16924518099, 2, 2, 4),
+	BombSmoke = t(1144, "vfxstudio", "dark realistic smoke", 73401369007395, 4, 4, 16),
+	BombHaze = t(335, "vfxstudio", "realistic smoke that tears apart", 11989899750, 4, 4, 16),
+	BombArc = t(3331, "vfxstudio", "brush arc, black with white hairs", 15149886056, 1, 1, 1),
+	BombEmbers = t(1244, "vfxstudio", "scattered red-orange dots", 81341549421996, 4, 4, 16),
 }
 
 return VfxLibrary

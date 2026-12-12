@@ -1,0 +1,66 @@
+GAP 3.015, pair midpoint z -1.507
+
+== shot 1 (0-18), past the victim's shoulder, the game's numbers, him 7 studs off | cam [  3.6   0.5 -11.4] look [0.  0.1 0. ] fov 30
+   his whole body inside the frame on 0 of 19 frames
+   fist inside the frame (5% margin) on 19 of 19 frames; first/last missing: []
+   fist hidden behind his own body on 0 frames []
+   face to camera angle (0 = looking into the lens, over 90 = the back of the head): 2..76
+   fastest body corner on screen, px a frame at 320 wide: min 3.77 (frame 9), median 7.28
+
+== shot 2A (37-101), the game's HIT pair camera | cam [7.6  0.4  0.39] look [ 0.    0.15 -1.81] fov 50
+   his whole body inside the frame on 45 of 65 frames
+   fist inside the frame (5% margin) on 65 of 65 frames; first/last missing: []
+   fist hidden behind his own body on 0 frames []
+   face to camera angle (0 = looking into the lens, over 90 = the back of the head): 75..89
+   fastest body corner on screen, px a frame at 320 wide: min 0.18 (frame 87), median 0.77
+      37 fist (-0.73, 0.02) head (-0.27, 0.32) target chest (0.17, 0.04)
+      41 fist (-0.73, 0.02) head (-0.28, 0.32) target chest (0.17, 0.04)
+      44 fist (-0.34, 0.01) head (-0.24, 0.3) target chest (0.17, 0.04)
+      47 fist (0.1, 0.04) head (-0.18, 0.27) target chest (0.17, 0.04)
+      60 fist (0.11, 0.04) head (-0.2, 0.26) target chest (0.19, 0.04)
+     100 fist (0.11, 0.04) head (-0.22, 0.24) target chest (0.19, 0.04)
+
+== shot 2B (37-101), over his right shoulder, high and back | cam [2.6 2.3 3.6] look [ 0.2  0.3 -1.2] fov 50
+   his whole body inside the frame on 0 of 65 frames
+   fist inside the frame (5% margin) on 59 of 65 frames; first/last missing: [37, 38, 39, 40, 41, 42]
+   fist hidden behind his own body on 0 frames []
+   face to camera angle (0 = looking into the lens, over 90 = the back of the head): 124..142
+   fastest body corner on screen, px a frame at 320 wide: min 0.30 (frame 85), median 1.20
+      37 fist (-0.15, -1.05) head (-0.21, 0.3) target chest (0.1, 0.17)
+      41 fist (-0.17, -1.06) head (-0.22, 0.29) target chest (0.1, 0.17)
+      44 fist (0.31, -0.47) head (-0.21, 0.3) target chest (0.1, 0.17)
+      47 fist (0.07, 0.14) head (-0.22, 0.32) target chest (0.1, 0.17)
+      60 fist (0.08, 0.14) head (-0.23, 0.29) target chest (0.11, 0.18)
+     100 fist (0.08, 0.14) head (-0.25, 0.25) target chest (0.11, 0.18)
+
+== shot 2C (37-101), over his right shoulder, close (the shot list's words) | cam [1.9 1.9 1.7] look [ 0.   0.3 -2. ] fov 50
+   his whole body inside the frame on 0 of 65 frames
+   fist inside the frame (5% margin) on 57 of 65 frames; first/last missing: [37, 38, 39, 40, 41, 42]
+   fist hidden behind his own body on 0 frames []
+   face to camera angle (0 = looking into the lens, over 90 = the back of the head): 114..130
+   fastest body corner on screen, px a frame at 320 wide: min 0.45 (frame 86), median 2.86
+      37 fist (-1.31, -6.71) head (-0.47, 0.28) target chest (0.11, 0.13)
+      41 fist (-1.45, -7.0) head (-0.48, 0.27) target chest (0.11, 0.13)
+      44 fist (0.53, -1.45) head (-0.44, 0.29) target chest (0.11, 0.13)
+      47 fist (0.05, 0.07) head (-0.42, 0.33) target chest (0.11, 0.13)
+      60 fist (0.07, 0.08) head (-0.45, 0.28) target chest (0.12, 0.14)
+     100 fist (0.07, 0.08) head (-0.48, 0.21) target chest (0.12, 0.14)
+
+== shot 3 (101-119), square side, the game's BOOM camera | cam [11.   -0.6  -1.51] look [ 0.    0.3  -1.51] fov 46
+   his whole body inside the frame on 19 of 19 frames
+   fist inside the frame (5% margin) on 19 of 19 frames; first/last missing: []
+   fist hidden behind his own body on 0 frames []
+   face to camera angle (0 = looking into the lens, over 90 = the back of the head): 65..68
+   fastest body corner on screen, px a frame at 320 wide: min 0.68 (frame 109), median 1.56
+     101 off arm box vs torso box on screen: apart by -0.22 across, -0.38 up/down (positive = clear); striking arm bottom -0.15, torso top 0.13
+     104 off arm box vs torso box on screen: apart by -0.15 across, -0.43 up/down (positive = clear); striking arm bottom -0.15, torso top 0.12
+     108 off arm box vs torso box on screen: apart by -0.16 across, -0.31 up/down (positive = clear); striking arm bottom -0.15, torso top 0.12
+     113 off arm box vs torso box on screen: apart by -0.16 across, -0.36 up/down (positive = clear); striking arm bottom -0.15, torso top 0.13
+     119 off arm box vs torso box on screen: apart by -0.17 across, -0.41 up/down (positive = clear); striking arm bottom -0.15, torso top 0.13
+
+== shot 5 (143-176), low behind his side, the game's THROW camera | cam [ 5.6 -1.5  7.2] look [  0.4   3.  -10. ] fov 68
+   his whole body inside the frame on 34 of 34 frames
+   fist inside the frame (5% margin) on 34 of 34 frames; first/last missing: []
+   fist hidden behind his own body on 0 frames []
+   face to camera angle (0 = looking into the lens, over 90 = the back of the head): 141..146
+   fastest body corner on screen, px a frame at 320 wide: min 0.10 (frame 162), median 0.37

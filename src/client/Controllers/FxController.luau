@@ -15,8 +15,10 @@ local RunService = game:GetService("RunService")
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local Net = require(ReplicatedStorage.Shared.Net)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
+local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local MoveFxConfig = require(ReplicatedStorage.Shared.Config.MoveFxConfig)
 local MoveFxScale = require(ReplicatedStorage.Shared.Core.MoveFxScale)
+local SwingSound = require(ReplicatedStorage.Shared.Core.SwingSound)
 local Sfx = require(ReplicatedStorage.Shared.Sfx)
 local GroundBreak = require(ReplicatedStorage.Shared.Core.GroundBreak)
 local Abilities = require(ReplicatedStorage.Shared.Config.Abilities)
@@ -43,7 +45,6 @@ local Crater = require(script.Parent.Parent.Fx.Kits.Crater)
 local LandingFx = require(script.Parent.Parent.Fx.LandingFx)
 local PushFloorFx = require(script.Parent.Parent.Fx.PushFloorFx)
 local WallPushFx = require(script.Parent.Parent.Fx.WallPushFx)
-local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 
 local cfg = GameConfig.Effects
 local ROCK = Color3.fromRGB(120, 112, 104)
@@ -83,7 +84,7 @@ local chargeShaking = false
 local CHARGE_PITCH_LOW = 0.5
 local CHARGE_PITCH_HIGH = 0.95
 
---- A dash starting: after-images, speed lines, wind streaks and dust (Fx/DashFx), and its gust of
+--- A dash starting: speed lines, wind streaks and dust (Fx/DashFx), and its gust of
 --- wind. `seconds` is how long that dash runs, `power` how charged it is (0 to 1), which colours it
 --- and deepens its sound.
 --- A remade elemental kit's special on screen (Fx/Kits/KitFx): its thrower calls it at the press, everyone else on
@@ -183,6 +184,45 @@ function FxController:PushFloor(character: Model, way: Vector3, added: number?)
 	if switchOn(MoveFxConfig.StreakOn) then
 		PushFloorFx.streak(character)
 	end
+end
+
+--- A kit's Q move setting off: only the dust puff at the feet (Fx/DashFx), never the Shift dash's lines, streaks,
+--- burst and sound (design/kits/ringout_q_feel_plan_v1.md: the Q moves "feel the exact same as the shift dash").
+function FxController:DashPuff(character: Model)
+	DashFx.puff(character)
+end
+
+--- The view widens with a move's own speed while it lasts: `paceAt(t)` studs/s at `t` seconds in, `perSpeed` degrees
+--- for each stud/s above running speed. A jet that builds pushes in as it builds; claw surges bump with each bite.
+--- Shares the dash zoom's slot (one dash or Q move at a time).
+function FxController:MoveFov(seconds: number, paceAt: (number) -> number, perSpeed: number)
+	local camera = workspace.CurrentCamera
+	if not camera or seconds <= 0 or perSpeed <= 0 then
+		return
+	end
+	local name = "HT_DashZoom"
+	RunService:UnbindFromRenderStep(name)
+	local baseFov = self._baseFov or (camera.FieldOfView - kickFov - dashFov - speedFov)
+	self._baseFov = baseFov
+	local started = os.clock()
+	local run = (CombatConfig :: any).Movement.RunSpeed
+	local most = cfg.DashFovPunch * 1.5
+	local fade = 0.15 -- after the move, back to nothing
+	RunService:BindToRenderStep(name, Enum.RenderPriority.Camera.Value + 2, function()
+		local t = os.clock() - started
+		if t >= seconds + fade then
+			dashFov = 0
+			camera.FieldOfView = baseFov + kickFov + speedFov
+			RunService:UnbindFromRenderStep(name)
+			return
+		end
+		local wide = math.clamp((paceAt(math.min(t, seconds)) - run) * perSpeed, 0, most)
+		if t > seconds then
+			wide *= 1 - (t - seconds) / fade
+		end
+		dashFov = wide
+		camera.FieldOfView = baseFov + kickFov + dashFov + speedFov
+	end)
 end
 
 --- A blink (Tempest's Q): the body closes to nothing at `from`, a few thin streaks cross the gap, and
@@ -994,10 +1034,16 @@ function FxController:LaunchTrail(target: Model)
 end
 
 local SWING_RIBBON_LIFE = 0.1 -- seconds each bit of a swing's ribbon lasts (the reference erases it in 4 to 6 frames)
+-- Each body has ONE swing voice: a new swing cuts off what is left of the one before (a punch taken back for an
+-- uppercut or a dash punch, the tail of the string's last swing), as each of the ultimate's punches cuts off the last
+-- (Fx/UltimateFx). The cut is a short fade, not a dead stop, so it never clicks.
+local swingVoices: { [Model]: Sound? } = setmetatable({}, { __mode = "k" }) :: any
+local SWING_CUT_SECONDS = 0.06
 
 --- A swing: its sound, played as soon as the punch starts, and the ribbon its fist or foot leaves in
---- the air (Fx/SwingTrailFx). The spark is kept for punches that land (HitBurst).
-function FxController:Swing(character: Model)
+--- the air (Fx/SwingTrailFx). The spark is kept for punches that land (HitBurst). `weight` (Core/SwingSound) says
+--- which ONE sound it makes (light, finish or heavy); left out, it is a light one.
+function FxController:Swing(character: Model, weight: SwingSound.Weight?)
 	local anim = Knit.GetController("AnimController")
 	-- An M1 of one of the four kits shows its own windup tell and, at the strike, its own swing (Fx/M1/M1Play);
 	-- any other swing (the kits' specials) keeps the old ribbon.
@@ -1023,10 +1069,24 @@ function FxController:Swing(character: Model)
 	end
 	local root = character:FindFirstChild("HumanoidRootPart")
 	if root then
-		-- Heavy: a low whoosh with a thud in it that peaks as the punch goes active, over the old
-		-- swing's air, pitched down.
-		Sfx.play("swing_heavy", root, PITCH_VARY, { pitch = 0.88, volume = 0.5 })
-		Sfx.play("punch_swing", root, PITCH_VARY, { pitch = 0.85, volume = 0.55 })
+		-- ONE sound per swing (the owner, 2026-12-07: "Yes, one swing"); until then every punch layered both.
+		-- Heavy (the string's last punch, the moves and the skills): the owner's heavy woosh, at the pitch they picked
+		-- it at (it had been played at 0.88). Light (the string's first punches): the old punch swing, as it was,
+		-- until a light swing is picked for it.
+		Sfx.fadeOut(swingVoices[character], SWING_CUT_SECONDS)
+		-- The light swing is the owner's pick at pitch 1 (2026-12-11). The string's last punch plays the same sound at
+		-- pitch 0.85 ("also pretty good, for heavier hitting") and a little louder; the heavy woosh is for the special
+		-- heavy punches only (Core/SwingSound).
+		local voice = if weight == "heavy"
+			then Sfx.play("swing_heavy", root, PITCH_VARY, { volume = 0.5 })
+			elseif weight == "finish" then Sfx.play(
+				"punch_swing",
+				root,
+				PITCH_VARY,
+				{ pitch = 0.85, volume = 0.7 }
+			)
+			else Sfx.play("punch_swing", root, PITCH_VARY, { pitch = 1, volume = 0.55 })
+		swingVoices[character] = voice
 	end
 end
 
@@ -1409,8 +1469,14 @@ function FxController:KnitStart()
 				string.match(value, "^([^|]*)|([^|]*)|([^|]*)|?([^|]*)")
 			local anim = Knit.GetController("AnimController")
 			anim:SetCharge(character, tonumber(charge) or 0)
-			anim:PlaySwing(character, side or "Right", nil, tonumber(step))
-			self:Swing(character)
+			-- (an empty field matches as "", not nil)
+			local swingSide = if side and side ~= "" then side else "Right"
+			anim:PlaySwing(character, swingSide, nil, tonumber(step))
+			-- the same one swing sound a real one makes (Core/SwingSound)
+			self:Swing(
+				character,
+				SwingSound.weight(swingSide, tonumber(step), GameConfig.Punch.ComboHits)
+			)
 			local target = targetName
 				and targetName ~= ""
 				and workspace:FindFirstChild(targetName, true)

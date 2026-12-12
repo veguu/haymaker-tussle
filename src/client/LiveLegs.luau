@@ -15,12 +15,32 @@ local FADE_IN, FADE_OUT = 0.05, 0.15 -- seconds the walking feet take over in, a
 -- ... or take over in after a kick that kept its own legs: its standing foot is pivoted round under him, and turning it
 -- straight in 3 frames spun the whole leg (the owner, 2026-12-05, on the Frost's kick: "just snaps back in place")
 local FADE_IN_AFTER_KICK = 0.15
+-- A planting kick's standing foot counts as lifted once its clip has the foot's LOWEST CORNER this far off the floor
+-- (studs). Not the sole's centre: a tilted foot has its centre 0.1 up while a corner still stands, and letting it go
+-- then slid it along the floor as the step-in carried the body (the Tempest's roundhouse review, 2026-12-06).
+local PLANT_LIFT = 0.15
+local CORNERS = {
+	Vector3.new(0.5, -1, 0.5),
+	Vector3.new(-0.5, -1, 0.5),
+	Vector3.new(0.5, -1, -0.5),
+	Vector3.new(-0.5, -1, -0.5),
+}
+
+-- The height of a leg's lowest corner, in the frame the leg's CFrame is given in.
+local function lowest(leg: CFrame): number
+	local y = math.huge
+	for _, corner in CORNERS do
+		y = math.min(y, (leg * corner).Y)
+	end
+	return y
+end
 local FAR = 110 -- studs from the camera: past this nobody sees a foot
 -- Nor behind the camera or well off the side of the screen (the share of the way it looks), unless right beside it.
 local NEAR, ASIDE = 14, 0.3
 local CHECK_SECONDS = 0.5 -- how often a known body's joints are looked at again
 
--- `own`: 1 while a kick has the leg (it keeps the clip's motion), 0 otherwise
+-- `own`: 1 while a kick has the leg (it keeps the clip's motion), 0 otherwise. `released`: a planting kick's clip has
+-- lifted this foot, so from then to the kick's end the clip has it, landing included
 type Leg = {
 	joint: Motor6D,
 	side: number,
@@ -28,6 +48,7 @@ type Leg = {
 	animated: CFrame,
 	own: number,
 	kicked: CFrame?,
+	released: boolean?,
 }
 type Body = {
 	root: BasePart,
@@ -122,8 +143,18 @@ function LiveLegs.punch(model: Model, travel: number, side: number, kick: boolea
 end
 
 --- One fighter's legs, this frame. `stepping`: its feet walk (a punch that steps, or a walk). `kicking`: the leg a kick is
---- thrown with, which is left as it was keyed.
-function LiveLegs.update(model: Model, dt: number, stepping: boolean, kicking: string?)
+--- thrown with, which is left as it was keyed. `planting`: that kick's clip plants (its `plant`): thrown while the feet
+--- were walking, they stay where they stand in the world until the clip lifts its standing foot, so the step-in carries
+--- the body over them instead of dragging them along the floor (the Tempest's roundhouse, 2026-12-06). `ownLegs`: the
+--- clip keeps BOTH its legs as keyed, the way a kick keeps its kicking leg (AnimController's OWN_LEGS).
+function LiveLegs.update(
+	model: Model,
+	dt: number,
+	stepping: boolean,
+	kicking: string?,
+	planting: boolean?,
+	ownLegs: boolean?
+)
 	local body = bodyOf(model)
 	local camera = workspace.CurrentCamera
 	if not body then
@@ -144,6 +175,30 @@ function LiveLegs.update(model: Model, dt: number, stepping: boolean, kicking: s
 		end
 	end
 	local rootJoint, root = body.rootJoint, body.root
+	local held = { false, false } -- by leg: a planting kick's foot its clip still has on the floor, which the walker keeps
+	if not planting then
+		for _, leg in body.legs do
+			leg.released = nil
+		end
+	elseif kicking then
+		local posed = if body.written and rootJoint.Transform:FuzzyEq(body.written, 1e-4)
+			then body.animated
+			else rootJoint.Transform
+		local torso = rootJoint.C0 * posed * rootJoint.C1:Inverse()
+		for i, leg in body.legs do
+			local joint = leg.joint
+			if joint.Part1 and not leg.released then
+				local pose = if leg.written and joint.Transform:FuzzyEq(leg.written, 1e-4)
+					then leg.animated
+					else joint.Transform
+				local low = lowest(torso * joint.C0 * pose * joint.C1:Inverse())
+				-- the floor is 3 below the root; with no walking feet to hold it, the clip has it at once
+				held[i] = low < PLANT_LIFT - 3 and body.walker ~= nil and body.weight > 0
+				leg.released = not held[i] or nil
+				stepping = stepping or held[i]
+			end
+		end
+	end
 	if stepping and not body.walker then
 		begin(body)
 	end
@@ -188,7 +243,7 @@ function LiveLegs.update(model: Model, dt: number, stepping: boolean, kicking: s
 	elseif not rootJoint.Transform:FuzzyEq(body.animated, 1e-4) then
 		rootJoint.Transform = body.animated
 	end
-	for _, leg in body.legs do
+	for i, leg in body.legs do
 		local joint = leg.joint
 		local part = joint.Part1
 		if not joint.Enabled or not part then
@@ -199,7 +254,8 @@ function LiveLegs.update(model: Model, dt: number, stepping: boolean, kicking: s
 			leg.animated = joint.Transform
 		end
 		local keyed = torso * joint.C0 * leg.animated * joint.C1:Inverse()
-		local kicks = part.Name == kicking
+		local kicks = (part.Name == kicking or ownLegs == true or leg.released == true)
+			and not held[i]
 		leg.own = if kicks then math.min(leg.own + dt * 12, 1) else math.max(leg.own - dt * 7, 0)
 		local posed = Legs.bend(torso, keyed)
 		if kicks then
