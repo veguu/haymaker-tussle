@@ -157,3 +157,11 @@ release 136, rise 150, calm stand 204), toolbox Dash (10, 16), game HitSkid (2, 
 flick; target = toolbox Blocking (20), Parryed (7, 40, 36) for flinch and jolt, Sword Walk (15, 45) for the turn,
 Juni 204 for the stand. Film: out/crossburn/r6_blocking.mp4. Weak spots: the crouch reads poorly from the front-side
 camera, the 174 pass is a jumble at the lens, the flick arm crosses the body.
+
+## Target frozen, shot 2 reversed (2026-12-12)
+
+Owner: "why does the victim turn" -> "Yes, keep it frozen" -> "Reverse shot 2". The turn was my invention for the camera.
+Target now: Blocking guard to 176, toolbox blockbreak (9922537347) at 6 on 184 (the guard knocked open), frozen on its
+frame 30 (arms hanging, chest open) to 383, the burst's jolt on 342 (blockbreak 12). Shot 2 (`tools/cross_cam2.py`): from
+180 the camera stands at (9, 3.4, 2.5) at the target's right front, aim (2.6, 3, -13), lens 38 -> 36; the target big on the
+left with the X toward the lens, the fighter small on the right with his back turned. Creep/kick/push frames kept.
