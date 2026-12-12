@@ -180,3 +180,10 @@ target grounded with its left arm swung clear). Re-run order: cross_src -> q_edi
 Plants: fighter [0,20] [56,169] [250,570]; target [0,176] [200,570]. Checks: twobody PASS every frame; no sole more than
 0.1 under the floor; knees fail where the clips themselves lead with a foot (fighter's skid 201, target's jolt 342, the
 crouch's front foot) - kept, the reference wins. Film: out/crossburn/r6_spline.mp4.
+
+## Start without the turn; the pass as a cut (2026-12-12)
+
+Owner: "id rather them just lean and ease into the anim ratther than some extra rotation stuff" -> fighter at heading 20.8
+from frame 0, the Juni-45 step key removed; stance eases straight into the crouch. Owner: "the mid dash anim does not read
+like an attack, looks like they are just leaping forward" -> arms keyed on Rashomon 42-48 (post-edits): hands crossed at
+172, sweeping open at 174, spread wide at 176, trailing open into the skid at 184. Legs still the Dash clip's stride.
