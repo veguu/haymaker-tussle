@@ -179,6 +179,14 @@ return {
 		}) == "Ace", "a full tie goes by id, never by table order")
 	end,
 
+	["a place is one more than those left standing after the batch, shared, never better than 2nd"] = function()
+		assert(Round.place(6) == 7, "seven stand, you alone go out: 7th")
+		assert(Round.place(4) == 5, "seven stand, three go out together: all three 5th")
+		assert(Round.place(1) == 2, "the runner-up is 2nd")
+		assert(Round.place(0) == 2, "the last ones out together are all 2nd: nobody is 1st")
+		assert(Round.place(10) == 11, "a reset with ten others standing: 11th")
+	end,
+
 	["the phases go round in order"] = function()
 		local phase = "Intermission"
 		local seen = {}

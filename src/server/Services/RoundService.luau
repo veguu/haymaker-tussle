@@ -6,6 +6,16 @@
 -- attributes Phase, Round, Alive, Total, CountdownEnd (server time, or nil), ShrinkActive, ShrinkSeq
 -- and Winner (a name, "" for no winner, nil during a round); a RemoteEvent in it, RingOut, fired to all
 -- with (victimName, attackerName?, "knocked" | "fell" | "left"); and the player attribute HT_Eliminated.
+-- A second RemoteEvent, RingOutFinisher, fires to all the moment a body crosses the out line (not for someone who
+-- left), with (victimBody, crossingPosition, pusherClass?): the ring-out finisher's cue (design/ringout_vfx_plan.md).
+-- HUD AREA 1 (design/hud-area1-plan.md section 4, the owner's "Yes, add it"): a Folder Fighters in HT_RoundState,
+-- one ObjectValue per fighter named by its seat (1, 2, 3 ...; Value = the body) with attributes Name, UserId (0 for a
+-- bot), Bot (the look's id, "test" for the test bot, "" for a player), KOs, KOSeq (rises with every credit, so a
+-- tie for the crown goes to whoever got there first), Place (0, then the place once the out is settled: shared by
+-- everyone in one batch, Round.place) and Out (false, then the cause; set after Place). Filled when a round starts
+-- or an admin spawns a bot into one, emptied when the next round's Intermission starts. RingOut's arguments 8 to
+-- 10 are the victim's seat, the attacker's seat (or nil) and the batch number; WinnerSeat (0 for none) is set
+-- with Winner.
 --
 -- WHO PLAYS: every player with a living character who hasn't switched AFK on, up to Round.MaxPlayers. In
 -- Studio the 1v1 arena's test bot also counts (Round.StudioBotCounts), so a round can be tested alone.
@@ -90,6 +100,12 @@ local lastHitters: { [Model]: Model } = setmetatable({}, { __mode = "k" }) :: an
 local lastAfkToggle: { [Player]: number } = {}
 local folder: Folder
 local ringOut: RemoteEvent
+local finisher: RemoteEvent -- RingOutFinisher, fired on the crossing (see noteOut)
+local fighters: Folder -- HT_RoundState.Fighters: one seat per fighter (see the header)
+local seatOf: { [Model]: ObjectValue } = {}
+local seatCount = 0
+local creditSeq = 0
+local batchNumber = 0
 local filling = false
 -- THE ADMIN PANEL (AdminService checks who asks; the owner only, 2026-11-27): a held countdown, a time limit on the
 -- fight (the game has none: nil), and bot fill switched off.
@@ -286,6 +302,40 @@ function RoundService:SendToLobby(player: Player)
 	end
 end
 
+-- HUD area 1's seats (the header): who the fighter is, their knockouts, their place and how they went out.
+local function clearSeats()
+	for _, seat in fighters:GetChildren() do
+		seat:Destroy()
+	end
+	table.clear(seatOf)
+	seatCount = 0
+	folder:SetAttribute("WinnerSeat", 0)
+end
+
+local function addSeat(model: Model)
+	if seatOf[model] then
+		return
+	end
+	seatCount += 1
+	local player = Combatants.playerOf(model)
+	local look = model:GetAttribute("HT_Look")
+	local seat = Instance.new("ObjectValue")
+	seat.Name = tostring(seatCount)
+	seat.Value = model
+	seat:SetAttribute("Name", roster[model] or nameOf(model))
+	seat:SetAttribute("UserId", if player then player.UserId else 0)
+	seat:SetAttribute(
+		"Bot",
+		if player then "" elseif typeof(look) == "string" then look else "test"
+	)
+	seat:SetAttribute("KOs", 0)
+	seat:SetAttribute("KOSeq", 0)
+	seat:SetAttribute("Place", 0)
+	seat:SetAttribute("Out", false)
+	seat.Parent = fighters
+	seatOf[model] = seat
+end
+
 local function startRound()
 	local list = ready()
 	local count = Round.rosterSize(cfg, #list)
@@ -302,6 +352,7 @@ local function startRound()
 	table.clear(standing)
 	table.clear(outs)
 	firstOutAt = nil
+	clearSeats()
 	-- the live map's spawn oval (the map swap, if any, is done before this runs)
 	local spawns = Round.spawnPoints(ActiveArena.get(), count, math.random() * math.pi * 2)
 	for index = 1, count do
@@ -317,6 +368,7 @@ local function startRound()
 		lastHitters[model] = nil
 		CollectionService:AddTag(model, FIGHTER_TAG)
 		model:SetAttribute(HOLD, true)
+		addSeat(model)
 		local at = Vector3.new(spawn.x, arena.CenterY + STAND_HEIGHT, spawn.z)
 		place(model, CFrame.lookAt(at, at + Vector3.new(spawn.faceX, 0, spawn.faceZ)))
 	end
@@ -336,6 +388,10 @@ local function finishRound(winner: Model?)
 			CollectionService:RemoveTag(model, FIGHTER_TAG)
 		end
 	end
+	folder:SetAttribute(
+		"WinnerSeat",
+		if winner and seatOf[winner] then tonumber(seatOf[winner].Name) else 0
+	)
 	folder:SetAttribute("Winner", if winner then roster[winner] else "")
 	folder:SetAttribute("ShrinkActive", false)
 	folder:SetAttribute("EndOutAt", if winner then lastOutAt else nil)
@@ -350,6 +406,18 @@ end
 
 -- Settles everyone waiting in the batch: the ring-out feed, out of the round, and off to the lobby.
 local function settleOuts()
+	-- Everyone in one batch shares one place: one more than those still standing once the whole batch is out
+	-- (Round.place; plan 5.9). Worked out before the loop, which takes them out one by one.
+	local inBatch = 0
+	for model in outs do
+		if standing[model] then
+			inBatch += 1
+		end
+	end
+	local batchPlace = Round.place(countStanding() - inBatch)
+	if inBatch > 0 then
+		batchNumber += 1
+	end
 	for model, out in outs do
 		standing[model] = nil
 		if model.Parent then
@@ -363,6 +431,17 @@ local function settleOuts()
 		local knocker = if credited then lastHitters[model] else nil
 		local knockerRoot = if knocker and knocker.Parent then Combatants.rootOf(knocker) else nil
 		local knockerPlayer = if knocker then Combatants.playerOf(knocker) else nil
+		local seat = seatOf[model]
+		local knockerSeat = if knocker then seatOf[knocker] else nil
+		if seat then
+			seat:SetAttribute("Place", batchPlace) -- before Out: Out is the HUD's trigger
+			seat:SetAttribute("Out", cause)
+		end
+		if knockerSeat then
+			creditSeq += 1
+			knockerSeat:SetAttribute("KOs", ((knockerSeat:GetAttribute("KOs") or 0) :: number) + 1)
+			knockerSeat:SetAttribute("KOSeq", creditSeq)
+		end
 		ringOut:FireAllClients(
 			out.name,
 			credited,
@@ -370,7 +449,10 @@ local function settleOuts()
 			if victimPlayer then victimPlayer.UserId else 0,
 			out.pos,
 			if knockerRoot then knockerRoot.Position else nil,
-			if knockerPlayer then knockerPlayer.UserId else 0
+			if knockerPlayer then knockerPlayer.UserId else 0,
+			if seat then tonumber(seat.Name) else nil,
+			if knockerSeat then tonumber(knockerSeat.Name) else nil,
+			batchNumber
 		)
 		if credited and out.pos then
 			lastOutAt = out.pos
@@ -406,13 +488,27 @@ local function noteOut(model: Model, left: boolean)
 		return
 	end
 	local root = if left then nil else Combatants.rootOf(model)
+	local at = os.clock()
 	outs[model] = {
 		name = roster[model] or nameOf(model),
-		at = os.clock(),
+		at = at,
 		left = left,
 		pos = if root then root.Position else nil,
 	}
-	firstOutAt = firstOutAt or os.clock()
+	firstOutAt = firstOutAt or at
+	-- The ring-out finisher starts on the crossing itself, not on the settle (design/ringout_vfx_plan.md): the body,
+	-- where it crossed, and the class of whoever is credited (a bot pusher is a Brawler, the bots' Boxer kit).
+	if root then
+		local credited = Round.credit(cfg, lastHits[model], at)
+		local pusher = if credited then lastHitters[model] else nil
+		local pusherPlayer = if pusher then Combatants.playerOf(pusher) else nil
+		local class: string? = nil
+		if pusher then
+			local worn = if pusherPlayer then pusherPlayer:GetAttribute("HT_Class") else nil
+			class = if type(worn) == "string" then worn else "Brawler"
+		end
+		finisher:FireAllClients(model, root.Position, class)
+	end
 end
 
 -- Who's gone since the last look.
@@ -504,6 +600,7 @@ local function endRound()
 	Knit.GetService("DummyService"):ClearFill()
 	roundNumber += 1
 	folder:SetAttribute("Winner", nil)
+	clearSeats()
 	setPhase("Intermission", nil)
 	-- Everyone is in the lobby by now: the arena goes (behind the fade) and the lobby's environment comes in.
 	Knit.GetService("MapService"):RoundEnded()
@@ -669,6 +766,11 @@ function RoundService:NoteHit(victim: Model, by: Model)
 	if victim == by then
 		return
 	end
+	-- A body already noted out (or out) keeps its real hitter: a later hit would replace the entry and then be
+	-- refused by Round.credit, losing that hitter the knockout (plan 5.10). Outside a round nothing changes.
+	if roster[victim] and not self:IsStanding(victim) then
+		return
+	end
 	lastHits[victim] = { by = nameOf(by), at = os.clock() }
 	lastHitters[victim] = by
 	-- Coins: only a hit between two fighters still in the round, once it's really under way.
@@ -792,6 +894,7 @@ function RoundService:AdminSpawn(count: number): number
 				if phase == "Starting" then
 					model:SetAttribute(HOLD, true)
 				end
+				addSeat(model)
 			end
 		end
 		publish()
@@ -807,7 +910,14 @@ function RoundService:KnitInit()
 	local remote = Instance.new("RemoteEvent")
 	remote.Name = "RingOut"
 	remote.Parent = made
-	folder, ringOut = made, remote
+	finisher = Instance.new("RemoteEvent")
+	finisher.Name = "RingOutFinisher"
+	finisher.Parent = made
+	local seats = Instance.new("Folder")
+	seats.Name = "Fighters"
+	seats.Parent = made
+	made:SetAttribute("WinnerSeat", 0)
+	folder, ringOut, fighters = made, remote, seats
 end
 
 function RoundService:KnitStart()

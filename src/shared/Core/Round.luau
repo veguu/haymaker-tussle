@@ -141,6 +141,13 @@ end
 --- out together). Whoever they are: with no player left, the bots fight on to a winner (the owner,
 --- 2026-12-11: "Let the bots fight on"). A bots-only fight is kept from stalling by `shrinkStep` and
 --- `BotsOnlyLimitSeconds` (design/bots/ai-rework-plan.md, section 7).
+--- The place of everyone settled out in one batch (HUD area 1, plan 5.9): one more than the fighters still standing
+--- once the whole batch is out, shared by the batch. Never better than 2nd: when a batch takes everyone who was left,
+--- nobody wins (see `settle`), so nobody is 1st.
+function Round.place(standingAfter: number): number
+	return math.max(2, standingAfter + 1)
+end
+
 function Round.settle(standing: number): string
 	if standing >= 2 then
 		return "fight"
