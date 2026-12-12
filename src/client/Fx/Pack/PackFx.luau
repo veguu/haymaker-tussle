@@ -232,6 +232,25 @@ local EFFECTS: { [string]: Effect } = {
 		keep = { "wind", "blast 5", "drawn crescent" },
 		under = "Main",
 	},
+	-- The hard landing (Fx/HardLandFx; design/push-dash-restart/hard-landing-plan.md), from the slam in mI8kcuIM4zA
+	-- 2:10.5-2:15.5: three parts of the same original. The ring: the two "Transparenct Blast 5" under "Main" (HardLandFx
+	-- keeps the brighter, the soft dappled ring 15824417274). The splash: "Transparenct Blast 1" under "Wind", a soft
+	-- flat blast disc. The cloud: the realistic smokes under "Smoke" (no cartoon Style or Stylized smoke, no Cloud1);
+	-- HardLandFx keeps one copy of each texture, places them on spokes round the ring and colours them per landing.
+	LandRing = { file = "DustBlast", scale = 1, keep = { "blast 5" }, under = "Main" },
+	LandSplash = {
+		file = "DustBlast",
+		scale = 1,
+		keep = { "transparenct blast 1" },
+		under = "Wind",
+	},
+	LandCloud = {
+		file = "DustBlast",
+		scale = 1,
+		keep = { "2x2 smoke grey", "grey smoke 13", "realistic smoke" },
+		under = "Smoke",
+		glow = 0,
+	},
 	-- The wall stick's crater (Fx/WallStickFx; design/push-dash-restart/wall-stick-plan-draft.md, from ox-UqSuAV4w
 	-- 3:51.767): the water wheel's "Dark Ground Crack" (assets/vfx_library/water_wheel_os.rbxm, holder "Ground"), the
 	-- one dark, alpha-blended crack card in the atlas that lasts for seconds. Two copies: the hole (VFX Studio 4092

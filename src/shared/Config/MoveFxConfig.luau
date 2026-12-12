@@ -12,21 +12,59 @@ return {
 	FaintShow = 0.45, -- how visible it is at SlowSpeed (1 = as built)
 	FullShow = 1, -- and at FastSpeed
 	BoomFromCharge = 0.5, -- a dash charged at least this much (0 to 1) sets off with a shockwave
-	-- THE HARD LANDING (Fx/LandingFx, rebuilt 2026-12-07 from mI8kcuIM4zA 2:10.7 and ox-UqSuAV4w 3:55.7): a thin
-	-- white ring flat on the floor and the stone smoke rolled out low and wide. Light = a fall at
-	-- Movement.HardLandFallSpeed, Heavy = twice that or more (the heavy end is the version filmed and kept).
-	HardLandRingLight = 3.5, -- the ring's size when it has opened (a particle size, so about twice that across)
-	HardLandRingHeavy = 6,
-	HardLandDustSizeLight = 4.5, -- each cloud's size at the end of its life
-	HardLandDustSizeHeavy = 7,
-	HardLandDustSpeedLight = 18, -- studs/s outward at most; drag stops them a few body widths out
-	HardLandDustSpeedHeavy = 30,
-	HardLandDustLight = 12, -- clouds thrown
-	HardLandDustHeavy = 24,
+	-- THE HARD LANDING (Fx/HardLandFx, restarted 2026-12-11 from mI8kcuIM4zA 2:10.5-2:15.5, the slam;
+	-- design/push-dash-restart/hard-landing-plan.md): a soft white ring flat on the floor, a pale splash under it, and a
+	-- ring of grey-white cloud PLACED on even spokes at the ring's edge that rolls out a little and hangs. Size and
+	-- visibility from the fall (Core/MoveFxScale.ofShare): lightest at Movement.HardLandFallSpeed, heaviest at FullFall.
+	-- Distances are at size 1. STARTING VALUES: the Studio visit (plan section 6) measures them.
+	HardLand = {
+		On = 1, -- the look's switch (1 on, 0 off)
+		FullFall = 150, -- studs/s of fall for the heaviest landing
+		SmallSize = 0.7,
+		BigSize = 1,
+		FaintShow = 0.75,
+		FullShow = 1,
+		-- The ring: DustBlast's brighter "Transparenct Blast 5" under "Main", flat on the floor.
+		RingSize = 5, -- particle Size when open: about 10 studs across, one body height of radius
+		RingStart = 0.45, -- share of the open size it is born at (the reference's first drawing)
+		RingSeconds = 0.35,
+		RingBright = 1, -- Brightness; with RingBirth 0.5 it adds about 0.5 over the floor, under the bloom
+		RingBirth = 0.5, -- transparency at birth, rising steadily to 1
+		RingLift = 0.15, -- studs off the floor
+		-- The splash: DustBlast's "Transparenct Blast 1" under "Wind", flat, matte grey-white, under the ring.
+		SplashGrows = 1.25, -- its open size against the ring's
+		SplashSeconds = 0.9,
+		SplashBirth = 0.45, -- transparency at birth, held to SplashHold of its life, then gone
+		SplashHold = 0.3,
+		SplashLift = 0.08,
+		SplashRGB = { 200, 199, 198 },
+		-- The cloud ring: DustBlast's realistic smokes under "Smoke", one puff per spoke.
+		CloudCount = 22, -- puffs per ring: centres about one Size apart round the band, so they merge
+		CloudSize = 1.7, -- particle Size (drawn about twice that across)
+		CloudGrowFrom = 0.75, -- size at birth and at death, against CloudSize ...
+		CloudGrowTo = 1.2, -- ... so it starts CloudGrowTo x Size up: never cut by the floor
+		CloudFrom = 0.9, -- ring radii out where each puff leaves (the ring's open edge)
+		CloudTo = 1.35, -- ring radii out where it stops (the reference's cloud band)
+		CloudJitter = 0.08, -- share of the radius each spoke may sit in or out
+		CloudDrag = 4, -- speed halves every 1/Drag s: distance = speed / (Drag x ln 2)
+		CloudRise = 0.4, -- studs/s per second upward as it billows
+		CloudSpin = 12, -- degrees/s each way
+		CloudLife = { 2.4, 3 },
+		CloudBirth = 0.3, -- transparency at birth, held to CloudHold of its life, then gone
+		CloudHold = 0.55,
+		CloudDelay = 0.08, -- seconds after the ring: when the ring reaches its edge
+		CloudRGB = { 188, 186, 187 },
+		-- The second cloud ring: heavy landings at good quality only, half a step round and further out.
+		SecondFrom = 0.5, -- share of the heaviest fall it needs
+		SecondQuality = 0.75, -- FxKit.QUALITY it needs
+		SecondOut = 0.6, -- times CloudSize further out
+		Far = 150, -- studs from the camera past which the look is skipped
+		Rigs = 4, -- landings that can show at once; past that one is skipped, never cut short
+	},
 
 	-- THE PUSH DASH ON THE FLOOR (Fx/PushFloorFx, rebuilt 2026-12-11 from mI8kcuIM4zA 0:59.6, IQxr7-rXtUk 3:32.08 and
 	-- 3:35.40; design/push-dash-restart/dash-floor-plan-draft.md). Each look has its own switch (1 on, 0 off), apart
-	-- from CombatConfig.Dash.MoveFxOn. Light = the weakest push or turn, Heavy = the strongest.
+	-- and switched apart. Light = the weakest push or turn, Heavy = the strongest.
 	-- The kick-off dust: DustBlast's own smoke kicked back low along the floor from the heel.
 	KickDustOn = 1, -- the kick-off dust's switch
 	KickDustHidesPuff = 1, -- a push skips DashFx's old drawn puff while the new dust plays (owner question 3)
@@ -95,8 +133,8 @@ return {
 	-- THE WALL PUSH-OFF (Fx/WallPushFx, rebuilt 2026-12-11 from IQxr7-rXtUk 3:37.884-3:38.301, Jinwoo's pillar kick;
 	-- design/push-dash-restart/wall-push-off-plan-draft.md). A soft pale ring of wind lying flat on the wall where the
 	-- body kicked off, made of the WindAndSmokeOS original's six "Main" layers (PackFx WallRing), with a faint matte
-	-- shade under it so it reads on pale stone, and a thin remnant stroke after it. Its own switches (1 on, 0 off),
-	-- apart from CombatConfig.Dash.MoveFxOn. STARTING VALUES: the Studio visit measures size, turn and brightness.
+	-- shade under it so it reads on pale stone, and a thin remnant stroke after it. Its own switches (1 on, 0 off).
+	-- STARTING VALUES: the Studio visit measures size, turn and brightness.
 	WallPushRingOn = 1, -- the ring's switch
 	WallPushShadeOn = 1, -- the matte shade under it (not in the reference: the pale-stone necessity, owner question 1)
 	WallPushRemnantOn = 0, -- the remnant stroke: off until the owner has seen the ring alone (owner question 9)
@@ -123,7 +161,7 @@ return {
 	-- design/push-dash-restart/wall-stick-plan-draft.md). A knocked body held in a wall: the wall itself broken round
 	-- it (a dark round hole with a ragged lip, the wall's own colour darkened, full size on its first frame, lasting),
 	-- and thin near-black flakes of that wall thrown from the hole's upper rim that slow at once and hang, tumbling.
-	-- No dust and no glow. Its own switch, apart from CombatConfig.Dash.MoveFxOn. STARTING VALUES: the Studio visit
+	-- No dust and no glow. Its own switch. STARTING VALUES: the Studio visit
 	-- (plan section 7, B1-B7) measures the textures' visible share, the drag law and the card's plane.
 	WallStick = {
 		On = 1, -- the look's switch (1 on, 0 off)

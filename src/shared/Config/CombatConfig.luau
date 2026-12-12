@@ -262,11 +262,9 @@ local CombatConfig = {
 		-- MoveFxConfig.TurnBurstOn). Seen by everyone.
 		-- The push dash's floor looks (kick-off dust, floor line and wake, turn burst) were rebuilt 2026-12-11 with
 		-- their own switches in MoveFxConfig; the old FloorStreak switch here went with the leg ribbons.
-		-- The wall push-off's look was rebuilt 2026-12-11 (Fx/WallPushFx) with its own switches in MoveFxConfig, and
-		-- the wall stick's (Fx/WallStickFx) with its own switch there (MoveFxConfig.WallStick.On).
-		-- THE MOVEMENT LOOK STILL WAITING FOR ITS REBUILD (the hard landing). OFF (2026-12-07): the review failed it
-		-- (not built from its references). Its sound and camera kick stay; the look comes back rebuilt from the references.
-		MoveFxOn = 0,
+		-- The wall push-off's look was rebuilt 2026-12-11 (Fx/WallPushFx) with its own switches in MoveFxConfig, the
+		-- wall stick's (Fx/WallStickFx) with its own switch there (MoveFxConfig.WallStick.On), and the hard landing's
+		-- (Fx/HardLandFx) with its own (MoveFxConfig.HardLand.On).
 		TurnBurstDegrees = 30,
 		TurnBurstSeconds = 0.25,
 		TurnBurstSpeed = 75,

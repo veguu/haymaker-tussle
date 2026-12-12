@@ -42,7 +42,7 @@ local SwingTrailFx = require(script.Parent.Parent.Fx.SwingTrailFx)
 -- The four kits' M1 effects, library textures only (design/kits/m1_vfx_blueprint_v1.md).
 local M1Play = require(script.Parent.Parent.Fx.M1.M1Play)
 local KitFx = require(script.Parent.Parent.Fx.Kits.KitFx)
-local LandingFx = require(script.Parent.Parent.Fx.LandingFx)
+local HardLandFx = require(script.Parent.Parent.Fx.HardLandFx)
 local PushFloorFx = require(script.Parent.Parent.Fx.PushFloorFx)
 local WallPushFx = require(script.Parent.Parent.Fx.WallPushFx)
 local WallStickFx = require(script.Parent.Parent.Fx.WallStickFx)
@@ -94,13 +94,8 @@ function FxController:KitSpecial(character: Model, skillId: string, way: Vector3
 	KitFx.play(character, skillId, way)
 end
 
---- Whether the movement look still waiting for its rebuild shows (CombatConfig.Dash.MoveFxOn): the hard landing.
---- The push dash's floor looks, the wall push-off and the wall stick have their own switches (MoveFxConfig
---- KickDustOn, StreakOn, WakeOn, TurnBurstOn; WallPushRingOn, WallPushShadeOn, WallPushRemnantOn; WallStick.On).
-local function moveFxOn(): boolean
-	return ((CombatConfig :: any).Dash.MoveFxOn or 0) >= 0.5
-end
-
+-- Every rebuilt movement look has its own switch in MoveFxConfig (KickDustOn, StreakOn, WakeOn, TurnBurstOn;
+-- WallPushRingOn, WallPushShadeOn, WallPushRemnantOn; WallStick.On; HardLand.On).
 local function switchOn(value: number): boolean
 	return value >= 0.5
 end
@@ -664,23 +659,25 @@ function FxController:TurnBurst(character: Model, _degrees: number, oldWay: Vect
 	)
 end
 
---- A body come down hard (falling at least Movement.HardLandFallSpeed): a thin white ring on the floor and dust
---- rolled out low and wide (Fx/LandingFx, rebuilt 2026-12-07 from the owner's references), sized by the fall.
+--- A body come down hard (falling at least Movement.HardLandFallSpeed): a soft white ring flat on the floor, a pale
+--- splash under it and a ring of grey-white cloud placed round its edge that hangs (Fx/HardLandFx, restarted
+--- 2026-12-11 from the slam in mI8kcuIM4zA; its switch is MoveFxConfig.HardLand.On), sized by the fall.
 function FxController:HardLanding(character: Model, fall: number)
 	local root = character:FindFirstChild("HumanoidRootPart")
 	if not root or not root:IsA("BasePart") then
 		return
 	end
 	local _, show = MoveFxScale.ofSpeed(MoveFxConfig, fall)
-	-- Off with the other new movement looks (Dash.MoveFxOn): the review failed this rebuild too (2026-12-07).
-	if moveFxOn() then
-		-- The floor under the body, past every fighter and effect (a landing beside someone stays on the floor);
-		-- a body landing on a ledge's lip, its middle past the edge, still gets it at its feet.
-		local floor = FxKit.floorUnder(root.Position, 8, { character })
-			or root.Position - Vector3.yAxis * 3
-		local least = CombatConfig.Movement.HardLandFallSpeed
-		LandingFx.play(floor, (fall - least) / least)
-	end
+	-- The floor under the body, past every fighter and effect (a landing beside someone stays on the floor);
+	-- a body landing on a ledge's lip, its middle past the edge, still gets it at its feet.
+	local floor = FxKit.floorUnder(root.Position, 8, { character })
+		or root.Position - Vector3.yAxis * 3
+	local share = MoveFxScale.between(
+		fall,
+		CombatConfig.Movement.HardLandFallSpeed,
+		MoveFxConfig.HardLand.FullFall
+	)
+	task.spawn(HardLandFx.play, floor, share) -- its own thread: a fault in the look never stops the landing
 	if character == Players.LocalPlayer.Character then
 		self:CameraKick(0.25 * show)
 	end
@@ -1528,7 +1525,7 @@ function FxController:KnitInit()
 	task.spawn(StepBurstFx.preload)
 	task.spawn(ClashFx.preload)
 	task.spawn(AirFx.preload)
-	task.spawn(LandingFx.preload)
+	task.spawn(HardLandFx.preload)
 	task.spawn(PushFloorFx.preload)
 	task.spawn(WallPushFx.preload)
 	task.spawn(WallStickFx.preload)
