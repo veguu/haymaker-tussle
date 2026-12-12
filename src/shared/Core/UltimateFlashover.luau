@@ -1,18 +1,20 @@
 --!strict
 -- UltimateFlashover - the Inferno's ultimate, as a timeline for Core/Ultimates (its axes and types are explained there).
 --
--- ONE PUNCH. A burning fist buried in the chest, it heats up, it goes off, they are gone. The order is Benimaru's Crimson
--- Moon (tTUEM9KdxfQ 3.75-8.4 s). The owner on the first version, a combo of four hits over 4.3 s (2026-12-02): "i want the
--- finisher to be very fast but this one has a multi hit combo. i just want a finishing move thats all".
--- 3.15 s from the press to the ring-out: 1.85 here and 1.3 of flight.
+-- ONE PUNCH. An open hand driven flat into the middle of the chest and held there while the fire works: a gold ring, a
+-- blue second ignition, then white. The reference is Benimaru's finisher (Fire Force, Ux5899n3pek 2:13.5-2:18.5). The
+-- owner on the first version, a combo of four hits over 4.3 s (2026-12-02): "i want the finisher to be very fast but
+-- this one has a multi hit combo. i just want a finishing move thats all".
 --
---   0.00 the fist lights; he is seen past the victim's shoulder, then comes at the lens     light, dash
---   0.52 the punch, and its hold: one shot from the side, both bodies whole                 hit
---   0.82 it heats up, white-blue                                                            heat
---   1.07 the boom: white, both black, for a quarter of a second                             boom
---   1.32 the throw, seen from behind him                                                    throw
+--   0.00 he stands lit; seen past the victim's shoulder                                      light
+--   0.30 he vanishes                                                                         dash
+--   0.68 he reappears already throwing: a close insert on the empty chest
+--   0.78 the hand lands in the chest; the press, along his forearm                           hit
+--   1.63 the blue builds; 1.68 it goes off, square on from the side                          heat, boom
+--   1.98 he throws them, seen from behind him; 2.38 the wide shot                            throw
+--   2.93 the flight, 1.3 s, then the dip                                                     launch
 --
--- The bodies' poses are two whole-body clips on this clock (design/kits/pose_kit_styles.luau, ULTS).
+-- The bodies' poses are two whole-body clips on this clock: InfUlt (Blender, animations/flashover) and InfUltHit.
 
 -- Roblox's own Vector3 in the game; Lune's copy of it when the tests run outside it.
 local Vector3: any = Vector3
@@ -22,39 +24,46 @@ if Vector3 == nil then
 end
 local V = Vector3.new
 
-local DASH = 0.3
-local HIT = 31 / 60
-local HEAT = 0.82
-local BOOM = 64 / 60
-local THROW = BOOM + 0.25
-local THROWN = 1.85
-local GAP = 4.05 -- root to root with the fist in the middle of the chest (lune/flashover_gap)
+-- Re-staged 2026-12-11 to the attacker clip InfUlt v3 (design/kits/flashover_attacker_plan_v3.md, section 3): he
+-- vanishes at GO, reappears already throwing, and his open hand lands flat in the middle of the chest at HIT, held there
+-- through the press until the blue goes off (BOOM) and he throws (THROW). Frames are the clip's, at 60 a second.
+local DASH = 18 / 60 -- GO: he vanishes
+local APPEAR = 41 / 60 -- he reappears, the drive under way
+local HIT = 47 / 60
+local HEAT = 98 / 60 -- the blue builds into the second ignition
+local BOOM = 101 / 60
+local THROW = 119 / 60
+local WIDE = 143 / 60 -- shot 5
+local THROWN = 176 / 60 -- the cinematic ends; the flight is followed for FlightSeconds
+local ATTACKER_FREE = 254 / 60 -- the end of InfUlt (the cinematic plus the 1.3 s flight hold)
+-- Root to root with the fingertip on the sternum of an upright target: the tip lands 2.485 ahead of his root, the
+-- chest face 0.03 beyond it, the torso half a stud deep (plan v3 section 3). InfUltHit must keep the chest upright
+-- through 47-119, or this must be measured again from it.
+local GAP = 3.015
+local PUSH = 0.12 -- the target gives this much as the hand lands (47-52), then holds
 
 return {
 	name = "Flashover",
 	cinematic = THROWN,
-	attackerFree = THROWN + 0.05,
+	attackerFree = ATTACKER_FREE,
 	grade = { tint = { 255, 246, 236 }, saturation = 0.1, contrast = 0.14, brightness = 0 },
 	hit = HIT,
 	boom = BOOM,
 	keys = {
 		{ t = 0, target = V(0, 0, 0) },
 		{ t = DASH, target = V(0, 0, 0) },
-		{ t = HIT, attacker = V(0, 0, GAP), target = V(0, 0, 0), ease = "launch" },
-		-- the fist pushes them back a little and goes with them
-		{
-			t = HIT + 0.08,
-			attacker = V(0, 0, GAP - 0.35),
-			target = V(0, 0, -0.35),
-			ease = "out",
-		},
-		{ t = BOOM, attacker = V(0, 0, GAP - 0.5), target = V(0, 0, -0.5) },
-		-- off the fist, slowly while the world is white, then gone
-		{ t = BOOM + 0.05, attacker = V(0, 0, GAP - 0.9), target = V(0, 0.4, -2.6), ease = "out" },
-		{ t = THROW, attacker = V(0, 0, GAP - 1), target = V(0, 0.7, -3.6) },
+		-- hidden from GO, he is at his mark when he reappears, and his root does not move again: the weight shifts and
+		-- the step are in the clip, on planted feet (a root drift under planted feet is a foot slide)
+		{ t = APPEAR, attacker = V(0, 0, GAP), target = V(0, 0, 0), ease = "launch" },
+		{ t = HIT, attacker = V(0, 0, GAP), target = V(0, 0, 0) },
+		{ t = 52 / 60, attacker = V(0, 0, GAP), target = V(0, 0, -PUSH), ease = "out" },
+		{ t = THROW, attacker = V(0, 0, GAP), target = V(0, 0, -PUSH) },
+		-- off the hand, then gone
+		{ t = THROW + 0.05, attacker = V(0, 0, GAP), target = V(0, 0.4, -2.6), ease = "out" },
+		{ t = THROW + 0.3, attacker = V(0, 0, GAP), target = V(0, 0.7, -3.6) },
 		{
 			t = THROWN,
-			attacker = V(0, 0, GAP - 1),
+			attacker = V(0, 0, GAP),
 			target = V(0, 4.2, -13),
 			targetTilt = V(40, 0, 10),
 			ease = "throw",
@@ -80,7 +89,7 @@ return {
 			insert = true,
 		},
 		{
-			t = HIT - 0.01,
+			t = APPEAR - 0.01,
 			cam = V(3.6, 0.5, -4.4),
 			look = V(0, 0, -1),
 			lookRel = "attacker",
@@ -88,22 +97,31 @@ return {
 			insert = true,
 			ease = "in",
 		},
-		-- the punch: from the side, both whole, pushing in a little until it goes off
+		-- the reappearance: a close insert on the empty chest, the hand slams into it (plan v3, camera B)
+		{
+			t = APPEAR,
+			cam = V(-1.5, 1.0, -2.0),
+			look = V(0, 0.3, -2.515),
+			fov = 45,
+			rel = "attacker",
+			insert = true,
+			cut = true,
+		},
+		-- the press: close behind his right shoulder, along the forearm into the chest (camera C)
 		{
 			t = HIT,
-			cam = V(7.6, 0.4, 1.9),
-			look = V(0, 0.15, -0.3),
-			fov = 50,
-			rel = "pair",
+			cam = V(1.18, 0.16, 0.53),
+			look = V(0.4, 0.3, -2.48),
+			fov = 45,
+			rel = "attacker",
 			cut = true,
 		},
 		{
 			t = BOOM - 0.01,
-			cam = V(6.9, 0.3, 1.8),
-			look = V(0, 0.15, -0.3),
-			fov = 49,
-			rel = "pair",
-			ease = "smooth",
+			cam = V(1.18, 0.16, 0.53),
+			look = V(0.4, 0.3, -2.48),
+			fov = 45,
+			rel = "attacker",
 		},
 		-- the boom: square on, further back, two clear shapes
 		{
@@ -130,6 +148,14 @@ return {
 			fov = 62,
 			rel = "attacker",
 			cut = true,
+		},
+		{
+			t = WIDE,
+			cam = V(5.6, -1.5, 7.2),
+			look = V(0.4, 3, -10),
+			fov = 68,
+			rel = "attacker",
+			ease = "smooth",
 		},
 		{
 			t = THROWN,

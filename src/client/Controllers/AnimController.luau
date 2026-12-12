@@ -70,7 +70,8 @@ local STEP_MAX_SPEED = 32
 -- posed with the Blender leg rig and pass the knee checks on their own, and a foot that turns on its ball is part of the
 -- move: LiveLegs' straightening (Core/Legs.bend) turned the Bruiser uppercut's rear-foot pivot from 41 degrees to 0. The
 -- owner, 2026-12-07: "Keep own legs" (design/kits/kit_moves_redo_plan.md 4.1).
-local OWN_LEGS: { [string]: boolean } = { BrzUp = true }
+-- InfUlt (2026-12-11): the Flashover attacker, keyed in Blender on its own footprints (design/kits/flashover_attacker_plan_v3.md).
+local OWN_LEGS: { [string]: boolean } = { BrzUp = true, InfUlt = true }
 -- Kit stances whose legs were posed to be played as keyed: while the fighter stands in one, LiveLegs leaves both legs
 -- alone. Core/Legs.bend otherwise moved the front leg's top 0.7 to 1.24 studs off its hip in seven of the eight stances
 -- (the owner, 2026-12-11: "the legs are the biggest issue out of everything"; design/kits/stance_legs_plan_v1.md, step A).
