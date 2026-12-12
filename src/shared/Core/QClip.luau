@@ -11,13 +11,30 @@
 
 local QClip = {}
 
-export type Clip = { strike: number?, free: number?, seconds: number, early: string? }
+export type Clip = {
+	strike: number?,
+	free: number?,
+	seconds: number,
+	early: string?,
+	-- A flight clip ended by its markers (the Wingbeat, design/kits/plans_v2/wingbeat_plan.md section 6.2), seconds:
+	land: number?, -- from here a coming touchdown swaps in a landing piece
+	loopStart: number?, -- the fall loop, wrapped while in the air
+	loopEnd: number?,
+	stop: string?, -- the clip a wall swaps in (before `stopBefore`)
+	stopBefore: number?,
+	-- A landing piece (an ending of a flight):
+	landing: boolean?,
+	contact: number?, -- the frame its feet meet the floor
+	branch: number?, -- where it splits by the speed into play on, `coast` or a release
+	coast: string?,
+	ownUntil: number?, -- it keeps its own legs until here (AnimController's OWN_LEGS)
+}
 
 -- How long a clip with `early = "stop"` takes to fade out when its run is cut short (seconds).
 QClip.EarlyStopFade = 0.15
 
 --- What the clip does when its run ends for `reason` (MovementController's flight: "arrived", "landed", "contact",
---- "blocked", "stunned", "knocked") while it is at `at` seconds. Returns "keep" (play on), "jump" with the time to
+--- "blocked", "stunned", "knocked"; SpecialController.runT: "short", a run clipped by a wall) while it is at `at` seconds. Returns "keep" (play on), "jump" with the time to
 --- jump to, or "stop" with the fade time (nil: the controller's own quick fade).
 function QClip.onRunEnd(clip: Clip, reason: string, at: number): (string, number?)
 	if reason == "stunned" or reason == "knocked" then
@@ -43,6 +60,269 @@ QClip.FlightExtra = 0.05
 --- clip's travel must end and its arrival begin. `extra` is how long the flight outlasts its shape.
 function QClip.travelEnd(strike: number, shapeSeconds: number, extra: number?): number
 	return (strike + shapeSeconds + (extra or QClip.FlightExtra)) * 60
+end
+
+-- THE WINGBEAT'S FLIGHT CLIP AND ITS ENDINGS (design/kits/plans_v2/wingbeat_plan.md, sections 5.1 and 6.2). A glide
+-- has no single arrival: it may land on the floor, be stopped by a wall, or fall for as long as the void lasts. Every
+-- screen reads the same replicated body, so what the fighter's body is seen doing ends the clip, remembered here per
+-- fighter from the press (the "latch"). Frames below are at 60 a second.
+
+QClip.Wing = {
+	FlownSpeed = 60, -- a flat speed over this, at or after frame 6, means the flight has really started
+	FlownFrom = 6,
+	SlowSpeed = 30, -- the wall test: this slow, inside frames 8 to 30, on 2 updates in a row
+	SlowFrom = 8,
+	SlowTo = 30,
+	SlowUpdates = 2,
+	NeverFlewFrame = 24, -- on the floor at this frame with no flight seen: a flight that never started
+	CutFrom = 8, -- the end of a glide's flight cuts a downward speed over this ...
+	CutDrop = 3, -- ... by more than this in one update
+	OverFrame = 66, -- a backstop: the flight lasts at most to frame 51
+	StartWithin = 4.5, -- a landing piece starts when its contact is this many frames away or less
+	LandFade = 4 / 60,
+	LateFade = 1 / 60, -- the floor came first, with no piece started
+	WallFade = 3 / 60,
+	LeaveFade = 3 / 60, -- a landing piece whose body jumps or falls off an edge
+	BlockFade = 0.08,
+	FreeFade = 0.2,
+	CoastFade = 1 / 60,
+	RunOnSpeed = 18, -- a landing with this much flat speed runs on; under it, both feet (the Stop piece)
+	FlareFrom = 44, -- the flight clip's flare, out of which the Land piece (not LandFall) touches down
+	FlareTo = 49,
+	BranchOn = 25, -- at the landing's split: play on at this or more ...
+	BranchCoast = 14, -- ... coast at this or more, release under it
+	OvertakeSpeed = 6, -- a settle taken over by a key: over this ...
+	OvertakeUpdates = 3, -- ... and rising on this many updates in a row ...
+	OvertakeRise = 2, -- ... by this much in all
+	JumpSpeed = 12, -- a landing piece whose body rises faster than this has jumped
+	LeaveUpdates = 2, -- or that is off the floor this many updates in a row has left it
+	FloorReach = 0.78, -- the root's height above standing on the frame the Humanoid finds the floor
+	FlightPull = 64.75, -- the glide's own downward pull while it flies (studs/s/s)
+	Gravity = 196.2,
+	FlightCut = 0.2, -- every end of a glide's flight cuts its downward speed to this share
+	SpeedLow = 0.7, -- the landing's playback speed, so its contact falls on the floor's
+	SpeedHigh = 1.4,
+}
+
+export type WingState = {
+	flown: boolean,
+	slowFor: number,
+	airSeen: boolean,
+	touched: boolean,
+	cut: boolean,
+	lastDown: number?,
+	ended: string?, -- this screen's own flight's end reason (QRunEnded), local only
+	stood: boolean, -- a landing piece: the floor seen since it started
+	airFor: number,
+	risingFor: number,
+	riseTotal: number,
+	lastFlat: number?,
+	branched: boolean,
+}
+
+--- A fresh memory for a flight, made when its clip is pressed.
+function QClip.newWing(): WingState
+	return {
+		flown = false,
+		slowFor = 0,
+		airSeen = false,
+		touched = false,
+		cut = false,
+		lastDown = nil,
+		ended = nil,
+		stood = false,
+		airFor = 0,
+		risingFor = 0,
+		riseTotal = 0,
+		lastFlat = nil,
+		branched = false,
+	}
+end
+
+--- A landing piece starts: its own counts begin again; what the flight left is kept.
+function QClip.newPiece(s: WingState)
+	s.stood, s.airFor, s.risingFor, s.riseTotal, s.lastFlat, s.branched = false, 0, 0, 0, nil, false
+end
+
+--- Remembers what this update shows: `frame` is the clip's frame, `flat` the flat speed, `down` the downward speed
+--- (studs/s, negative going up), `grounded` the Humanoid on the floor. `piece` is true while a landing piece plays.
+function QClip.latch(
+	s: WingState,
+	frame: number,
+	flat: number,
+	down: number,
+	grounded: boolean,
+	piece: boolean?
+)
+	local W = QClip.Wing
+	if not s.flown and frame >= W.FlownFrom and flat > W.FlownSpeed then
+		s.flown = true
+	end
+	if s.flown and frame >= W.SlowFrom and frame <= W.SlowTo and flat <= W.SlowSpeed then
+		s.slowFor += 1
+	else
+		s.slowFor = 0
+	end
+	if s.flown and not grounded then
+		s.airSeen = true
+	end
+	if s.airSeen and grounded then
+		s.touched = true
+	end
+	if s.flown and s.lastDown and s.lastDown > W.CutFrom and s.lastDown - down > W.CutDrop then
+		s.cut = true
+	end
+	s.lastDown = down
+	if piece then
+		if grounded then
+			s.stood = true
+			s.airFor = 0
+		else
+			s.airFor += 1
+		end
+		if s.lastFlat and flat > s.lastFlat then
+			s.risingFor += 1
+			s.riseTotal += flat - s.lastFlat
+		else
+			s.risingFor, s.riseTotal = 0, 0
+		end
+		s.lastFlat = flat
+	end
+end
+
+--- Has the flight been seen to end, on this screen?
+function QClip.over(s: WingState, frame: number): boolean
+	return s.ended ~= nil or s.touched or s.cut or frame >= QClip.Wing.OverFrame
+end
+
+--- Is the flight still running (for the touchdown time)?
+function QClip.running(s: WingState, frame: number): boolean
+	return s.flown and not QClip.over(s, frame)
+end
+
+-- The time to fall `x` studs from `v` studs/s downward under `a` (studs/s/s), seconds. Zero for no distance.
+local function fallTime(x: number, v: number, a: number): number
+	if x <= 0 then
+		return 0
+	end
+	return (-v + math.sqrt(math.max(v * v + 2 * a * x, 0))) / a
+end
+
+--- Frames until the feet meet the floor, from `d` (the root's height above its standing height, from a ray; nil
+--- over the void), the downward speed `down`, whether the flight is still `running` and whether the Humanoid is
+--- already `grounded` (section 5.1). Nil: no floor below.
+function QClip.touchdown(d: number?, down: number, running: boolean, grounded: boolean): number?
+	if d == nil then
+		return nil
+	end
+	local W = QClip.Wing
+	if grounded then
+		return fallTime(d, math.max(down, 0), W.Gravity) * 60
+	end
+	local s = math.min(W.FloorReach, math.max(d, 0))
+	local a = if running then W.FlightPull else W.Gravity
+	local k = if running then W.FlightCut else 1
+	local t1 = fallTime(d - s, down, a)
+	local atFlip = down + a * t1
+	local t2 = fallTime(s, math.max(atFlip * k, 0), W.Gravity)
+	return (t1 + t2) * 60
+end
+
+--- The landing's playback speed so its contact frame falls on the floor's, `t` frames away.
+function QClip.landSpeed(t: number, contact: number?): number
+	local W = QClip.Wing
+	return math.clamp((contact or 4) / math.max(t, 0.01), W.SpeedLow, W.SpeedHigh)
+end
+
+export type WingInput = {
+	knocked: boolean,
+	grounded: boolean,
+	blocking: boolean,
+	flat: number, -- studs/s
+	rise: number, -- upward speed, studs/s
+	t: number?, -- frames to the contact (QClip.touchdown); nil: no floor below
+}
+
+--- What a flight clip or one of its landing pieces does this update (section 6.2, in its order). `clip` is the
+--- playing clip, `frame` its frame, `s` the memory (already latched this update). Returns the action and its value:
+--- "stop" (fade), "leave" (fade), "block" (fade), "land" (which piece: "Land", "LandFall" or "Stop"), "wall",
+--- "coast", "release" (fade), "wrap" (the frame to go back to), or "play".
+function QClip.wing(clip: Clip, frame: number, s: WingState, input: WingInput): (string, any)
+	local W = QClip.Wing
+	local f = function(seconds: number?): number?
+		return if seconds then seconds * 60 else nil
+	end
+	-- 1. A stun or a knock takes the body away.
+	if input.knocked then
+		return "stop", nil
+	end
+	if clip.landing then
+		-- 1b. A landing piece whose body leaves the floor, or whose fighter blocks (once it has stood).
+		if s.stood then
+			if input.rise > W.JumpSpeed or s.airFor >= W.LeaveUpdates then
+				return "leave", W.LeaveFade
+			end
+			if input.blocking then
+				return "block", W.BlockFade
+			end
+		end
+		-- 3b. The landing's split, once, as it passes `branch`.
+		local branch = f(clip.branch)
+		if branch and not s.branched and frame >= branch then
+			s.branched = true
+			if input.flat >= W.BranchOn then
+				return "play", nil
+			elseif input.flat >= W.BranchCoast and clip.coast then
+				return "coast", clip.coast
+			end
+			return "release", W.FreeFade
+		end
+		-- 3c. A settle overtaken by a key.
+		local free = f(clip.free)
+		if
+			branch == nil
+			and free
+			and frame >= free
+			and input.flat > W.OvertakeSpeed
+			and s.risingFor >= W.OvertakeUpdates
+			and s.riseTotal >= W.OvertakeRise
+		then
+			return "release", W.FreeFade
+		end
+		return "play", nil
+	end
+	-- 2. A touchdown is coming, and the clip is past `land` or the flight is over.
+	local land = f(clip.land)
+	if land then
+		local coming = input.grounded or (input.t ~= nil and input.t <= W.StartWithin)
+		if coming and (frame >= land or QClip.over(s, frame)) then
+			if input.flat < W.RunOnSpeed then
+				return "land", "Stop"
+			end
+			local flight = clip.stopBefore ~= nil
+			if flight and frame >= W.FlareFrom and frame < W.FlareTo then
+				return "land", "Land"
+			end
+			return "land", "LandFall"
+		end
+	end
+	-- 3. A wall stopped the flight before `stopBefore`.
+	local stopBefore = f(clip.stopBefore)
+	if clip.stop and stopBefore and frame < stopBefore then
+		local wall = s.ended == "short"
+			or s.ended == "blocked"
+			or s.slowFor >= W.SlowUpdates
+			or (frame >= W.NeverFlewFrame and not s.flown and input.grounded)
+		if wall then
+			return "wall", clip.stop
+		end
+	end
+	-- 4. In the air past the loop's end: back into the loop, keeping the overshoot.
+	local loopStart, loopEnd = f(clip.loopStart), f(clip.loopEnd)
+	if loopStart and loopEnd and not input.grounded and frame >= loopEnd then
+		return "wrap", loopStart + (frame - loopEnd)
+	end
+	return "play", nil
 end
 
 return QClip

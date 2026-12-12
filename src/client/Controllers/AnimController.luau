@@ -71,7 +71,19 @@ local STEP_MAX_SPEED = 32
 -- move: LiveLegs' straightening (Core/Legs.bend) turned the Bruiser uppercut's rear-foot pivot from 41 degrees to 0. The
 -- owner, 2026-12-07: "Keep own legs" (design/kits/kit_moves_redo_plan.md 4.1).
 -- InfUlt (2026-12-11): the Flashover attacker, keyed in Blender on its own footprints (design/kits/flashover_attacker_plan_v3.md).
-local OWN_LEGS: { [string]: boolean } = { BrzUp = true, InfUlt = true }
+-- The Wingbeat's clips (2026-12-11, plan question 7): the flight's legs and the landings' planted feet are keyed; a
+-- landing piece hands its legs back at its `ownUntil` (the game's legs then take the run-on or the settle).
+local OWN_LEGS: { [string]: boolean } = {
+	BrzUp = true,
+	InfUlt = true,
+	DrgT = true,
+	DrgTRun = true,
+	DrgTWall = true,
+	DrgTLand = true,
+	DrgTLandFall = true,
+	DrgTLandCoast = true,
+	DrgTStop = true,
+}
 -- Kit stances whose legs were posed to be played as keyed: while the fighter stands in one, LiveLegs leaves both legs
 -- alone. Core/Legs.bend otherwise moved the front leg's top 0.7 to 1.24 studs off its hip in seven of the eight stances
 -- (the owner, 2026-12-11: "the legs are the biggest issue out of everything"; design/kits/stance_legs_plan_v1.md, step A).
@@ -323,6 +335,7 @@ type Fighter = {
 	baseC1: CFrame,
 	offsetting: boolean,
 	swingName: string?,
+	wing: QClip.WingState?, -- what a Wingbeat's flight has shown so far (Core/QClip.latch), from its press
 	rocking: AnimationTrack?, -- a block rock playing (BlockRock), cut by the next swing
 	breaking: AnimationTrack?, -- the guard-break clip playing (GuardBreak)
 	breakName: string?, -- its clip name without "Run", so it can move to its legless twin
@@ -715,6 +728,124 @@ local function stepRoom(model: Model, root: BasePart): number
 	return if room == math.huge then 0 else math.clamp(room, 0, 5)
 end
 
+-- THE WINGBEAT'S FLIGHT AND ITS ENDINGS (design/kits/plans_v2/wingbeat_plan.md section 6.2): a flight clip with no
+-- arrival, ended by what its body is seen doing (Core/QClip.wing), on every screen.
+
+-- The root's height above its standing height over the floor below (at most 12 studs down), or nil over nothing.
+local function wingFloor(model: Model, root: BasePart): number?
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	local skip: { Instance } = CollectionService:GetTagged(COMBATANT_TAG)
+	table.insert(skip, model)
+	params.FilterDescendantsInstances = skip
+	params.RespectCanCollide = true
+	local hit = workspace:Raycast(root.Position, Vector3.new(0, -12, 0), params)
+	return if hit then hit.Distance - ROOT_HEIGHT else nil
+end
+
+-- The flight clip's family name (DrgT for DrgT, DrgTRun and DrgTWall), whose endings are `<base>Land` and so on.
+local function wingBase(name: string): string
+	return (string.gsub(string.gsub(name, "Wall$", ""), "Run$", ""))
+end
+
+-- Hands the swing over to another clip of the same move, from frame `at` (seconds), at `speed`. The old one may be
+-- frozen while it fades (a wall: no time jump). No clip of that name here (not uploaded): the swing simply ends.
+local function wingSwap(
+	fighter: Fighter,
+	name: string,
+	fade: number,
+	at: number,
+	speed: number,
+	freezeOld: boolean?
+)
+	local old = fighter.swingName and fighter.tracks[fighter.swingName]
+	local new = fighter.tracks[name]
+	if old and old.IsPlaying then
+		if freezeOld then
+			old:AdjustSpeed(0)
+		end
+		old:Stop(fade)
+	end
+	if not new then
+		fighter.swingName = nil
+		return
+	end
+	new:Play(fade, 1, speed)
+	new.TimePosition = at
+	fighter.swingName = name
+end
+
+-- One update of a Wingbeat clip on this fighter: remember what the body shows, then do what the rule says.
+local function updateWing(
+	model: Model,
+	fighter: Fighter,
+	root: BasePart,
+	grounded: boolean,
+	now: number
+)
+	local name = fighter.swingName
+	local s = fighter.wing
+	local clip = name and Clips[name]
+	local track = name and fighter.tracks[name]
+	if not name or not s or not clip or not track or not track.IsPlaying then
+		return
+	end
+	if not (clip.land or clip.landing) then
+		return
+	end
+	local velocity = root.AssemblyLinearVelocity
+	local flat = Vector3.new(velocity.X, 0, velocity.Z).Magnitude
+	local frame = track.TimePosition * 60
+	QClip.latch(s, frame, flat, -velocity.Y, grounded, clip.landing == true)
+	local airborne = not grounded or math.abs(velocity.Y) > 12
+	local knocked = (
+		model:GetAttribute("HT_Air") ~= nil
+		or model:GetAttribute("HT_Stunned") ~= nil
+		or (airborne and now - fighter.hitAt < cfg.RecentHitSeconds)
+	) and not fighter.cutscene
+	local blocking = if model == game:GetService("Players").LocalPlayer.Character
+		then Knit.GetController("MoveController").State.blocking == true
+		else model:GetAttribute("HT_Blocking") == true
+	local d = if clip.land and (velocity.Y < 0 or grounded) then wingFloor(model, root) else nil
+	local t = QClip.touchdown(d, -velocity.Y, QClip.running(s, frame), grounded)
+	local what, value = QClip.wing(clip, frame, s, {
+		knocked = knocked,
+		grounded = grounded,
+		blocking = blocking,
+		flat = flat,
+		rise = velocity.Y,
+		t = t,
+	})
+	local W = QClip.Wing
+	if what == "stop" then
+		AnimController:CancelSwing(model)
+	elseif what == "leave" or what == "block" or what == "release" then
+		track:Stop(value)
+		fighter.swingName = nil
+	elseif what == "land" then
+		local piece = wingBase(name) .. value
+		local late = grounded and (t == nil or t <= 0)
+		local contact = Clips[piece] and Clips[piece].contact or 4 / 60
+		local at = if late then math.max(contact * 60 - (t or 0), 0) / 60 else 0
+		local speed = if late or t == nil then 1 else QClip.landSpeed(t, contact * 60)
+		QClip.newPiece(s)
+		wingSwap(fighter, piece, if late then W.LateFade else W.LandFade, at, speed)
+	elseif what == "wall" then
+		wingSwap(fighter, value, W.WallFade, 0, 1, true)
+	elseif what == "coast" then
+		wingSwap(fighter, value, W.CoastFade, track.TimePosition, track.Speed)
+	elseif what == "wrap" then
+		track.TimePosition = value / 60
+	elseif
+		clip.landing
+		and clip.contact
+		and track.Speed ~= 1
+		and track.TimePosition >= clip.contact
+	then
+		track:AdjustSpeed(1) -- the feet have met the floor: real speed from here
+	end
+end
+
 local function updateFighter(model: Model, dt: number)
 	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local humanoid = model:FindFirstChildOfClass("Humanoid")
@@ -840,6 +971,11 @@ local function updateFighter(model: Model, dt: number)
 			end
 		end
 		table.clear(fighter.stopped)
+	end
+
+	-- The Wingbeat's flight and its endings (Core/QClip.wing): before the end-fade check, so a wrapped loop is seen.
+	if fighter.wing and fighter.swingName then
+		updateWing(model, fighter, root, grounded, now)
 	end
 
 	-- A swing that has run its course fades into whatever is underneath, so it never pops.
@@ -1130,6 +1266,8 @@ function AnimController:PlaySwing(
 			end
 		end
 		fighter.swingName = chosen
+		-- a flight clip ended by its markers (the Wingbeat) remembers its flight from the press (Core/QClip.latch)
+		fighter.wing = if Clips[chosen].stopBefore then QClip.newWing() else nil
 		fighter.lastSide = side
 		fighter.strikeArm = (own and CLIP_ARMS[own]) or SWING_ARMS[side]
 		if STEPPING[chosen] and root then
@@ -1396,9 +1534,13 @@ function AnimController:QRunEnded(model: Model?, reason: string)
 		return
 	end
 	local track = fighter.tracks[name]
-	if not track or not track.IsPlaying or Clips[name].free == nil then
+	if not track or not track.IsPlaying then
 		return
 	end
+	if fighter.wing then
+		fighter.wing.ended = reason -- this screen's own flight ended: the Wingbeat's rule reads it (Core/QClip.wing)
+	end
+	-- (a clip with no `free` still hears a stun or a knock: onRunEnd answers "keep" for the rest)
 	local what, to = QClip.onRunEnd(Clips[name], reason, track.TimePosition)
 	if what == "jump" and to then
 		track.TimePosition = to
@@ -1863,8 +2005,15 @@ function AnimController:KnitStart()
 				steps and not fighter.wasAirborne,
 				if playing then fighter.strikeArm else nil,
 				playing and Clips[name :: string] ~= nil and Clips[name :: string].plant == true,
-				(playing and OWN_LEGS[name :: string] == true)
-					or (not playing and not steps and fighter.stanceLegs == true)
+				(
+					playing
+					and OWN_LEGS[name :: string] == true
+					and (
+						Clips[name :: string].ownUntil == nil
+						or (track :: AnimationTrack).TimePosition
+							< Clips[name :: string].ownUntil
+					)
+				) or (not playing and not steps and fighter.stanceLegs == true)
 			)
 		end
 	end)

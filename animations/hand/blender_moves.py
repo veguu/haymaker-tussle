@@ -21,7 +21,21 @@ MOVES = {  # the clip's name in the game: its bake and its markers (frames at 60
     "InfT": dict(bake="animations/hand/out/jet_dash.json", strike=5, free=38, early="stop"),
     # the Inferno's ultimate, Flashover, the attacker (design/kits/flashover_attacker_plan_v4_r6.md, R6 refs): animations/flashover/infult_v4_blender.py
     "InfUlt": dict(bake="animations/flashover/out/infult_v4_bake.json", strike=47),
+    # the Dragon's forward Wingbeat (design/kits/plans_v2/wingbeat_plan.md v6): keyed in animations/hand/q/drg/<Clip>.blend,
+    # baked by animations/hand/q/drg/drg_bake.py. The flight clip has no `free`: Core/QClip.wing ends it (the landing,
+    # the wall, the fall loop) by its markers, and the endings are their own clips swapped in by AnimController.
+    "DrgT": dict(bake="animations/hand/out/DrgT.json", strike=6, land=27, loopStart=56, loopEnd=96, stop="DrgTWall", stopBefore=40),
+    # pressed while moving fast: the same flight with an unplanted, tucking load (PlaySwing picks <clip>Run)
+    "DrgTRun": dict(bake="animations/hand/out/DrgTRun.json", strike=6, land=27, loopStart=56, loopEnd=96, stop="DrgTWall", stopBefore=40),
+    "DrgTWall": dict(bake="animations/hand/out/DrgTWall.json", strike=0, land=6, loopStart=24, loopEnd=64),
+    "DrgTLand": dict(bake="animations/hand/out/DrgTLand.json", strike=0, landing=True, contact=4, branch=8, ownUntil=10, free=14, coast="DrgTLandCoast"),
+    "DrgTLandFall": dict(bake="animations/hand/out/DrgTLandFall.json", strike=0, landing=True, contact=4, branch=8, ownUntil=10, free=14, coast="DrgTLandCoast"),
+    "DrgTLandCoast": dict(bake="animations/hand/out/DrgTLandCoast.json", strike=0, landing=True, contact=4, free=14, ownUntil=40),
+    "DrgTStop": dict(bake="animations/hand/out/DrgTStop.json", strike=0, landing=True, contact=4, free=12, ownUntil=27),
 }
+# Marker fields beyond strike/free/early, written as frames / 60 or as clip names: Core/QClip reads them.
+FRAME_FIELDS = ["land", "loopStart", "loopEnd", "stopBefore", "contact", "branch", "ownUntil"]
+NAME_FIELDS = ["stop", "coast"]
 JOINTS = ["Torso", "Head", "Right Arm", "Left Arm", "Right Leg", "Left Leg"]
 
 
@@ -50,6 +64,14 @@ for name, move in MOVES.items():
         lines.append(f"\t\tfree = {move['free']} / 60, -- from here, running off takes the legs back")
     if "early" in move:
         lines.append(f'\t\tearly = "{move["early"]}", -- a run cut short fades the clip out (Core/QClip)')
+    for field in FRAME_FIELDS:
+        if field in move:
+            lines.append(f"\t\t{field} = {move[field]} / 60,")
+    for field in NAME_FIELDS:
+        if field in move:
+            lines.append(f'\t\t{field} = "{move[field]}",')
+    if move.get("landing"):
+        lines.append("\t\tlanding = true, -- an ending piece of a flight (Core/QClip.wing)")
     lines.append("\t\twhole = true, -- thrown on the run it keeps its legs")
     lines.append("\t\tframes = {")
     for key in keys:

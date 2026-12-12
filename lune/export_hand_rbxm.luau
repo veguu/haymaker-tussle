@@ -148,6 +148,12 @@ do
 			all[name .. "Run"] = legless(clip)
 		end
 	end
+	-- a remade clip with no keyed stub of its name (a move's ending pieces), as it is (Shared/ClipBuild)
+	for name, clip in remade do
+		if all[name] == nil then
+			all[name] = clip
+		end
+	end
 end
 
 local wanted = process.args

@@ -520,9 +520,15 @@ function SpecialController:KnitStart()
 					else math.min(QShape.pace(cfg, seconds), 25),
 			}
 			if side == "KitT" then
-				-- the move's own clip, keyed to this shape: a run cut short jumps it to its arrival (Core/QClip)
+				-- the move's own clip, keyed to this shape: a run cut short jumps it to its arrival (Core/QClip). A
+				-- run clipped by a wall before it set off "arrives" early: it is reported as "short" (the Wingbeat's
+				-- wall stop, the Jet Dash's fade; wingbeat_plan.md section 9 item 11).
+				local short = distance < QShape.distance(cfg) - 0.5
 				spec.onEnd = function(reason: string)
-					anim:QRunEnded(character, reason)
+					anim:QRunEnded(
+						character,
+						if short and reason == "arrived" then "short" else reason
+					)
 				end
 			end
 			for key, value in extra or {} do
