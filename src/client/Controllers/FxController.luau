@@ -400,7 +400,9 @@ function FxController:BumpPuff(a: Model, b: Model, knock: number?)
 end
 
 --- One of the barrage's punches meeting in the middle of a clash. Small and quick, and only for show.
-function FxController:ClashPulse(a: Model, b: Model)
+--- `quiet`: a later pulse of the same clash; only the first one sounds, and its sound is left to ring (the owner,
+--- 2026-12-11: never match the sound to the combat timings).
+function FxController:ClashPulse(a: Model, b: Model, quiet: boolean?)
 	local rootA = a:FindFirstChild("HumanoidRootPart") :: BasePart? -- lihfolk-ignore: findfirstchild-chain (a type cast, nil-checked just below)
 	local rootB = b:FindFirstChild("HumanoidRootPart") :: BasePart? -- lihfolk-ignore: findfirstchild-chain (a type cast, nil-checked just below)
 	if not rootA or not rootB then
@@ -412,7 +414,9 @@ function FxController:ClashPulse(a: Model, b: Model)
 	local center = middle + jitter * 0.8
 	-- Black hatch, a white-hot spot with green spikes, a small ticked ring (Fx/ClashFx).
 	ClashFx.pulse(center)
-	Sfx.play("bump", rootA, PITCH_VARY)
+	if not quiet then
+		Sfx.play("bump", rootA, PITCH_VARY)
+	end
 end
 
 --- A third party's punch bouncing off a clash: a hard flash where they connected, thrown back at them.
@@ -1108,8 +1112,14 @@ function FxController:KitSwingCancel(character: Model)
 end
 
 --- A kit's attack skill landing on `target` (side = its skill id), in its kit's look, in place of the
---- ordinary hit.
-function FxController:KitHit(target: Model, attacker: Model?, side: string, strength: number)
+--- ordinary hit. `quiet`: a later hit of the same run (Core/SoundBeat), drawn but not sounded.
+function FxController:KitHit(
+	target: Model,
+	attacker: Model?,
+	side: string,
+	strength: number,
+	quiet: boolean?
+)
 	local root = target:FindFirstChild("HumanoidRootPart") :: BasePart? -- lihfolk-ignore: findfirstchild-chain (a type cast, nil-checked just below)
 	if not root then
 		return
@@ -1136,12 +1146,14 @@ function FxController:KitHit(target: Model, attacker: Model?, side: string, stre
 	elseif side == "Backfist" then
 		TricksterFx.hit(root, away)
 	else
-		self:HitBurst(target, attacker, strength)
+		self:HitBurst(target, attacker, strength, nil, quiet)
 		return
 	end
 	-- The same finisher as a string's launching hit (m1_finish), and the launch's whoosh.
-	Sfx.playLayered("m1_finish", root, M1_PITCH_VARY)
-	Sfx.play("launch", root, PITCH_VARY)
+	if not quiet then
+		Sfx.playLayered("m1_finish", root, M1_PITCH_VARY)
+		Sfx.play("launch", root, PITCH_VARY)
+	end
 	-- Smoke left along the flight path, so the throw is readable across the arena.
 	AirFx.trail(root, cfg.TrailPuffs * cfg.TrailPuffSeconds)
 	local mine = Players.LocalPlayer.Character

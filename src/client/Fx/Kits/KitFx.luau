@@ -1380,10 +1380,13 @@ local function coilCaught(root: BasePart, look: Vector3, caught: { [Instance]: b
 		local along = offset:Dot(look)
 		local side = (Vector3.new(offset.X, 0, offset.Z) - look * along).Magnitude
 		if along > 0 and along < cfg.Length + 3 and side < cfg.EndWidth / 2 + 1 then
+			-- ONE coil sound a breath, from the first fighter caught, left to ring (the owner, 2026-12-11: never match
+			-- the sound to the combat timings): the next ones caught are drawn but not sounded.
+			local first = next(caught) == nil
 			caught[other] = true
 			PackFx.play("DragonCoil", body.Position - UP * 3, 1, nil, body)
 			later(COIL_BURST, function()
-				if body.Parent then
+				if first and body.Parent then
 					sound("fire_blast", body)
 				end
 			end)
