@@ -170,6 +170,15 @@ local SoundBank: { [string]: Entry } = {
 		name = "victim impact punch hit sfx attack",
 		creator = "Roblox audio library",
 	},
+	-- The Bruiser's uppercut landing: ONE sound in place of m1_finish + launch (design/kits/
+	-- bruiser_uppercut_fx_plan_v1.md, "Sound"). The owner's pick, round brzup1 (2026-12-11, on headphones): "best"
+	-- of 12. Its audible part is about 0.66 s. `volume` starts at m1_finish's 0.5; not yet heard in a play test.
+	["bruiser_up_hit"] = {
+		takes = { { id = 100623874053653, length = 1.62, start = 0, volume = 0.5 } },
+		looped = false,
+		name = "uppercut_hit",
+		creator = "Thunderclad In (Roblox audio library)",
+	},
 	-- The ultimate meter filling (Ui/UltimateNotice plays it up to 2.6 s, nothing under it): a big beefy impact
 	-- with a glowing tonal tail. Its hit is 0.07 s in.
 	["ult_ready"] = {

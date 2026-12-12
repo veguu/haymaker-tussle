@@ -276,7 +276,11 @@ function CombatController:KnitStart()
 					any = true
 					shownAt[target] = os.clock()
 					flash(target)
-					fx:ContactSound(target, if strength > 0 then strength else STUN_HIT_SIZE)
+					fx:ContactSound(
+						target,
+						if strength > 0 then strength else STUN_HIT_SIZE,
+						character
+					)
 				end
 			end
 			if any then

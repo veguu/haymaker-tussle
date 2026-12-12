@@ -308,12 +308,27 @@ local function hitSound(root: BasePart, strength: number)
 	)
 end
 
+-- A kit's own uppercut that brings its own one landing sound (the Bruiser's, SoundBank bruiser_up_hit), in place
+-- of m1_finish + launch. Nil for every other hit.
+local function ownUpSound(attacker: Model?): string?
+	if kitOf(attacker) ~= "Bruiser" then
+		return nil
+	end
+	local anim = Knit.GetController("AnimController")
+	return if anim:LastSwing(attacker) == "Uppercut" then "bruiser_up_hit" else nil
+end
+
 --- This player's own punch has just met `target` on their own screen: the hit's sound, now. HitBurst is told it was
 --- heard, so the server's word doesn't play it again.
-function FxController:ContactSound(target: Model, strength: number)
+function FxController:ContactSound(target: Model, strength: number, attacker: Model?)
 	local root = target:FindFirstChild("HumanoidRootPart")
 	if root and root:IsA("BasePart") then
-		hitSound(root, strength)
+		local own = ownUpSound(attacker)
+		if own then
+			Sfx.play(own, root, PITCH_VARY)
+		else
+			hitSound(root, strength)
+		end
 	end
 end
 
@@ -357,12 +372,19 @@ function FxController:HitBurst(
 		end
 	end
 
+	local own = if soundOnly then ownUpSound(attacker) else nil
 	if not heard then
-		hitSound(root, strength)
+		if own then
+			Sfx.play(own, root, PITCH_VARY)
+		else
+			hitSound(root, strength)
+		end
 	end
-	-- a strong hit's launch has its whoosh as well
+	-- a strong hit's launch has its whoosh as well (a kit uppercut's own sound already carries its rush of air)
 	if strong then
-		Sfx.play("launch", root, PITCH_VARY)
+		if not own then
+			Sfx.play("launch", root, PITCH_VARY)
+		end
 		-- Smoke left along the flight path, so a big launch is readable across the arena (Fx/AirFx).
 		AirFx.trail(root, cfg.TrailPuffs * cfg.TrailPuffSeconds)
 	end
