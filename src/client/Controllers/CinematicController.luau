@@ -16,6 +16,7 @@ local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local Debris = game:GetService("Debris")
 local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
 
@@ -723,6 +724,30 @@ local function watchLaunches()
 	end)
 	local launchSpeed = GameConfig.AirRecovery.LaunchMinSpeed
 	local wasLaunched = false
+	-- the Music setting: the maps' themes all play through SoundService.HT_Music (MapSounds), silenced here
+	local function applyMusic()
+		local group = SoundService:FindFirstChild("HT_Music")
+		if group and group:IsA("SoundGroup") then
+			group.Volume = if settingOn("music") then 1 else 0
+		end
+	end
+	task.spawn(function()
+		pcall(function()
+			Knit.GetController("MenuController").SettingChanged:Connect(applyMusic)
+		end)
+		SoundService.ChildAdded:Connect(applyMusic)
+		applyMusic()
+	end)
+	-- the launch wind (M8a): one whole air-rush that starts with the launch, louder the harder it was, faded out on landing
+	local wind: Sound? = nil
+	local function windOff()
+		local s = wind
+		wind = nil
+		if s then
+			TweenService:Create(s, TweenInfo.new(Cfg.wind.fadeOut), { Volume = 0 }):Play()
+			Debris:AddItem(s, Cfg.wind.fadeOut + 0.1)
+		end
+	end
 	-- Launched = a knockback reached this body hard enough (AirRecovery.isLaunched's speed) and the body is still
 	-- moving that fast. Knockback here is mostly an upright slide along the floor, so being airborne is not the test.
 	local knocked = false
@@ -758,6 +783,23 @@ local function watchLaunches()
 		end
 		if launched and not wasLaunched then
 			duckMusic()
+			windOff()
+			local w = Cfg.wind
+			local share = math.clamp(
+				(math.max(flat, launchSpeed) / launchSpeed - 1) / (Cfg.streaks.fullAt - 1),
+				0,
+				1
+			)
+			local s = Instance.new("Sound")
+			s.Name = "HT_LaunchWind"
+			s.SoundId = "rbxassetid://" .. tostring(w.id)
+			s.Volume = w.volume[1] + (w.volume[2] - w.volume[1]) * share
+			s.Parent = SoundService
+			s:Play()
+			Debris:AddItem(s, w.most)
+			wind = s
+		elseif wasLaunched and not launched then
+			windOff()
 		end
 		wasLaunched = launched
 		-- the streaks: weakest at the launch speed, full at Cfg.streaks.fullAt times it

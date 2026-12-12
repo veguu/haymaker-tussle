@@ -82,6 +82,8 @@ InterimHud.Spec = {
 		{ id = "shake", label = "Screen shake" },
 		{ id = "flash", label = "Flashes" },
 		{ id = "effects", label = "Effects" },
+		{ id = "cinematics", label = "Cinematics" },
+		{ id = "music", label = "Music" },
 		{ id = "vibration", label = "Vibration" },
 	},
 	Bar = { Width = 220, Height = 12, Y = 0.92, Notch = 2, Tick = Vector2.new(4, 20) },

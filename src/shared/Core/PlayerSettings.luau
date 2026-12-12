@@ -14,6 +14,7 @@ local KNOWN: { [string]: boolean } = {
 	flash = true,
 	effects = true,
 	cinematics = true, -- the round-end camera (design/combat-cinematics-plan.md M4, M5)
+	music = true, -- the maps' themes (MapSounds' HT_Music group, muted by CinematicController)
 	vibration = true, -- HUD area 1's pulses on TUSSLE! and knockouts (design/hud-area1-plan.md section 6, Q8)
 }
 

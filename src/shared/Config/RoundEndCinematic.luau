@@ -76,6 +76,10 @@ return {
 	-- is born, as a share of the way from the centre to the screen's edge (the middle stays clear); travel = how much
 	-- further out it goes; length = its length as a share of the larger half-screen, stretch = how much longer it
 	-- grows; opacity = its peak; flash = the share of its life spent coming in; most = streaks at once
+	-- M8a's launch wind: APM "Air Rush Megaploder Atom Smasher Blast 1" (Roblox library, 5.4 s), picked by measuring five APM
+	-- air rushes (most "rushing air", least "machine"); not yet heard in game. volume = at the launch speed and at
+	-- streaks.fullAt times it; fadeOut = seconds to silence once the launch ends; most = seconds it may play at all
+	wind = { id = 1841309235, volume = { 0.25, 0.55 }, fadeOut = 0.35, most = 3 },
 	streaks = {
 		image = "rbxassetid://11192614305", -- was no. 1753 "line": two cones tip to tip, a gap mid-streak (owner)
 		rate = { 18, 55 },

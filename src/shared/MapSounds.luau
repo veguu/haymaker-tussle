@@ -84,6 +84,15 @@ function MapSounds.new(model: Model, cfg: any, touch: boolean): Sounds?
 		s.SoundId = "rbxassetid://" .. tostring(m.id)
 		s.Volume = 0
 		s.Looped = true
+		-- every theme plays through one group, so the Music setting can silence it without fighting the fades below
+		local group = SoundService:FindFirstChild("HT_Music")
+		if not (group and group:IsA("SoundGroup")) then
+			local newGroup = Instance.new("SoundGroup")
+			newGroup.Name = "HT_Music"
+			newGroup.Parent = SoundService
+			group = newGroup
+		end
+		s.SoundGroup = group :: SoundGroup
 		if m.loopEnd then
 			s.PlaybackRegionsEnabled = true
 			s.LoopRegion = NumberRange.new(0, m.loopEnd)

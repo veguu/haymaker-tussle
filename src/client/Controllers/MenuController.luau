@@ -15,7 +15,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local Signal = require(ReplicatedStorage.Packages.Signal)
 
-local SETTING_IDS = { "roster", "shake", "flash", "effects", "cinematics", "vibration" }
+local SETTING_IDS = { "roster", "shake", "flash", "effects", "cinematics", "music", "vibration" }
 
 local MenuController = Knit.CreateController({
 	Name = "MenuController",
