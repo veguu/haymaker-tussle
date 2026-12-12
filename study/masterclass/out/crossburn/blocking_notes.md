@@ -147,3 +147,13 @@ the body; twobody PASS every frame; loose pieces on the floor. Left: target knee
 ahead of the knee as it lands: breakdowns at 234/245 made it worse and were removed); soles dip 0.03-0.06 on a few
 in-between frames (fighter 47-55, target 220-246); fighter's left arm 0.14 into his leg on 173.
 Next: real-speed preview film, then the effects script, scene player, Studio visits.
+
+## Plan 2b: bodies re-keyed from R6 clips (2026-12-12)
+
+The owner on the splined typed-pose version: "yeah the anim looks super weird, the original was way better", then
+"Rebuild from R6 refs". Both bodies now come from real R6 clips through `tools/cross_src.py` (recipe
+`out/crossburn/r6_recipe.json`), blocked on Constant: fighter = game Stance, Juni (fancyslash download: crouch 45/96/123,
+release 136, rise 150, calm stand 204), toolbox Dash (10, 16), game HitSkid (2, 8), UnEquip's arm (30/38/46) for the
+flick; target = toolbox Blocking (20), Parryed (7, 40, 36) for flinch and jolt, Sword Walk (15, 45) for the turn,
+Juni 204 for the stand. Film: out/crossburn/r6_blocking.mp4. Weak spots: the crouch reads poorly from the front-side
+camera, the 174 pass is a jumble at the lens, the flick arm crosses the body.
