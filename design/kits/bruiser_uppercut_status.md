@@ -304,3 +304,7 @@ bpy.app.driver_namespace["A21"].
   Left as they were: the rear toe corner slide, heel lifts, the left-hand wind-up path, the load's bottom corner,
   stops at 6/16/22, coil size.
   Uploaded again as 116740697241195.
+- HOLD STILL (2026-12-11, the owner's new rule for every animation: "simple, not lively"; holds stay still): frames
+  14-22 hold every channel at frame 14's pose (the left arm's beats at 16, 22, 28 and the chest drift removed; its 13
+  key removed so it eases in from 11). smooth.py now reports the hold as a stop at 21 (meant); roughness 1.79.
+  Uploaded as 109497321498033.
