@@ -1156,7 +1156,16 @@ local function stepDummy(
 		humanoid:Move(Vector3.zero, false)
 		dummy.state = Momentum.stopped(dummy.state)
 		dummy.lastHit = now
-		if t < line.cinematic then
+		if ult.role == "attacker" then
+			-- a bot throwing the ultimate: stood where the timeline puts it, facing its target, as a player's own
+			-- client stands them (UltimateController), until attackerFree lets it go (UltimateService)
+			local mine, theirs =
+				Ultimates.pose(line, math.min(t, line.cinematic), ult.attackerStart or Vector3.zero)
+			local at = ult.anchor:PointToWorldSpace(mine)
+			local faces = ult.anchor:PointToWorldSpace(theirs)
+			root.CFrame = CFrame.lookAt(at, Vector3.new(faces.X, at.Y, faces.Z))
+			root.AssemblyLinearVelocity = Vector3.zero
+		elseif t < line.cinematic then
 			local _, at = Ultimates.pose(line, t, Vector3.zero)
 			local spot = ult.anchor:PointToWorldSpace(at)
 			-- facing back toward the attacker, who stands behind them (+Z in the anchor), turned as the timeline turns
