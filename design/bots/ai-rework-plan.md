@@ -1,8 +1,24 @@
 # Fill-bot AI rework: the plan (proposal, 2026-12-11)
 
-**Status: a proposal. Nothing is built until the owner agrees it.** Written by a side session started from the HUD
-area 1 session, after the owner's answer to Q13 on 2026-12-11, "Let the bots fight on", and their follow-up: "this
-might need a rework of the bot ai to make them actually good though". The owner's questions are at the end (section 14).
+**Status: v2, the owner's answers written in (2026-12-11). Nothing is built until the owner agrees this version.**
+Written by a side session started from the HUD area 1 session, after the owner's answer to Q13 on 2026-12-11, "Let the
+bots fight on", and their follow-up: "this might need a rework of the bot ai to make them actually good though".
+
+**The owner's answers to v1 (2026-12-11), in their words, and what each changed:**
+- Q1, which kit: "they can use a selection of basic kits, were probably gonna come up with some simple kits sorta like
+  our previous samurai, greataxe, archer, but for melee instead with like punching ofc". So bots get their own small
+  set of simple punching kits, still to be designed (section 5). Until those exist, bots fight with the Boxer.
+- Q2, bots wear their kit's model: "yes" (section 5).
+- Q3, how a stalled bots-only fight ends: "shrink the arena i think is better" (section 7).
+- Q4, ultimates for bots: "always" (sections 7 and 8).
+- Q5, going easier on new players: "ok no dont make it easier for specific ppl. however do try to spread out the bots so
+  they all go after an open player instead of ganging up" (sections 6 and 9).
+- Q6, the attacker limit: "no limit, but try to avoid ganging up" (section 6).
+- Q7, tiers: "all bots should be same level"; then "they should be just as good as a regular player. not like a
+  tryhard tho" and "but enough for a challenge" (section 9).
+- Q8, jumps and slams: "for q8 include slams and jumps" (sections 4.3 and 8).
+- Q9, the order of work, was not answered; I kept my suggestion (round rule with the hard limit first).
+The questions left are in section 15.
 
 **What it is based on.** The current code, read line by line: `src/server/Services/DummyService.luau` (the bots'
 body and brain), `src/shared/Core/BotBrain.luau` (the stick and the punch button), `src/shared/Core/Round.luau` and
@@ -125,14 +141,14 @@ mind or a player's keys: they read only what a person on the arena could see.
 **Mind (`Core/BotMind`, pure).** Takes the eyes' picture, the bot's style (section 5), its own state (cooldowns,
 stagger, air) and the director's word (section 6), and returns a decision: a mode, a target, a stick direction and
 at most one action to start ("punch", "dash toward x,z", "block", "Q toward x,z", "E", "hold against the knock").
-The mode is one of six, with a minimum time in each (0.3 s) and a gap on every distance threshold (enter at 15,
+The mode is one of five, with a minimum time in each (0.3 s) and a gap on every distance threshold (enter at 15,
 leave at 18, the vault's hysteresis rule) so a bot never flickers between two:
 - **Hunt**: pick a target and get to a good angle on it (section 4.1).
 - **Strike**: committed to a play, from the approach to the hit's end (sections 4.2-4.4). Only a hit on the bot breaks it.
 - **Escape**: it is the one in danger near the edge; get back in, block or slip away (section 4.5).
 - **Recover**: launched; fight the throw in the air (section 4.6).
-- **Wait**: the director has not given it a turn on a player (section 6); circle at mid range, or fight another bot.
-- **Showcase**: the bots-only endgame (section 7), Hunt and Strike with the player-facing brakes off.
+- **Finisher**: its ultimate's window is open (section 7); take it after its reaction time.
+(v1 had a Wait mode and a Showcase mode; the owner's answers removed the attacker limit and the tiers they served.)
 Inside Hunt and Strike the play is chosen by a small scored pick: each play the bot's kit allows gets a score from two
 or three things (does the throw reach the edge from here, how close am I, is it off cooldown as a gate), and the bot
 picks at random among plays within 10 % of the best, weighted by score. That keeps bots varied without being silly.
@@ -152,7 +168,7 @@ for the round, not one per bot.
 **How often it thinks.** At 10 times a second, not every frame, with the 24 bots spread over the ten slots so a
 frame thinks for two or three bots at most. The body still moves every frame from the last stick. One shared
 snapshot of everyone's delayed positions per think tick, not one per bot. Reaction times sit on top of this (a bot
-acts 0.25 to 0.6 s after it could have seen something, by its tier), so 10 Hz loses nothing a person would notice.
+acts about 0.35 s after it could have seen something, section 9), so 10 Hz loses nothing a person would notice.
 
 **Watching it think.** Each bot writes its mode and play to an attribute (`HT_BotThought`, for example "Strike:
 momentum punch on Ace, runway 31"), and an admin-panel toggle shows it over the bot's head in Studio, the vault's
@@ -180,7 +196,8 @@ over, so a bot does not turn away mid-chase):
   after a whiff, scores higher: this is the third-party play that makes big rounds lively.
 - **A grudge.** The last fighter who hit this bot gets a lift for a few seconds. Watchers see rivalries; a player who
   hits a bot knows it will come back for them.
-The director can veto a target (a player whose attacker budget is full, section 6).
+- **Crowding.** Each bot already on a fighter lowers that fighter's score for the others, so bots spread over open
+  fighters instead of ganging up (section 6).
 
 **Choosing the angle.** This is the heart of the rework. A hit sends its target away from the puncher. So the bot does
 not run straight at its target: it runs to a **spot on the centre side of the target**, so that when it hits, the
@@ -214,8 +231,8 @@ does most of the work.
 **Fewer wasted swings.** The 35 % of swings thrown wide on purpose go. Misses come from honest causes instead: the
 0.2 s tracking lag (a sidestep still dodges), the misjudged reach (a swing too early whiffs), and the reaction time.
 The vault's note is plain that thrown-away attacks read as a broken enemy, and its "fair miss" is one the player can
-see coming and dodge, not a coin flip. The extra 0.15 s of windup a bot has today (`TestBot.ExtraWindup`) stays for
-the easier tiers and goes for the top tier, so a top bot's punch is exactly a player's.
+see coming and dodge, not a coin flip. The extra 0.15 s of windup a bot has today (`TestBot.ExtraWindup`) goes, so a
+bot's punch is exactly a player's (the owner: "just as good as a regular player").
 
 **Uppercut and dash punch.** Both are upgrades a player can do (Space during a punch's startup; M1 during a dash).
 The bot uses the uppercut against a target whose runway is short and who is in front of it, because lift carries
@@ -227,18 +244,34 @@ punch as its long-range closer. Both need the server path in section 8.
 The dash (Shift: a burst of 70 + 0.9 x speed for 0.22 s, cooldown 1.8, `CombatConfig:214-241`) is the bot's most
 important new tool, for three jobs: **closing** (dash in, then the dash punch or a momentum punch at the dash's exit
 speed), **escaping** (dash back toward the centre when its own runway is short and an attacker is winding up), and
-**dodging** (a sideways dash out of a seen windup, on the easier tiers only after the reaction delay, so a player's
-fast punch still lands). A bot never dashes off the edge: every dash is checked against the oval first.
+**dodging** (a sideways dash out of a seen windup, only after its reaction time, so a player's fast punch still
+lands). A bot never dashes off the edge: every dash is checked against the oval first.
+
+**Jumps and slams (the owner: "include slams and jumps").** Checked in the code: the Humanoid's own jump is off for
+everyone (`Movement.JumpEnabled = false`, `MovementController:287`); the game's jump is its own move on Space
+(`MoveController:762`, `ComboInput`), moved by the player's client, with a standing jump of 110 up and a running jump
+of 50 + 0.5 x speed up to 105 (`CombatConfig:195`, `:1099-1101`). After a jump of their own, a player can slam down;
+the landing stuns everyone around it, in three sizes by how high it came from (light: radius 4, stun 0.3; medium: 6.5,
+0.5; heavy: 10, 0.9, its centre breaking a block; `CombatConfig:346-374`). The slam sends nobody far: it stuns, which
+sets up a string or a skill. So a bot uses them for:
+- **The slam into a crowd or onto a blocker**: jump in from a few studs away and slam onto two or more fighters, or onto
+  one who is blocking near the edge (the heavy slam's centre breaks the guard), then string the stunned body edgewards.
+- **Never off the edge**: a jump's landing spot is checked against the oval, as every dash is.
+Bots do not jump for no reason: a person who hops all the time is the "tryhard" the owner does not want, and a jump
+gives up the floor for a moment. The jump and the slam need server paths (section 8).
 
 ### 4.4 Skills (Q and E)
 
-Every bot fights with a kit (section 5), so it has the kit's Q (the mobility move, "travels first and also does
-something to the fighters it reaches") and E (the attack, "the sending move"), as the owner set them on 2026-12-06.
+Every bot fights with a kit (section 5): the Boxer until the bots' own simple kits exist, so today its Q is Gut punch
+(a run that ends in a launching punch, 65) and its E is Barrage (beats that walk the target along a lane, the last
+launching 85, cooldown 6). The owner's rule for every kit's moves is that the mobility move "travels first and also
+does something to the fighters it reaches" and the attack is "the sending move" (2026-12-06).
 Each move gets a **bot card** in a new config file, `src/shared/Config/BotCards.luau`: what it is for (send, set up,
 close, escape, recover), its reach and shape (a lane, a cone, a ring, a projectile), how far it throws (estimated with
 the balance sheet's own model, `lune/balance_sheet.luau`), its startup, and when a bot should use it. A card is data,
 so when the owner's kit rework changes a move (the Jet dash, Claw drag, Roll and Wingbeat plans are in progress), only
-its card changes. Examples, from the kits as they are today in `CombatConfig.Specials`:
+its card changes. The examples below are written for the big kits as they are today in `CombatConfig.Specials`,
+only to show what a card has to say; the bots' simple kits get theirs when they are planned:
 - **Bruiser E, Quake** (a ring of 16 that launches 80 out and 50 up): used when two or more fighters stand inside 16
   studs and at least one is near the edge, or as a shove-out when crowded. Its hyperarmour makes it the Bruiser's
   answer to being swarmed.
@@ -263,7 +296,7 @@ the threat line. When a seen attacker's best throw would carry it off, it goes i
 - **Get back in**: move toward the centre side of its attacker, so that the next hit throws it inward. This is the
   same angle rule as section 4.1, turned round.
 - **Block** (F) against a seen windup, if its guard is up, then let go after the hit; a counter (the 0.19 s window,
-  `CombatConfig:290-316`) on the top tier only, and only by reading the windup after its reaction time, so it is
+  `CombatConfig:290-316`) only rarely and only by reading the windup after its reaction time (section 9), so it is
   a real read and can be baited.
 - **Dash or Q away**, toward the centre.
 A bot with a long runway does not panic; it fights. A bot that is low on guard does not block. These choices are
@@ -277,8 +310,8 @@ air-punch for a small lift (twice a fall). The rework gives bots the same three,
 the player's own numbers (section 8), and the Q mid-air where the kit allows it. **Recover** steers for the nearest
 safe floor, not always the centre, holds against the knock as soon as it may, and spends its lifts and its Q only when
 it would otherwise land off the arena. That gives the endgame its best moments: a bot thrown toward the edge, clawing
-back in the air, landing on the rim, while the thrower runs out to finish it. The share of steer a bot gets is a tier
-setting (section 9), not a hidden 0.3.
+back in the air, landing on the rim, while the thrower runs out to finish it. A bot gets a player's full steer (section 9), not
+today's hidden 0.3.
 
 ### 4.7 Patience and pressure (why it does not stall)
 
@@ -291,73 +324,82 @@ target worth hitting is the one with a short runway and each bot is trying to ma
 
 ---
 
-## 5. Fighters, not copies: one style per kit's martial art
+## 5. Fighters, not copies: the bots' own simple kits
 
-**Research:** the martial art of each kit, its stance and its one-line identity come from the project
-(`design/kits/pose_kit_styles.luau`, `design/kits/ringout_mobility_anims_v1.md`); what each art is known for comes from
-general knowledge of the sports. **My invention:** how each turns into bot behaviour.
+**The owner's answer (Q1):** "they can use a selection of basic kits, were probably gonna come up with some simple kits
+sorta like our previous samurai, greataxe, archer, but for melee instead with like punching ofc". And (Q2) bots wear
+their kit's model: "yes".
 
-A style is a handful of numbers on the same brain, in `src/shared/Config/BotStyles.luau`: preferred range, how
-patient it is (how fast tension rises), how much risk it takes near the edge, how much it blocks versus dodges, how
-often it opens with its Q, and which plays it scores higher. Same brain, different taste. Eight styles:
+**What that means, checked against the project.** The old Samurai, Greataxe and Archer were *classes*, not the big
+elemental kits: each was a stance, an M1 string of four, a charged M1, an uppercut and one R move, with a class profile
+that set its timings and launch (the archived entries in `src/shared/Config/Abilities.luau:265-300`; the blueprints
+`design/kits/samurai_moves_blueprint_v1.md`, `greataxe_string_blueprint_v1.md`, `archer_blueprint_v2.md`). The bots' new
+kits are to be that size, but every one of them punches. They do not exist yet, and the owner plans moves and movesets,
+so this plan does not invent them. It does three things instead:
 
-- **Boxer (boxing, the basic kit).** Fights in the pocket. Walks in on the angle, throws the string more than anything,
-  steers the finisher, blocks a lot, uses Gut punch (Q) to close the last gap and Barrage (E) to walk someone back
-  along a lane toward the edge. Medium risk, high patience. The honest fighter; the baseline the others differ from.
-- **Bruiser (Kyokushin).** Walks forward and does not stop. Takes trades because its armour softens them, never
-  backs off from one attacker, Tackle (Q) carries a target toward the edge, Quake (E) when crowded. Low patience, high
-  risk, almost never dodges. You can see it coming; the danger is letting it get close near the edge.
-- **Inferno (kickboxing, "pressure").** Relentless forward pressure from a little further out: Fireball (E) to push
-  people toward the rim from range, Jet/Combust (Q) to close and to cut through crowds, then the string. Low patience,
-  medium risk, high aggression on whoever is already near the edge.
-- **Frost (karate).** In and out. Waits at mid range, runs the Frost dash (Q) through a target to freeze it, then
-  sends the frozen body with the E or a momentum punch. Clean, timed bursts and calm in between: high patience, low
-  risk. The most "precise" bot.
-- **Tempest (taekwondo).** Keeps its distance and moves a lot; Gale step (Q) to reposition and pull, Twister (E) into
-  bunches. Prefers the edges of a crowd, picks off whoever the crowd pushes out. Medium patience, low risk, many dashes.
-- **Trickster (Jeet Kune Do, "hands low, hit on the way in").** The baiter. Approaches side-on, invites a swing, rolls
-  (Q, which dodges hits briefly) through it, and punishes the whiff; Feint (E) gets behind a target to send it the
-  other way. The highest share of dodges and the fewest blocks. Medium risk, very high patience.
-- **Beast (Lethwei, "crowd them").** Stays very close, never lets a target breathe, chains the string into Maul (E)
-  near the edge, uses Leap (Q) to cling to a target that tries to escape. Lowest patience, highest risk: it will follow
-  a target out to the rim and sometimes over.
-- **Dragon (Muay Thai, "tall and heavy").** Upright, deliberate, fewer but heavier choices: waits for a clean
-  momentum punch or a long Breath (E) along the edge, Wingbeat (Q) in the air as the best recovery of all. High
-  patience, medium risk, strong in the air.
+1. **The bots' brain is built kit-agnostic.** Everything a bot knows about a move comes from its **bot card** (section
+   4.4): what it is for, its reach and shape, how far it throws, its startup. A new simple kit needs a stance, its moves
+   and one card per move; the brain needs no change. Until the simple kits exist, every bot fights with the **Boxer**,
+   the game's basic kit, with its Q (Gut punch) and E (Barrage), so the rework can be built, tuned and judged now.
+2. **The simple kits get their own plan**, after this one is agreed: a short blueprint per kit (its martial art, its
+   string's character, its one or two moves, what each does for ring-outs) for the owner to plan and agree, following
+   "one martial art per kit" and "every skill sends people off or keeps you on". I will propose a starting set there
+   (for example four to six kits, each a different punching style so the bots read as different fighters), and the
+   owner decides. Their animations, effects and sounds follow the owner's usual art rules and are not part of this plan.
+3. **Each simple kit carries a fighting style**, a handful of numbers on the same brain in
+   `src/shared/Config/BotStyles.luau`: preferred range, patience (how fast tension rises, section 4.7), how much risk it
+   takes near the edge, how much it blocks versus dodges, how often it opens with its move, and which plays it scores
+   higher. Same brain, different taste, and the style is written with the kit, so the martial art shows in how the bot
+   fights, not only in its clips. Examples of how styles differ (written for the Boxer today and for whatever kits are
+   agreed later): a pocket boxer walks in on the angle, throws the string and blocks a lot; a pressure fighter walks
+   forward and trades; an in-and-out fighter waits at mid range and bursts in; a baiter invites a swing and punishes the
+   whiff. Which style goes with which kit is decided in the kits' plan.
 
-**Skill tiers inside each style.** The looks plan already gives every regular three names ("Rook, Rook Junior, Old
-Rook"). I propose those become three tiers of the same character: **Junior** (easy: slow reactions, extra windup,
-little air steer, rarely blocks), the plain name (normal), and **Old** (hard: a player's reaction times and full
-air control). A full round deals mostly normal bots, a few Juniors and one or two Olds, so a new player meets someone
-they can beat and a strong player meets someone worth beating. The numbers for each tier are in section 9.
+**Looks.** Bots wear their kit's model (the owner's "yes" to Q2). For the Boxer that is today's red gloves, so nothing
+changes until the simple kits arrive; each simple kit's model is made in Blender with the kit. The regulars' head shapes
+and shirts (`design/bots/plan.md`) stay as they are: the head says who, the hands say which kit. The looks plan's line
+"all of them wear the red Boxer gloves ... because bots fight with the Boxer's moves" becomes "each wears its kit's
+model"; I will update that plan's text when the simple kits are built, not now.
 
-**Which kit each bot fights with** is a question for the owner (Q1): I propose each of the eight regulars has a home
-kit, so Champ is always the same kind of fighter, and a round's mix covers all eight kits. And because a kit is also a
-look (the Beast's claws, the gloves), the bots would wear their kit's model instead of everyone in red Boxer gloves
-(Q2): the looks plan chose the gloves "because bots fight with the Boxer's moves", which would no longer be true.
+**Kits for players too?** The owner's words say bots "can use a selection of basic kits". Whether players can also pick
+these simple kits, or they are bots only, is not said: Q10 in section 15.
+
+**One level for every bot.** The owner: "all bots should be same level", "just as good as a regular player. not like a
+tryhard tho", "but enough for a challenge". So there are no tiers; the names "Rook Junior" and "Old Rook" stay as names
+only. The one level is set in section 9.
 
 ---
 
-## 6. Many fighters at once: the director
+## 6. Many fighters at once: spreading out, not ganging up
 
-**Research:** attack tokens and waiters (vault, Squad AI note). **My invention:** the numbers and how they fit a
-25-fighter ring-out round.
+**The owner's answers:** "dont make it easier for specific ppl. however do try to spread out the bots so they all go
+after an open player instead of ganging up" (Q5) and "no limit, but try to avoid ganging up" (Q6). So there is no hard
+cap on how many bots may attack one player, no easier treatment for anyone, and the bots spread themselves out.
 
-In a full round, the danger to a player is not one good bot but six average ones arriving at once. The director keeps
-an **attacker budget per player**: at most two bots may be in Strike against the same player at a time (normal), one
-for a player in their first rounds (Q5). A bot that wants a player whose budget is full goes into **Wait**: it picks a
-bot target instead, or circles at mid range facing the player, visibly queued, the way the vault's waiters work.
-Budgets are released on every way out of Strike (the hit lands, misses, the bot is hit, launched or out), plus a sweep
-each second for any leak (the vault's "leaked tokens" mistake). A turn is never taken away from a bot already in its
-windup: cancelling an attack the player is already reacting to "feels like a bug".
+**Research:** the vault's Squad AI note describes attack tokens with a budget per target; the owner chose against a
+hard budget, so I take only its *spreading* idea, as a soft score. **My invention:** the scores.
 
-Bots fighting bots have no budget: bots brawling among themselves is what fills the arena with action, and it is what
-a player third-parties. The director also stops bots from all choosing the same victim bot by spreading their targets
-with a small cost on targets that are already being attacked.
+**How bots spread out.** Every fighter carries a **crowding** count: how many bots are currently hunting or striking
+it. In the target pick (section 4.1) crowding is a cost: each bot already on a target lowers that target's score for
+everyone else, steeply after the first. So a bot looking for a fight prefers an **open** fighter, one nobody is on, over
+one who is already fighting two bots, even if the crowded one is a little nearer. The owner's words are about players,
+and the same rule spreads bots across bots too, which keeps the whole arena busy instead of one pile.
 
-A player is never preferred as a target because they are a player. Bots treat everyone as fighters, by the same
-scores. That keeps the round honest and means a player who hangs back near the centre is not hunted down by the whole
-arena.
+**What "open" means.** A fighter nobody is hunting or striking, who is not mid-launch and not already in a string. A
+player standing alone at the side of the arena is open; a player trading with one bot is not, and other bots look
+elsewhere first.
+
+**When it does pile up.** It still can: a third bot whose only reachable target is in a fight will join, because there
+is no hard limit. That bot does not wait in line; it plays the opportunist (section 4.1) and strikes when the target is
+launched or near the edge, which is what a person would do. Over a whole round the crowding cost should keep the share of
+time any player spends with three or more bots on them small (the acceptance check in section 11 measures it).
+
+**No special treatment.** A player is never preferred or avoided because they are a player, and nobody gets easier
+bots, the owner's "dont make it easier for specific ppl".
+
+**Bookkeeping.** The crowding counts are kept by `Core/BotDirector`, updated on every way in or out of Hunt and Strike
+(the hit lands, misses, the bot is hit, launched or out) and rebuilt from scratch each second so a missed update can never
+leave a fighter looking crowded forever (the vault's "leaked tokens" mistake).
 
 ---
 
@@ -367,32 +409,32 @@ When the last player goes out and two or more bots stand, the round goes on (the
 the server is watching through the spectate view and the HUD's watcher state (`design/hud-area1-plan.md` 5.7-5.8,
 owned by the HUD session; this plan does not touch it).
 
-**Showcase mode.** With no player standing, the director lifts the player-facing brakes: no attacker budgets, every
-bot plays at its own tier with nothing held back for fairness to a person, and tension rises faster. Bots use their
-skills as freely as their cooldowns allow. Nothing new is invented for the show; it is the same brain, unleashed.
+**No separate "show mode".** v1 proposed lifting brakes that existed only for players' sake. With one level for every
+bot and no attacker limit (section 9, section 6), there are no such brakes, so bots fight each other exactly as they
+fight in a full round. The endgame is watchable because the brain fights for ring-outs, recovers in the air and uses
+its whole kit, ultimate included (below), not because of a special mode.
+
+**Ultimates (the owner's "always").** Bots fill the Bloodlust meter and use the ultimate like a player, against players
+and bots alike, through the server path in section 8. A bot takes its finisher window when it opens, after its reaction
+time, as a regular player would. In the endgame this gives watchers the biggest moments; in a round with players a bot's
+ultimate on a player plays that player's cutscene exactly as a player's ultimate does.
 
 **Three layers so it always ends.** A fight that never ends is worse than one that ends abruptly, so there are three
 layers, each a backstop for the one before:
 1. **The brain (section 4.7).** Tension, the edge-seeking target pick and the aimed sends make bots ring each other out
-   on their own. The goal is that layers 2 and 3 almost never fire. The simulator (section 10) measures how often they
-   would.
-2. **The arena closes in.** After about 30 s of a bots-only fight with no ring-out, the out line starts to close in:
-   `Round.isOut` measures against an oval that shrinks at about 3 studs a second, down to a small final ring, and every
-   ring-out resets the 30 s. This is the game's own design from the start (the pitch: "punch up to 14 rivals off a
-   shrinking floating arena"; `final_stage`: "every remaining player must eventually fall"), and the HUD already
-   carries `ShrinkActive` and `ShrinkSeq` for it. It needs something to *see*: a closing edge on the floor. That is an
-   art piece (an effect or a floor change, made the owner's way), so it is not designed here: it is Q3.
-3. **A hard limit.** If a bots-only fight still runs at 120 s, it ends, and the winner is the bot with the most
-   ring-outs this round, then the one nearest the centre. It should never be reached; it exists so no server ever
-   hangs with a round that will not end.
-
-If the owner does not want a closing arena yet (Q3), layer 2 can be **overtime** instead: after 30 s without a ring-out
-in a bots-only fight, every launch grows by 5 % for each further 5 s, under the skill ceiling. Invisible, which is why
-I prefer the closing arena, but it needs no art.
-
-The ultimate is the one show piece bots do not get in this plan: its attacker is posed by its own client and the
-meter is per Player (section 1), so it is real work, and a bot ultimate in a round with players is a balance question
-(Q4).
+   on their own. The goal is that layers 2 and 3 rarely fire. The simulator (section 10) measures how often they would.
+2. **The arena shrinks (the owner's pick for Q3: "shrink the arena i think is better").** After about 30 s of a
+   bots-only fight with no ring-out, the arena starts to shrink: the out line `Round.isOut` measures against closes in at
+   about 3 studs a second, down to a small final ring of about 18 studs (the game's own `Arena.FinalStageRadius`), and
+   every ring-out pauses it for another 30 s. This is the game's original design (the pitch: "punch up to 14 rivals off
+   a shrinking floating arena"; `final_stage`: "every remaining player must eventually fall"), and the HUD already
+   carries `ShrinkActive` and `ShrinkSeq` for it. **What players see** matters as much as the rule: a fighter must know
+   where the floor ends. The visible part (the floor's edge crumbling away, or a ring of danger closing in) is an art
+   piece made the owner's way, in Blender and from the effects library, so it is not designed here; it gets its own plan
+   with references. Until it exists, the shrink stays behind a switch and only layer 3 runs, so no round can hang.
+   Whether the shrink should also come back for every round, not only bots-only fights, is Q11.
+3. **A hard limit.** If a bots-only fight still runs at 120 s, it ends, and the winner is the bot with the most ring-outs
+   this round, then the one nearest the centre. It should never be reached; it exists so no server ever hangs.
 
 ---
 
@@ -428,37 +470,62 @@ touched except to split it at that seam.
   that moves its body along the same path with the same numbers, and the server's existing "who did the path pass"
   check runs on that path. Because the kit rework is moving all Q moves onto one shared travel, this server copy is
   written once for all of them.
-- **Not in this plan:** jump and slam (jumping is disabled on bots and the slam needs its own takeoff; a later step if
-  the owner wants it, Q8), clashes (switched off in the game), bumps (switched off), the archived kit moves, and the
-  ultimate (Q4).
+- **Jump and slam** (the owner's "include slams and jumps"): a `MoveService:JumpAs(model)` that records the bot's own
+  takeoff exactly as `moves.jump` does for a player (`MoveService:340`), so the slam is allowed only after a jump of
+  its own, and a `DummyService:Jump` that lifts the bot's body with the jump's own numbers (standing 110 up, running
+  50 + 0.5 x speed up to 105). The slam goes through `moves.slam` and `slamLand` (`MoveService:423`, `:578`), which
+  already hit through `MoveHit` on models; the bot's dive down is a server copy of the client's dive with its numbers.
+  The `MoveStarted` broadcast makes every client play the jump and slam clips and effects as for a player.
+- **Ultimate** (the owner's "always"): today the Bloodlust meter is per Player and `Gain` and `OpenWindow` return with
+  no player (`UltimateService:119-121`, `:141-143`). The meter is keyed by the body instead, so a bot fills it by the
+  same gains; a bot's window opens the same way, and `BotService` answers it in place of the client's G press
+  (`UltimateRequest`, `UltimateService:263`). The harder part: the attacker's own body is posed by its own client
+  through the cutscene, and a bot has no client. `DummyService` already poses a bot *target* on the ultimate's
+  timeline (`DummyService:896-927`, `Ultimates.pose`); the same is done for a bot *attacker*, from the same baked
+  tracks, so every watcher's screen shows the same performance a player's ultimate shows. The target player's
+  cutscene camera plays as it does when a player is the attacker. Which kit's ultimate a bot uses follows its kit;
+  a bot on the Boxer uses whatever ultimate the Boxer has (checked when the hands are built).
+- **Not in this plan:** clashes (switched off in the game), bumps (switched off) and the archived kit moves.
 
 None of these give a bot anything a player lacks, and none trust anything new from a client: they are server-to-server.
 
 ---
 
-## 9. Beatable: the difficulty row and the fairness rules
+## 9. One level: as good as a regular player, not a tryhard
 
-**Research:** the vault's difficulty table and its rules (reaction never under about 0.15 s, tracking lag from a
-history, move the whole row together, tells for melee). **My invention:** the numbers for this game, as starting
-values for the simulator to check.
+**The owner's answers:** "all bots should be same level", "they should be just as good as a regular player. not like a
+tryhard tho", "but enough for a challenge". **Research:** the vault's difficulty note (reaction never under about
+0.15 s, tracking lag from a history, move the whole row together, tells for melee) and its normal row (reaction 0.35 to
+0.5 s, tracking lag 0.2 s). **My invention:** reading "a regular player" in this game's terms, and the numbers, which
+are starting values for the simulator and the play test, not facts.
 
-One row per tier, in `Config/BotStyles.luau`, moved together, never one cell at a time:
-- **Junior:** reaction 0.6 s, tracking lag 0.3 s, extra windup 0.15 s, reach misjudged up to 3 studs, blocks one seen
-  windup in five, air steer at half a player's, no air lift, never counters.
-- **Normal:** reaction 0.4 s, tracking lag 0.2 s, extra windup 0.08 s, reach misjudged up to 2 studs, blocks one in
-  three, air steer at three quarters, one air lift a fall, never counters.
-- **Old:** reaction 0.25 s, tracking lag 0.12 s, no extra windup, reach misjudged up to 1 stud, blocks one in two,
-  a player's full air control, counters one read in four.
+**What a regular player does, and so what a bot does.** A regular player has a normal reaction time, runs and punches at
+speed, steers out of a launch, blocks sometimes, uses their moves when they come off cooldown, and makes ordinary
+mistakes: swings a little early, chases too far toward the edge now and then, misses a read. They do not frame-perfect
+counter, never miss a block, or punish every whiff. So the one level is:
+- **Seeing and reacting:** reaction 0.35 s, tracking lag 0.2 s (today's value), the vault's normal row. No extra windup:
+  a bot's punch is exactly a player's punch (today's extra 0.15 s goes), so it is "as good as a regular player".
+- **Aim:** reach misjudged by up to 2 studs, so some swings come early and whiff, as a person's do.
+- **Defence:** blocks about one seen windup in three, counters rarely (about one read in eight, never the first swing it
+  sees from someone, so a counter is a read and not a reflex).
+- **In the air:** a player's full launch steer and the hold against the knock (a regular player does both), one air lift
+  a fall where two are allowed.
+- **Choices:** picks among the plays within 10 % of the best (section 3), so it does not always pick the optimal one, and
+  about one choice in five is the second-best play on purpose. It also has ordinary slips: now and then (about once a
+  fight) it chases a target a few studs too close to the edge. These are what keep it from being a tryhard.
+- **Challenge:** within those limits it plays to win: it takes the angle, aims its finisher, uses its kit and its
+  ultimate, and recovers. "Enough for a challenge" is checked in play by the owner, and in the simulator against the
+  player stand-in (section 11).
 
-**The fairness rules, for every tier:**
+**The fairness rules (for every bot, always):**
 - A bot sees only what a person could see, late: delayed positions, visible windups after its reaction time, never
   another fighter's keys or the server's knowledge of a swing before it shows.
-- At most two bots attack one player at once (section 6).
-- A bot's first swing at a player who has just landed back from a launch waits its reaction time like any other; no
-  bot punishes a player's landing frame-perfectly.
-- A player's first round(s) (if the owner wants it, Q5) put only Junior and normal bots near them first.
-- Every bot attack has the same windup and animation a player's has, so it can be read; the Junior's extra windup is a
-  longer tell, not a different move.
+- No bot punishes a player's landing frame-perfectly: its first swing after a target lands waits its reaction time.
+- Every bot attack has the same windup and animation a player's has, so it can be read.
+- Bots spread out over open fighters rather than ganging up (section 6).
+
+All of these numbers live in one row in `Config/BotStyles.luau` (one row, moved together, as the vault says), so if the
+owner finds bots too easy or too hard in play the whole row moves a third to half of the way, never one value alone.
 
 ---
 
@@ -474,11 +541,12 @@ numbers are estimates; the Studio step checks them.
 What it reports for a batch of fights (for example 500 bots-only endgames per map and bot count):
 - how long fights last (median and the slowest 5 %), and how often layer 2 and layer 3 of section 7 had to fire;
 - how ring-outs happen: credited sends versus falls on their own, and which move sent them;
-- each style's and each tier's win rate against each other (so one kit's bots do not win everything: a kit balance
-  signal for the owner, too);
+- each style's win rate against the others, once there is more than one kit (so one kit's bots do not win everything:
+  a kit balance signal for the owner, too);
 - how often bots use each of their moves, so a bot that never uses its E is caught;
 - a **player stand-in**: a scripted "decent player" (runs, momentum punches, steers out of launches, no prediction) fought
-  against each tier, to estimate whether the tiers are beatable before a person ever plays them.
+  against a bot, to estimate before a person ever plays them whether the one level is "a challenge" without being a
+  "tryhard".
 
 It is also where the open rule questions are settled cheaply: whether a finisher can be aimed by turning (4.2), which
 tension rate keeps fights short without making bots suicidal, and where the closing ring should start.
@@ -489,16 +557,18 @@ tension rate keeps fights short without making bots suicidal, and where the clos
 
 In the simulator, then in Studio at real speed from the game camera (the owner cannot judge slowed takes):
 1. **Bots-only endgames end.** With 2 to 5 bots left, the median fight ends within 45 s and 95 % within 90 s, on every
-   map, Gnomon included; the hard limit (120 s) fires in fewer than 1 in 100 fights; the closing arena in fewer than 1 in 5.
+   map, Gnomon included; the hard limit (120 s) fires in fewer than 1 in 100 fights; the shrink in fewer than 1 in 5.
 2. **They fight for ring-outs.** At least 7 in 10 ring-outs in a bots-only fight are credited sends ("knocked"), not
    falls; in a watched Studio endgame you can point at a bot taking the centre-side angle before it hits.
-3. **They use their kits.** Every style uses its Q and its E at least once a minute when it has had the chance, and
-   every one of the eight styles is recognisable from a short real-speed film with the names hidden (the owner's call).
-4. **They stay on when they can.** A launched bot of the normal tier that a player would save (steering in, holding
-   against the knock) saves itself at about the same rate in the simulator.
-5. **They are beatable.** The simulator's player stand-in beats a Junior about 3 times in 4 and a normal bot at least
-   half the time one on one; in a full Studio round, no player is attacked by more than two bots at once, and the owner
-   playing a round does not feel ganged up on or aimbotted (the owner's call).
+3. **They use their whole kit.** Every bot uses its Q and its E at least once a minute when it has had the chance,
+   jumps into a slam when a crowd or a blocker invites it, and uses its ultimate when the window opens. Once the simple
+   kits exist, each kit's bots are recognisable from a short real-speed film with the names hidden (the owner's call).
+4. **They stay on when they can.** A launched bot that a player would save (steering in, holding against the knock)
+   saves itself at about the same rate in the simulator.
+5. **A challenge, not a tryhard.** One on one, the simulator's player stand-in wins about half its fights against a
+   bot (not much more: then it is no challenge; not much less: then it is a tryhard). In a full Studio round, players
+   are rarely fought by three or more bots at once (under about 1 second in 10 of a player's fight time), and the owner,
+   playing a round, finds the bots a fair challenge and not ganging up or aimbotting (the owner's call).
 6. **Nothing regresses.** Trainers, the 1v1 test bot and training dummies behave exactly as before; the four checks pass
    (`rojo build`, `lune run test` with no fewer tests, `selene src`, `stylua --check`); a full round of 24 bots runs no
    slower than now (server heartbeat time with 24 bots, measured before and after).
@@ -520,18 +590,20 @@ All the no-Studio steps come first, and the Studio steps are one visit at the st
 3. **The simulator (no Studio).** Section 10, built against today's bot first and matched to step 1's numbers.
 4. **Eyes, mind and director (no Studio).** `Core/BotSense`, `Core/BotMind`, `Core/BotDirector`, `Config/BotStyles`,
    `Config/BotCards`, with specs; tuned in the simulator until checks 1, 2, 4 and 5 pass there.
-5. **The hands (no Studio).** Section 8's server paths, each with the player path left behaving exactly as before, and
-   `BotService` split out of `DummyService`.
-6. **Kits on bots (no Studio for the code).** The model attribute and the two controllers' reads; the looks change
-   only if the owner says so (Q2).
-7. **The closing arena or overtime (no Studio for the rule).** The rule in `Core/Round`, with its spec. If the owner
-   picks the closing arena, its visible edge is a separate art plan, made the owner's way, and the rule waits behind a
-   switch until that art exists.
+5. **The hands (no Studio).** Section 8's server paths (punches, dash, block and counter, air control, jump and slam,
+   specials, the ultimate with its server-posed attacker), each with the player path left behaving exactly as before,
+   and `BotService` split out of `DummyService`.
+6. **Kits on bots (no Studio for the code).** The model attribute and the two controllers' reads; every bot on the
+   Boxer, wearing its gloves.
+7. **The shrinking arena (no Studio for the rule).** The rule in `Core/Round`, with its spec, behind a switch. Its
+   visible edge is a separate art plan, made the owner's way; the switch is turned on only once that art exists.
 8. **One example first (Studio).** Because this is a new kind of thing, one complete example goes to the owner before
    the rest: a real-speed film of a bots-only endgame of three bots on one map, and a round where the owner plays
-   against the new bots. The owner judges; then the other styles and maps are finished without stopping.
-9. **The rest, then the final visit (Studio).** All eight styles and all maps, filmed at real speed, a full 25-fighter
-   round, the timing check, and the window closed.
+   against the new bots. The owner judges; then the other maps are finished without stopping.
+9. **The final visit (Studio).** All maps, filmed at real speed, a full 25-fighter round, the timing check, and the
+   window closed.
+10. **After this plan: the bots' simple kits.** Their own plan (section 5), for the owner to plan the moves; each kit
+    then needs only its clips, effects, sounds, model and bot cards to join the bots.
 
 ---
 
@@ -571,30 +643,27 @@ rest is built.
   there to calibrate it.
 - The server cost of 24 smarter brains. The 10 Hz think and the shared snapshot should keep it below today's
   every-frame think, but it is measured, not assumed.
-- The kits are mid-rework (the Jet dash, Claw drag, Roll and Wingbeat plans). The bot cards follow whatever the owner
-  agrees; a card per move keeps that cheap.
+- The bots' simple kits do not exist yet, so the brain is first built and judged on the Boxer alone. How distinct the
+  bots feel from each other before those kits arrive rests on the regulars' looks and small differences in style.
+- How a server-posed bot attacker looks in its ultimate next to a player's own (section 8). It uses the same baked
+  tracks, so it should match; the one-example film checks it.
 
 ---
 
-## 15. Questions for the owner
+## 15. Questions for the owner (v2)
 
-- **Q1. Which kit does each bot fight with?** (a) Each of the eight regulars has a home kit, so a name always means the
-  same kind of fighter, and a round covers all eight kits *(my suggestion)*; (b) random kit each round; (c) all Boxer,
-  as now.
-- **Q2. Bot looks with kits.** If bots fight with kits, should they wear their kit's model (the Beast's claws and so on)
-  instead of everyone in the red Boxer gloves? The looks plan chose the gloves "because bots fight with the Boxer's
-  moves". *(My suggestion: yes, the kit's model.)*
-- **Q3. What makes a stalled bots-only fight end?** (a) The arena's out line closes in after 30 s without a ring-out,
-  with a visible closing edge made as a separate art piece *(my suggestion; it is the game's original shrinking-arena
-  idea)*; (b) overtime: launches grow until someone flies, nothing to see; (c) only the 120 s hard limit. The hard limit
-  is in every option as a last backstop.
-- **Q4. Ultimates for bots?** (a) None for now *(my suggestion: it needs a server-posed attacker and a per-body meter)*;
-  (b) only in the bots-only endgame, as a show; (c) always, against players too.
-- **Q5. New players.** Should bots go easier on someone in their first rounds (one attacker at a time, Junior and
-  normal bots near them)? *(My suggestion: yes, for the first three rounds.)*
-- **Q6. The attacker limit.** At most two bots on one player at once *(my suggestion)*, or another number?
-- **Q7. Tiers.** Three tiers per regular through the names you already have (Junior, plain, Old) *(my suggestion)*, or
-  one level for every bot?
-- **Q8. Jumps and slams for bots.** Leave them out of this rework *(my suggestion)*, or include them?
-- **Q9. Order.** I would land the round rule (with the hard limit so no round can hang) first, then the simulator, then
-  the brain. Agree?
+v1's Q1 to Q8 are answered (the list at the top). What is left:
+
+- **Q9. Order.** I would land the round rule (with the 120 s hard limit so no round can hang) first, then the simulator,
+  then the brain, with every bot on the Boxer, and plan the simple kits right after. Agree? (Not answered in v1; I kept
+  this order.)
+- **Q10. The simple kits: bots only, or for players too?** You said bots "can use a selection of basic kits". Should
+  players also be able to pick them, or are they the bots' own? *(My suggestion: build them so either works, and decide
+  when they are planned.)*
+- **Q11. The shrinking arena for every round?** You picked the shrink for stalled bots-only fights. The game's original
+  design shrank the arena in every round. Should it come back for all rounds, or only for bots-only endgames? *(My
+  suggestion: bots-only first, since it needs its visible edge either way; decide all rounds after you have seen it.)*
+
+**What Q8 was (it was unclear in v1).** Players can jump (Space) and, after a jump of their own, slam down on whoever
+is below; bots cannot do either today (jumping is switched off on their bodies). The question was whether bots should
+learn those too in this rework. Your answer, "include slams and jumps", is in sections 4.3 and 8.
