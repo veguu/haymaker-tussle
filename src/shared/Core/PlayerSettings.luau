@@ -13,6 +13,7 @@ local KNOWN: { [string]: boolean } = {
 	shake = true,
 	flash = true,
 	effects = true,
+	cinematics = true, -- the round-end camera (design/combat-cinematics-plan.md M4, M5)
 }
 
 --- The switched-off settings in `raw` (a save, or anything), with everything that isn't one left out. Nil for none.

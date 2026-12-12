@@ -52,6 +52,10 @@ local arena: any = GameConfig.Arena
 local FOLDER = "HT_RoundState"
 local ELIMINATED = "HT_Eliminated"
 local HOLD = "HT_RoundHold"
+-- The round's end (design/combat-cinematics-plan.md M4, M5): the winner is tagged for every client's camera, and
+-- HT_RoundState's EndOutAt is where the last credited ring-out crossed the line (nil when nobody was knocked out).
+local WINNER_TAG = "HT_RoundWinner"
+local lastOutAt: Vector3? = nil
 local AFK = "HT_AFK"
 local IN_ROUND = "HT_InRound"
 local FIGHTER_TAG = "HT_Fighter" -- on every body still in the round: what the Spectate button lists
@@ -61,7 +65,7 @@ local RoundService = Knit.CreateService({
 	Name = "RoundService",
 })
 
-type Out = { name: string, at: number, left: boolean }
+type Out = { name: string, at: number, left: boolean, pos: Vector3? }
 
 local phase = "Intermission"
 local roundNumber = 1
@@ -312,6 +316,7 @@ local function startRound()
 		place(model, CFrame.lookAt(at, at + Vector3.new(spawn.faceX, 0, spawn.faceZ)))
 	end
 	folder:SetAttribute("Winner", nil)
+	lastOutAt = nil
 	Knit.GetService("RewardService"):RoundStarted(roster) -- Coins: a fresh tally for everyone in it
 	trace(`round {roundNumber}: {count} fighters`)
 	setPhase("Starting", cfg.StartingSeconds)
@@ -324,6 +329,11 @@ local function finishRound(winner: Model?)
 		end
 	end
 	folder:SetAttribute("Winner", if winner then roster[winner] else "")
+	folder:SetAttribute("EndOutAt", if winner then lastOutAt else nil)
+	if winner and winner.Parent then
+		winner:SetAttribute(HOLD, true) -- the winner stands still for the round-end camera
+		CollectionService:AddTag(winner, WINNER_TAG)
+	end
 	Knit.GetService("RewardService"):RoundEnded(winner) -- Coins: everyone who started it is paid
 	trace(`round {roundNumber} over: {if winner then roster[winner] else "no winner"}`)
 	setPhase("RoundOver", cfg.RoundOverSeconds)
@@ -339,6 +349,9 @@ local function settleOuts()
 		local credited = if out.left then nil else Round.credit(cfg, lastHits[model], out.at)
 		local cause = Round.cause(out.left, credited)
 		ringOut:FireAllClients(out.name, credited, cause)
+		if credited and out.pos then
+			lastOutAt = out.pos
+		end
 		local hitter = lastHitters[model]
 		if credited and hitter then
 			Knit.GetService("RewardService"):RingOut(hitter) -- Coins for the ring-out
@@ -365,7 +378,13 @@ local function noteOut(model: Model, left: boolean)
 	if outs[model] or not standing[model] then
 		return
 	end
-	outs[model] = { name = roster[model] or nameOf(model), at = os.clock(), left = left }
+	local root = if left then nil else Combatants.rootOf(model)
+	outs[model] = {
+		name = roster[model] or nameOf(model),
+		at = os.clock(),
+		left = left,
+		pos = if root then root.Position else nil,
+	}
 	firstOutAt = firstOutAt or os.clock()
 end
 
@@ -419,6 +438,11 @@ local function beginFight()
 end
 
 local function endRound()
+	for _, model in CollectionService:GetTagged(WINNER_TAG) do
+		CollectionService:RemoveTag(model, WINNER_TAG)
+	end
+	lastOutAt = nil
+	folder:SetAttribute("EndOutAt", nil)
 	for model in roster do
 		model:SetAttribute(HOLD, nil)
 		if model.Parent then

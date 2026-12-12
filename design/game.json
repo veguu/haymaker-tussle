@@ -385,7 +385,7 @@
    "MaxPlayers": 25,
    "IntermissionSeconds": 15,
    "StartingSeconds": 4,
-   "RoundOverSeconds": 6,
+   "RoundOverSeconds": 8,
    "Enabled": true,
    "CreditSeconds": 4,
    "StudioBotCounts": true,

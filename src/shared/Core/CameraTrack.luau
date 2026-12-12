@@ -70,4 +70,39 @@ function CameraTrack.bake(source: Source): { from: number, to: number, frames: {
 	return { from = frames[1][1], to = frames[#frames][1] + 1 / fps, frames = frames }
 end
 
+--- A baked track at time `t` (seconds from its start), for playback: the camera point, the look point (both in
+--- anchor space), the vertical FOV and the roll in degrees. Between two frames it blends, except across a cut (the
+--- later frame flagged 1), where it holds the earlier frame until the cut lands. Past either end it holds the end.
+function CameraTrack.sample(frames: { { number } }, t: number): { number }
+	local count = #frames
+	local first = frames[1]
+	if t <= first[1] then
+		return { first[2], first[3], first[4], first[5], first[6], first[7], first[8], first[9] }
+	end
+	local low, high = 1, count
+	if t >= frames[count][1] then
+		low = count
+	else
+		while high - low > 1 do -- frames are in time order: find the pair around t
+			local mid = (low + high) // 2
+			if frames[mid][1] <= t then
+				low = mid
+			else
+				high = mid
+			end
+		end
+	end
+	local a = frames[low]
+	local b = frames[math.min(low + 1, count)]
+	if b == a or b[10] == 1 then
+		return { a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9] }
+	end
+	local share = (t - a[1]) / (b[1] - a[1])
+	local out = table.create(8)
+	for i = 2, 9 do
+		out[i - 1] = a[i] + (b[i] - a[i]) * share
+	end
+	return out
+end
+
 return CameraTrack
