@@ -34,6 +34,7 @@ local Tokens = require(ReplicatedStorage.Shared.Tokens)
 local Candy = require(script.Parent.Parent.Ui.Candy)
 local Icons = require(script.Parent.Parent.Ui.Icons)
 local QuestsPanel = require(script.Parent.Parent.Ui.QuestsPanel)
+local CodesPanel = require(script.Parent.Parent.Ui.CodesPanel)
 local Look = require(script.Parent.Parent.Ui.InterimHud)
 
 local spec = Look.Spec
@@ -489,7 +490,8 @@ function InterimHudController:KnitStart()
 	local settings = buildSettings(hud)
 	-- round 2's panels (design/ui-style-plan-round2.md), each in its own module; keyed by the name show() takes
 	local quests = QuestsPanel.build(hud, spec)
-	local extras: { [string]: Look.Panel } = { quests = quests.panel }
+	local codes = CodesPanel.build(hud, spec)
+	local extras: { [string]: Look.Panel } = { quests = quests.panel, codes = codes.panel }
 	local bar, readouts = self:_speedBar(hud, staff)
 
 	-- One scale for every piece; a panel's is the one that fits it.
@@ -623,6 +625,8 @@ function InterimHudController:KnitStart()
 			else nil
 		if state.open == "quests" then
 			quests.ask() -- the board may have moved on since it was last sent
+		elseif state.open == "codes" then
+			codes.clear()
 		end
 		for _, entry in scales do
 			if opened and entry.panel == opened then

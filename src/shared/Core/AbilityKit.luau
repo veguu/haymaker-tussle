@@ -39,6 +39,12 @@ export type Profile = {
 	-- the Settings switches this player turned off, or nil for none. Kept as it came here; PlayerDataService checks
 	-- it with PlayerSettings.sanitize when it reads it.
 	off: { [string]: boolean }?,
+	-- round 2 (design/ui-style-plan-round2.md): the codes this player redeemed (Core/Codes.sanitize checks it), the
+	-- Robux purchases already granted (PurchaseId -> true, ShopService checks it) and the emotes owned and equipped
+	-- (Core/Emotes checks it). Each kept as it came here, checked by its owner when read.
+	codes: any?,
+	receipts: any?,
+	emotes: any?,
 }
 export type Archived = { owned: { [string]: boolean }, equipped: string? }
 
@@ -148,6 +154,9 @@ function AbilityKit.sanitize(book: Book, raw: any): Profile
 		quests = if typeof(raw.quests) == "table" then raw.quests else nil,
 		archived = archived,
 		off = if typeof(raw.off) == "table" then raw.off else nil,
+		codes = if typeof(raw.codes) == "table" then raw.codes else nil,
+		receipts = if typeof(raw.receipts) == "table" then raw.receipts else nil,
+		emotes = if typeof(raw.emotes) == "table" then raw.emotes else nil,
 	}
 end
 
@@ -161,7 +170,28 @@ local function copy(profile: Profile): Profile
 		quests = profile.quests,
 		archived = profile.archived,
 		off = profile.off,
+		codes = profile.codes,
+		receipts = profile.receipts,
+		emotes = profile.emotes,
 	}
+end
+
+--- The profile with one of round 2's saved fields (`field`: "codes", "receipts" or "emotes") set to `value` and
+--- `coins` more Coins (may be negative, for a purchase), in ONE change, so what was paid and what was got are saved
+--- together. Nil if the Coins would go below zero. The old profile is never changed.
+function AbilityKit.withSaved(profile: Profile, field: string, value: any, coins: number): Profile?
+	assert(field == "codes" or field == "receipts" or field == "emotes", "unknown saved field")
+	if typeof(coins) ~= "number" or coins ~= coins or coins % 1 ~= 0 then
+		return nil
+	end
+	local total = profile.coins + coins
+	if total < 0 then
+		return nil
+	end
+	local nextProfile = copy(profile);
+	(nextProfile :: any)[field] = value
+	nextProfile.coins = math.min(total, AbilityKit.MAX_COINS)
+	return nextProfile
 end
 
 --- The profile with a new quest board (`board` is a Core/Quests board, already checked) and `coins` more Coins,

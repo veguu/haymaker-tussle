@@ -224,6 +224,24 @@ function PlayerDataService:Update(
 	return entry.profile
 end
 
+--- Writes the player's profile NOW and says whether it is safely in the store (a Robux receipt is only granted
+--- once this is true). False for an unsaved session (no DataStore, a lock lost): nothing it holds will last.
+--- Waits for a save already running first, so an older copy can never land after this one. Yields.
+function PlayerDataService:SaveNow(player: Player): boolean
+	local entry = entries[player]
+	if not entry or entry.temp or not store then
+		return false
+	end
+	local waited = 0
+	while entry.saving and waited < 30 do
+		waited += task.wait(0.1)
+	end
+	entry.saving = true
+	local ok = save(player, entry, false)
+	entry.saving = false
+	return ok and not entry.temp
+end
+
 function PlayerDataService:KnitInit()
 	self._setting = Net.server("SettingSet")
 	local ok, result = pcall(function()

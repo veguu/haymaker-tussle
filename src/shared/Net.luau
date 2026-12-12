@@ -60,6 +60,13 @@ export type EventName =
 	| "CoinsEarned" -- server to client: what the round just paid you: total Coins, and each line (label, Coins)
 	| "QuestState" -- server to one client: your daily quest board (Core/Quests.view) and a line for the toast, or nil
 	| "QuestClaim" -- client to server: claim this daily quest (its id string), or nil for "send me my board"
+	| "CodeRedeem" -- client to server: the code the player typed (a string, checked by Core/Codes on the server)
+	| "CodeResult" -- server to one client: the answer's line (Core/Codes.words) and whether it paid
+	| "ShopState" -- server to one client: the shop as this player sees it (Core/Emotes view: owned, equipped)
+	| "ShopBuy" -- client to server: buy this emote with Coins (its id), or nil for "send me the shop"
+	| "ShopEquip" -- client to server: put this owned emote on the wheel or take it off (its id)
+	| "EmotePlay" -- client to server: play this equipped emote (its id), or nil to stop; the server checks and tells all
+	| "EmoteShown" -- server to all: this player plays this emote (its id), or nil when it stops
 	| "LobbyFlight" -- server to one client: the Haymaker glove threw you: from, to, apex, seconds (your client flies you); nil = stop
 	| "LobbyFx" -- server to all: a lobby set piece moved: "bell" (it rang) or "glove" (it punched); to one: "stand" (get up off your seat)
 	| "LobbyStand" -- client to server: get me up off this lobby seat. No arguments, ever.
