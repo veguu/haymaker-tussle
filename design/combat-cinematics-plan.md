@@ -1095,3 +1095,25 @@ The acceptance check for each moment is under the moment in part 3 (M1 to M8). T
 - ghostoftsushima.fandom.com/wiki/Standoff.
 
 **Vault notes and project files:** as listed in "How this was studied" and part 5.
+
+## Build status (updated 2026-12-11)
+
+Everything below is on `combat-study`. The cameras are keyed in `animations/camera/round_end_camera.py` (Blender, headless) and baked into `Config/CameraTracksEclipse` by `lune run lune/camera_track`. `CinematicController` plays them; `Config/RoundEndCinematic` holds every time, level and id; `Core/RoundCinema` holds the anchor rules (spec in `tests/RoundCinema.spec.luau`).
+
+- **M4 light + M5, the round's end: built and filmed** (merges 61ff5c9 and 32709a0). The last blow is over the winner's shoulder toward where the last fighter went out, not the falling body: at Roblox gravity the body left the frame in under half a second. Then three winner shots, letterbox, "<NAME> WINS", the music drops out in 0.4 s, and the sting is "Herald of Freedom (Sting 1)" (id 95493370982599). The winner is held still, and RoundOver is 8 s. Filmed in a throwaway build (grey test floor, no loser); the sound wasn't heard.
+- **M3, your ring-out: built, not filmed** (merge 665e752). The RingOut event gains, after its three fields, the victim's and knocker's user ids, where the victim crossed, and where the knocker stood. On the victim's screen the camera stays behind on the keyed `RingOutStay` (1.2 s), anchored at the arena's edge, looking back up into the ring. Meanwhile the colour drains to half and every sound gets an EqualizerSoundEffect (high -24 dB, mid -8 dB). The knocker gets a RING OUT word for 0.6 s. The existing `ring_out` call is the sound. There is no vignette yet: none is in the VFX library.
+- **M2, the final two: built, not filmed.** It fires when `Alive` drops to 2 during Fighting. Every screen gets:
+  - FINAL TWO for 0.9 s
+  - a one-frame white wash at 13 % (only with Flashes on)
+  - the `last_2` call, which was unused since the old HUD went
+  - a warm grade (a default; each map's look still to be picked from pictures)
+  - the duel track "Center Of Terror" (id 1848089497, volume 0.16, looped over 94.7 s), crossfaded in over 1.5 s.
+
+  Spectators also get a 2 s keyed two-shot: `FinalTwoNear` up to 18 studs apart, `FinalTwoFar` up to 40, and none beyond that. There is no standoff hold (question 2).
+- **Not yet in the place:** the last slice could not be guard-checked because the game place was closed; it reaches the place on the next sync.
+- **Still to build:**
+  - M1, the opening: per-map arena shots, plus one ready move per kit, which is animation work.
+  - M7 (a) muffle and (b) words on the finisher, in `UltimateController`, which another session works in.
+  - M8 (a) the launched state: the streak overlay needs a texture from the library.
+  - M9's duck under big hits.
+  - The Music volume control, which needs the new HUD's settings screen.
