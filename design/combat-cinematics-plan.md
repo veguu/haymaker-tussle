@@ -900,6 +900,19 @@ All of these are on `combat-study` unless a file's line says otherwise.
 
 Each question stands on its own, with my suggestion first. Where your answer conflicts with something you said earlier, your latest answer wins, and I'll say which reading I took.
 
+**Questions 2 to 12, answered 2026-12-11:** "ok for the questions just go with your picks". So each answer below is my suggestion. Where a question had none, I've written my pick here:
+- **2. The opening:** keyed, inside today's 4 s, built on one map first. Starting grows only if it feels rushed at real speed.
+- **3. The final two:** no hold. Light, a word and a sound for the two fighters, and a 2 s two-shot for spectators.
+- **4. Your ring-out:** the camera stays behind at the arena for about 1.2 s, then hands you to spectating. A ring-out sound is added either way.
+- **5. The last blow:** the replay is the target. The light version is built first, since it is also the replay's last shot.
+- **6. RoundOver's length:** raised to about 8 s. Beats are not cut to fit.
+- **7. Ready moves and victory moves:** I design one of each per kit, from the kit's own martial art and its R6 references. My reading of "go with your picks": this answer hands these moves to me, so they go in the game rather than staying practice. Each one still comes to you to judge, like any piece.
+- **8. The words:** English, in the new fight HUD's look with no kit colours: FIGHT, FINAL TWO, RING OUT, and the winner's name with WINS. No words for finishers: the finisher already has its own screen work, and a word would cover it.
+- **9. Colour:** three states only. The final two gets a warm light picked per map from pictures, the ring-out drains toward grey, and the finisher stays as it is today. No blue tint anywhere. No stagger warning at the screen's edges: the HUD already shows stagger, and edges that pulse in a busy fight read as noise.
+- **10. Keyed feedback curves:** keyed in Blender and baked, as the cutscene rule says. Code only plays them back and scales them, for example by hit power.
+- **11. The HUD during the cinematics:** on for the opening, off for the last blow (letterbox bars only), and only the name strip for the winner's moment.
+- **12. A Cinematics setting:** yes, with a Music volume control beside it.
+
 **1. Music in the fight.**
 
 **Answered 2026-12-11:** "honestly i dont mind music on maps, i think its typical for fighting games. just go with your call". The latest answer wins over the 2026-12-05 ruling. My call is in M9: a fight theme per map, a shared duel track for the final two, a winner's sting and a calm lobby track. The round's state decides what the music does, and it never restarts on a cut.
@@ -1023,7 +1036,7 @@ Steps 1 to 6 and 8 need no Studio. Step 7 is the only Studio step, and it is don
    - Close the window.
 8. **Review (no Studio).**
    - Put the film beside the reference sheets, run the quick checks, and send it to you as it is.
-   - Run the piece-reviewer agent in the background on that one piece, and report its verdict as a recommendation.
+   - No reviewer agent (your 2026-12-11 rule: quick checks for big, obvious problems only; you judge the piece).
    - You decide fix or restart.
 
 Sound comes after the pacing is judged:
