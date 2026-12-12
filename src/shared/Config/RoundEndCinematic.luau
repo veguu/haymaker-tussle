@@ -9,8 +9,12 @@ return {
 	winnerTrack = "RoundEndWinner",
 	-- the map's music drops out this fast at RoundOver, leaving silence before the sting
 	musicOutSeconds = 0.4,
-	-- the winner's sting: "Herald of Freedom (Sting 1)", APM (BRASS & GLORY), a brass fanfare that rings out by 6 s
-	sting = { id = 95493370982599, volume = 0.45 },
+	-- the winner's sting: "Through the Roof (sting)", APM (Juice on Demand), 1.8 s and done within its first second.
+	-- Replaced "Herald of Freedom (Sting 1)" (95493370982599), a 4.9 s brass fanfare the owner found too long and
+	-- dramatic (2026-12-11). Picked from 51 APM stings of 4 s or less by length and the ear's "punchy victory jingle"
+	-- score; level matched to the old one (it is about 4 dB hotter). Close alternatives: "All It Takes Sting 2"
+	-- (9047103106, 2.6 s), "Roll With The Punches (Sting)" (115475565309914, 2.7 s)
+	sting = { id = 1840076509, volume = 0.29 },
 	-- the sting starts this long after the winner's shots begin (the cut to the legs lands in silence first)
 	stingDelay = 0.5,
 	-- "<NAME> WINS": shown from this many seconds into the winner's track (the cut to the wide), held after it ends
@@ -68,7 +72,7 @@ return {
 
 	-- M8a's launch streaks over the screen while your own fighter flies: VFX Studio no. 758 "ring pull 2", a 4x4
 	-- flipbook (cell = one frame's pixels, measured in Studio). Opacity from min at the launch speed to max at fullAt
-	-- times it; cover = the streak circle's width in screen widths
+	-- times it; cover = the streak ring's size in screen sizes (stretched to the screen)
 	streaks = {
 		image = "rbxassetid://14057339637",
 		grid = 4,
@@ -78,7 +82,7 @@ return {
 		fullAt = 2.5,
 		fadeIn = 0.08,
 		fadeOut = 0.25,
-		cover = 1.3,
+		cover = 1.15,
 		grace = 0.15, -- seconds after a knockback before slowing under the launch speed ends it
 	},
 }
