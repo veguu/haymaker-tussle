@@ -45,6 +45,8 @@ local root: Frame
 local folder: Instance? = nil
 local seats: { [number]: ObjectValue } = {}
 local portraits: { [number]: ViewportFrame } = {} -- made once per bot per round, copied where shown
+-- each seat's portrait attempt, retried once a second until its bot's body (head, torso, look) has arrived
+local portraitTries: { [number]: () -> () } = {}
 local store: Folder -- where the stored portraits wait, off screen
 
 -- live state
@@ -226,6 +228,8 @@ local function picture(parent: Instance, n: number, size: number, you: boolean, 
 		img.Parent = inner
 	elseif portraits[n] then
 		local copy = portraits[n]:Clone()
+		-- a clone's CurrentCamera comes back nil (checked in Studio 2026-12-11): point it at its own camera again
+		copy.CurrentCamera = copy:FindFirstChildOfClass("Camera")
 		copy.Size = UDim2.fromScale(1, 1)
 		copy.ImageColor3 = if out then Color3.fromRGB(130, 130, 130) else Color3.new(1, 1, 1)
 		copy.Parent = inner
@@ -749,10 +753,12 @@ local function watchSeat(seat: ObjectValue)
 			local ok, made = pcall(BotPortrait.make, store, model, 3)
 			if ok and made then
 				portraits[n] = made
+				task.defer(draw)
 			end
 		end
 	end
 	tryPortrait()
+	portraitTries[n] = tryPortrait
 	seat.Changed:Connect(tryPortrait)
 	seat:GetAttributeChangedSignal("Out"):Connect(function()
 		if seat:GetAttribute("Out") ~= false and n == mySeat() then
@@ -796,6 +802,7 @@ local function onPhase()
 		feed = {}
 		roundOverAt = nil
 		table.clear(portraits)
+		table.clear(portraitTries)
 		store:ClearAllChildren()
 	end
 	safeDraw()
@@ -953,12 +960,24 @@ function RoundHudController:KnitStart()
 	end)
 	-- timers: the clocks, the countdown beat and lifetimes, ten times a second
 	local acc = 0
+	local tryClock = 0
 	RunService.Heartbeat:Connect(function(dt)
 		acc += dt
 		if acc < 0.1 then
 			return
 		end
 		acc = 0
+		tryClock += 1
+		if tryClock >= 10 then
+			tryClock = 0
+			for n, try in portraitTries do
+				if portraits[n] then
+					portraitTries[n] = nil
+				else
+					try()
+				end
+			end
+		end
 		local finish = attr("CountdownEnd")
 		if attr("Phase") == "Starting" and typeof(finish) == "number" then
 			local beatNow = math.ceil(finish - workspace:GetServerTimeNow())
