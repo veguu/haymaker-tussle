@@ -188,3 +188,6 @@ reads as the same family as the references and not as the dark settings screen o
    to the kit cards (rendered in Blender from the rig), or keep name and state only as you said for the interim panel?
 4. **The coin.** The gold coin picture was dropped because gold meant "on". With question 2 agreed, it comes back
    as a glossy gold coin. Agree?
+
+**Still to do (2026-12-11):** captures of the strip, kit panel and settings at 1920 x 1080, 1280 x 720 and 844 x 390. The art is uploaded (commit 26df46e). Twice a ui-candy Studio window opened but the Studio MCP only listed the owner's game window, so no capture was taken. Owner: 'Retry captures later'.
+
