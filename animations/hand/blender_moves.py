@@ -52,10 +52,18 @@ MOVES = {  # the clip's name in the game: its bake and its markers (frames at 60
     "WallStuck": dict(bake="animations/hand/out/wall_stuck.json", id="WallStuck", priority="Action4", own=True),
     "WallPushOffR": dict(bake="animations/hand/out/wall_push_off_r.json", id="WallPushOffR", priority="Action", own=True),
     "WallPushOffL": dict(bake="animations/hand/out/wall_push_off_l.json", id="WallPushOffL", priority="Action", own=True),
+    # the Trickster Roll (design/kits/plans_v2/roll_plan.md, animations/hand/q/trk/INTEGRATION.md): keyed in
+    # animations/hand/q/trk/<Clip>.blend, baked by trk_bake.py. Forward or backward from the press (`back`); at frame 16
+    # it splits by the speed along the travel (Core/QClip.branch); its stop and run-out play whatever ended the run
+    # (early "keep"); after frame 17 a key pressed hands the stops back to the game (Core/QClip.lateKey).
+    "TrkT": dict(bake="animations/hand/out/TrkT.json", strike=3, free=20, early="keep", back="TrkTBack", branch=16, branchTo="TrkTStop", branchWhen="slow"),
+    "TrkTStop": dict(bake="animations/hand/out/TrkTStop.json", strike=3, free=20, early="keep", lateFrom=17),
+    "TrkTBack": dict(bake="animations/hand/out/TrkTBack.json", strike=3, free=20, early="keep", branch=16, branchTo="TrkTBackRun", branchWhen="fast", lateFrom=17),
+    "TrkTBackRun": dict(bake="animations/hand/out/TrkTBackRun.json", strike=3, free=20, early="keep"),
 }
 # Marker fields beyond strike/free/early, written as frames / 60 or as clip names: Core/QClip reads them.
-FRAME_FIELDS = ["land", "loopStart", "loopEnd", "stopBefore", "contact", "branch", "ownUntil", "arriveAt", "dragAt", "waitStart", "waitEnd", "resumeAt", "backAt"]
-NAME_FIELDS = ["stop", "coast", "limb", "drag", "close", "heave", "resume"]
+FRAME_FIELDS = ["land", "loopStart", "loopEnd", "stopBefore", "contact", "branch", "ownUntil", "arriveAt", "dragAt", "waitStart", "waitEnd", "resumeAt", "backAt", "lateFrom"]
+NAME_FIELDS = ["stop", "coast", "limb", "drag", "close", "heave", "resume", "back", "branchTo", "branchWhen"]
 JOINTS = ["Torso", "Head", "Right Arm", "Left Arm", "Right Leg", "Left Leg"]
 
 

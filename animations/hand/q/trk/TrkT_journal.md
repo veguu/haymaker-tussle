@@ -1,0 +1,2 @@
+- 2026-12-11 22:50 v001 | frame 25 | why:  | look: v001_f025.png, v001_f028.png, v001_f031.png, v001_f034.png, v001_f038.png
+- 2026-12-11 22:51 v002 | frame 25; turn 'Right Arm' z 10 body; key 'Right Arm'; frame 31; turn 'Right Arm' z 16 body; key 'Right Arm'; frame 38; turn 'Right Arm' z 12 body; key 'Right Arm' | why:  | look: 

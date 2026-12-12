@@ -1,0 +1,147 @@
+{
+ "clips": {
+  "froll": "9924289462",
+  "broll": "9924280977",
+  "walk": "9924354384"
+ },
+ "keys": [
+  {
+   "f": 3,
+   "src": "broll",
+   "at": 6,
+   "torso": 1.6
+  },
+  {
+   "f": 4,
+   "src": "broll",
+   "at": 8,
+   "torso": 1.4
+  },
+  {
+   "f": 6,
+   "src": "broll",
+   "at": 10,
+   "torso": 1.24,
+   "bank": -10
+  },
+  {
+   "f": 8,
+   "src": "broll",
+   "at": 12,
+   "bank": -40,
+   "torso": 1.52
+  },
+  {
+   "f": 9,
+   "src": "broll",
+   "at": 14,
+   "torso": 1.52,
+   "bank": -48
+  },
+  {
+   "f": 10,
+   "src": "broll",
+   "at": 16,
+   "bank": -40,
+   "torso": 1.5
+  },
+  {
+   "f": 11,
+   "src": "broll",
+   "at": 17,
+   "bank": -28,
+   "torso": 1.4
+  },
+  {
+   "f": 12,
+   "src": "broll",
+   "at": 18,
+   "torso": 1.28,
+   "bank": -15
+  },
+  {
+   "f": 13,
+   "src": "broll",
+   "at": 19,
+   "bank": -10,
+   "torso": 1.2
+  },
+  {
+   "f": 14,
+   "src": "broll",
+   "at": 20,
+   "torso": 1.1
+  },
+  {
+   "f": 15,
+   "src": "broll",
+   "at": 21,
+   "torso": 1.58
+  },
+  {
+   "f": 16,
+   "src": "broll",
+   "at": 22,
+   "torso": 2.02
+  },
+  {
+   "f": 18,
+   "src": "broll",
+   "at": 26,
+   "torso": 2.36
+  },
+  {
+   "f": 21,
+   "src": "walk",
+   "at": 40,
+   "loop": true
+  },
+  {
+   "f": 25,
+   "src": "walk",
+   "at": 28,
+   "loop": true
+  },
+  {
+   "f": 29,
+   "src": "walk",
+   "at": 16,
+   "loop": true
+  },
+  {
+   "f": 33,
+   "src": "walk",
+   "at": 4,
+   "loop": true
+  },
+  {
+   "f": 38,
+   "src": "walk",
+   "at": 40,
+   "loop": true
+  }
+ ],
+ "plant": {
+  "L": [
+   [
+    0,
+    0
+   ]
+  ],
+  "R": [
+   [
+    0,
+    1
+   ],
+   [
+    14,
+    18
+   ]
+  ]
+ },
+ "dense": [
+  3,
+  18
+ ],
+ "twist_from": 17
+}

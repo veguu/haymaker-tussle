@@ -93,6 +93,11 @@ local OWN_LEGS: { [string]: boolean } = {
 	BstTClose = true,
 	BstTDrag = true,
 	BstTHeave = true,
+	-- The Trickster Roll's clips (2026-12-11, roll_plan.md 9.1 item 9): the roll's legs and its stops' feet are keyed.
+	TrkT = true,
+	TrkTStop = true,
+	TrkTBack = true,
+	TrkTBackRun = true,
 }
 -- Kit stances whose legs were posed to be played as keyed: while the fighter stands in one, LiveLegs leaves both legs
 -- alone. Core/Legs.bend otherwise moved the front leg's top 0.7 to 1.24 studs off its hip in seven of the eight stances
@@ -237,6 +242,14 @@ for _, prefix in ELEMENTAL_PREFIX do
 	local stop = Clips[prefix .. "TStop"]
 	if stop and stop.free then
 		FREE_AFTER[prefix .. "TStop"] = stop.free
+	end
+	-- the Trickster Roll's backward clips (roll_plan.md 9.1 item 9)
+	for _, name in { "TBack", "TBackRun" } do
+		local clip = Clips[prefix .. name]
+		if clip and clip.free then
+			FREE_AFTER[prefix .. name] = clip.free
+			CLIP_ARMS[prefix .. name] = clip.limb or "Right Arm"
+		end
 	end
 	for hit = 1, 4 do -- a kick that keeps both its own legs: they go back to the run once it has landed
 		local clip = Clips[`{prefix}Hit{hit}`]
@@ -383,6 +396,8 @@ type Fighter = {
 	swingName: string?,
 	wing: QClip.WingState?, -- what a Wingbeat's flight has shown so far (Core/QClip.latch), from its press
 	claw: QClip.ClawState?, -- a Claw Drag's run, carry and throw (Core/QClip.claw), from its press
+	roll: QClip.RollState?, -- a Trickster Roll's split and late key (Core/QClip.branch, lateKey), from its press
+	rollBack: boolean?, -- the next Q press is the backward roll (AnimController:SetRollBack)
 	rocking: AnimationTrack?, -- a block rock playing (BlockRock), cut by the next swing
 	breaking: AnimationTrack?, -- the guard-break clip playing (GuardBreak)
 	breakName: string?, -- its clip name without "Run", so it can move to its legless twin
@@ -1064,6 +1079,38 @@ local function updateClaw(model: Model, fighter: Fighter, root: BasePart, dt: nu
 	end
 end
 
+-- THE TRICKSTER ROLL'S SPLIT AND LATE KEY (roll_plan.md 9.1 items 7 and 14; Core/QClip.branch, lateKey), read from the
+-- replicated body, so every screen splits the same way.
+local function updateRoll(fighter: Fighter, root: BasePart)
+	local name = fighter.swingName
+	local s = fighter.roll
+	local clip = name and Clips[name]
+	local track = name and fighter.tracks[name]
+	if not name or not s or not clip or not track or not track.IsPlaying then
+		return
+	end
+	local at = track.TimePosition
+	local v = root.AssemblyLinearVelocity
+	local flat = Vector3.new(v.X, 0, v.Z)
+	if clip.branch and not s.branched and at >= clip.branch then
+		s.branched = true
+		local look = root.CFrame.LookVector * Vector3.new(1, 0, 1)
+		local along = if look.Magnitude > 0.05
+			then flat:Dot(look.Unit) * (if s.backward then -1 else 1)
+			else flat.Magnitude
+		local to = QClip.branch(clip, at, along)
+		if to and fighter.tracks[to] then
+			wingSwap(fighter, to, SWING_FADE, at, 1) -- the companion, from the same time
+		end
+		return
+	end
+	if QClip.lateKey(clip, at * 60, s, flat.Magnitude) then
+		track:Stop(QClip.Roll.LateFade) -- a key pressed after the split: the game's own movement takes the body
+		fighter.swingName = nil
+		fighter.roll = nil
+	end
+end
+
 local function updateFighter(model: Model, dt: number)
 	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local humanoid = model:FindFirstChildOfClass("Humanoid")
@@ -1201,6 +1248,11 @@ local function updateFighter(model: Model, dt: number)
 		updateClaw(model, fighter, root, dt)
 	end
 
+	-- The Trickster Roll's split at frame 16 and the late key after it (Core/QClip.branch, lateKey).
+	if fighter.roll and fighter.swingName then
+		updateRoll(fighter, root)
+	end
+
 	-- A swing that has run its course fades into whatever is underneath, so it never pops. (The Claw Drag's carry
 	-- loops on until its rule ends it.)
 	local swing = fighter.swingName and fighter.tracks[fighter.swingName]
@@ -1220,6 +1272,12 @@ local function updateFighter(model: Model, dt: number)
 		and speed >= cfg.RunVariantSpeed
 	then
 		swing:Stop(FREE_FADE) -- running off after the punch: the legs go back to the run
+		-- the roll's run-out is keyed to the Sprint's poses: the Sprint takes over in step (Core/QClip.sprintHandoff)
+		local sprintTrack = fighter.tracks.Sprint
+		if fighter.swingName == "TrkT" and sprintTrack and sprintTrack.Length > 0 then
+			sprintTrack.TimePosition = QClip.sprintHandoff(swing.TimePosition * 60)
+				% sprintTrack.Length
+		end
 		fighter.swingName = nil
 	end
 
@@ -1275,7 +1333,12 @@ local function updateFighter(model: Model, dt: number)
 	-- Knocked backward along the floor: heels dug in. When the slide ends, the weight rocks forward.
 	local look = root.CFrame.LookVector
 	local sliding = Vector3.new(velocity.X, 0, velocity.Z):Dot(Vector3.new(look.X, 0, look.Z))
+	-- (never under a kit's Q clip with keyed legs: the roll's backward slide is not a skid; roll_plan.md 9.1 item 4)
+	local qClip = fighter.swingName ~= nil
+		and OWN_LEGS[fighter.swingName :: string] == true
+		and string.sub(fighter.swingName :: string, 4, 4) == "T"
 	local skidding = not airborne
+		and not qClip
 		and now - fighter.hitAt < cfg.SkidHoldSeconds
 		and sliding < -cfg.SkidMinSpeed
 		and pin == nil
@@ -1554,6 +1617,18 @@ function AnimController:PlaySwing(
 	if not clip or not fighter then
 		return
 	end
+	-- the Trickster Roll aimed backward plays its own clip (Core/QClip.rollBack, read at the press)
+	local rollBack = fighter.rollBack == true
+	fighter.rollBack = nil
+	if
+		rollBack
+		and Clips[clip]
+		and Clips[clip].back
+		and fighter.tracks[Clips[clip].back :: string]
+	then
+		clip = Clips[clip].back :: string
+		own = clip
+	end
 	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local speed = 0
 	if root then
@@ -1561,7 +1636,9 @@ function AnimController:PlaySwing(
 		speed = Vector3.new(velocity.X, 0, velocity.Z).Magnitude
 	end
 	local steps = STEPPING[clip] and speed < STEP_MAX_SPEED
+	local keeps = Clips[clip] ~= nil and Clips[clip].early == "keep" -- a roll's companions are swapped by its own rule
 	local chosen = if ((speed >= cfg.RunVariantSpeed and not steps) or fighter.dashing)
+			and not keeps
 			and fighter.tracks[`{clip}Run`]
 		then `{clip}Run`
 		else clip
@@ -1628,6 +1705,10 @@ function AnimController:PlaySwing(
 		fighter.wing = if Clips[chosen].stopBefore then QClip.newWing() else nil
 		-- the Claw Drag remembers its carry from the press (Core/QClip.claw)
 		fighter.claw = if Clips[chosen].drag then QClip.newClaw() else nil
+		-- the Trickster Roll remembers its split from the press (Core/QClip.branch)
+		fighter.roll = if Clips[chosen].branch or Clips[chosen].lateFrom
+			then QClip.newRoll(rollBack)
+			else nil
 		fighter.lastSide = side
 		fighter.strikeArm = (own and CLIP_ARMS[own]) or SWING_ARMS[side]
 		if STEPPING[chosen] and root then
@@ -1961,6 +2042,15 @@ end
 --- A Q move's run ended (MovementController's flight, for `reason`). Its own clip is keyed to the run's shape, so a
 --- run that went its whole way plays on; one cut short jumps to the clip's arrival, and a stun or knock ends it
 --- (Core/QClip). Only the clip still playing as the swing is touched.
+--- The next Q press on this fighter is the Trickster Roll aimed backward (Core/QClip.rollBack): PlaySwing plays the
+--- clip's `back` (TrkTBack) instead. Read once, by the next PlaySwing.
+function AnimController:SetRollBack(model: Model?, back: boolean)
+	local fighter = model and fighters[model]
+	if fighter then
+		fighter.rollBack = back
+	end
+end
+
 function AnimController:QRunEnded(model: Model?, reason: string)
 	local fighter = model and fighters[model]
 	local name = fighter and fighter.swingName

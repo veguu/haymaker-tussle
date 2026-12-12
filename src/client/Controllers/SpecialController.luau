@@ -14,6 +14,7 @@
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
@@ -495,8 +496,10 @@ function SpecialController:KnitStart()
 	)
 		anim:PlaySwing(character, side, cfg.Startup)
 		fx:KitSpecial(character, skillId, facing(root))
+		-- a way read at the press (the Trickster Roll) is kept; otherwise it is read at the set-off
+		local pressDir: Vector3? = if extra then extra.pressDir else nil
 		afterStartup(token, cfg.Startup, function()
-			local dir = aimed(root, backWithNoKeys)
+			local dir = pressDir or aimed(root, backWithNoKeys)
 			local seconds = QShape.seconds(cfg)
 			local distance = clip(root.Position, dir, QShape.distance(cfg))
 			if distance < 1 then
@@ -532,7 +535,9 @@ function SpecialController:KnitStart()
 				end
 			end
 			for key, value in extra or {} do
-				spec[key] = value
+				if key ~= "pressDir" then
+					spec[key] = value
+				end
 			end
 			if spec.carries then
 				spec.carries = nil
@@ -553,10 +558,48 @@ function SpecialController:KnitStart()
 		moving(character, root, "FrostDash", cfg, token, "KitT")
 		return nil
 	end
-	-- TRICKSTER T, the low roll (stand-in clip: the old flip); with no key held it goes straight back.
+	-- TRICKSTER T, the low roll (its own clips, keyed in Blender: roll_plan.md, animations/hand/q/trk/INTEGRATION.md);
+	-- with no key held it goes straight back. The way is read once, at the press (9.1 item 1): aimed backward it
+	-- plays TrkTBack and keeps its eyes on the enemy; forward, the facing turns over the startup about the planted
+	-- left sole (Core/QClip.pivot), so the foot does not skate. The way is the special's aim, so other screens pick
+	-- the same clip (item 5).
 	play.FlipTrap = function(character, root, cfg, token)
-		runT(character, root, "FlipTrap", cfg, token, "KitT", true)
-		return nil
+		local face = facing(root)
+		local dir = aimed(root, true)
+		local back = QClip.rollBack(dir.X, dir.Z, face.X, face.Z)
+		anim:SetRollBack(character, back)
+		if back then
+			movement:HoldFacing(face, QClip.Roll.BackFaceSeconds)
+		else
+			local turn = QClip.turnTo(face.X, face.Z, dir.X, dir.Z)
+			if math.abs(turn) > 0.01 then
+				local sole = root.CFrame:VectorToWorldSpace(Vector3.new(-0.5, 0, 0))
+				local start = root.Position
+				local began = os.clock()
+				local step: RBXScriptConnection? = nil
+				step = RunService.Heartbeat:Connect(function()
+					local frame = (os.clock() - began) * 60
+					if castToken ~= token or not character.Parent then
+						(step :: RBXScriptConnection):Disconnect()
+						return
+					end
+					local done, dx, dz = QClip.pivot(turn, frame, sole.X, sole.Z)
+					local c, s = math.cos(done), math.sin(done)
+					movement:HoldFacing(
+						Vector3.new(face.X * c - face.Z * s, 0, face.X * s + face.Z * c),
+						0.1
+					)
+					if frame < QClip.Roll.PivotFrames + 1 then
+						root.CFrame = CFrame.new(start.X + dx, root.Position.Y, start.Z + dz)
+							* root.CFrame.Rotation
+					else
+						(step :: RBXScriptConnection):Disconnect()
+					end
+				end)
+			end
+		end
+		runT(character, root, "FlipTrap", cfg, token, "KitT", true, { pressDir = dir })
+		return dir
 	end
 	-- BEAST T, the Claw Drag: its own clips (BstT and its carry, throw and stop, keyed in Blender: claw_drag_plan.md;
 	-- Core/QClip.claw swaps them by what the bodies show). Whoever it meets is carried to the end of the
@@ -748,7 +791,7 @@ function SpecialController:KnitStart()
 
 	-- Other fighters' specials. PROVISIONAL: a swing, and the dash gust for the ones that travel.
 	if started then
-		started.OnClientEvent:Connect(function(character: any, skillId: any)
+		started.OnClientEvent:Connect(function(character: any, skillId: any, aim: any)
 			if
 				typeof(character) ~= "Instance"
 				or not character:IsA("Model")
@@ -768,6 +811,11 @@ function SpecialController:KnitStart()
 						then "KitRTell"
 						elseif SLOT[skillId] == "mobility" and skillId ~= "Maul" then "KitT"
 						else "KitR"
+					-- the Trickster Roll's way, from its aim against the body's facing (Core/QClip.rollBack)
+					if skillId == "FlipTrap" and typeof(aim) == "Vector3" then
+						local look = root.CFrame.LookVector
+						anim:SetRollBack(character, QClip.rollBack(aim.X, aim.Z, look.X, look.Z))
+					end
 					anim:PlaySwing(character, side, cfg.Startup)
 					if cfg.Distance and cfg.Speed and SLOT[skillId] == "mobility" then
 						-- the ring-out rework's runs: the dash gust as their stand-in effect

@@ -1,0 +1,15 @@
+- 2026-12-11 22:36 v001 | frame 8 | why:  | look: v001_f008.png, v001_f009.png, v001_f010.png, v001_f011.png, v001_f012.png, v001_f013.png, v001_f014.png
+- 2026-12-11 22:36 v002 |  frame 9; turn 'Right Arm' z 30 body; key 'Right Arm'; frame 10; turn 'Right Arm' z 30 body; key 'Right Arm'; frame 11; turn 'Right Arm' z 30 body; key 'Right Arm'; frame 12; turn 'Right Arm' z 30 body; key 'Right Arm'; frame 13; turn 'Right Arm' z 30 body; key 'Right Arm' | why:  | look: 
+- 2026-12-11 22:39 v003 | frame 9; turn 'Right Arm' z -20 body; key 'Right Arm'; frame 10; turn 'Right Arm' z -28 body; key 'Right Arm'; frame 11; turn 'Right Arm' z -32 body; key 'Right Arm'; frame 12; turn 'Right Arm' z -26 body; key 'Right Arm'; frame 13; turn 'Right Arm' z -20 body; key 'Right Arm' | why:  | look: 
+- 2026-12-11 22:40 v004 | delete 'Right Arm' 9 9; frame 9 | why:  | look: 
+- 2026-12-11 22:41 v005 | delete 'Right Arm' 8 8; delete 'Right Arm' 14 14; frame 8 | why:  | look: 
+- 2026-12-11 22:42 v006 | frame 1 | why:  | look: v006_f000.png, v006_f001.png, v006_f002.png
+- 2026-12-11 22:44 v007 | frame 1; place Body 0.02 1.8 -0.4 world; place Foot.L -0.62 0.45 -1.0 world; key all | why:  | look: v007_f001.png, v007_f002.png
+- 2026-12-11 22:46 v008 | frame 1; place Body 0.02 1.82 -0.15 world; place Foot.L -0.62 1.1 -1.4 world; key all | why:  | look: v008_f001.png, v008_f002.png
+- 2026-12-11 22:47 v009 | frame 1; place Body 0.02 1.78 -0.05 world; place Foot.L -0.62 1.1 -1.4 world; key all; frame 2; turn 'Right Arm' z 18 body; key 'Right Arm' | why:  | look: v009_f001.png, v009_f002.png
+- 2026-12-11 22:48 v010 | frame 1; place Body 0.02 1.78 -0.05 world; place Foot.L -0.62 1.1 -1.4 world; key all; frame 2; turn 'Right Arm' z 30 body; place Foot.L -0.7 1.3 -1.6 world; key all | why:  | look: v010_f001.png, v010_f002.png, v010_f003.png
+- 2026-12-11 22:48 v011 | frame 1; place Body 0.02 1.78 -0.05 world; place Foot.L -0.62 1.1 -1.4 world; key all; frame 2; turn 'Right Arm' z 18 body; place Foot.L -1.0 0.75 -0.9 world; key all | why:  | look: v011_f001.png, v011_f002.png, v011_f003.png
+- 2026-12-11 22:49 v012 | frame 1; place Body 0.02 1.78 -0.05 world; place Foot.L -0.62 1.1 -1.4 world; key all; frame 2; turn 'Right Arm' z 18 body; place Foot.L -0.5 1.45 -2.4 world; key all | why:  | look: v012_f001.png, v012_f002.png, v012_f003.png
+- 2026-12-11 22:49 v013 | frame 3; turn 'Right Arm' z 22 body; key 'Right Arm' | why:  | look: 
+- 2026-12-11 22:58 v014 | frame 2; key all; frame 9; turn 'Right Arm' z -20 body; key 'Right Arm'; frame 10; turn 'Right Arm' z -28 body; key 'Right Arm'; frame 11; turn 'Right Arm' z -32 body; key 'Right Arm'; frame 12; turn 'Right Arm' z -26 body; key 'Right Arm'; frame 13; turn 'Right Arm' z -20 body; key 'Right Arm'; delete 'Right Arm' 9 9; delete 'Right Arm' 14 14; frame 2; turn 'Right Arm' z 18 body; key 'Right Arm'; frame 3; turn 'Right Arm' z 22 body; key 'Right Arm'; frame 1; place Body 0.02 1.68 -0.45 world; place Foot.L -0.6 0.5 0.5 world; key all | why:  | look: 
+- 2026-12-11 23:01 v015 | frame 9 | why:  | look: 
