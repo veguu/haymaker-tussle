@@ -172,6 +172,25 @@ What I'm unsure of: how much of a dragon to show. A head and neck is the smalles
 wings opening behind it at the top would make it unmistakable but double the model work. My pick is head and neck
 for the first build, with wings as a later add if the owner wants them.
 
+**Study for the Dragon (2026-12-11, after the owner's "Yes, Dragon first").** One reference for the scene, as the owner's
+rule asks: **"Roblox Studio - Dragon's Descent"**, YouTube `7p0BEtHAj_U` (9.8 s, 30 fps, a Roblox VFX showcase), read
+at 4 and 10 fps. What it does, beat by beat: a burst of flat lilac smoke blooms out at about 1.8 s and fills a third of
+the screen in 0.2 s, with black specks and one hot orange streak in it; a dragon's head forms out of the smoke over the
+next 0.5 s (first a hot orange eye glow inside the cloud, then the toothed jaw, then the head); the head is a single
+flat colour with thin dark ink lines drawn on it for its scales, whiskers and brow, a row of white zigzag teeth, and
+two hot orange eyes that are the only other colour; smoke keeps boiling off its back and whiskers trail as thin curled
+lines; it turns its head for about a second, rears up with its jaws wide open (about 6.2 s), and plunges down with
+white wind crescents sweeping round it; the cloud it leaves fades over a second. What it teaches for ours: **the
+dragon is a spirit made of light and smoke, not a solid animal**, so one mesh head with a flat colour and inked lines,
+born out of a smoke burst and dissolving back into it, reads as a dragon; the eyes are what make it alive; and the
+jaws-wide rear before the strike is the readable beat. For the strike itself: "Full speed snake strikes - then in slow
+motion", `s9Eev3Ev1mU` (three vipers, high-speed footage): the neck goes from an S-curve to nearly straight in about
+a tenth of a second, the jaws open wide during the lunge, not before it, and close at contact. Ours: the head forms from a
+gold-green smoke burst under the copy, rears for 0.2 s with jaws wide, strikes up in about 0.12 s and closes on it,
+then climbs. Colours from the Dragon palette: the head's body the class green (`mid`), inked in deep green
+(`dark`), gold eyes and throat (`hot`, `light`), white teeth. Head and jaw only, with a short neck that trails into
+smoke (the reference has no visible body either), so wings are not needed.
+
 ### Inferno: burnt to cinders (my proposal)
 
 A fire pillar erupts up from below the copy at 0.1 s and carries it up inside the flames to about 40 studs above the
@@ -324,3 +343,19 @@ Nothing is left behind, nothing errors in the output, and the fight around it ne
 3. **Length.** About two to three seconds each, all of it at the rim, while the fight goes on. Or shorter?
 4. **The Dragon's size.** Head and neck only for the first build, wings later if you want them?
 5. **Fell on their own.** The plain white-and-gold light, no scene?
+
+## Build log (Dragon first)
+
+**2026-12-11, the Dragon modelled and keyed (`design/ringout/dragon_finisher.py`, headless Blender 5.3).** A head and a
+separate jaw, each one closed voxel-remeshed surface (decimated to about 7300 and 1600 triangles), swept horns, whiskers,
+frills and a short mane as tubes and cones, white teeth, two gold eyes; skin baked from a Blender material (green, deep
+green ink cells, a warm belly) to `DragonSkin.png`. Three fixes in place from its own stills: the first head was a bush of
+spikes and thin pieces (rebuilt as one chunky closed surface with fewer, shorter spikes); the jaws closed under the copy
+instead of round it (the snout now strikes up turned on its side, the jaw opening downward about its hinge, and the copy
+rides 5.5 studs inside the mouth); at its first size it was about a fighter and a half long, which read as small beside
+the reference's dragon, so it plays at 1.8 times (about 24 studs long). The constraint carrying the copy now ignores the
+head's scale (it jumped 4 studs at the catch before).
+
+**Uploaded on the owner's word ("Yes, upload and save", 2026-12-11), group 2970443, all approved:** DragonHead
+70609014448358, DragonJaw 108017047262994, DragonEyes 94908909129421 (Models, from GLB), DragonSkin 73177217060609
+(Image: the GLB carries no texture, the skin being an emission material, so it is set as each part's TextureID).
