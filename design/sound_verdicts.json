@@ -27797,6 +27797,15 @@
    "why": "the plan's 'falling whoosh into a low boom' and the owner's punchy-fight-calls answer; the owner picked boom_low and heavy hits from the same APM/PSE family before; whooshes alone have never been liked for a big moment",
    "outcome": "3 ok of 37 (gg_explosion_impact, gg_shockwave_impact2 best, elimination_redcurson), no good; owner wants starry/energetic like Smash or Brawlhalla; my dark deep-boom direction was wrong",
    "right": "wrong"
+  },
+  {
+   "n": 35,
+   "date": "2026-12-11",
+   "about": "sort ringout2: the ring-out sound, 41 bright/sparkly/energetic library sounds (GleonoffG magic bursts and shockwaves, PSE magic bursts and synth sparkles, magic and energy explosions, shines and twinkles, fireworks and confetti, shooting stars), with round 1's three oks as anchors, 6 s each",
+   "expect": "good: bright energetic blasts with a sparkle tail (galaxy_star_burst, gg_magic_burst, aether_magic_explosion, launch_star_blast, firework_explode) and gg_shockwave_impact2 (round 1's best); bad: the thin sparkles and shines alone (pse_synth_sparkle bursts, star_shine, sparkle_impact, level_won), confetti, and the long charge-ups (gg_magic_energy_charge_burst, bw_magic_projection)",
+   "why": "owner asked for starry/energetic like Smash or Brawlhalla's KO; those are a blast plus a bright sparkle, not a sparkle alone; round 1's best was a GleonoffG shockwave impact",
+   "outcome": null,
+   "right": null
   }
  ],
  "limits": [
