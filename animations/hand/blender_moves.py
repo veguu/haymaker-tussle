@@ -17,6 +17,9 @@ ROOT = os.getcwd()
 MOVES = {  # the clip's name in the game: its bake and its markers (frames at 60 a second)
     # the Inferno's Jet Dash (design/kits/ringout_mobility_anims_v1.md section 2): animations/hand/jet_dash_blender.py
     "InfT": dict(bake="animations/hand/out/jet_dash.json", strike=5, free=38),
+    # the landing crouch after a hard landing (design/push-dash-restart/landing-crouch-plan.md):
+    # animations/hand/hard_land_blender.py. No kit has it: `own` (Shared/ClipBuild takes it as it is).
+    "HardLand": dict(bake="animations/hand/out/hard_land.json", id="HardLand", priority="Action", own=True),
 }
 JOINTS = ["Torso", "Head", "Right Arm", "Left Arm", "Right Leg", "Left Leg"]
 
@@ -37,14 +40,19 @@ lines = [
 ]
 for name, move in MOVES.items():
     clip = json.load(open(os.path.join(ROOT, move["bake"])))
-    clip = next(c for c in clip if c["id"] == "new")
+    clip = next(c for c in clip if c["id"] == move.get("id", "new"))
     keys = clip["keys"]
     end = round(keys[-1]["t"] * 60)
-    lines += [f"\t{name} = {{", "\t\tloop = false,", '\t\tpriority = "Action2",', f"\t\tseconds = {end} / 60,"]
-    lines.append(f"\t\tstrike = {move['strike']} / 60,")
+    priority = move.get("priority", "Action2")
+    lines += [f"\t{name} = {{", "\t\tloop = false,", f'\t\tpriority = "{priority}",', f"\t\tseconds = {end} / 60,"]
+    if "strike" in move:
+        lines.append(f"\t\tstrike = {move['strike']} / 60,")
     if "free" in move:
         lines.append(f"\t\tfree = {move['free']} / 60, -- from here, running off takes the legs back")
-    lines.append("\t\twhole = true, -- thrown on the run it keeps its legs")
+    if move.get("own"):
+        lines.append("\t\town = true, -- no kit has this clip: Shared/ClipBuild plays it as it is")
+    else:
+        lines.append("\t\twhole = true, -- thrown on the run it keeps its legs")
     lines.append("\t\tframes = {")
     for key in keys:
         f = round(key["t"] * 60)

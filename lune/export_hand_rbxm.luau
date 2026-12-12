@@ -137,15 +137,24 @@ do
 	)() :: any
 	local remade: any = {}
 	for _, file in fs.readDir("src/shared/Config/KitMoves") do
-		for name, clip in require(`../src/shared/Config/KitMoves/{string.gsub(file, "%.luau$", "")}`) :: any do
+		for name, clip in
+			require(`../src/shared/Config/KitMoves/{string.gsub(file, "%.luau$", "")}`) :: any
+		do
 			remade[name] = clip
 		end
 	end
-	for name, keyed in require("../src/shared/Config/AnimClipsKitStyles") :: any do
+	local kitStyles = require("../src/shared/Config/AnimClipsKitStyles") :: any
+	for name, keyed in kitStyles do
 		local clip = remade[name] or KitClipBake.bake(keyed)
 		all[name] = clip
 		if not clip.loop and not clip.whole then
 			all[name .. "Run"] = legless(clip)
+		end
+	end
+	-- A remade clip no kit has (`own`: the landing crouch, HardLand) as it is (Shared/ClipBuild; keep in step).
+	for name, clip in remade do
+		if clip.own and not kitStyles[name] then
+			all[name] = clip
 		end
 	end
 end

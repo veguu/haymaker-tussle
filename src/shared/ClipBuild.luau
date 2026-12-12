@@ -108,6 +108,12 @@ function ClipBuild.build(sources: Sources, wanted: (string) -> boolean): { [stri
 			end
 		end
 	end
+	-- A remade clip no kit has (`own`: the landing crouch, HardLand) is played as it is, with no Run twin.
+	for name, clip in remade do
+		if clip.own and not sources.kitStyles[name] and wanted(name) then
+			clips[name] = clip
+		end
+	end
 	return clips
 end
 

@@ -121,6 +121,31 @@ return {
 		assert(twins >= 9, `only {twins} Run twins`)
 	end,
 
+	["a Blender clip no kit has (own) is played as it is, and only once uploaded in a live game"] = function()
+		local built = ClipBuild.build(sources, all)
+		local live = ClipBuild.build(sources, uploaded)
+		local found = 0
+		for _, module in kitMoves do
+			for name, clip in module do
+				if clip.own then
+					found += 1
+					assert(kitStyles[name] == nil, `{name} is own but a kit has it`)
+					assert(built[name] == clip, `{name} is not played as it is`)
+					assert(built[`{name}Run`] == nil, `{name} got a Run twin`)
+					assert(
+						(live[name] ~= nil) == uploaded(name),
+						`{name}: live table and upload disagree`
+					)
+				end
+			end
+		end
+		assert(found >= 1, "no own clip (HardLand) in KitMoves")
+		assert(
+			built.HardLand and built.HardLand.priority == "Action",
+			"HardLand missing or not Action"
+		)
+	end,
+
 	["the M1 effects get every kit clip's landing limb"] = function()
 		local limbs = ClipBuild.limbs(kitStyles)
 		for name, clip in kitStyles :: any do

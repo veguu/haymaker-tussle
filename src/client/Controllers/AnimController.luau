@@ -244,6 +244,11 @@ local DASH_LEAN_FADE = 0.08
 local DASH_HOLD_MAX = 0.8 -- longer than any dash: a lean still waiting by then has lost its punch
 local KICK_FADE = 0.016 -- a landing's first frame is its big pose: it has to arrive at once
 local FAST_FADE = 0.05
+-- The landing crouch after a hard landing (HardLand, keyed in Blender: design/push-dash-restart/landing-crouch-plan.md).
+-- Running off only cuts it once the sink is over and the hold has begun (its frame 12), so the impact always shows; it
+-- fades into whatever plays underneath over its last quarter second (vault: Clip Handoffs - Air to Land to Idle).
+local CROUCH_RUN_OFF_FROM = 12 / 60
+local CROUCH_FADE_OUT = 0.25
 local STRIKE_EVENT = AnimSequence.STRIKE_EVENT
 local TIP_LIFE = 0.5 -- seconds the fist's position stays useful after the strike
 
@@ -379,6 +384,8 @@ type Fighter = {
 	stretched: { part: BasePart, size: Vector3, joint: Motor6D?, c1: CFrame }?, -- an arm mid-smear (StretchArm)
 	wallStuck: AnimationTrack?, -- the wall stick's pressed-in clip playing (WallStuck)
 	wallStuckSpeed: number, -- its middle part's speed, stretched to the hold
+	landing: AnimationTrack?, -- the landing crouch playing (HardLand), cut by anything the body does next
+	landingAt: number, -- when it began
 }
 
 local animations: { [string]: Animation } = {}
@@ -453,6 +460,7 @@ local function setUpFighter(model: Model): Fighter?
 		weights = {},
 		owed = 0,
 		wallStuckSpeed = 1,
+		landingAt = -math.huge,
 	}
 	-- One clip's track, with its strike's callbacks. Loaded when first asked for, if it wasn't with the rest.
 	local function load(name: string): AnimationTrack?
@@ -1017,18 +1025,6 @@ local function updateFighter(model: Model, dt: number)
 	fighter.lastRootAt = root.Position
 	fighter.lastRootTime = now
 
-	-- Coming down hard, unless the floor's arrival already had its own moment.
-	local land = fighter.tracks.Land
-	if
-		fighter.wasAirborne
-		and not airborne
-		and fighter.lastRise <= -cfg.LandMinFallSpeed
-		and not onFloorHit
-		and land
-	then
-		local still = 1 - clamp01(speed / cfg.LandFullStillSpeed)
-		land:Play(KICK_FADE, math.max(still, cfg.LandWeightMin), 1)
-	end
 	-- A HARD landing (Core/Moves.landingKeep): its own look (FxController:HardLanding), judged by the fastest
 	-- fall since the body last stopped going up, not by the landing clip's test above. The frame the body is seen
 	-- down, most of the fall is already gone: a fall at 148 read 76 there, and often under the clip's own
@@ -1040,12 +1036,33 @@ local function updateFighter(model: Model, dt: number)
 	local inMove = fighter.swingName ~= nil
 		or fighter.heldSwing ~= nil
 		or now - fighter.ownLandingAt < SLAM_HOLD_MAX
+	local hard = false
 	if fighter.wasAirborne and not airborne then
 		local fell = math.max(fighter.fallPeak, -fighter.lastRise)
-		if not onFloorHit and not inMove and fell >= CombatConfig.Movement.HardLandFallSpeed then
+		hard = not onFloorHit and not inMove and fell >= CombatConfig.Movement.HardLandFallSpeed
+		if hard then
 			Knit.GetController("FxController"):HardLanding(model, fell)
 		end
 		fighter.ownLandingAt = -math.huge -- the move's own landing has come
+	end
+	-- Coming down: a hard landing drops into the landing crouch (HardLand), unless the body lands knocked about, in a
+	-- cutscene or a dash. Any other landing, or one whose crouch isn't here (not uploaded, in a live game), plays the
+	-- soft Land clip as before, unless the floor's arrival already had its own moment.
+	local land = fighter.tracks.Land
+	local crouch = fighter.tracks.HardLand
+	if hard and crouch and not knocked and not fighter.cutscene and not fighter.dashing then
+		crouch:Play(KICK_FADE, 1, 1)
+		fighter.landing = crouch
+		fighter.landingAt = now
+	elseif
+		fighter.wasAirborne
+		and not airborne
+		and fighter.lastRise <= -cfg.LandMinFallSpeed
+		and not onFloorHit
+		and land
+	then
+		local still = 1 - clamp01(speed / cfg.LandFullStillSpeed)
+		land:Play(KICK_FADE, math.max(still, cfg.LandWeightMin), 1)
 	end
 	watchTurn(model, velocity, now)
 	fighter.fallPeak = if airborne and velocity.Y < -1
@@ -1080,6 +1097,46 @@ local function updateFighter(model: Model, dt: number)
 		fighter.brakingFor = 0
 	end
 	local braking = fighter.brakingFor >= cfg.BrakeHoldSeconds
+	-- Blocking (F held; the server's HT_Blocking). Your own shows the moment you press or let go (MoveController).
+	local blocking = if model == game:GetService("Players").LocalPlayer.Character
+		then Knit.GetController("MoveController").State.blocking
+		else model:GetAttribute("HT_Blocking") == true
+
+	-- The landing crouch gives way to whatever the body does next: a swing, a dash, a jump or a fall, a block, a hit,
+	-- being knocked about, a cutscene. Running off cuts it once the hold has begun; otherwise it fades out at its end.
+	-- While it plays the skid (Brake, same layer) stays off: the hard landing's own slowdown is not a brake.
+	local crouching = fighter.landing
+	if crouching and not crouching.IsPlaying then
+		fighter.landing, crouching = nil, nil
+	elseif crouching then
+		local t = crouching.TimePosition
+		local fade = nil
+		if
+			airborne
+			or fighter.swingName ~= nil
+			or fighter.heldSwing ~= nil
+			or fighter.dashing
+			or fighter.cutscene
+			or blocking
+			or knocked
+			or skidding
+			or fighter.hitAt > fighter.landingAt
+		then
+			fade = FAST_FADE
+		elseif t >= CROUCH_RUN_OFF_FROM and speed > cfg.SprintBlendLow and slowing < 0 then
+			fade = cfg.FadeSeconds
+		elseif t >= crouching.Length - CROUCH_FADE_OUT then
+			fade = CROUCH_FADE_OUT
+		end
+		if fade then
+			crouching:Stop(fade)
+			fighter.landing, crouching = nil, nil
+		end
+	end
+	if crouching then
+		braking = false
+		fighter.brakingFor = 0
+	end
 
 	local sprint = fighter.tracks.Sprint
 	if sprint then
@@ -1112,12 +1169,8 @@ local function updateFighter(model: Model, dt: number)
 		and STANCE_OWN_LEGS[ownName :: string] == true
 	setWeight(fighter, fighter.tracks.Stance, if ownStance then 0 else standing)
 	setWeight(fighter, fighter.tracks.Guard, if ownStance then 1 - standing else 1, 0.15)
-	-- Blocking (F held; the server's HT_Blocking): the high guard, over everything but a swing.
+	-- Blocking (`blocking`, above): the high guard, over everything but a swing.
 	-- A kit with its own block (KIT_BLOCKS) holds that; the rest hold the boxing one.
-	-- Your own shows the moment you press or let go (MoveController), not a round trip later.
-	local blocking = if model == game:GetService("Players").LocalPlayer.Character
-		then Knit.GetController("MoveController").State.blocking
-		else model:GetAttribute("HT_Blocking") == true
 	local blockName = kit and KIT_BLOCKS[kit]
 	local kitBlock = blockName and fighter.tracks[blockName]
 	setWeight(
@@ -2013,7 +2066,9 @@ function AnimController:KnitStart()
 			local track = name and fighter.tracks[name]
 			local playing = track ~= nil and track.IsPlaying
 			local steps = playing and STEPPING[name :: string] == true
-			if not playing and not fighter.skidding and not fighter.wasBraking then
+			-- the landing crouch keys its own planted legs: no walking feet, no Legs.bend over them
+			local crouched = fighter.landing ~= nil and fighter.landing.IsPlaying
+			if not playing and not fighter.skidding and not fighter.wasBraking and not crouched then
 				steps = fighter.lastSpeed > WALK_FROM
 					and fighter.lastSpeed < WALK_TO
 					and not fighter.dashing
@@ -2029,6 +2084,7 @@ function AnimController:KnitStart()
 				(playing and OWN_LEGS[name :: string] == true)
 					or (not playing and not steps and fighter.stanceLegs == true)
 					or (fighter.wallStuck ~= nil and fighter.wallStuck.IsPlaying)
+					or crouched
 			)
 		end
 	end)
