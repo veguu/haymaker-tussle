@@ -59,6 +59,31 @@ SHOTS = {
             (3.5, (6.0, 4.4, -22.0), (0.0, 0.5, 0.0), 48, 0),
         ]),
     ],
+    # M3, your ring-out (1.2 s, on the victim's screen only). The anchor is the arena's edge where you went out, at
+    # floor height, -Z pointing out of the ring (from whoever knocked you, or the centre). The camera is left behind
+    # just under the lip and outside it, looking back up into the ring at the side you were knocked off; it sinks
+    # and drifts out a little, as if you are falling away from it.
+    # M2, the final two (2.0 s, spectators only): a low, wide two-shot. The anchor is the midpoint between the two
+    # fighters at root height, its X axis running from one to the other, -Z toward the camera's side. Two keyed
+    # versions for how far apart they stand (12 and 28 studs apart here); the game picks one by distance.
+    "FinalTwoNear": [
+        (0.0, 2.0, [
+            (0.0, (2.5, -1.9, -17.0), (0.0, 0.6, 0.0), 50, 0),
+            (2.0, (-1.5, -1.7, -15.5), (0.0, 0.7, 0.0), 48, 0),
+        ]),
+    ],
+    "FinalTwoFar": [
+        (0.0, 2.0, [
+            (0.0, (4.0, -1.6, -33.0), (0.0, 0.8, 0.0), 42, 0),
+            (2.0, (-2.5, -1.4, -30.5), (0.0, 0.9, 0.0), 40, 0),
+        ]),
+    ],
+    "RingOutStay": [
+        (0.0, 1.2, [
+            (0.0, (2.0, -4.0, -8.0), (0.0, 2.5, 10.0), 62, -3),
+            (1.2, (2.6, -6.5, -10.5), (0.0, 2.0, 10.0), 56, -5),
+        ]),
+    ],
 }
 
 
@@ -168,6 +193,28 @@ def main():
     cam2 = key_track(scene, "RoundEndLastBlow")
     report["RoundEndLastBlow"] = bake(scene, cam2, "RoundEndLastBlow")
     stills(scene, cam2, "lastblow", [0.0, 0.75, 1.5])
+    # the ring-out: a ring floor behind the edge (the anchor) and the one who knocked you standing 8 studs in
+    for ob in scene.objects:
+        if ob.type == "MESH":
+            ob.hide_render = True
+    bpy.ops.mesh.primitive_cylinder_add(radius=40, depth=2)
+    ring = bpy.context.active_object
+    ring.location = kit.to_blender(Vector((0, -4, 40)))  # top at the floor (-3); the centre 40 studs in from the edge (+Z)
+    r6_block("Knocker", (0, 0, 8))
+    cam3 = key_track(scene, "RingOutStay")
+    report["RingOutStay"] = bake(scene, cam3, "RingOutStay")
+    stills(scene, cam3, "ringout", [0.0, 0.6, 1.2])
+    # the final two: both fighters on a floor, 12 then 28 studs apart along X
+    for ob in scene.objects:
+        if ob.type == "MESH":
+            ob.hide_render = True
+    for name, half in (("FinalTwoNear", 6), ("FinalTwoFar", 14)):
+        pair = r6_block(name + "A", (-half, 0, 0)) + r6_block(name + "B", (half, 0, 0))
+        camf = key_track(scene, name)
+        report[name] = bake(scene, camf, name)
+        stills(scene, camf, name.lower(), [0.0, 2.0])
+        for ob in pair:
+            ob.hide_render = True
     print("BAKED", json.dumps(report))
 
 

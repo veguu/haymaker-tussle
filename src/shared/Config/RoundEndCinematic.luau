@@ -20,4 +20,46 @@ return {
 	-- letterbox bars: each covers this share of the screen's height, and slides in and out this fast
 	barShare = 0.11,
 	barSlide = 0.25,
+
+	-- M3, your ring-out (victim's screen only): the camera stays behind at the edge on this keyed track
+	ringOutTrack = "RingOutStay",
+	-- a standing root's height over the arena's floor: the track's anchor height (RoundService's STAND_HEIGHT)
+	standHeight = 3,
+	-- the picture drains to about half colour, and comes back, this fast
+	drainSaturation = -0.5,
+	drainSeconds = 0.3,
+	-- the world muffled under the drain: an EqualizerSoundEffect on every sound (dB per band)
+	muffle = { high = -24, mid = -8, low = 0 },
+	-- the knocker's RING OUT word: shown this long (the ring-out call sound already plays for everyone)
+	ringOutWordSeconds = 0.6,
+
+	-- M2, the final two: when the round drops to two fighters
+	finalTwo = {
+		-- the spectators' two-shot (2 s, keyed): the near version up to this many studs apart, the far one up to
+		-- farUpTo; further apart than that, no shot
+		nearTrack = "FinalTwoNear",
+		farTrack = "FinalTwoFar",
+		nearUpTo = 18,
+		farUpTo = 40,
+		-- the entry beat on every screen: the word, a one-frame white wash (only with Flashes on), one sound
+		wordSeconds = 0.9,
+		washTransparency = 0.87,
+		sound = "last_2",
+		-- the duel's light, held until the round ends (a ColorCorrectionEffect on each screen). Per map by its id;
+		-- `default` until each map's look is picked from pictures
+		grades = {
+			default = { tint = Color3.fromRGB(255, 238, 218), contrast = 0.08, saturation = 0.06 },
+		},
+		gradeIn = 1.0,
+		gradeOut = 0.5,
+		-- the duel track, one for every map, crossfaded in over `crossfade` (plan M9 point 4): "Center Of Terror",
+		-- APM (ACTION ADVENTURE/EPIC DRAMA), 101 s, 152 bpm, steady, no intro; looped over its first 60 bars
+		duel = {
+			name = "CenterOfTerror",
+			id = 1848089497,
+			volume = 0.16,
+			loopEnd = 94.7,
+			crossfade = 1.5,
+		},
+	},
 }

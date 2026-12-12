@@ -357,7 +357,21 @@ local function settleOuts()
 		end
 		local credited = if out.left then nil else Round.credit(cfg, lastHits[model], out.at)
 		local cause = Round.cause(out.left, credited)
-		ringOut:FireAllClients(out.name, credited, cause)
+		-- after the three the HUD reads, the round's camera moments' fields (CinematicController, plan M3): the
+		-- victim's and the knocker's user ids (0 for bots), where the victim crossed and where the knocker stood
+		local victimPlayer = Combatants.playerOf(model)
+		local knocker = if credited then lastHitters[model] else nil
+		local knockerRoot = if knocker and knocker.Parent then Combatants.rootOf(knocker) else nil
+		local knockerPlayer = if knocker then Combatants.playerOf(knocker) else nil
+		ringOut:FireAllClients(
+			out.name,
+			credited,
+			cause,
+			if victimPlayer then victimPlayer.UserId else 0,
+			out.pos,
+			if knockerRoot then knockerRoot.Position else nil,
+			if knockerPlayer then knockerPlayer.UserId else 0
+		)
 		if credited and out.pos then
 			lastOutAt = out.pos
 		end
