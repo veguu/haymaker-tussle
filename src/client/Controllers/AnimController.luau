@@ -86,6 +86,14 @@ local STANCE_OWN_LEGS: { [string]: boolean } = {}
 local WALL_STUCK = "WallStuck"
 local WALL_STUCK_FADE = 0.03 -- a snap: the slam arrives hard
 local WALL_STUCK_OUT = 0.2 -- the cross-fade into whatever plays next
+-- THE WALL PUSH-OFF'S BODY CLIPS (design/push-dash-restart/wall-push-off-plan-draft.md, section 5): the push dash kicks
+-- off a wall, the leg on the wall's side driving back at it while the body springs away. WallPushOffR (the right leg
+-- pushes) and WallPushOffL, keyed in Blender (animations/hand/wall_clips_blender.py). Played over the dash or run at
+-- Action priority, faded out from PUSH_OFF_OUT_AT; their legs are their own (LiveLegs leaves them). Nothing plays while
+-- a clip has no id (Config/AnimAssetIds) and no Studio-registered keys.
+local PUSH_OFF = { Right = "WallPushOffR", Left = "WallPushOffL" }
+local PUSH_OFF_OUT_AT = 0.2 -- seconds in: from here it hands back to the dash or the run ...
+local PUSH_OFF_FADE = 0.1 -- ... over this long
 -- Between these speeds a fighter walks (LiveLegs) in place of Roblox's stock walk, which swings straight legs and never lifts
 -- them. Faster is the sprint.
 local WALK_FROM, WALK_TO = 1.5, 18
@@ -384,6 +392,7 @@ type Fighter = {
 	stretched: { part: BasePart, size: Vector3, joint: Motor6D?, c1: CFrame }?, -- an arm mid-smear (StretchArm)
 	wallStuck: AnimationTrack?, -- the wall stick's pressed-in clip playing (WallStuck)
 	wallStuckSpeed: number, -- its middle part's speed, stretched to the hold
+	pushOff: AnimationTrack?, -- a wall push-off's kick playing (PushOff)
 	landing: AnimationTrack?, -- the landing crouch playing (HardLand), cut by anything the body does next
 	landingAt: number, -- when it began
 }
@@ -1483,6 +1492,42 @@ function AnimController:WallStuck(model: Model?, seconds: number)
 	end
 end
 
+--- THE WALL PUSH-OFF: `model`'s push dash kicked off a wall with the leg on `side` ("Right" or "Left": the wall's side
+--- after the turn). Plays that leg's kick-off clip (PUSH_OFF) at once over the dash or run, then hands back. Nothing
+--- happens while the clip has no id.
+function AnimController:PushOff(model: Model?, side: string)
+	local fighter = model and fighters[model]
+	local name = PUSH_OFF[side]
+	if not fighter or not name or not animations[name] or fighter.cutscene then
+		return
+	end
+	local track = fighter.tracks[name]
+	if not track then
+		return
+	end
+	local old = fighter.pushOff
+	if old and old ~= track and old.IsPlaying then
+		old:Stop(KICK_FADE)
+	end
+	track.Priority = Enum.AnimationPriority.Action
+	track.Looped = false
+	if track.IsPlaying then
+		track.TimePosition = 0
+	else
+		track:Play(KICK_FADE, 1, 1)
+	end
+	fighter.pushOff = track
+	task.delay(PUSH_OFF_OUT_AT, function()
+		if
+			fighter.pushOff == track
+			and track.IsPlaying
+			and track.TimePosition >= PUSH_OFF_OUT_AT - 0.05
+		then
+			track:Stop(PUSH_OFF_FADE)
+		end
+	end)
+end
+
 --- `model` began a move that shows its own landing (a slam dive; a leaping skill with its own touchdown, such as the
 --- Beast's Pounce or the Trickster's Flip). Its next touchdown is not also a plain hard landing
 --- (FxController:HardLanding), which would stack a second floor effect and camera kick on the move's own.
@@ -2084,6 +2129,7 @@ function AnimController:KnitStart()
 				(playing and OWN_LEGS[name :: string] == true)
 					or (not playing and not steps and fighter.stanceLegs == true)
 					or (fighter.wallStuck ~= nil and fighter.wallStuck.IsPlaying)
+					or (fighter.pushOff ~= nil and fighter.pushOff.IsPlaying)
 					or crouched
 			)
 		end

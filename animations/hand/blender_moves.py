@@ -20,6 +20,12 @@ MOVES = {  # the clip's name in the game: its bake and its markers (frames at 60
     # the landing crouch after a hard landing (design/push-dash-restart/landing-crouch-plan.md):
     # animations/hand/hard_land_blender.py. No kit has it: `own` (Shared/ClipBuild takes it as it is).
     "HardLand": dict(bake="animations/hand/out/hard_land.json", id="HardLand", priority="Action", own=True),
+    # the wall stick's slam and peel (design/push-dash-restart/wall-stick-plan-draft.md section 5) and the wall
+    # push-off's kick, right and left (wall-push-off-plan-draft.md section 5): animations/hand/wall_clips_blender.py.
+    # No kit has them: `own`. AnimController:WallStuck and :PushOff set their priority when they play them.
+    "WallStuck": dict(bake="animations/hand/out/wall_stuck.json", id="WallStuck", priority="Action4", own=True),
+    "WallPushOffR": dict(bake="animations/hand/out/wall_push_off_r.json", id="WallPushOffR", priority="Action", own=True),
+    "WallPushOffL": dict(bake="animations/hand/out/wall_push_off_l.json", id="WallPushOffL", priority="Action", own=True),
 }
 JOINTS = ["Torso", "Head", "Right Arm", "Left Arm", "Right Leg", "Left Leg"]
 

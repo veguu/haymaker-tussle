@@ -610,6 +610,14 @@ function FxController:WallPushOff(at: Vector3, normal: Vector3, way: Vector3, ar
 		-- in its own thread: called from the movement step, so a cosmetic error can never stop the push-off
 		task.spawn(WallPushFx.play, spec)
 		Sfx.play("dash", root, PITCH_VARY, { pitch = 0.95, volume = 0.9, cut = 0.45 })
+		-- the body's kick (AnimController:PushOff): the leg on the wall's side after the turn pushes; a straight
+		-- reversal (the wall dead behind) pushes with the right
+		local flat = Vector3.new(way.X, 0, way.Z)
+		local right = if flat.Magnitude > 1e-3
+			then flat.Unit:Cross(Vector3.yAxis)
+			else Vector3.xAxis
+		local side = if (-normal):Dot(right) >= -1e-3 then "Right" else "Left"
+		Knit.GetController("AnimController"):PushOff(mine, side)
 	end
 	self:CameraKick(0.35)
 end
