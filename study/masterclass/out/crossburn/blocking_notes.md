@@ -165,3 +165,9 @@ Target now: Blocking guard to 176, toolbox blockbreak (9922537347) at 6 on 184 (
 frame 30 (arms hanging, chest open) to 383, the burst's jolt on 342 (blockbreak 12). Shot 2 (`tools/cross_cam2.py`): from
 180 the camera stands at (9, 3.4, 2.5) at the target's right front, aim (2.6, 3, -13), lens 38 -> 36; the target big on the
 left with the X toward the lens, the fighter small on the right with his back turned. Creep/kick/push frames kept.
+
+## Shot 1 widened, flick from Juni (2026-12-12)
+
+`tools/cross_cam1.py`: opening side view from (15, 3, -4.6) to (14.4, 2.9, -4.6) by 160, aim (0, 2.4, -4.6), lens 30 -> 28;
+from 175 aim (3, 2.8, -9.5). The crouch now sits whole in frame. Flick: Juni 245 (arm up and out) on 478, Juni 237 (snapped
+down and out) on 482, Juni 204 (rest) on 490; reads from behind. Pass (172-176) still the Dash clip's forward arms.
