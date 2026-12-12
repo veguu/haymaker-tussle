@@ -35,6 +35,7 @@ local Candy = require(script.Parent.Parent.Ui.Candy)
 local Icons = require(script.Parent.Parent.Ui.Icons)
 local QuestsPanel = require(script.Parent.Parent.Ui.QuestsPanel)
 local CodesPanel = require(script.Parent.Parent.Ui.CodesPanel)
+local ShopPanel = require(script.Parent.Parent.Ui.ShopPanel)
 local Look = require(script.Parent.Parent.Ui.InterimHud)
 
 local spec = Look.Spec
@@ -491,7 +492,17 @@ function InterimHudController:KnitStart()
 	-- round 2's panels (design/ui-style-plan-round2.md), each in its own module; keyed by the name show() takes
 	local quests = QuestsPanel.build(hud, spec)
 	local codes = CodesPanel.build(hud, spec)
-	local extras: { [string]: Look.Panel } = { quests = quests.panel, codes = codes.panel }
+	local shop = ShopPanel.build(hud, spec)
+	local extras: { [string]: Look.Panel } =
+		{ quests = quests.panel, codes = codes.panel, shop = shop.panel }
+	local shopState = Net.client("ShopState")
+	if shopState then
+		shopState.OnClientEvent:Connect(function(view: any, said: any)
+			if typeof(view) == "table" then
+				shop.setSaved(view, if typeof(said) == "string" then said else nil)
+			end
+		end)
+	end
 	local bar, readouts = self:_speedBar(hud, staff)
 
 	-- One scale for every piece; a panel's is the one that fits it.
@@ -627,6 +638,8 @@ function InterimHudController:KnitStart()
 			quests.ask() -- the board may have moved on since it was last sent
 		elseif state.open == "codes" then
 			codes.clear()
+		elseif state.open == "shop" then
+			shop.tab("coins")
 		end
 		for _, entry in scales do
 			if opened and entry.panel == opened then
@@ -636,6 +649,14 @@ function InterimHudController:KnitStart()
 		if shiftLock.FreeMouse then
 			shiftLock:FreeMouse(state.open ~= nil) -- in shift lock the mouse must come free to press anything
 		end
+	end
+
+	-- the emote key with nothing on the wheel opens the Shop on Emotes (EmoteController)
+	self.OpenShop = function(_self: any, tab: string)
+		if state.open ~= "shop" then
+			show("shop")
+		end
+		shop.tab(tab)
 	end
 
 	local buy = Net.client("AbilityBuy")
