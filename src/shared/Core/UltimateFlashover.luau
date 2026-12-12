@@ -44,6 +44,8 @@ local PUSH = 0.12 -- the target gives this much as the hand lands (47-52), then 
 
 return {
 	name = "Flashover",
+	-- hidden from GO to the reappearance on every screen (the controller does it, not an effect)
+	vanish = { from = DASH, to = APPEAR },
 	cinematic = THROWN,
 	attackerFree = ATTACKER_FREE,
 	grade = { tint = { 255, 246, 236 }, saturation = 0.1, contrast = 0.14, brightness = 0 },
@@ -97,30 +99,32 @@ return {
 			insert = true,
 			ease = "in",
 		},
-		-- the reappearance: a close insert on the empty chest, the hand slams into it (plan v3, camera B)
+		-- the reappearance: past the victim's shoulder onto him, already throwing (refilm 2026-12-11: the plan's close
+		-- insert on the chest showed only a tilted torso)
 		{
 			t = APPEAR,
-			cam = V(-1.5, 1.0, -2.0),
-			look = V(0, 0.3, -2.515),
-			fov = 45,
+			cam = V(-1.6, 1.2, -4.6),
+			look = V(0, 0.6, -0.5),
+			fov = 50,
 			rel = "attacker",
 			insert = true,
 			cut = true,
 		},
-		-- the press: close behind his right shoulder, along the forearm into the chest (camera C)
+		-- the press: from his right side at chest height, the arm whole from shoulder to the hand on the chest (refilm
+		-- 2026-12-11: the plan's camera behind his shoulder showed mostly his back)
 		{
 			t = HIT,
-			cam = V(1.18, 0.16, 0.53),
-			look = V(0.4, 0.3, -2.48),
-			fov = 45,
+			cam = V(4.2, 0.7, 0.3),
+			look = V(0, 0.3, -1.5),
+			fov = 42,
 			rel = "attacker",
 			cut = true,
 		},
 		{
 			t = BOOM - 0.01,
-			cam = V(1.18, 0.16, 0.53),
-			look = V(0.4, 0.3, -2.48),
-			fov = 45,
+			cam = V(4.2, 0.7, 0.3),
+			look = V(0, 0.3, -1.5),
+			fov = 42,
 			rel = "attacker",
 		},
 		-- the boom: square on, further back, two clear shapes
