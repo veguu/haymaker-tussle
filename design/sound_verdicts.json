@@ -31775,6 +31775,215 @@
    "source": "elevenlabs",
    "numbers": null,
    "heard": "headphones"
+  },
+  {
+   "id": "sort-climb1-1",
+   "date": "2026-12-12",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note climb 1: climb_bell2_1.wav, a round-kill2 take pitch-shifted +0 +2 +3 +5 +7 semitones (ffmpeg rubberband), each step cut to 1.4 s, played in a row.",
+   "words": "yeah i dont think that higher pitch is good, probably just a different sound all together which i believe valorant does",
+   "note": "",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/climb1/climb_bell2_1.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-climb1-2",
+   "date": "2026-12-12",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note climb 2: climb_bell2_2.wav, a round-kill2 take pitch-shifted +0 +2 +3 +5 +7 semitones (ffmpeg rubberband), each step cut to 1.4 s, played in a row.",
+   "words": "the inferno ones have a good feel everythng else sucks",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/climb1/climb_bell2_2.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-climb1-3",
+   "date": "2026-12-12",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note climb 3: climb_bell3_4.wav, a round-kill2 take pitch-shifted +0 +2 +3 +5 +7 semitones (ffmpeg rubberband), each step cut to 1.4 s, played in a row.",
+   "words": "decent",
+   "note": "",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/climb1/climb_bell3_4.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-climb1-4",
+   "date": "2026-12-12",
+   "verdict": "liked",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note climb 4: climb_brass2_1.wav, a round-kill2 take pitch-shifted +0 +2 +3 +5 +7 semitones (ffmpeg rubberband), each step cut to 1.4 s, played in a row.",
+   "words": "we need a seperate 5th sound yeah",
+   "note": "",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/climb1/climb_brass2_1.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-climb1-5",
+   "date": "2026-12-12",
+   "verdict": "liked",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note climb 5: climb_brass2_2.wav, a round-kill2 take pitch-shifted +0 +2 +3 +5 +7 semitones (ffmpeg rubberband), each step cut to 1.4 s, played in a row.",
+   "words": "the inferno ones have a good feel everythng else sucks",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/climb1/climb_brass2_2.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-climb1-6",
+   "date": "2026-12-12",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note climb 6: climb_brass1_1.wav, a round-kill2 take pitch-shifted +0 +2 +3 +5 +7 semitones (ffmpeg rubberband), each step cut to 1.4 s, played in a row.",
+   "words": "too long drawn out sound",
+   "note": "",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/climb1/climb_brass1_1.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-climb1-7",
+   "date": "2026-12-12",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note climb 7: climb_brass1_3.wav, a round-kill2 take pitch-shifted +0 +2 +3 +5 +7 semitones (ffmpeg rubberband), each step cut to 1.4 s, played in a row.",
+   "words": "the inferno ones have a good feel everythng else sucks",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/climb1/climb_brass1_3.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-climb1-8",
+   "date": "2026-12-12",
+   "verdict": "liked",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note climb 8: climb_brass2_3.wav, a round-kill2 take pitch-shifted +0 +2 +3 +5 +7 semitones (ffmpeg rubberband), each step cut to 1.4 s, played in a row.",
+   "words": "the inferno ones have a good feel everythng else sucks",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/climb1/climb_brass2_3.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-climb1-9",
+   "date": "2026-12-12",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note climb 9: climb_brass2_4.wav, a round-kill2 take pitch-shifted +0 +2 +3 +5 +7 semitones (ffmpeg rubberband), each step cut to 1.4 s, played in a row.",
+   "words": "the inferno ones have a good feel everythng else sucks",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/climb1/climb_brass2_4.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-climb1-10",
+   "date": "2026-12-12",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note climb 10: climb_ice1_4.wav, a round-kill2 take pitch-shifted +0 +2 +3 +5 +7 semitones (ffmpeg rubberband), each step cut to 1.4 s, played in a row.",
+   "words": "i do not like this sound. no impact and feels super soft",
+   "note": "",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/climb1/climb_ice1_4.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-climb1-11",
+   "date": "2026-12-12",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note climb 11: climb_toy2_2.wav, a round-kill2 take pitch-shifted +0 +2 +3 +5 +7 semitones (ffmpeg rubberband), each step cut to 1.4 s, played in a row.",
+   "words": "i do not like this sound. no impact and feels super soft",
+   "note": "",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/climb1/climb_toy2_2.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
   }
  ],
  "references": [
