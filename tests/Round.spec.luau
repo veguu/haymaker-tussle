@@ -115,16 +115,68 @@ return {
 		assert(Round.settle(0) == "none")
 	end,
 
-	["bots do not fight on alone: with no real player left, nobody wins"] = function()
-		assert(ROUND.EndWhenOnlyBots == true)
-		assert(Round.settle(14, 0) == "none")
-		assert(Round.settle(2, 0) == "none")
-		assert(Round.settle(14, 1) == "fight", "one real player keeps it going")
-		assert(Round.settle(2, 2) == "fight")
-		assert(Round.settle(1, 1) == "winner")
-		assert(Round.settle(1, 0) == "winner", "the last one standing wins, bot or not")
-		assert(Round.settle(0, 0) == "none")
-		assert(Round.settle(14, nil) == "fight", "switched off: bots fight on")
+	["bots fight on to a winner: who is left never ends the round (owner, 2026-12-11)"] = function()
+		assert((ROUND :: any).EndWhenOnlyBots == nil, "the old switch is gone")
+		assert(Round.settle(14) == "fight", "fourteen bots and no player: they fight on")
+		assert(Round.settle(2) == "fight")
+		assert(Round.settle(1) == "winner", "the last one standing wins, bot or not")
+		assert(Round.settle(0) == "none")
+	end,
+
+	["a bots-only fight's limit and shrink come from the config"] = function()
+		assert(ROUND.BotsOnlyLimitSeconds == 120)
+		assert(ROUND.BotsOnlyQuietSeconds == 30)
+		assert(ROUND.BotsOnlyShrinkPerSecond == 3)
+		assert(ROUND.BotsOnlyShrink == false, "off until the closing edge can be seen")
+		assert(ARENA.FinalStageRadius == 18)
+	end,
+
+	["a bots-only shrink waits for a quiet fight, then closes steadily"] = function()
+		local cfg =
+			{ BotsOnlyLimitSeconds = 120, BotsOnlyQuietSeconds = 30, BotsOnlyShrinkPerSecond = 3 }
+		assert(Round.shrinkStep(cfg, 0, 29.9, 1) == 0, "not before 30 quiet seconds")
+		assert(Round.shrinkStep(cfg, 0, 30, 1) == 3)
+		assert(Round.shrinkStep(cfg, 12, 31, 0.5) == 13.5)
+		assert(Round.shrinkStep(cfg, 12, 2, 1) == 12, "a ring-out holds it, it never goes back")
+		assert(Round.shrinkStep(cfg, 12, 40, 0) == 12)
+	end,
+
+	["a shrunk arena's out line is the closed-in oval, never under the final ring"] = function()
+		local oval = table.clone(ARENA) :: any
+		oval.SemiX, oval.SemiZ = 100, 80
+		local a, b = Round.shrunkAxes(oval, 30, 18)
+		assert(a == 70 and b == 50)
+		a, b = Round.shrunkAxes(oval, 500, 18)
+		assert(a == 18 and b == 18, "the final ring holds")
+		local cx, cy, cz = oval.CenterX, oval.CenterY, oval.CenterZ
+		-- nothing closed: the usual play area, margin and all
+		assert(
+			Round.isOutShrunk(oval, 0, 18, cx + 100 + oval.PlayAreaMargin - 1, cy, cz)
+				== Round.isOut(oval, cx + 100 + oval.PlayAreaMargin - 1, cy, cz)
+		)
+		-- closed by 30: 75 studs out along X is past the 70-stud line, 65 is inside
+		assert(Round.isOutShrunk(oval, 30, 18, cx + 75, cy, cz))
+		assert(not Round.isOutShrunk(oval, 30, 18, cx + 65, cy, cz))
+		assert(
+			Round.isOutShrunk(oval, 30, 18, cx, cy - oval.EliminationDepth - 1, cz),
+			"falling is out"
+		)
+	end,
+
+	["a bots-only fight at its limit goes to the most ring-outs, then the nearest the centre"] = function()
+		assert(Round.limitWinner({}) == nil)
+		assert(Round.limitWinner({
+			{ id = "Rook", ringOuts = 1, fromCentre = 5 },
+			{ id = "Ace", ringOuts = 3, fromCentre = 60 },
+		}) == "Ace")
+		assert(Round.limitWinner({
+			{ id = "Rook", ringOuts = 2, fromCentre = 40 },
+			{ id = "Ace", ringOuts = 2, fromCentre = 10 },
+		}) == "Ace")
+		assert(Round.limitWinner({
+			{ id = "Spike", ringOuts = 0, fromCentre = 10 },
+			{ id = "Ace", ringOuts = 0, fromCentre = 10 },
+		}) == "Ace", "a full tie goes by id, never by table order")
 	end,
 
 	["the phases go round in order"] = function()

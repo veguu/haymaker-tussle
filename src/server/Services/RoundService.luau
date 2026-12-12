@@ -25,8 +25,11 @@
 -- countdown, then fill bots
 -- are built along the lobby's viewing edge until the round would have BotFill fighters, and the round waits
 -- for them. They're placed and held like everyone else; any left when the round ends are removed.
--- Bots never fight on alone: once no real player is left in the round it ends with no winner
--- (Round.EndWhenOnlyBots; 14 bots were still at it after 338 s in a test, 2026-12-02).
+-- Bots fight on alone (the owner, 2026-12-11: "Let the bots fight on"): once no real player is left, the round
+-- goes on until one bot wins. Bots alone once stalled (14 were still at it after 338 s in a test, 2026-12-02), so a
+-- bots-only fight ends at Round.BotsOnlyLimitSeconds at the latest (Round.limitWinner: most ring-outs, then nearest
+-- the centre), and with Round.BotsOnlyShrink on, its out line closes in once it has been quiet for
+-- Round.BotsOnlyQuietSeconds (Round.shrinkStep, Round.isOutShrunk; published as ShrinkActive / ShrinkSeq).
 --
 -- MAPS: the finished map stays up through RoundOver (the winner's moment). When the round ends, everyone still
 -- on it is sent to the lobby FIRST, then MapService:RoundEnded() takes the arena away behind the fade and brings
@@ -56,6 +59,13 @@ local HOLD = "HT_RoundHold"
 -- HT_RoundState's EndOutAt is where the last credited ring-out crossed the line (nil when nobody was knocked out).
 local WINNER_TAG = "HT_RoundWinner"
 local lastOutAt: Vector3? = nil
+-- A bots-only fight (design/bots/ai-rework-plan.md, section 7): when it began, when its last ring-out was, how far
+-- its out line has closed in, and every fighter's ring-outs this round (for the limit's winner).
+local botsOnlySince: number? = nil
+local quietSince = 0
+local shrunk = 0
+local ringOutsBy: { [Model]: number } = {}
+local lastStepAt: number? = nil
 local AFK = "HT_AFK"
 local IN_ROUND = "HT_InRound"
 local FIGHTER_TAG = "HT_Fighter" -- on every body still in the round: what the Spectate button lists
@@ -116,19 +126,14 @@ local function countStanding(): number
 	return count
 end
 
--- How many of those are real players; nil when bots may fight on alone (Round.EndWhenOnlyBots = false; a
--- GameConfig without the setting counts as on).
-local function playersStanding(): number?
-	if cfg.EndWhenOnlyBots == false then
-		return nil
-	end
-	local count = 0
+-- Is everyone still standing a bot? (Two or more of them then fight on to a winner: see the header.)
+local function botsOnly(): boolean
 	for model in standing do
 		if Combatants.playerOf(model) then
-			count += 1
+			return false
 		end
 	end
-	return count
+	return next(standing) ~= nil
 end
 
 local function publish()
@@ -317,6 +322,9 @@ local function startRound()
 	end
 	folder:SetAttribute("Winner", nil)
 	lastOutAt = nil
+	botsOnlySince, quietSince, shrunk, lastStepAt = nil, 0, 0, nil
+	table.clear(ringOutsBy)
+	folder:SetAttribute("ShrinkActive", false)
 	Knit.GetService("RewardService"):RoundStarted(roster) -- Coins: a fresh tally for everyone in it
 	trace(`round {roundNumber}: {count} fighters`)
 	setPhase("Starting", cfg.StartingSeconds)
@@ -329,6 +337,7 @@ local function finishRound(winner: Model?)
 		end
 	end
 	folder:SetAttribute("Winner", if winner then roster[winner] else "")
+	folder:SetAttribute("ShrinkActive", false)
 	folder:SetAttribute("EndOutAt", if winner then lastOutAt else nil)
 	if winner and winner.Parent then
 		winner:SetAttribute(HOLD, true) -- the winner stands still for the round-end camera
@@ -355,6 +364,10 @@ local function settleOuts()
 		local hitter = lastHitters[model]
 		if credited and hitter then
 			Knit.GetService("RewardService"):RingOut(hitter) -- Coins for the ring-out
+			ringOutsBy[hitter] = (ringOutsBy[hitter] or 0) + 1
+		end
+		if not out.left then
+			quietSince = os.clock() -- a ring-out holds a bots-only shrink for another quiet spell
 		end
 		trace(`{out.name} out: {cause}{if credited then ` by {credited}` else ""}`)
 		model:SetAttribute(HOLD, nil)
@@ -412,7 +425,14 @@ local function checkOuts()
 		if
 			root
 			and not (player ~= nil and player:GetAttribute(GUARD) == true)
-			and Round.isOut(live, root.Position.X, root.Position.Y, root.Position.Z)
+			and Round.isOutShrunk(
+				live,
+				shrunk,
+				arena.FinalStageRadius,
+				root.Position.X,
+				root.Position.Y,
+				root.Position.Z
+			)
 		then
 			noteOut(model, false)
 		end
@@ -424,7 +444,7 @@ local function beginFight()
 		model:SetAttribute(HOLD, nil)
 	end
 	settleOuts()
-	local result = Round.settle(countStanding(), playersStanding())
+	local result = Round.settle(countStanding())
 	if result == "fight" then
 		setPhase("Fighting", fightLimit) -- nil unless the admin panel set a time limit
 		return
@@ -475,6 +495,66 @@ local function endRound()
 	Knit.GetService("MapService"):RoundEnded()
 end
 
+-- A bots-only fight's clock: its shrink (with Round.BotsOnlyShrink on) and its limit. True when the limit ended
+-- the round. Held while the admin panel holds the countdowns.
+local function botsOnlyStep(now: number): boolean
+	local dt = if lastStepAt then now - lastStepAt else 0
+	lastStepAt = now
+	if not botsOnly() or countStanding() < 2 then
+		return false
+	end
+	if not botsOnlySince then
+		botsOnlySince = now
+		quietSince = math.max(quietSince, now)
+		trace(`bots only: {countStanding()} left`)
+	end
+	if paused then
+		botsOnlySince = (botsOnlySince :: number) + dt
+		quietSince += dt
+		return false
+	end
+	if now - (botsOnlySince :: number) >= cfg.BotsOnlyLimitSeconds then
+		settleOuts()
+		local entries: { Round.LimitEntry } = {}
+		local byId: { [string]: Model } = {}
+		for model in standing do
+			local root = Combatants.rootOf(model)
+			local id = roster[model] or model.Name
+			byId[id] = model
+			table.insert(entries, {
+				id = id,
+				ringOuts = ringOutsBy[model] or 0,
+				fromCentre = if root
+					then Vector3.new(
+						root.Position.X - arena.CenterX,
+						0,
+						root.Position.Z - arena.CenterZ
+					).Magnitude
+					else math.huge,
+			})
+		end
+		local won = Round.limitWinner(entries)
+		trace(`bots-only limit: {won or "nobody"} wins`)
+		finishRound(if won then byId[won] else nil)
+		return true
+	end
+	if cfg.BotsOnlyShrink then
+		local before = shrunk
+		shrunk = Round.shrinkStep(cfg, shrunk, now - quietSince, dt)
+		local active = shrunk > before
+		if active ~= (folder:GetAttribute("ShrinkActive") == true) then
+			folder:SetAttribute("ShrinkActive", active)
+			if active then
+				folder:SetAttribute(
+					"ShrinkSeq",
+					((folder:GetAttribute("ShrinkSeq") or 0) :: number) + 1
+				)
+			end
+		end
+	end
+	return false
+end
+
 local function step()
 	local now = os.clock()
 	if paused and endsAt and pausedLeft then
@@ -523,9 +603,11 @@ local function step()
 			-- the admin panel's time limit ran out: whoever is out goes out, and nobody wins
 			settleOuts()
 			finishRound(nil)
+		elseif botsOnlyStep(now) then
+			return
 		elseif Round.batchDue(arena, firstOutAt, now) then
 			settleOuts()
-			local result = Round.settle(countStanding(), playersStanding())
+			local result = Round.settle(countStanding())
 			if result == "winner" then
 				finishRound(next(standing))
 			elseif result == "none" then

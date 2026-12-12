@@ -255,7 +255,10 @@ local GameConfig = {
 		AfkToggleSeconds = 0.5,
 		BotFill = 25,
 		BotFillStudioOnly = false,
-		EndWhenOnlyBots = true,
+		BotsOnlyLimitSeconds = 120,
+		BotsOnlyQuietSeconds = 30,
+		BotsOnlyShrinkPerSecond = 3,
+		BotsOnlyShrink = false,
 	},
 	Lobby = {
 		Enabled = true,
