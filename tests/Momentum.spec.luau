@@ -583,4 +583,51 @@ return {
 		local once = Momentum.chargeSlow(atSpeed(36), CFG, DT)
 		assert(once.speed < 36 and once.speed > CFG.PropelChargeMoveSpeed)
 	end,
+
+	["a push dash rises over its onset, is carried and steered, and the drag brings it back to the run"] = function()
+		local spec: Momentum.Push =
+			{ to = 130, rate = 80 / 0.05, run = 50, drag = 40, perSpeed = 2.5 }
+		local s = Momentum.push(Momentum.moving(Momentum.new(), 0, -1, 50), 0, -1, spec)
+		assert(s.push ~= nil and s.speed == 50, "nothing moves until the step")
+		local dt = 1 / 60
+		s = Momentum.step(s, CFG, 0, -1, true, dt, nil, nil, 50)
+		assert(s.speed > 50 and s.speed < 130, "it goes in over the onset, not in one frame")
+		for _ = 1, 2 do -- 80 studs/s in 0.05 s is three frames at 60
+			s = Momentum.step(s, CFG, 0, -1, true, dt, nil, nil, 50)
+		end
+		assert(s.speed == 130 and s.push and s.push.carried, "risen to its top, now carried")
+		local before = s.speed
+		s = Momentum.step(s, CFG, 0, -1, true, dt, nil, nil, 50)
+		local heavy = before - s.speed
+		assert(math.abs(heavy - (40 + 2.5 * 80) * dt) < 1e-6, "the drag is heavy at the top")
+		-- steering: holding a key to the right bends the heading, at the running turn rate
+		local turned = Momentum.step(s, CFG, 1, 0, true, dt, nil, nil, 50)
+		assert(turned.headingX > 0.001 and turned.headingX < 0.2, "it bends, a little at a time")
+		-- carried with the key held: back at the run in well under 2 s, and then no longer pushed
+		local t = 0
+		while s.push and t < 3 do
+			s = Momentum.step(s, CFG, 0, -1, true, dt, nil, nil, 50)
+			t += dt
+		end
+		assert(s.push == nil and t < 1.5, "over once the drag has it at the run")
+		assert(s.speed <= 50 + 1e-6, "no boost left over")
+	end,
+
+	["a push dash brakes harder held against, carries on with no keys, and ends on a hit or a stop"] = function()
+		local spec: Momentum.Push =
+			{ to = 130, rate = 1e9, run = 50, drag = 40, perSpeed = 2.5, carried = true }
+		local s = Momentum.moving(Momentum.new(), 0, -1, 130)
+		s = Momentum.push(s, 0, -1, spec)
+		s.push = spec
+		local dt = 1 / 60
+		local held = Momentum.step(s, CFG, 0, -1, true, dt, nil, nil, 50)
+		local braked = Momentum.step(s, CFG, 0, 1, true, dt, nil, nil, 50)
+		local free = Momentum.step(s, CFG, 0, 0, true, dt, nil, nil, 50)
+		assert(braked.speed < held.speed, "holding against it brakes it on top of the drag")
+		assert(free.speed == held.speed and free.push ~= nil, "letting go does not stop it")
+		assert(Momentum.stopped(s).push == nil, "a stop ends it")
+		assert(Momentum.applyKnock(s, CFG, 10, 0).push == nil, "a hit ends it")
+		local cut = Momentum.endPush(s)
+		assert(cut.push == nil and cut.speed == 50, "a skill cutting it leaves the running speed")
+	end,
 }

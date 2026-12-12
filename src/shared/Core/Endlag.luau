@@ -123,12 +123,115 @@ function Endlag.hitCancels(
 		and cancels[wanted] == true
 end
 
+--- THE DASH'S END (design/flow-plan.md, rule C3; the owner, 2026-12-06): from this moment `wanted` may cut a plain dash
+--- short, replacing the rest of its flight and its recovery. `share` of the dash's flight seconds (`flies`) after it
+--- started (Config/CombatConfig.Input.DashEndCancels: "Skill", both kit skills). Nil when it never may: not a dash's
+--- lock, a move the table doesn't name, or no flight known.
+function Endlag.dashCancelAt(
+	move: any,
+	startAt: number?,
+	flies: number?,
+	wanted: string?,
+	cancels: { [string]: any }?
+): number?
+	if move ~= "Dash" or startAt == nil or flies == nil or wanted == nil or cancels == nil then
+		return nil
+	end
+	local share = cancels[wanted]
+	if type(share) ~= "number" or share ~= share then
+		return nil
+	end
+	return startAt + seconds(flies) * math.clamp(share, 0, 1)
+end
+
 --- Is a fighter still in endlag at `now`? `tolerance` is the slack the server gives a client's clock.
 function Endlag.busy(cfg: Settings, busyUntil: number?, now: number, tolerance: number?): boolean
 	if not cfg.Enabled or busyUntil == nil then
 		return false
 	end
 	return now < busyUntil - seconds(tolerance)
+end
+
+-- THE CANCEL DECISION, ONE COPY FOR BOTH SIDES. The server (EndlagService) and the client (EndlagController) each keep
+-- a fighter's lock, and both ask these, so a move the client lets through is never one the server turns down.
+
+--- What a lock needs to be judged: the move it is for, whether that attack landed, when it started and, for a dash,
+--- its flight seconds. `answerBy` (the client only): until when the server's word on whether this punch landed is
+--- still expected.
+export type Lock = {
+	move: string?,
+	landed: boolean?,
+	startAt: number?,
+	flies: number?,
+	answerBy: number?,
+}
+--- The two cancel lists (Config/CombatConfig.Input): HitCancels, and DashEndCancels with each move's share of a flight.
+export type Lists = { hit: { [string]: any }?, dashEnd: { [string]: any }? }
+
+--- From when `wanted` may cut this lock short: -math.huge when a landed punch lets it through at once (hitCancels), a
+--- plain dash's cut point for a move its list names (dashCancelAt), or nil when nothing lets it cut.
+function Endlag.cutAt(lock: Lock?, wanted: string?, lists: Lists): number?
+	if lock == nil or wanted == nil then
+		return nil
+	end
+	if Endlag.hitCancels(lock.move, lock.landed, wanted, lists.hit) then
+		return -math.huge
+	end
+	return Endlag.dashCancelAt(lock.move, lock.startAt, lock.flies, wanted, lists.dashEnd)
+end
+
+--- Does this lock let `wanted` cut it at `now`? `tolerance` is the server's slack, as for `busy`.
+function Endlag.cuts(
+	lock: Lock?,
+	wanted: string?,
+	lists: Lists,
+	now: number,
+	tolerance: number?
+): boolean
+	local at = Endlag.cutAt(lock, wanted, lists)
+	return at ~= nil and now + seconds(tolerance) >= at
+end
+
+--- Is a fighter too busy at `now` to start `wanted`? As `busy`, except where the lock lets that move cut it.
+function Endlag.busyFor(
+	cfg: Settings,
+	busyUntil: number?,
+	lock: Lock?,
+	wanted: string?,
+	lists: Lists,
+	now: number,
+	tolerance: number?
+): boolean
+	if Endlag.cuts(lock, wanted, lists, now, tolerance) then
+		return false
+	end
+	return Endlag.busy(cfg, busyUntil, now, tolerance)
+end
+
+--- WAITING FOR THE ANSWER (the client only): should a press of `wanted` that the lock turns down right now be held
+--- instead of dropped? Yes while the server's answer to the punch is still expected (`answerBy`) and a hit would let
+--- `wanted` cut it. The player reacts to the contact this screen shows, which comes before the server's "hit"; a press
+--- in between was thrown away (Studio, 2026-12-06). Once the answer is in, the press is judged as usual.
+function Endlag.holdsForAnswer(lock: Lock?, wanted: string?, lists: Lists, now: number): boolean
+	return lock ~= nil
+		and lock.answerBy ~= nil
+		and now <= lock.answerBy
+		and lock.landed ~= true
+		and Endlag.hitCancels(lock.move, true, wanted, lists.hit)
+end
+
+--- From when `wanted` may start, as far as the lock goes: the earlier of its cut point and the lock's end; -math.huge
+--- when nothing holds it.
+function Endlag.freeAt(
+	cfg: Settings,
+	busyUntil: number?,
+	lock: Lock?,
+	wanted: string?,
+	lists: Lists
+): number
+	local ends = if cfg.Enabled and busyUntil ~= nil then busyUntil else -math.huge
+	local at = Endlag.cutAt(lock, wanted, lists)
+	return if at ~= nil then math.min(at, ends) else ends
 end
 
 return Endlag

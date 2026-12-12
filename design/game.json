@@ -1438,7 +1438,47 @@
    "ExtraWindup": 0.15,
    "WildSwingChance": 0.35,
    "ClashTapsPerSecond": 5.5,
-   "ReturnSeconds": 3
+   "ReturnSeconds": 3,
+   "Links": "Normal"
+  },
+  "BotLinks": {
+   "ThinkSeconds": 0.1,
+   "Normal": {
+    "ReactionSeconds": 0.4,
+    "MisjudgeStuds": 3,
+    "WildSwingChance": 0.35,
+    "DashInPerSecond": 0.35,
+    "DashInFrom": 10,
+    "DashInTo": 30,
+    "DashPunchShare": 0.25,
+    "UppercutChance": 0.15,
+    "UppercutLastChance": 0.3,
+    "ConfirmString": 0.55,
+    "ConfirmDash": 0.25,
+    "ConfirmJump": 0.1,
+    "ConfirmWait": 0.1,
+    "EdgeDashChance": 0.5,
+    "HoldSeconds": 0.3,
+    "Gap": 0.15
+   },
+   "Sharp": {
+    "ReactionSeconds": 0.25,
+    "MisjudgeStuds": 2,
+    "WildSwingChance": 0.2,
+    "DashInPerSecond": 0.5,
+    "DashInFrom": 10,
+    "DashInTo": 30,
+    "DashPunchShare": 0.38,
+    "UppercutChance": 0.22,
+    "UppercutLastChance": 0.45,
+    "ConfirmString": 0.55,
+    "ConfirmDash": 0.3,
+    "ConfirmJump": 0.12,
+    "ConfirmWait": 0.03,
+    "EdgeDashChance": 0.75,
+    "HoldSeconds": 0.25,
+    "Gap": 0.15
+   }
   },
   "Effects": {
    "GustSeconds": 0.6,

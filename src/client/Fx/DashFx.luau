@@ -318,8 +318,9 @@ end
 --- Shows a dash on `character` for `seconds`: speed lines and wind streaks for as long as it runs, and dust at the
 --- feet if it starts on the ground. `power` is how
 --- charged it is, 0 to 1: it sets the colour, white for a tap to a fiery orange at full, and a charged
---- one throws more streaks.
-function DashFx.play(character: Model, seconds: number, power: number?)
+--- one throws more streaks. `noDust` skips the dust at the feet (a push dash has its own kick-off dust,
+--- Fx/PushFloorFx, MoveFxConfig.KickDustHidesPuff).
+function DashFx.play(character: Model, seconds: number, power: number?, noDust: boolean?)
 	local root = character:FindFirstChild("HumanoidRootPart")
 	if not root or not root:IsA("BasePart") then
 		return
@@ -346,7 +347,7 @@ function DashFx.play(character: Model, seconds: number, power: number?)
 	kit.streaks.Rate = cfg.DashStreakRate * QUALITY * (1 + charge)
 	kit.streaks.Enabled = true
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
-	if humanoid and humanoid.FloorMaterial ~= Enum.Material.Air then
+	if not noDust and humanoid and humanoid.FloorMaterial ~= Enum.Material.Air then
 		kit.dust:Emit(1)
 	end
 

@@ -43,6 +43,15 @@ MOVES = {  # the clip's name in the game: its bake and its markers (frames at 60
     "BstTClose": dict(bake="animations/hand/out/BstTClose.json", strike=6, limb="Left Arm", drag="BstTDrag", dragAt=2),
     "BstTDrag": dict(bake="animations/hand/out/BstTDrag.json", strike=0, heave="BstTHeave", stop="BstTStop", waitStart=6, waitEnd=12, loopStart=44, loopEnd=60),
     "BstTHeave": dict(bake="animations/hand/out/BstTHeave.json", strike=0, resume="BstT", resumeAt=29, backAt=10),
+    # the landing crouch after a hard landing (design/push-dash-restart/landing-crouch-plan.md):
+    # animations/hand/hard_land_blender.py. No kit has it: `own` (Shared/ClipBuild takes it as it is).
+    "HardLand": dict(bake="animations/hand/out/hard_land.json", id="HardLand", priority="Action", own=True),
+    # the wall stick's slam and peel (design/push-dash-restart/wall-stick-plan-draft.md section 5) and the wall
+    # push-off's kick, right and left (wall-push-off-plan-draft.md section 5): animations/hand/wall_clips_blender.py.
+    # No kit has them: `own`. AnimController:WallStuck and :PushOff set their priority when they play them.
+    "WallStuck": dict(bake="animations/hand/out/wall_stuck.json", id="WallStuck", priority="Action4", own=True),
+    "WallPushOffR": dict(bake="animations/hand/out/wall_push_off_r.json", id="WallPushOffR", priority="Action", own=True),
+    "WallPushOffL": dict(bake="animations/hand/out/wall_push_off_l.json", id="WallPushOffL", priority="Action", own=True),
 }
 # Marker fields beyond strike/free/early, written as frames / 60 or as clip names: Core/QClip reads them.
 FRAME_FIELDS = ["land", "loopStart", "loopEnd", "stopBefore", "contact", "branch", "ownUntil", "arriveAt", "dragAt", "waitStart", "waitEnd", "resumeAt", "backAt"]
@@ -66,11 +75,13 @@ lines = [
 ]
 for name, move in MOVES.items():
     clip = json.load(open(os.path.join(ROOT, move["bake"])))
-    clip = next(c for c in clip if c["id"] == "new")
+    clip = next(c for c in clip if c["id"] == move.get("id", "new"))
     keys = clip["keys"]
     end = round(keys[-1]["t"] * 60)
-    lines += [f"\t{name} = {{", "\t\tloop = false,", '\t\tpriority = "Action2",', f"\t\tseconds = {end} / 60,"]
-    lines.append(f"\t\tstrike = {move['strike']} / 60,")
+    priority = move.get("priority", "Action2")
+    lines += [f"\t{name} = {{", "\t\tloop = false,", f'\t\tpriority = "{priority}",', f"\t\tseconds = {end} / 60,"]
+    if "strike" in move:
+        lines.append(f"\t\tstrike = {move['strike']} / 60,")
     if "free" in move:
         lines.append(f"\t\tfree = {move['free']} / 60, -- from here, running off takes the legs back")
     if "early" in move:
@@ -83,7 +94,13 @@ for name, move in MOVES.items():
             lines.append(f'\t\t{field} = "{move[field]}",')
     if move.get("landing"):
         lines.append("\t\tlanding = true, -- an ending piece of a flight (Core/QClip.wing)")
-    lines.append("\t\twhole = true, -- thrown on the run it keeps its legs")
+    if move.get("own"):
+        lines.append("\t\town = true, -- no kit has this clip: Shared/ClipBuild plays it as it is")
+    else:
+        lines.append("\t\twhole = true, -- thrown on the run it keeps its legs")
+    if "carry" in clip:  # root motion taken out of the clip by its keying script: the game carries the root instead
+        lines.append("\t\t-- studs the root is carried forward along its facing at each frame, 60 a second (Core/RootCarry)")
+        lines.append(f"\t\tcarry = {{ {', '.join(f'{v:g}' for v in clip['carry'])} }},")
     lines.append("\t\tframes = {")
     for key in keys:
         f = round(key["t"] * 60)

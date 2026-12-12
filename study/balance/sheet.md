@@ -172,6 +172,42 @@ Its cooldown is 2.50 s and it is held to the M1 family's ceiling of 95. A target
 
 A light or medium slam: 0.40 s. A heavy slam: 0.50 s. (Config/CombatConfig sets them to 0.40 and 0.50.)
 
+## The cancel routes
+
+A landed punch may be cut by: Dash, Jump, Skill. Each still costs that move's own cooldown (dash 1.80 s, jump 0.35 s and only from the floor, each kit skill its own), and only a kit skill skips the punch's cooldown.
+
+| Punch landed | Victim stunned s | Attacker free after s | With a cancel s | Gained s | Knock left, no cancel | Knock left, cancel | With the strongest skill, no cancel | With the strongest skill, cancel |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| String hit 1 to 3 | 0.63 | 0.25 | 0.00 | +0.25 | - | - | 105 | 105 |
+| String's last hit | 0.30 | 0.45 | 0.00 | +0.45 | 53 | 80 | 120 | 120 |
+| Running punch at 45 | 0.30 | 0.29 | 0.00 | +0.29 | 48 | 65 | 120 | 120 |
+| Running punch at 60 | 0.30 | 0.29 | 0.00 | +0.29 | 55 | 72 | 120 | 120 |
+| Running punch at 75 | 0.30 | 0.29 | 0.00 | +0.29 | 61 | 79 | 120 | 120 |
+| Running punch at 100 | 0.30 | 0.29 | 0.00 | +0.29 | 73 | 90 | 120 | 120 |
+
+The strongest kit skill worn today launches 105 (the skills' ceiling is 110); the stacking limit is 120, so no route carries a body faster than that.
+
+A kit skill may cut a standing dash (0.20 s of flight) from 0.10 s in, where it used to wait 0.45 s for the flight and its recovery: 0.35 s sooner.
+
+| Kit | Key | Skill | Its own cooldown s | Launch |
+| --- | --- | --- | --- | --- |
+| Boxer | R | Barrage | 6.00 | 55 |
+| Boxer | T | GutPunch | 7.00 | 95 |
+| Tempest | R | Twister | 9.00 | 80 |
+| Tempest | T | GaleStep | 6.00 | - |
+| Bruiser | R | Quake | 9.00 | 70 |
+| Bruiser | T | Tackle | 8.00 | 85 |
+| Inferno | R | Fireball | 7.00 | 85 |
+| Inferno | T | Combust | 7.00 | 80 |
+| Frost | R | IceWall | 8.00 | 25 |
+| Frost | T | FrostDash | 8.00 | - |
+| Trickster | R | Feint | 8.00 | 75 |
+| Trickster | T | FlipTrap | 6.00 | 55 |
+| Beast | R | Maul | 7.00 | 105 |
+| Beast | T | BeastLeap | 7.00 | 45 |
+| Dragon | R | DragonBreath | 9.00 | - |
+| Dragon | T | Wingbeat | 8.00 | - |
+
 ## The kits' skills, as set
 
 | Kit | Key | Skill | Its numbers |

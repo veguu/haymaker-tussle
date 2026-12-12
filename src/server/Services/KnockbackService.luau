@@ -11,6 +11,7 @@
 -- line in the server's log for someone who keeps doing it. Snapping players back would punish bad connections first.
 
 local Players = game:GetService("Players")
+local CollectionService = game:GetService("CollectionService")
 local PhysicsService = game:GetService("PhysicsService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -35,6 +36,14 @@ local COLLISION_GROUP = "HT_Characters"
 -- How often pairs are checked. A crossing too fast to be seen inside the bump distance is still caught,
 -- because each check also looks along the path since the last one (Combat.stepBumpPair).
 local BUMP_CHECK_SECONDS = 0.05
+-- THE WALL STICK (CombatConfig.Knock.WallStick*): a player's client says its knock stuck it in a wall. It counts only
+-- this soon after a knock was sent to them, once per WALL_STUCK_GAP, and only with a wall really beside them.
+local WALL_STUCK_AFTER_KNOCK = 1.5
+local WALL_STUCK_GAP = 0.5
+local WALL_STUCK_REACH = 4.5
+local WALL_STUCK_PATIENCE = 0.5
+local lastKnockAt: { [Player]: number } = setmetatable({}, { __mode = "k" }) :: any
+local lastStuckAt: { [Player]: number } = setmetatable({}, { __mode = "k" }) :: any
 
 local KnockbackService = Knit.CreateService({
 	Name = "KnockbackService",
@@ -265,6 +274,7 @@ function KnockbackService:Launch(
 	end
 	if player then
 		self._remote:FireClient(player, Vector3.new(x, up, z), airUp, speedKeep, selfRecoil)
+		lastKnockAt[player] = os.clock()
 		if not selfRecoil then
 			watchLaunch(player, target, x, z)
 			lastHit[target] = { at = os.clock(), speed = math.sqrt(x * x + z * z) }
@@ -473,12 +483,98 @@ end
 function KnockbackService:KnitInit()
 	self._remote = Net.server("Knockback")
 	self._bumpHappened = Net.server("BumpHappened")
+	self._wallStuck = Net.server("WallStuck")
+	self._wallStuckRequest = Net.server("WallStuckRequest")
 	self._koHit = Net.server("KoHit")
 	PhysicsService:RegisterCollisionGroup(COLLISION_GROUP)
 	PhysicsService:CollisionGroupSetCollidable(COLLISION_GROUP, COLLISION_GROUP, false)
 end
 
+--- How fast a player's body met the wall, measured here (the request carries nothing): the flat speed of the server's
+--- copy of the body, still on its way to the wall when the word arrives, kept between the stick speed and the last
+--- hit's launch. A copy already slowed under half the stick speed falls back to the launch less its air decay since.
+local function impactSpeed(character: Model, now: number): number
+	local least = (CombatConfig :: any).Knock.WallStickSpeed
+	local hit = lastHit[character]
+	local most = if hit then math.max(hit.speed, least) else least
+	local root = Combatants.rootOf(character)
+	local flat = if root
+		then Vector3.new(root.AssemblyLinearVelocity.X, 0, root.AssemblyLinearVelocity.Z).Magnitude
+		else 0
+	if flat < least / 2 then
+		local decayed = if hit
+			then hit.speed - GameConfig.Movement.KnockbackAirDecay * (now - hit.at)
+			else 0
+		return math.max(least, math.min(decayed, most))
+	end
+	return math.clamp(flat, least, most)
+end
+
+--- The nearest wall beside `root` (within WALL_STUCK_REACH, looked for in eight flat directions): where, and the way
+--- its face points. Nil when there is none.
+local function wallBeside(root: BasePart): (Vector3?, Vector3?)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = CollectionService:GetTagged(Combatants.TAG)
+	params.RespectCanCollide = true
+	local best: RaycastResult? = nil
+	for i = 0, 7 do
+		local angle = i * math.pi / 4
+		local way = Vector3.new(math.cos(angle), 0, math.sin(angle)) * WALL_STUCK_REACH
+		local hit = workspace:Raycast(root.Position, way, params)
+		if hit and math.abs(hit.Normal.Y) < 0.5 and (not best or hit.Distance < best.Distance) then
+			best = hit
+		end
+	end
+	if best then
+		return best.Position, best.Normal
+	end
+	return nil, nil
+end
+
+--- A body stuck in a wall: everyone is told, for the crater and the pressed-in pose (FxController:WallStick).
+--- `patience` is how long to keep looking for the wall: a player's word that they stuck arrives before the server's
+--- copy of their body has reached it (measured in play, 2026-12-07: never found at once). `speed` is how fast it met
+--- the wall (studs/s), which sizes the crater the same for every viewer.
+function KnockbackService:WallStuck(body: Model, patience: number?, speed: number?)
+	local untilAt = os.clock() + (patience or 0)
+	local arriving = speed or (CombatConfig :: any).Knock.WallStickSpeed
+	task.spawn(function()
+		while true do
+			local root = Combatants.rootOf(body)
+			if not root or not body.Parent then
+				return
+			end
+			local at, normal = wallBeside(root)
+			if at and normal then
+				-- the point on the wall's face straight behind the body: the nearest of eight rays can be up to 22.5
+				-- degrees off square, which would put the crater beside the body
+				local face = root.Position - normal * (root.Position - at):Dot(normal)
+				self._wallStuck:FireAllClients(body, face, normal, arriving)
+				return
+			end
+			if os.clock() >= untilAt then
+				return
+			end
+			task.wait()
+		end
+	end)
+end
+
 function KnockbackService:KnitStart()
+	self._wallStuckRequest.OnServerEvent:Connect(function(player: Player)
+		local now = os.clock()
+		local character = player.Character
+		if
+			not character
+			or now - (lastKnockAt[player] or -math.huge) > WALL_STUCK_AFTER_KNOCK
+			or now - (lastStuckAt[player] or -math.huge) < WALL_STUCK_GAP
+		then
+			return
+		end
+		lastStuckAt[player] = now
+		self:WallStuck(character, WALL_STUCK_PATIENCE, impactSpeed(character, now))
+	end)
 	task.spawn(function()
 		while true do
 			task.wait(1)

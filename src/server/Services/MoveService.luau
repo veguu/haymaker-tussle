@@ -23,6 +23,10 @@
 --
 -- A hit on someone (CombatService:MarkHit -> Interrupted) throws away their held keys, their own takeoff
 -- and any dash attack of theirs: an enemy launch never grants the slam, and nothing held fires afterwards.
+--
+-- BOTS (design/bot-links-plan.md, agreed 2026-12-06) have no keys and no client. DummyService's brain asks for a move
+-- through DashAs, JumpAs and UppercutAs, which check it on the players' own rules and numbers (the cooldowns, the
+-- endlag with its hit-confirm cancel, the knock lock) and show it to everyone; DummyService then moves the body.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -37,6 +41,7 @@ local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local Combat = require(ReplicatedStorage.Shared.Core.Combat)
 local ComboInput = require(ReplicatedStorage.Shared.Core.ComboInput)
 local HitRules = require(ReplicatedStorage.Shared.Core.HitRules)
+local Jump = require(ReplicatedStorage.Shared.Core.Jump)
 local Moves = require(ReplicatedStorage.Shared.Core.Moves)
 local Net = require(ReplicatedStorage.Shared.Net)
 local FeelTap = require(ReplicatedStorage.Shared.FeelTap)
@@ -82,7 +87,7 @@ type Record = {
 -- A dash attack being followed along its path.
 type Dash = {
 	kind: string, -- "dashPunch"
-	player: Player,
+	player: Player?, -- nil for a bot's
 	untilAt: number,
 	arrivedAt: number?, -- a dash punch: when its own client said it had arrived
 	lastPos: Vector3,
@@ -200,6 +205,13 @@ end
 -- A dash's speed and length in seconds, for a body going `speed`: the running burst at speed, the standing dash
 -- from rest. How long Q was held changes nothing (design/no-charge-plan.md).
 local function dashOf(speed: number): (number, number)
+	if (cfg.Dash.PushOn or 0) >= 0.5 then
+		-- THE PUSH DASH: its top speed, and its fast part (until it has fallen to PushFastShare x the run)
+		local run = cfg.Movement.RunSpeed
+		local to = Moves.pushSpeed(cfg.Dash, speed, speed < cfg.Input.MoveSpeed)
+		return to,
+			cfg.Dash.PushOnset + Moves.pushSeconds(cfg.Dash, to, run * cfg.Dash.PushFastShare, run)
+	end
 	if speed >= cfg.Input.MoveSpeed then
 		return Moves.burstSpeed(cfg.Dash, speed), cfg.Dash.BurstSeconds
 	end
@@ -407,6 +419,142 @@ function MoveService:IsBlocking(model: Model): boolean
 	return model:GetAttribute(BLOCK_ATTRIBUTE) ~= nil
 end
 
+-- BOTS' MOVES (design/bot-links-plan.md). Their own cooldown clocks; everything else is the players' rules.
+type BotMoves = { lastDash: number, lastJump: number, lastUppercut: number }
+local bots: { [Model]: BotMoves } = setmetatable({}, { __mode = "k" }) :: any
+
+local function botFor(model: Model): BotMoves
+	local bot = bots[model]
+	if not bot then
+		bot = { lastDash = -math.huge, lastJump = -math.huge, lastUppercut = -math.huge }
+		bots[model] = bot
+	end
+	return bot
+end
+
+--- Which links this bot may start now: its dash, its jump and its uppercut. The players' cooldowns, the endlag (a
+--- landed punch's recovery lets the dash and the jump cut it, a missed one holds them back), and the knock lock.
+function MoveService:BotReady(model: Model, now: number, speed: number): (boolean, boolean, boolean)
+	if
+		not canAct(model)
+		or Knit.GetService("KnockbackService"):KnockLocked(model, now, speed)
+		or dashes[model] ~= nil
+	then
+		return false, false, false
+	end
+	local endlag = Knit.GetService("EndlagService")
+	local bot = botFor(model)
+	local tolerance = GameConfig.Punch.CooldownTolerance
+	local dash = now - bot.lastDash >= cfg.Dash.Cooldown - tolerance
+		and not endlag:IsBusyFor(model, now, "Dash")
+	local jump = Jump.ready(GameConfig.Jump :: any, now, bot.lastJump)
+		and not (
+			(cfg.Input.PunchHoldsJumpBlock or 0) >= 0.5 and endlag:IsPunchBusy(model, now, "Jump")
+		)
+	local uppercut = now - bot.lastUppercut >= cfg.Uppercut.Cooldown - tolerance
+		and not endlag:IsBusy(model, now)
+		and Knit.GetService("CombatService"):BotRestOver(model, now) -- an upgraded punch, so its string rest too
+	return dash, jump, uppercut
+end
+
+--- How far a dash would carry a body going `speed`, flat studs (the players' running burst or standing dash).
+function MoveService:DashReach(speed: number): number
+	local dashSpeed, seconds = dashOf(speed)
+	return dashSpeed * seconds
+end
+
+--- A bot's dash along `dir` (flat), going `speed`: "dash", or "dashPunch", which throws its punch the moment someone
+--- is in reach or on arrival, as a player's does. Returns the dash's speed and seconds for DummyService to fly the
+--- body, or nil when it may not go.
+function MoveService:DashAs(
+	model: Model,
+	kind: string,
+	dir: Vector3,
+	speed: number,
+	now: number
+): (number?, number?)
+	local ready = self:BotReady(model, now, speed)
+	local root = Combatants.rootOf(model)
+	local flat = Vector3.new(dir.X, 0, dir.Z)
+	if not ready or not root or flat.Magnitude < 0.001 then
+		return nil, nil
+	end
+	flat = flat.Unit
+	botFor(model).lastDash = now
+	local dashSpeed, seconds = dashOf(speed)
+	if kind == "dashPunch" then
+		dashes[model] = {
+			kind = "dashPunch",
+			player = nil,
+			untilAt = now + seconds + DASH_SLACK,
+			lastPos = root.Position,
+			dir = flat,
+			outcome = Moves.classOutcome(
+				Moves.class(cfg.Classes, nil),
+				Moves.dashPunch(cfg.DashPunch, dashSpeed),
+				cfg.Punch.LaunchCeiling
+			),
+		}
+		self._started:FireAllClients(model, "dashPunch", 0, flat)
+	else
+		Knit.GetService("EndlagService"):Start(model, "Dash", now)
+		local running = speed >= cfg.Input.MoveSpeed
+		self._started:FireAllClients(
+			model,
+			"dash",
+			if running then 0 else cfg.Dash.StandingFxPower,
+			flat
+		)
+	end
+	trace(
+		`{model.Name} (bot) {kind}: {math.floor(dashSpeed)} studs/s for {string.format(
+			"%.2f",
+			seconds
+		)} s`
+	)
+	return dashSpeed, seconds
+end
+
+--- A bot's jump, going `speed`: the upward speed for DummyService to give the body (the players' standing hop, or the
+--- running jump's lift for its speed), or nil when it may not go.
+function MoveService:JumpAs(model: Model, speed: number, now: number): number?
+	local _, ready = self:BotReady(model, now, speed)
+	if not ready or not nearFloor(model, 4.5) then
+		return nil
+	end
+	botFor(model).lastJump = now
+	local running = speed >= cfg.Input.MoveSpeed
+	local up = if running
+		then (Jump.launch(GameConfig.Jump :: any, speed))
+		else Moves.standingJump(cfg.Jump)
+	trace(
+		`{model.Name} (bot) jump: {if running then "running" else "standing"}, up {math.floor(up)}`
+	)
+	return up
+end
+
+--- A bot's punch turned into the uppercut (it throws it in place of the punch: the upgrade a player makes with Space
+--- in the punch's startup). The players' cooldown and windup, plus the bot's extra windup. False when it may not.
+function MoveService:UppercutAs(model: Model, speed: number, now: number): boolean
+	local _, _, ready = self:BotReady(model, now, speed)
+	if not ready or not nearFloor(model, 4.5) then
+		return false
+	end
+	botFor(model).lastUppercut = now
+	local profile = Moves.class(cfg.Classes, nil)
+	Knit.GetService("CombatService"):ThrowMove(
+		nil,
+		model,
+		"Uppercut",
+		cfg.Uppercut.Windup * profile.Windup + GameConfig.TestBot.ExtraWindup,
+		nil,
+		nil,
+		Moves.uppercutPower(cfg.Uppercut) * profile.Launch
+	)
+	trace(`{model.Name} (bot) uppercut`)
+	return true
+end
+
 function MoveService:KnitInit()
 	self._input = Net.server("MoveInput")
 	self._started = Net.server("MoveStarted")
@@ -476,10 +624,12 @@ function MoveService:KnitStart()
 			return
 		end
 		record.lastDash = now
-		endlag:Start(character, "Dash", now)
-		local _, flies = dashOf(speedOf(character))
+		local speed = speedOf(character) -- read once: the flight and the effect must agree on running or standing
+		local _, flies = dashOf(speed)
+		-- (with its flight: a kit skill may cut the dash's end, Input.DashEndCancels)
+		endlag:Start(character, "Dash", now, nil, flies)
 		record.plainDashUntil = now + flies + DASH_SLACK + math.min(player:GetNetworkPing(), 0.2)
-		local running = speedOf(character) >= cfg.Input.MoveSpeed
+		local running = speed >= cfg.Input.MoveSpeed
 		-- (The third value is how big the dash's effect plays for those watching: it was the charge.)
 		local power = if running then 0 else cfg.Dash.StandingFxPower
 		self._started:FireAllClients(character, "dash", power, flatAim(character, aim))
@@ -882,8 +1032,6 @@ function MoveService:KnitStart()
 			record.down[a] = nil
 			if a == "F" then
 				setBlocking(record, character, false)
-			elseif a == "M1" then
-				combat:M1Released(player)
 			end
 		elseif kind == "move" then
 			if type(a) ~= "string" or (b ~= nil and typeof(b) ~= "Vector3") then
@@ -978,7 +1126,9 @@ function MoveService:KnitStart()
 						dash.player,
 						character,
 						"Right",
-						cfg.DashPunch.Windup,
+						-- (a bot's swing is slower to read, as its every punch is: TestBot.ExtraWindup)
+						cfg.DashPunch.Windup
+							+ (if dash.player then 0 else GameConfig.TestBot.ExtraWindup),
 						"momentum",
 						dash.outcome,
 						nil,

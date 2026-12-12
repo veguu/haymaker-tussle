@@ -63,8 +63,9 @@ return {
 		-- the plan's fifteen, and four from 2026-12-05: the dash's on-the-clock switch, the knock lock's speed,
 		-- whether a punch holds back a jump and a block, and the beat before a launch; and seven from 2026-12-06
 		-- (design/cooldowns-plan.md): the miss's recovery, the last hit's startup and recovery, the string rest, the dash's
-		-- cooldown and endlag, and free practice's no-cooldowns switch
-		assert(#items == 29, `{#items} sliders`)
+		-- cooldown and endlag, and free practice's no-cooldowns switch; and six from 2026-12-07 (design/push-dash-plan.md):
+		-- the push dash's switch, push, top, push from rest, drag and extra drag at speed
+		assert(#items == 35, `{#items} sliders`)
 		for _, item in items do
 			local value = DEFAULTS[item.path]
 			assert(type(value) == "number", item.path)

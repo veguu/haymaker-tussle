@@ -333,6 +333,75 @@ return {
 			end
 		end)
 	end,
+
+	-- THE CANCEL ROUTES (design/flow-plan.md, built 2026-12-06): the hit-confirm cancel and the dash's end cut open doors,
+	-- and each door still costs the cooldown of the move it opens into.
+	["a cancel only ever opens into a dash, a jump or a kit skill, never into another punch"] = function()
+		local input: any = C.Input
+		for _, list in { input.HitCancels, input.DashEndCancels } do
+			for name in list do
+				assert(
+					name == "Dash" or name == "Jump" or name == "Skill",
+					`a cancel opens into {name}`
+				)
+				assert(not Endlag.isPunch(name), `{name} is a punch`)
+			end
+		end
+	end,
+
+	["every move a cancel opens into keeps a cooldown of its own, a skill's longer than a whole string"] = function()
+		assert(C.Dash.Cooldown > 0 and GAME.Jump.Cooldown > 0, "a dash or a jump with no cooldown")
+		-- a whole string and its rest, for the plain class: a kit skill, which skips the punch's cooldown when it cuts a
+		-- landed punch, still cannot come round twice inside one string
+		local T, punch: any = C.Timing, GAME.Punch
+		local function whole(step: number): number
+			local t = HitRules.timing(T, "chain", step, HITS)
+			return t.startup + t.active + t.recovery
+		end
+		local string_ = whole(1) * (HITS - 1) + whole(HITS) + punch.StringRestSeconds
+		local seen = 0
+		for _, kitName in Abilities.Order do
+			local kit: any = (Abilities :: any).Kits[kitName]
+			for _, slot in { "attack", "mobility" } do
+				local id = kit and kit[slot] and kit[slot].id
+				local skill = id and C.Specials[id]
+				if skill then
+					seen += 1
+					assert(
+						type(skill.Cooldown) == "number" and skill.Cooldown > string_,
+						`{kitName}'s {id} comes round every {tostring(skill.Cooldown)} s; a string takes {string_}`
+					)
+				end
+			end
+		end
+		assert(seen >= 8, "the kits' skills were not found")
+	end,
+
+	["no cancel route carries a body past the stacking limit: the last hit cut into the strongest skill"] = function()
+		local move = CombatConfig.movementSettings(GAME.Movement)
+		local strongest = 0
+		for _, kitName in Abilities.Order do
+			local kit: any = (Abilities :: any).Kits[kitName]
+			for _, slot in { "attack", "mobility" } do
+				local skill = kit and kit[slot] and C.Specials[kit[slot].id]
+				if skill then
+					strongest = math.max(strongest, skill.Launch or 0, skill.LastLaunch or 0)
+				end
+			end
+		end
+		assert(
+			strongest > 0 and strongest <= SKILL_CEILING,
+			`the strongest skill launches {strongest}`
+		)
+		-- at the moment of contact (the cancel), nothing of the punch's knock has faded yet: the worst case
+		each(function(name, class)
+			local first = launch(class, "chain", HITS, 0)
+			local state = Momentum.applyKnock(Momentum.new(), move, first, 0)
+			state = Momentum.applyKnock(state, move, strongest, 0)
+			local size = math.sqrt((state.knockX or 0) ^ 2 + (state.knockZ or 0) ^ 2)
+			assert(size <= move.KnockbackMaxSpeed + 1e-6, `{name}: {size}`)
+		end)
+	end,
 	-- THE RING-OUT REWORK (2026-12-06, design/kits/ringout_rework_plan_v1.md): every kit's R sends people off the map
 	-- and every kit's T is mainly movement, so an R throw carries 70 to 100 studs (Breath's last gout a little less,
 	-- its pour does the rest) and a T throw at most 55. Carry is Core/KitThrow's estimate, nobody resisting.

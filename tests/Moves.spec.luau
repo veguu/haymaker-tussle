@@ -622,4 +622,72 @@ return {
 		assert(Moves.breakClipSpeed(B, nil) == 1 and Moves.breakClipSpeed(B, 0 / 0) == 1)
 		assert(Moves.breakClipSpeed(B, -1) == 1 and Moves.breakClipSpeed(B, "x") == 1)
 	end,
+
+	["the push dash: added to the run up to a top, heavier drag the faster, and a third shorter at 100"] = function()
+		local D, run = C.Dash, C.Movement.RunSpeed
+		assert(Moves.pushSpeed(D, run, false) == math.min(run + D.Push, D.PushMax))
+		assert(Moves.pushSpeed(D, 100, false) == D.PushMax, "at speed it tops out")
+		assert(Moves.pushSpeed(D, 500, false) == 500, "but never slows a faster body")
+		assert(Moves.pushSpeed(D, 0, true) == D.StandingPush, "from rest, the standing push")
+		assert(Moves.pushSpeed(D, 0 / 0, false) == D.Push, "nonsense is a push from rest")
+		assert(
+			Moves.pushDrag(D, D.PushMax, run) > 4 * Moves.pushDrag(D, run + 1, run),
+			"heavy at the top"
+		)
+		-- the closed forms agree with a stepped simulation
+		local v, x, t, dt = D.PushMax, 0, 0, 1 / 2000
+		while v > run + 1 do
+			v -= Moves.pushDrag(D, v, run) * dt
+			x += v * dt
+			t += dt
+		end
+		assert(math.abs(Moves.pushSeconds(D, D.PushMax, run + 1, run) - t) < 0.01)
+		assert(math.abs(Moves.pushDistance(D, D.PushMax, run + 1, run) - x) < 0.5)
+		-- the owner's "a third shorter at 100" (yes, 2026-12-07): over the old 2.2 s, a push at 100 goes well
+		-- under the old dash's 185 studs
+		local from100 = Moves.pushSpeed(D, 100, false)
+		local back = Moves.pushSeconds(D, from100, run + 0.01, run)
+		local total = Moves.pushDistance(D, from100, run + 0.01, run) + run * (2.2 - back)
+		assert(total < 150 and total > 110, `{total} studs in 2.2 s from 100`)
+		assert(Moves.pushSeconds(D, 50, 60, run) == 0, "no time to speed up")
+	end,
+
+	["the wall push-off: only with the keys pointing away from the wall, at the push's top, never from nonsense"] = function()
+		local D = C.Dash
+		-- a wall facing +X (the body came from +X into it); keys pointing back out and along it
+		local dx, dz, speed = Moves.wallPushOff(D, 120, 130, 1, 0, 1, 1)
+		assert(dx and dz and speed, "keys pointing out of the wall push off it")
+		assert(
+			math.abs(dx - math.sqrt(0.5)) < 1e-6 and math.abs(dz - math.sqrt(0.5)) < 1e-6,
+			"the way the keys point"
+		)
+		assert(
+			math.abs(speed - 130 * D.WallPushKeep) < 1e-6,
+			"at the push's top speed, a little less"
+		)
+		assert(Moves.wallPushOff(D, 120, 130, 1, 0, 0, 1) == nil, "along the wall: it just stops")
+		assert(Moves.wallPushOff(D, 120, 130, 1, 0, -1, 0) == nil, "into the wall: it just stops")
+		assert(Moves.wallPushOff(D, 120, 130, 1, 0, 0, 0) == nil, "no keys: it just stops")
+		assert(
+			Moves.wallPushOff(D, 0 / 0, 0 / 0, 1, 0, 1, 0) ~= nil,
+			"a nonsense speed is no speed, still a push-off"
+		)
+		assert(Moves.wallPushOff(D, 120, 130, 0 / 0, 0, 1, 0) == nil, "a nonsense wall is no wall")
+	end,
+
+	["the wall stick: a fast knock straight into a wall sticks, a slow or glancing one doesn't"] = function()
+		local K = C.Knock
+		assert(Moves.wallSticks(K, -80, 0, 1, 0), "fast and head-on")
+		assert(not Moves.wallSticks(K, -(K.WallStickSpeed - 1), 0, 1, 0), "too slow")
+		assert(not Moves.wallSticks(K, -20, 80, 1, 0), "glancing along it")
+		assert(not Moves.wallSticks(K, 80, 0, 1, 0), "going away from it")
+		assert(not Moves.wallSticks(K, 0 / 0, 0, 1, 0), "nonsense never sticks")
+	end,
+
+	["a hard landing keeps half its running speed; an ordinary one keeps it all"] = function()
+		local M = C.Movement
+		assert(Moves.landingKeep(M, M.HardLandFallSpeed + 1) == M.HardLandKeep)
+		assert(Moves.landingKeep(M, M.HardLandFallSpeed - 1) == 1)
+		assert(Moves.landingKeep(M, 0 / 0) == 1)
+	end,
 }

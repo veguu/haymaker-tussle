@@ -137,18 +137,22 @@ do
 	)() :: any
 	local remade: any = {}
 	for _, file in fs.readDir("src/shared/Config/KitMoves") do
-		for name, clip in require(`../src/shared/Config/KitMoves/{string.gsub(file, "%.luau$", "")}`) :: any do
+		for name, clip in
+			require(`../src/shared/Config/KitMoves/{string.gsub(file, "%.luau$", "")}`) :: any
+		do
 			remade[name] = clip
 		end
 	end
-	for name, keyed in require("../src/shared/Config/AnimClipsKitStyles") :: any do
+	local kitStyles = require("../src/shared/Config/AnimClipsKitStyles") :: any
+	for name, keyed in kitStyles do
 		local clip = remade[name] or KitClipBake.bake(keyed)
 		all[name] = clip
 		if not clip.loop and not clip.whole then
 			all[name .. "Run"] = legless(clip)
 		end
 	end
-	-- a remade clip with no keyed stub of its name (a move's ending pieces), as it is (Shared/ClipBuild)
+	-- a remade clip with no keyed stub of its name (a move's ending pieces, and the `own` clips no kit has: HardLand,
+	-- WallStuck, WallPushOffR/L), as it is (Shared/ClipBuild; keep in step)
 	for name, clip in remade do
 		if all[name] == nil then
 			all[name] = clip

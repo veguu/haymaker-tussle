@@ -129,16 +129,6 @@ function CombatController:KnitStart()
 	local undoSide = "Right"
 	-- An attack skill being charged (R held): which, and since when on this clock.
 	local charge: { side: string, at: number }? = nil
-	-- M1 is down since this moment (this clock). The punch goes on RELEASE: how long it is held changes
-	-- nothing about the punch (Core/HitRules). The server times the hold itself; this copy is only for
-	-- what the puncher sees and feels at once.
-	local holdAt: number? = nil
-	local holdShown = false -- the air shot's hold pose is showing (the old Sniper only)
-	-- The Sniper's air shot: floating while it charges, and whether this time in the air has had its one.
-	local airShotCfg: any = CombatConfig.Specials.AirShot
-	local specialRequest = Net.client("SpecialRequest")
-	local floating = false
-	local airShotUsed = false
 	-- Where this client thinks the chain is: the step the next tap will be (the server decides the real one
 	-- and says so on every swing). It only picks which timing the swing is SHOWN with: the fourth punch's
 	-- longer startup, or a setup punch's.
@@ -301,6 +291,18 @@ function CombatController:KnitStart()
 			endlag:BusyUntil()
 		)
 	end
+	-- When a kit's attack skill can swing, as far as the last swing and lock go: at once after a landed punch (the
+	-- hit-confirm cancel, design/flow-plan.md); else the punch's cooldown and the lock, where a plain dash's lock ends
+	-- part way through its flight for a skill (Input.DashEndCancels, rule C3).
+	local function skillReadyAt(): number
+		if endlag:CancelsByHit("Skill") then
+			return -math.huge
+		end
+		return math.max(
+			lastPress + punchCfg.Cooldown * profile().Cooldown + recovery,
+			endlag:BusyUntilFor("Skill")
+		)
+	end
 	-- When the next M1 can go: that, and after the string's last punch the string rest as well (design/cooldowns-plan.md
 	-- piece 1), unless free practice has its cooldowns off. The uppercut and the kits' swings only wait for readyAt.
 	local function m1ReadyAt(): number
@@ -319,10 +321,10 @@ function CombatController:KnitStart()
 			canPunch(player.Character)
 	end
 
-	-- A punch goes on the RELEASE of M1 (the rework, 2026-11-29). `held` is how long it was down; left out
-	-- (a buffered punch) it is a tap. In the air it is the air punch, which glides toward the aim
+	-- A punch goes on the PRESS of M1 (design/flow-plan.md; it went on the release until 2026-12-06), or a
+	-- remembered press the moment it can. In the air it is the air punch, which glides toward the aim
 	-- (MovementController) and strikes after the longer AirWindup.
-	local function throw(now: number, character: Model, held: number?)
+	local function throw(now: number, character: Model)
 		local humanoid = character:FindFirstChildOfClass("Humanoid")
 		local air = humanoid ~= nil and humanoid.FloorMaterial == Enum.Material.Air
 		-- Its kind (the chain or, at speed, the momentum punch; how long M1 was held changes nothing) and so its
@@ -356,7 +358,6 @@ function CombatController:KnitStart()
 		recovery = 0
 		buffered = nil
 		local swing = nextSide
-		holdShown = false
 		anim:PlaySwing(character, swing, windup, if air then nil else step)
 		fx:Swing(character, SwingSound.weight(swing, step, punchCfg.ComboHits))
 		M1Play.step(character, if air then nil else step)
@@ -374,7 +375,6 @@ function CombatController:KnitStart()
 				kind = kind,
 				step = step,
 				windup = windup,
-				held = held,
 				air = air or nil,
 				serial = sent,
 			})
@@ -395,95 +395,9 @@ function CombatController:KnitStart()
 		)
 	end
 
-	-- Pressing M1 down starts the hold; letting go throws the punch. Released a moment too early, the
-	-- release is remembered and the punch goes the moment it can. A press that can't punch tells the HUD it
-	-- was blocked, and its release then does nothing. A clash (retired) takes one tap per press.
-	-- The plain punch's release: the hold becomes a punch (or is remembered a moment, or is turned down).
-	-- THE SNIPER'S AIR SHOT (Config/CombatConfig.Specials.AirShot; the owner, 2026-11-30). M1 held in the air
-	-- past a tap: the body stops dead and the shot charges; let go, or held to a full charge, it looses one
-	-- arrow where the cursor points. One per time in the air. A hit while floating drops it, like any hold.
-	local function looseAirShot(character: Model?)
-		floating = false
-		holdShown = false
-		buffered = nil
-		local root = character and character:FindFirstChild("HumanoidRootPart")
-		if not character or not root or not root:IsA("BasePart") or not canPunch(character) then
-			anim:CancelSwing(character)
-			self.PunchEvent:Fire("blocked")
-			return
-		end
-		local from = root.Position + Vector3.new(0, 1.5, 0)
-		local aim = root.CFrame.LookVector
-		local camera = workspace.CurrentCamera
-		if camera then
-			local cursor = UserInputService:GetMouseLocation()
-			local ray = camera:ViewportPointToRay(cursor.X, cursor.Y)
-			local params = RaycastParams.new()
-			params.FilterType = Enum.RaycastFilterType.Exclude
-			params.FilterDescendantsInstances = { character }
-			params.IgnoreWater = true
-			local hit = workspace:Raycast(ray.Origin, ray.Direction * 600, params)
-			local spot = if hit then hit.Position else ray.Origin + ray.Direction * 600
-			if (spot - from).Magnitude > 1 then
-				aim = (spot - from).Unit
-			end
-		end
-		lastPress = os.clock()
-		recovery = 0
-		endlag:Start("AirShot", CombatConfig.specialLead("AirShot"))
-		anim:PlaySwing(character, "Charged", 0.05)
-		fx:Swing(character, SwingSound.weight("Charged", nil, punchCfg.ComboHits))
-		if specialRequest then
-			specialRequest:FireServer("air", aim)
-		end
-		self.PunchEvent:Fire("thrown")
-	end
-
-	local function releaseHold()
-		local now = os.clock()
-		local character = player.Character
-		local heldSince = holdAt
-		holdAt = nil
-		if heldSince == nil then
-			return
-		end
-		if floating then
-			looseAirShot(character)
-			return
-		end
-		-- Stunned, launched or held by something since the press: the hold is lost, nothing fires.
-		if not character or not canPunch(character) or charge then
-			buffered = nil
-			self.PunchEvent:Fire("blocked")
-			if FeelTap.on then
-				FeelTap.note("punch", { act = "release refused", why = punchWhy(character) })
-			end
-		elseif now >= m1ReadyAt() then
-			throw(now, character, now - heldSince)
-		elseif Combat.pressBuffers(punchCfg, now, m1ReadyAt()) then
-			buffered = now
-			if FeelTap.on then
-				FeelTap.note("punch", { act = "buffered", readyIn = m1ReadyAt() - now })
-			end
-		else
-			self.PunchEvent:Fire("blocked")
-			if FeelTap.on then
-				FeelTap.note(
-					"punch",
-					{ act = "release refused", why = "not ready", readyIn = m1ReadyAt() - now }
-				)
-			end
-		end
-	end
-	self._releaseHold = releaseHold
+	-- A remembered punch is forgotten: another move took the key (MoveController).
 	self._dropHold = function()
-		holdAt = nil
 		buffered = nil
-		if holdShown then
-			-- now, not next frame: what dropped it may be posing the arm itself (a dash punch's lean)
-			holdShown = false
-			anim:CancelSwing(player.Character)
-		end
 	end
 
 	-- M1 is one of the four keys: MoveController (Core/ComboInput) sees every press first, and says whether it made
@@ -573,8 +487,6 @@ function CombatController:KnitStart()
 		lastPress = now
 		recovery = 0
 		buffered = nil
-		holdAt = nil
-		holdShown = false -- this swing takes over the drawn-back arm; left on, the next frame would cancel it
 		anim:PlaySwing(character, side, windup)
 		fx:Swing(character, SwingSound.weight(side, nil, punchCfg.ComboHits))
 		if side == "Uppercut" then
@@ -610,8 +522,8 @@ function CombatController:KnitStart()
 	local function skillReady(move: any, now: number, character: Model?): boolean
 		return character ~= nil
 			and canPunch(character)
-			-- (a landed punch lets a kit skill cut its recovery: the hit-confirm cancel, design/flow-plan.md)
-			and (now >= readyAt() or endlag:Cancels("Skill"))
+			-- (a landed punch, or a plain dash's end, lets a kit skill cut its recovery: design/flow-plan.md)
+			and now >= skillReadyAt()
 			and now - move.last >= (if Players.LocalPlayer:GetAttribute("HT_NoCooldowns")
 					== true
 				then 0
@@ -737,8 +649,8 @@ function CombatController:KnitStart()
 		local wait = if Players.LocalPlayer:GetAttribute("HT_NoCooldowns") == true
 			then 0
 			else move.cfg.Cooldown
-		-- (a landed punch's recovery doesn't hold a kit skill back: the hit-confirm cancel, design/flow-plan.md)
-		local swingReady = if endlag:Cancels("Skill") then -math.huge else readyAt()
+		-- (a landed punch's recovery doesn't hold a kit skill back, nor a plain dash's end: design/flow-plan.md)
+		local swingReady = skillReadyAt()
 		return math.max(move.last + wait, swingReady), move.cfg.Cooldown, canPunch(player.Character)
 	end
 	self._isSkill = function(side: string): boolean
@@ -757,74 +669,6 @@ function CombatController:KnitStart()
 	RunService.Heartbeat:Connect(function()
 		local now = os.clock()
 		local character = player.Character
-		-- A hit cancels a held M1 at once (the owner, 2026-11-30): the hold is gone when the stun lands, so
-		-- letting go after the stun has ended throws nothing. (Floating has its own drop, below.)
-		if
-			holdAt
-			and not floating
-			and character
-			and character:GetAttribute("HT_Stunned") ~= nil
-		then
-			holdAt = nil
-		end
-		-- M1 held on the floor shows nothing: the body stays in its stance, since a hold makes the punch no stronger
-		-- (design/no-charge-plan.md; it used to draw the charged punch back). Only the old Sniper air shot below still
-		-- reads a hold, and no class has AirShot now.
-		if
-			holdAt
-			and not holdShown
-			and character
-			and now - holdAt > CombatConfig.Punch.TapSeconds
-		then
-			local humanoid = character:FindFirstChildOfClass("Humanoid")
-			if
-				humanoid
-				and humanoid.FloorMaterial == Enum.Material.Air
-				and profile().AirShot
-				and not airShotUsed
-				and canPunch(character)
-			then
-				-- In the air, a class that shoots floats while this charges: stopped dead, until it looses.
-				holdShown = true
-				floating = true
-				airShotUsed = true
-				anim:HoldSwing(character, "Charged")
-				movement:Fly({
-					dir = Vector3.new(0, 1, 0),
-					speed = 0.01,
-					distance = 5,
-					seconds = airShotCfg.ChargeSeconds + 0.4,
-					ground = false,
-					hover = true,
-					exitSpeed = 0,
-					stopWhen = function(): boolean
-						return not floating
-					end,
-				})
-			end
-		elseif holdShown and not holdAt then
-			-- The hold ended without a punch (dropped, blocked or queued): the arm comes home.
-			holdShown = false
-			anim:CancelSwing(character)
-		end
-		if floating then
-			if not character or not canPunch(character) then
-				-- Hit while floating: the hold is gone and the body falls. Nothing looses.
-				floating = false
-				holdAt = nil
-			elseif
-				holdAt
-				and now - holdAt >= CombatConfig.Punch.TapSeconds + airShotCfg.ChargeSeconds
-			then
-				releaseHold() -- a full charge goes by itself: no camping in the air
-			end
-		elseif airShotUsed and character then
-			-- Back on the floor: the next time in the air has its shot again.
-			local humanoid = character:FindFirstChildOfClass("Humanoid")
-			if humanoid and humanoid.FloorMaterial ~= Enum.Material.Air then
-				airShotUsed = false
-			end
-		end
 		if charge then
 			if not character or not canPunch(character) then
 				-- Stunned, caught or in a clash while charging: the charge is gone.
@@ -880,6 +724,7 @@ function CombatController:KnitStart()
 				if kind == "miss" then
 					-- (a miss no longer starts the string over: it counts as a swing, design/cooldowns-plan.md piece 2)
 					recovery = punchCfg.MissRecovery
+					endlag:Answered() -- a press held for this answer is judged now (and waits the miss out)
 				elseif kind == "hit" then
 					endlag:Landed()
 					movement:PunchLanded()
@@ -1037,6 +882,16 @@ function CombatController:KnitStart()
 							flash(target)
 						end
 						anim:HitLanded(attacker, target, strength, step, nil, felt)
+						-- THE PULL-BACK: a launching hit you threw or took widens the view (CombatConfig.Camera).
+						local camCfg = (CombatConfig :: any).Camera
+						local me = player.Character
+						if
+							strength >= camCfg.PullBackFromLaunch
+							and me
+							and (attacker == me or target == me)
+						then
+							fx:PullBack(strength / camCfg.PullBackFromLaunch - 0.5)
+						end
 						-- A kit's attack skill lands with its own hit, in its kit's look.
 						local swing = anim:LastSwing(attacker)
 						if swing and (Abilities.KitSwings :: any)[swing] then
@@ -1141,14 +996,7 @@ function CombatController:CanSwing(): boolean
 	return self._canSwing ~= nil and self._canSwing()
 end
 
---- The plain punch's hold is let go now, as if M1 came up (a hold that ran to its longest).
-function CombatController:ReleaseHold()
-	if self._releaseHold then
-		self._releaseHold()
-	end
-end
-
---- The plain punch's hold is forgotten: another move took the key.
+--- A remembered (buffered) punch is forgotten: another move took the key.
 function CombatController:DropHold()
 	if self._dropHold then
 		self._dropHold()

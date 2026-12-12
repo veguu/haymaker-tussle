@@ -225,14 +225,23 @@ function MoveController:KnitStart()
 		return "no body"
 	end
 
-	local function dashStarted(character: Model, now: number, seconds: number, power: number)
+	-- `plain`: a plain dash, whose end a kit skill may cut (not the propulsion or the dash punch).
+	local function dashStarted(
+		character: Model,
+		now: number,
+		seconds: number,
+		power: number,
+		plain: boolean?,
+		push: number?
+	)
 		dashReadyAt = now + cfg.Dash.Cooldown
 		dashUntil = now + seconds
 		state.dashReadyAt = dashReadyAt
 		movement:SetDashReadyAt(dashReadyAt)
+		-- (with its flight: a kit skill may cut the dash's end, Input.DashEndCancels)
+		endlag:Start("Dash", nil, if plain then seconds else nil)
 		movement.Propelled:Fire()
-		endlag:Start("Dash")
-		fx:PropelGust(character, seconds, power)
+		fx:PropelGust(character, seconds, power, push)
 	end
 
 	-- Is anyone within reach just ahead of a dash punch?
@@ -311,6 +320,39 @@ function MoveController:KnitStart()
 		local dir = if ctx.moving and flat.Magnitude > 1
 			then flat.Unit
 			else (movement:Facing() or Vector3.new(0, 0, -1))
+		if (cfg.Dash.PushOn or 0) >= 0.5 then
+			-- THE PUSH DASH (design/push-dash-plan.md): speed added along the travel; the body carries it.
+			if clip(root.Position, dir, 4) < 1 then
+				if FeelTap.on then
+					FeelTap.note("refuse", { move = "dash", why = "no room" })
+				end
+				movement.PropelBlocked:Fire()
+				return
+			end
+			local runSpeed = cfg.Movement.RunSpeed
+			local from = movement.Hud.speed
+			local to = Moves.pushSpeed(cfg.Dash, from, not ctx.moving)
+			local onset = math.max(cfg.Dash.PushOnset, 1 / 240)
+			movement:Push(dir, {
+				to = to,
+				rate = math.max(to - from, 1) / onset,
+				run = runSpeed,
+				drag = cfg.Dash.Drag,
+				perSpeed = cfg.Dash.DragPerSpeed,
+			})
+			-- the fast part: for the effects, the dash punch and its timing
+			local fast = onset
+				+ Moves.pushSeconds(cfg.Dash, to, runSpeed * cfg.Dash.PushFastShare, runSpeed)
+			dashStarted(character, now, fast, power, true, to / cfg.Dash.PushMax)
+			plainDashUntil, plainDashSpeed = now + fast, to
+			send("move", "dash", dir)
+			-- its floor looks (Fx/PushFloorFx): after the send and in their own thread, so a cosmetic error can
+			-- never stop the dash reaching the server
+			task.spawn(function()
+				fx:PushFloor(character, dir, to - from)
+			end)
+			return
+		end
 		local distance = clip(root.Position, dir, speed * seconds)
 		if distance < 1 then
 			if FeelTap.on then
@@ -327,8 +369,9 @@ function MoveController:KnitStart()
 			ground = true,
 			taper = cfg.Dash.Taper,
 			exitSpeed = exitSpeed(speed),
+			cuttable = true, -- a kit skill may cut its end (MovementController:CutDash)
 		})
-		dashStarted(character, now, distance / speed, power)
+		dashStarted(character, now, distance / speed, power, true)
 		plainDashUntil, plainDashSpeed = now + distance / speed, speed
 		send("move", "dash", dir)
 	end
@@ -586,7 +629,10 @@ function MoveController:KnitStart()
 	-- wait) is remembered and goes the first frame it can, like an M1 (Timing.QueueSeconds). The newest press wins.
 	-- (The upgrades, the uppercut and the dash punch, are never queued: they only exist while their punch or dash does.)
 	local QUEUED = { dash = true, propulsion = true, jump = true }
-	local queued: { action: ComboInput.Action, at: number }? = nil
+	-- Which cancel each of them is, in Config/CombatConfig.Input.HitCancels.
+	local CANCEL_AS = { dash = "Dash", propulsion = "Dash", jump = "Jump" }
+	-- `answer`: held for the server's word on the punch out now, not for a time (Core/Endlag.holdsForAnswer).
+	local queued: { action: ComboInput.Action, at: number, answer: boolean? }? = nil
 
 	local function waitFor(move: string, now: number): number
 		if move == "jump" then
@@ -614,6 +660,15 @@ function MoveController:KnitStart()
 				queued = { action = action, at = now + wait }
 				if FeelTap.on then
 					FeelTap.note("queue", { move = action.move, wait = wait })
+				end
+				return
+			end
+			-- Pressed on the contact this screen showed, before the server's "hit": held for that answer, so a landed
+			-- punch's cancel isn't thrown away for arriving 50 ms early.
+			if wait > 0 and endlag:HoldsForAnswer(CANCEL_AS[action.move]) then
+				queued = { action = action, at = now, answer = true }
+				if FeelTap.on then
+					FeelTap.note("queue", { move = action.move, wait = "answer" })
 				end
 				return
 			end
@@ -855,6 +910,14 @@ function MoveController:KnitStart()
 		end
 		if queued and (not ctx.canAct or machine.blocking) then
 			endQueue()
+		elseif queued and queued.answer then
+			-- The answer is in (or overdue): judged afresh, as if pressed now. A miss may still queue it into the end of
+			-- its recovery, or turn it down.
+			if not endlag:HoldsForAnswer(CANCEL_AS[queued.action.move]) then
+				local action = queued.action
+				endQueue()
+				perform(action, ctx, now)
+			end
 		elseif queued and now >= queued.at then
 			perform(queued.action, ctx, now, true)
 			endQueue()
@@ -897,10 +960,16 @@ function MoveController:KnitStart()
 		-- THE VIEW: wider with real speed, narrower while a dash is flying, as ONE eased number
 		-- (FxController adds it to its own kick and zoom), so sprint and dash never fight over the camera. A kit's Q
 		-- move is not narrowed like the Shift dash: its view follows its own speed (design/kits/ringout_q_feel_plan_v1.md).
+		-- A body still carried by a HIT's knock (the knock lock, Hud.knockWait, set only by a hit and never by a
+		-- push of its own) is not widened by that speed: a launching hit's camera move is the pull-back alone
+		-- (FxController:PullBack, out and home in 0.45 s, design/push-dash-plan.md item 6). Stacked on it, the
+		-- knock's speed held the view wide for about 1.7 s (Studio visit 66bdc80: 70 to 86.3).
 		local view = cfg.Camera
 		local want
 		if now < dashUntil or (movement:IsFlying() and not movement:IsShapedFlight()) then
 			want = -view.DashFov
+		elseif movement.Hud.knockWait > 0 then
+			want = 0
 		else
 			local share = math.clamp(
 				(movement.Hud.speed - view.SpeedFovStart) / (view.SpeedFovFull - view.SpeedFovStart),
@@ -928,7 +997,23 @@ function MoveController:KnitStart()
 				end
 				local size = if type(amount) == "number" then amount else 0
 				if move == "dash" or move == "propulsion" or move == "dashPunch" then
-					fx:PropelGust(character, cfg.Dash.BurstSeconds, math.clamp(size, 0, 1))
+					-- a push dash: the server sends Dash.StandingFxPower for a standing one, 0 for a running
+					-- one, and the flat aim as its point
+					local pushDash = move == "dash" and (cfg.Dash.PushOn or 0) >= 0.5
+					fx:PropelGust(
+						character,
+						cfg.Dash.BurstSeconds,
+						math.clamp(size, 0, 1),
+						nil,
+						pushDash
+					)
+					if pushDash then
+						local aim = if typeof(point) == "Vector3" then point else Vector3.zero
+						local added = if size > 0 then cfg.Dash.StandingPush else cfg.Dash.Push
+						task.spawn(function()
+							fx:PushFloor(character, aim, added)
+						end)
+					end
 					if move == "dashPunch" then
 						anim:DashLean(character)
 					end

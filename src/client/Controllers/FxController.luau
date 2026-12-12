@@ -18,6 +18,7 @@ local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local MoveFxConfig = require(ReplicatedStorage.Shared.Config.MoveFxConfig)
 local MoveFxScale = require(ReplicatedStorage.Shared.Core.MoveFxScale)
+local WallStickLook = require(ReplicatedStorage.Shared.Core.WallStickLook)
 local SwingSound = require(ReplicatedStorage.Shared.Core.SwingSound)
 local Sfx = require(ReplicatedStorage.Shared.Sfx)
 local GroundBreak = require(ReplicatedStorage.Shared.Core.GroundBreak)
@@ -42,6 +43,10 @@ local SwingTrailFx = require(script.Parent.Parent.Fx.SwingTrailFx)
 -- The four kits' M1 effects, library textures only (design/kits/m1_vfx_blueprint_v1.md).
 local M1Play = require(script.Parent.Parent.Fx.M1.M1Play)
 local KitFx = require(script.Parent.Parent.Fx.Kits.KitFx)
+local HardLandFx = require(script.Parent.Parent.Fx.HardLandFx)
+local PushFloorFx = require(script.Parent.Parent.Fx.PushFloorFx)
+local WallPushFx = require(script.Parent.Parent.Fx.WallPushFx)
+local WallStickFx = require(script.Parent.Parent.Fx.WallStickFx)
 
 local cfg = GameConfig.Effects
 local ROCK = Color3.fromRGB(120, 112, 104)
@@ -71,6 +76,8 @@ local dashFov = 0
 -- The rework's own share of the view (MoveController: wider with real speed, narrower while a dash is charged
 -- or flying), blended into one number there and added here with the rest.
 local speedFov = 0
+-- The pull-back on a launching hit (FxController:PullBack), in degrees: one more term every sum here adds.
+local pullFov = 0
 local DASH_ZOOM_IN_SECONDS = 0.1
 -- The charge: its sound (sped up as it builds), how far along it is, and whether the view is trembling.
 local chargeSound: Sound? = nil
@@ -88,7 +95,26 @@ function FxController:KitSpecial(character: Model, skillId: string, way: Vector3
 	KitFx.play(character, skillId, way)
 end
 
-function FxController:PropelGust(character: Model, seconds: number?, power: number?)
+-- Every rebuilt movement look has its own switch in MoveFxConfig (KickDustOn, StreakOn, WakeOn, TurnBurstOn;
+-- WallPushRingOn, WallPushShadeOn, WallPushRemnantOn; WallStick.On; HardLand.On).
+local function switchOn(value: number): boolean
+	return value >= 0.5
+end
+
+-- When each body's last push dash started, so a turn burst only follows a push.
+local pushedAt: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
+-- When each body last pushed off a wall, so the same kick never also sets off a turn burst.
+local pushedOffAt: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
+
+--- `pushDash`: this is a push dash (design/push-dash-plan.md), whose own kick-off dust (FxController:PushFloor)
+--- may stand in for DashFx's drawn puff.
+function FxController:PropelGust(
+	character: Model,
+	seconds: number?,
+	power: number?,
+	push: number?,
+	pushDash: boolean?
+)
 	local length = seconds or GameConfig.Movement.PropelSeconds
 	propelEnds[character] = os.clock() + length
 	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart? -- lihfolk-ignore: findfirstchild-chain (a type cast, nil-checked on the next line)
@@ -96,17 +122,23 @@ function FxController:PropelGust(character: Model, seconds: number?, power: numb
 		return
 	end
 	local charge = math.clamp(power or 0, 0, 1)
-	DashFx.play(character, length, charge)
+	local hidePuff = (push ~= nil or pushDash == true)
+		and switchOn(MoveFxConfig.KickDustOn)
+		and switchOn(MoveFxConfig.KickDustHidesPuff)
+	DashFx.play(character, length, charge, hidePuff)
 	-- The burst on the floor it pushes off from (nothing in the air): bigger and plainer to see the more
 	-- the dash was charged.
-	local dashSize, dashShow = MoveFxScale.ofShare(MoveFxConfig, charge)
+	-- A push dash (design/push-dash-plan.md) sizes them by the push instead: `push` is its top speed against
+	-- Dash.PushMax, 0 to 1. Its dust and floor line are its own (FxController:PushFloor, Fx/PushFloorFx).
+	local share = if push then math.clamp(push, 0, 1) else charge
+	local dashSize, dashShow = MoveFxScale.ofShare(MoveFxConfig, share)
 	StepBurstFx.play(root.Position, dashSize, false, dashShow)
 	-- A dash charged at least this much sets off with a shockwave (Fx/AirFx), bigger and plainer the more it was
 	-- charged; a tap dash has none, so the two never look alike.
 	local velocity = root.AssemblyLinearVelocity
 	local level = Vector3.new(velocity.X, 0, velocity.Z)
 	local way = if level.Magnitude > 1 then level.Unit else root.CFrame.LookVector
-	if charge >= MoveFxConfig.BoomFromCharge then
+	if share >= MoveFxConfig.BoomFromCharge then
 		AirFx.boom(root.Position, way, dashSize, dashShow)
 	end
 	-- What makes this kit's dash its own: its small coloured pieces (Fx/DashDetailFx). Nothing for a kit with none.
@@ -119,6 +151,36 @@ function FxController:PropelGust(character: Model, seconds: number?, power: numb
 		{ pitch = 1.15 - 0.2 * charge, volume = 0.8 + 0.25 * charge, cut = 0.5 }
 	)
 	Sfx.play("propel", root, PITCH_VARY, { volume = 0.4 })
+end
+
+--- THE PUSH DASH ON THE FLOOR (Fx/PushFloorFx): a push dash by `character` going `way`, which added `added`
+--- studs/s. The kick-off dust at the heel, and the line and its wake under the body for the push's fast part.
+--- Each look has its own switch in MoveFxConfig. Its own client calls it at the press, everyone else on
+--- MoveStarted.
+function FxController:PushFloor(character: Model, way: Vector3, added: number?)
+	local root = character:FindFirstChild("HumanoidRootPart")
+	if not root or not root:IsA("BasePart") then
+		return
+	end
+	pushedAt[character] = os.clock()
+	local flat = Vector3.new(way.X, 0, way.Z)
+	if flat.Magnitude < 0.01 then
+		flat = Vector3.new(root.CFrame.LookVector.X, 0, root.CFrame.LookVector.Z)
+	end
+	if switchOn(MoveFxConfig.KickDustOn) and flat.Magnitude > 0.01 then
+		local floor = FxKit.floorUnder(root.Position, 7, { character })
+		if floor then
+			local share = MoveFxScale.between(
+				added or CombatConfig.Dash.Push,
+				MoveFxConfig.KickDustLeastAdd,
+				MoveFxConfig.KickDustFullAdd
+			)
+			PushFloorFx.kickOff(floor, flat.Unit, share)
+		end
+	end
+	if switchOn(MoveFxConfig.StreakOn) then
+		PushFloorFx.streak(character)
+	end
 end
 
 --- A kit's Q move setting off: only the dust puff at the feet (Fx/DashFx), never the Shift dash's lines, streaks,
@@ -238,7 +300,7 @@ function FxController:DashZoom(seconds: number, power: number?)
 	end
 	local name = "HT_DashZoom"
 	RunService:UnbindFromRenderStep(name)
-	local baseFov = self._baseFov or (camera.FieldOfView - kickFov - dashFov - speedFov)
+	local baseFov = self._baseFov or (camera.FieldOfView - kickFov - dashFov - speedFov - pullFov)
 	self._baseFov = baseFov
 	local started = os.clock()
 	local peak = cfg.DashFovPunch * (1 + cfg.DashFovChargeBonus * math.clamp(power or 0, 0, 1))
@@ -250,12 +312,12 @@ function FxController:DashZoom(seconds: number, power: number?)
 		local t = os.clock() - started
 		if t >= seconds then
 			dashFov = 0
-			camera.FieldOfView = baseFov + kickFov + speedFov
+			camera.FieldOfView = baseFov + kickFov + speedFov + pullFov
 			RunService:UnbindFromRenderStep(name)
 			return
 		end
 		dashFov = peak * ease(t / DASH_ZOOM_IN_SECONDS) * ease((seconds - t) / (seconds * 0.6))
-		camera.FieldOfView = baseFov + kickFov + dashFov + speedFov
+		camera.FieldOfView = baseFov + kickFov + dashFov + speedFov + pullFov
 	end)
 end
 
@@ -274,10 +336,10 @@ function FxController:SetViewOffset(degrees: number)
 	then
 		return
 	end
-	local baseFov = self._baseFov or (camera.FieldOfView - kickFov - dashFov - speedFov)
+	local baseFov = self._baseFov or (camera.FieldOfView - kickFov - dashFov - speedFov - pullFov)
 	self._baseFov = baseFov
 	speedFov = degrees
-	camera.FieldOfView = baseFov + kickFov + dashFov + speedFov
+	camera.FieldOfView = baseFov + kickFov + dashFov + speedFov + pullFov
 end
 
 --- A puff of the propel's wind behind a punch thrown in the air, level with the body. It has no sound of
@@ -535,7 +597,7 @@ function FxController:CameraKick(size: number)
 	self._kick = { size = size, at = os.clock() }
 	local name = "HT_CameraKick"
 	RunService:UnbindFromRenderStep(name)
-	local baseFov = self._baseFov or (camera.FieldOfView - kickFov - dashFov - speedFov)
+	local baseFov = self._baseFov or (camera.FieldOfView - kickFov - dashFov - speedFov - pullFov)
 	self._baseFov = baseFov
 	local started = os.clock()
 	-- After the lock-on camera, which replaces the stock camera's view at Camera + 1.
@@ -543,7 +605,7 @@ function FxController:CameraKick(size: number)
 		local share = (os.clock() - started) / cfg.KickShakeSeconds
 		if share >= 1 then
 			kickFov = 0
-			camera.FieldOfView = baseFov + dashFov + speedFov
+			camera.FieldOfView = baseFov + dashFov + speedFov + pullFov
 			RunService:UnbindFromRenderStep(name)
 			return
 		end
@@ -555,7 +617,146 @@ function FxController:CameraKick(size: number)
 			0
 		)
 		kickFov = cfg.KickFovPunch * size * left
-		camera.FieldOfView = baseFov + kickFov + dashFov + speedFov
+		camera.FieldOfView = baseFov + kickFov + dashFov + speedFov + pullFov
+	end)
+end
+
+--- THE WALL PUSH-OFF (design/push-dash-restart/wall-push-off-plan-draft.md): the local body's push dash kicked off a
+--- wall at `at` (its face along `normal`), leaving along `way`, having met it at `arrival` studs/s. A soft pale ring
+--- of wind lying flat on the wall beside the body, sized by the arrival (Fx/WallPushFx; its switches are in
+--- MoveFxConfig), and a hard gust of sound. Only the pusher's own client sees it: the push-off has no remote.
+function FxController:WallPushOff(at: Vector3, normal: Vector3, way: Vector3, arrival: number?)
+	local mine = Players.LocalPlayer.Character
+	local root = mine and mine:FindFirstChild("HumanoidRootPart")
+	if mine and root and root:IsA("BasePart") then
+		pushedOffAt[mine] = os.clock()
+		local velocity = root.AssemblyLinearVelocity
+		local spec = {
+			at = at,
+			normal = normal,
+			from = root.Position,
+			way = way,
+			arrival = arrival or Vector3.new(velocity.X, 0, velocity.Z).Magnitude,
+		}
+		-- in its own thread: called from the movement step, so a cosmetic error can never stop the push-off
+		task.spawn(WallPushFx.play, spec)
+		Sfx.play("dash", root, PITCH_VARY, { pitch = 0.95, volume = 0.9, cut = 0.45 })
+		-- the body's kick (AnimController:PushOff): the leg on the wall's side after the turn pushes; a straight
+		-- reversal (the wall dead behind) pushes with the right
+		local flat = Vector3.new(way.X, 0, way.Z)
+		local right = if flat.Magnitude > 1e-3
+			then flat.Unit:Cross(Vector3.yAxis)
+			else Vector3.xAxis
+		local side = if (-normal):Dot(right) >= -1e-3 then "Right" else "Left"
+		Knit.GetController("AnimController"):PushOff(mine, side)
+	end
+	self:CameraKick(0.35)
+end
+
+--- A dash push turning hard (heading through Dash.TurnBurstDegrees inside Dash.TurnBurstSeconds, at
+--- Dash.TurnBurstSpeed or more): thin white rays along the floor from the feet and dust thrown flat round them
+--- (Fx/PushFloorFx). No band and no shockwave. AnimController sees the turn, for every fighter. `oldWay` is the
+--- heading before the turn: a wall close along it means a bounce, which plays nothing. `_degrees` is how far it
+--- turned (always about the trigger's, so it cannot grade the size).
+function FxController:TurnBurst(character: Model, _degrees: number, oldWay: Vector3)
+	if not switchOn(MoveFxConfig.TurnBurstOn) then
+		return
+	end
+	if os.clock() - (pushedAt[character] or -math.huge) > MoveFxConfig.TurnAfterPushSeconds then
+		return
+	end
+	if os.clock() - (pushedOffAt[character] or -math.huge) < MoveFxConfig.WallPushHoldsTurn then
+		return -- the turn of a wall push-off, which has its own look
+	end
+	local root = character:FindFirstChild("HumanoidRootPart")
+	if not root or not root:IsA("BasePart") then
+		return
+	end
+	local floor = FxKit.floorUnder(root.Position, 4.5, { character })
+	if not floor then
+		return
+	end
+	local before = Vector3.new(oldWay.X, 0, oldWay.Z)
+	if before.Magnitude > 0.01 then
+		local skip: { Instance } = CollectionService:GetTagged("HT_Combatant")
+		table.insert(skip, character)
+		local params = RaycastParams.new()
+		params.FilterType = Enum.RaycastFilterType.Exclude
+		params.FilterDescendantsInstances = skip
+		params.IgnoreWater = true
+		local wall =
+			workspace:Raycast(root.Position, before.Unit * MoveFxConfig.TurnWallReach, params)
+		if wall and math.abs(wall.Normal.Y) < 0.7 then
+			return -- a bounce off a wall, not a turn
+		end
+	end
+	local velocity = root.AssemblyLinearVelocity
+	local speed = Vector3.new(velocity.X, 0, velocity.Z).Magnitude
+	PushFloorFx.turn(
+		floor,
+		MoveFxScale.between(speed, CombatConfig.Dash.TurnBurstSpeed, MoveFxConfig.TurnFullSpeed)
+	)
+end
+
+--- A body come down hard (falling at least Movement.HardLandFallSpeed): a soft white ring flat on the floor, a pale
+--- splash under it and a ring of grey-white cloud placed round its edge that hangs (Fx/HardLandFx, restarted
+--- 2026-12-11 from the slam in mI8kcuIM4zA; its switch is MoveFxConfig.HardLand.On), sized by the fall.
+function FxController:HardLanding(character: Model, fall: number)
+	local root = character:FindFirstChild("HumanoidRootPart")
+	if not root or not root:IsA("BasePart") then
+		return
+	end
+	local _, show = MoveFxScale.ofSpeed(MoveFxConfig, fall)
+	-- The floor under the body, past every fighter and effect (a landing beside someone stays on the floor);
+	-- a body landing on a ledge's lip, its middle past the edge, still gets it at its feet.
+	local floor = FxKit.floorUnder(root.Position, 8, { character })
+		or root.Position - Vector3.yAxis * 3
+	local share = MoveFxScale.between(
+		fall,
+		CombatConfig.Movement.HardLandFallSpeed,
+		MoveFxConfig.HardLand.FullFall
+	)
+	task.spawn(HardLandFx.play, floor, share) -- its own thread: a fault in the look never stops the landing
+	if character == Players.LocalPlayer.Character then
+		self:CameraKick(0.25 * show)
+	end
+end
+
+--- THE PULL-BACK: a launching hit you are in widens the view for a moment (CombatConfig.Camera.PullBack*), so the
+--- throw reads at full size. Off with the screen-shake setting.
+function FxController:PullBack(share: number)
+	local camera = workspace.CurrentCamera
+	if not camera or Knit.GetController("MenuController"):GetSetting("shake") == false then
+		return
+	end
+	local character = Players.LocalPlayer.Character
+	if
+		camera.CameraType == Enum.CameraType.Scriptable
+		or (character and character:GetAttribute("HT_Ultimate") ~= nil)
+	then
+		return
+	end
+	local camCfg = (CombatConfig :: any).Camera
+	local seconds = camCfg.PullBackSeconds
+	local peak = camCfg.PullBackFov * math.clamp(share, 0, 1.5)
+	local name = "HT_PullBack"
+	RunService:UnbindFromRenderStep(name)
+	local baseFov = self._baseFov or (camera.FieldOfView - kickFov - dashFov - speedFov - pullFov)
+	self._baseFov = baseFov
+	local started = os.clock()
+	RunService:BindToRenderStep(name, Enum.RenderPriority.Camera.Value + 2, function()
+		local t = (os.clock() - started) / seconds
+		if t >= 1 then
+			pullFov = 0
+			camera.FieldOfView = baseFov + kickFov + dashFov + speedFov
+			RunService:UnbindFromRenderStep(name)
+			return
+		end
+		-- out fast (the first fifth), then eased home
+		local out = math.min(t / 0.2, 1)
+		local back = 1 - math.max(t - 0.2, 0) / 0.8
+		pullFov = peak * (1 - (1 - out) ^ 3) * back * back * (3 - 2 * back)
+		camera.FieldOfView = baseFov + kickFov + dashFov + speedFov + pullFov
 	end)
 end
 
@@ -638,6 +839,154 @@ local function floorLook(floor: RaycastResult): (Color3, Enum.Material, Texture?
 	local plain = floor.Material == Enum.Material.Plastic
 		or floor.Material == Enum.Material.SmoothPlastic
 	return colour, if plain then Enum.Material.Slate else floor.Material, nil
+end
+
+local stuckShown: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
+local WALL_EDGE_PROBE = 0.95 -- the rim probes look at this share of the crater's radius: its spikes' reach
+
+-- Rays from a little off the wall into it: does `hit` stay the same face at `point`?
+local function onFace(point: Vector3, normal: Vector3, params: RaycastParams): RaycastResult?
+	local look = MoveFxConfig.WallStick
+	local hit = workspace:Raycast(
+		point + normal * look.RimProbeOut,
+		-normal * (look.RimProbeOut + look.RimProbeDepth),
+		params
+	)
+	if hit and hit.Normal:Dot(normal) > 0.8 then
+		return hit
+	end
+	return nil
+end
+
+-- How many of the crater's eight rim points (at `radius` round `centre`) miss the wall's face.
+local function rimMisses(
+	centre: Vector3,
+	normal: Vector3,
+	up: Vector3,
+	radius: number,
+	params: RaycastParams
+): number
+	local right = up:Cross(normal)
+	local misses = 0
+	for i = 0, 7 do
+		local angle = i * math.pi / 4
+		local point = centre + (up * math.cos(angle) + right * math.sin(angle)) * radius
+		if not onFace(point, normal, params) then
+			misses += 1
+		end
+	end
+	return misses
+end
+
+--- THE WALL STICK (design/push-dash-restart/wall-stick-plan-draft.md, from ox-UqSuAV4w 3:50.867-3:55.833): a knocked
+--- body held in the wall it hit at `at` (the wall's face along `normal`), having met it at `speed` studs/s. The wall is
+--- broken round it: a dark round crater with a ragged lip in the wall's own colour and the wall's flakes hanging in
+--- the air (Fx/WallStickFx; its switch is MoveFxConfig.WallStick.On), the body pressed in by its own clip when it has
+--- one (AnimController:WallStuck), a heavy thud and a camera kick. Shown once per stick, whoever says so first (the
+--- body's own client at once, everyone else from the server's WallStuck).
+function FxController:WallStick(character: Model, at: Vector3, normal: Vector3, speed: number?)
+	local now = os.clock()
+	local knock = CombatConfig.Knock
+	if now - (stuckShown[character] or -math.huge) < knock.WallStickSeconds then
+		return
+	end
+	stuckShown[character] = now
+	-- the pressed-in pose: a body clip, not a look layer (skipped while it has no id)
+	task.spawn(function()
+		Knit.GetController("AnimController"):WallStuck(character, knock.WallStickSeconds)
+	end)
+	-- the look, in its own thread: a cosmetic fault never touches the hold
+	task.spawn(function()
+		local look = MoveFxConfig.WallStick
+		if (look.On or 0) < 0.5 or normal.Magnitude < 0.5 then
+			return
+		end
+		local n = normal.Unit
+		if math.abs(n.Y) > 0.95 then
+			return -- not a wall
+		end
+		local up = (Vector3.yAxis - n * n.Y).Unit -- world up laid flat on the wall's face
+		local centre = at + up * look.Lift
+		local params = RaycastParams.new()
+		params.FilterType = Enum.RaycastFilterType.Exclude
+		local skip: { Instance } = CollectionService:GetTagged("HT_Combatant")
+		local own = workspace:FindFirstChild("HT_WallStickFx")
+		if own then
+			table.insert(skip, own)
+		end
+		params.FilterDescendantsInstances = skip
+		params.RespectCanCollide = true
+		params.IgnoreWater = true
+		local face = onFace(centre, n, params)
+		if face then
+			centre = face.Position -- on the face itself, a sloped wall's included
+		end
+		local size, shown = MoveFxScale.ofSpeed(
+			WallStickLook.band(knock, CombatConfig.Punch, look),
+			speed or knock.WallStickSpeed
+		)
+		-- the crater fitted above the floor (a round crater cut flat by the floor reads as a stain)
+		-- (looked for just off the face, so the ray never grazes the wall)
+		local floor = FxKit.floorUnder(centre + n * 0.5, 12, { character })
+		local height = if floor then (centre.Y - floor.Y) / math.max(up.Y, 0.3) else nil
+		local diameter = WallStickLook.fit(
+			if height then height else 0,
+			if height then 0 else nil,
+			look.Diameter * size,
+			look.FloorClear,
+			look.MinDiameter
+		)
+		-- the rim must lie on the wall: a pillar, a wall's end or a window shrinks it once, then skips it
+		if diameter and face then
+			if
+				rimMisses(centre, n, up, diameter / 2 * WALL_EDGE_PROBE, params) > look.RimMissMax
+			then
+				diameter *= look.ShrinkStep
+				if
+					diameter < look.MinDiameter
+					or rimMisses(centre, n, up, diameter / 2 * WALL_EDGE_PROBE, params)
+						> look.RimMissMax
+				then
+					diameter = nil
+				end
+			end
+		elseif not face then
+			diameter = nil
+		end
+		-- the wall's own colour, darkened by the colour rule
+		local wall, textured, painted = ROCK, false, false
+		if face then
+			wall = floorLook(face)
+			local part = face.Instance
+			if part:IsA("BasePart") then
+				painted = paintedColour(part, face.Position) ~= nil
+				textured = part:FindFirstChildWhichIsA("Texture") ~= nil
+					or part:FindFirstChildWhichIsA("Decal") ~= nil
+			end
+		end
+		local lip, flake = WallStickFx.colours(wall, textured, painted)
+		local camera = workspace.CurrentCamera
+		WallStickFx.show({
+			centre = centre,
+			normal = n,
+			up = up,
+			diameter = diameter,
+			size = size,
+			shown = shown,
+			lip = lip,
+			flake = flake,
+			hold = knock.WallStickSeconds,
+			camera = if camera then camera.CFrame.Position else nil,
+		})
+	end)
+	local root = character:FindFirstChild("HumanoidRootPart")
+	if root and root:IsA("BasePart") then
+		hitSound(root, 90)
+	end
+	local camera = workspace.CurrentCamera
+	if camera and (camera.CFrame.Position - at).Magnitude < 80 then
+		self:CameraKick(0.6)
+	end
 end
 
 -- The floor's grass detail on a piece's top face (or none): one Texture per pooled piece, reused.
@@ -960,11 +1309,13 @@ function FxController:KitMove(character: Model, skillId: string, direction: Vect
 		Sfx.play("dash", root, PITCH_VARY, { pitch = 0.7, volume = 0.9, cut = 0.5 })
 		Sfx.play("bump", root, 0, { pitch = 0.7, volume = 0.7 })
 	elseif skillId == "Pounce" then
-		-- The landing's slam is shown when the server says it landed (KitLanded).
+		-- The landing's slam is shown when the server says it landed (KitLanded), so it is no plain hard landing.
+		Knit.GetController("AnimController"):OwnLanding(character)
 		BeastFx.pounce(root, way, 0.5)
 		Sfx.play("swing_heavy", root, PITCH_VARY, { pitch = 1.2, volume = 0.8 })
 		Sfx.play("propel", root, PITCH_VARY, { pitch = 0.9, volume = 0.6 })
 	elseif skillId == "Flip" then
+		Knit.GetController("AnimController"):OwnLanding(character) -- it lands with its own look (TricksterFx.land)
 		TricksterFx.flip(root, 0.5)
 		Sfx.play("dash", root, PITCH_VARY, { pitch = 1.6, volume = 0.7, cut = 0.35 })
 		whenLanded(character, root, function(at)
@@ -1253,6 +1604,10 @@ function FxController:KnitInit()
 	task.spawn(StepBurstFx.preload)
 	task.spawn(ClashFx.preload)
 	task.spawn(AirFx.preload)
+	task.spawn(HardLandFx.preload)
+	task.spawn(PushFloorFx.preload)
+	task.spawn(WallPushFx.preload)
+	task.spawn(WallStickFx.preload)
 	task.spawn(DrawnImpact.preload) -- the ultimate's drawn impact frames (kits-8c: first-shown images drew blank)
 end
 
@@ -1383,6 +1738,47 @@ function FxController:KnitStart()
 					end
 				end
 			end)
+		end
+		-- THE WALL STICK, for everyone else. The body's own client has already shown it, so its own body's broadcast
+		-- is ignored (no timing can show it twice). Anyone else's is shown when this viewer's copy of the body reaches
+		-- the wall (it lags the server's), behind the body as this viewer sees it.
+		local wallStuck = Net.client("WallStuck")
+		if wallStuck then
+			wallStuck.OnClientEvent:Connect(
+				function(character: any, at: any, normal: any, speed: any)
+					if
+						typeof(character) ~= "Instance"
+						or not character:IsA("Model")
+						or typeof(at) ~= "Vector3"
+						or typeof(normal) ~= "Vector3"
+						or normal.Magnitude < 0.5
+						or character == Players.LocalPlayer.Character
+					then
+						return
+					end
+					local knock = CombatConfig.Knock
+					local arriving = if type(speed) == "number" and speed == speed
+						then math.clamp(speed, 0, 200)
+						else knock.WallStickSpeed
+					local n = normal.Unit
+					local started = os.clock()
+					while os.clock() - started < 0.35 do
+						local root = character:FindFirstChild("HumanoidRootPart")
+						if not root or not root:IsA("BasePart") or not character.Parent then
+							break
+						end
+						local off = (root.Position - at):Dot(n)
+						if off <= knock.WallStickGap + 0.6 then
+							at = root.Position - n * off
+							break
+						end
+						task.wait()
+					end
+					if character.Parent then
+						self:WallStick(character, at, normal, arriving)
+					end
+				end
+			)
 		end
 		local landed = Net.client("KitLanded")
 		if landed then

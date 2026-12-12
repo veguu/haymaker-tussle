@@ -83,6 +83,120 @@ function Moves.dashExit(
 	return math.min(math.max(own, kept, runSpeed * (cfg.BoostExit or 1)), most)
 end
 
+-- THE PUSH DASH (design/push-dash-plan.md, 2026-12-07). The owner: "the dash shouldnt be a speed boost, but
+-- rather a PUSH in the direction you are going as if you were suddenly propelled. the propulsion must be heavy and
+-- also controllable." A dash ADDS speed to the body along its travel; from there the body carries it like any
+-- running body (the keys steer and brake it) while a drag that is heavier the faster it goes takes it back to a run.
+
+--- The speed a push takes a body to. Running (`speed` above zero and `standing` false): the push is added to the
+--- speed it has, never past `cfg.PushMax` (but a body already faster than that keeps its own speed). From rest:
+--- `cfg.StandingPush`.
+function Moves.pushSpeed(cfg: any, speed: number, standing: boolean): number
+	local real = if isFinite(speed) then math.max(speed, 0) else 0
+	if standing then
+		return math.max(cfg.StandingPush, real)
+	end
+	return math.max(math.min(real + cfg.Push, cfg.PushMax), real)
+end
+
+--- How fast a pushed body sheds speed, in studs/s per second, going `speed` with a running speed of `run`:
+--- `cfg.Drag` plus `cfg.DragPerSpeed` for every stud/s above the run. Heavy at the top, a glide near the run.
+function Moves.pushDrag(cfg: any, speed: number, run: number): number
+	local over = if isFinite(speed) and isFinite(run) then math.max(speed - run, 0) else 0
+	return cfg.Drag + cfg.DragPerSpeed * over
+end
+
+--- Seconds for a pushed body (keys held along its travel, so only the drag acts) to fall from `from` to `to`,
+--- both above the run. Closed form of dv/dt = -(Drag + DragPerSpeed * (v - run)). 0 when `to` is not below `from`.
+function Moves.pushSeconds(cfg: any, from: number, to: number, run: number): number
+	if not (isFinite(from) and isFinite(to) and isFinite(run)) or to >= from then
+		return 0
+	end
+	local a, k = cfg.Drag, cfg.DragPerSpeed
+	local u0, u1 = math.max(from - run, 0), math.max(to - run, 0)
+	if k <= 1e-6 then
+		return if a > 0 then (u0 - u1) / a else math.huge
+	end
+	return math.log((u0 + a / k) / (u1 + a / k)) / k
+end
+
+--- How far a pushed body travels while it falls from `from` to `to` (keys held along its travel): what the push
+--- adds on top of the run, plus the run itself over that time.
+function Moves.pushDistance(cfg: any, from: number, to: number, run: number): number
+	local t = Moves.pushSeconds(cfg, from, to, run)
+	local a, k = cfg.Drag, cfg.DragPerSpeed
+	local u0 = math.max(from - run, 0)
+	local over: number
+	if k <= 1e-6 then
+		over = u0 * t - 0.5 * a * t * t
+	else
+		-- u(t) = (u0 + a/k) e^(-kt) - a/k
+		over = (u0 + a / k) * (1 - math.exp(-k * t)) / k - (a / k) * t
+	end
+	return run * t + math.max(over, 0)
+end
+
+--- THE WALL PUSH-OFF: a pushed body going `speed` (its push's top `pushTo`) has met a wall whose face points along
+--- (normalX, normalZ) (out of the wall, toward the body), with the keys held along (inputX, inputZ). It is pushed
+--- off the wall the way the keys point if they point away from it by at least `cfg.WallPushMinDot`: returns the
+--- new direction and speed. Nil when the keys don't point away (the wall simply stops it).
+function Moves.wallPushOff(
+	cfg: any,
+	speed: number,
+	pushTo: number,
+	normalX: number,
+	normalZ: number,
+	inputX: number,
+	inputZ: number
+): (number?, number?, number?)
+	if not (isFinite(inputX) and isFinite(inputZ) and isFinite(normalX) and isFinite(normalZ)) then
+		return nil, nil, nil
+	end
+	local length = math.sqrt(inputX * inputX + inputZ * inputZ)
+	local wall = math.sqrt(normalX * normalX + normalZ * normalZ)
+	if length < 0.1 or wall < 0.001 then
+		return nil, nil, nil
+	end
+	local dx, dz = inputX / length, inputZ / length
+	local away = (dx * normalX + dz * normalZ) / wall
+	if away < cfg.WallPushMinDot then
+		return nil, nil, nil
+	end
+	local fast =
+		math.max(if isFinite(speed) then speed else 0, if isFinite(pushTo) then pushTo else 0)
+	return dx, dz, fast * cfg.WallPushKeep
+end
+
+--- THE WALL STICK: does a knocked body going (knockX, knockZ) stay in a wall whose face points along
+--- (normalX, normalZ)? Only fast enough (`cfg.WallStickSpeed`) and head-on enough (`cfg.WallStickFacing`).
+function Moves.wallSticks(
+	cfg: any,
+	knockX: number,
+	knockZ: number,
+	normalX: number,
+	normalZ: number
+): boolean
+	if not (isFinite(knockX) and isFinite(knockZ) and isFinite(normalX) and isFinite(normalZ)) then
+		return false
+	end
+	local speed = math.sqrt(knockX * knockX + knockZ * knockZ)
+	local wall = math.sqrt(normalX * normalX + normalZ * normalZ)
+	if speed < cfg.WallStickSpeed or wall < 0.001 then
+		return false
+	end
+	local into = -(knockX * normalX + knockZ * normalZ) / (speed * wall)
+	return into >= cfg.WallStickFacing
+end
+
+--- A HARD LANDING: the share of its running speed a body keeps on landing while falling at `fallSpeed`
+--- (studs/s, positive down). `cfg` is CombatConfig.Movement.
+function Moves.landingKeep(cfg: any, fallSpeed: number): number
+	if not isFinite(fallSpeed) or fallSpeed < cfg.HardLandFallSpeed then
+		return 1
+	end
+	return cfg.HardLandKeep
+end
+
 --- A dash's length once a wall `wallDistance` studs along it is counted (nil: nothing in the way). It stops
 --- `margin` short of the wall and never goes backwards.
 function Moves.clipDash(distance: number, wallDistance: number?, margin: number): number

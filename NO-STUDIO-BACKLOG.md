@@ -23,6 +23,9 @@ How sessions use it:
 (empty: the owner adds items here)
 
 ## Suggested by sessions
+- (push-dash, 2026-12-12) Bots are not carried forward by the HardLand crouch rise (their roots belong to the server), so their front foot slides back about 1.45 studs; carry bot roots on the server.
+- (push-dash, 2026-12-12) Fill bots lost the dash/punch combo links in the merge with the new bot brain (DummyService); decide whether they should have them.
+- (push-dash, 2026-12-12) Studio: real-speed films of all six push-dash pieces (the 12-12 visit only got 3-8 fps with four windows open); check the merged landing cloud and the shorter pull-back.
 
 - (Flashover, 2026-12-11) Redo Flashover's effects and sounds from R6 refs (all ultimate cues are off: `CUES_ON = false` in Fx/UltimateFx.luau); the owner disliked the vibrating bed sound and the knockback effect.
 - (Flashover, 2026-12-11) Redo the Haymaker ultimate (owner: "the haymaker which we gotta redo"); its effects and sounds are off too, and its target still somersaults (flightTurn default 360).

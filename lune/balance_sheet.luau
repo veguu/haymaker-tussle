@@ -353,6 +353,140 @@ do
 	say()
 end
 
+-- THE CANCEL ROUTES (design/flow-plan.md, built 2026-12-06): what the hit-confirm cancel and the dash's end cut give.
+-- A landed punch's recovery may be cut by a dash, a jump or a kit skill (Input.HitCancels); a kit skill may cut a
+-- plain dash from part way through its flight (Input.DashEndCancels). Worked for the plain class, from the moment of
+-- contact. "Knock left" is how fast the victim is still sliding when the follow-up could land at once; a skill landing
+-- then adds its launch to that, up to the stacking limit (Movement.KnockbackMaxSpeed, Core/Momentum.applyKnock).
+local function skillsWorn(): {
+	{
+		kit: string,
+		key: string,
+		id: string,
+		cooldown: number,
+		launch: number,
+	}
+}
+	local found = {}
+	for _, kitName in A.Order do
+		local kit = A.Kits[kitName]
+		for _, slot in { { "attack", "R" }, { "mobility", "T" } } do
+			local id = kit and kit[slot[1]] and kit[slot[1]].id
+			local entry = id and C.Specials[id]
+			if entry then
+				found[#found + 1] = {
+					kit = kitName,
+					key = slot[2],
+					id = id,
+					cooldown = entry.Cooldown or 0,
+					launch = math.max(entry.Launch or 0, entry.LastLaunch or 0),
+				}
+			end
+		end
+	end
+	return found
+end
+do
+	local hitCancels: any = C.Input.HitCancels or {}
+	local dashEnd: any = C.Input.DashEndCancels or {}
+	local plain = Moves.class(C.Classes, nil)
+	local cap: number = MOVE.KnockbackMaxSpeed
+	local strongest = 0
+	for _, skill in skillsWorn() do
+		strongest = math.max(strongest, math.min(skill.launch, RULES.SkillLaunchCeiling))
+	end
+	say("## The cancel routes")
+	say()
+	say(
+		`A landed punch may be cut by: {table.concat(
+			(function()
+				local names = {}
+				for name, on in hitCancels do
+					if on == true then
+						names[#names + 1] = name
+					end
+				end
+				table.sort(names)
+				return names
+			end)(),
+			", "
+		)}. Each still costs that move's own cooldown (dash {f2(C.Dash.Cooldown)} s, jump {f2(
+			game_.Jump.Cooldown
+		)} s and only from the floor, each kit skill its own), and only a kit skill skips the punch's cooldown.`
+	)
+	say()
+	local rows = {}
+	for _, row in rowsFor(plain) do
+		local kind: any = row.kind
+		local outcome = Moves.classOutcome(
+			plain,
+			HitRules.outcome(RULES, kind, row.step, HITS, row.speed),
+			RULES.LaunchCeiling
+		)
+		local timing = HitRules.timing(C.Timing, kind, row.step, HITS)
+		local _, recoveryPace = HitRules.pace(plain, kind, false, row.step)
+		local free = timing.active + (timing.recovery + timing.extra) * recoveryPace
+		local knockAt = function(t: number): number
+			return math.max(0, outcome.launch - DECAY * t)
+		end
+		local stacked = function(t: number): number
+			return math.min(cap, knockAt(t) + strongest)
+		end
+		rows[#rows + 1] = {
+			row.name,
+			f2(outcome.hitstun),
+			f2(free),
+			"0.00",
+			"+" .. f2(free),
+			if outcome.launch > 0 then f0(knockAt(free)) else "-",
+			if outcome.launch > 0 then f0(knockAt(0)) else "-",
+			f0(stacked(free)),
+			f0(stacked(0)),
+		}
+	end
+	table_({
+		"Punch landed",
+		"Victim stunned s",
+		"Attacker free after s",
+		"With a cancel s",
+		"Gained s",
+		"Knock left, no cancel",
+		"Knock left, cancel",
+		"With the strongest skill, no cancel",
+		"With the strongest skill, cancel",
+	}, rows)
+	say(
+		`The strongest kit skill worn today launches {f0(strongest)} (the skills' ceiling is {f0(
+			RULES.SkillLaunchCeiling
+		)}); the stacking limit is {f0(cap)}, so no route carries a body faster than that.`
+	)
+	say()
+	-- The dash's end: a kit skill from `share` of the flight, in place of after the flight and its recovery.
+	local share = dashEnd.Skill
+	local _, flight = Moves.standingDash(C.Dash)
+	if type(share) == "number" then
+		local cutAt = flight * share
+		local plainAt = flight + Endlag.recovery(Endlag.with(game_.Endlag, A.Endlag), "Dash")
+		say(
+			`A kit skill may cut a standing dash ({f2(flight)} s of flight) from {f2(cutAt)} s in, where it used to wait {f2(
+				plainAt
+			)} s for the flight and its recovery: {f2(plainAt - cutAt)} s sooner.`
+		)
+		say()
+	end
+	local skillRows = {}
+	for _, skill in skillsWorn() do
+		skillRows[#skillRows + 1] = {
+			skill.kit,
+			skill.key,
+			skill.id,
+			f2(skill.cooldown),
+			if skill.launch > 0 then f0(skill.launch) else "-",
+		}
+	end
+	table_({ "Kit", "Key", "Skill", "Its own cooldown s", "Launch" }, skillRows)
+end
+
 -- THE KITS' SKILLS: every number each one is set to. (Their strength is not multiplied by the class: SpecialService
 -- hands the settings to CombatService:Strike as they are.)
 local function numbers(entry: any): string

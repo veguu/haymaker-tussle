@@ -145,6 +145,9 @@ export type Flight = {
 	-- With a taper the speed is a curve (Moves.dashSpeedAt): most of the push at the start, easing down to
 	-- exitSpeed, covering the same distance in the same time. Without one it is `speed` throughout.
 	taper: number?,
+	-- A plain dash: a kit skill may cut what is left of it (CutDash, Input.DashEndCancels), and `cut` asks for that.
+	cuttable: boolean?,
+	cut: boolean?,
 	behind: number?, -- never closer than this to a fighter ahead: it follows them instead of running through
 	-- With `behind`: waiting a step behind that fighter is not "blocked" (a carry the server starts late, the Claw
 	-- Drag); the flight goes on until its distance or its seconds are used up.
@@ -365,6 +368,13 @@ function MovementController:_bind(
 	local airSeconds = 0 -- how long since the floor
 	local pushX, pushZ = 0, 0 -- what punches thrown in the air are still pushing with
 	local pushGraceUntil = 0
+	-- THE WALL PUSH-OFF: how many this push dash has left (Dash.WallPushes). THE WALL STICK: held in a wall until
+	-- `untilAt`, where it hit. A HARD LANDING reads the last step's falling speed (a landing step has already lost it).
+	local pushOffsLeft = 0
+	local stuck: { untilAt: number, at: CFrame }? = nil
+	local prevFall = 0
+	local wasInAir = false
+	local wallStuckRemote = Net.client("WallStuckRequest")
 	local lift = 0 -- a punch's small lift, waiting for this step's velocity
 	local punchRequested = false
 	local punchIsUppercut = false -- only an uppercut gives the falling lift
@@ -848,6 +858,23 @@ function MovementController:_bind(
 	self._flying = function(): boolean
 		return flight ~= nil
 	end
+	self._cutDash = function()
+		if flight and flight.cuttable then
+			flight.cut = true
+		end
+		state = Momentum.endPush(state) -- a push dash too: back to the running speed
+	end
+	-- THE PUSH DASH (design/push-dash-plan.md): speed added along `dir`, then carried by the ordinary step, where
+	-- the keys steer and brake it and its drag takes it back to the run. It replaces any flight already running.
+	self._push = function(dir: Vector3, spec: Momentum.Push)
+		endFlight("knocked")
+		glide = nil
+		lunge = nil
+		state = Momentum.push(state, dir.X, dir.Z, spec)
+		pushOffsLeft = (CombatConfig :: any).Dash.WallPushes
+		-- the body needs a moment to catch up with the push going in: that is not a wall
+		pushGraceUntil = os.clock() + (CombatConfig :: any).Dash.PushOnset + PUSH_GRACE_SECONDS
+	end
 	self._shaped = function(): boolean
 		return flight ~= nil and flight.shape ~= nil
 	end
@@ -906,7 +933,8 @@ function MovementController:_bind(
 		self._keysAim = nil
 		self._jump, self._fly, self._flying, self._aimSpot, self._facing = nil, nil, nil, nil, nil
 		self._shaped = nil
-		self._launch, self._dive, self._diving = nil, nil, nil
+		self._launch, self._dive, self._diving, self._cutDash = nil, nil, nil, nil
+		self._push = nil
 	end)
 
 	-- BUMPS, the instant they happen (BumpPredict): in a round, this client watches its own body against
@@ -990,6 +1018,31 @@ function MovementController:_bind(
 		end
 		local grounded = humanoid.FloorMaterial ~= Enum.Material.Air
 		local hud = self.Hud
+		local fallNow = -root.AssemblyLinearVelocity.Y
+		local fellAt = math.max(prevFall, fallNow)
+		prevFall = fallNow
+		-- A HARD LANDING, however the body came to be falling (a jump, a ledge, a launch): a beat in a crouch, half
+		-- the running speed gone (Moves.landingKeep). (It sat in the jump's own landing first, and a fall off a ledge
+		-- kept all its speed: found in play, 2026-12-07.)
+		if grounded and wasInAir then
+			local keep = Moves.landingKeep(CombatConfig.Movement, fellAt)
+			if keep < 1 then
+				local crouched = table.clone(state)
+				crouched.speed = state.speed * keep
+				crouched.push = nil
+				state = crouched
+			end
+		end
+		wasInAir = not grounded
+		-- Stuck in a wall by a knock: held where it hit, then it drops (CombatConfig.Knock.WallStick*).
+		if stuck then
+			if os.clock() < stuck.untilAt and humanoid.Health > 0 then
+				root.AssemblyLinearVelocity = Vector3.zero
+				root.CFrame = stuck.at
+				return
+			end
+			stuck = nil
+		end
 		local flatVelocity = root.AssemblyLinearVelocity
 		hud.speed = Vector3.new(flatVelocity.X, 0, flatVelocity.Z).Magnitude
 		if Players.LocalPlayer:GetAttribute("HT_NoCooldowns") == true then
@@ -1279,7 +1332,7 @@ function MovementController:_bind(
 			and not rooted
 			and not jumping
 			and now >= jumpReadyAt
-			and not Knit.GetController("EndlagController"):IsBusy()
+			and not Knit.GetController("EndlagController"):IsBusyFor("Jump") -- a landed punch lets it through, as on the server
 		then
 			-- An ordinary jump: up, and forward with the speed you had. Not while still
 			-- recovering from another move (Core/Endlag).
@@ -1507,7 +1560,9 @@ function MovementController:_bind(
 			local reason: string? = nil
 			-- an air dive touching down, or a glide that has come back down to the floor
 			local comesDown = f.landEnds or (rising ~= nil and rising < 0)
-			if comesDown and grounded and f.t >= GLIDE_LAND_SECONDS then
+			if f.cut then
+				reason = "cut" -- a kit skill took over the rest of a dash: it ends here, at its exit speed
+			elseif comesDown and grounded and f.t >= GLIDE_LAND_SECONDS then
 				reason = "landed"
 			elseif travelled >= f.distance - 0.5 or f.t >= f.seconds then
 				reason = "arrived"
@@ -1999,6 +2054,83 @@ function MovementController:_bind(
 			l.lastAt = now
 			lungeX, lungeZ = l.x, l.z
 		end
+		-- THE WALL PUSH-OFF (Core/Moves.wallPushOff): a push dash still fast that meets a wall, with the keys
+		-- pointing away from it, is pushed off it that way.
+		-- (It looks where the body is really going: turning the keys away steers the heading off the wall before the
+		-- body gets there, and holding them brakes the push's own speed. Found in play, 2026-12-07.)
+		local dashCfg = (CombatConfig :: any).Dash
+		local pushing = state.push
+		local realFlat = root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)
+		local goingSpeed = math.max(state.speed, realFlat.Magnitude)
+		if
+			pushing
+			and pushing.carried
+			and pushOffsLeft > 0
+			and (dashCfg.WallPushOn or 0) >= 0.5
+			and goingSpeed >= pushing.run * dashCfg.PushFastShare
+		then
+			local going = if realFlat.Magnitude > 1
+				then realFlat.Unit
+				else Vector3.new(state.headingX, 0, state.headingZ)
+			local ahead = going * (dashCfg.WallPushReach + goingSpeed * dt)
+			local hit = workspace:Raycast(root.Position, ahead, solidParams())
+			if hit and math.abs(hit.Normal.Y) < 0.5 then
+				local dx, dz, speed = Moves.wallPushOff(
+					dashCfg,
+					goingSpeed,
+					pushing.to,
+					hit.Normal.X,
+					hit.Normal.Z,
+					inputX,
+					inputZ
+				)
+				if dx and dz and speed then
+					pushOffsLeft -= 1
+					state = Momentum.push(state, dx, dz, {
+						to = speed,
+						rate = speed / math.max(dashCfg.PushOnset, 1 / 240),
+						run = pushing.run,
+						drag = pushing.drag,
+						perSpeed = pushing.perSpeed,
+					})
+					pushGraceUntil = now + dashCfg.PushOnset + PUSH_GRACE_SECONDS
+					fx:WallPushOff(hit.Position, hit.Normal, Vector3.new(dx, 0, dz), goingSpeed)
+					wantX, wantZ = Momentum.velocity(state, travelShare)
+				end
+			end
+		end
+		-- THE WALL STICK (Core/Moves.wallSticks): a knock fast and head-on into a wall holds the body in it.
+		do
+			local knockCfg = (CombatConfig :: any).Knock
+			local kx, kz = state.knockX or 0, state.knockZ or 0
+			local ks = math.sqrt(kx * kx + kz * kz)
+			if ks >= knockCfg.WallStickSpeed then
+				local hit = workspace:Raycast(
+					root.Position,
+					Vector3.new(kx, 0, kz) / ks * (knockCfg.WallStickReach + ks * dt),
+					solidParams()
+				)
+				if
+					hit
+					and math.abs(hit.Normal.Y) < 0.5
+					and Moves.wallSticks(knockCfg, kx, kz, hit.Normal.X, hit.Normal.Z)
+				then
+					state = Momentum.stopped(state)
+					-- pressed against the wall's face, not held where the ray first saw it (4 studs short: found in play)
+					local flatHit = Vector3.new(hit.Position.X, root.Position.Y, hit.Position.Z)
+					stuck = {
+						untilAt = now + knockCfg.WallStickSeconds,
+						at = root.CFrame.Rotation + flatHit + hit.Normal * knockCfg.WallStickGap,
+					}
+					fx:WallStick(character, hit.Position, hit.Normal, ks)
+					if wallStuckRemote then
+						wallStuckRemote:FireServer()
+					end
+					wantX, wantZ = 0, 0
+					steerX, steerZ, pushX, pushZ, lungeX, lungeZ = 0, 0, 0, 0, 0, 0
+				end
+			end
+		end
 		local totalX, totalZ = wantX + steerX + pushX + lungeX, wantZ + steerZ + pushZ + lungeZ
 		local wanted = math.sqrt(totalX * totalX + totalZ * totalZ)
 		if
@@ -2134,6 +2266,26 @@ end
 
 function MovementController:IsFlying(): boolean
 	return self._flying ~= nil and self._flying()
+end
+
+--- A kit skill has taken over the end of a plain dash (design/flow-plan.md rule C3): what is left of the dash's flight
+--- ends on the next step, at its exit speed, as an arrival would. Any other flight (a slam, a skill's own) is untouched.
+function MovementController:CutDash()
+	if self._cutDash then
+		self._cutDash()
+	end
+end
+
+--- A push dash along `dir` (flat): Momentum.push. False when there is no body.
+function MovementController:Push(dir: Vector3, spec: Momentum.Push): boolean
+	if FeelTap.on then
+		FeelTap.note("push", { to = spec.to, run = spec.run })
+	end
+	if self._push then
+		self._push(dir, spec)
+		return true
+	end
+	return false
 end
 
 --- Is the body in a kit's Q move (a flight with its own shape, Core/QShape)? Its view follows its own speed, not the

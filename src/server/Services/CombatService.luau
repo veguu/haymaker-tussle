@@ -97,9 +97,7 @@ type PunchRecord = {
 	lastComboHit: number?, -- when a punch of the string was last over, landed or not
 	restUntil: number?, -- the string rest: no punch of the M1 family before this (Combat.stringRestEnds)
 	refused: number,
-	holdAt: number?, -- when the server saw this player press M1 down (the punch goes on release)
-	released: HitRules.Released?, -- the last M1 let go: how long it was held, and when
-	holdBucket: Combat.Bucket, -- presses have their own limit: a fast clicker's never use up the punches'
+	holdBucket: Combat.Bucket, -- the "refused" answers to a flood have their own limit, so a flood isn't answered either
 	sent: number, -- how many punches this client has asked for, the same count it keeps itself
 	answering: number?, -- the one being answered now
 	chargeAt: number?, -- when the server saw this player start charging their attack skill
@@ -170,6 +168,8 @@ local botLastSwing: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: 
 local botSteps: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
 local botLastComboHit: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
 local botRestUntil: { [Model]: number? } = setmetatable({}, { __mode = "k" }) :: any -- the string rest (Combat.stringRestEnds)
+-- When a bot's last swing landed (os.clock()), nil after one that missed: its brain answers the opening (Core/BotBrain).
+local botLandedAt: { [Model]: number? } = setmetatable({}, { __mode = "k" }) :: any
 -- When a punch last landed between two fighters, either way round. A bump on the same pair at the same
 -- impact gives way to it (KnockbackService).
 local pairHits: { [Model]: { [Model]: number } } = setmetatable({}, { __mode = "k" }) :: any
@@ -643,6 +643,9 @@ local function finishPunch(self: any, punch: Punch)
 		end
 	end
 	sendResult(self, punch, if punch.hits > 0 then "hit" else "miss")
+	if not punch.player then
+		botLandedAt[punch.attacker] = if punch.hits > 0 then os.clock() else nil
+	end
 	if punch.hits > 0 then
 		Knit.GetService("StaggerService"):Relieve(punch.attacker)
 		-- It landed: the endlag is cut from the whiff's to the hit's.
@@ -1078,11 +1081,6 @@ function CombatService:MarkHit(target: Model)
 	-- Getting hit cancels an attack skill being charged.
 	local hitPlayer = Combatants.playerOf(target)
 	local hitRecord = hitPlayer and records[hitPlayer]
-	-- ... and a punch being held: its release is then a plain tap.
-	if hitRecord then
-		hitRecord.holdAt = nil
-		hitRecord.released = nil
-	end
 	if hitRecord and hitRecord.chargeAt then
 		hitRecord.chargeAt = nil
 		hitRecord.chargeCancelled = true
@@ -1156,17 +1154,6 @@ function CombatService:CanSwing(player: Player, attacker: Model, now: number): b
 		and not Knit.GetService("KickService"):IsBusy(attacker)
 end
 
---- This player let M1 go (MoveService hears every key): the hold ends HERE, however long the punch then waits in
---- their queue before it is asked for.
-function CombatService:M1Released(player: Player)
-	local record = recordFor(player)
-	if record.holdAt then
-		local now = os.clock()
-		record.released = { held = now - record.holdAt, at = now }
-		record.holdAt = nil
-	end
-end
-
 --- Tells a player their swing was refused, so the one their client already showed stops.
 function CombatService:RefuseSwing(player: Player, attacker: Model)
 	self._punchResult:FireClient(player, attacker, "refused")
@@ -1175,8 +1162,9 @@ end
 --- A rework move's swing, thrown for MoveService once it has checked the keys: the uppercut (`side`
 --- "Uppercut", with a `power`), or a dash punch's strike (a punch side with a `kind` and an `outcome`).
 --- It is a swing like any other from here: the same hit checks, block, counter and Bloodlust.
+--- `player` is nil for a bot's (design/bot-links-plan.md): its string starts over, as a player's does.
 function CombatService:ThrowMove(
-	player: Player,
+	player: Player?,
 	attacker: Model,
 	side: string,
 	windup: number,
@@ -1186,14 +1174,17 @@ function CombatService:ThrowMove(
 	since: number? -- when its own player threw it, if this server waited (a dash punch): its recovery counts from then
 )
 	local now = os.clock()
-	local record = recordFor(player)
 	local heavy = HEAVY[side]
 	local step = if kind then punchCfg.ComboHits else 0
-	record.lastPunch = since or now
-	record.recovery = 0
-	record.nextStep = 1
-	record.holdAt = nil
-	record.released = nil
+	if player then
+		local record = recordFor(player)
+		record.lastPunch = since or now
+		record.recovery = 0
+		record.nextStep = 1
+	else
+		botLastSwing[attacker] = since or now
+		botSteps[attacker] = 1
+	end
 	self._punchStarted:FireAllClients(attacker, side, step, windup, kind, 0)
 	Knit.GetService("EndlagService")
 		:Start(
@@ -1203,7 +1194,7 @@ function CombatService:ThrowMove(
 			windup + punchCfg.ActiveSeconds
 		)
 	trace(
-		`{player.Name} {side} thrown (move): power {power or 1}, launch {if outcome
+		`{attacker.Name} {side} thrown (move): power {power or 1}, launch {if outcome
 			then math.floor(outcome.launch)
 			else "arc"}`
 	)
@@ -1214,7 +1205,7 @@ function CombatService:ThrowMove(
 		side,
 		now,
 		windup,
-		player:GetNetworkPing(),
+		if player then player:GetNetworkPing() else 0,
 		false,
 		if heavy
 			then heavy.hitbox
@@ -1349,6 +1340,11 @@ function CombatService:Strike(attacker: Model, target: Model, spec: { [string]: 
 	return if defence.result == "break" then "break" else "hit"
 end
 
+--- Is this bot past the rest after its string's last punch (Combat.restOver)? Its uppercut waits for it as its punch does.
+function CombatService:BotRestOver(model: Model, now: number): boolean
+	return Combat.restOver(botRestUntil[model], now)
+end
+
 --- What a round's fill bot may know of a fighter's fight right now (Core/BotMind), as a person watching would:
 --- whether a swing of theirs is out (its windup shows), and who holds them in a string.
 function CombatService:BotSees(model: Model): (boolean, Model?)
@@ -1419,13 +1415,17 @@ function CombatService:PunchAs(model: Model, wild: boolean?, fill: boolean?)
 	botLastSwing[model] = now
 	botSides[model] = Combat.nextSwing(side)
 	self._punchStarted:FireAllClients(model, side, step)
+	local windup = punchCfg.Windup + (if fill then 0 else GameConfig.TestBot.ExtraWindup)
+	-- Its recovery is locked like a player's (design/bot-links-plan.md): a missed punch holds back the bot's dash and
+	-- jump, and a landed one lets them cut it (the hit-confirm cancel). Its next punch keeps its own pace.
+	Knit.GetService("EndlagService"):Start(model, "Punch", now, windup + punchCfg.ActiveSeconds)
 	startPunch(
 		self,
 		model,
 		nil,
 		side,
 		now,
-		punchCfg.Windup + (if fill then 0 else GameConfig.TestBot.ExtraWindup),
+		windup,
 		0,
 		wild == true,
 		nil,
@@ -1437,9 +1437,19 @@ function CombatService:PunchAs(model: Model, wild: boolean?, fill: boolean?)
 	)
 end
 
+--- When this bot's last swing landed (os.clock()), or nil after one that missed (DummyService's links).
+function CombatService:BotLandedAt(model: Model): number?
+	return botLandedAt[model]
+end
+
+--- Would this bot's next punch be its string's last hit?
+function CombatService:BotLastHitNext(model: Model, now: number): boolean
+	local step = Combat.comboStep(punchCfg :: any, botSteps[model], now, botLastComboHit[model])
+	return step >= punchCfg.ComboHits
+end
+
 function CombatService:KnitInit()
 	self._punchRequest = Net.server("PunchRequest")
-	self._punchHold = Net.server("PunchHold")
 	self._skillChargeStart = Net.server("SkillChargeStart")
 	self._uppercutRequest = Net.server("UppercutRequest")
 	self._cycloneRequest = Net.server("CycloneRequest")
@@ -1518,9 +1528,12 @@ function CombatService:KnitStart()
 			return nil
 		end
 		local endlag = Knit.GetService("EndlagService")
-		local cancel = wanted ~= nil and endlag:Cancels(attacker, wanted)
+		-- A landed punch waives both the punch's cooldown and the lock for a kit skill; a plain dash's end only its own
+		-- lock (Input.DashEndCancels, design/flow-plan.md rule C3), so "punch, dash, skill" can't skip the cooldown.
+		local byHit = wanted ~= nil and endlag:CancelsByHit(attacker, wanted)
+		local cancel = wanted ~= nil and endlag:Cancels(attacker, wanted, now)
 		if
-			not cancel
+			not byHit
 			and not Combat.cooldownReady(
 				punchCfgFor(player),
 				now,
@@ -1594,14 +1607,7 @@ function CombatService:KnitStart()
 		local side = Combat.comboSwing(punchCfg, record.nextSide, now, record.lastPunch)
 		local air = airborne(attacker)
 		-- What comes out (Core/HitRules) is decided here, from how fast the attacker is really travelling
-		-- (SpeedAuditService, never the client's word). How long M1 was held changes nothing
-		-- (design/no-charge-plan.md); the hold is still read so a newer press keeps its own.
-		local held, fromRelease =
-			HitRules.held(record.holdAt, record.released, now, punchCfg.ReleaseKeepSeconds)
-		record.released = nil
-		if not fromRelease then
-			record.holdAt = nil
-		end
+		-- (SpeedAuditService, never the client's word). It goes on the press: nothing is held (design/flow-plan.md).
 		local vx, vz = Knit.GetService("SpeedAuditService"):GetVelocity(attacker)
 		local speed = HitRules.creditedSpeed(rules, math.sqrt(vx * vx + vz * vz))
 		local kind = HitRules.kind(rules, speed)
@@ -1629,10 +1635,9 @@ function CombatService:KnitStart()
 		self._punchStarted:FireAllClients(attacker, side, step, nil, kind, 0, record.sent)
 		self.PunchThrown:Fire(attacker, player)
 		trace(
-			`{player.Name} {side} thrown: {kind}, step {step}, speed {math.floor(speed)}, held {string.format(
-				"%.2f",
-				held or 0
-			)} s, launch {math.floor(outcome.launch)}{if air then " (air)" else ""}`
+			`{player.Name} {side} thrown: {kind}, step {step}, speed {math.floor(speed)}, launch {math.floor(
+				outcome.launch
+			)}{if air then " (air)" else ""}`
 		)
 		-- (The lock leaves out a single hit's own longer startup: after a miss a client far away still counts the hits differently,
 		-- and its next punch was refused. It waits its full time itself.)
@@ -1673,27 +1678,6 @@ function CombatService:KnitStart()
 		if not air then
 			punches[attacker].undo = undo
 		end
-	end)
-
-	-- "I pressed M1 down": the start of the hold, on the server's clock. The punch itself is the release
-	-- (PunchRequest), and how long passed in between is the charge.
-	self._punchHold.OnServerEvent:Connect(function(player: Player, ...)
-		local record = recordFor(player)
-		local now = os.clock()
-		if not Combat.takeToken(record.holdBucket, now, punchCfg.HoldsPerSecondLimit) then
-			record.refused += 1
-			return
-		end
-		local attacker = player.Character
-		if
-			select("#", ...) ~= 0
-			or not attacker
-			or not Combatants.isAlive(attacker)
-			or attacker:GetAttribute("HT_Stunned") ~= nil
-		then
-			return
-		end
-		record.holdAt = now
 	end)
 
 	-- "I've started charging my attack skill": the start of the hold, on the server's clock.

@@ -18,8 +18,7 @@ local CLIENT_WAIT_TIMEOUT = 10
 
 -- Every remote in the game is declared here. A name not on this list is a bug.
 export type EventName =
-	"PunchRequest" -- client to server: I RELEASED punch (M1): throw it. No arguments, ever.
-	| "PunchHold" -- client to server: I pressed punch down. No arguments, ever: the server times the hold.
+	"PunchRequest" -- client to server: I pressed punch (M1): throw it. No arguments, ever.
 	| "SkillChargeStart" -- client to server: I started holding my attack skill (R). No arguments, ever.
 	| "UltimateWindow" -- server to one client: your meter is full and you just threw this fighter: G within this many seconds
 	| "UltimateRequest" -- client to server: I pressed G (the ultimate). No arguments, ever.
@@ -54,6 +53,8 @@ export type EventName =
 	| "KitSwingRequest" -- client to server: I released my kit's attack skill. No arguments, ever: the server knows the kit.
 	| "KitMoveRequest" -- client to server: I used my kit's mobility skill (Jet, Slide, Pounce, Ascend). No arguments, ever: the server knows the kit.
 	| "KitMoveStarted" -- server to other clients: this character used this mobility skill (a skill id)
+	| "WallStuckRequest" -- client to server: my knock has stuck me in a wall. No arguments, ever: the server finds the wall itself
+	| "WallStuck" -- server to all: this character is stuck in a wall at this point, the wall's face along this normal, arriving this fast (studs/s)
 	| "KitLanded" -- server to all: this character's leaping skill (a skill id) came down and slammed
 	| "KitCast" -- server to all: this character threw this attack skill (a skill id), and it will land at this position
 	| "Frozen" -- server to all: this character was frozen in ice (the Frost kit's Frostbite), for this many seconds

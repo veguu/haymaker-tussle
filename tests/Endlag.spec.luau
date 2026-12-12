@@ -148,4 +148,111 @@ return {
 		assert(not Endlag.hitCancels("Dash", true, "Jump", cancels))
 		assert(not Endlag.hitCancels("Cyclone", true, "Dash", cancels))
 	end,
+
+	["a kit skill may cut a dash from halfway through its flight, and nothing else may"] = function()
+		local CombatConfig = require("../src/shared/Config/CombatConfig")
+		local cancels: any = (CombatConfig.Input :: any).DashEndCancels
+		local share = cancels.Skill
+		assert(share > 0 and share < 1, "the dash's first part always flies")
+		local at = Endlag.dashCancelAt("Dash", 10, 0.22, "Skill", cancels)
+		assert(at ~= nil and near(at, 10 + 0.22 * share))
+		assert(at < 10 + CFG.Dash, "earlier than the dash's own recovery lets a skill go")
+		assert(Endlag.dashCancelAt("Dash", 10, 0.22, "Jump", cancels) == nil, "only a skill")
+		assert(Endlag.dashCancelAt("Dash", 10, 0.22, "Punch", cancels) == nil)
+		assert(
+			Endlag.dashCancelAt("PunchLight", 10, 0.22, "Skill", cancels) == nil,
+			"only a dash's lock"
+		)
+		assert(
+			Endlag.dashCancelAt("Dash", 10, nil, "Skill", cancels) == nil,
+			"no flight known: no cut"
+		)
+		assert(Endlag.dashCancelAt("Dash", 10, 0.22, "Skill", nil) == nil)
+	end,
+
+	["one cancel rule for both sides: a landed punch lets the listed moves through at once, a miss holds them"] = function()
+		local lists: any =
+			{ hit = { Dash = true, Jump = true, Skill = true }, dashEnd = { Skill = 0.5 } }
+		local lead = GameConfig.Punch.Windup + GameConfig.Punch.ActiveSeconds
+		local untilAt = Endlag.started(CFG, "PunchLight", 0, lead)
+		local missed: any = { move = "PunchLight", landed = false, startAt = 0 }
+		local hit: any = { move = "PunchLight", landed = true, startAt = 0 }
+		local mid = untilAt - 0.05
+		for _, wanted in { "Dash", "Jump", "Skill" } do
+			assert(
+				Endlag.busyFor(CFG, untilAt, missed, wanted, lists, mid),
+				`a miss let {wanted} through`
+			)
+			assert(not Endlag.busyFor(CFG, untilAt, hit, wanted, lists, mid), `a hit held {wanted}`)
+			assert(Endlag.freeAt(CFG, untilAt, hit, wanted, lists) == -math.huge)
+			assert(Endlag.freeAt(CFG, untilAt, missed, wanted, lists) == untilAt)
+		end
+		assert(
+			Endlag.busyFor(CFG, untilAt, hit, "Punch", lists, mid),
+			"a hit let another punch through"
+		)
+		-- nothing about a lock that isn't there, and the plain lock when no move is named
+		assert(not Endlag.cuts(nil, "Dash", lists, mid))
+		assert(Endlag.busyFor(CFG, untilAt, hit, nil, lists, mid))
+		assert(
+			not Endlag.busyFor(OFF, untilAt, missed, "Dash", lists, mid),
+			"switched off, nothing holds"
+		)
+		assert(Endlag.freeAt(OFF, untilAt, missed, "Dash", lists) == -math.huge)
+	end,
+
+	["one cancel rule for both sides: a kit skill cuts a dash from its cut point, the server's slack included"] = function()
+		local lists: any = { hit = { Skill = true }, dashEnd = { Skill = 0.5 } }
+		local dash: any = { move = "Dash", landed = false, startAt = 10, flies = 0.2 }
+		local untilAt = Endlag.started(CFG, "Dash", 10)
+		local cut = 10 + 0.2 * 0.5
+		assert(Endlag.cutAt(dash, "Skill", lists) == cut)
+		assert(
+			Endlag.busyFor(CFG, untilAt, dash, "Skill", lists, cut - 0.01),
+			"before the cut point"
+		)
+		assert(not Endlag.busyFor(CFG, untilAt, dash, "Skill", lists, cut), "at the cut point")
+		assert(
+			not Endlag.busyFor(CFG, untilAt, dash, "Skill", lists, cut - 0.01, 0.02),
+			"the server's slack lets a press a moment early through"
+		)
+		assert(
+			Endlag.busyFor(CFG, untilAt, dash, "Jump", lists, cut + 0.01),
+			"a jump still waits for the dash"
+		)
+		assert(Endlag.freeAt(CFG, untilAt, dash, "Skill", lists) == cut)
+		assert(Endlag.freeAt(CFG, untilAt, dash, "Jump", lists) == untilAt)
+		-- a dash with no flight known (the Propelled echo) is never cut
+		local plain: any = { move = "Dash", landed = false, startAt = 10 }
+		assert(Endlag.cutAt(plain, "Skill", lists) == nil)
+	end,
+
+	["a press a hit would let through is held while the punch's answer is on its way, and only then"] = function()
+		local lists: any = { hit = { Dash = true, Jump = true, Skill = true } }
+		local waiting: any = { move = "PunchLight", landed = false, startAt = 10, answerBy = 10.6 }
+		assert(Endlag.holdsForAnswer(waiting, "Jump", lists, 10.3), "the answer is still expected")
+		assert(Endlag.holdsForAnswer(waiting, "Skill", lists, 10.6), "up to its last moment")
+		assert(not Endlag.holdsForAnswer(waiting, "Jump", lists, 10.61), "overdue: judged as it is")
+		local landed: any = { move = "PunchLight", landed = true, startAt = 10, answerBy = 10.6 }
+		assert(
+			not Endlag.holdsForAnswer(landed, "Jump", lists, 10.3),
+			"landed: it goes at once instead"
+		)
+		local answered: any = { move = "PunchLight", landed = false, startAt = 10 }
+		assert(
+			not Endlag.holdsForAnswer(answered, "Jump", lists, 10.3),
+			"a miss is in: nothing to wait for"
+		)
+		assert(
+			not Endlag.holdsForAnswer(waiting, "Block", lists, 10.3),
+			"a move no hit lets through is never held"
+		)
+		local dash: any = { move = "Dash", landed = false, startAt = 10, answerBy = 10.6 }
+		assert(
+			not Endlag.holdsForAnswer(dash, "Skill", lists, 10.3),
+			"only a punch has an answer to wait for"
+		)
+		assert(not Endlag.holdsForAnswer(nil, "Jump", lists, 10.3))
+		assert(not Endlag.holdsForAnswer(waiting, "Jump", {}, 10.3), "no cancel list, nothing held")
+	end,
 }

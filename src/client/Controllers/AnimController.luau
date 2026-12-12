@@ -31,6 +31,9 @@ local Moves = require(ReplicatedStorage.Shared.Core.Moves)
 local QClip = require(ReplicatedStorage.Shared.Core.QClip)
 local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local FeelTap = require(ReplicatedStorage.Shared.FeelTap)
+local MoveFxConfig = require(ReplicatedStorage.Shared.Config.MoveFxConfig)
+local WallStickLook = require(ReplicatedStorage.Shared.Core.WallStickLook)
+local RootCarry = require(ReplicatedStorage.Shared.Core.RootCarry)
 local LiveLegs = require(script.Parent.Parent.LiveLegs)
 
 local cfg = GameConfig.Animation
@@ -96,6 +99,22 @@ local OWN_LEGS: { [string]: boolean } = {
 -- (the owner, 2026-12-11: "the legs are the biggest issue out of everything"; design/kits/stance_legs_plan_v1.md, step A).
 -- A kit joins this list once its stance has been re-posed for it (step C); until then its stance plays as before.
 local STANCE_OWN_LEGS: { [string]: boolean } = {}
+-- THE WALL STICK'S BODY CLIP (design/push-dash-restart/wall-stick-plan-draft.md, section 5): the body slammed back flat
+-- into the crater, one arm up by the head, the other across the chest, the legs hanging, then peeled off the wall as
+-- the game lets go. A Blender clip, not made yet: its slot is here, and while the clip has no id (Config/AnimAssetIds)
+-- and no Studio-registered keys, WallStuck does nothing and the knocked clip holds as before. Its hanging legs are its
+-- own: LiveLegs would put each foot back under its knee.
+local WALL_STUCK = "WallStuck"
+local WALL_STUCK_FADE = 0.03 -- a snap: the slam arrives hard
+local WALL_STUCK_OUT = 0.2 -- the cross-fade into whatever plays next
+-- THE WALL PUSH-OFF'S BODY CLIPS (design/push-dash-restart/wall-push-off-plan-draft.md, section 5): the push dash kicks
+-- off a wall, the leg on the wall's side driving back at it while the body springs away. WallPushOffR (the right leg
+-- pushes) and WallPushOffL, keyed in Blender (animations/hand/wall_clips_blender.py). Played over the dash or run at
+-- Action priority, faded out from PUSH_OFF_OUT_AT; their legs are their own (LiveLegs leaves them). Nothing plays while
+-- a clip has no id (Config/AnimAssetIds) and no Studio-registered keys.
+local PUSH_OFF = { Right = "WallPushOffR", Left = "WallPushOffL" }
+local PUSH_OFF_OUT_AT = 0.2 -- seconds in: from here it hands back to the dash or the run ...
+local PUSH_OFF_FADE = 0.1 -- ... over this long
 -- Between these speeds a fighter walks (LiveLegs) in place of Roblox's stock walk, which swings straight legs and never lifts
 -- them. Faster is the sprint.
 local WALK_FROM, WALK_TO = 1.5, 18
@@ -189,6 +208,9 @@ local OFF_WEIGHT = 0.001 -- a looping track stays running and in step, without s
 local SWING_FADE = 0.033
 local SLAM_HOLD_MAX = 3 -- longer than any dive
 local SLAM_FADE = 0.08
+-- studs a body may move in one frame beyond what its speed explains before it counts as moved by the server
+-- (a respawn, a return to the station or the lobby), not as having fallen there
+local TELEPORT_STUDS = 10
 local ROOT_HEIGHT = 3 -- an R6 body's middle above the floor it stands on
 -- From here on, running off takes the legs back from these clips (0.2 s after the fist lands).
 local FREE_AFTER: { [string]: number } = {
@@ -257,6 +279,17 @@ local DASH_LEAN_FADE = 0.08
 local DASH_HOLD_MAX = 0.8 -- longer than any dash: a lean still waiting by then has lost its punch
 local KICK_FADE = 0.016 -- a landing's first frame is its big pose: it has to arrive at once
 local FAST_FADE = 0.05
+-- The landing crouch after a hard landing (HardLand, keyed in Blender: design/push-dash-restart/landing-crouch-plan.md).
+-- Running off only cuts it once the sink is over and the hold has begun (its frame 12), so the impact always shows; it
+-- fades into whatever plays underneath over its last quarter second (vault: Clip Handoffs - Air to Land to Idle).
+local CROUCH_RUN_OFF_FROM = 12 / 60
+local CROUCH_FADE_OUT = 0.25
+-- Its rise stands the body up a step ahead (1.45 studs). That travel is baked out of the clip into its `carry` curve
+-- (Core/RootCarry), and your own root is carried forward along its facing by the same amount as the clip plays, so the
+-- clip ends over the root and its fade-out slides nothing back. Anything that cuts the crouch stops the carry at once;
+-- a wall within CARRY_REACH studs ahead stops it too (a ledge is walked off as any step would be).
+local CARRY_REACH = 1
+local CARRY_RAY_DROPS = { 0, 2 } -- studs below the root the wall is looked for at: the chest, and the shins
 local STRIKE_EVENT = AnimSequence.STRIKE_EVENT
 local TIP_LIFE = 0.5 -- seconds the fist's position stays useful after the strike
 
@@ -370,6 +403,10 @@ type Fighter = {
 	floorHitAt: number,
 	wasAirborne: boolean,
 	lastRise: number,
+	fallPeak: number, -- the fastest fall (studs/s, down) since the body last stopped going up
+	ownLandingAt: number, -- when a move that shows its own landing began (OwnLanding): a slam dive, a leap
+	lastRootAt: Vector3?, -- where the body was last frame, to tell a fall from a move by the server
+	lastRootTime: number,
 	wasBraking: boolean,
 	brakeSpeed: number,
 	tiltAxis: Vector3,
@@ -388,6 +425,14 @@ type Fighter = {
 	weights: { [AnimationTrack]: number }, -- the weight each always-running loop was last given (setWeight)
 	owed: number, -- seconds of update a far fighter is behind by (FAR_STEPS)
 	stretched: { part: BasePart, size: Vector3, joint: Motor6D?, c1: CFrame }?, -- an arm mid-smear (StretchArm)
+	wallStuck: AnimationTrack?, -- the wall stick's pressed-in clip playing (WallStuck)
+	wallStuckSpeed: number, -- its middle part's speed, stretched to the hold
+	pushOff: AnimationTrack?, -- a wall push-off's kick playing (PushOff)
+	landing: AnimationTrack?, -- the landing crouch playing (HardLand), cut by anything the body does next
+	landingAt: number, -- when it began
+	-- your own root carried forward with the crouch's rise (Core/RootCarry): the track, its curve, how far it has gone,
+	-- and the clip time last read off the track (a fading track no longer says it is playing, so time runs on from there)
+	carry: { track: AnimationTrack, curve: { number }, carried: number, t: number, at: number }?,
 }
 
 local animations: { [string]: Animation } = {}
@@ -445,6 +490,10 @@ local function setUpFighter(model: Model): Fighter?
 		floorHitAt = -math.huge,
 		wasAirborne = false,
 		lastRise = 0,
+		fallPeak = 0,
+		ownLandingAt = -math.huge,
+		lastRootAt = nil,
+		lastRootTime = 0,
 		wasBraking = false,
 		brakeSpeed = 0,
 		tiltAxis = Vector3.xAxis,
@@ -457,6 +506,8 @@ local function setUpFighter(model: Model): Fighter?
 		cutscene = false,
 		weights = {},
 		owed = 0,
+		wallStuckSpeed = 1,
+		landingAt = -math.huge,
 	}
 	-- One clip's track, with its strike's callbacks. Loaded when first asked for, if it wasn't with the rest.
 	local function load(name: string): AnimationTrack?
@@ -740,6 +791,104 @@ local function stepRoom(model: Model, root: BasePart): number
 		end
 	end
 	return if room == math.huge then 0 else math.clamp(room, 0, 5)
+end
+
+-- A push dash turning hard: heading through Dash.TurnBurstDegrees inside Dash.TurnBurstSeconds, at
+-- Dash.TurnBurstSpeed or more, sets off FxController:TurnBurst. One heading kept per body, renewed as it ages.
+local turns: { [Model]: { x: number, z: number, at: number, burstAt: number } } = setmetatable(
+	{},
+	{ __mode = "k" }
+) :: any
+local function watchTurn(model: Model, velocity: Vector3, now: number)
+	local dash = (CombatConfig :: any).Dash
+	local flat = Vector3.new(velocity.X, 0, velocity.Z)
+	local speed = flat.Magnitude
+	local memo = turns[model]
+	if speed < dash.TurnBurstSpeed then
+		if memo then
+			memo.at = -math.huge
+		end
+		return
+	end
+	local way = flat / speed
+	if not memo or now - memo.at > dash.TurnBurstSeconds then
+		turns[model] =
+			{ x = way.X, z = way.Z, at = now, burstAt = if memo then memo.burstAt else -math.huge }
+		return
+	end
+	local cos = memo.x * way.X + memo.z * way.Z
+	if
+		cos <= math.cos(math.rad(dash.TurnBurstDegrees))
+		and now - memo.burstAt > dash.TurnBurstSeconds * 2
+	then
+		-- the heading before the turn (a wall along it means a bounce) and how far it turned
+		local oldWay = Vector3.new(memo.x, 0, memo.z)
+		local degrees = math.deg(math.acos(math.clamp(cos, -1, 1)))
+		memo.burstAt = now
+		memo.x, memo.z, memo.at = way.X, way.Z, now
+		Knit.GetController("FxController"):TurnBurst(model, degrees, oldWay)
+	end
+end
+
+--- Your own root carried forward with the landing crouch's rise (Core/RootCarry), read off the track's time each physics
+--- step so the root and the clip move together: what was keyed shows, and the clip ends over the root. The root is
+--- moved the way an assembly is (its root part's CFrame, as MovementController's drag does), along its flat facing,
+--- velocity untouched. A wall ahead (chest or shin height, CARRY_REACH studs off) ends the carry there.
+local carryParams = RaycastParams.new()
+carryParams.FilterType = Enum.RaycastFilterType.Exclude
+carryParams.RespectCanCollide = true
+local function carryRoot(model: Model, fighter: Fighter)
+	local carry = fighter.carry
+	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not carry or not root then
+		fighter.carry = nil
+		return
+	end
+	local now = os.clock()
+	local track = carry.track
+	local t
+	if track.IsPlaying then
+		t = track.TimePosition
+		carry.t, carry.at = t, now
+	elseif carry.t >= track.Length - CROUCH_FADE_OUT - 0.05 then
+		t = carry.t + (now - carry.at) -- its own fade-out: the clip runs on to its end
+	else
+		fighter.carry = nil -- stopped early by something that is not the crouch's fade
+		return
+	end
+	local finished = t >= track.Length
+	local due = RootCarry.step(carry.curve, t, carry.carried)
+	if due > 0 then
+		local flat = root.CFrame.LookVector * Vector3.new(1, 0, 1)
+		if flat.Magnitude < 0.5 then
+			return -- not standing upright: wait
+		end
+		local facing = flat.Unit
+		carryParams.FilterDescendantsInstances = CollectionService:GetTagged(COMBATANT_TAG)
+		local wall: number? = nil
+		for _, drop in CARRY_RAY_DROPS do
+			local hit = workspace:Raycast(
+				root.Position - Vector3.new(0, drop, 0),
+				facing * (due + CARRY_REACH),
+				carryParams
+			)
+			if hit and math.abs(hit.Normal.Y) < 0.5 and (wall == nil or hit.Distance < wall) then
+				wall = hit.Distance
+			end
+		end
+		local moved, blocked = RootCarry.clear(due, wall, CARRY_REACH)
+		if moved > 0 then
+			root.CFrame = root.CFrame + facing * moved
+		end
+		carry.carried += due
+		if blocked then
+			fighter.carry = nil
+			return
+		end
+	end
+	if finished then
+		fighter.carry = nil
+	end
 end
 
 -- THE WINGBEAT'S FLIGHT AND ITS ENDINGS (design/kits/plans_v2/wingbeat_plan.md section 6.2): a flight clip with no
@@ -1087,6 +1236,32 @@ local function updateFighter(model: Model, dt: number)
 		or model:GetAttribute("HT_Stunned") ~= nil
 		or (airborne and now - fighter.hitAt < cfg.RecentHitSeconds)
 	knocked = knocked and not fighter.cutscene
+	-- Pressed into a wall (WallStuck): its own clip is the pose; the knocked clips wait under it. Its middle is played at
+	-- the speed that fills the game's hold, the contact and the peel at their own (hit stop has its own say).
+	local pin = fighter.wallStuck
+	if
+		pin
+		and (
+			not pin.IsPlaying
+			or (pin.Length > WALL_STUCK_OUT and pin.TimePosition >= pin.Length - WALL_STUCK_OUT)
+		)
+	then
+		if pin.IsPlaying then
+			pin:Stop(WALL_STUCK_OUT) -- cross-fades into whatever plays next, so the last pose never snaps
+		end
+		fighter.wallStuck, pin = nil, nil
+	end
+	if pin and now >= fighter.stopUntil then
+		local look = MoveFxConfig.WallStick
+		local t = pin.TimePosition
+		local want = if t >= look.ClipSnap and t < look.ClipHoldEnd
+			then fighter.wallStuckSpeed
+			else 1
+		if math.abs(pin.Speed - want) > 1e-3 then
+			pin:AdjustSpeed(want)
+		end
+	end
+	knocked = knocked and pin == nil
 	local slammed = knocked and air == nil and velocity.Y < -cfg.SlammedFallSpeed
 	local onFloorHit = now - fighter.floorHitAt < 0.26
 	setWeight(
@@ -1103,6 +1278,7 @@ local function updateFighter(model: Model, dt: number)
 	local skidding = not airborne
 		and now - fighter.hitAt < cfg.SkidHoldSeconds
 		and sliding < -cfg.SkidMinSpeed
+		and pin == nil
 	setWeight(
 		fighter,
 		fighter.tracks.HitSkid,
@@ -1130,9 +1306,57 @@ local function updateFighter(model: Model, dt: number)
 		end
 	end
 
-	-- Coming down hard, unless the floor's arrival already had its own moment.
-	local land = fighter.tracks.Land
+	-- A body the server moved (a respawn, a return to the station or the lobby) did not fall where it arrives:
+	-- what it fell before is forgotten, so neither landing below plays there.
+	local lastAt = fighter.lastRootAt
+	local elapsed = now - fighter.lastRootTime
 	if
+		lastAt
+		and (root.Position - lastAt).Magnitude
+			> velocity.Magnitude * elapsed * 1.5 + TELEPORT_STUDS
+	then
+		fighter.fallPeak = 0
+		fighter.lastRise = 0
+		fighter.wasAirborne = false
+	end
+	fighter.lastRootAt = root.Position
+	fighter.lastRootTime = now
+
+	-- A HARD landing (Core/Moves.landingKeep): its own look (FxController:HardLanding), judged by the fastest
+	-- fall since the body last stopped going up, not by the landing clip's test above. The frame the body is seen
+	-- down, most of the fall is already gone: a fall at 148 read 76 there, and often under the clip's own
+	-- threshold, so nested inside it the hard landing was missed (2026-12-07). Three things are not hard landings
+	-- (the code review, 2026-12-07): a body the server moved (a respawn, a return to the station or the lobby: it
+	-- did not fall there, so its fall is forgotten); a move that shows its own landing (a slam dive, the Pounce,
+	-- the Flip: OwnLanding), or any swing playing as it lands; and a fall older than a re-launch or a wall stick's
+	-- hold (the count starts again whenever the body stops falling).
+	local inMove = fighter.swingName ~= nil
+		or fighter.heldSwing ~= nil
+		or now - fighter.ownLandingAt < SLAM_HOLD_MAX
+	local hard = false
+	if fighter.wasAirborne and not airborne then
+		local fell = math.max(fighter.fallPeak, -fighter.lastRise)
+		hard = not onFloorHit and not inMove and fell >= CombatConfig.Movement.HardLandFallSpeed
+		if hard then
+			Knit.GetController("FxController"):HardLanding(model, fell)
+		end
+		fighter.ownLandingAt = -math.huge -- the move's own landing has come
+	end
+	-- Coming down: a hard landing drops into the landing crouch (HardLand), unless the body lands knocked about, in a
+	-- cutscene or a dash. Any other landing, or one whose crouch isn't here (not uploaded, in a live game), plays the
+	-- soft Land clip as before, unless the floor's arrival already had its own moment.
+	local land = fighter.tracks.Land
+	local crouch = fighter.tracks.HardLand
+	if hard and crouch and not knocked and not fighter.cutscene and not fighter.dashing then
+		crouch:Play(KICK_FADE, 1, 1)
+		fighter.landing = crouch
+		fighter.landingAt = now
+		local curve = Clips.HardLand and Clips.HardLand.carry
+		fighter.carry = if model == game:GetService("Players").LocalPlayer.Character
+				and RootCarry.has(curve)
+			then { track = crouch, curve = curve, carried = 0, t = 0, at = os.clock() }
+			else nil
+	elseif
 		fighter.wasAirborne
 		and not airborne
 		and fighter.lastRise <= -cfg.LandMinFallSpeed
@@ -1142,6 +1366,10 @@ local function updateFighter(model: Model, dt: number)
 		local still = 1 - clamp01(speed / cfg.LandFullStillSpeed)
 		land:Play(KICK_FADE, math.max(still, cfg.LandWeightMin), 1)
 	end
+	watchTurn(model, velocity, now)
+	fighter.fallPeak = if airborne and velocity.Y < -1
+		then math.max(fighter.fallPeak, -velocity.Y)
+		else 0
 	fighter.wasAirborne = airborne
 	fighter.lastRise = velocity.Y
 
@@ -1171,6 +1399,51 @@ local function updateFighter(model: Model, dt: number)
 		fighter.brakingFor = 0
 	end
 	local braking = fighter.brakingFor >= cfg.BrakeHoldSeconds
+	-- Blocking (F held; the server's HT_Blocking). Your own shows the moment you press or let go (MoveController).
+	local blocking = if model == game:GetService("Players").LocalPlayer.Character
+		then Knit.GetController("MoveController").State.blocking
+		else model:GetAttribute("HT_Blocking") == true
+
+	-- The landing crouch gives way to whatever the body does next: a swing, a dash, a jump or a fall, a block, a hit,
+	-- being knocked about, a cutscene. Running off cuts it once the hold has begun; otherwise it fades out at its end.
+	-- While it plays the skid (Brake, same layer) stays off: the hard landing's own slowdown is not a brake.
+	local crouching = fighter.landing
+	local cut = airborne
+		or fighter.swingName ~= nil
+		or fighter.heldSwing ~= nil
+		or fighter.dashing
+		or fighter.cutscene
+		or blocking
+		or knocked
+		or skidding
+		or fighter.hitAt > fighter.landingAt
+	-- The root carry runs on through the crouch's own fade-out (the rise ends in it), but stops the moment anything
+	-- cuts the crouch: it is the clip's own travel, and a cut clip has none left to show.
+	if fighter.carry and cut then
+		fighter.carry = nil
+	end
+	if crouching and not crouching.IsPlaying then
+		fighter.landing, crouching = nil, nil
+	elseif crouching then
+		local t = crouching.TimePosition
+		local fade = nil
+		if cut then
+			fade = FAST_FADE
+		elseif t >= CROUCH_RUN_OFF_FROM and speed > cfg.SprintBlendLow and slowing < 0 then
+			fade = cfg.FadeSeconds
+			fighter.carry = nil -- running off: the run takes the body on from here
+		elseif t >= crouching.Length - CROUCH_FADE_OUT then
+			fade = CROUCH_FADE_OUT
+		end
+		if fade then
+			crouching:Stop(fade)
+			fighter.landing, crouching = nil, nil
+		end
+	end
+	if crouching then
+		braking = false
+		fighter.brakingFor = 0
+	end
 
 	local sprint = fighter.tracks.Sprint
 	if sprint then
@@ -1203,12 +1476,8 @@ local function updateFighter(model: Model, dt: number)
 		and STANCE_OWN_LEGS[ownName :: string] == true
 	setWeight(fighter, fighter.tracks.Stance, if ownStance then 0 else standing)
 	setWeight(fighter, fighter.tracks.Guard, if ownStance then 1 - standing else 1, 0.15)
-	-- Blocking (F held; the server's HT_Blocking): the high guard, over everything but a swing.
+	-- Blocking (`blocking`, above): the high guard, over everything but a swing.
 	-- A kit with its own block (KIT_BLOCKS) holds that; the rest hold the boxing one.
-	-- Your own shows the moment you press or let go (MoveController), not a round trip later.
-	local blocking = if model == game:GetService("Players").LocalPlayer.Character
-		then Knit.GetController("MoveController").State.blocking
-		else model:GetAttribute("HT_Blocking") == true
 	local blockName = kit and KIT_BLOCKS[kit]
 	local kitBlock = blockName and fighter.tracks[blockName]
 	setWeight(
@@ -1496,6 +1765,7 @@ end
 --- A slam: the arched fall, held until updateFighter sees the floor coming (a fall has no fixed length). A kit whose
 --- clip has no such pose plays it from the click.
 function AnimController:Slam(model: Model)
+	self:OwnLanding(model)
 	self:HoldSwing(model, "Slam", SLAM_FADE)
 	local fighter = fighters[model]
 	local held = fighter and fighter.heldSwing
@@ -1504,6 +1774,79 @@ function AnimController:Slam(model: Model)
 		return
 	end
 	fighter.slamUntil = os.clock() + SLAM_HOLD_MAX
+end
+
+--- THE WALL STICK: `model` slammed into a wall and held there for `seconds` (CombatConfig.Knock.WallStickSeconds). Plays
+--- its pressed-in clip (WALL_STUCK) over the knocked clips, its middle stretched to fill the hold
+--- (Core/WallStickLook.holdSpeed), so the peel starts as the game lets go. Nothing happens while the clip has no id.
+function AnimController:WallStuck(model: Model?, seconds: number)
+	local fighter = model and fighters[model]
+	if not fighter or not animations[WALL_STUCK] or fighter.cutscene then
+		return
+	end
+	local track = fighter.tracks[WALL_STUCK]
+	if not track then
+		return
+	end
+	local look = MoveFxConfig.WallStick
+	fighter.wallStuckSpeed = WallStickLook.holdSpeed(seconds, look.ClipSnap, look.ClipHoldEnd)
+	track.Priority = Enum.AnimationPriority.Action4
+	track.Looped = false
+	if fighter.wallStuck == track and track.IsPlaying then
+		track.TimePosition = 0
+	else
+		track:Play(WALL_STUCK_FADE, 1, 1)
+	end
+	fighter.wallStuck = track
+	for _, name in { "AirTumble", "Slammed", "HitSkid" } do
+		setWeight(fighter, rawget(fighter.tracks, name), 0, WALL_STUCK_FADE)
+	end
+end
+
+--- THE WALL PUSH-OFF: `model`'s push dash kicked off a wall with the leg on `side` ("Right" or "Left": the wall's side
+--- after the turn). Plays that leg's kick-off clip (PUSH_OFF) at once over the dash or run, then hands back. Nothing
+--- happens while the clip has no id.
+function AnimController:PushOff(model: Model?, side: string)
+	local fighter = model and fighters[model]
+	local name = PUSH_OFF[side]
+	if not fighter or not name or not animations[name] or fighter.cutscene then
+		return
+	end
+	local track = fighter.tracks[name]
+	if not track then
+		return
+	end
+	local old = fighter.pushOff
+	if old and old ~= track and old.IsPlaying then
+		old:Stop(KICK_FADE)
+	end
+	track.Priority = Enum.AnimationPriority.Action
+	track.Looped = false
+	if track.IsPlaying then
+		track.TimePosition = 0
+	else
+		track:Play(KICK_FADE, 1, 1)
+	end
+	fighter.pushOff = track
+	task.delay(PUSH_OFF_OUT_AT, function()
+		if
+			fighter.pushOff == track
+			and track.IsPlaying
+			and track.TimePosition >= PUSH_OFF_OUT_AT - 0.05
+		then
+			track:Stop(PUSH_OFF_FADE)
+		end
+	end)
+end
+
+--- `model` began a move that shows its own landing (a slam dive; a leaping skill with its own touchdown, such as the
+--- Beast's Pounce or the Trickster's Flip). Its next touchdown is not also a plain hard landing
+--- (FxController:HardLanding), which would stack a second floor effect and camera kick on the move's own.
+function AnimController:OwnLanding(model: Model?)
+	local fighter = model and fighters[model]
+	if fighter then
+		fighter.ownLandingAt = os.clock()
+	end
 end
 
 --- The dash ended without its punch.
@@ -2080,12 +2423,23 @@ function AnimController:KnitStart()
 		end
 	end)
 	RunService.PreSimulation:Connect(function(dt: number)
+		local mine = game:GetService("Players").LocalPlayer.Character
+		local carrying = mine and fighters[mine]
+		if carrying and carrying.carry then
+			-- cosmetic: a fault here drops the carry and never stops the step below or the movement
+			local ok = pcall(carryRoot, mine :: Model, carrying)
+			if not ok then
+				carrying.carry = nil
+			end
+		end
 		for model, fighter in fighters do
 			local name = fighter.swingName
 			local track = name and fighter.tracks[name]
 			local playing = track ~= nil and track.IsPlaying
 			local steps = playing and STEPPING[name :: string] == true
-			if not playing and not fighter.skidding and not fighter.wasBraking then
+			-- the landing crouch keys its own planted legs: no walking feet, no Legs.bend over them
+			local crouched = fighter.landing ~= nil and fighter.landing.IsPlaying
+			if not playing and not fighter.skidding and not fighter.wasBraking and not crouched then
 				steps = fighter.lastSpeed > WALK_FROM
 					and fighter.lastSpeed < WALK_TO
 					and not fighter.dashing
@@ -2106,7 +2460,11 @@ function AnimController:KnitStart()
 						or (track :: AnimationTrack).TimePosition
 							< Clips[name :: string].ownUntil
 					)
-				) or (not playing and not steps and fighter.stanceLegs == true)
+				)
+					or (not playing and not steps and fighter.stanceLegs == true)
+					or (fighter.wallStuck ~= nil and fighter.wallStuck.IsPlaying)
+					or (fighter.pushOff ~= nil and fighter.pushOff.IsPlaying)
+					or crouched
 			)
 		end
 	end)

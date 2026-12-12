@@ -32397,6 +32397,15 @@
    "why": "round 1 (prediction 37): 7 good of 48, all brass or bell, the hall brass best, every glockenspiel/music box/celesta bad; owner said all lacked impact and pointed to Valorant kill banners, so round 2 adds the impact layer",
    "outcome": "10 good of 64: brass2 4 of 4 (55 \"i like\"), brass1 2, bell2 2, bell3 1, ice1 1, toy2 1; every fifth-kill (*5) take failed (brass5_4 \"toooo long\"); 33 unmarked; owner: lots have no oomph",
    "right": "partly: brass lead right; toy not all bad; fifths ranking above wrong"
+  },
+  {
+   "n": 40,
+   "date": "2026-12-11",
+   "about": "sort kill3: your own knockout note round 3, 24 ElevenLabs v3 takes all built on the liked Inferno brass (brass hit, timpani, chord, second stab, big hall): Inferno kills 1-4 (infstep), fifth kill as cymbal crash (inf5crash) or choir (inf5choir), Brawler + ring bell, Frost + shattering ice, Trickster + xylophone, 4 takes each",
+   "expect": "Inferno kill 1 to 4 takes mostly good (same prompt went 4 of 4 last round); of the fifths, the cymbal-crash ones beat the choir ones; Brawler best of the other classes, Trickster worst (xylophone reads soft).",
+   "why": "The infstep prompt is the brass prompt that went 4 of 4 in kill2; a crash adds attack where a choir adds a soft swell; a bell's hard metal attack fits the brass hit, a xylophone's short wooden tick is soft against it.",
+   "outcome": null,
+   "right": null
   }
  ],
  "limits": [

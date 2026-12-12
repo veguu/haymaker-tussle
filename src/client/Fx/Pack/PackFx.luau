@@ -47,6 +47,7 @@ type Effect = {
 	swaps: { Swap }?, -- emitters whose name holds `name` get another texture
 	drop: { string }?, -- emitters whose name holds one of these are left out (colours painted in, or the wrong theme)
 	keep: { string }?, -- if given, ONLY emitters whose name holds one of these stay: one layer picked out of an original
+	under: string?, -- if given, ONLY emitters held by something of this name stay (originals reuse layer names)
 	count: number?, -- each layer releases this many times its own count
 	tint: Color3?, -- every layer is this one colour, in place of a ramp
 	opacity: number?, -- every layer is this many times as opaque (its 1 - Transparency, never past solid)
@@ -203,6 +204,111 @@ local EFFECTS: { [string]: Effect } = {
 		tint = Color3.fromRGB(205, 203, 199),
 		glow = 0,
 	},
+	-- The push dash's floor dust (Fx/PushFloorFx; design/push-dash-restart/dash-floor-plan-draft.md, layers 1 and 4):
+	-- the same original's own smoke, the five layers under its "Smoke" attachment, unlit. Cloud1 is left out: the
+	-- landing's review said not to use it again (it rises into curls and reads tan under any tint), and the same
+	-- names under "SmokeSide" are upright sheets 4 studs up. PushFloorFx sizes, aims and colours it per play.
+	DashFloorDust = {
+		file = "DustBlast",
+		scale = 1,
+		keep = {
+			"style smoke",
+			"stylized smoke",
+			"2x2 smoke grey",
+			"grey smoke 13",
+			"realistic smoke",
+		},
+		under = "Smoke",
+		glow = 0,
+	},
+	-- The wall push-off's ring (Fx/WallPushFx; design/push-dash-restart/wall-push-off-plan-draft.md), from Jinwoo's
+	-- pillar kick, IQxr7-rXtUk 3:37.926-3:38.051: the same original's six layers on its "Main" attachment, all of
+	-- them (Wind5, Wind44, Wind24, both "Transparenct Blast 5", Drawn Crescent). No tint, ramp or glow on purpose: the
+	-- artist's neutral grey added as light is the reference ring's soft pale wind. WallPushFx lays it on the wall
+	-- and sets its size, life and fade per play.
+	WallRing = {
+		file = "DustBlast",
+		scale = 1,
+		keep = { "wind", "blast 5", "drawn crescent" },
+		under = "Main",
+	},
+	-- The hard landing (Fx/HardLandFx; design/push-dash-restart/hard-landing-plan.md), from the slam in mI8kcuIM4zA
+	-- 2:10.5-2:15.5: three parts of the same original. The ring: the two "Transparenct Blast 5" under "Main" (HardLandFx
+	-- keeps the brighter, the soft dappled ring 15824417274). The splash: "Transparenct Blast 1" under "Wind", a soft
+	-- flat blast disc. The cloud: the realistic smokes under "Smoke" (no cartoon Style or Stylized smoke, no Cloud1);
+	-- HardLandFx keeps one copy of each texture, places them on spokes round the ring and colours them per landing.
+	LandRing = { file = "DustBlast", scale = 1, keep = { "blast 5" }, under = "Main" },
+	LandSplash = {
+		file = "DustBlast",
+		scale = 1,
+		keep = { "transparenct blast 1" },
+		under = "Wind",
+	},
+	LandCloud = {
+		file = "DustBlast",
+		scale = 1,
+		keep = { "2x2 smoke grey", "grey smoke 13", "realistic smoke" },
+		under = "Smoke",
+		glow = 0,
+	},
+	-- The wall stick's crater (Fx/WallStickFx; design/push-dash-restart/wall-stick-plan-draft.md, from ox-UqSuAV4w
+	-- 3:51.767): the water wheel's "Dark Ground Crack" (assets/vfx_library/water_wheel_os.rbxm, holder "Ground"), the
+	-- one dark, alpha-blended crack card in the atlas that lasts for seconds. Two copies: the hole (VFX Studio 4092
+	-- "Abyss_Ground_01", a black disc with a ragged rim) and the lip (4368 "Crater", a jagged ring), both single images,
+	-- no glow. WallStickFx lays them flat on the wall and sets their size, life, colour and fade per stick.
+	WallHole = {
+		file = "WallCrack",
+		scale = 1,
+		keep = { "dark ground crack" },
+		swaps = {
+			{
+				name = "dark ground crack",
+				texture = "rbxassetid://71146205854637",
+				bright = 1,
+				emit = 0,
+				single = true,
+			},
+		},
+	},
+	WallLip = {
+		file = "WallCrack",
+		scale = 1,
+		keep = { "dark ground crack" },
+		swaps = {
+			{
+				name = "dark ground crack",
+				texture = "rbxassetid://8172249266",
+				bright = 1,
+				emit = 0,
+				single = true,
+			},
+		},
+	},
+	-- The wall stick's flakes: Clorinde's "Debris" (assets/vfx_library/clorinde_skill_remake.rbxm, "Rock 3"), dark lit
+	-- pieces of rock thrown hard and stopped by drag. Two copies: slabs (VFX Studio 108 "4x4_Hand_Drawn_Shards (1)",
+	-- crisp white angular shards, 4x4) and chips (4283 "debris6alt", a chain of small slivers, single image).
+	WallSlab = {
+		file = "WallDebris",
+		scale = 1,
+		keep = { "rock 3" },
+		swaps = {
+			{ name = "rock 3", texture = "rbxassetid://106607960731042", bright = 1, emit = 0 },
+		},
+	},
+	WallChip = {
+		file = "WallDebris",
+		scale = 1,
+		keep = { "rock 3" },
+		swaps = {
+			{
+				name = "rock 3",
+				texture = "rbxassetid://79288171292319",
+				bright = 1,
+				emit = 0,
+				single = true,
+			},
+		},
+	},
 	-- ONE layer of "fancyslash" (its ground smoke, "Pure White Fog"): the low cold mist beside Frost's slide (KitFx
 	-- frostDash). The owner's pick from six fogs filmed along the real slide
 	-- (study/refs/vfx_specials/frost/mist_board/mist_board.jpg, A), 2026-12-06: "A follows the body"; then "A third
@@ -331,6 +437,16 @@ local function make(effect: Effect): Model?
 				if not wanted then
 					item:Destroy()
 				end
+			end
+		end
+	end
+	if effect.under then
+		for _, item in model:GetDescendants() do
+			if
+				item:IsA("ParticleEmitter")
+				and (item.Parent == nil or item.Parent.Name ~= effect.under)
+			then
+				item:Destroy()
 			end
 		end
 	end
@@ -676,6 +792,13 @@ function PackFx.layer(name: string): ParticleEmitter?
 	local model = ready(name)
 	local item = model and model:FindFirstChildWhichIsA("ParticleEmitter", true)
 	return if item then item:Clone() else nil
+end
+
+--- An unparented copy of a whole effect, with all its edits, for a caller that builds its own rigs from its layers
+--- (Fx/PushFloorFx, Fx/WallPushFx). Nil if the effect's file is missing.
+function PackFx.copy(name: string): Model?
+	local model = ready(name)
+	return if model then model:Clone() else nil
 end
 
 -- Loads an effect's textures and draws each once where nobody can see it.

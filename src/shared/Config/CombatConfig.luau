@@ -57,6 +57,11 @@ local CombatConfig = {
 		-- Landing faster than RunSpeed (out of a propulsion): traction takes the speed down to this many times RunSpeed at
 		-- once, and the rest coasts off as usual.
 		LandingCarry = 1.15,
+		-- A HARD LANDING (2026-12-07, design/push-dash-plan.md, the Saitama landing): coming down faster than this
+		-- (studs/s, falling) the body drops into a crouch for a beat: its running speed is cut to HardLandKeep of
+		-- itself, and dust lifts round the feet. On the Feel tab.
+		HardLandFallSpeed = 75,
+		HardLandKeep = 0.5,
 		-- Being knocked back. The launch fades by KnockbackDecay studs/s every second on its own. Holding
 		-- movement AGAINST the launch adds KnockbackResist x Acceleration to that: the way to save yourself
 		-- near an edge. It only works once the hitstun has let go of you.
@@ -177,6 +182,15 @@ local CombatConfig = {
 		-- THE HIT-CONFIRM CANCEL (design/flow-plan.md, agreed 2026-12-06): once a punch LANDS, these may cut its recovery
 		-- short (Core/Endlag.hitCancels). A missed punch still waits its recovery out. "Skill" is both kit skills.
 		HitCancels = { Dash = true, Jump = true, Skill = true },
+		-- A press one of those would let through, made before the server has said whether the punch landed (this screen
+		-- shows its own fist's contact first), is held until that answer comes, for at most this long after the punch's
+		-- strike (Core/Endlag.holdsForAnswer). A hit lets it go at once; a miss refuses or queues it as before. Studio,
+		-- 2026-12-06: Space 0.05 s before the answer was thrown away.
+		AnswerWaitSeconds = 0.35,
+		-- THE DASH'S END (design/flow-plan.md rule C3, the owner 2026-12-06: "Yes, build it"): from this share of a plain
+		-- dash's flight on, a kit skill may cut it, replacing the rest of the flight and its recovery (Core/Endlag.
+		-- dashCancelAt). A click during the dash was already the dash punch.
+		DashEndCancels = { Skill = 0.5 },
 		-- How long after a punch's startup ends it can still be upgraded (Space: the uppercut; Shift: the dash punch),
 		-- for the server's late view of it. The client allows only the startup itself.
 		UpgradeSlack = 0.05,
@@ -227,6 +241,38 @@ local CombatConfig = {
 		-- Movement.OverspeedDeceleration: 75 to 50 in about a second. On the Feel tab.
 		BoostExit = 1.5,
 		Taper = 1.5, -- how front-loaded a dash is: 0 is one even speed; higher puts more of the push at the start
+		-- THE PUSH DASH (2026-12-07, design/push-dash-plan.md; Core/Moves.pushSpeed and pushDrag). 1: Q pushes the
+		-- body (adds speed along its travel, then the keys steer and brake it while a drag takes it back to a run).
+		-- 0: the old burst above (a path along a line, then the boost). On the Feel tab, to compare in play.
+		PushOn = 1,
+		Push = 80, -- studs/s added to a running body ...
+		PushMax = 130, -- ... never past this
+		StandingPush = 100, -- from rest, the way you face
+		PushOnset = 0.05, -- seconds the push takes to go in: a drive off the foot, not a teleport
+		Drag = 40, -- studs/s lost per second while pushed ...
+		DragPerSpeed = 2.5, -- ... plus this for every stud/s above the running speed: heavy at the top
+		-- The fast part, for the dash punch, the endlag and the effects: until the push has fallen to this many
+		-- times the running speed.
+		PushFastShare = 1.5,
+		-- THE WALL PUSH-OFF (2026-12-07, the owner: "Build all six"; the Igris pillar kick). A pushed body still in its
+		-- fast part that meets a wall while you steer away from it is pushed off the wall that way, at the push's top
+		-- speed times WallPushKeep, with a ring of wind on the wall (Fx/WallPushFx). WallPushes per dash.
+		WallPushOn = 1,
+		WallPushKeep = 0.9,
+		WallPushMinDot = 0.25, -- how far away from the wall the keys must point (0 along it, 1 straight out)
+		WallPushReach = 3.5, -- studs ahead of the body's middle that count as meeting the wall
+		WallPushes = 1,
+		-- A SHARP TURN in a push: turning this many degrees within TurnBurstSeconds, going at least TurnBurstSpeed,
+		-- sets off the turn burst (rays and a ring of dust on the floor, Fx/PushFloorFx; its switch is
+		-- MoveFxConfig.TurnBurstOn). Seen by everyone.
+		-- The push dash's floor looks (kick-off dust, floor line and wake, turn burst) were rebuilt 2026-12-11 with
+		-- their own switches in MoveFxConfig; the old FloorStreak switch here went with the leg ribbons.
+		-- The wall push-off's look was rebuilt 2026-12-11 (Fx/WallPushFx) with its own switches in MoveFxConfig, the
+		-- wall stick's (Fx/WallStickFx) with its own switch there (MoveFxConfig.WallStick.On), and the hard landing's
+		-- (Fx/HardLandFx) with its own (MoveFxConfig.HardLand.On).
+		TurnBurstDegrees = 30,
+		TurnBurstSeconds = 0.25,
+		TurnBurstSpeed = 75,
 		-- 0: the dash reads its speed curve at the start of each movement step, as it always has. That is too fast for
 		-- the whole step, so it arrives early: 0.18 s for a 0.22 s dash at 60 frames a second, 0.15 s at 13.
 		-- 1: it holds the speed that keeps it ON the curve (Moves.dashPace), so it takes its own time at any frame
@@ -283,6 +329,14 @@ local CombatConfig = {
 		-- 1.15 s by its fade alone; before the 2026-12-06 balance pass a 154 launch locked for 2.1 s).
 		MaxSeconds = 0.9,
 		ServerSlack = 0.1, -- seconds the server lets go early, so a client that was right is never refused for lag
+		-- THE WALL STICK (2026-12-07; its look rebuilt 2026-12-11 from ox-UqSuAV4w's crater, Fx/WallStickFx): a knocked
+		-- body still going at least this fast (studs/s) that meets a wall head-on (WallStickFacing: 1 straight in, 0 along
+		-- it) stays in it for WallStickSeconds, in a crater broken into the wall, then drops.
+		WallStickSpeed = 55,
+		WallStickFacing = 0.5,
+		WallStickSeconds = 0.4,
+		WallStickReach = 3,
+		WallStickGap = 1.1, -- studs from the wall's face to the held body's middle (an R6 torso is 1 deep)
 	},
 
 	-- F. Hold to block: slow, no ordinary knockback, no attacks. M1 while blocking tries a COUNTER: it must
@@ -1055,6 +1109,12 @@ local CombatConfig = {
 		DashFov = 6, -- degrees taken off during a dash
 		Ease = 6, -- how fast the view follows, per second
 		HitShakeLaunch = 130, -- a hit this strong gives the full shake
+		-- THE PULL-BACK (2026-12-07, the Boros wide shot): a hit launching at least this hard widens the view of the
+		-- one who threw it and the one it hit by PullBackFov degrees, out fast and back over PullBackSeconds, so you see
+		-- the body cross the screen. Off with the shake setting.
+		PullBackFromLaunch = 70,
+		PullBackFov = 12,
+		PullBackSeconds = 0.45,
 	},
 
 	-- Numbers of the OLD game that the rework changes. They are written over GameConfig when the game
