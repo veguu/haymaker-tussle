@@ -185,10 +185,10 @@ local function buildKits(parent: Instance): Kits
 	local pad = spec.Panel.Pad
 	local top = Look.top()
 	local rows = math.ceil(#book.Order / k.Columns)
-	local width = k.Columns * k.Card.X + (k.Columns - 1) * spec.Gap
-	local gridHeight = rows * k.Card.Y + (rows - 1) * spec.Gap
+	local width = k.Columns * k.Card.X + (k.Columns - 1) * k.Gap
+	local gridHeight = rows * k.Card.Y + (rows - 1) * k.Gap
 	local function bodyFor(blurb: number): number
-		return gridHeight + spec.Gap + blurb + k.Lines + k.Skills + 16
+		return gridHeight + k.Gap + blurb + k.Lines + k.Skills + 16
 	end
 
 	local blurbHeight: { [string]: number } = {}
@@ -227,14 +227,14 @@ local function buildKits(parent: Instance): Kits
 		slab.tint(kitColour)
 		local kitTones = CandyLook.tinted(kitColour, "rest")
 		slab.gui.Position =
-			UDim2.fromOffset(pad + col * (k.Card.X + spec.Gap), top + row * (k.Card.Y + spec.Gap))
+			UDim2.fromOffset(pad + col * (k.Card.X + k.Gap), top + row * (k.Card.Y + k.Gap))
 		-- the portrait, with the rays behind it while this kit is described
 		local frame = Instance.new("Frame")
 		frame.Name = "Portrait"
 		frame.BackgroundTransparency = 1
-		frame.AnchorPoint = Vector2.new(0, 0.5)
-		frame.Position = UDim2.new(0, 4, 0.5, 0)
-		frame.Size = UDim2.fromOffset(k.Portrait, k.Portrait)
+		frame.AnchorPoint = Vector2.new(0.5, 0)
+		frame.Position = UDim2.new(0.5, 0, 0, 8)
+		frame.Size = UDim2.new(1, -16, 0, k.Portrait)
 		frame.ZIndex = 3
 		frame.ClipsDescendants = true
 		frame.Parent = slab.face
@@ -261,12 +261,12 @@ local function buildKits(parent: Instance): Kits
 		portrait.ZIndex = 4
 		local name = Candy.words(slab.face, "Name", spec.Text.Name)
 		name.Text = book.Kits[id].name
-		name.TextXAlignment = Enum.TextXAlignment.Left
-		name.Position = UDim2.fromOffset(k.Portrait + 8, 8)
-		name.Size = UDim2.new(1, -(k.Portrait + 14), 0, 24)
+		name.Position = UDim2.fromOffset(6, 8 + k.Portrait + 2)
+		name.Size = UDim2.new(1, -12, 0, 26)
 		name.ZIndex = 4
 		local badge = Candy.slab(slab.face, "Badge", k.Badge, "money", false)
-		badge.gui.Position = UDim2.fromOffset(k.Portrait + 8, 38)
+		badge.gui.AnchorPoint = Vector2.new(0.5, 1)
+		badge.gui.Position = UDim2.new(0.5, 0, 1, -8)
 		badge.gui.ZIndex = 4
 		-- the badge's contents get their own holder: the face also holds the shine strip, which a
 		-- row layout on the face would count as an item and push the word off the badge
@@ -310,7 +310,7 @@ local function buildKits(parent: Instance): Kits
 	-- Under the grid: the described kit's blurb at its real height, then its two skills behind their keys.
 	-- They sit on a block of the panel's own colour (Pet Simulator 99's coloured side blocks), in white.
 	local about = Candy.block(panel.gui, "About", panel.tones)
-	about.Position = UDim2.fromOffset(pad - 8, top + gridHeight + spec.Gap)
+	about.Position = UDim2.fromOffset(pad - 8, top + gridHeight + k.Gap)
 	about.Size = UDim2.fromOffset(width + 16, tallest + k.Lines + k.Skills + 16)
 	local inset = Instance.new("UIPadding")
 	inset.PaddingLeft = UDim.new(0, 12)
