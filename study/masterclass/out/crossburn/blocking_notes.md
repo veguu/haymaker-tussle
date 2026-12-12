@@ -137,3 +137,13 @@ Bake: blender -b out/crossburn/crossburn.blend --python tools/qbake.py -- --cam 
 
 Next: the CONSTANT pose sheet beside the reference keys, then spline (handles: VECTOR on landings, plants and impacts;
 holds held still, no life layer, per the owner's 2026-12-11 "simple, not lively"), cleanup, bake, the section-10 checks.
+
+## Splined (2026-12-12)
+
+Every rig key BEZIER (auto-clamped, holds still, no life layer); VECTOR keys on the fist snaps 326/328, the flick 482, the
+flinch 184, the jolt 342 and every loose piece's landing. Breakdowns rest planted soles at 49, 51, 171, 238 (fighter) and
+211, 221, 225, 234 (target). Checks (moon_clips --run, twobody, floor): fighter knees PASS, smooth 0 stops, no arm through
+the body; twobody PASS every frame; loose pieces on the floor. Left: target knees fail on one frame (247, right foot 0.21
+ahead of the knee as it lands: breakdowns at 234/245 made it worse and were removed); soles dip 0.03-0.06 on a few
+in-between frames (fighter 47-55, target 220-246); fighter's left arm 0.14 into his leg on 173.
+Next: real-speed preview film, then the effects script, scene player, Studio visits.
