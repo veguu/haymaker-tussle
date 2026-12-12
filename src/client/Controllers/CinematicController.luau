@@ -28,6 +28,7 @@ local ActiveArena = require(ReplicatedStorage.Shared.ActiveArena)
 local Typography = require(ReplicatedStorage.Shared.Typography)
 local Sfx = require(ReplicatedStorage.Shared.Sfx)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
+local Net = require(ReplicatedStorage.Shared.Net)
 
 local WINNER_TAG = "HT_RoundWinner"
 local BIND = "HT_RoundEndCamera"
@@ -563,7 +564,7 @@ local function finalTwo()
 	end
 end
 
--- M9's duck: when your own fighter is launched (airborne, flying flat out at least AirRecovery.LaunchMinSpeed),
+-- M9's duck: when your own fighter is launched (knocked back at AirRecovery.LaunchMinSpeed or faster),
 -- the music dips about 3.5 dB and comes back over half a second, so the hit and the flight stay readable. It is an
 -- EqualizerSoundEffect on each music track, so it never fights MapSounds' own fades of the Volume.
 local function duckMusic()
@@ -653,16 +654,38 @@ end
 local function watchLaunches()
 	local launchSpeed = GameConfig.AirRecovery.LaunchMinSpeed
 	local wasLaunched = false
+	-- Launched = a knockback reached this body hard enough (AirRecovery.isLaunched's speed) and the body is still
+	-- moving that fast. Knockback here is mostly an upright slide along the floor, so being airborne is not the test.
+	local knocked = false
+	local knockedAt = 0
+	task.spawn(function()
+		local remote = Net.client("Knockback")
+		if remote then
+			remote.OnClientEvent:Connect(function(velocity: Vector3)
+				if
+					typeof(velocity) == "Vector3"
+					and Vector3.new(velocity.X, 0, velocity.Z).Magnitude >= launchSpeed
+				then
+					knocked = true
+					knockedAt = os.clock()
+				end
+			end)
+		end
+	end)
 	RunService.Heartbeat:Connect(function(dt: number)
 		local character = Players.LocalPlayer.Character
 		local root = rootOf(character)
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 		local launched = false
 		local flat = 0
-		if root and humanoid then
+		if root and humanoid and knocked then
 			local v = root.AssemblyLinearVelocity
 			flat = math.sqrt(v.X * v.X + v.Z * v.Z)
-			launched = humanoid.FloorMaterial == Enum.Material.Air and flat >= launchSpeed
+			-- a short grace for the push to reach the body; after it, the launch ends once it slows under the speed
+			if flat < launchSpeed and os.clock() - knockedAt > Cfg.streaks.grace then
+				knocked = false
+			end
+			launched = knocked
 		end
 		if launched and not wasLaunched then
 			duckMusic()
@@ -672,7 +695,8 @@ local function watchLaunches()
 		local s = Cfg.streaks
 		local target = 0
 		if launched and settingOn("effects") then
-			local share = math.clamp((flat / launchSpeed - 1) / (s.fullAt - 1), 0, 1)
+			local share =
+				math.clamp((math.max(flat, launchSpeed) / launchSpeed - 1) / (s.fullAt - 1), 0, 1)
 			target = (s.strength.min + (s.strength.max - s.strength.min) * share) / s.strength.max
 		end
 		local ok, problem = pcall(stepStreaks, dt, target)

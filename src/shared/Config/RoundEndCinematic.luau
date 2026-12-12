@@ -79,5 +79,6 @@ return {
 		fadeIn = 0.08,
 		fadeOut = 0.25,
 		cover = 1.3,
+		grace = 0.15, -- seconds after a knockback before slowing under the launch speed ends it
 	},
 }
