@@ -1194,9 +1194,9 @@ the phone feed).
   finished images; **upright text on leaned plates; only 3-2-1 and TUSSLE! are leaned images made in Blender.** Done:
   the font is at `design/hud/fonts/LilitaOne-Regular.ttf`. In the plan: one upright letter sheet, three numbers and
   TUSSLE!'s letters (section 3).
-- **Q2. Server addition.** May the server publish the Fighters folder (seat, name, user id, bot look, knockouts,
-  out, and a pointer to the body) and the extra RingOut arguments? Without it the row cannot count knockouts for a
-  late joiner or tell two same-named players apart.
+- **Q2. Server addition. ANSWERED 2026-12-11: "Yes, add it".** The server publishes the Fighters folder (seat, name, user id, bot look, knockouts,
+  out, and a pointer to the body) and the extra RingOut arguments, as section 4 describes. (Without it the row could not count knockouts for a
+  late joiner or tell two same-named players apart.)
 - **Q3. Player list. ANSWERED 2026-12-11 ("go with all your recommendations"): Roblox's player list is turned OFF
   from Starting to RoundOver and back on in the lobby.** The feed stays on the right; the "kept" branch is now only
   a note in section 2.
