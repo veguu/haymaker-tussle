@@ -71,6 +71,8 @@ type Record = {
 	counterCredit: number?, -- how long that press took to get here (capped)
 	lastCounter: number,
 	blockLockedUntil: number, -- a missed counter leaves the block down until then
+	guard: number?, -- the guard left after the last hit the block took (Moves.guardTake; nil: full)
+	guardAt: number?, -- and when that hit came
 	selfAir: Takeoff?, -- a jump or propulsion of their own, not yet landed or used
 	slam: Takeoff?, -- a slam diving: its landing is still to come
 	lastDash: number,
@@ -247,6 +249,19 @@ function MoveService:Defend(
 	)
 	if defence.result == "none" then
 		return defence
+	end
+	-- THE GUARD (Moves.guardTake, balance pass 3): a block pays each hit's stagger; the hit that empties it breaks it.
+	if defence.result == "block" and record then
+		local now = os.clock()
+		local left, broken = Moves.guardTake(cfg.Block, record.guard, record.guardAt, now, stagger)
+		record.guard, record.guardAt = left, now
+		if broken then
+			record.guard, record.guardAt = nil, nil
+			defence =
+				Moves.defend(cfg.Block, true, nil, now, launch, stagger, hitstun, true, nil, nil)
+		end
+	elseif defence.result == "break" and record then
+		record.guard, record.guardAt = nil, nil -- a guard broken by a heavy hit is full again after it
 	end
 	self._defence:FireAllClients(target, attacker, defence.result, defence.hitstun)
 	trace(`{target.Name} {defence.result}: {attacker.Name}'s hit of {math.floor(launch)}`)

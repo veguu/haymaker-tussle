@@ -38,6 +38,18 @@ function Bloodlust.ready(cfg: Settings, meter: Meter?, now: number): boolean
 	return Bloodlust.value(cfg, meter, now) >= cfg.Max
 end
 
+--- What one LAUNCHING punch is worth (Config/CombatConfig.Bloodlust): HeavyGain for an attack skill's swing (`skill`:
+--- the uppercut, a kit swing) or a launch of HeavyLaunch or more, LaunchGain for any other launch. A running punch is
+--- worth what its launch is worth (balance pass 3, 2026-12-11): it used to count as heavy whatever its speed, so one
+--- tap at running speed filled as much as the whole string's last hit, and running in and tapping filled the meter
+--- fastest.
+function Bloodlust.launchGain(cfg: { [string]: any }, skill: boolean, launch: number): number
+	if skill or (launch == launch and launch >= cfg.HeavyLaunch) then
+		return cfg.HeavyGain
+	end
+	return cfg.LaunchGain
+end
+
 --- Of several fighters a finisher could take, the one being aimed at: the index of the offset (flat,
 --- from the attacker) most nearly along the aim. Nil for an empty list. Someone on top of the attacker
 --- counts as dead ahead.

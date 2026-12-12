@@ -467,6 +467,46 @@ function Moves.defend(
 	return { result = "block", launch = 0, stagger = 0, hitstun = 0, shove = 0 }
 end
 
+--- THE GUARD (balance pass 3, 2026-12-11): a held block is not free forever. Every hit it absorbs costs it the hit's
+--- stagger (so a heavy class and a heavy hit wear it down faster), and when it runs out the hit that emptied it breaks
+--- through as a guard break (Moves.defend's "break": it lands in full and opens the defender). Before this a block
+--- absorbed every hit of every kit but the Quake's centre and a heavy slam's, with no cost, so a fighter holding F at
+--- the edge could not be rung out at all. `GuardMax` is a full guard; it starts filling again `GuardRegenDelay`
+--- seconds after the last hit it took, at `GuardRegenPerSecond`. Without a GuardMax setting a guard never wears.
+--- The guard left at `now`, from what it was after its last hit (`guard`, nil: full) at `lastAt`.
+function Moves.guardLeft(cfg: any, guard: number?, lastAt: number?, now: number): number
+	local most = cfg.GuardMax
+	if type(most) ~= "number" or not isFinite(most) or most <= 0 then
+		return math.huge
+	end
+	if guard == nil or lastAt == nil or guard ~= guard then
+		return most
+	end
+	local idle = now - lastAt - (cfg.GuardRegenDelay or 0)
+	local regained = if idle > 0 and idle == idle then idle * (cfg.GuardRegenPerSecond or 0) else 0
+	return math.clamp(guard + regained, 0, most)
+end
+
+--- A blocked hit costing `cost` lands on the guard at `now`. Returns the guard after it and whether it broke. A broken
+--- guard is full again afterwards (the break itself is the price). A cost that is negative or not a number is none.
+function Moves.guardTake(
+	cfg: any,
+	guard: number?,
+	lastAt: number?,
+	now: number,
+	cost: number
+): (number, boolean)
+	local left = Moves.guardLeft(cfg, guard, lastAt, now)
+	if left == math.huge then
+		return left, false
+	end
+	local spent = if type(cost) == "number" and isFinite(cost) and cost > 0 then cost else 0
+	if left - spent <= 0 then
+		return cfg.GuardMax, true
+	end
+	return left - spent, false
+end
+
 --- The speed to play the guard-break clip at so it lasts the defender's real stun (`stun` seconds): the clip's
 --- keyed length over the stun, held within the block config's BreakClipSpeedMin..Max. Anything not a positive
 --- finite stun plays it at its own pace.

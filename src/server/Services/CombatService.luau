@@ -43,6 +43,7 @@ local Knit = require(ReplicatedStorage.Packages.Knit)
 local Abilities = require(ReplicatedStorage.Shared.Config.Abilities)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
+local Bloodlust = require(ReplicatedStorage.Shared.Core.Bloodlust)
 local HitRules = require(ReplicatedStorage.Shared.Core.HitRules)
 local Moves = require(ReplicatedStorage.Shared.Core.Moves)
 local Clash = require(ReplicatedStorage.Shared.Core.Clash)
@@ -579,16 +580,18 @@ local function landHit(self: any, punch: Punch, target: Model, at: Vector3, from
 			Knit.GetService("StatusService"):Stun(target, (CombatConfig.Uppercut :: any).Hitstun)
 		end
 	end
-	-- BLOODLUST toward this target (UltimateService): a launch fills it, a heavy one more. A launch strong
-	-- enough opens the finisher on them, if the meter toward them is full.
+	-- BLOODLUST toward this target (UltimateService): a launch fills it, a heavy one more (Core/Bloodlust.launchGain:
+	-- a running punch only by its launch since balance pass 3). A launch strong enough opens the finisher on them, if
+	-- the meter toward them is full.
 	local ultimate = Knit.GetService("UltimateService")
-	local heavyHit = heavy ~= nil
-		or punch.kind == "momentum"
-		or (outcome ~= nil and outcome.launch >= CombatConfig.Bloodlust.HeavyLaunch)
 	ultimate:Gain(
 		punch.attacker,
 		target,
-		if heavyHit then CombatConfig.Bloodlust.HeavyGain else CombatConfig.Bloodlust.LaunchGain
+		Bloodlust.launchGain(
+			CombatConfig.Bloodlust :: any,
+			heavy ~= nil,
+			if outcome then outcome.launch else 0
+		)
 	)
 	ultimate:OpenWindow(punch.attacker, target, strength)
 	self._hitConfirmed:FireAllClients(punch.attacker, target, math.floor(strength), punch.step)

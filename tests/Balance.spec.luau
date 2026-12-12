@@ -5,6 +5,7 @@
 -- class; a punch with no cooldown never out-launches the string's last hit by much; a charge has to be held; and
 -- a landed running punch cannot be followed at once by another. Run on the game's real numbers.
 local Abilities = require("../src/shared/Config/Abilities")
+local Bloodlust = require("../src/shared/Core/Bloodlust")
 local Combat = require("../src/shared/Core/Combat")
 local CombatConfig = require("../src/shared/Config/CombatConfig")
 local Endlag = require("../src/shared/Core/Endlag")
@@ -38,6 +39,15 @@ local GAME: any = copyOf(GameConfig)
 CombatConfig.applyOverrides(GAME)
 -- How long a key may be held, in seconds: since 2026-12-06 (design/no-charge-plan.md) none of these changes a move.
 local HOLDS = { 0, 0.05, 0.18, 0.3, 0.45, 0.5, 1, 1.25, 4 }
+
+-- The classes a kit wears today: the ones that can be played.
+local PLAYED: { [string]: boolean } = {}
+for _, kitName in (Abilities :: any).Order do
+	local kit = (Abilities :: any).Kits[kitName]
+	if kit and kit.class then
+		PLAYED[kit.class] = true
+	end
+end
 
 local function each(run: (name: string, class: any) -> ())
 	local seen = 0
@@ -360,6 +370,137 @@ return {
 			assert(studs <= 55, `{id} (a mobility move) carries {math.floor(studs)} studs`)
 		end
 	end,
+	-- PASS 3 (2026-12-11, after the first hit to land started winning; the owner: "feel free to make any other balancing
+	-- changes") ----------------------------------------------------------------------------------------------------
+
+	["a guard wears with each blocked hit's stagger, comes back after a rest, and is full again once broken"] = function()
+		local B = C.Block
+		assert(type(B.GuardMax) == "number" and B.GuardMax > 0, "no guard is set")
+		assert(Moves.guardLeft(B, nil, nil, 5) == B.GuardMax, "a fresh guard is full")
+		local left, broken = Moves.guardTake(B, nil, nil, 0, 10)
+		assert(left == B.GuardMax - 10 and not broken)
+		-- nothing comes back inside the delay, then it comes back at its rate, never past full
+		assert(Moves.guardLeft(B, left, 0, B.GuardRegenDelay) == left)
+		local later = Moves.guardLeft(B, left, 0, B.GuardRegenDelay + 0.1)
+		assert(math.abs(later - (left + 0.1 * B.GuardRegenPerSecond)) < 1e-9)
+		assert(Moves.guardLeft(B, left, 0, 999) == B.GuardMax)
+		-- the hit that empties it breaks it, and a broken guard is full again
+		local full, snapped = Moves.guardTake(B, 1, 0, 0, 1)
+		assert(snapped and full == B.GuardMax)
+		-- nonsense costs nothing, and a game without a GuardMax keeps the old free block
+		assert((Moves.guardTake(B, 20, 0, 0, 0 / 0)) == 20)
+		assert((Moves.guardTake(B, 20, 0, 0, -5)) == 20)
+		local _, never = Moves.guardTake({}, 0, 0, 0, 1e9)
+		assert(not never, "a guard with no GuardMax broke")
+	end,
+
+	["holding block is not always right: one string is held, the Brawler's second string in a row breaks it"] = function()
+		local B = C.Block
+		local T = C.Timing
+		local punch: any = GAME.Punch
+		-- every blocked hit of `strings` whole strings in a row, as `class` throws them: when each lands and what it costs
+		local function strings(class: any, count: number): { { at: number, cost: number } }
+			local hits = {}
+			local at = 0
+			for _ = 1, count do
+				for step = 1, HITS do
+					local timing = HitRules.timing(T, "chain", step, HITS)
+					local windup, recovery = HitRules.pace(class, "chain", false, step)
+					at += timing.startup * windup
+					local outcome = Moves.classOutcome(
+						class,
+						HitRules.outcome(RULES, "chain", step, HITS, 0),
+						CEILING
+					)
+					table.insert(hits, { at = at, cost = outcome.stagger })
+					at += timing.active + timing.recovery * recovery
+				end
+				at = Combat.stringRestEnds(punch, "chain", false, HITS, at) :: number
+			end
+			return hits
+		end
+		-- which hit (1-based) breaks a fresh guard, or nil
+		local function breaksOn(hits: { { at: number, cost: number } }): number?
+			local guard, lastAt = nil, nil
+			for i, hit in hits do
+				local left, broken = Moves.guardTake(B, guard, lastAt, hit.at, hit.cost)
+				if broken then
+					return i
+				end
+				guard, lastAt = left, hit.at
+			end
+			return nil
+		end
+		local seen = 0
+		each(function(name, class)
+			if PLAYED[name] then
+				seen += 1
+				assert(
+					breaksOn(strings(class, 1)) == nil,
+					`{name}: one blocked string breaks the guard`
+				)
+			end
+		end)
+		assert(seen >= 8, "the played classes were not found")
+		local plain = Moves.class(C.Classes, nil)
+		local on = breaksOn(strings(plain, 2))
+		assert(on ~= nil and on > HITS, "two strings in a row never break the Brawler's guard")
+	end,
+
+	["with the first hit to land winning, a running punch never comes out before a standing jab"] = function()
+		local T = C.Timing
+		assert(
+			T.Momentum.Startup >= T.Light.Startup + 0.03,
+			"the running punch winds up as fast as a jab"
+		)
+		each(function(name, class)
+			local jabWindup = HitRules.pace(class, "chain", false, 1)
+			local runWindup = HitRules.pace(class, "momentum", false, HITS)
+			assert(
+				T.Momentum.Startup * runWindup > T.Light.Startup * jabWindup,
+				`{name}: its running punch lands before its own jab`
+			)
+		end)
+	end,
+
+	-- (a narrower punch may reach further: the Beast's short, wide swipe gives up length for width)
+	["with the first hit to land winning, no kit's class is faster, longer and as wide as another"] = function()
+		local played = {}
+		each(function(name, class)
+			if PLAYED[name] then
+				table.insert(played, {
+					name = name,
+					windup = (HitRules.pace(class, "chain", false, 1)),
+					reach = class.Reach,
+					width = class.Width,
+				})
+			end
+		end)
+		for _, a in played do
+			for _, b in played do
+				assert(
+					not (a.windup < b.windup and a.reach > b.reach and a.width >= b.width),
+					`{a.name} is faster than {b.name}, reaches further and is as wide`
+				)
+			end
+		end
+	end,
+
+	["a running punch fills Bloodlust by its launch, never like the string's last hit for one tap"] = function()
+		local L: any = C.Bloodlust
+		local plain = Moves.class(C.Classes, nil)
+		local running = launch(plain, "momentum", HITS, C.Movement.RunSpeed)
+		local last = launch(plain, "chain", HITS, 0)
+		assert(
+			Bloodlust.launchGain(L, false, running) < Bloodlust.launchGain(L, false, last),
+			"one running tap fills as much as a whole string's last hit"
+		)
+		assert(Bloodlust.launchGain(L, false, running) == L.LaunchGain)
+		assert(Bloodlust.launchGain(L, false, L.HeavyLaunch) == L.HeavyGain)
+		assert(Bloodlust.launchGain(L, true, 0) == L.HeavyGain, "an attack skill's swing is heavy")
+		assert(Bloodlust.launchGain(L, false, 0 / 0) == L.LaunchGain)
+	end,
+
 	["ring-out rework: the kits' mobility moves travel along the ground, not up"] = function()
 		local S = C.Specials
 		for _, id in { "Combust", "BeastLeap", "Wingbeat", "FlipTrap" } do
