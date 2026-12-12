@@ -1123,6 +1123,7 @@ Everything below is on `combat-study`. The cameras are keyed in `animations/came
   - M7b, the finisher words, is dropped by question 7.
 - **Still to build after slice 3:**
   - M1, the opening: a keyed arena shot per map, which needs each map's geometry in Blender, and one ready move per kit.
-  - M8a's streaks: VFX Studio no. 758 "ring pull 2" (id 14057339637, 4x4 flipbook, radial streaks round an empty centre) is the candidate; judge its whole flipbook in Studio before building on it.
+  - M8a's streaks: BUILT and filmed 2026-12-11 on VFX Studio no. 758 "ring pull 2" (id 14057339637, 1024 px sheet, 256 px cells, checked in Studio), stretched to the screen's shape, 15-30 % by speed, behind the Effects setting. "Launched" (streaks and the music dip) is now a knockback of 15 studs/s or more while the body still moves that fast: knockback here is an upright floor slide, so the first version, which waited for the body to be airborne, never fired.
+  - The winner's sting is now "Through the Roof (sting)" (1840076509, 1.8 s); the owner found the brass fanfare too long and dramatic.
   - M8a's wind loop.
   - The Music volume control, which needs the new HUD's settings screen.
