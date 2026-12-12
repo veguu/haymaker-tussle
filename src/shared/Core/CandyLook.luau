@@ -1,0 +1,93 @@
+--!strict
+-- CandyLook - the rules of the game UI's "chunky simulator" look (design/ui-style-plan.md, agreed by the owner
+-- 2026-12-11: "Yes, all four"), as pure Luau so they are tested and every screen gets the same answer.
+--
+-- What it decides, and nothing else:
+--   * the colours of a candy slab (lit face top, face bottom, lip) for each JOB and STATE;
+--   * how thick the ink outline round a word is, for its size (thick enough to read on any colour, thin enough
+--     that the holes in a, e and o stay open: vault 56 Field Notes/UIStroke on Text - Glyph Counters);
+--   * how far a pressed slab sinks and how much a pointed one grows.
+--
+-- Colours are hex strings ("#RRGGBB") so this file needs no Roblox types; Ui/Candy turns them into Color3.
+-- The jobs (one meaning each, the owner's 2026-12-11 answers):
+--   go     green  the ONE action that does the thing (wear, buy), and "on"
+--   no     red    close, cancel, the server said no
+--   menu   blue   opening a menu: the strip buttons, a panel's header
+--   money  gold   money and prizes only (a price, the coin)
+--   plain  slate  everything else
+-- Kit colours are never used (the owner, 2026-12-06, widened 2026-12-07).
+
+local CandyLook = {}
+
+export type Job = "go" | "no" | "menu" | "money" | "plain"
+export type State = "rest" | "pointed" | "pressed" | "locked"
+
+-- Each job's three tones: the face's lit top, the face's base (its bottom), and the lip under it.
+CandyLook.Jobs = {
+	go = { lit = "#6BEA9E", base = "#2EC27E", lip = "#1E8A57" },
+	no = { lit = "#FF8A8F", base = "#F0525A", lip = "#B5333B" },
+	menu = { lit = "#7DB5FF", base = "#3D7FE6", lip = "#2456A8" },
+	money = { lit = "#FFE27A", base = "#FFC21F", lip = "#C9860E" },
+	plain = { lit = "#E3E9F4", base = "#B9C4D8", lip = "#7E8AA3" },
+} :: { [string]: { lit: string, base: string, lip: string } }
+
+-- A locked slab: flat stone, no gradient, its lip still showing (it is a button, just not now).
+CandyLook.Locked = { lit = "#C3C8D3", base = "#C3C8D3", lip = "#8E95A6" }
+
+CandyLook.Ink = "#151826" -- every outline, round panels, slabs and words (Tokens line.500)
+CandyLook.Body = "#F6F8FC" -- a panel's body: the light tray of the references (Pet Simulator 99)
+CandyLook.BodyBand = "#E6ECF6" -- the faint diagonal bands across it
+CandyLook.BodyText = "#2A3150" -- reading text on the light body
+CandyLook.QuietText = "#6B7590" -- hints and quiet words on the light body
+CandyLook.Word = "#FFFFFF" -- display words on a slab or a header, always with the ink outline
+
+CandyLook.Lip = 5 -- units of lip showing under a resting face
+CandyLook.Sink = 4 -- units a pressed face sinks into its lip
+CandyLook.Grow = 1.06 -- a pointed slab's scale
+CandyLook.Outline = 3 -- units of ink round a slab
+CandyLook.PanelOutline = 4 -- units of ink round a panel
+CandyLook.Corner = 14 -- a slab's corner radius in units
+CandyLook.PanelCorner = 18
+
+--- The three tones of a slab doing `job` in `state`. A pointed face is one step lighter (its base moves toward
+--- its lit top); a pressed one is drawn as resting (the sink is the press); a locked one is flat stone.
+function CandyLook.tones(job: string, state: string): { lit: string, base: string, lip: string }
+	local tones = CandyLook.Jobs[job]
+	assert(tones, `CandyLook: no job "{job}"`)
+	if state == "locked" then
+		return CandyLook.Locked
+	elseif state == "pointed" then
+		return {
+			lit = tones.lit,
+			base = CandyLook.mix(tones.base, tones.lit, 0.45),
+			lip = tones.lip,
+		}
+	end
+	return tones
+end
+
+--- `a` moved `t` (0..1) of the way toward `b`, both "#RRGGBB".
+function CandyLook.mix(a: string, b: string, t: number): string
+	local function channel(hex: string, i: number): number
+		return tonumber(string.sub(hex, i, i + 1), 16) :: number
+	end
+	local out = "#"
+	for _, i in { 2, 4, 6 } do
+		local v = math.floor(channel(a, i) + (channel(b, i) - channel(a, i)) * t + 0.5)
+		out ..= string.format("%02X", math.clamp(v, 0, 255))
+	end
+	return out
+end
+
+--- The ink outline round a word of `size` units: a ninth of the size, at least 1.5, in half-unit steps. A ninth
+--- keeps the counters of a heavy rounded face open at 13 to 40 units; thicker fills them in on phones.
+function CandyLook.stroke(size: number): number
+	return math.max(1.5, math.floor(size / 9 * 2 + 0.5) / 2)
+end
+
+--- How far down a slab's face sits from the slab's top, in units: none at rest, `Sink` when pressed.
+function CandyLook.faceDrop(state: string): number
+	return if state == "pressed" then CandyLook.Sink else 0
+end
+
+return CandyLook

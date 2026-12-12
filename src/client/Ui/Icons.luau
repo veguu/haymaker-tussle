@@ -48,11 +48,41 @@ Icons.ids = {
 	class_Dragon = "rbxassetid://70409806648846",
 	class_Bruiser = "rbxassetid://107428366750681",
 	class_Trickster = "rbxassetid://93530568999006",
+	-- THE CANDY LOOK (design/ui-style-plan.md, 2026-12-11): glossy icons, the ray burst and the kit card portraits,
+	-- made in Blender (design/ui_style/icons/make_icons.py, portraits.py; renders in design/ui_style/icons/out).
+	-- Empty until uploaded: a screen asking for one draws nothing.
+	candyCoin = "",
+	candyGlove = "",
+	candyGear = "",
+	candyMoon = "",
+	candyLock = "",
+	candyTick = "",
+	rays = "",
+	portrait_Boxer = "",
+	portrait_Tempest = "",
+	portrait_Bruiser = "",
+	portrait_Inferno = "",
+	portrait_Frost = "",
+	portrait_Trickster = "",
+	portrait_Beast = "",
+	portrait_Dragon = "",
 } :: { [string]: string }
 
---- The asset id for an icon name, or "" when it has no art yet.
+-- Until a candy icon is uploaded, the older art it replaces stands in, so no button goes blank.
+Icons.standIns = {
+	candyCoin = "coin",
+	candyGear = "toolSettings",
+	candyMoon = "toolAfk",
+	candyGlove = "classes",
+} :: { [string]: string }
+
+--- The asset id for an icon name (or its stand-in while it has no art yet), or "" when there is none.
 function Icons.id(name: string): string
-	return Icons.ids[name] or ""
+	local id = Icons.ids[name] or ""
+	if id == "" and Icons.standIns[name] then
+		return Icons.ids[Icons.standIns[name]] or ""
+	end
+	return id
 end
 
 --- An ImageLabel showing the icon, `size` units square, centred on `position` (a UDim2) in its parent.

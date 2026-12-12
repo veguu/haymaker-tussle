@@ -1,4 +1,9 @@
-# Game UI restyle: the chunky simulator look (plan, not yet agreed)
+# Game UI restyle: the chunky simulator look (plan, agreed 2026-12-11)
+
+AGREED 2026-12-11, the owner: "Yes, all four" to the recommendations in section 9. So: (1) the menus go full
+simulator, and the fight HUD keeps its poster layout but takes the same outlines, slabs and Lilita strokes; (2) gold =
+money and prizes, green = on and go; (3) the kit cards get a Blender-rendered portrait of each kit's fighter in its
+stance (this replaces "cards show name and state only"); (4) the glossy gold coin comes back.
 
 Written 2026-12-11 from the owner's words: "pls make the guis more stylish and good looking, you can just find
 references from popular roblox games particularly like simulators or like those pet things". Nothing here is
@@ -53,6 +58,11 @@ job (green go, red close or no, blue menu, gold money); (5) pictures, not words,
 move: they pop in, grow under the pointer and sink when pressed.
 
 ## 3. The look, part by part
+
+**Changed while building (2026-12-11, my call from the reference frames in `design/ui_style/refs/ps99_sheet.jpg`):**
+Pet Simulator 99's panels are a LIGHT tray (near white) with a coloured header band, dark reading text and white
+outlined words on the slabs, not a dark body. The build follows the picture: the body is #F6F8FC with faint bands,
+reading text #2A3150. The rest of this paragraph describes the dark tray first proposed.
 
 **Panels.** A panel body stays one deep calm colour, so text on it reads the same everywhere. I propose the game's
 own ink.900 (#1E2233) rather than the kit's violet, so it stays part of Haymaker's palette. What changes is the
