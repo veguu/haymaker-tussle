@@ -76,6 +76,7 @@ local STEP_MAX_SPEED = 32
 local OWN_LEGS: { [string]: boolean } = {
 	BrzUp = true,
 	InfUlt = true,
+	InfUltHit = true, -- its target (design/kits/flashover_target_plan_v1.md)
 	DrgT = true,
 	DrgTRun = true,
 	DrgTWall = true,
