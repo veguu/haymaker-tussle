@@ -165,8 +165,8 @@ degrees (the owner, 2026-11-24: "lean is good, make sure its centered"). The pla
 5.1), which are built from Roblox's own corner, stroke and gradient objects, and a Roblox frame cannot be skewed.
 So I had to choose, and this is my decision, not the owner's: the slabs stand straight, and the lean lives on only
 in the leaned images, 3-2-1 and TUSSLE!. The other way would be to draw every plate as a slanted picture, which
-gives up the one shared module and the look of the menus that the later decision asks for. It is question Q14,
-because it sets aside a pick of his. Nothing in the layout depends on it: the proof keeps the old side padding.
+gives up the one shared module and the look of the menus that the later decision asks for. It was question Q14,
+because it set aside a pick of the owner's; the owner agreed 2026-12-11: "Straight plates". Nothing in the layout depends on it: the proof keeps the old side padding.
 (A correction to the sources, kept because the fallback face may want it one day: they say Roblox has italic faces
 only for Nunito and Montserrat. Twelve built-in families and two Creator Store families have them.)
 
@@ -1155,7 +1155,7 @@ reading speed for how long a sentence stays.
 
 1. Real Lilita One as ONE upright Blender-rendered letter sheet drawn by a small module, with a Roblox face only for
    names with characters the sheet lacks; the three numbers and TUSSLE!'s letters as images of their own.
-2. Slabs that stand straight, the lean kept only in the leaned images (Q14).
+2. Slabs that stand straight, the lean kept only in the leaned images (Q14, agreed 2026-12-11: "Straight plates").
 3. The two scale rules with floors (0.8 on wide screens, 0.9 on phones) and the 36 px head floor.
 4. A row that drops under the bar when it does not fit beside Roblox's buttons, and a "+N" tab past what fits.
 5. Your own head always first in the row.
@@ -1234,9 +1234,8 @@ New questions from this fix:
   the fight is on?
 - **Q13. Two or more bots left and no player. ANSWERED 2026-12-11: "Let the bots fight on".** The round goes on
   until one bot is left, which wins with its name and portrait (section 5.7).
-- **Q14. The lean.** Candy slabs are made of Roblox's own objects and cannot lean, so I stood the plates and cards
-  straight and kept the lean only on 3-2-1 and TUSSLE!. That sets aside your "lean is good". Agree, or should the
-  plates be slanted pictures and not the shared slabs?
+- **Q14. The lean. ANSWERED 2026-12-11: "Straight plates".** Plates and cards are the shared candy slabs, standing
+  straight; only 3-2-1 and TUSSLE! lean, as images.
 - **Q15. Two colours the new jobs touch.** The crown stays gold because I count it as a prize (first place, and
   knockouts pay coins): agree? And TUSSLE!'s block shadow went from your red to green, because red now means no and
   TUSSLE! means go: agree, or keep white on red as the one exception?
