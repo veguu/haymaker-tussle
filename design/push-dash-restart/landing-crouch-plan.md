@@ -36,6 +36,21 @@ are kept as they were.
   Here the front leg leans the other way, its knee 0.75 ahead of its foot, so `gold/anim/knees.py` passes. Pro front
   legs still end with their tops inside the torso (top 1.8-1.9 high); so does this one, hidden by the pitched torso.
 
+## Fix of the start and the easing (2026-12-11)
+
+The owner on the second version's film: "leg movement looks weird especially the start and easing". On frame 0 the
+back leg already leaned 34 degrees while the torso was nearly upright (the leg arrived before the body), the legs
+reached their pose almost at once, and the torso overshot (deepest at 5, eased back up). The references read frame by
+frame: toolbox `6:107428963708793` starts its torso down at frame 10 and its back leg tilts from 13 to 15 (2-3 frames
+behind), the torso then slows over 6 frames to a stop with no bounce; `OUSMANEJUMP` starts with both legs under the hips
+and the back leg tilts in step with the torso's drop; redcube `iamfishyhehe|120` swings its back foot back off the floor
+and plants it as the torso arrives. Fixed in place: frame 0 is torso 0.10 down, pitch 8, front leg 4 degrees, the back
+leg 12 degrees under its hip and 0.10 off the floor; the torso leaves at speed and is two thirds down by frame 5
+(0.79, pitch 28), then slows heavily into the hold pose by 12 (no overshoot); the back foot swings back and plants on its
+toe edge at 7, the front knee reaches 16 at 6. The rise step lifts first (0.16 at 45, 0.28 at 52) and plants at 62.
+Front foot at x -0.56 through the clip (it no longer slides sideways in the rise), back foot planted at x 0.63 after the
+step. The beats below are the second version's; where they differ, this section wins.
+
 ## Beat by beat (60 fps, clip starts on the landing frame, 72 frames = 1.2 s)
 
 1. **Contact, frame 0.** The body is already a third of the way down (torso 0.40 low, pitched 14): the fall leads

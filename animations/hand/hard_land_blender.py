@@ -10,9 +10,13 @@ the front leg, its shin angled forward with the knee ahead of the foot. The hips
 forward over the front knee. The right hand reaches down toward the floor by the front foot; the left arm trails down
 and back for balance. The head comes up to look ahead.
 
-Timing kept from the first version: lands a third of the way down, sinks to its deepest by frame 5 (fast, then slowing
-to a stop), eases up a little into the hold by 12, HOLDS STILL to 40, rises on an S-curve to standing by 70; the back
-foot steps in under the body during the rise. 72 frames at 60 fps.
+Timing (fix 2026-12-11, owner: "leg movement looks weird especially the start and easing"): lands with both legs
+nearly under the hips and the torso only 0.10 down; the torso leads the sink (leaves frame 0 at speed, two thirds of
+the way down by 5) and slows heavily into the hold by 12, with no overshoot and no ease back up; the legs follow a frame
+or two behind (the back foot swings back just off the floor and plants on its toe edge at 7, as in the references:
+toolbox 6:107428963708793 tilts its back leg 2-3 frames after the torso starts down). HOLDS STILL 12-40 (arms keyed at
+12 too, so the fists do not drift), rises on an S-curve to standing by 70; the back foot lifts first, carries in clear
+of the floor (0.28 up at 52) and plants under the hip at 62. 72 frames at 60 fps.
 
 How it is keyed (no per-frame solver, no formulas in time): a handful of key poses on F-curves, Auto Clamped handles,
 flat at the hold. Torso, head and arms are bone keys. The LEGS are a leg rig: per foot a Toe control at the front edge
@@ -48,9 +52,9 @@ JF = r6_rig.joint_frames()
 # back < 0 = the torso carried forward over the front knee. turn > 0 brings the right shoulder forward (toward the
 # reaching hand), roll < 0 dips the right side.   R6 references: drop 0.9-1.4, pitch 30-45, forward 0.1-0.9.
 TORSO = {
-    0: (0.40, 14, -0.10, 0, 0),         # contact: the fall carries straight into the sink
-    DEEP: (1.24, 41, -0.44, 7, -5),     # the deepest, at once
-    HOLD: (1.14, 38, -0.42, 7, -5),     # eased up a little: the hold
+    0: (0.10, 8, -0.04, 0, 0),          # contact: barely down yet, but falling fast (the first key leaves at speed)
+    DEEP: (0.79, 28, -0.29, 5, -3),     # two thirds of the way down: the fast part of the sink
+    HOLD: (1.14, 38, -0.42, 7, -5),     # a long, heavy slow-down into the hold (no overshoot, no ease back up)
     HOLD_END: (1.14, 38, -0.42, 7, -5),
     UP: (0.0, 7, 0.0, 0, 0),            # standing, near the default Stance
     END: (0.0, 7, 0.0, 0, 0),
@@ -59,13 +63,16 @@ TORSO = {
 R_ARM = {                               # the reaching hand: down and a little forward, toward the floor
     0: (0.62, -0.78, 0.05),             # out from the air
     7: (0.10, -0.92, -0.40),
+    HOLD: (0.10, -0.92, -0.40),  # keyed at the hold too, so the fist does not drift while the torso settles
     HOLD_END: (0.10, -0.92, -0.40),
+    55: (0.34, -0.94, -0.20),            # a little out from the side while the back leg steps in past it
     UP - 2: (0.12, -1.0, -0.10),
     END: (0.12, -1.0, -0.10),
 }
 L_ARM = {                               # the balance arm: down, out a little and back (not flung out)
     0: (-0.62, -0.78, 0.05),
     8: (-0.54, -0.76, 0.46),
+    HOLD: (-0.54, -0.76, 0.46),
     HOLD_END: (-0.54, -0.76, 0.46),
     UP: (-0.14, -1.0, -0.06),
     END: (-0.14, -1.0, -0.06),
@@ -77,23 +84,25 @@ HEAD = {0: (-4, 0), 7: (30, -3), HOLD_END: (28, -3), UP: (2, 0), END: (2, 0)}
 # R6 references: back leg 50-70 degrees, knee 1.3-1.4 up, foot 1.5-1.8 behind; front leg near upright, knee forward.
 TOE_OUT = 6  # toes turned out, degrees, the whole clip
 LEGS = {
-    "Right Leg": {                      # the kneeling leg: thrown back on a long diagonal, up on its toe edge
-        0: (0.50, 1.60, 0.0, 34, 2),
-        DEEP: (0.50, 1.60, 0.0, 63, 3),
+    "Right Leg": {                      # the kneeling leg: lands under the hip, then trails back onto its toe edge
+        0: (0.60, 0.00, 0.10, 12, 1),   # contact: under the hip, just off the floor (the front foot takes the landing)
+        3: (0.55, 0.70, 0.13, 32, 2),   # swinging back behind the falling hips, a frame or two behind the torso
+        7: (0.50, 1.60, 0.0, 58, 3),    # planted on its toe edge, after the torso's fast part
         HOLD: (0.50, 1.60, 0.0, 61, 3),
         HOLD_END: (0.50, 1.60, 0.0, 61, 3),
-        48: (0.52, 1.05, 0.10, 40, 2),  # the back foot leaves the floor and steps in under the body
-        55: (0.54, 0.20, 0.22, 14, 1),
-        62: (0.56, -0.40, 0.0, 2, 0),   # planted again under the hip
-        END: (0.56, -0.40, 0.0, 1, 0),
+        45: (0.51, 1.45, 0.16, 54, 3),  # the rise: the back foot lifts first ...
+        52: (0.55, 0.60, 0.28, 30, 2),  # ... carries in clear of the floor ...
+        58: (0.61, -0.20, 0.12, 10, 1),
+        62: (0.63, -0.40, 0.0, 2, 0),   # ... and plants again under the hip
+        END: (0.63, -0.40, 0.0, 1, 0),
     },
-    "Left Leg": {                       # the front leg: shin angled forward, knee ahead of the foot
-        0: (-0.47, -0.58, 0.0, 8, 0),
-        DEEP: (-0.47, -0.58, 0.0, 24, 0),
-        HOLD: (-0.47, -0.58, 0.0, 22, 0),
-        HOLD_END: (-0.47, -0.58, 0.0, 22, 0),
-        UP - 6: (-0.62, -0.60, 0.0, 3, 0),
-        END: (-0.62, -0.60, 0.0, 1, 0),
+    "Left Leg": {                       # the front leg: takes the landing where it is, its knee going forward
+        0: (-0.56, -0.58, 0.0, 4, 0),
+        6: (-0.56, -0.58, 0.0, 16, 0),
+        HOLD: (-0.56, -0.58, 0.0, 22, 0),
+        HOLD_END: (-0.56, -0.58, 0.0, 22, 0),
+        UP - 6: (-0.56, -0.58, 0.0, 3, 0),  # straightens where it stands (no sliding of the planted foot)
+        END: (-0.56, -0.58, 0.0, 1, 0),
     },
 }
 FAST_START = {"Torso": 0}  # the first key of these leaves at speed (the fall goes on into the sink)

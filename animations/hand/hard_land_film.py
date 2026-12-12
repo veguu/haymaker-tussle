@@ -1,7 +1,7 @@
 """Renders the HardLand bake (animations/hand/out/hard_land.json) to judge it: a pose sheet (side and game camera, the
 landing's beats) or a real-speed film (60 fps, the game camera beside a side camera).
 
-  blender.exe -b --factory-startup --python animations/hand/hard_land_film.py -- <out folder> sheet|film
+  blender.exe -b --factory-startup --python animations/hand/hard_land_film.py -- <out folder> sheet|film|strip|slow   (strip: every frame 0-14; slow: the start at 4x slower)
 
 The body stays in place (the skid the game adds is not shown, so the legs can be judged). The game camera is the
 vault's (Blender Mastery 1: 12.1 behind, 4.7 up, 70 degrees vertical), turned a little to the side like a player's.
@@ -100,6 +100,21 @@ if MODE == "sheet":
         for c, tag in ((side, "s"), (right, "r"), (behind, "b")):
             s.camera = c
             s.render.filepath = os.path.abspath(os.path.join(OUT, "%s_%02d.jpg" % (tag, f)))
+            bpy.ops.render.render(write_still=True)
+elif MODE == "strip":  # the start, every frame 0-14 from the right: how the legs follow the torso into the sink
+    s.render.resolution_x, s.render.resolution_y = 400, 360
+    s.camera = right
+    for f in range(15):
+        pose_at(f)
+        s.render.filepath = os.path.abspath(os.path.join(OUT, "t_%02d.jpg" % f))
+        bpy.ops.render.render(write_still=True)
+elif MODE == "slow":  # the start at quarter frames (played at 60 fps = 4x slower), game camera beside the right side
+    s.render.resolution_x, s.render.resolution_y = 480, 400
+    for k in range(-8, 14 * 4 + 1):
+        pose_at(k / 4)
+        for c, tag in ((behind, "b"), (right, "s")):
+            s.camera = c
+            s.render.filepath = os.path.abspath(os.path.join(OUT, "%s_%04d.jpg" % (tag, k + 8)))
             bpy.ops.render.render(write_still=True)
 else:
     s.render.resolution_x, s.render.resolution_y = 480, 400
