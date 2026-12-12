@@ -40,19 +40,34 @@ local PALETTE: Common.Palette = {
 local MODELS = "HT_KitModels"
 -- The head's and jaw's skin, baked in Blender (design/ringout/dragon_finisher.py), uploaded 2026-12-11 (group 2970443).
 local SKIN = "rbxassetid://73177217060609"
--- glTF's axes are Blender's (x, z, -y); the track's are (-x, z, y): a half turn about Y between them.
+-- The meshes as imported (2026-12-11, measured in Studio): each is a Model whose pivot sits on the Blender hinge, in the
+-- GLB's axes (Blender's x, z, -y; the importer's part frames were a half turn off those, so the pivots were set by hand
+-- from the teeth's place). The track's axes are Blender's (-x, z, y): a half turn about Y from the pivot's.
 local MESH_FIX = CFrame.Angles(0, math.pi, 0)
 local MOUTH = 6 -- studs along the snout from the hinge to the open mouth, at scale 1
 local THROAT = Vector3.new(0, -1, 1.5) -- from the hinge, at scale 1 (behind it, low)
 
 Dragon.LENGTH = Track.length
 
-type Piece = { part: BasePart, centre: Vector3, size: Vector3 }
+type Piece = { model: Model, parts: { BasePart }, scale: number }
 
-local function template(name: string): BasePart?
+local function template(name: string): Model?
 	local kit = ReplicatedStorage:FindFirstChild(MODELS)
 	local found = kit and kit:FindFirstChild(name, true)
-	return if found and found:IsA("BasePart") then found else nil
+	return if found and found:IsA("Model") then found else nil
+end
+
+-- A stand-in for a mesh not in the place: one block of its box, its pivot on the hinge.
+local function standIn(name: string, colour: Color3): Model
+	local box = Track.meshes[name]
+	local model = Instance.new("Model")
+	local block = Instance.new("Part")
+	block.Color = colour
+	block.Size = Vector3.new(box[4], box[5], box[6])
+	block.CFrame = CFrame.new(box[1], box[2], box[3])
+	block.Parent = model
+	model.WorldPivot = CFrame.new()
+	return model
 end
 
 local function piece(
@@ -62,39 +77,33 @@ local function piece(
 	neon: boolean,
 	skin: boolean
 ): Piece
-	local box = Track.meshes[name]
 	local source = template(name)
-	local part: BasePart
-	if source then
-		part = source:Clone()
-	else
-		local block = Instance.new("Part")
-		block.Color = colour
-		part = block
+	local model = if source then source:Clone() else standIn(name, colour)
+	model.Name = name
+	local parts = {}
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") then
+			if skin and d:IsA("MeshPart") then
+				d.TextureID = SKIN
+				d.Material = Enum.Material.SmoothPlastic
+				d.Color = Color3.new(1, 1, 1)
+			end
+			if neon then
+				d.Material = Enum.Material.Neon
+				d.Color = colour
+			end
+			d.Anchored = true
+			d.CanCollide = false
+			d.CanQuery = false
+			d.CanTouch = false
+			d.CastShadow = false
+			d.Transparency = 1
+			table.insert(parts, d)
+		end
 	end
-	if skin and part:IsA("MeshPart") then
-		part.TextureID = SKIN
-		part.Material = Enum.Material.SmoothPlastic
-		part.Color = Color3.new(1, 1, 1)
-	end
-	if neon then
-		part.Material = Enum.Material.Neon
-		part.Color = colour
-	end
-	part.Name = name
-	part.Anchored = true
-	part.CanCollide = false
-	part.CanQuery = false
-	part.CanTouch = false
-	part.CastShadow = false
-	part.Transparency = 1
-	part.CFrame = CFrame.new(0, -1000, 0)
-	part.Parent = parent
-	return {
-		part = part,
-		centre = Vector3.new(box[1], box[2], box[3]),
-		size = Vector3.new(box[4], box[5], box[6]),
-	}
+	model:PivotTo(CFrame.new(0, -1000, 0))
+	model.Parent = parent
+	return { model = model, parts = parts, scale = 1 }
 end
 
 local function frame(row: { number }, at: number): CFrame
@@ -135,9 +144,15 @@ local function pose(t: number): Pose
 end
 
 local function place(p: Piece, at: CFrame, scale: number, show: number)
-	p.part.Size = p.size * math.max(scale, 0.02)
-	p.part.CFrame = at * MESH_FIX * CFrame.new(p.centre * scale)
-	p.part.Transparency = 1 - show
+	scale = math.max(scale, 0.02)
+	if math.abs(scale - p.scale) > 0.001 then
+		p.model:ScaleTo(scale) -- about the pivot, the hinge
+		p.scale = scale
+	end
+	p.model:PivotTo(at * MESH_FIX)
+	for _, part in p.parts do
+		part.Transparency = 1 - show
+	end
 end
 
 --- Plays the Dragon's finisher. `place` from Core/RingOutFinisher.place; `copy` the body's posed copy (or nil).
@@ -177,10 +192,13 @@ function Dragon.play(where: any, floorY: number, copy: Model?)
 			ColorSequenceKeypoint.new(0.45, PALETTE.light),
 			ColorSequenceKeypoint.new(1, PALETTE.mid),
 		}),
-		FxKit.fade(0, 4, 1, 14),
-		NumberRange.new(0.4, 0.55),
-		NumberRange.new(70, 95)
+		FxKit.fade(0, 7, 1, 20),
+		NumberRange.new(0.45, 0.6),
+		NumberRange.new(60, 85)
 	)
+	-- half light emission: at 1 the gold and green add up to white puffs (film 2026-12-11)
+	fire.LightEmission = 0.45
+	fire.Transparency = FxKit.fade(0, 0.1, 0.6, 0.3, 1, 1)
 	fire.EmissionDirection = Enum.NormalId.Top
 	fire.SpreadAngle = Vector2.new(8, 8)
 	fire.Rate = 70 * FxKit.QUALITY
@@ -246,7 +264,11 @@ function Dragon.play(where: any, floorY: number, copy: Model?)
 		local ok, problem = pcall(function()
 			local t = os.clock() - started
 			if t >= Track.length then
-				head.part.Transparency, jaw.part.Transparency, eyes.part.Transparency = 1, 1, 1
+				for _, made in { head, jaw, eyes } do
+					for _, part in made.parts do
+						part.Transparency = 1
+					end
+				end
 				finish()
 				return
 			end
@@ -283,8 +305,12 @@ function Dragon.play(where: any, floorY: number, copy: Model?)
 			end
 			if not lit and t >= Track.beats.fireStart then
 				lit = true
-				local at, up, height = Common.lightFor(where, floorY)
-				Common.light(at, up, height, PALETTE)
+				-- the fire IS the class light: the column stands on the open mouth, leaning as the place's light does,
+				-- up to the usual height above the floor (film 2026-12-11: from the crossing it read as a second thing)
+				local at = mouth.Position
+				local up = Vector3.new(where.upX, where.upY, where.upZ)
+				local rise = math.max(20, floorY + Common.LIGHT_ABOVE_FLOOR - at.Y)
+				Common.light(at, up, rise / math.max(up.Y, 0.2), PALETTE)
 			end
 			if not faded and t >= Track.beats.fireEnd then
 				faded = true

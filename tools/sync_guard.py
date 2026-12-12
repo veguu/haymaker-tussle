@@ -41,6 +41,15 @@ class CannotCheck(Exception):
 # ---------------------------------------------------------------- git and files
 
 
+
+def studio_place(x: dict):
+    """A Studio window's place id: its placeId field, or (the MCP's list since 2026-12) the "(placeId: N)" in its name."""
+    if x.get("placeId") is not None:
+        return x["placeId"]
+    import re as _re
+    m = _re.search(r"placeId: (\d+)", x.get("name") or "")
+    return int(m.group(1)) if m else None
+
 def git(root: Path, *args: str, stdin: bytes | None = None, ok=(0,)) -> subprocess.CompletedProcess:
     try:
         p = subprocess.run(["git", *args], cwd=root, input=stdin, capture_output=True, timeout=120,
@@ -281,7 +290,7 @@ def read_place(root: Path, roots: dict[str, list[str]]) -> dict[str, str]:
     s = Studio()
     try:
         studios = json.loads(s.tool("list_roblox_studios", {})).get("studios", [])
-        right = [x for x in studios if x.get("placeId") in ids]
+        right = [x for x in studios if studio_place(x) in ids]
         if len(right) != 1:
             raise CannotCheck(f"need exactly one Studio window open on place {ids}; found {len(right)} of {len(studios)} windows")
         if right[0].get("mode", "Edit") != "Edit":
