@@ -233,3 +233,29 @@ and a 24-band spectral shape per hit, Reaver chapter):
 
 So the fifth is made of the class's own note, not a new sound: home note three times, bright and loud first, darker
 last, then the full ring. Built that way in `study/masterclass/tools/ace_from_note.py` (round ace2).
+
+## Seven skins' fifth kills (2026-12-12)
+
+The owner: "lets analyze more than just reaver, the sample is probably too small. my picks would be champions 2021,
+prime, champions 2024, sentinels of light, soveriegn, primordium". Same video and method as Reaver (every hit: root
+note by chroma, peak, brightness, spectral likeness to kill 1). Script: scratchpad `seq.py` (not kept).
+
+- Kills 1 to 4 climb +2, +1, +2 semitones in every skin (E F# G A, or G# A# B C# in Champions 2024), each a chord on
+  that root, one instrument (likeness to kill 1 mostly 0.6 to 0.9). Our +0 +2 +3 +5 matches.
+- The fifth, skin by skin:
+  - Champions 2024: back to kill 1's note (G#), a fuller chord, struck twice 0.2 s apart, the loudest of the set
+    (-4.8 dB against about -6), likeness to kill 1 0.82 and 0.88.
+  - Prime: back to E, struck twice 0.83 s apart, the first brighter (3200 Hz) and the second darker (2260 Hz), then it
+    fades darker still; fuller chord than kill 1.
+  - Sovereign: back to E, struck three times about 0.3 s apart, then two falling notes (A, G) as it fades.
+  - Reaver: back to E, three strikes 0.6 s apart, bright to dark (see above).
+  - Sentinels of Light: back to E, once, the same sound as kill 1 (0.80), no louder.
+  - Champions 2021: the exception, one more step UP to B (the fifth of E), brighter, single strike.
+  - Primordium: the exception, a new dense chord (A# against A), struck twice 0.2 s apart.
+- So the common fifth is: the same sound, home on kill 1's note, a fuller or brighter first strike, struck one to
+  three times, about as loud as or a little louder than kills 1 to 4.
+
+Why round ace2 sounded "weird and not very melodically pleasing" (the owner): its strikes were at different pitches
+(an octave up, a fourth up, home) and each rang on under the next, so notes clashed, and the octave-up strike was a
+pitch-shift artefact; none of the seven skins does that. Round ace3 keeps every strike on one note and each new strike
+stops the last.

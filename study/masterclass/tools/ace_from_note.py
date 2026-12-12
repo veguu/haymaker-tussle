@@ -1,14 +1,16 @@
-"""The fifth knockout (ace) built FROM the class's own knockout note, as Reaver's is (design/kill_note_study.md,
-"Reaver's whole sequence"): three hits of the same note about 0.6 s apart, the first the brightest and loudest, the
-last back on the home note (kill 1's pitch) and darkest, ringing out in full.
-  python tools/ace_from_note.py <note wav> <out wav> <shift1,shift2,shift3 semitones> [--five]
---five writes the whole sequence: kills 1 to 4 (+0 +2 +3 +5, 1.0 s each) then the ace.
-Pitch by ffmpeg rubberband (length kept); the last hit gets a gentle low-pass (darker, like Reaver's third hit).
-Run from study/masterclass with Blender's python."""
+"""The fifth knockout (ace) built FROM the class's own knockout note, as Valorant's are (design/kill_note_study.md,
+"Seven skins' fifth kills"): the same sound struck again, mostly on the home note (kill 1's pitch).
+  python tools/ace_from_note.py <note wav> <out wav> <pattern> [--five]
+<pattern>: hits separated by commas, each  semitones@seconds[:gain][:bright|:dark]  e.g.  0@0:1:bright,0@0.25:0.9
+Every hit but the last is choked (faded out over 40 ms) when the next one strikes, so two notes never ring over each
+other; the last rings out in full. bright = a treble lift on that hit, dark = a gentle low-pass (no pitch change).
+--five writes the whole sequence: kills 1 to 4 (+0 +2 +3 +5 semitones, 1.0 s each, 3 dB under the ace) then the ace.
+Pitch by ffmpeg rubberband (length kept). Run from study/masterclass with Blender's python."""
 import os, subprocess, sys, tempfile, wave
 import numpy as np
 
 SR = 48000
+FILTERS = {"bright": ",highshelf=f=2500:g=5", "dark": ",lowpass=f=2500", "": ""}
 
 
 def shifted(src, semis, extra=""):
@@ -25,24 +27,32 @@ def place(buf, a, at, gain=1.0):
     buf[i:i + n] += a[:n] * gain
 
 
-def fade(a, secs, fade_s=0.15):
-    n = int(secs * SR); a = a[:n].copy()
-    f = int(fade_s * SR); a[-f:] *= np.linspace(1, 0, f)[:, None]
+def cut(a, secs, fade_s):
+    n = max(int(secs * SR), 1); a = a[:n].copy()
+    f = min(int(fade_s * SR), len(a)); a[len(a) - f:] *= np.linspace(1, 0, f)[:, None]
     return a
 
 
-src, out, shifts = sys.argv[1], sys.argv[2], [float(s) for s in sys.argv[3].split(",")]
+src, out, pattern = sys.argv[1], sys.argv[2], sys.argv[3]
 five = "--five" in sys.argv
-GAP, GAINS = 0.6, (1.0, 0.8, 0.85)
-hits = [shifted(src, shifts[0]), shifted(src, shifts[1]), shifted(src, shifts[2], ",lowpass=f=2500")]
-ace_len = 2 * GAP + len(hits[2]) / SR
+hits = []
+for h in pattern.split(","):
+    parts = h.split(":")
+    semis, at = (float(v) for v in parts[0].split("@"))
+    gain = float(parts[1]) if len(parts) > 1 else 1.0
+    tone = parts[2] if len(parts) > 2 else ""
+    hits.append((semis, at, gain, tone))
 start = 4.0 if five else 0.0
-buf = np.zeros((int((start + ace_len) * SR) + 1, 2))
+sounds = [shifted(src, s, FILTERS[t]) for s, _, _, t in hits]
+total = start + hits[-1][1] + len(sounds[-1]) / SR
+buf = np.zeros((int(total * SR) + 1, 2))
 if five:
     for k, st in enumerate((0, 2, 3, 5)):
-        place(buf, fade(shifted(src, st), 1.0), k * 1.0, 0.7)  # kills 1 to 4 sit about 3 dB under the ace
-for k, (h, g) in enumerate(zip(hits, GAINS)):
-    place(buf, h, start + k * GAP, g)
+        place(buf, cut(shifted(src, st), 1.0, 0.15), k * 1.0, 0.7)
+for k, (snd, (s, at, g, t)) in enumerate(zip(sounds, hits)):
+    if k + 1 < len(hits):
+        snd = cut(snd, hits[k + 1][1] - at + 0.04, 0.04)
+    place(buf, snd, start + at, g)
 buf /= max(np.abs(buf).max() / 0.89, 1.0)
 w = wave.open(out, "wb"); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
 w.writeframes((buf * 32767).astype(np.int16).tobytes()); w.close()
