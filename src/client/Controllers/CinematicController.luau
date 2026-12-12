@@ -712,6 +712,15 @@ local function stepStreaks(dt: number, target: number)
 end
 
 local function watchLaunches()
+	-- the needle's image is fetched now, so the first launch of the session is not blank while it downloads (filmed)
+	task.spawn(function()
+		local probe = Instance.new("ImageLabel")
+		probe.Image = Cfg.streaks.image
+		pcall(function()
+			game:GetService("ContentProvider"):PreloadAsync({ probe })
+		end)
+		probe:Destroy()
+	end)
 	local launchSpeed = GameConfig.AirRecovery.LaunchMinSpeed
 	local wasLaunched = false
 	-- Launched = a knockback reached this body hard enough (AirRecovery.isLaunched's speed) and the body is still
