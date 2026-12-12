@@ -30274,6 +30274,918 @@
     "study/masterclass/out/sfx/ringout3/bw_melee_hit3.wav"
    ],
    "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-kill1-1",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 1: glock_c3, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single music box note, bright plinky metallic tone, short ring, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/glock_c3.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-2",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 2: brass_c4, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single short brass stab, trumpet and french horn, played softly, warm, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/brass_c4.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-3",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 3: glock_a3, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single toy glockenspiel note, bright plinky metallic tone, short ring, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/glock_a3.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-4",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 4: chime_c1, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single celesta note, one clear high note, long shimmering ring, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/chime_c1.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-5",
+   "date": "2026-12-11",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 5: chime_b1, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single crystal glass chime, one clear high note, long shimmering ring, in a large hall. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/chime_b1.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-6",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 6: brass_a1, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single short brass stab, trumpet and french horn, played hard, bright, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/brass_a1.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-7",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 7: chime_a3, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single crystal glass chime, one clear high note, long shimmering ring, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/chime_a3.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-8",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 8: glock_a1, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single toy glockenspiel note, bright plinky metallic tone, short ring, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/glock_a1.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-9",
+   "date": "2026-12-11",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 9: bell_c3, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Boxing ring bell, single soft strike, warm metallic ding ringing out, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/bell_c3.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-10",
+   "date": "2026-12-11",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 10: chime_a1, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single crystal glass chime, one clear high note, long shimmering ring, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/chime_a1.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-11",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 11: brass_b1, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single short brass stab, trumpet and french horn, played hard, bright, in a large hall. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/brass_b1.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-12",
+   "date": "2026-12-11",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 12: bell_b4, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Boxing ring bell, single strike, bright metallic ding ringing out, in a large arena. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/bell_b4.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-13",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 13: glock_b3, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single toy glockenspiel note, bright plinky metallic tone, short ring, in a large hall. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/glock_b3.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-14",
+   "date": "2026-12-11",
+   "verdict": "liked",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 14: bell_a1, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Boxing ring bell, single strike, bright metallic ding ringing out, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/bell_a1.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-15",
+   "date": "2026-12-11",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 15: chime_b3, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single crystal glass chime, one clear high note, long shimmering ring, in a large hall. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/chime_b3.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-16",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 16: chime_a4, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single crystal glass chime, one clear high note, long shimmering ring, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/chime_a4.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-17",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 17: glock_a2, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single toy glockenspiel note, bright plinky metallic tone, short ring, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/glock_a2.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-18",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 18: brass_c3, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single short brass stab, trumpet and french horn, played softly, warm, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/brass_c3.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-19",
+   "date": "2026-12-11",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 19: chime_b4, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single crystal glass chime, one clear high note, long shimmering ring, in a large hall. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/chime_b4.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-20",
+   "date": "2026-12-11",
+   "verdict": "liked",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 20: brass_b2, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single short brass stab, trumpet and french horn, played hard, bright, in a large hall. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/brass_b2.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-21",
+   "date": "2026-12-11",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 21: bell_b3, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Boxing ring bell, single strike, bright metallic ding ringing out, in a large arena. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/bell_b3.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-22",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 22: chime_c4, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single celesta note, one clear high note, long shimmering ring, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/chime_c4.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-23",
+   "date": "2026-12-11",
+   "verdict": "liked",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 23: brass_a4, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single short brass stab, trumpet and french horn, played hard, bright, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/brass_a4.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-24",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 24: glock_c2, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single music box note, bright plinky metallic tone, short ring, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/glock_c2.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-25",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 25: chime_a2, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single crystal glass chime, one clear high note, long shimmering ring, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/chime_a2.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-26",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 26: chime_c3, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single celesta note, one clear high note, long shimmering ring, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/chime_c3.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-27",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 27: glock_c1, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single music box note, bright plinky metallic tone, short ring, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/glock_c1.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-28",
+   "date": "2026-12-11",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 28: bell_a4, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Boxing ring bell, single strike, bright metallic ding ringing out, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/bell_a4.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-29",
+   "date": "2026-12-11",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 29: bell_c4, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Boxing ring bell, single soft strike, warm metallic ding ringing out, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/bell_c4.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-30",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 30: glock_c4, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single music box note, bright plinky metallic tone, short ring, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/glock_c4.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-31",
+   "date": "2026-12-11",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 31: chime_b2, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single crystal glass chime, one clear high note, long shimmering ring, in a large hall. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/chime_b2.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-32",
+   "date": "2026-12-11",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 32: bell_c2, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Boxing ring bell, single soft strike, warm metallic ding ringing out, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/bell_c2.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-33",
+   "date": "2026-12-11",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 33: bell_b1, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Boxing ring bell, single strike, bright metallic ding ringing out, in a large arena. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/bell_b1.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-34",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 34: glock_b1, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single toy glockenspiel note, bright plinky metallic tone, short ring, in a large hall. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/glock_b1.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-35",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 35: chime_c2, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single celesta note, one clear high note, long shimmering ring, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/chime_c2.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-36",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 36: glock_b4, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single toy glockenspiel note, bright plinky metallic tone, short ring, in a large hall. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/glock_b4.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-37",
+   "date": "2026-12-11",
+   "verdict": "liked",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 37: brass_b3, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single short brass stab, trumpet and french horn, played hard, bright, in a large hall. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/brass_b3.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-38",
+   "date": "2026-12-11",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 38: brass_a2, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single short brass stab, trumpet and french horn, played hard, bright, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/brass_a2.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-39",
+   "date": "2026-12-11",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 39: brass_c2, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single short brass stab, trumpet and french horn, played softly, warm, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/brass_c2.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-40",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 40: bell_c1, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Boxing ring bell, single soft strike, warm metallic ding ringing out, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/bell_c1.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-41",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 41: glock_b2, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single toy glockenspiel note, bright plinky metallic tone, short ring, in a large hall. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/glock_b2.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-42",
+   "date": "2026-12-11",
+   "verdict": "liked",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 42: brass_b4, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single short brass stab, trumpet and french horn, played hard, bright, in a large hall. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/brass_b4.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-43",
+   "date": "2026-12-11",
+   "verdict": "liked",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 43: bell_a3, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Boxing ring bell, single strike, bright metallic ding ringing out, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/bell_a3.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-44",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 44: brass_c1, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single short brass stab, trumpet and french horn, played softly, warm, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/brass_c1.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-45",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 45: bell_a2, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Boxing ring bell, single strike, bright metallic ding ringing out, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/bell_a2.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-46",
+   "date": "2026-12-11",
+   "verdict": "liked",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 46: brass_a3, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single short brass stab, trumpet and french horn, played hard, bright, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/brass_a3.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-47",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 47: glock_a4, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single toy glockenspiel note, bright plinky metallic tone, short ring, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/glock_a4.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-48",
+   "date": "2026-12-11",
+   "verdict": "liked",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 48: bell_b2, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Boxing ring bell, single strike, bright metallic ding ringing out, in a large arena. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/bell_b2.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
   }
  ],
  "references": [
@@ -30667,8 +31579,8 @@
    "about": "sort kill1: your own knockout note, 48 ElevenLabs v3 takes, 4 classes x 3 one-word-ladder prompts x 4 takes (bell, brass stab, glass chime/celesta, toy glockenspiel/music box; base close-mic, a large-hall twin, and one changed word)",
    "expect": "good: the close-mic glass chimes and glockenspiel notes (clean single tones, my measure says strongly pitched); bad: most brass stabs (generated brass sounds synthetic) and the large-hall twins (the owner's taste runs dry); bells mixed",
    "why": "first generated round with short concrete prompts; owner says ElevenLabs 'has the potential but the results have been poor so far'; the dry-not-roomy taste from earlier sound rounds",
-   "outcome": null,
-   "right": null
+   "outcome": "7 good of 48, all brass (5: brass_b hall 3, brass_a 2) or bell (bell_a 1, bell_b 1); every glockenspiel, music box and celesta bad; owner: all lack impact, look at Valorant kill banners. Opposite of the prediction: the roomy hall twins did best, the clean small tones worst",
+   "right": "wrong"
   },
   {
    "n": 38,
