@@ -27,6 +27,16 @@ return {
 
 	-- M3, your ring-out (victim's screen only): the camera stays behind at the edge on this keyed track
 	ringOutTrack = "RingOutStay",
+	-- M1's opening (design/combat-cinematics-plan.md M1): the two keyed tracks, how long the arena shot is, the least time
+	-- left in Starting worth starting it for (a late joiner), and each map's facing for the arena shot in degrees (0 = the
+	-- camera looks toward -Z; to be picked per map on film)
+	opening = {
+		arenaTrack = "OpeningArena",
+		fighterTrack = "OpeningFighter",
+		arenaSeconds = 1.4,
+		skipUnder = 1.2,
+		bearings = { default = 0 },
+	},
 	-- a standing root's height over the arena's floor: the track's anchor height (RoundService's STAND_HEIGHT)
 	standHeight = 3,
 	-- the picture drains to about half colour, and comes back, this fast
