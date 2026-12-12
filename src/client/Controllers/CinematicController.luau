@@ -12,6 +12,7 @@
 -- Everything here is cosmetic: a failure leaves the round untouched.
 
 local CollectionService = game:GetService("CollectionService")
+local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -22,7 +23,10 @@ local Knit = require(ReplicatedStorage.Packages.Knit)
 local CameraTracks = require(ReplicatedStorage.Shared.Config.CameraTracksEclipse) :: any
 local Cfg = require(ReplicatedStorage.Shared.Config.RoundEndCinematic)
 local CameraTrack = require(ReplicatedStorage.Shared.Core.CameraTrack)
+local RoundCinema = require(ReplicatedStorage.Shared.Core.RoundCinema)
+local ActiveArena = require(ReplicatedStorage.Shared.ActiveArena)
 local Typography = require(ReplicatedStorage.Shared.Typography)
+local Sfx = require(ReplicatedStorage.Shared.Sfx)
 
 local WINNER_TAG = "HT_RoundWinner"
 local BIND = "HT_RoundEndCamera"
@@ -262,14 +266,320 @@ local function film(number: number, state: Instance)
 	gui:Destroy()
 end
 
+-- The world muffled (plan M3, P5's sound bracket): an EqualizerSoundEffect on every sound playing now or starting
+-- while it lasts. Returns the function that takes it off again.
+local function muffleWorld(): () -> ()
+	local added: { Instance } = {}
+	local function muffle(sound: Instance)
+		if sound:IsA("Sound") and not sound:FindFirstChild("HT_Muffle") then
+			local eq = Instance.new("EqualizerSoundEffect")
+			eq.Name = "HT_Muffle"
+			eq.HighGain = Cfg.muffle.high
+			eq.MidGain = Cfg.muffle.mid
+			eq.LowGain = Cfg.muffle.low
+			eq.Parent = sound
+			table.insert(added, eq)
+		end
+	end
+	for _, root in { workspace, SoundService } do
+		for _, d in root:GetDescendants() do
+			muffle(d)
+		end
+	end
+	local watches = {
+		workspace.DescendantAdded:Connect(muffle),
+		SoundService.DescendantAdded:Connect(muffle),
+	}
+	return function()
+		for _, watch in watches do
+			watch:Disconnect()
+		end
+		for _, eq in added do
+			eq:Destroy()
+		end
+	end
+end
+
+-- The picture drained toward grey; returns the function that brings the colour back.
+local function drainColour(): () -> ()
+	local grade = Instance.new("ColorCorrectionEffect")
+	grade.Name = "HT_RingOutDrain"
+	grade.Parent = Lighting
+	local info = TweenInfo.new(Cfg.drainSeconds, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
+	TweenService:Create(grade, info, { Saturation = Cfg.drainSaturation }):Play()
+	return function()
+		TweenService:Create(grade, info, { Saturation = 0 }):Play()
+		task.delay(Cfg.drainSeconds, function()
+			grade:Destroy()
+		end)
+	end
+end
+
+-- M3 on the victim's screen: the camera left behind at the edge where you went out, looking back up into the ring.
+local function ringOutFilm(number: number, outPos: Vector3, knockerPos: Vector3?)
+	local arena = ActiveArena.get()
+	local ex, ez = RoundCinema.edgePoint(arena, outPos.X, outPos.Z)
+	local ox, oz = RoundCinema.outward(
+		arena,
+		ex,
+		ez,
+		if knockerPos then knockerPos.X else nil,
+		if knockerPos then knockerPos.Z else nil
+	)
+	local at = Vector3.new(ex, arena.CenterY + Cfg.standHeight, ez)
+	local anchor = CFrame.lookAt(at, at + Vector3.new(ox, 0, oz))
+	local camera = workspace.CurrentCamera
+	local fovBefore = if camera then camera.FieldOfView else 70
+	local unmuffle = muffleWorld()
+	local undrain = drainColour()
+	local ok, problem = pcall(playTrack, number, Cfg.ringOutTrack, anchor)
+	unmuffle()
+	undrain()
+	if playing == number and camera then -- a newer film (the round's end) keeps the camera
+		camera.CameraType = Enum.CameraType.Custom
+		camera.FieldOfView = fovBefore
+	end
+	if not ok then
+		warn("ring-out film failed: " .. tostring(problem))
+	end
+end
+
+-- A short word (the knocker's RING OUT, FINAL TWO): small, above the middle, in the HUD's type with no kit colour. Never takes the camera.
+local function popWord(text: string, seconds: number)
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "HT_RingOutWord"
+	gui.ResetOnSpawn = false
+	gui.DisplayOrder = 900
+	local word = Instance.new("TextLabel")
+	word.BackgroundTransparency = 1
+	word.AnchorPoint = Vector2.new(0.5, 0.5)
+	word.Position = UDim2.fromScale(0.5, 0.3)
+	word.Size = UDim2.fromScale(0.3, 0.06)
+	word.FontFace = Typography.face(Enum.FontWeight.Heavy)
+	word.TextScaled = true
+	word.Text = text
+	word.TextColor3 = Color3.new(1, 1, 1)
+	word.TextStrokeColor3 = Color3.new(0, 0, 0)
+	word.TextStrokeTransparency = 0.2
+	word.Parent = gui
+	local scale = Instance.new("UIScale")
+	scale.Scale = 1.35
+	scale.Parent = word
+	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	TweenService:Create(
+		scale,
+		TweenInfo.new(0.12, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+		{ Scale = 1 }
+	):Play()
+	task.delay(seconds, function()
+		local fade = TweenInfo.new(0.2)
+		TweenService:Create(word, fade, { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+		task.wait(0.2)
+		gui:Destroy()
+	end)
+end
+
+local function onRingOut(
+	_victim: any,
+	_credited: any,
+	cause: any,
+	victimId: any,
+	outPos: any,
+	knockerPos: any,
+	knockerId: any
+)
+	local me = Players.LocalPlayer.UserId
+	if knockerId == me and victimId ~= me then
+		task.spawn(popWord, "RING OUT", Cfg.ringOutWordSeconds)
+	end
+	if
+		victimId ~= me
+		or cause == "left"
+		or typeof(outPos) ~= "Vector3"
+		or not settingOn("cinematics")
+	then
+		return
+	end
+	playing += 1
+	local number = playing
+	task.spawn(
+		ringOutFilm,
+		number,
+		outPos,
+		if typeof(knockerPos) == "Vector3" then knockerPos else nil
+	)
+end
+
+-- M2, the final two. Every screen: the word, a one-frame wash (with Flashes on), the final-two call, the duel's
+-- warm light and the duel track. Spectators (anyone not one of the two) also get a 2 s keyed two-shot.
+local finalTwoUndo: (() -> ())? = nil
+
+local function endFinalTwo()
+	local undo = finalTwoUndo
+	finalTwoUndo = nil
+	if undo then
+		undo()
+	end
+end
+
+local function startDuelMusic(): () -> ()
+	local m = Cfg.finalTwo.duel
+	local fade = TweenInfo.new(m.crossfade, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
+	for _, sound in SoundService:GetChildren() do
+		if sound:IsA("Sound") and string.sub(sound.Name, 1, 12) == "HT_MapMusic_" then
+			TweenService:Create(sound, fade, { Volume = 0 }):Play() -- the map's theme crossfades out
+		end
+	end
+	local duel = Instance.new("Sound")
+	duel.Name = "HT_MapMusic_Duel" -- named like map music, so the round end's music drop takes it too
+	duel.SoundId = `rbxassetid://{m.id}`
+	duel.Looped = true
+	duel.PlaybackRegionsEnabled = true
+	duel.LoopRegion = NumberRange.new(0, m.loopEnd)
+	duel.Volume = 0
+	duel.Parent = SoundService
+	duel:Play()
+	TweenService:Create(duel, fade, { Volume = m.volume }):Play()
+	return function()
+		TweenService:Create(duel, TweenInfo.new(1), { Volume = 0 }):Play()
+		task.delay(1, function()
+			duel:Destroy()
+		end)
+	end
+end
+
+local function duelGrade(): () -> ()
+	local cfg = Cfg.finalTwo
+	local look = cfg.grades[ActiveArena.mapId() or ""] or cfg.grades.default
+	local grade = Instance.new("ColorCorrectionEffect")
+	grade.Name = "HT_FinalTwoGrade"
+	grade.Parent = Lighting
+	TweenService:Create(grade, TweenInfo.new(cfg.gradeIn, Enum.EasingStyle.Sine), {
+		TintColor = look.tint,
+		Contrast = look.contrast,
+		Saturation = look.saturation,
+	}):Play()
+	return function()
+		local out = TweenInfo.new(cfg.gradeOut)
+		TweenService
+			:Create(grade, out, { TintColor = Color3.new(1, 1, 1), Contrast = 0, Saturation = 0 })
+			:Play()
+		task.delay(cfg.gradeOut, function()
+			grade:Destroy()
+		end)
+	end
+end
+
+local function wash()
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "HT_Wash"
+	gui.IgnoreGuiInset = true
+	gui.DisplayOrder = 950
+	local frame = Instance.new("Frame")
+	frame.Size = UDim2.fromScale(1, 1)
+	frame.BackgroundColor3 = Color3.new(1, 1, 1)
+	frame.BackgroundTransparency = Cfg.finalTwo.washTransparency
+	frame.BorderSizePixel = 0
+	frame.Parent = gui
+	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	RunService.RenderStepped:Wait() -- one frame
+	RunService.RenderStepped:Wait()
+	gui:Destroy()
+end
+
+-- The spectators' two-shot: anchored midway between the two, X along the line between them, the camera's side the
+-- one facing out of the arena (the ring behind them).
+local function twoShot(number: number, a: BasePart, b: BasePart)
+	local cfg = Cfg.finalTwo
+	local flat = Vector3.new(b.Position.X - a.Position.X, 0, b.Position.Z - a.Position.Z)
+	local apart = flat.Magnitude
+	if apart > cfg.farUpTo or apart < 1e-3 then
+		return
+	end
+	local mid = (a.Position + b.Position) / 2
+	local facing = Vector3.new(0, 1, 0):Cross(flat.Unit)
+	local arena = ActiveArena.get()
+	local outward = Vector3.new(mid.X - arena.CenterX, 0, mid.Z - arena.CenterZ)
+	if outward.Magnitude > 1e-3 and facing:Dot(outward) < 0 then
+		facing = -facing
+	end
+	local camera = workspace.CurrentCamera
+	local fovBefore = if camera then camera.FieldOfView else 70
+	local track = if apart <= cfg.nearUpTo then cfg.nearTrack else cfg.farTrack
+	playTrack(number, track, CFrame.lookAt(mid, mid + facing))
+	if playing == number and camera then
+		camera.CameraType = Enum.CameraType.Custom
+		camera.FieldOfView = fovBefore
+	end
+end
+
+local function finalTwo()
+	endFinalTwo()
+	local undoMusic = startDuelMusic()
+	local undoGrade = if settingOn("cinematics") then duelGrade() else nil
+	finalTwoUndo = function()
+		undoMusic()
+		if undoGrade then
+			undoGrade()
+		end
+	end
+	popWord("FINAL TWO", Cfg.finalTwo.wordSeconds)
+	pcall(Sfx.play, Cfg.finalTwo.sound, nil, 0)
+	if settingOn("flash") then
+		task.spawn(wash)
+	end
+	local roots: { BasePart } = {}
+	local mine = false
+	for _, model in CollectionService:GetTagged("HT_Fighter") do
+		local root = rootOf(model)
+		if root then
+			table.insert(roots, root)
+			mine = mine or model == Players.LocalPlayer.Character
+		end
+	end
+	if not mine and #roots == 2 and settingOn("cinematics") then
+		playing += 1
+		local number = playing
+		local ok, problem = pcall(twoShot, number, roots[1], roots[2])
+		if not ok then
+			warn("final-two shot failed: " .. tostring(problem))
+			RunService:UnbindFromRenderStep(BIND)
+			local camera = workspace.CurrentCamera
+			if camera then
+				camera.CameraType = Enum.CameraType.Custom
+			end
+		end
+	end
+end
+
 function CinematicController:KnitStart()
 	task.spawn(function()
 		local state = ReplicatedStorage:WaitForChild("HT_RoundState", 30)
 		if not state then
 			return
 		end
+		local remote = state:WaitForChild("RingOut", 10)
+		if remote and remote:IsA("RemoteEvent") then
+			remote.OnClientEvent:Connect(onRingOut)
+		end
+		local lastAlive = state:GetAttribute("Alive")
+		state:GetAttributeChangedSignal("Alive"):Connect(function()
+			local alive = state:GetAttribute("Alive")
+			local was = lastAlive
+			lastAlive = alive
+			if
+				state:GetAttribute("Phase") == "Fighting"
+				and alive == 2
+				and typeof(was) == "number"
+				and was > 2
+				and not finalTwoUndo
+			then
+				task.spawn(finalTwo)
+			end
+		end)
 		state:GetAttributeChangedSignal("Phase"):Connect(function()
 			playing += 1 -- any phase change stops a film still running
+			endFinalTwo() -- and the duel's light and music end with the fight
 			if state:GetAttribute("Phase") ~= "RoundOver" then
 				return
 			end
