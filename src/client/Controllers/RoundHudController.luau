@@ -874,9 +874,10 @@ function RoundHudController:KnitStart()
 	gui.Parent = player:WaitForChild("PlayerGui")
 	root = frame(gui, "Root")
 	root.Size = UDim2.fromScale(1, 1)
+	-- Kept out of the game tree: a Folder does not hide GUI, so stored portraits under the ScreenGui drew full-screen
+	-- (seen in a play test, 2026-12-11). Only their clones in the row are shown.
 	store = Instance.new("Folder")
 	store.Name = "Portraits"
-	store.Parent = gui
 	-- Roblox's chat goes to the lower left on screens without touch (the owner's pick, design/hud-area1-plan.md
 	-- section 7), freeing the top left for the row; on touch it stays where Roblox puts it, since the lower left is
 	-- where the thumb steers.
