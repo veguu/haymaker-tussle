@@ -98,8 +98,10 @@ def to_matrix(m):
     return Matrix([list(map(float, row)) for row in np.asarray(m, float)[:4]])
 
 
-def place(x, z, h):
-    return Matrix.Translation((x, 3.0, z)) @ Matrix.Rotation(math.radians(-h), 4, "Y")
+def place(x, z, h, p=0.0, y=0.0):
+    # p: tip the source pose forward by p degrees about its root (for arms taken from an upright clip onto a leaning body)
+    return (Matrix.Translation((x, 3.0 + y, z)) @ Matrix.Rotation(math.radians(-h), 4, "Y")
+            @ Matrix.Rotation(math.radians(-p), 4, "X"))
 
 
 def load_sources(extra):
@@ -151,7 +153,7 @@ def run(recipe):
             if "same" in k:
                 W = done[k["same"]]
             else:
-                pl = place(k.get("x", 0.0), k.get("z", 0.0), k.get("h", 0.0))
+                pl = place(k.get("x", 0.0), k.get("z", 0.0), k.get("h", 0.0), k.get("p", 0.0), k.get("y", 0.0))
                 src = S.world(k["src"], k["at"])
                 W = {p: pl @ to_matrix(src[p]) for p in PARTS}
             only = set(k["parts"]) if "parts" in k else None

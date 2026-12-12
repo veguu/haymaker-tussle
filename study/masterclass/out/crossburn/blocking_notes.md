@@ -187,3 +187,15 @@ Owner: "id rather them just lean and ease into the anim ratther than some extra 
 from frame 0, the Juni-45 step key removed; stance eases straight into the crouch. Owner: "the mid dash anim does not read
 like an attack, looks like they are just leaping forward" -> arms keyed on Rashomon 42-48 (post-edits): hands crossed at
 172, sweeping open at 174, spread wide at 176, trailing open into the skid at 184. Legs still the Dash clip's stride.
+
+## Retimed to 5 s, empty-hand fighter (2026-12-12)
+
+Owner: no flick ("theres no sword"), "wayyy too slow", "reads like a sword slash not a hand slash", "looks like theyre just
+jumping forward". tools/cross_retime.py maps every timed thing old->new (0-56->0-24, hold 56-169->24-60, the dash/pass/skid
+unchanged, the stillness 212-336->103-151, burst onwards shifted, tail 442-570->257-297); markers now pass 65, cut 67,
+burst 151, break 199, end 297; the flick keys and marker are gone. Fighter re-sourced from empty-hand clips found by the
+reference search (refs/handchop/, no R6 footage of a hand pass-through exists that we could find): crouch and launch
+DashM1 115849418704295 (0, 0.08, 0.17 s, hips drop, feet stay down), run-through body Front dash 1 109085600225982
+(0.17, 0.36 s), hands crossed then snapping open forward from Attack 2 9955217406 (0, 0.28, 0.33 s; new "p" key option
+tips the upright clip's arms forward with the lean), settle Attack 2 0.45/0.62 s. Re-run: cross_src -> post-edits ->
+cross_break 199 -> qbake (checks --to 198). Backups of the 9.5 s version in out/crossburn/pre_retime/.

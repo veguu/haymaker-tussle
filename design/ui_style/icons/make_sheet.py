@@ -61,6 +61,22 @@ for i, path in enumerate(FILES):
 	p.rotation_euler = (math.radians(90), 0, 0)
 	p.location = (GAP + c * (CELL + GAP) + CELL / 2, 0, -(GAP + r * (CELL + GAP + 0.14) + CELL / 2))
 	p.data.materials.append(m)
+	bg = os.environ.get("SHEET_BG")
+	if bg:
+		# optional tile colour per picture (comma-separated hex), e.g. each kit's card colour
+		h = bg.split(",")[i].lstrip("#")
+		col = [int(h[j : j + 2], 16) / 255 for j in (0, 2, 4)]
+		col = [((c + 0.055) / 1.055) ** 2.4 if c > 0.04045 else c / 12.92 for c in col]
+		tm2 = bpy.data.materials.new("tile")
+		tm2.use_nodes = True
+		tm2.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0, 0, 0, 1)
+		tm2.node_tree.nodes["Principled BSDF"].inputs["Emission Color"].default_value = (*col, 1)
+		tm2.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 1
+		bpy.ops.mesh.primitive_plane_add(size=CELL)
+		t2 = bpy.context.active_object
+		t2.rotation_euler = (math.radians(90), 0, 0)
+		t2.location = (p.location.x, 0.02, p.location.z)
+		t2.data.materials.append(tm2)
 	# the name under each picture
 	bpy.ops.object.text_add(location=(p.location.x, -0.01, p.location.z - CELL / 2 - 0.1))
 	t = bpy.context.active_object

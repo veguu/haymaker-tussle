@@ -1,0 +1,9 @@
+('Punch4', '86908179010339', np.float64(0.1), np.float64(0.23), np.float64(-0.01), 2, np.float64(-0.03))
+('M1 4', '128023696234178', np.float64(0.1), np.float64(0.23), np.float64(-0.01), 2, np.float64(-0.03))
+('Attack 4', '9955218774', np.float64(0.0), np.float64(0.23), np.float64(-0.09), 11, np.float64(0.07))
+('Attack 5', '9955219328', np.float64(0.0), np.float64(0.3), np.float64(-0.26), 6, np.float64(-0.01))
+('Attack 3', '9955218090', np.float64(0.0), np.float64(0.3), np.float64(-0.26), 6, np.float64(-0.01))
+('Attack 2', '9955217406', np.float64(0.0), np.float64(0.23), np.float64(-0.09), 11, np.float64(0.07))
+('Attack 1', '9955216802', np.float64(0.0), np.float64(0.3), np.float64(-0.26), 6, np.float64(-0.01))
+('punch3', '7043762666', np.float64(0.0), np.float64(0.1), np.float64(0.0), 10, np.float64(-0.0))
+8 clips with a cross-then-open

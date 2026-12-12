@@ -1,0 +1,173 @@
+
+== Front dash 1 109085600225982 (1.00 s)
+ 0.00 hip -0.19 foot -0.28 lean   28 | R side  +2.0 up  +0.4 fwd  +0.9 | L side  -0.1 up  +0.5 fwd  +1.3 
+ 0.17 hip -0.19 foot +0.06 lean   31 | R side  +1.9 up  +1.1 fwd  +0.7 | L side  -0.1 up  +0.5 fwd  +1.3 
+ 0.22 hip -0.19 foot +0.03 lean   31 | R side  +1.8 up  +1.2 fwd  +0.6 | L side  -0.1 up  +0.5 fwd  +1.3 
+ 0.32 hip -0.19 foot -0.01 lean   31 | R side  +1.8 up  +1.3 fwd  +0.5 | L side  -0.1 up  +0.5 fwd  +1.3 
+ 0.42 hip -0.19 foot -0.01 lean   32 | R side  +1.8 up  +1.4 fwd  +0.5 | L side  -0.1 up  +0.5 fwd  +1.3 
+ 0.45 hip -0.19 foot -0.01 lean   32 | R side  +1.8 up  +1.4 fwd  +0.5 | L side  -0.1 up  +0.5 fwd  +1.3 
+ 0.55 hip -0.19 foot -0.01 lean   32 | R side  +1.8 up  +1.4 fwd  +0.5 | L side  -0.1 up  +0.5 fwd  +1.3 
+ 1.00 hip -0.19 foot -0.02 lean   32 | R side  +1.8 up  +1.4 fwd  +0.5 | L side  -0.1 up  +0.5 fwd  +1.3 
+
+== DashM1 115849418704295 (0.67 s)
+ 0.00 hip -0.40 foot +0.00 lean   50 | R side  +2.1 up  +0.2 fwd  -0.3 | L side  -0.2 up  +1.3 fwd  +1.2 
+ 0.02 hip -0.38 foot -0.00 lean   50 | R side  +2.1 up  +0.2 fwd  -0.3 | L side  -0.3 up  +1.4 fwd  +1.2 
+ 0.03 hip -0.32 foot -0.02 lean   52 | R side  +2.1 up  +0.1 fwd  -0.3 | L side  -0.4 up  +1.6 fwd  +1.2 
+ 0.05 hip -0.23 foot -0.01 lean   57 | R side  +2.2 up  +0.1 fwd  -0.3 | L side  -0.7 up  +1.8 fwd  +1.1 
+ 0.07 hip -0.17 foot +0.01 lean   60 | R side  +2.2 up  -0.0 fwd  -0.2 | L side  -0.9 up  +1.9 fwd  +1.0 
+ 0.08 hip -0.15 foot +0.03 lean   61 | R side  +2.2 up  -0.0 fwd  -0.2 | L side  -1.0 up  +1.9 fwd  +1.0 
+ 0.17 hip -0.43 foot -0.05 lean   69 | R side  +1.8 up  +0.6 fwd  +0.4 | L side  -1.5 up  +2.0 fwd  +0.6 
+ 0.25 hip -0.60 foot -0.03 lean   58 | R side  +3.0 up  +2.1 fwd  +0.1 | L side  -1.4 up  +0.5 fwd  +0.9 wide
+ 0.50 hip -0.55 foot -0.07 lean   66 | R side  +2.3 up  +2.3 fwd  +0.6 | L side  -1.5 up  +0.7 fwd  +0.5 wide
+ 0.67 hip -0.48 foot -0.10 lean   67 | R side  +2.4 up  +2.3 fwd  +0.8 | L side  -1.5 up  +0.8 fwd  +0.4 wide
+
+== 1 130671630539128 (0.50 s)
+ 0.00 hip -0.30 foot -0.01 lean    9 | R side  +1.5 up  +1.4 fwd  +0.2 | L side  -0.1 up  +0.6 fwd  +2.0 
+ 0.04 hip -0.31 foot -0.01 lean   10 | R side  +1.5 up  +1.4 fwd  +0.1 | L side  -0.0 up  +0.7 fwd  +2.0 
+ 0.08 hip -0.32 foot +0.00 lean   12 | R side  +1.5 up  +1.3 fwd  -0.1 | L side  +0.1 up  +0.8 fwd  +1.8 
+ 0.12 hip -0.32 foot +0.02 lean   15 | R side  +1.5 up  +1.2 fwd  -0.3 | L side  +0.1 up  +0.8 fwd  +1.6 
+ 0.15 hip -0.32 foot +0.01 lean   14 | R side  +1.5 up  +1.3 fwd  -0.3 | L side  +0.1 up  +0.8 fwd  +1.6 
+ 0.19 hip -0.31 foot -0.01 lean   11 | R side  +1.5 up  +1.4 fwd  +0.0 | L side  -0.0 up  +0.7 fwd  +1.9 
+ 0.23 hip -0.27 foot -0.03 lean   11 | R side  +1.5 up  +1.4 fwd  +0.8 | L side  -0.8 up  +0.4 fwd  +2.3 
+ 0.27 hip -0.22 foot -0.07 lean   25 | R side  +1.4 up  +0.7 fwd  +1.8 | L side  -2.2 up  +0.1 fwd  +1.2 wide
+ 0.31 hip -0.19 foot -0.13 lean   31 | R side  +1.5 up  -0.0 fwd  +2.0 | L side  -2.5 up  +0.2 fwd  -0.3 wide
+ 0.35 hip -0.17 foot -0.13 lean   32 | R side  +1.5 up  -0.4 fwd  +1.9 | L side  -2.3 up  +0.4 fwd  -0.9 wide
+ 0.38 hip -0.17 foot -0.13 lean   32 | R side  +1.5 up  -0.4 fwd  +1.9 | L side  -2.3 up  +0.4 fwd  -1.0 wide
+ 0.42 hip -0.18 foot -0.13 lean   32 | R side  +1.5 up  -0.2 fwd  +1.9 | L side  -2.4 up  +0.3 fwd  -0.7 wide
+ 0.46 hip -0.19 foot -0.13 lean   31 | R side  +1.5 up  -0.0 fwd  +2.0 | L side  -2.5 up  +0.2 fwd  -0.3 wide
+ 0.50 hip -0.19 foot -0.12 lean   30 | R side  +1.5 up  +0.1 fwd  +2.0 | L side  -2.5 up  +0.2 fwd  -0.1 wide
+
+== 2 101992964912205 (0.45 s)
+ 0.00 hip -0.53 foot +0.09 lean   35 | R side  +0.5 up  +2.4 fwd  +1.8 | L side  -2.9 up  +0.7 fwd  +1.0 
+ 0.03 hip -0.52 foot +0.10 lean   36 | R side  +0.5 up  +2.5 fwd  +1.8 | L side  -2.9 up  +0.7 fwd  +1.0 
+ 0.07 hip -0.52 foot +0.10 lean   37 | R side  +0.4 up  +2.5 fwd  +1.8 | L side  -2.9 up  +0.7 fwd  +0.9 
+ 0.10 hip -0.52 foot +0.10 lean   37 | R side  +0.4 up  +2.5 fwd  +1.8 | L side  -2.9 up  +0.7 fwd  +0.9 
+ 0.14 hip -0.53 foot +0.09 lean   35 | R side  +0.5 up  +2.4 fwd  +1.9 | L side  -2.8 up  +0.8 fwd  +1.0 
+ 0.17 hip -0.53 foot +0.09 lean   31 | R side  +0.9 up  +2.0 fwd  +2.0 | L side  -2.6 up  +0.8 fwd  +1.5 
+ 0.21 hip -0.55 foot +0.08 lean   24 | R side  +1.6 up  +1.0 fwd  +1.9 | L side  -1.8 up  +0.9 fwd  +2.2 
+ 0.24 hip -0.39 foot +0.04 lean   21 | R side  +2.5 up  +0.6 fwd  +1.3 | L side  -0.1 up  +1.1 fwd  +2.7 
+ 0.28 hip -0.25 foot +0.05 lean   24 | R side  +2.9 up  +0.6 fwd  +0.8 | L side  +1.0 up  +1.2 fwd  +2.7 
+ 0.31 hip -0.17 foot +0.06 lean   27 | R side  +3.1 up  +0.5 fwd  +0.6 | L side  +1.6 up  +1.2 fwd  +2.6 
+ 0.35 hip -0.15 foot +0.06 lean   27 | R side  +3.1 up  +0.5 fwd  +0.5 | L side  +1.7 up  +1.2 fwd  +2.6 
+ 0.38 hip -0.15 foot +0.06 lean   27 | R side  +3.1 up  +0.5 fwd  +0.5 | L side  +1.7 up  +1.2 fwd  +2.6 
+ 0.42 hip -0.17 foot +0.06 lean   27 | R side  +3.1 up  +0.5 fwd  +0.6 | L side  +1.6 up  +1.2 fwd  +2.6 
+ 0.45 hip -0.18 foot +0.06 lean   26 | R side  +3.0 up  +0.5 fwd  +0.6 | L side  +1.5 up  +1.2 fwd  +2.7 
+
+== 5 130794229511507 (0.50 s)
+ 0.00 hip -0.55 foot -0.04 lean   11 | R side  +0.8 up  +0.7 fwd  +1.4 | L side  -2.3 up  -0.0 fwd  +0.4 
+ 0.04 hip -0.56 foot -0.06 lean   12 | R side  +0.7 up  +0.8 fwd  +1.3 | L side  -2.3 up  -0.1 fwd  +0.3 
+ 0.08 hip -0.58 foot -0.10 lean   13 | R side  +0.5 up  +0.9 fwd  +1.2 | L side  -2.1 up  -0.2 fwd  +0.1 
+ 0.12 hip -0.59 foot -0.13 lean   14 | R side  +0.5 up  +1.0 fwd  +1.1 | L side  -2.0 up  -0.4 fwd  -0.1 
+ 0.15 hip -0.59 foot -0.13 lean   14 | R side  +0.5 up  +1.0 fwd  +1.1 | L side  -2.0 up  -0.4 fwd  -0.1 
+ 0.19 hip -0.57 foot -0.08 lean   12 | R side  +0.6 up  +0.8 fwd  +1.3 | L side  -2.2 up  -0.2 fwd  +0.2 
+ 0.23 hip -0.52 foot -0.15 lean    9 | R side  +1.5 up  +0.3 fwd  +1.2 | L side  -2.6 up  +0.3 fwd  +0.9 wide
+ 0.27 hip -0.42 foot -0.04 lean    7 | R side  +2.2 up  +0.1 fwd  +0.2 | L side  -1.3 up  +0.3 fwd  +2.3 wide
+ 0.31 hip -0.33 foot -0.06 lean    9 | R side  +2.2 up  +0.5 fwd  +0.0 | L side  +0.6 up  +0.1 fwd  +1.8 
+ 0.35 hip -0.30 foot -0.04 lean    9 | R side  +2.1 up  +0.7 fwd  -0.1 | L side  +1.0 up  +0.1 fwd  +1.3 
+ 0.38 hip -0.29 foot -0.03 lean    9 | R side  +2.1 up  +0.7 fwd  -0.1 | L side  +1.0 up  +0.1 fwd  +1.2 
+ 0.42 hip -0.31 foot -0.05 lean    9 | R side  +2.2 up  +0.6 fwd  -0.0 | L side  +0.9 up  +0.1 fwd  +1.4 
+ 0.46 hip -0.33 foot -0.06 lean    9 | R side  +2.2 up  +0.5 fwd  +0.0 | L side  +0.7 up  +0.1 fwd  +1.7 
+ 0.50 hip -0.34 foot -0.06 lean    9 | R side  +2.2 up  +0.5 fwd  +0.0 | L side  +0.5 up  +0.1 fwd  +1.9 
+
+== Slash5 105352930924565 (0.75 s)
+ 0.00 hip +0.06 foot +0.04 lean    8 | R side  -0.7 up  -0.5 fwd  +2.0 | L side  -2.6 up  -0.1 fwd  +0.3 
+ 0.08 hip +0.17 foot +0.02 lean   16 | R side  -0.8 up  +0.3 fwd  +2.2 | L side  -2.8 up  +0.3 fwd  +0.0 
+ 0.17 hip +0.17 foot +0.00 lean   22 | R side  -1.0 up  +1.0 fwd  +2.0 | L side  -3.0 up  +0.5 fwd  -0.3 
+ 0.25 hip +0.17 foot -0.06 lean   27 | R side  -0.5 up  +1.5 fwd  +2.1 | L side  -3.0 up  +0.7 fwd  -0.6 
+ 0.33 hip +0.17 foot +0.01 lean   30 | R side  -0.0 up  +1.9 fwd  +2.1 | L side  -2.9 up  +0.6 fwd  -0.8 
+ 0.37 hip +0.04 foot -0.07 lean   34 | R side  +1.2 up  +1.0 fwd  +2.2 | L side  -2.9 up  +0.6 fwd  -0.8 wide
+ 0.38 hip -0.03 foot +0.04 lean   39 | R side  +1.9 up  +0.6 fwd  +2.0 | L side  -2.9 up  +0.5 fwd  -0.7 wide
+ 0.42 hip -0.94 foot -0.15 lean   49 | R side  +2.4 up  +0.1 fwd  +1.5 | L side  -3.0 up  +0.5 fwd  -0.3 wide
+ 0.50 hip -0.76 foot -0.22 lean   49 | R side  +2.8 up  -0.5 fwd  -0.5 | L side  -2.9 up  +0.5 fwd  +0.6 wide
+ 0.58 hip -0.48 foot -0.10 lean   42 | R side  +2.8 up  -0.4 fwd  -0.6 | L side  -3.0 up  +0.4 fwd  +0.2 wide
+ 0.67 hip -0.47 foot -0.02 lean   43 | R side  +2.7 up  -0.4 fwd  -0.7 | L side  -3.0 up  +0.4 fwd  +0.3 wide
+ 0.75 hip -0.49 foot -0.05 lean   43 | R side  +2.8 up  -0.4 fwd  -0.6 | L side  -3.0 up  +0.4 fwd  +0.4 wide
+
+== Running 133027959830755 (0.58 s)
+ 0.00 hip -0.21 foot +0.03 lean   22 | R side  +1.5 up  +0.1 fwd  -1.9 | L side  -0.9 up  +0.9 fwd  +1.8 
+ 0.04 hip -0.17 foot -0.03 lean   22 | R side  +1.5 up  -0.2 fwd  -1.7 | L side  -1.1 up  +0.6 fwd  +1.9 
+ 0.09 hip -0.07 foot +0.00 lean   21 | R side  +1.5 up  -0.8 fwd  -1.0 | L side  -1.3 up  -0.4 fwd  +1.5 
+ 0.13 hip +0.01 foot +0.15 lean   21 | R side  +1.5 up  -1.1 fwd  +0.0 | L side  -1.3 up  -1.1 fwd  +0.3 
+ 0.18 hip +0.04 foot +0.46 lean   22 | R side  +1.4 up  -0.4 fwd  +1.3 | L side  -1.3 up  -1.0 fwd  -0.8 
+ 0.22 hip -0.01 foot +0.38 lean   22 | R side  +1.3 up  +0.5 fwd  +1.8 | L side  -1.3 up  -0.5 fwd  -1.5 
+ 0.27 hip -0.08 foot +0.26 lean   22 | R side  +1.2 up  +0.8 fwd  +1.9 | L side  -1.3 up  -0.2 fwd  -1.8 
+ 0.31 hip -0.17 foot +0.09 lean   21 | R side  +1.1 up  +0.8 fwd  +1.9 | L side  -1.4 up  +0.1 fwd  -1.9 
+ 0.36 hip -0.15 foot +0.01 lean   21 | R side  +1.6 up  -0.5 fwd  +1.3 | L side  -1.4 up  -0.6 fwd  -1.3 
+ 0.40 hip -0.03 foot +0.03 lean   22 | R side  +1.6 up  -1.0 fwd  +0.1 | L side  -1.5 up  -0.9 fwd  +0.4 
+ 0.45 hip +0.02 foot +0.22 lean   22 | R side  +1.6 up  -0.9 fwd  -0.8 | L side  -1.5 up  -0.6 fwd  +1.1 
+ 0.49 hip +0.05 foot +0.42 lean   22 | R side  +1.6 up  -0.4 fwd  -1.5 | L side  -1.5 up  +0.0 fwd  +1.7 
+ 0.54 hip -0.05 foot +0.30 lean   22 | R side  +1.6 up  +0.1 fwd  -1.8 | L side  -1.1 up  +0.7 fwd  +2.0 
+ 0.58 hip -0.21 foot +0.03 lean   22 | R side  +1.5 up  +0.1 fwd  -1.9 | L side  -0.9 up  +0.9 fwd  +1.8 
+
+== Normal running_Scythist 9885725006 (0.98 s)
+ 0.00 hip +0.00 foot +0.00 lean    0 | R side  +1.5 up  -1.0 fwd  -0.0 | L side  -1.5 up  -1.0 fwd  -0.0 
+ 0.08 hip -0.22 foot -0.19 lean    6 | R side  +1.5 up  -1.0 fwd  -0.3 | L side  -1.2 up  -1.1 fwd  +0.1 
+ 0.15 hip -0.77 foot -0.41 lean   20 | R side  +1.7 up  -0.7 fwd  -1.0 | L side  -0.6 up  -1.0 fwd  +0.4 
+ 0.23 hip -1.45 foot -0.25 lean   37 | R side  +1.8 up  -0.1 fwd  -1.5 | L side  +0.2 up  -0.7 fwd  +0.8 
+ 0.30 hip -1.96 foot +0.10 lean   50 | R side  +1.9 up  +0.4 fwd  -1.8 | L side  +0.6 up  -0.3 fwd  +1.0 
+ 0.38 hip -2.12 foot +0.21 lean   54 | R side  +2.0 up  +0.6 fwd  -1.8 | L side  +0.7 up  -0.1 fwd  +1.0 
+ 0.45 hip -2.12 foot +0.21 lean   54 | R side  +2.0 up  +0.6 fwd  -1.8 | L side  +0.7 up  -0.1 fwd  +1.0 
+ 0.53 hip -2.12 foot +0.21 lean   54 | R side  +2.0 up  +0.6 fwd  -1.8 | L side  +0.7 up  -0.1 fwd  +1.0 
+ 0.61 hip -2.12 foot +0.21 lean   54 | R side  +2.0 up  +0.6 fwd  -1.8 | L side  +0.7 up  -0.1 fwd  +1.0 
+ 0.68 hip -2.12 foot +0.21 lean   54 | R side  +2.0 up  +0.6 fwd  -1.8 | L side  +0.7 up  -0.1 fwd  +1.0 
+ 0.76 hip -2.12 foot +0.21 lean   54 | R side  +2.0 up  +0.6 fwd  -1.8 | L side  +0.7 up  -0.1 fwd  +1.0 
+ 0.83 hip -2.12 foot +0.21 lean   54 | R side  +2.0 up  +0.6 fwd  -1.8 | L side  +0.7 up  -0.1 fwd  +1.0 
+ 0.91 hip -2.12 foot +0.21 lean   54 | R side  +2.0 up  +0.6 fwd  -1.8 | L side  +0.7 up  -0.1 fwd  +1.0 
+ 0.98 hip -2.12 foot +0.21 lean   54 | R side  +2.0 up  +0.6 fwd  -1.8 | L side  +0.7 up  -0.1 fwd  +1.0 
+
+== Sprint Combat_System_Test_Place (1).rbxl|Sprint|SwordAnimation|9096 (0.50 s)
+ 0.00 hip +0.00 foot +0.36 lean   16 | R side  +1.4 up  +1.2 fwd  -0.1 | L side  -1.6 up  -0.8 fwd  -1.1 
+ 0.04 hip -0.08 foot +0.21 lean   16 | R side  +1.4 up  +1.2 fwd  -0.1 | L side  -1.6 up  -0.9 fwd  -1.0 
+ 0.08 hip -0.09 foot +0.03 lean   16 | R side  +1.4 up  +1.2 fwd  -0.1 | L side  -1.7 up  -1.1 fwd  -0.5 
+ 0.12 hip -0.05 foot +0.15 lean   16 | R side  +1.4 up  +1.2 fwd  -0.1 | L side  -1.7 up  -0.9 fwd  +0.6 
+ 0.15 hip -0.01 foot +0.23 lean   16 | R side  +1.4 up  +1.2 fwd  -0.1 | L side  -1.6 up  +0.0 fwd  +1.7 
+ 0.19 hip +0.01 foot +0.17 lean   16 | R side  +1.4 up  +1.2 fwd  -0.1 | L side  -1.3 up  +0.7 fwd  +1.7 
+ 0.23 hip +0.00 foot +0.34 lean   16 | R side  +1.4 up  +1.2 fwd  -0.1 | L side  -1.1 up  +0.9 fwd  +1.7 
+ 0.27 hip -0.02 foot +0.33 lean   16 | R side  +1.4 up  +1.2 fwd  -0.1 | L side  -1.2 up  +0.9 fwd  +1.7 
+ 0.31 hip -0.09 foot +0.19 lean   16 | R side  +1.4 up  +1.2 fwd  -0.1 | L side  -1.4 up  +0.2 fwd  +1.8 
+ 0.35 hip -0.09 foot -0.01 lean   16 | R side  +1.4 up  +1.2 fwd  -0.1 | L side  -1.7 up  -0.7 fwd  +1.0 
+ 0.38 hip -0.05 foot +0.26 lean   16 | R side  +1.4 up  +1.2 fwd  -0.1 | L side  -1.9 up  -1.0 fwd  +0.1 
+ 0.42 hip -0.01 foot +0.22 lean   16 | R side  +1.4 up  +1.2 fwd  -0.1 | L side  -1.9 up  -1.1 fwd  -0.4 
+ 0.46 hip +0.01 foot +0.18 lean   16 | R side  +1.4 up  +1.2 fwd  -0.1 | L side  -1.7 up  -1.0 fwd  -0.9 
+ 0.50 hip +0.00 foot +0.36 lean   16 | R side  +1.4 up  +1.2 fwd  -0.1 | L side  -1.6 up  -0.8 fwd  -1.1 
+
+== Dash 98797418926363 (0.73 s)
+ 0.00 hip +0.00 foot +0.43 lean   33 | R side  +2.3 up  +0.5 fwd  +0.5 | L side  -0.2 up  +0.7 fwd  +1.7 
+ 0.03 hip +0.00 foot +0.62 lean   40 | R side  +2.3 up  +0.5 fwd  +0.1 | L side  +0.1 up  +0.7 fwd  +1.5 
+ 0.17 hip -0.00 foot +0.37 lean   45 | R side  +2.2 up  +0.3 fwd  -0.1 | L side  +0.1 up  +0.7 fwd  +1.4 
+ 0.28 hip -0.05 foot +0.19 lean   46 | R side  +2.3 up  +0.3 fwd  -0.2 | L side  +0.1 up  +0.6 fwd  +1.4 
+ 0.33 hip -0.05 foot +0.19 lean   46 | R side  +2.3 up  +0.3 fwd  -0.2 | L side  +0.1 up  +0.6 fwd  +1.4 
+ 0.35 hip -0.05 foot +0.10 lean   39 | R side  +2.2 up  +0.6 fwd  +0.4 | L side  -0.4 up  +0.6 fwd  +1.8 
+ 0.37 hip -0.05 foot +0.07 lean   37 | R side  +2.2 up  +0.7 fwd  +0.5 | L side  -0.5 up  +0.5 fwd  +1.8 
+ 0.38 hip -0.05 foot +0.05 lean   36 | R side  +2.2 up  +0.7 fwd  +0.6 | L side  -0.6 up  +0.5 fwd  +1.9 
+ 0.43 hip -0.35 foot -0.04 lean   42 | R side  +2.8 up  +1.5 fwd  +0.7 | L side  -2.4 up  -0.2 fwd  +0.5 wide
+ 0.52 hip -0.35 foot -0.04 lean   56 | R side  +2.9 up  +1.6 fwd  +0.7 | L side  -2.5 up  -0.0 fwd  +0.3 wide
+ 0.63 hip -0.34 foot -0.02 lean   49 | R side  +2.8 up  +0.9 fwd  +1.3 | L side  -2.3 up  -0.2 fwd  +0.5 wide
+ 0.73 hip -0.24 foot -0.07 lean   36 | R side  +2.2 up  +0.3 fwd  +1.6 | L side  -2.1 up  -0.5 fwd  +0.6 wide
+
+== DASH 4591569621 (0.50 s)
+ 0.00 hip +0.01 foot +0.26 lean   22 | R side  +1.9 up  -0.5 fwd  -0.9 | L side  -1.8 up  +0.2 fwd  +1.3 wide
+ 0.25 hip +0.01 foot +0.30 lean   22 | R side  +2.0 up  +0.1 fwd  +1.2 | L side  -2.0 up  -0.2 fwd  -1.0 wide
+ 0.50 hip +0.01 foot +0.26 lean   22 | R side  +1.9 up  -0.5 fwd  -0.9 | L side  -1.8 up  +0.2 fwd  +1.3 wide
+
+== Dash Forward 136261611954156 (0.50 s)
+ 0.00 hip +0.00 foot +0.15 lean   20 | R side  +1.5 up  -0.9 fwd  +0.6 | L side  -1.5 up  -0.9 fwd  +0.6 
+ 0.07 hip +0.00 foot +0.00 lean    0 | R side  +1.5 up  -1.0 fwd  -0.0 | L side  -1.5 up  -1.0 fwd  -0.0 
+ 0.20 hip +0.00 foot +0.14 lean    8 | R side  +1.8 up  -0.8 fwd  -0.5 | L side  -1.7 up  -0.9 fwd  -0.3 wide
+ 0.50 hip +0.00 foot +0.14 lean    8 | R side  +1.8 up  -0.8 fwd  -0.5 | L side  -1.7 up  -0.9 fwd  -0.3 wide
+
+== Attack 2 9955217406 (0.62 s)
+ 0.00 hip -0.02 foot +0.00 lean    6 | R side  +0.6 up  +0.5 fwd  +1.3 | L side  -0.6 up  +0.7 fwd  +1.3 
+ 0.05 hip -0.06 foot +0.01 lean    7 | R side  +0.7 up  +0.5 fwd  +1.4 | L side  -0.8 up  +0.5 fwd  +1.3 
+ 0.09 hip -0.14 foot +0.03 lean    9 | R side  +0.7 up  +0.4 fwd  +1.5 | L side  -1.2 up  +0.1 fwd  +1.1 
+ 0.14 hip -0.17 foot +0.05 lean    9 | R side  +0.8 up  +0.4 fwd  +1.6 | L side  -1.6 up  +0.2 fwd  +1.1 
+ 0.19 hip -0.12 foot +0.08 lean   10 | R side  +1.2 up  +0.4 fwd  +1.5 | L side  -1.9 up  +0.4 fwd  +1.6 
+ 0.24 hip -0.09 foot +0.06 lean   11 | R side  +1.7 up  +0.5 fwd  +1.3 | L side  -2.3 up  +0.4 fwd  +1.9 wide
+ 0.28 hip -0.17 foot -0.01 lean    8 | R side  +2.0 up  +0.4 fwd  +1.1 | L side  -2.5 up  +0.8 fwd  +1.6 wide
+ 0.33 hip -0.25 foot -0.00 lean   13 | R side  +2.0 up  +0.2 fwd  +0.9 | L side  -2.4 up  +1.1 fwd  +1.2 wide
+ 0.38 hip -0.24 foot +0.00 lean   14 | R side  +1.9 up  +0.1 fwd  +0.9 | L side  -2.1 up  +1.1 fwd  +1.4 wide
+ 0.43 hip -0.20 foot +0.01 lean   12 | R side  +1.6 up  +0.0 fwd  +0.9 | L side  -1.6 up  +1.2 fwd  +1.4 
+ 0.47 hip -0.14 foot +0.01 lean    8 | R side  +1.3 up  +0.2 fwd  +0.9 | L side  -1.2 up  +1.1 fwd  +1.3 
+ 0.52 hip -0.08 foot +0.01 lean    3 | R side  +0.9 up  +0.3 fwd  +1.1 | L side  -0.9 up  +0.9 fwd  +1.3 
+ 0.57 hip -0.03 foot -0.00 lean    4 | R side  +0.7 up  +0.4 fwd  +1.2 | L side  -0.7 up  +0.8 fwd  +1.3 
+ 0.62 hip -0.02 foot +0.00 lean    6 | R side  +0.6 up  +0.5 fwd  +1.3 | L side  -0.6 up  +0.7 fwd  +1.3 

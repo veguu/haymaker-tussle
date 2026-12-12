@@ -21,6 +21,8 @@ MOVES = {  # the clip's name in the game: its bake and its markers (frames at 60
     "InfT": dict(bake="animations/hand/out/jet_dash.json", strike=5, free=38, early="stop"),
     # the Inferno's ultimate, Flashover, the attacker (design/kits/flashover_attacker_plan_v4_r6.md, R6 refs): animations/flashover/infult_v4_blender.py
     "InfUlt": dict(bake="animations/flashover/out/infult_v4_bake.json", strike=47),
+    # its target (design/kits/flashover_target_plan_v1.md): animations/flashover/infulthit_blender.py
+    "InfUltHit": dict(bake="animations/flashover/out/infulthit_bake.json", strike=47),
     # the Dragon's forward Wingbeat (design/kits/plans_v2/wingbeat_plan.md v6): keyed in animations/hand/q/drg/<Clip>.blend,
     # baked by animations/hand/q/drg/drg_bake.py. The flight clip has no `free`: Core/QClip.wing ends it (the landing,
     # the wall, the fall loop) by its markers, and the endings are their own clips swapped in by AnimController.

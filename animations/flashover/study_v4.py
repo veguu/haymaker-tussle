@@ -16,13 +16,13 @@ PUSH = 0.12          # the target settles back this much over 47-52; the hand fo
 
 S = SF["Torso"]
 # torso (turn + = right shoulder forward, lean forward, lean right, x, y, z): ref 3's slight lean, about 12 degrees
-STRIKE = (16, 12, 0, -0.25, -0.20, -0.31)
-APPROACH = (15, 9, 0, -0.24, -0.18, -0.12)         # frame 41: a little less lean, 0.3 further back, so the hand is short
-UPRIGHT = (10, 3, 0, -0.18, -0.10, -0.05)         # 139 on: stood up taller, watching
+STRIKE = (40, 12, 0, -0.45, -0.20, 0.08)
+APPROACH = (38, 9, 0, -0.44, -0.18, 0.25)         # frame 41: a little less lean, 0.3 further back, so the hand is short
+UPRIGHT = (25, 3, 0, -0.30, -0.10, 0.10)         # 139 on: stood up taller, watching
 TORSO = {0: tuple(S), 18: tuple(S), 34: APPROACH, 41: APPROACH, 47: STRIKE, 52: STRIKE, 101: STRIKE, 119: STRIKE,
          139: UPRIGHT, 254: UPRIGHT}
 
-DOWN_R = (14, 20, 0)       # an arm hanging by the side
+DOWN_R = (14, 28, 0)       # an arm hanging by the side
 LOW_L = (10, 8, 0)       # ref 1's other arm: low by the hip, still
 
 
@@ -74,8 +74,8 @@ def build():
         H[f] = head_level(interp_torso(K["Torso"], f), flying(f, C0))
     K["Head"] = H
     # ---- feet (first frame, last frame, x, z, heading): left foot forward, right back; moved while hidden, then planted
-    PR = {1: [(0, 18, 0.70, 0.75, -13), (33, 999, 1.00, 0.55, -30)],
-          -1: [(0, 18, -0.60, -0.90, -14), (33, 999, -0.85, -0.65, -8)]}
+    PR = {1: [(0, 18, 0.70, 0.75, -13), (33, 999, 1.20, 0.55, -50)],
+          -1: [(0, 18, -0.60, -0.90, -14), (33, 999, -1.10, -0.40, 0)]}
     return K, PR, C0
 
 
