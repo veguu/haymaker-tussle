@@ -199,3 +199,15 @@ DashM1 115849418704295 (0, 0.08, 0.17 s, hips drop, feet stay down), run-through
 (0.17, 0.36 s), hands crossed then snapping open forward from Attack 2 9955217406 (0, 0.28, 0.33 s; new "p" key option
 tips the upright clip's arms forward with the lean), settle Attack 2 0.45/0.62 s. Re-run: cross_src -> post-edits ->
 cross_break 199 -> qbake (checks --to 198). Backups of the 9.5 s version in out/crossburn/pre_retime/.
+
+## Fighter as Carolina Smash (2026-12-12)
+
+Owner: "we need more fitting references, looks nothing like my vision ... look at like aba's all might moveset that has a
+dash arm slash thing". The move is ABA All Might (Prime) "Carolina Smash" (hotbar slot 4): reference H0-TvCiYbK0 about
+1:30.25-1:30.9 (with the short dash) and 4:31.5-4:32.3 (best body read); sheets in refs/allmight/. Beats taken from it:
+arms raised up and out (9 frames), forearms crossed in an X in front of the face, an upright glide with no hop or run
+cycle, both arms ripping outward together at contact, a wide stance with the arms swept down and out, held. ABA stops in
+front of the target; we keep the owner's run-through (ends behind, back turned). Bodies: stance 0, block 20 (the crossed
+guard, held 26-60, glides through 60-65), brake 6/18 (the sliding stop 69-75). Arms keyed from the footage with
+tools/cross_aims.py (aim points from the measured torso, printed as a q_edit command, then appended to r6_post_edits.txt).
+The hand-clip version is kept as r6_recipe_v3_handclips.json / r6_post_edits_v3.txt.

@@ -1,0 +1,4 @@
+rig Target; frame 91; ground L; ground R; move 'Left Arm' x -0.3 body; key all; frame 151; copy all 91; frame 191; copy all 91; frame 198; copy all 91; frame 157; move 'Left Arm' x -0.3 body; key 'Left Arm'
+; rig Target; frame 91; turn 'Left Arm' z -15 body; key 'Left Arm'; frame 151; copy 'Left Arm' 91; frame 191; copy 'Left Arm' 91; frame 198; copy 'Left Arm' 91; frame 157; turn 'Left Arm' z -15 body; key 'Left Arm'
+; rig Fighter; frame 9; copy all 0
+; rig Fighter; frame 24; ground L; ground R; seat L; seat R; key all; frame 57; copy all 24; frame 60; ground L; ground R; seat L; seat R; key all; frame 16; ground L; ground R; key all
