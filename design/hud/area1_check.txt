@@ -1,6 +1,6 @@
 HUD area 1 layout proof, written 2026-12-11
-font measured: FredokaOne-Regular.ttf (a STAND-IN for Lilita One, +5 %)
-  cap height 0.733 em, line 1.210 em, widest name letter 'W' = 0.999 em, '0' = 0.608 em
+font measured: LilitaOne-Regular.ttf (the real Lilita One)
+  cap height 0.704 em, line 1.143 em, widest name letter 'W' = 0.953 em, '0' = 0.639 em
 bot names built by Core/BotLooks.deal for n = 1..50: 50 names, longest 'BOT Granite Junior 2' (20 characters)
   first eight: BOT Rook, BOT Spike, BOT Dock, BOT Granite, BOT Hush, BOT Cloud, BOT Ace, BOT Champ
   n 9, 17, 25, 33, 41, 49: BOT Rook Junior, BOT Old Rook, BOT Rook 2, BOT Rook Junior 2, BOT Old Rook 2, BOT Rook 3
@@ -106,64 +106,64 @@ THE ROW, by how many stand (Roblox's buttons at 164 px, a player, normal text, t
        2: row (2 cards), x 440-750, y 2-70
 
 NAMES ON A CARD (five or fewer standing; a bot's card prints its name without 'BOT ', which its picture's tab carries):
-  tablet 1024x768 touch: name room 93 px at 15.4 px lettering; bot names whole 46 of 51; cut: BOT Granite Junior -> Granite Juni...; BOT Spike Junior 2 -> Spike Junior...; BOT Granite Junior 2 -> Granite Juni...; BOT Cloud Junior 2 -> Cloud Junio...; BOT Champ Junior 2 -> Champ Juni...
+  tablet 1024x768 touch: name room 93 px at 15.4 px lettering; bot names whole 51 of 51
       the worst display name (20 x 'W') -> WWWWWW... at 13.0 px
-      typical: Kairo -> Kairo (15.4 px); xX_Shadow_Xx -> xX_Shadow... (13.0 px); builderman -> builderman (15.4 px); CoolKid2015 -> CoolKid2015 (14.4 px); ImNotARobot_99 -> ImNotARob... (13.0 px)
-  computer 1280x720: name room 93 px at 15.4 px lettering; bot names whole 46 of 51; cut: BOT Granite Junior -> Granite Juni...; BOT Spike Junior 2 -> Spike Junior...; BOT Granite Junior 2 -> Granite Juni...; BOT Cloud Junior 2 -> Cloud Junio...; BOT Champ Junior 2 -> Champ Juni...
+      typical: Kairo -> Kairo (15.4 px); xX_Shadow_Xx -> xX_Shadow_... (13.0 px); builderman -> builderman (15.4 px); CoolKid2015 -> CoolKid2015 (15.4 px); ImNotARobot_99 -> ImNotARobot... (13.0 px)
+  computer 1280x720: name room 93 px at 15.4 px lettering; bot names whole 51 of 51
       the worst display name (20 x 'W') -> WWWWWW... at 13.0 px
-      typical: Kairo -> Kairo (15.4 px); xX_Shadow_Xx -> xX_Shadow... (13.0 px); builderman -> builderman (15.4 px); CoolKid2015 -> CoolKid2015 (14.4 px); ImNotARobot_99 -> ImNotARob... (13.0 px)
+      typical: Kairo -> Kairo (15.4 px); xX_Shadow_Xx -> xX_Shadow_... (13.0 px); builderman -> builderman (15.4 px); CoolKid2015 -> CoolKid2015 (15.4 px); ImNotARobot_99 -> ImNotARobot... (13.0 px)
   computer 1920x1080: name room 117 px at 19.3 px lettering; bot names whole 51 of 51
-      the worst display name (20 x 'W') -> WWWWWWW... at 13.0 px
-      typical: Kairo -> Kairo (19.3 px); xX_Shadow_Xx -> xX_Shadow_Xx (13.3 px); builderman -> builderman (19.3 px); CoolKid2015 -> CoolKid2015 (18.3 px); ImNotARobot_99 -> ImNotARobot_... (13.0 px)
-  short window 1190x536: name room 93 px at 15.4 px lettering; bot names whole 46 of 51; cut: BOT Granite Junior -> Granite Juni...; BOT Spike Junior 2 -> Spike Junior...; BOT Granite Junior 2 -> Granite Juni...; BOT Cloud Junior 2 -> Cloud Junio...; BOT Champ Junior 2 -> Champ Juni...
+      the worst display name (20 x 'W') -> WWWWWWWW... at 13.0 px
+      typical: Kairo -> Kairo (19.3 px); xX_Shadow_Xx -> xX_Shadow_Xx (15.8 px); builderman -> builderman (19.3 px); CoolKid2015 -> CoolKid2015 (19.3 px); ImNotARobot_99 -> ImNotARobot_99 (14.8 px)
+  short window 1190x536: name room 93 px at 15.4 px lettering; bot names whole 51 of 51
       the worst display name (20 x 'W') -> WWWWWW... at 13.0 px
-      typical: Kairo -> Kairo (15.4 px); xX_Shadow_Xx -> xX_Shadow... (13.0 px); builderman -> builderman (15.4 px); CoolKid2015 -> CoolKid2015 (14.4 px); ImNotARobot_99 -> ImNotARob... (13.0 px)
+      typical: Kairo -> Kairo (15.4 px); xX_Shadow_Xx -> xX_Shadow_... (13.0 px); builderman -> builderman (15.4 px); CoolKid2015 -> CoolKid2015 (15.4 px); ImNotARobot_99 -> ImNotARobot... (13.0 px)
 
 NAMES IN THE FEED (each name gets half of what the line has left after its word; the list hidden, a player):
-  tablet 1024x768 touch: line room 320 px, 144 px a name at 15.8 px; worst name -> WWWWWWW...; bot names whole 38 of 50; typical names whole 5 of 5
-  computer 1280x720: line room 448 px, 208 px a name at 15.8 px; worst name -> WWWWWWWWWWW...; bot names whole 50 of 50; typical names whole 5 of 5
-  computer 1920x1080: line room 720 px, 340 px a name at 19.8 px; worst name -> WWWWWWWWWWWWWWW...; bot names whole 50 of 50; typical names whole 5 of 5
-  short window 1190x536: line room 403 px, 186 px a name at 15.8 px; worst name -> WWWWWWWWWW...; bot names whole 50 of 50; typical names whole 5 of 5
+  tablet 1024x768 touch: line room 344 px, 157 px a name at 15.8 px; worst name -> WWWWWWWWW...; bot names whole 50 of 50; typical names whole 5 of 5
+  computer 1280x720: line room 472 px, 221 px a name at 15.8 px; worst name -> WWWWWWWWWWWWW...; bot names whole 50 of 50; typical names whole 5 of 5
+  computer 1920x1080: line room 750 px, 357 px a name at 19.8 px; worst name -> WWWWWWWWWWWWWWWWW...; bot names whole 50 of 50; typical names whole 5 of 5
+  short window 1190x536: line room 427 px, 199 px a name at 15.8 px; worst name -> WWWWWWWWWWWW...; bot names whole 50 of 50; typical names whole 5 of 5
 
 SIGNS (plate width x height, px; the widest decides the feed's room):
-  phone 667x375: 5 LEFT 194x36; FINAL 2 207x36; ARENA CLOSING (reserved) 194x30; TRAINING AREA 181x30; LOBBY AREA 156x30; AFK on 147x53; AFK off 145x53; quest note 175x53; SPECTATING (reserved) 162x30; PAUSED 130x30; ENDS IN 181x30
-  phone 844x390 notch: 5 LEFT 216x40; FINAL 2 230x40; ARENA CLOSING (reserved) 216x34; TRAINING AREA 202x34; LOBBY AREA 173x34; AFK on 147x53; AFK off 145x53; quest note 175x53; SPECTATING (reserved) 180x34; PAUSED 144x34; ENDS IN 202x34
-  tablet 1024x768 touch: 5 LEFT 240x44; FINAL 2 256x44; ARENA CLOSING (reserved) 240x38; TRAINING AREA 224x38; LOBBY AREA 192x38; AFK on 283x36; AFK off 286x36; quest note 313x36; SPECTATING (reserved) 200x38; PAUSED 160x38; ENDS IN 224x38
-  computer 1280x720: 5 LEFT 240x44; FINAL 2 256x44; ARENA CLOSING (reserved) 240x38; TRAINING AREA 224x38; LOBBY AREA 192x38; AFK on 283x36; AFK off 286x36; quest note 313x36; SPECTATING (reserved) 200x38; PAUSED 160x38; ENDS IN 224x38
-  computer 1920x1080: 5 LEFT 300x55; FINAL 2 320x55; ARENA CLOSING (reserved) 300x47; TRAINING AREA 280x47; LOBBY AREA 240x47; AFK on 354x45; AFK off 357x45; quest note 392x45; SPECTATING (reserved) 250x47; PAUSED 200x47; ENDS IN 280x47
-  short window 1190x536: 5 LEFT 240x44; FINAL 2 256x44; ARENA CLOSING (reserved) 240x38; TRAINING AREA 224x38; LOBBY AREA 192x38; AFK on 283x36; AFK off 286x36; quest note 313x36; SPECTATING (reserved) 200x38; PAUSED 160x38; ENDS IN 224x38
+  phone 667x375: 5 LEFT 194x36; FINAL 2 207x36; ARENA CLOSING (reserved) 194x30; TRAINING AREA 181x30; LOBBY AREA 156x30; AFK on 126x53; AFK off 124x53; quest note 148x53; SPECTATING (reserved) 162x30; PAUSED 130x30; ENDS IN 181x30
+  phone 844x390 notch: 5 LEFT 216x40; FINAL 2 230x40; ARENA CLOSING (reserved) 216x34; TRAINING AREA 202x34; LOBBY AREA 173x34; AFK on 126x53; AFK off 124x53; quest note 148x53; SPECTATING (reserved) 180x34; PAUSED 144x34; ENDS IN 202x34
+  tablet 1024x768 touch: 5 LEFT 240x44; FINAL 2 256x44; ARENA CLOSING (reserved) 240x38; TRAINING AREA 224x38; LOBBY AREA 192x38; AFK on 241x36; AFK off 243x36; quest note 266x36; SPECTATING (reserved) 200x38; PAUSED 160x38; ENDS IN 224x38
+  computer 1280x720: 5 LEFT 240x44; FINAL 2 256x44; ARENA CLOSING (reserved) 240x38; TRAINING AREA 224x38; LOBBY AREA 192x38; AFK on 241x36; AFK off 243x36; quest note 266x36; SPECTATING (reserved) 200x38; PAUSED 160x38; ENDS IN 224x38
+  computer 1920x1080: 5 LEFT 300x55; FINAL 2 320x55; ARENA CLOSING (reserved) 300x47; TRAINING AREA 280x47; LOBBY AREA 240x47; AFK on 301x45; AFK off 303x45; quest note 332x45; SPECTATING (reserved) 250x47; PAUSED 200x47; ENDS IN 280x47
+  short window 1190x536: 5 LEFT 240x44; FINAL 2 256x44; ARENA CLOSING (reserved) 240x38; TRAINING AREA 224x38; LOBBY AREA 192x38; AFK on 241x36; AFK off 243x36; quest note 266x36; SPECTATING (reserved) 200x38; PAUSED 160x38; ENDS IN 224x38
 
 THE BIG PIECES (a player, Roblox's buttons at 164 px, 25 standing):
   phone 667x375
-      countdown 94 x 111 px (14 % x 30 %), y 119-230
-      TUSSLE! 349 x 92 px (52 % x 25 %), y 70-162
-      winner call 546 x 87 px (82 % x 23 %), y 73-160
-      YOU WIN! 300 x 54 px (45 % x 14 %), y 89-143
+      countdown 94 x 107 px (14 % x 29 %), y 121-228
+      TUSSLE! 280 x 85 px (42 % x 23 %), y 74-159
+      winner call 555 x 86 px (83 % x 23 %), y 73-159
+      YOU WIN! 271 x 52 px (41 % x 14 %), y 90-142
   phone 844x390 notch
-      countdown 98 x 116 px (12 % x 30 %), y 124-239
-      TUSSLE! 363 x 96 px (43 % x 25 %), y 72-168
-      winner call 599 x 91 px (71 % x 23 %), y 74-165
-      YOU WIN! 312 x 56 px (37 % x 14 %), y 92-148
+      countdown 98 x 111 px (12 % x 29 %), y 126-237
+      TUSSLE! 291 x 88 px (34 % x 23 %), y 76-164
+      winner call 613 x 89 px (73 % x 23 %), y 75-164
+      YOU WIN! 282 x 54 px (33 % x 14 %), y 93-147
   tablet 1024x768 touch
-      countdown 193 x 228 px (19 % x 30 %), y 244-471
-      TUSSLE! 573 x 153 px (56 % x 20 %), y 161-313
-      winner call 509 x 178 px (50 % x 23 %), y 117-296
-      YOU WIN! 573 x 102 px (56 % x 13 %), y 155-258
+      countdown 193 x 220 px (19 % x 29 %), y 248-467
+      TUSSLE! 561 x 173 px (55 % x 23 %), y 151-324
+      winner call 472 x 176 px (46 % x 23 %), y 119-294
+      YOU WIN! 556 x 106 px (54 % x 14 %), y 154-260
   computer 1280x720
-      countdown 181 x 213 px (14 % x 30 %), y 228-442
-      TUSSLE! 660 x 176 px (52 % x 24 %), y 141-317
-      winner call 591 x 167 px (46 % x 23 %), y 112-279
-      YOU WIN! 576 x 103 px (45 % x 14 %), y 144-247
+      countdown 181 x 206 px (14 % x 29 %), y 232-438
+      TUSSLE! 526 x 162 px (41 % x 23 %), y 148-311
+      winner call 599 x 165 px (47 % x 23 %), y 113-278
+      YOU WIN! 521 x 100 px (41 % x 14 %), y 146-245
   computer 1920x1080
-      countdown 272 x 320 px (14 % x 30 %), y 343-663
-      TUSSLE! 984 x 263 px (51 % x 24 %), y 151-415
-      winner call 887 x 251 px (46 % x 23 %), y 153-404
-      YOU WIN! 864 x 154 px (45 % x 14 %), y 201-356
+      countdown 272 x 309 px (14 % x 29 %), y 348-657
+      TUSSLE! 784 x 243 px (41 % x 23 %), y 161-404
+      winner call 898 x 247 px (47 % x 23 %), y 155-402
+      YOU WIN! 782 x 149 px (41 % x 14 %), y 204-353
   short window 1190x536
-      countdown 135 x 159 px (11 % x 30 %), y 170-329
-      TUSSLE! 433 x 115 px (36 % x 21 %), y 128-243
-      winner call 568 x 125 px (48 % x 23 %), y 91-216
-      YOU WIN! 429 x 77 px (36 % x 14 %), y 115-192
+      countdown 135 x 153 px (11 % x 29 %), y 173-326
+      TUSSLE! 374 x 115 px (31 % x 21 %), y 128-243
+      winner call 562 x 123 px (47 % x 23 %), y 92-215
+      YOU WIN! 388 x 74 px (33 % x 14 %), y 116-190
 
 TOTAL: 1907208 situations, 0 with faults
 RESULT: 0 faults

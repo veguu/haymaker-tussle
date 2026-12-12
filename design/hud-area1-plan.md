@@ -136,11 +136,14 @@ by a slanted mask image; and lettering leans either by using the leaned half of 
 italic face (way B). "Centered" is kept by centring the plate's box, not its slanted outline: both ends slant the
 same way, so the middle of the box is the middle of the shape.
 
-**What the proof measured with.** Since the real file is not here, the proof measures every string with Roblox's own
-`FredokaOne-Regular.ttf` (the closest heavy round face on disk) and adds 5 % to every width. Lilita One is
-described as a slightly condensed face and Fredoka One is a wide one, so this should be the safe side, but I could
-not measure that, and it is an estimate until the proof is rerun with
-the real file, which is the first build step.
+**What the proof measured with.** The owner said "Download Lilita One" (2026-12-11), so way A is chosen. The file is
+`design/hud/fonts/LilitaOne-Regular.ttf` (Google Fonts, SIL Open Font License, licence beside it in `OFL.txt`) and
+the proof measures every string with it, adding nothing. The first draft of the proof used Roblox's
+`FredokaOne-Regular.ttf` plus 5 % as a stand-in; measured side by side, Lilita One is 8 to 21 % narrower than that
+stand-in (TUSSLE! 0.79 of it, "BOT Old Rook Junior" 0.83, twenty W's 0.91, digits 0.92), with a cap height of
+0.704 em against 0.733. Rerun with the real file, the proof still ends with 0 faults, and every bot name now fits
+whole on the cards on every screen (with the stand-in, five "Junior" names were cut on the tablet, 1280 and short
+windows).
 
 ## 4. What the server tells a client today, and what area 1 needs added
 
@@ -746,7 +749,8 @@ readout moves. The run saved with this plan ends with 0 faults.
 
 **What it cannot see, plainly.**
 
-- **Lilita One itself.** It measured Fredoka One plus 5 %. Rerunning with the real file is build step 1.
+- **Lilita One as Roblox draws it.** The proof now measures the real font file, but the game will draw it from a
+  Blender-rendered letter sheet; the sheet's spacing table must copy the file's advances, which the build checks.
 - **Six assumed numbers**, each marked ASSUMED in the script: Roblox's bar at 58 px; the width of Roblox's buttons;
   the box of the moved chat on a computer and of the opened chat on touch; the size of Roblox's player list; the top
   of your own fighter at 46 % of the height; and the top of the later areas' room at 62 %. Step 10 measures the
@@ -766,8 +770,8 @@ readout moves. The run saved with this plan ends with 0 faults.
 
 Each step is marked. All the no-Studio steps come first; Studio is one short visit at the end.
 
-1. **No Studio. Needs the owner's yes (Q1).** Download the Lilita One font file from its public source, into its own
-   empty folder. Point the proof at it, rerun, and fix any rule that fails until it ends with 0 faults again.
+1. **No Studio. DONE 2026-12-11.** Lilita One downloaded on the owner's word into `design/hud/fonts/`; the proof
+   points at it and still ends with 0 faults.
 2. **No Studio. Blender (text objects, one render).** The comparison picture: six strings in Lilita One, Fredoka One,
    Rubik Black, Rubik Black Italic and Kanit Black Italic at four sizes. Pick the fallback face from the picture.
 3. **No Studio. Blender (text objects for the letter sheets; mesh and material work for the rest; renders with a
@@ -851,8 +855,8 @@ reading speed for how long a sentence stays.
 Settled things are not asked again (bot portraits, the lean, the white edge, the crown, the feed's colours, the chat
 move, pictures in the phone feed).
 
-- **Q1. Lettering.** Lilita One is not in Roblox. May I download the free font file and upload two letter-sheet
-  images so the HUD is real Lilita One (way A), or should it use the nearest Roblox font everywhere (way B)?
+- **Q1. Lettering. ANSWERED 2026-12-11: "Download Lilita One".** Way A: real Lilita One from letter-sheet images.
+  The two sheets are uploaded to Roblox during the build.
 - **Q2. Server addition.** May the server publish the Fighters folder (seat, name, user id, bot look, knockouts,
   out) and the extra RingOut arguments? Without it the row cannot count knockouts for a late joiner or tell two
   same-named players apart.
@@ -875,7 +879,7 @@ move, pictures in the phone feed).
 
 ## 13. What I could not check, and what I found wrong in the sources
 
-**Could not check:** Lilita One's real letter widths (no file here, and a download needs the owner's yes); how
+**Could not check:** how
 anything looks, moves or sounds in play (no Studio was opened for this plan); the place's own settings (streaming,
 which chat system is on, the server's player limit, StarterGui); the real sizes of Roblox's bar, buttons, chat and
 player list; whether Roblox still caps text size near 100 px and how sharp large text is (way A avoids the question);
