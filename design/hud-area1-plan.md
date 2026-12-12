@@ -1232,9 +1232,8 @@ and takes the menus' slabs, outlines and Lilita strokes; gold = money and prizes
 
 New questions from this fix:
 
-- **Q12. Watchers during Starting.** "Lobby players keep their lobby screen": I took that to mean no numbers and no
-  TUSSLE! for them, and kept the row filling on their screen. Right, or should nothing at all change for them until
-  the fight is on?
+- **Q12. Watchers during Starting. ANSWERED 2026-12-11: "Row fills for them".** Watchers see the fighters' row fill
+  during Starting, with no numbers and no TUSSLE! (sections 5.6 and 5.8).
 - **Q13. Two or more bots left and no player. ANSWERED 2026-12-11: "Let the bots fight on".** The round goes on
   until one bot is left, which wins with its name and portrait (section 5.7).
 - **Q14. The lean. ANSWERED 2026-12-11: "Straight plates".** Plates and cards are the shared candy slabs, standing
