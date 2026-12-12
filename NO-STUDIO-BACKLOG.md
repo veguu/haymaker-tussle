@@ -9,6 +9,10 @@ How sessions use it:
   two sessions don't take the same one.
 - Tick it when it is finished and add one line saying where the result is.
 - Don't add to "To do" yourself. Put ideas under "Suggested by sessions" and the owner moves the
+- (UI round 2, 2026-12-11) Play-test the new side cluster, Quests, Codes, Shop and emote wheel at 1920x1080, 1280x720 and a phone; free test purchase; redeem HAYMAKER twice.
+- (UI round 2) Make the 4 coin-pack developer products (49/99/199/449 R$) on the owner's word and put their ids in Config/Shop.Packs.
+- (UI round 2) A touch button for the emote wheel on phones (EmoteController.Toggle exists; phones have no T).
+- (UI round 2) Owner to name the release code (stand-in HAYMAKER in src/server/CodesList.luau).
   ones they want.
 - Since 2026-12-11 this is also where every session's follow-ups go (fixes spotted in passing, the
   next piece, ideas), one line each with the session's name, in place of starting a new session.
