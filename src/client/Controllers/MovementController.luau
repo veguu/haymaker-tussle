@@ -2119,7 +2119,7 @@ function MovementController:_bind(
 						untilAt = now + knockCfg.WallStickSeconds,
 						at = root.CFrame.Rotation + flatHit + hit.Normal * knockCfg.WallStickGap,
 					}
-					fx:WallStick(character, hit.Position, hit.Normal)
+					fx:WallStick(character, hit.Position, hit.Normal, ks)
 					if wallStuckRemote then
 						wallStuckRemote:FireServer()
 					end

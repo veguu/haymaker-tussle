@@ -53,7 +53,7 @@ export type EventName =
 	| "KitMoveRequest" -- client to server: I used my kit's mobility skill (Jet, Slide, Pounce, Ascend). No arguments, ever: the server knows the kit.
 	| "KitMoveStarted" -- server to other clients: this character used this mobility skill (a skill id)
 	| "WallStuckRequest" -- client to server: my knock has stuck me in a wall. No arguments, ever: the server finds the wall itself
-	| "WallStuck" -- server to all: this character is stuck in a wall at this point, the wall's face pointing along this normal
+	| "WallStuck" -- server to all: this character is stuck in a wall at this point, the wall's face along this normal, arriving this fast (studs/s)
 	| "KitLanded" -- server to all: this character's leaping skill (a skill id) came down and slammed
 	| "KitCast" -- server to all: this character threw this attack skill (a skill id), and it will land at this position
 	| "Frozen" -- server to all: this character was frozen in ice (the Frost kit's Frostbite), for this many seconds

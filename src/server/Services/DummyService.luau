@@ -1276,7 +1276,7 @@ local function stepDummy(
 				dummy.stuckAt = root.CFrame.Rotation + flatHit + hit.Normal * knock.WallStickGap
 				root.AssemblyLinearVelocity = Vector3.zero
 				root.CFrame = dummy.stuckAt :: CFrame
-				Knit.GetService("KnockbackService"):WallStuck(dummy.model)
+				Knit.GetService("KnockbackService"):WallStuck(dummy.model, nil, ks)
 				return
 			end
 		end

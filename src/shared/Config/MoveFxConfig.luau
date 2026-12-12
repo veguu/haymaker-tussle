@@ -118,4 +118,72 @@ return {
 	-- Fitting the ring so no floor, side wall or ceiling cuts it (Core/WallRingFit): clearance, most lift, most
 	-- sideways shift (studs), and the smallest it may be shrunk to (share of its size).
 	WallPushFit = { Clear = 0.3, MaxLift = 2, MaxShift = 1.5, Least = 0.6 },
+
+	-- THE WALL STICK (Fx/WallStickFx, Core/WallStickLook, rebuilt 2026-12-11 from ox-UqSuAV4w 3:50.867-3:55.833;
+	-- design/push-dash-restart/wall-stick-plan-draft.md). A knocked body held in a wall: the wall itself broken round
+	-- it (a dark round hole with a ragged lip, the wall's own colour darkened, full size on its first frame, lasting),
+	-- and thin near-black flakes of that wall thrown from the hole's upper rim that slow at once and hang, tumbling.
+	-- No dust and no glow. Its own switch, apart from CombatConfig.Dash.MoveFxOn. STARTING VALUES: the Studio visit
+	-- (plan section 7, B1-B7) measures the textures' visible share, the drag law and the card's plane.
+	WallStick = {
+		On = 1, -- the look's switch (1 on, 0 off)
+		-- Size and visibility from the knock's speed at the wall: smallest and faintest at CombatConfig.Knock.
+		-- WallStickSpeed (55), biggest and plainest at CombatConfig.Punch.LaunchCeiling (95): Core/WallStickLook.band.
+		SmallSize = 0.75,
+		BigSize = 1,
+		FaintShow = 0.8,
+		FullShow = 1,
+		-- The crater: visible diameter (studs, spikes included) at size 1, never under MinDiameter; its lowest point
+		-- clears the floor by FloorClear (the floor-cut rule), so a grounded body's crater is about 7.4.
+		Diameter = 10,
+		MinDiameter = 5,
+		FloorClear = 0.3,
+		Lift = 1, -- studs the crater's middle sits above the body's root: the clip's held torso lift (plan 5)
+		HoleShade = 0.45, -- the hole's transparency at full show: the wall seen through it at 45 % of its brightness
+		LipShade = 0.1, -- the lip's transparency at full show
+		LipScale = 1.04, -- the lip's size against the hole's, so its inner edge meets the hole's dark edge
+		CardOut = 0.06, -- studs the hole lies off the wall's face
+		LipOut = 0.03, -- the lip that much further out, so it always draws over the hole
+		HoleShare = 0.85, -- share of the hole texture's width its drawn hole fills (board B1 measures it)
+		LipShare = 0.85, -- the same for the lip texture
+		Linger = 1, -- seconds the crater stays at full darkness after the body drops ...
+		Fade = 0.9, -- ... and then fades over this long
+		-- Rim probes: 8 short rays into the wall round the crater's edge. Past RimMissMax misses (a pillar, a wall's end,
+		-- a window) it shrinks by ShrinkStep and looks once more; still missing, the hole and lip are skipped.
+		RimProbeOut = 0.6,
+		RimProbeDepth = 1.4,
+		RimMissMax = 1,
+		ShrinkStep = 0.7,
+		-- The flakes: slabs (one shard each) and chips (a chain of two or three slivers each), at size 1 and QUALITY 1.
+		Slabs = 8,
+		SlabStuds = { 1, 2.6 }, -- visible size range
+		SlabSpeed = { 16, 26 },
+		SlabLife = { 1.4, 1.9 },
+		SlabShare = 0.8, -- share of a shard frame its shard fills (board B1)
+		SlabFrameRate = 0, -- 0: each slab keeps one random shard; 8 to 12 if the sheet is one shard turning (board B1)
+		Chips = 4,
+		ChipStuds = { 1.8, 3.6 }, -- the whole chain's span
+		ChipSpeed = { 20, 32 },
+		ChipLife = { 1.2, 1.6 },
+		ChipShare = 0.9,
+		Drag = 6, -- speed halves every 1/Drag s: they slow within 0.2 s, then hang (board B3 measures it)
+		Sink = 4, -- studs/s per second downward: about 1 stud/s of sink once they hang
+		UpTilt = 0.45, -- each rim point throws along normal + UpTilt x up + OutTilt x outward, about 24 degrees up ...
+		OutTilt = 0.35, -- ... and 19 degrees away from the crater's middle
+		Spread = 20, -- degrees
+		RimAt = 0.85, -- the throw points sit at this share of the crater's visible radius
+		CameraClear = 2.5, -- studs: a flake whose flight passes this close to the camera is not thrown
+		-- The colour rule (Core/WallStickLook.colours): the wall's colour darkened, lighter broken stone on a dark wall.
+		DarkWall = 0.35, -- brightness (0 to 1) under which a wall counts as dark
+		LipDark = 0.3, -- the lip's share of the wall's colour
+		FlakeDark = 0.18, -- the flakes' share
+		LightStoneRGB = { 172, 166, 158 }, -- a dark wall's lip
+		LightFlakeRGB = { 150, 145, 138 }, -- a dark wall's flakes
+		RockRGB = { 120, 112, 104 }, -- a white textured wall with no painted colour counts as this
+		MaxRigs = 6,
+		-- THE BODY CLIP: the pressed-in pose (AnimController:WallStuck, plan section 5), a Blender clip named WallStuck.
+		-- Until it has an id (Config/AnimAssetIds) or a Studio-registered clip, nothing plays and the knocked clip holds.
+		ClipSnap = 0.1, -- seconds of the clip played at its own speed (contact and overshoot) ...
+		ClipHoldEnd = 0.4, -- ... then stretched to fill the hold until this point of the clip, then the peel at speed 1
+	},
 }

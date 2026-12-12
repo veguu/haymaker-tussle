@@ -31,6 +31,8 @@ local Moves = require(ReplicatedStorage.Shared.Core.Moves)
 local QClip = require(ReplicatedStorage.Shared.Core.QClip)
 local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local FeelTap = require(ReplicatedStorage.Shared.FeelTap)
+local MoveFxConfig = require(ReplicatedStorage.Shared.Config.MoveFxConfig)
+local WallStickLook = require(ReplicatedStorage.Shared.Core.WallStickLook)
 local LiveLegs = require(script.Parent.Parent.LiveLegs)
 
 local cfg = GameConfig.Animation
@@ -76,6 +78,14 @@ local OWN_LEGS: { [string]: boolean } = { BrzUp = true }
 -- (the owner, 2026-12-11: "the legs are the biggest issue out of everything"; design/kits/stance_legs_plan_v1.md, step A).
 -- A kit joins this list once its stance has been re-posed for it (step C); until then its stance plays as before.
 local STANCE_OWN_LEGS: { [string]: boolean } = {}
+-- THE WALL STICK'S BODY CLIP (design/push-dash-restart/wall-stick-plan-draft.md, section 5): the body slammed back flat
+-- into the crater, one arm up by the head, the other across the chest, the legs hanging, then peeled off the wall as
+-- the game lets go. A Blender clip, not made yet: its slot is here, and while the clip has no id (Config/AnimAssetIds)
+-- and no Studio-registered keys, WallStuck does nothing and the knocked clip holds as before. Its hanging legs are its
+-- own: LiveLegs would put each foot back under its knee.
+local WALL_STUCK = "WallStuck"
+local WALL_STUCK_FADE = 0.03 -- a snap: the slam arrives hard
+local WALL_STUCK_OUT = 0.2 -- the cross-fade into whatever plays next
 -- Between these speeds a fighter walks (LiveLegs) in place of Roblox's stock walk, which swings straight legs and never lifts
 -- them. Faster is the sprint.
 local WALK_FROM, WALK_TO = 1.5, 18
@@ -367,6 +377,8 @@ type Fighter = {
 	weights: { [AnimationTrack]: number }, -- the weight each always-running loop was last given (setWeight)
 	owed: number, -- seconds of update a far fighter is behind by (FAR_STEPS)
 	stretched: { part: BasePart, size: Vector3, joint: Motor6D?, c1: CFrame }?, -- an arm mid-smear (StretchArm)
+	wallStuck: AnimationTrack?, -- the wall stick's pressed-in clip playing (WallStuck)
+	wallStuckSpeed: number, -- its middle part's speed, stretched to the hold
 }
 
 local animations: { [string]: Animation } = {}
@@ -440,6 +452,7 @@ local function setUpFighter(model: Model): Fighter?
 		cutscene = false,
 		weights = {},
 		owed = 0,
+		wallStuckSpeed = 1,
 	}
 	-- One clip's track, with its strike's callbacks. Loaded when first asked for, if it wasn't with the rest.
 	local function load(name: string): AnimationTrack?
@@ -918,6 +931,32 @@ local function updateFighter(model: Model, dt: number)
 		or model:GetAttribute("HT_Stunned") ~= nil
 		or (airborne and now - fighter.hitAt < cfg.RecentHitSeconds)
 	knocked = knocked and not fighter.cutscene
+	-- Pressed into a wall (WallStuck): its own clip is the pose; the knocked clips wait under it. Its middle is played at
+	-- the speed that fills the game's hold, the contact and the peel at their own (hit stop has its own say).
+	local pin = fighter.wallStuck
+	if
+		pin
+		and (
+			not pin.IsPlaying
+			or (pin.Length > WALL_STUCK_OUT and pin.TimePosition >= pin.Length - WALL_STUCK_OUT)
+		)
+	then
+		if pin.IsPlaying then
+			pin:Stop(WALL_STUCK_OUT) -- cross-fades into whatever plays next, so the last pose never snaps
+		end
+		fighter.wallStuck, pin = nil, nil
+	end
+	if pin and now >= fighter.stopUntil then
+		local look = MoveFxConfig.WallStick
+		local t = pin.TimePosition
+		local want = if t >= look.ClipSnap and t < look.ClipHoldEnd
+			then fighter.wallStuckSpeed
+			else 1
+		if math.abs(pin.Speed - want) > 1e-3 then
+			pin:AdjustSpeed(want)
+		end
+	end
+	knocked = knocked and pin == nil
 	local slammed = knocked and air == nil and velocity.Y < -cfg.SlammedFallSpeed
 	local onFloorHit = now - fighter.floorHitAt < 0.26
 	setWeight(
@@ -934,6 +973,7 @@ local function updateFighter(model: Model, dt: number)
 	local skidding = not airborne
 		and now - fighter.hitAt < cfg.SkidHoldSeconds
 		and sliding < -cfg.SkidMinSpeed
+		and pin == nil
 	setWeight(
 		fighter,
 		fighter.tracks.HitSkid,
@@ -1361,6 +1401,33 @@ function AnimController:Slam(model: Model)
 		return
 	end
 	fighter.slamUntil = os.clock() + SLAM_HOLD_MAX
+end
+
+--- THE WALL STICK: `model` slammed into a wall and held there for `seconds` (CombatConfig.Knock.WallStickSeconds). Plays
+--- its pressed-in clip (WALL_STUCK) over the knocked clips, its middle stretched to fill the hold
+--- (Core/WallStickLook.holdSpeed), so the peel starts as the game lets go. Nothing happens while the clip has no id.
+function AnimController:WallStuck(model: Model?, seconds: number)
+	local fighter = model and fighters[model]
+	if not fighter or not animations[WALL_STUCK] or fighter.cutscene then
+		return
+	end
+	local track = fighter.tracks[WALL_STUCK]
+	if not track then
+		return
+	end
+	local look = MoveFxConfig.WallStick
+	fighter.wallStuckSpeed = WallStickLook.holdSpeed(seconds, look.ClipSnap, look.ClipHoldEnd)
+	track.Priority = Enum.AnimationPriority.Action4
+	track.Looped = false
+	if fighter.wallStuck == track and track.IsPlaying then
+		track.TimePosition = 0
+	else
+		track:Play(WALL_STUCK_FADE, 1, 1)
+	end
+	fighter.wallStuck = track
+	for _, name in { "AirTumble", "Slammed", "HitSkid" } do
+		setWeight(fighter, rawget(fighter.tracks, name), 0, WALL_STUCK_FADE)
+	end
 end
 
 --- `model` began a move that shows its own landing (a slam dive; a leaping skill with its own touchdown, such as the
@@ -1961,6 +2028,7 @@ function AnimController:KnitStart()
 				playing and Clips[name :: string] ~= nil and Clips[name :: string].plant == true,
 				(playing and OWN_LEGS[name :: string] == true)
 					or (not playing and not steps and fighter.stanceLegs == true)
+					or (fighter.wallStuck ~= nil and fighter.wallStuck.IsPlaying)
 			)
 		end
 	end)

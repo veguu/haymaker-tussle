@@ -232,6 +232,64 @@ local EFFECTS: { [string]: Effect } = {
 		keep = { "wind", "blast 5", "drawn crescent" },
 		under = "Main",
 	},
+	-- The wall stick's crater (Fx/WallStickFx; design/push-dash-restart/wall-stick-plan-draft.md, from ox-UqSuAV4w
+	-- 3:51.767): the water wheel's "Dark Ground Crack" (assets/vfx_library/water_wheel_os.rbxm, holder "Ground"), the
+	-- one dark, alpha-blended crack card in the atlas that lasts for seconds. Two copies: the hole (VFX Studio 4092
+	-- "Abyss_Ground_01", a black disc with a ragged rim) and the lip (4368 "Crater", a jagged ring), both single images,
+	-- no glow. WallStickFx lays them flat on the wall and sets their size, life, colour and fade per stick.
+	WallHole = {
+		file = "WallCrack",
+		scale = 1,
+		keep = { "dark ground crack" },
+		swaps = {
+			{
+				name = "dark ground crack",
+				texture = "rbxassetid://71146205854637",
+				bright = 1,
+				emit = 0,
+				single = true,
+			},
+		},
+	},
+	WallLip = {
+		file = "WallCrack",
+		scale = 1,
+		keep = { "dark ground crack" },
+		swaps = {
+			{
+				name = "dark ground crack",
+				texture = "rbxassetid://8172249266",
+				bright = 1,
+				emit = 0,
+				single = true,
+			},
+		},
+	},
+	-- The wall stick's flakes: Clorinde's "Debris" (assets/vfx_library/clorinde_skill_remake.rbxm, "Rock 3"), dark lit
+	-- pieces of rock thrown hard and stopped by drag. Two copies: slabs (VFX Studio 108 "4x4_Hand_Drawn_Shards (1)",
+	-- crisp white angular shards, 4x4) and chips (4283 "debris6alt", a chain of small slivers, single image).
+	WallSlab = {
+		file = "WallDebris",
+		scale = 1,
+		keep = { "rock 3" },
+		swaps = {
+			{ name = "rock 3", texture = "rbxassetid://106607960731042", bright = 1, emit = 0 },
+		},
+	},
+	WallChip = {
+		file = "WallDebris",
+		scale = 1,
+		keep = { "rock 3" },
+		swaps = {
+			{
+				name = "rock 3",
+				texture = "rbxassetid://79288171292319",
+				bright = 1,
+				emit = 0,
+				single = true,
+			},
+		},
+	},
 	-- ONE layer of "fancyslash" (its ground smoke, "Pure White Fog"): the low cold mist beside Frost's slide (KitFx
 	-- frostDash). The owner's pick from six fogs filmed along the real slide
 	-- (study/refs/vfx_specials/frost/mist_board/mist_board.jpg, A), 2026-12-06: "A follows the body"; then "A third

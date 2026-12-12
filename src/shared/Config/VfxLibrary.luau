@@ -204,6 +204,22 @@ local VfxLibrary: { [string]: Texture } = {
 	-- smoke band on a clear ground, its length along the picture's height as a trail wants it. Number 3387 on the
 	-- vault's VFX Studio sheets; picked from the sheets (3387, 3388, 3464, 1990, 4020) before the Studio board.
 	VsSmokeTrail = t(1036, "vfxstudio", "Images/Smoke_Trail_04_centerfade", 15488087736, 1, 1, 1),
+	-- The wall stick (2026-12-11, design/push-dash-restart/wall-stick-plan-draft.md, from ox-UqSuAV4w 3:51.767), picked by
+	-- picture from the whole VFX Studio catalogue (the sheet numbers are 4092, 4368, 108, 4283; fallbacks 4700, 3474).
+	VsWallHole = t(1037, "vfxstudio", "Images/Abyss_Ground_01", 71146205854637, 1, 1, 1), -- black disc, ragged rim
+	VsWallLip = t(1038, "vfxstudio", "Images/Crater", 8172249266, 1, 1, 1), -- white jagged ring of points
+	VsWallShards = t(
+		1039,
+		"vfxstudio",
+		"Images/4x4_Hand_Drawn_Shards (1)",
+		106607960731042,
+		4,
+		4,
+		16
+	), -- crisp shards
+	VsWallChips = t(1040, "vfxstudio", "Images/debris6alt", 79288171292319, 1, 1, 1), -- two or three small slivers
+	VsWallLipRubble = t(1041, "vfxstudio", "Images/Wavy_Ground_Crack_1", 96277359307961, 1, 1, 1), -- fallback lip
+	VsWallSlabQuad = t(1042, "vfxstudio", "Images/OffsetDebris", 16411214655, 1, 1, 1), -- fallback slab
 	-- From the pro M1 hit effects in the owner's downloads (2026-12-05; vault "M1 Hit Effects - Study of the Owner's
 	-- References and Four Opened Pro Files"). Numbered from 1201.
 	PfHitBurst = t(1201, "downloads", "TSBG HitEffect1 hit", 10198439352, 4, 4, 16), -- a small star burst, played once

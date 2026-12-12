@@ -262,10 +262,10 @@ local CombatConfig = {
 		-- MoveFxConfig.TurnBurstOn). Seen by everyone.
 		-- The push dash's floor looks (kick-off dust, floor line and wake, turn burst) were rebuilt 2026-12-11 with
 		-- their own switches in MoveFxConfig; the old FloorStreak switch here went with the leg ribbons.
-		-- The wall push-off's look was rebuilt 2026-12-11 (Fx/WallPushFx) with its own switches in MoveFxConfig.
-		-- THE MOVEMENT LOOKS STILL WAITING FOR THEIR REBUILD (wall stick, hard landing). OFF (2026-12-07): the
-		-- review failed the landing look (not built from its references) and the wall stick read as stopped, not
-		-- slammed. Their sounds and camera kicks stay; the looks come back rebuilt from the references.
+		-- The wall push-off's look was rebuilt 2026-12-11 (Fx/WallPushFx) with its own switches in MoveFxConfig, and
+		-- the wall stick's (Fx/WallStickFx) with its own switch there (MoveFxConfig.WallStick.On).
+		-- THE MOVEMENT LOOK STILL WAITING FOR ITS REBUILD (the hard landing). OFF (2026-12-07): the review failed it
+		-- (not built from its references). Its sound and camera kick stay; the look comes back rebuilt from the references.
 		MoveFxOn = 0,
 		TurnBurstDegrees = 30,
 		TurnBurstSeconds = 0.25,
@@ -326,9 +326,9 @@ local CombatConfig = {
 		-- 1.15 s by its fade alone; before the 2026-12-06 balance pass a 154 launch locked for 2.1 s).
 		MaxSeconds = 0.9,
 		ServerSlack = 0.1, -- seconds the server lets go early, so a client that was right is never refused for lag
-		-- THE WALL STICK (2026-12-07, the Igris crater): a knocked body still going at least this fast (studs/s) that
-		-- meets a wall head-on (WallStickFacing: 1 straight in, 0 along it) stays in it for WallStickSeconds, with
-		-- debris and dust, then drops.
+		-- THE WALL STICK (2026-12-07; its look rebuilt 2026-12-11 from ox-UqSuAV4w's crater, Fx/WallStickFx): a knocked
+		-- body still going at least this fast (studs/s) that meets a wall head-on (WallStickFacing: 1 straight in, 0 along
+		-- it) stays in it for WallStickSeconds, in a crater broken into the wall, then drops.
 		WallStickSpeed = 55,
 		WallStickFacing = 0.5,
 		WallStickSeconds = 0.4,

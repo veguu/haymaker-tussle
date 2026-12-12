@@ -18,6 +18,7 @@ local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local MoveFxConfig = require(ReplicatedStorage.Shared.Config.MoveFxConfig)
 local MoveFxScale = require(ReplicatedStorage.Shared.Core.MoveFxScale)
+local WallStickLook = require(ReplicatedStorage.Shared.Core.WallStickLook)
 local SwingSound = require(ReplicatedStorage.Shared.Core.SwingSound)
 local Sfx = require(ReplicatedStorage.Shared.Sfx)
 local GroundBreak = require(ReplicatedStorage.Shared.Core.GroundBreak)
@@ -41,10 +42,10 @@ local SwingTrailFx = require(script.Parent.Parent.Fx.SwingTrailFx)
 -- The four kits' M1 effects, library textures only (design/kits/m1_vfx_blueprint_v1.md).
 local M1Play = require(script.Parent.Parent.Fx.M1.M1Play)
 local KitFx = require(script.Parent.Parent.Fx.Kits.KitFx)
-local Crater = require(script.Parent.Parent.Fx.Kits.Crater)
 local LandingFx = require(script.Parent.Parent.Fx.LandingFx)
 local PushFloorFx = require(script.Parent.Parent.Fx.PushFloorFx)
 local WallPushFx = require(script.Parent.Parent.Fx.WallPushFx)
+local WallStickFx = require(script.Parent.Parent.Fx.WallStickFx)
 
 local cfg = GameConfig.Effects
 local ROCK = Color3.fromRGB(120, 112, 104)
@@ -93,9 +94,9 @@ function FxController:KitSpecial(character: Model, skillId: string, way: Vector3
 	KitFx.play(character, skillId, way)
 end
 
---- Whether the movement looks still waiting for their rebuild show (CombatConfig.Dash.MoveFxOn): the wall
---- stick and the hard landing. The push dash's floor looks and the wall push-off have their own switches
---- (MoveFxConfig KickDustOn, StreakOn, WakeOn, TurnBurstOn; WallPushRingOn, WallPushShadeOn, WallPushRemnantOn).
+--- Whether the movement look still waiting for its rebuild shows (CombatConfig.Dash.MoveFxOn): the hard landing.
+--- The push dash's floor looks, the wall push-off and the wall stick have their own switches (MoveFxConfig
+--- KickDustOn, StreakOn, WakeOn, TurnBurstOn; WallPushRingOn, WallPushShadeOn, WallPushRemnantOn; WallStick.On).
 local function moveFxOn(): boolean
 	return ((CombatConfig :: any).Dash.MoveFxOn or 0) >= 0.5
 end
@@ -685,33 +686,6 @@ function FxController:HardLanding(character: Model, fall: number)
 	end
 end
 
-local stuckShown: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
-
---- THE WALL STICK: a knocked body held in the wall it hit at `at` (the wall's face along `normal`). The wall
---- breaks around it: rubble thrown out of it, dust, a heavy thud. Shown once per stick, whoever says so first
---- (the body's own client at once, everyone else from the server's WallStuck).
-function FxController:WallStick(character: Model, at: Vector3, normal: Vector3)
-	local now = os.clock()
-	if now - (stuckShown[character] or -math.huge) < CombatConfig.Knock.WallStickSeconds then
-		return
-	end
-	stuckShown[character] = now
-	if moveFxOn() then
-		local front = at + normal * 0.6
-		Crater.throw(front, 7, 26, 0.9)
-		AirFx.puff(front, normal, 1.2, 1)
-		AirFx.bump(front, 1.3, 1)
-	end
-	local root = character:FindFirstChild("HumanoidRootPart")
-	if root and root:IsA("BasePart") then
-		hitSound(root, 90)
-	end
-	local camera = workspace.CurrentCamera
-	if camera and (camera.CFrame.Position - at).Magnitude < 80 then
-		self:CameraKick(0.6)
-	end
-end
-
 --- THE PULL-BACK: a launching hit you are in widens the view for a moment (CombatConfig.Camera.PullBack*), so the
 --- throw reads at full size. Off with the screen-shake setting.
 function FxController:PullBack(share: number)
@@ -829,6 +803,154 @@ local function floorLook(floor: RaycastResult): (Color3, Enum.Material, Texture?
 	local plain = floor.Material == Enum.Material.Plastic
 		or floor.Material == Enum.Material.SmoothPlastic
 	return colour, if plain then Enum.Material.Slate else floor.Material, nil
+end
+
+local stuckShown: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
+local WALL_EDGE_PROBE = 0.95 -- the rim probes look at this share of the crater's radius: its spikes' reach
+
+-- Rays from a little off the wall into it: does `hit` stay the same face at `point`?
+local function onFace(point: Vector3, normal: Vector3, params: RaycastParams): RaycastResult?
+	local look = MoveFxConfig.WallStick
+	local hit = workspace:Raycast(
+		point + normal * look.RimProbeOut,
+		-normal * (look.RimProbeOut + look.RimProbeDepth),
+		params
+	)
+	if hit and hit.Normal:Dot(normal) > 0.8 then
+		return hit
+	end
+	return nil
+end
+
+-- How many of the crater's eight rim points (at `radius` round `centre`) miss the wall's face.
+local function rimMisses(
+	centre: Vector3,
+	normal: Vector3,
+	up: Vector3,
+	radius: number,
+	params: RaycastParams
+): number
+	local right = up:Cross(normal)
+	local misses = 0
+	for i = 0, 7 do
+		local angle = i * math.pi / 4
+		local point = centre + (up * math.cos(angle) + right * math.sin(angle)) * radius
+		if not onFace(point, normal, params) then
+			misses += 1
+		end
+	end
+	return misses
+end
+
+--- THE WALL STICK (design/push-dash-restart/wall-stick-plan-draft.md, from ox-UqSuAV4w 3:50.867-3:55.833): a knocked
+--- body held in the wall it hit at `at` (the wall's face along `normal`), having met it at `speed` studs/s. The wall is
+--- broken round it: a dark round crater with a ragged lip in the wall's own colour and the wall's flakes hanging in
+--- the air (Fx/WallStickFx; its switch is MoveFxConfig.WallStick.On), the body pressed in by its own clip when it has
+--- one (AnimController:WallStuck), a heavy thud and a camera kick. Shown once per stick, whoever says so first (the
+--- body's own client at once, everyone else from the server's WallStuck).
+function FxController:WallStick(character: Model, at: Vector3, normal: Vector3, speed: number?)
+	local now = os.clock()
+	local knock = CombatConfig.Knock
+	if now - (stuckShown[character] or -math.huge) < knock.WallStickSeconds then
+		return
+	end
+	stuckShown[character] = now
+	-- the pressed-in pose: a body clip, not a look layer (skipped while it has no id)
+	task.spawn(function()
+		Knit.GetController("AnimController"):WallStuck(character, knock.WallStickSeconds)
+	end)
+	-- the look, in its own thread: a cosmetic fault never touches the hold
+	task.spawn(function()
+		local look = MoveFxConfig.WallStick
+		if (look.On or 0) < 0.5 or normal.Magnitude < 0.5 then
+			return
+		end
+		local n = normal.Unit
+		if math.abs(n.Y) > 0.95 then
+			return -- not a wall
+		end
+		local up = (Vector3.yAxis - n * n.Y).Unit -- world up laid flat on the wall's face
+		local centre = at + up * look.Lift
+		local params = RaycastParams.new()
+		params.FilterType = Enum.RaycastFilterType.Exclude
+		local skip: { Instance } = CollectionService:GetTagged("HT_Combatant")
+		local own = workspace:FindFirstChild("HT_WallStickFx")
+		if own then
+			table.insert(skip, own)
+		end
+		params.FilterDescendantsInstances = skip
+		params.RespectCanCollide = true
+		params.IgnoreWater = true
+		local face = onFace(centre, n, params)
+		if face then
+			centre = face.Position -- on the face itself, a sloped wall's included
+		end
+		local size, shown = MoveFxScale.ofSpeed(
+			WallStickLook.band(knock, CombatConfig.Punch, look),
+			speed or knock.WallStickSpeed
+		)
+		-- the crater fitted above the floor (a round crater cut flat by the floor reads as a stain)
+		-- (looked for just off the face, so the ray never grazes the wall)
+		local floor = FxKit.floorUnder(centre + n * 0.5, 12, { character })
+		local height = if floor then (centre.Y - floor.Y) / math.max(up.Y, 0.3) else nil
+		local diameter = WallStickLook.fit(
+			if height then height else 0,
+			if height then 0 else nil,
+			look.Diameter * size,
+			look.FloorClear,
+			look.MinDiameter
+		)
+		-- the rim must lie on the wall: a pillar, a wall's end or a window shrinks it once, then skips it
+		if diameter and face then
+			if
+				rimMisses(centre, n, up, diameter / 2 * WALL_EDGE_PROBE, params) > look.RimMissMax
+			then
+				diameter *= look.ShrinkStep
+				if
+					diameter < look.MinDiameter
+					or rimMisses(centre, n, up, diameter / 2 * WALL_EDGE_PROBE, params)
+						> look.RimMissMax
+				then
+					diameter = nil
+				end
+			end
+		elseif not face then
+			diameter = nil
+		end
+		-- the wall's own colour, darkened by the colour rule
+		local wall, textured, painted = ROCK, false, false
+		if face then
+			wall = floorLook(face)
+			local part = face.Instance
+			if part:IsA("BasePart") then
+				painted = paintedColour(part, face.Position) ~= nil
+				textured = part:FindFirstChildWhichIsA("Texture") ~= nil
+					or part:FindFirstChildWhichIsA("Decal") ~= nil
+			end
+		end
+		local lip, flake = WallStickFx.colours(wall, textured, painted)
+		local camera = workspace.CurrentCamera
+		WallStickFx.show({
+			centre = centre,
+			normal = n,
+			up = up,
+			diameter = diameter,
+			size = size,
+			shown = shown,
+			lip = lip,
+			flake = flake,
+			hold = knock.WallStickSeconds,
+			camera = if camera then camera.CFrame.Position else nil,
+		})
+	end)
+	local root = character:FindFirstChild("HumanoidRootPart")
+	if root and root:IsA("BasePart") then
+		hitSound(root, 90)
+	end
+	local camera = workspace.CurrentCamera
+	if camera and (camera.CFrame.Position - at).Magnitude < 80 then
+		self:CameraKick(0.6)
+	end
 end
 
 -- The floor's grass detail on a piece's top face (or none): one Texture per pooled piece, reused.
@@ -1409,6 +1531,7 @@ function FxController:KnitInit()
 	task.spawn(LandingFx.preload)
 	task.spawn(PushFloorFx.preload)
 	task.spawn(WallPushFx.preload)
+	task.spawn(WallStickFx.preload)
 	task.spawn(DrawnImpact.preload) -- the ultimate's drawn impact frames (kits-8c: first-shown images drew blank)
 end
 
@@ -1540,19 +1663,46 @@ function FxController:KnitStart()
 				end
 			end)
 		end
-		-- THE WALL STICK, for everyone (the body's own client has already shown it: WallStick shows it once).
+		-- THE WALL STICK, for everyone else. The body's own client has already shown it, so its own body's broadcast
+		-- is ignored (no timing can show it twice). Anyone else's is shown when this viewer's copy of the body reaches
+		-- the wall (it lags the server's), behind the body as this viewer sees it.
 		local wallStuck = Net.client("WallStuck")
 		if wallStuck then
-			wallStuck.OnClientEvent:Connect(function(character: any, at: any, normal: any)
-				if
-					typeof(character) == "Instance"
-					and character:IsA("Model")
-					and typeof(at) == "Vector3"
-					and typeof(normal) == "Vector3"
-				then
-					self:WallStick(character, at, normal)
+			wallStuck.OnClientEvent:Connect(
+				function(character: any, at: any, normal: any, speed: any)
+					if
+						typeof(character) ~= "Instance"
+						or not character:IsA("Model")
+						or typeof(at) ~= "Vector3"
+						or typeof(normal) ~= "Vector3"
+						or normal.Magnitude < 0.5
+						or character == Players.LocalPlayer.Character
+					then
+						return
+					end
+					local knock = CombatConfig.Knock
+					local arriving = if type(speed) == "number" and speed == speed
+						then math.clamp(speed, 0, 200)
+						else knock.WallStickSpeed
+					local n = normal.Unit
+					local started = os.clock()
+					while os.clock() - started < 0.35 do
+						local root = character:FindFirstChild("HumanoidRootPart")
+						if not root or not root:IsA("BasePart") or not character.Parent then
+							break
+						end
+						local off = (root.Position - at):Dot(n)
+						if off <= knock.WallStickGap + 0.6 then
+							at = root.Position - n * off
+							break
+						end
+						task.wait()
+					end
+					if character.Parent then
+						self:WallStick(character, at, normal, arriving)
+					end
 				end
-			end)
+			)
 		end
 		local landed = Net.client("KitLanded")
 		if landed then
