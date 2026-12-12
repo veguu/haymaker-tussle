@@ -27,6 +27,7 @@ local RoundCinema = require(ReplicatedStorage.Shared.Core.RoundCinema)
 local ActiveArena = require(ReplicatedStorage.Shared.ActiveArena)
 local Typography = require(ReplicatedStorage.Shared.Typography)
 local Sfx = require(ReplicatedStorage.Shared.Sfx)
+local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 
 local WINNER_TAG = "HT_RoundWinner"
 local BIND = "HT_RoundEndCamera"
@@ -552,7 +553,57 @@ local function finalTwo()
 	end
 end
 
+-- M9's duck: when your own fighter is launched (airborne, flying flat out at least AirRecovery.LaunchMinSpeed),
+-- the music dips about 3.5 dB and comes back over half a second, so the hit and the flight stay readable. It is an
+-- EqualizerSoundEffect on each music track, so it never fights MapSounds' own fades of the Volume.
+local function duckMusic()
+	local d = Cfg.duck
+	for _, sound in SoundService:GetChildren() do
+		if sound:IsA("Sound") and string.sub(sound.Name, 1, 12) == "HT_MapMusic_" then
+			local eq = sound:FindFirstChild("HT_Duck") :: EqualizerSoundEffect?
+			if not eq then
+				local made = Instance.new("EqualizerSoundEffect")
+				made.Name = "HT_Duck"
+				made.HighGain, made.MidGain, made.LowGain = 0, 0, 0
+				made.Parent = sound
+				eq = made
+			end
+			local down = TweenInfo.new(d.downSeconds)
+			local all = { HighGain = d.db, MidGain = d.db, LowGain = d.db }
+			TweenService:Create(eq :: EqualizerSoundEffect, down, all):Play()
+			task.delay(d.downSeconds + d.holdSeconds, function()
+				if eq and eq.Parent then
+					local up =
+						TweenInfo.new(d.upSeconds, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
+					TweenService:Create(eq, up, { HighGain = 0, MidGain = 0, LowGain = 0 }):Play()
+				end
+			end)
+		end
+	end
+end
+
+local function watchLaunches()
+	local launchSpeed = GameConfig.AirRecovery.LaunchMinSpeed
+	local wasLaunched = false
+	RunService.Heartbeat:Connect(function()
+		local character = Players.LocalPlayer.Character
+		local root = rootOf(character)
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		local launched = false
+		if root and humanoid then
+			local v = root.AssemblyLinearVelocity
+			launched = humanoid.FloorMaterial == Enum.Material.Air
+				and v.X * v.X + v.Z * v.Z >= launchSpeed * launchSpeed
+		end
+		if launched and not wasLaunched then
+			duckMusic()
+		end
+		wasLaunched = launched
+	end)
+end
+
 function CinematicController:KnitStart()
+	watchLaunches()
 	task.spawn(function()
 		local state = ReplicatedStorage:WaitForChild("HT_RoundState", 30)
 		if not state then

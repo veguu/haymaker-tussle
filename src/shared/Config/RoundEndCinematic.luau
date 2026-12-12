@@ -62,4 +62,7 @@ return {
 			crossfade = 1.5,
 		},
 	},
+
+	-- M9's duck under a launch of your own fighter: down this many dB fast, held, then back
+	duck = { db = -3.5, downSeconds = 0.05, holdSeconds = 0.15, upSeconds = 0.5 },
 }
