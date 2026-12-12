@@ -269,3 +269,8 @@ before the strong one; Champions 2024 moves through G# B D, then E D B, then G# 
 progression rather than one chord repeated. Reading of chroma at this speed is rough (4096-sample window), so the exact
 chords are not confirmed. Round ace4 builds the babam badum from the class note: grace (0.6 gain) then strong hit 0.12 s
 later, the second pair at 0.6 s, as four progressions (V to home, same-note pairs, IV and V to home, climb to the octave).
+
+Round ace4 marks: every Inferno version ok, Frost's falling ones (V to home, same pairs, IV V home) bad, Frost's climb
+to the octave ok. The owner: "its more of a ba-bum ba-DUM": the first pair soft, the second carries the accent. Round
+ace5: first pair at 0.45 and 0.7 gain, plain; second pair at 0.6 and 1.0, the last hit bright and ringing; three of four
+progressions end high.
