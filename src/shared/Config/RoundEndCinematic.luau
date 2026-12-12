@@ -70,19 +70,27 @@ return {
 	-- M9's duck under a launch of your own fighter: down this many dB fast, held, then back
 	duck = { db = -3.5, downSeconds = 0.05, holdSeconds = 0.15, upSeconds = 0.5 },
 
-	-- M8a's launch streaks over the screen while your own fighter flies: VFX Studio no. 758 "ring pull 2", a 4x4
-	-- flipbook (cell = one frame's pixels, measured in Studio). Opacity from min at the launch speed to max at fullAt
-	-- times it; cover = the streak ring's size in screen sizes (stretched to the screen)
+	-- M8a's launch streaks while your own fighter flies, each its own needle: VFX Studio no. 1753 "line" (a still, the
+	-- needle upright in a square image, so a label is as wide as it is long). Starting values, judged on film:
+	-- rate = streaks a second from the launch speed to fullAt times it; life = seconds each; spawnRadius = where one
+	-- is born, as a share of the way from the centre to the screen's edge (the middle stays clear); travel = how much
+	-- further out it goes; length = its length as a share of the larger half-screen, stretch = how much longer it
+	-- grows; opacity = its peak; flash = the share of its life spent coming in; most = streaks at once
 	streaks = {
-		image = "rbxassetid://14057339637",
-		grid = 4,
-		cell = 256,
-		fps = 24,
-		strength = { min = 0.15, max = 0.3 },
+		image = "rbxassetid://10938996384",
+		rate = { 18, 55 },
+		life = { 0.16, 0.28 },
+		spawnRadius = { 0.55, 0.95 },
+		travel = 0.35,
+		length = { 0.1, 0.24 },
+		stretch = 0.4,
+		opacity = { 0.45, 0.85 },
+		flash = 0.15,
+		most = 40,
+		strength = { min = 0.35, max = 1 },
 		fullAt = 2.5,
 		fadeIn = 0.08,
 		fadeOut = 0.25,
-		cover = 1.15,
 		grace = 0.15, -- seconds after a knockback before slowing under the launch speed ends it
 	},
 }
