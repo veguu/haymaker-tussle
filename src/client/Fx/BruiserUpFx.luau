@@ -26,6 +26,7 @@ local BRIGHT = Color3.fromRGB(255, 224, 112)
 local GOLD = Color3.fromRGB(255, 176, 40)
 local CRACK = Color3.fromRGB(255, 150, 30)
 local STONE = Color3.fromRGB(52, 48, 52)
+local ROCK = Color3.fromRGB(120, 112, 104) -- the chips: near-black chips read as black blobs on a pale sky
 local INK = Color3.fromRGB(30, 30, 35)
 local DUST = Color3.fromRGB(150, 140, 130)
 local FLOOR_DUST = Color3.fromRGB(236, 232, 222)
@@ -73,18 +74,18 @@ local hits = FxKit.pool("HT_BruiserUpFx", 3, function(parent, add)
 		Lib.VsRocks.id,
 		6,
 		0,
-		keys(0, 0.5, 1, 0.4),
-		{ speed = NumberRange.new(16, 24) }
+		keys(0, 0.35, 1, 0.25),
+		{ speed = NumberRange.new(26, 36) }
 	)
 	grid(chips, Lib.VsRocks, Enum.ParticleFlipbookMode.Random)
 	chips.EmissionDirection = Enum.NormalId.Top
 	chips.SpreadAngle = Vector2.new(25, 25)
-	chips.Acceleration = Vector3.new(0, -70, 0)
-	chips.Drag = 1.5
+	chips.Acceleration = Vector3.new(0, -90, 0)
+	chips.Drag = 0.5
 	chips.Lifetime = NumberRange.new(0.3, 0.4)
 	chips.Rotation = NumberRange.new(0, 360)
 	chips.RotSpeed = NumberRange.new(-300, 300)
-	chips.Color = ColorSequence.new(STONE)
+	chips.Color = ColorSequence.new(ROCK)
 	chips.LightEmission = 0
 	chips.Brightness = 1
 	chips.Transparency = fade(0, 0, 0.75, 0, 1, 1)
@@ -100,7 +101,7 @@ local hits = FxKit.pool("HT_BruiserUpFx", 3, function(parent, add)
 				Tex.Needle,
 				look[2],
 				delay,
-				curve(0, 2.6, 0.5, 3, 1, 2.4),
+				curve(0, 2.6, 0.4, 1, 2.4, 0.4),
 				{ speed = NumberRange.new(80, 135) }
 			)
 			Common.streaks(line, -2.6, 0.2, 0.3)
