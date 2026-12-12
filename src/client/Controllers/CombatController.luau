@@ -570,6 +570,9 @@ function CombatController:KnitStart()
 		holdShown = false -- this swing takes over the drawn-back arm; left on, the next frame would cancel it
 		anim:PlaySwing(character, side, windup)
 		fx:Swing(character, SwingSound.weight(side, nil, punchCfg.ComboHits))
+		if side == "Uppercut" then
+			fx:UppercutWindup(character, windup)
+		end
 		self.PunchEvent:Fire("thrown")
 		return true
 	end
@@ -961,6 +964,9 @@ function CombatController:KnitStart()
 						)
 						M1Play.step(attacker, if type(step) == "number" then step else nil)
 						fx:KitSwing(attacker, side)
+						if side == "Uppercut" then
+							fx:UppercutWindup(attacker, upperCfg.Windup)
+						end
 					end
 				end)
 			end
@@ -1009,7 +1015,7 @@ function CombatController:KnitStart()
 						-- An uppercut's arc leaves a trail behind the body it threw.
 						if anim:LastSwing(attacker) == "Uppercut" then
 							fx:LaunchTrail(target)
-							fx:UppercutHit(target)
+							fx:UppercutHit(target, attacker)
 						end
 						if not felt then
 							flash(target)
@@ -1027,7 +1033,8 @@ function CombatController:KnitStart()
 								attacker,
 								if strength > 0 then strength else STUN_HIT_SIZE,
 								anim:StrikeTip(attacker),
-								felt
+								felt,
+								swing == "Uppercut" and fx:OwnUppercut(attacker)
 							)
 							M1Play.pin(attacker, nil)
 							local shake = CombatConfig.Punch.HitShake

@@ -25,6 +25,7 @@ local Abilities = require(ReplicatedStorage.Shared.Config.Abilities)
 local AirFx = require(script.Parent.Parent.Fx.AirFx)
 local BeastFx = require(script.Parent.Parent.Fx.BeastFx)
 local BruiserFx = require(script.Parent.Parent.Fx.BruiserFx)
+local BruiserUpFx = require(script.Parent.Parent.Fx.BruiserUpFx)
 local ClashFx = require(script.Parent.Parent.Fx.ClashFx)
 local DashFx = require(script.Parent.Parent.Fx.DashFx)
 local DrawnImpact = require(script.Parent.Parent.Fx.DrawnImpact)
@@ -322,7 +323,8 @@ function FxController:HitBurst(
 	attacker: Model?,
 	strength: number,
 	tip: Vector3?,
-	heard: boolean?
+	heard: boolean?,
+	soundOnly: boolean? -- the move draws its own hit (a kit's own uppercut): only the sound and the launch smoke
 )
 	local root = target:FindFirstChild("HumanoidRootPart") :: BasePart? -- lihfolk-ignore: findfirstchild-chain (a type cast, nil-checked just below)
 	if not root then
@@ -343,7 +345,7 @@ function FxController:HitBurst(
 	-- The hit itself. An M1 of one of the four kits lands in that kit's own look (Fx/M1/M1Play, on the victim's
 	-- torso); anything else keeps the old punch spark (Fx/PunchHitFx). Cosmetic only: the hit is the same hit.
 	local wears = kitOf(attacker)
-	if not M1Play.hit(target, attacker, strength) then
+	if not soundOnly and not M1Play.hit(target, attacker, strength) then
 		if wears == "Frost" then
 			FrostFx.punch(center, strong)
 		elseif wears == "Inferno" then
@@ -1148,11 +1150,34 @@ function FxController:KitHit(target: Model, attacker: Model?, side: string, stre
 	end
 end
 
---- The Uppercut landing on `target`: a column over the ordinary hit (Fx/SkillFx).
-function FxController:UppercutHit(target: Model)
+--- Whether `attacker`'s uppercut has its own look in place of the shared column and the M1 burst (Fx/BruiserUpFx).
+function FxController:OwnUppercut(attacker: Model?): boolean
+	return kitOf(attacker) == "Bruiser"
+end
+
+--- An uppercut's wind-up on `character`, over `windup` seconds: only a kit with its own uppercut shows one.
+function FxController:UppercutWindup(character: Model, windup: number?)
+	if not self:OwnUppercut(character) then
+		return
+	end
+	local root = character:FindFirstChild("HumanoidRootPart")
+	if root and root:IsA("BasePart") then
+		local arm = Knit.GetController("AnimController"):SwingArm(character) :: BasePart?
+		BruiserUpFx.windup(root, arm, windup or GameConfig.Uppercut.Windup)
+	end
+end
+
+--- The Uppercut landing on `target`: a column over the ordinary hit (Fx/SkillFx), or the attacker's kit's own
+--- uppercut (Fx/BruiserUpFx), which replaces the ordinary hit's look as well.
+function FxController:UppercutHit(target: Model, attacker: Model?)
 	local root = target:FindFirstChild("HumanoidRootPart")
 	if root and root:IsA("BasePart") then
-		SkillFx.uppercutHit(root)
+		if self:OwnUppercut(attacker) then
+			local from = attacker and attacker:FindFirstChild("HumanoidRootPart")
+			BruiserUpFx.hit(root, if from and from:IsA("BasePart") then from else nil)
+		else
+			SkillFx.uppercutHit(root)
+		end
 		local mine = Players.LocalPlayer.Character
 		if mine then
 			local myRoot = mine:FindFirstChild("HumanoidRootPart")
