@@ -31,7 +31,6 @@ local CandyLook = require(ReplicatedStorage.Shared.Core.CandyLook)
 local RoundHud = require(ReplicatedStorage.Shared.Core.RoundHud)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Tokens = require(ReplicatedStorage.Shared.Tokens)
-local Typography = require(ReplicatedStorage.Shared.Typography)
 local Candy = require(script.Parent.Parent.Ui.Candy)
 local Icons = require(script.Parent.Parent.Ui.Icons)
 local Look = require(script.Parent.Parent.Ui.InterimHud)
@@ -52,15 +51,16 @@ local REFUSALS: { [string]: string } = {
 
 local InterimHudController = Knit.CreateController({ Name = "InterimHudController" })
 
---- The height of `text` as body text wrapped at `width` units; two lines if it cannot be measured.
+--- The height of `text` in the display face at the blurb's size, wrapped at `width` units; two lines if it cannot
+--- be measured.
 local function measure(text: string, width: number): number
 	local params = Instance.new("GetTextBoundsParams")
 	params.Text = text
-	params.Font = Typography.face(Enum.FontWeight.SemiBold)
-	params.Size = math.max(spec.Text.Body, Tokens.textFloor)
+	params.Font = Font.new(Candy.DisplayFamily, Enum.FontWeight.Bold)
+	params.Size = math.max(spec.Text.Blurb, Tokens.textFloor)
 	params.Width = width
 	local ok, bounds = pcall(TextService.GetTextBoundsAsync, TextService, params)
-	return if ok then math.ceil(bounds.Y) else spec.Text.Body * 2 + 4
+	return if ok then math.ceil(bounds.Y) + 4 else spec.Text.Blurb * 2 + 8
 end
 
 ---------------------------------------------------------------------------------------------------------------------
@@ -215,7 +215,15 @@ local function buildKits(parent: Instance): Kits
 		tallest = math.max(tallest, blurbHeight[id])
 	end
 
-	local panel = Look.panel(parent, "Kits", "KITS", width + pad * 2, bodyFor(tallest), "kits")
+	local panel = Look.panel(
+		parent,
+		"Kits",
+		"KITS",
+		width + pad * 2,
+		bodyFor(tallest),
+		"kits",
+		Icons.id("strip_kits")
+	)
 
 	-- Coins at the right of the header: the coin, then the count.
 	local purse = Instance.new("UIListLayout")
@@ -338,8 +346,7 @@ local function buildKits(parent: Instance): Kits
 	stack.Padding = UDim.new(0, k.Lines)
 	stack.SortOrder = Enum.SortOrder.LayoutOrder
 	stack.Parent = about
-	local blurb =
-		Candy.read(about, "Blurb", spec.Text.Body, CandyLook.Word, Enum.FontWeight.SemiBold)
+	local blurb = Candy.words(about, "Blurb", spec.Text.Blurb)
 	blurb.LayoutOrder = 1
 	blurb.TextWrapped = true
 	blurb.TextTruncate = Enum.TextTruncate.None
@@ -363,7 +370,7 @@ local function buildKits(parent: Instance): Kits
 		glyph.Text = letter
 		glyph.Size = UDim2.fromScale(1, 1)
 		glyph.ZIndex = 4
-		local label = Candy.read(line, "Skill" .. letter, spec.Text.Body, CandyLook.Word)
+		local label = Candy.words(line, "Skill" .. letter, spec.Text.Blurb)
 		label.LayoutOrder = order + 1
 		label.AutomaticSize = Enum.AutomaticSize.X
 		label.Size = UDim2.fromOffset(0, k.Skills)
@@ -405,7 +412,8 @@ local function buildSettings(parent: Instance): Settings
 		"SETTINGS",
 		s.Width,
 		count * s.Switch.Y + (count - 1) * s.Between,
-		"settings"
+		"settings",
+		Icons.id("strip_settings")
 	)
 	local switches: { [string]: Candy.Toggle } = {}
 	for index, entry in spec.Switches do
@@ -414,7 +422,7 @@ local function buildSettings(parent: Instance): Settings
 		local row = Candy.block(panel.gui, "Row_" .. entry.id, panel.tones)
 		row.Position = UDim2.fromOffset(pad - 8, y - 3)
 		row.Size = UDim2.new(1, -(pad - 8) * 2, 0, s.Switch.Y + 6)
-		local label = Candy.read(panel.gui, entry.id, spec.Text.Name, CandyLook.Word)
+		local label = Candy.words(panel.gui, entry.id, spec.Text.Row)
 		label.ZIndex = 3
 		label.Text = entry.label
 		label.Position = UDim2.fromOffset(pad, y)

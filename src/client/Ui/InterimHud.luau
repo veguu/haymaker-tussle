@@ -51,7 +51,7 @@ InterimHud.Spec = {
 	Edge = 12,
 	Gap = 10,
 	Dim = 0.45,
-	Text = { Title = 24, Name = 20, Body = 16, Badge = 16, Label = 13 },
+	Text = { Title = 24, Name = 20, Body = 16, Badge = 16, Label = 13, Blurb = 18, Row = 20 },
 	-- the side cluster: pictures that ARE the buttons, two columns (round 2, section 2)
 	Strip = {
 		Button = 64,
@@ -134,12 +134,13 @@ function InterimHud.panel(
 	title: string,
 	width: number,
 	body: number,
-	colour: string -- a CandyLook.Panels name
+	colour: string, -- a CandyLook.Panels name
+	icon: string? -- the title's picture
 ): Panel
 	local p = spec.Panel
 	local top = InterimHud.top()
 	local tallest = Vector2.new(width, top + body + p.Foot)
-	local candy = Candy.panel(parent, name, title, tallest, CandyLook.Panels[colour], p.Band)
+	local candy = Candy.panel(parent, name, title, tallest, CandyLook.Panels[colour], p.Band, icon)
 	local gui = candy.gui
 	gui.AnchorPoint = Vector2.new(0.5, 0)
 	gui.ZIndex = 10

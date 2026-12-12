@@ -279,7 +279,8 @@ function Candy.panel(
 	title: string,
 	size: Vector2,
 	tones: Tones,
-	band: number
+	band: number,
+	icon: string? -- a picture of the panel's subject, beside the title (round 2, section 3)
 ): Panel
 	local gui = blank("Frame", name, parent) :: Frame
 	gui.BackgroundTransparency = 0
@@ -304,25 +305,35 @@ function Candy.panel(
 	bands.Rotation = 30
 	bands.Parent = gui
 
-	-- a strip of the panel colour along the top, under the floating title (the panel's colour at a glance)
-	local cap = Candy.block(gui, "Cap", tones)
-	cap.Position = UDim2.fromOffset(8, 8)
-	cap.Size = UDim2.new(1, -16, 0, band)
-
-	-- the title: big white words with the ink outline, riding over the top-left of the rim
-	local titleSize = math.floor(band * 0.85)
+	-- the title: the biggest words on the panel, white with the ink outline, their middle ON the top rim so half
+	-- sits above the panel (Pet Simulator 99's titles), with the subject's picture at their left over the corner
+	local titleSize = 40
+	local iconSize = 48
+	local lead = 14
+	if icon and icon ~= "" then
+		local picture = blank("ImageLabel", "TitleIcon", gui) :: ImageLabel
+		picture.Image = icon
+		picture.ScaleType = Enum.ScaleType.Fit
+		picture.AnchorPoint = Vector2.new(0, 0.5)
+		picture.Position = UDim2.fromOffset(-8, 4)
+		picture.Size = UDim2.fromOffset(iconSize, iconSize)
+		picture.Rotation = -8
+		picture.ZIndex = 7
+		lead = iconSize - 2
+	end
 	local heading = Candy.words(gui, "Title", titleSize)
 	heading.Text = title
 	heading.TextXAlignment = Enum.TextXAlignment.Left
 	heading.AnchorPoint = Vector2.new(0, 0.5)
-	heading.Position = UDim2.fromOffset(18, 8 + band * 0.3)
-	heading.Size = UDim2.new(0.6, 0, 0, titleSize + 8)
+	heading.Position = UDim2.fromOffset(lead, 2)
+	heading.Size = UDim2.new(0.7, 0, 0, titleSize + 10)
 	heading.TextTruncate = Enum.TextTruncate.None
 	heading.Rotation = -2 -- a slight tilt, as the references' titles have
 	heading.ZIndex = 6
+	local _ = tones -- the panel's colour lives in its blocks (Candy.block), handed back below
 
 	-- the red X on the top-right corner
-	local closeSize = math.floor(band * 0.95)
+	local closeSize = 48
 	local x = Candy.slab(gui, "Close", Vector2.new(closeSize, closeSize), "no", true)
 	x.gui.AnchorPoint = Vector2.new(0.5, 0.5)
 	x.gui.Position = UDim2.new(1, -10, 0, 10)
