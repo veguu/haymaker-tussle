@@ -357,6 +357,14 @@ function MovementController:_bind(
 	local glide: { dir: Vector3, speed: number, t: number, rise: number? }? = nil -- `rise`: thrown in a launch
 	-- THE AIR PUNCH'S ARC (2026-12-06, CombatConfig.AirPunch.Arc): in place of that glide, one push and a real arc.
 	local lunge: Lunge? = nil
+	-- A facing held whatever way the body travels (the Trickster Roll: backward it keeps its eyes on the enemy, forward
+	-- it turns over the startup; roll_plan.md 9.1 items 1 to 3), until `untilAt` (os.clock()).
+	local faceHold: { dir: Vector3, untilAt: number }? = nil
+	self._holdFacing = function(dir: Vector3?, seconds: number)
+		faceHold = if dir and dir.Magnitude > 0.01
+			then { dir = Vector3.new(dir.X, 0, dir.Z).Unit, untilAt = os.clock() + seconds }
+			else nil
+	end
 	local launchPunched = false -- this launch has had its one softening air punch
 	local leftFloorAt = 0 -- flat speed the body left the floor with
 	local steerX, steerZ = 0, 0 -- a launched body's own steering, on top of its push
@@ -2212,6 +2220,13 @@ function MovementController:_bind(
 		if lunge and lunge.face and now < lunge.strikeAt + LUNGE_FACE_SECONDS then
 			align.CFrame = CFrame.lookAt(Vector3.zero, lunge.face)
 		end
+		if faceHold then
+			if now < faceHold.untilAt then
+				align.CFrame = CFrame.lookAt(Vector3.zero, faceHold.dir)
+			else
+				faceHold = nil
+			end
+		end
 
 		if rootJoint then
 			local leanShare = math.clamp(state.speed / cfg.MaxSpeed, 0, 1)
@@ -2328,6 +2343,13 @@ end
 --- The flat way the body is heading; nil with no body.
 function MovementController:Facing(): Vector3?
 	return if self._facing then self._facing() else nil
+end
+
+--- Holds the body's facing at `dir` (flat) for `seconds`, whatever way it travels; nil lets go at once.
+function MovementController:HoldFacing(dir: Vector3?, seconds: number)
+	if self._holdFacing then
+		self._holdFacing(dir, seconds)
+	end
 end
 
 --- The flat way the movement keys point in the world (camera-relative, not unit); nil when no key is held or

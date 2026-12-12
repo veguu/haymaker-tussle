@@ -200,3 +200,36 @@ puts a bright chime melody over a low bloom).
   search snippets, pages not opened).
 - Reaver dev post (audio built last, on top of the slow, deliberate animations; snippet only):
   https://playvalorant.com/en-us/news/dev/true-to-form-the-story-of-reaver/
+
+## Reaver's fifth kill, measured (2026-12-12, for the owner's "bell drop")
+
+The owner, round kill3: "i want something more dramatic like the valorant ace sound. the baba badum thing. dont just
+copy it though, probably the besst reference for this is the reaver ace sound which is like a bell drop which i really
+like." Measured from the same video (Reaver chapter 10:12, fifth kill at about 10:18), mono, 20 ms steps:
+
+- A short pickup hit, then 0.2 s later the main hit, the loudest moment of all five kills (-8 dB, against -13 to -17
+  for kills 1 to 4), its top at about 1950 Hz.
+- A second strong hit 0.6 s after the main one (-13.6 dB).
+- Through these hits the strongest high pitch FALLS: 1950, 1560, 1310, 660 Hz, then 300 to 440 Hz by 1.4 s. That is the
+  "drop": bell strikes stepping down, not one bell sliding.
+- The low layer stays at 43 to 75 Hz the whole time; the sound stays above -23 dB for 2 s, against the steps' 1 s.
+
+So "baba badum": three to four struck hits in about 0.8 s, the pitch stepping down, the main hit the loudest, over a
+deep low layer, ringing about 2 s.
+
+## Reaver's whole sequence: how the fifth follows the first four (2026-12-12)
+
+The owner, after round ace1: "the last sound obviously must match the previous sounds as it follows. pls analyze the
+entire sequence". Round ace1's fifths were new bell prompts that shared nothing with the class note. Measured (chroma
+and a 24-band spectral shape per hit, Reaver chapter):
+
+- Kills 1 to 4: E, F#, G, A, each a major chord on that root; their spectral shapes correlate 0.66 to 0.84 with each
+  other (one instrument).
+- Kill 5 has three hits 0.65 and 0.58 s apart, and every one is rooted on E, kill 1's note: the fifth goes HOME.
+- Hit 1 is the brightest and loudest moment of the sequence (-6.4 dB against -8 to -11.5; centroid 2480 Hz against about
+  1000); its shape does not match kill 1 (-0.13), so it is a bright accent on the same root.
+- Hit 2 is in between (centroid 1430 Hz, 0.57 to kill 1). Hit 3 matches kill 1's sound (0.78, as close as kill 2 is) and
+  is darker (centroid 830 Hz). The "drop" is brightness and register falling while the note stays home.
+
+So the fifth is made of the class's own note, not a new sound: home note three times, bright and loud first, darker
+last, then the full ring. Built that way in `study/masterclass/tools/ace_from_note.py` (round ace2).

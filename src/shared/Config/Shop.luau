@@ -32,9 +32,15 @@ return {
 			name = "Victory",
 			price = 400,
 			clip = "EmoteVictory",
-			music = nil :: number?,
+			music = 9040293936 :: number?, -- "Bounce" (APM), licensed Creator Store track (design/emotes.md)
 		},
-		{ id = "Floss", name = "Floss", price = 400, clip = "EmoteFloss", music = nil :: number? },
+		{
+			id = "Floss",
+			name = "Floss",
+			price = 400,
+			clip = "EmoteFloss",
+			music = 86710632261560 :: number?, -- "DANCE OFF Arcade Machine loop" (Clippsly), licensed Creator Store track
+		},
 	},
 	MaxEquipped = 8,
 	-- the wheel's key (the owner: "T is prob good for emotes if its free"; T is free, checked 2026-12-11)

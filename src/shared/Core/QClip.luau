@@ -40,6 +40,11 @@ export type Clip = {
 	resume: string?, -- a throw goes back into this clip, at `resumeAt`, from its own `backAt`
 	resumeAt: number?,
 	backAt: number?,
+	-- The Trickster Roll's clips (roll_plan.md section 9.1):
+	back: string?, -- the backward clip, played when the roll is aimed backward (QClip.rollBack)
+	branchTo: string?, -- the companion swapped in at `branch` ...
+	branchWhen: string?, -- ... when the speed along the travel is "slow" or "fast" (QClip.branch)
+	lateFrom: number?, -- from here a key pressed hands the body back (QClip.lateKey)
 }
 
 -- How long a clip with `early = "stop"` takes to fade out when its run is cut short (seconds).
@@ -51,6 +56,10 @@ QClip.EarlyStopFade = 0.15
 function QClip.onRunEnd(clip: Clip, reason: string, at: number): (string, number?)
 	if reason == "stunned" or reason == "knocked" then
 		return "stop", nil
+	end
+	-- A clip that plays its own arrival whatever stopped the run (the Trickster Roll: its stop and run-out are keyed)
+	if clip.early == "keep" then
+		return "keep", nil
 	end
 	-- A run with its own stop keyed at `arriveAt` (the Claw Drag): ended before it, the stop clip `stop` is swapped in
 	-- from its start, never a jump inside this one. Returns "swap" with the fade.
@@ -466,6 +475,117 @@ function QClip.claw(
 		return "swap", clip.resume, f(clip.resumeAt) or 0, C.ResumeFade
 	end
 	return "play", nil
+end
+
+-- THE TRICKSTER ROLL'S FOUR CLIPS (design/kits/plans_v2/roll_plan.md section 9.1; animations/hand/q/trk/INTEGRATION.md).
+-- The roll goes forward (TrkT) or backward (TrkTBack), read once at the press. At frame 16 it splits by the speed along
+-- its travel: a forward roll that has slowed swaps to its stop (TrkTStop), a backward roll still moving swaps to its
+-- run-out (TrkTBackRun); each pair is the same on frames 0 to 16, so the swap is unseen. Frames below are at 60 a second.
+
+QClip.Roll = {
+	BackAngle = 120, -- a roll aimed more than this many degrees from the facing is the backward one
+	BranchSpeed = 10, -- at the split: this speed along the travel or more is still moving
+	LateSpeed = 10, -- after the split, a key pressed: this speed or more ...
+	LateUpdates = 2, -- ... rising on this many updates in a row hands the body back to the game
+	LateFade = 0.1,
+	PivotFrames = 3, -- the forward roll turns the facing over the startup ...
+	PivotReach = 1.3, -- ... about the planted left sole, moving the root at most this far
+	BackFaceSeconds = 50 / 60, -- the backward roll keeps its facing this long from the press (TrkTBack's length)
+	-- TrkT's run-out keys the game's Sprint: (clip frame, Sprint frame of its 32-frame loop)
+	Sprint = { { 25, 4 }, { 31, 12 }, { 38, 20 } },
+}
+
+--- Is a roll aimed (aimX, aimZ) with the body facing (faceX, faceZ) the backward one? No aim or no facing: forward.
+function QClip.rollBack(aimX: number, aimZ: number, faceX: number, faceZ: number): boolean
+	local a = math.sqrt(aimX * aimX + aimZ * aimZ)
+	local f = math.sqrt(faceX * faceX + faceZ * faceZ)
+	if a < 1e-3 or f < 1e-3 then
+		return false
+	end
+	return (aimX * faceX + aimZ * faceZ) / (a * f) < math.cos(math.rad(QClip.Roll.BackAngle))
+end
+
+--- The signed flat turn (radians) from the facing (fx, fz) to the aim (ax, az), in the turn `rotated` uses.
+function QClip.turnTo(fx: number, fz: number, ax: number, az: number): number
+	return math.atan2(fx * az - fz * ax, fx * ax + fz * az)
+end
+
+--- The forward roll's pivot at `frame` of the startup: the facing's turn so far (radians, of `turn` in all) and the
+--- root's flat move from where it stood at the press, so the left sole at (soleX, soleZ) from the root stays put. A
+--- move longer than PivotReach is clamped to it.
+function QClip.pivot(
+	turn: number,
+	frame: number,
+	soleX: number,
+	soleZ: number
+): (number, number, number)
+	local R = QClip.Roll
+	local done = turn * math.clamp(frame / R.PivotFrames, 0, 1)
+	local c, s = math.cos(done), math.sin(done)
+	-- root' = sole + rotated(root - sole), with the root at the origin
+	local dx = soleX + (-soleX * c + soleZ * s)
+	local dz = soleZ + (-soleX * s - soleZ * c)
+	local length = math.sqrt(dx * dx + dz * dz)
+	if length > R.PivotReach then
+		dx, dz = dx * R.PivotReach / length, dz * R.PivotReach / length
+	end
+	return done, dx, dz
+end
+
+--- The split at `branch`: the clip to swap to (its companion, started at the same time), or nil to play on.
+--- `speedAlong` is the body's speed along the roll's travel.
+function QClip.branch(clip: Clip, at: number, speedAlong: number): string?
+	if clip.branch == nil or clip.branchTo == nil or at < clip.branch then
+		return nil
+	end
+	local fast = speedAlong >= QClip.Roll.BranchSpeed
+	if (clip.branchWhen == "fast") == fast then
+		return clip.branchTo
+	end
+	return nil
+end
+
+--- The Sprint's time (seconds into its loop) that TrkT's run-out is keyed to at `frame`, so the Sprint takes over in step.
+function QClip.sprintHandoff(frame: number): number
+	local t = QClip.Roll.Sprint
+	if frame <= t[1][1] then
+		return t[1][2] / 60
+	end
+	for i = 2, #t do
+		local a, b = t[i - 1], t[i]
+		if frame <= b[1] then
+			return (a[2] + (b[2] - a[2]) * (frame - a[1]) / (b[1] - a[1])) / 60
+		end
+	end
+	return t[#t][2] / 60
+end
+
+export type RollState = {
+	backward: boolean, -- the backward roll: its travel is against the facing
+	branched: boolean,
+	risingFor: number,
+	last: number?,
+}
+
+function QClip.newRoll(backward: boolean?): RollState
+	return { backward = backward == true, branched = false, risingFor = 0, last = nil }
+end
+
+--- A stop or a backward roll from its `lateFrom` on: has a key pressed taken the body back? `speed` is the flat speed
+--- this update. True: fade the clip out (Roll.LateFade) into the game's own movement.
+function QClip.lateKey(clip: Clip, frame: number, s: RollState, speed: number): boolean
+	local from = clip.lateFrom
+	if from == nil or frame < from * 60 then
+		s.risingFor, s.last = 0, nil
+		return false
+	end
+	if s.last and speed > s.last and speed >= QClip.Roll.LateSpeed then
+		s.risingFor += 1
+	else
+		s.risingFor = 0
+	end
+	s.last = speed
+	return s.risingFor >= QClip.Roll.LateUpdates
 end
 
 return QClip

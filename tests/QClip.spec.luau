@@ -350,4 +350,109 @@ return {
 			assert((BlenderMoves :: any)[name], `{name} is not in BlenderMoves`)
 		end
 	end,
+	-- THE TRICKSTER ROLL (design/kits/plans_v2/roll_plan.md section 9.1, animations/hand/q/trk/INTEGRATION.md)
+	["the roll goes backward only when aimed more than 120 degrees from the facing"] = function()
+		local h = math.sqrt(0.5)
+		assert(QClip.rollBack(0, 1, 0, -1), "no key (straight back)")
+		assert(QClip.rollBack(-h, h, 0, -1), "S+A")
+		assert(QClip.rollBack(h, h, 0, -1), "S+D")
+		assert(not QClip.rollBack(0, -1, 0, -1), "W")
+		assert(not QClip.rollBack(1, 0, 0, -1), "D")
+		assert(not QClip.rollBack(h, -h, 0, -1), "W+D")
+		assert(not QClip.rollBack(0, 0, 0, -1), "no aim")
+	end,
+	["the forward roll's pivot keeps the left sole put and clamps a long arc"] = function()
+		-- W: no turn, no move
+		local done, dx, dz = QClip.pivot(0, 3, -0.5, 0)
+		assert(done == 0 and math.abs(dx) < 1e-9 and math.abs(dz) < 1e-9)
+		-- D: 90 degrees; the sole, at (-0.5, 0) from the root, stays where it was on frames 1 to 3
+		local turn = QClip.turnTo(0, -1, 1, 0)
+		assert(math.abs(math.abs(turn) - math.pi / 2) < 1e-6)
+		for frame = 1, 3 do
+			local d, x, z = QClip.pivot(turn, frame, -0.5, 0)
+			local c, s = math.cos(d), math.sin(d)
+			-- the sole seen from the moved, turned root is the same offset turned
+			local soleX, soleZ = x + (-0.5 * c - 0 * s), z + (-0.5 * s + 0 * c)
+			assert(math.abs(soleX + 0.5) < 0.01 and math.abs(soleZ) < 0.01, `frame {frame}`)
+		end
+		assert(QClip.pivot(turn, 6, -0.5, 0) == turn, "the turn ends with the startup")
+		-- a sole far off (a start beyond the arc) moves the root at most PivotReach
+		local _, x, z = QClip.pivot(math.pi, 3, -3, 0)
+		assert(math.sqrt(x * x + z * z) <= QClip.Roll.PivotReach + 1e-6)
+	end,
+	["the roll splits at frame 16 by the speed along its travel"] = function()
+		local fwd: any = BlenderMoves.TrkT
+		local back: any = BlenderMoves.TrkTBack
+		assert(
+			fwd and back and BlenderMoves.TrkTStop and BlenderMoves.TrkTBackRun,
+			"the four roll clips"
+		)
+		local at = 16 / 60
+		assert(QClip.branch(fwd, at, 11.5) == nil, "forward, still moving: plays on")
+		assert(QClip.branch(fwd, at, 8.7) == "TrkTStop", "forward, slowed: its stop")
+		assert(QClip.branch(fwd, at, 0) == "TrkTStop")
+		assert(QClip.branch(fwd, 15 / 60, 0) == nil, "not before frame 16")
+		assert(QClip.branch(back, at, 11.5) == "TrkTBackRun", "backward, still moving: its run-out")
+		assert(QClip.branch(back, at, 8.7) == nil)
+		assert(QClip.branch(back, at, 0) == nil)
+		assert(fwd.back == "TrkTBack", "the forward clip names its backward one")
+	end,
+	["the roll's four clips play their own arrival unless the body is taken away"] = function()
+		for _, name in { "TrkT", "TrkTStop", "TrkTBack", "TrkTBackRun" } do
+			local clip: any = (BlenderMoves :: any)[name]
+			for _, reason in { "arrived", "short", "blocked", "landed", "contact" } do
+				for _, at in { 0.1, 0.3, 0.6 } do
+					assert(QClip.onRunEnd(clip, reason, at) == "keep", `{name} {reason} {at}`)
+				end
+			end
+			assert(QClip.onRunEnd(clip, "stunned", 0.1) == "stop", `{name} stunned`)
+			assert(QClip.onRunEnd(clip, "knocked", 0.3) == "stop", `{name} knocked`)
+		end
+	end,
+	["the roll's clips keep to its shape"] = function()
+		local cfg = S.FlipTrap
+		local ends = QClip.travelEnd(3 / 60, QShape.seconds(cfg))
+		for _, name in { "TrkT", "TrkTStop", "TrkTBack", "TrkTBackRun" } do
+			local clip: any = (BlenderMoves :: any)[name]
+			assert(math.abs(clip.strike - cfg.Startup) <= 1 / 60, `{name} strike`)
+			local free = clip.free * 60
+			assert(free >= ends - 1 and free <= ends + 8, `{name} free {free} vs {ends}`)
+			assert(clip.seconds * 60 >= free + 12, `{name} has no room after its arrival`)
+		end
+	end,
+	["the Sprint takes over the roll's run-out in step"] = function()
+		local function near(a: number, b: number): boolean
+			return math.abs(a - b) < 1e-6
+		end
+		assert(near(QClip.sprintHandoff(25), 4 / 60))
+		assert(near(QClip.sprintHandoff(31), 12 / 60))
+		assert(near(QClip.sprintHandoff(38), 20 / 60))
+		assert(near(QClip.sprintHandoff(28), 8 / 60), "linear between")
+		assert(
+			near(QClip.sprintHandoff(20), 4 / 60) and near(QClip.sprintHandoff(45), 20 / 60),
+			"clamped"
+		)
+	end,
+	["a key pressed after the split hands the stop back to the game"] = function()
+		local stop: any = BlenderMoves.TrkTStop
+		-- speeds per update from frame `from`; true when the hand-off comes
+		local function run(from: number, speeds: { number }): boolean
+			local s = QClip.newRoll()
+			for i, v in speeds do
+				if QClip.lateKey(stop, from + i - 1, s, v) then
+					return true
+				end
+			end
+			return false
+		end
+		for _, frame in { 17, 21, 26, 40 } do
+			assert(run(frame, { 4, 11, 13, 15 }), `a press on {frame}`)
+		end
+		assert(not run(10, { 4, 11, 13, 15 }), "before frame 17 the split decides")
+		assert(not run(17, { 14, 12, 9, 6, 3 }), "a release")
+		assert(not run(17, { 12, 12, 12, 12 }), "a coast")
+		assert(not run(17, { 6, 14, 8, 5 }), "a wall bounce")
+		assert(BlenderMoves.TrkTBack and (BlenderMoves.TrkTBack :: any).lateFrom ~= nil)
+		assert((BlenderMoves.TrkT :: any).lateFrom == nil, "the forward roll runs on")
+	end,
 }
