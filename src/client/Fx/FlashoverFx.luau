@@ -433,7 +433,28 @@ function FlashoverFx.cues(tools: Tools): { [string]: (any, any) -> () }
 		-- The lean (fix 1): the body and the tongues rise along the leaning line (their pull turned onto it) and their
 		-- upright pictures are turned on screen by the same lean, so the flame itself leans and the crown, on that line,
 		-- sits where the body's flames really are. A turned picture keeps the turn it was born with; only new ones follow.
+		-- Follow the punch (owner 2026-12-11, "Follow the punch"): from the hit on, the fire moves to whichever fist is in
+		-- the target (the game's clip hits with the left first, then the right). It changes arm only when the other fist
+		-- is clearly closer, so it never flickers between them.
+		local arms = { arm, partOf(ctx.attacker, "Left Arm") }
+		local function follow()
+			local torso = partOf(ctx.target, "Torso") or partOf(ctx.target, "UpperTorso")
+			if not (state.fistLow and torso) then
+				return
+			end
+			local hand = function(part: BasePart): number
+				return (part.CFrame * Vector3.new(0, -0.9, 0) - torso.Position).Magnitude
+			end
+			for _, other in arms do
+				if other and other ~= arm and other.Parent and hand(other) < hand(arm) - 0.5 then
+					arm = other
+					fist.Parent, base.Parent, crown.Parent = other, other, other
+				end
+			end
+		end
+
 		local function place()
+			follow()
 			local away = -arm.CFrame.UpVector -- shoulder to hand
 			away = Vector3.new(away.X, 0, away.Z)
 			local up = if away.Magnitude > 0.2
