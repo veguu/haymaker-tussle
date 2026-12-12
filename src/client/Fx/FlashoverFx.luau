@@ -183,8 +183,8 @@ local function fistRoot(): { [string]: any }
 		count = 1,
 		size = { { 0, 0.5 }, { 0.35, 0.9 }, { 1, 0.6 } }, -- glow pass: a bigger hot heart
 		life = { 0.2, 0.28 },
-		bright = 2, -- glow pass (owner: "flat in color while the ref is bright and glowy"): was 1
-		emit = 0.5, -- glow pass: was 0.2
+		bright = 1.4, -- glow pass (owner: "flat in color while the ref is bright and glowy"): was 1; 2 read cream-white in game
+		emit = 0.35, -- glow pass: was 0.2; 0.5 read cream-white in game
 		speed = { 0.5, 1 },
 		accel = Vector3.new(0, 2, 0),
 		spread = { 15, 15 },
@@ -204,10 +204,10 @@ local function fistBody(): { [string]: any }
 		squash = { { 0, 0 }, { 0.35, 0.3 }, { 1, 0.6 } }, -- taller as it rises, about 1.6 times as tall as wide
 		life = { 0.45, 0.6 },
 		transp = { { 0, 0 }, { 0.55, 0 }, { 1, 1 } },
-		bright = 1.6, -- glow pass: was 1
+		bright = 1.3, -- glow pass: was 1; 1.6 read cream-white in game
 		-- fix 1: 0.12 (was 0.2). Bigger flames overlap more, and at 0.2 five overlaps added up to a cream-yellow body for
 		-- the first 0.3 s (seen on the board); the body still glows a little. Never back to 0.6.
-		emit = 0.25, -- glow pass: was 0.12 (flat in the game take); halfway back toward the cream seen at higher values
+		emit = 0.2, -- glow pass: was 0.12 (flat in game); 0.25 read cream-white in game
 		-- fix 1: out fast and settling (was 1.5 to 3, drag 2): about the same rise, reached sooner, so the fire is at full
 		-- height by about 0.16 s (seen on the board)
 		speed = { 3.2, 5 },
@@ -411,15 +411,15 @@ function FlashoverFx.cues(tools: Tools): { [string]: (any, any) -> () }
 		local root = fire(fist, fistRoot())
 		root.Orientation = Enum.ParticleOrientation.FacingCameraWorldUp
 		-- pale gold only at birth, the Inferno's light orange for most of its life (fix 1: was cream for 40 per cent)
-		root.Color = keys({ { 0, HOT }, { 0.45, HOT }, { 0.8, FIST_LIGHT }, { 1, FIST_LIGHT } }) -- glow pass: hot heart longer
+		root.Color = keys({ { 0, HOT }, { 0.25, HOT }, { 0.6, FIST_LIGHT }, { 1, FIST_LIGHT } }) -- glow pass: hot heart longer
 		local body = fire(base, fistBody())
 		body.Orientation = Enum.ParticleOrientation.FacingCameraWorldUp
 		-- hot only where it is born, red where it dies: the reference's root-to-tip order
 		body.Color = keys({
 			{ 0, HOT },
-			{ 0.15, HOT }, -- glow pass: a white-yellow core like the reference (was 0.06 after fix 1)
-			{ 0.35, FIST_LIGHT },
-			{ 0.75, FIST_RED }, -- glow pass: red only at the rim and tips
+			{ 0.08, HOT }, -- glow pass: a short white-yellow core (0.15 washed the flame out to cream in game)
+			{ 0.22, FIST_LIGHT },
+			{ 0.6, FIST_RED }, -- orange-red rim and tips, as the reference
 			{ 1, FIST_DEEP },
 		})
 		local tongues = fire(crown, fistTongues())
