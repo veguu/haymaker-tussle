@@ -78,6 +78,9 @@ end
 CandyLook.Panels = {
 	kits = { lit = "#C48CFF", base = "#9B4DFF", lip = "#6A2BC2" },
 	settings = { lit = "#7FD4FF", base = "#2FA8F0", lip = "#1A72B0" },
+	quests = { lit = "#7BE8A8", base = "#34C77B", lip = "#1F8A52" },
+	codes = { lit = "#FF9FD0", base = "#F2559F", lip = "#B0306E" },
+	shop = { lit = "#FF8E7A", base = "#F0523A", lip = "#B03322" },
 } :: { [string]: { lit: string, base: string, lip: string } }
 
 --- The three tones of a slab tinted from one colour `base` ("#RRGGBB", e.g. a kit's), in `state`: the lit top is

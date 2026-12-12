@@ -33,6 +33,7 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local Tokens = require(ReplicatedStorage.Shared.Tokens)
 local Candy = require(script.Parent.Parent.Ui.Candy)
 local Icons = require(script.Parent.Parent.Ui.Icons)
+local QuestsPanel = require(script.Parent.Parent.Ui.QuestsPanel)
 local Look = require(script.Parent.Parent.Ui.InterimHud)
 
 local spec = Look.Spec
@@ -486,6 +487,9 @@ function InterimHudController:KnitStart()
 	end)
 	local kits = buildKits(hud)
 	local settings = buildSettings(hud)
+	-- round 2's panels (design/ui-style-plan-round2.md), each in its own module; keyed by the name show() takes
+	local quests = QuestsPanel.build(hud, spec)
+	local extras: { [string]: Look.Panel } = { quests = quests.panel }
 	local bar, readouts = self:_speedBar(hud, staff)
 
 	-- One scale for every piece; a panel's is the one that fits it.
@@ -498,6 +502,9 @@ function InterimHudController:KnitStart()
 	scaleWith(strip.gui)
 	scaleWith(kits.panel.gui, kits.panel)
 	scaleWith(settings.panel.gui, settings.panel)
+	for _, panel in extras do
+		scaleWith(panel.gui, panel)
+	end
 	if bar then
 		scaleWith(bar)
 	end
@@ -509,6 +516,9 @@ function InterimHudController:KnitStart()
 		dimGui.Enabled = open ~= nil
 		kits.panel.gui.Visible = open == "kits"
 		settings.panel.gui.Visible = open == "settings"
+		for name, panel in extras do
+			panel.gui.Visible = open == name
+		end
 		if bar then
 			bar.Visible = open == nil
 		end
@@ -530,6 +540,10 @@ function InterimHudController:KnitStart()
 			if open == "settings" then tone.Open else nil,
 			if open == "settings" then 4 else nil
 		)
+		for name, button in { shop = strip.shop, quests = strip.quests, codes = strip.codes } do
+			button.mark(if open == name then tone.Open else nil)
+		end
+		strip.quests.dot(quests.ready())
 		if strip.afk and strip.afkHolder then
 			local away = player:GetAttribute("HT_AFK") == true
 			strip.afk.set(if away then "go" else "menu")
@@ -605,7 +619,11 @@ function InterimHudController:KnitStart()
 		local opened = if state.open == "kits"
 			then kits.panel
 			elseif state.open == "settings" then settings.panel
+			elseif state.open then extras[state.open]
 			else nil
+		if state.open == "quests" then
+			quests.ask() -- the board may have moved on since it was last sent
+		end
 		for _, entry in scales do
 			if opened and entry.panel == opened then
 				Candy.pop(entry.scale, entry.scale.Scale) -- springs in from a little smaller
@@ -668,6 +686,18 @@ function InterimHudController:KnitStart()
 	(strip.settings.gui :: TextButton).Activated:Connect(function()
 		show("settings")
 	end)
+	for name, button in { shop = strip.shop, quests = strip.quests, codes = strip.codes } do
+		button.gui.Activated:Connect(function()
+			show(name)
+		end)
+	end
+	for _, panel in extras do
+		panel.close.Activated:Connect(function()
+			show(nil)
+		end)
+	end
+	(quests :: any).onChanged(render)
+	quests.ask()
 	if strip.afk and afkRemote then
 		(strip.afk.gui :: TextButton).Activated:Connect(function()
 			afkRemote:FireServer() -- no arguments, ever: the server flips it and limits how often
