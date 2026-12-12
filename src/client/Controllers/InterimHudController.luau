@@ -26,6 +26,7 @@ local Abilities = require(ReplicatedStorage.Shared.Config.Abilities)
 local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local AbilityKit = require(ReplicatedStorage.Shared.Core.AbilityKit)
+local CandyLook = require(ReplicatedStorage.Shared.Core.CandyLook)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Tokens = require(ReplicatedStorage.Shared.Tokens)
 local Typography = require(ReplicatedStorage.Shared.Typography)
@@ -169,6 +170,7 @@ type Kits = {
 	cards: { [string]: Card },
 	coins: TextLabel,
 	blurb: TextLabel,
+	about: Frame,
 	mobility: TextLabel,
 	attack: TextLabel,
 	blurbHeight: { [string]: number },
@@ -184,17 +186,17 @@ local function buildKits(parent: Instance): Kits
 	local width = k.Columns * k.Card.X + (k.Columns - 1) * spec.Gap
 	local gridHeight = rows * k.Card.Y + (rows - 1) * spec.Gap
 	local function bodyFor(blurb: number): number
-		return gridHeight + spec.Gap + blurb + k.Lines + k.Skills
+		return gridHeight + spec.Gap + blurb + k.Lines + k.Skills + 16
 	end
 
 	local blurbHeight: { [string]: number } = {}
 	local tallest = 0
 	for _, id in book.Order do
-		blurbHeight[id] = measure(book.Kits[id].blurb, width)
+		blurbHeight[id] = measure(book.Kits[id].blurb, width - 8)
 		tallest = math.max(tallest, blurbHeight[id])
 	end
 
-	local panel = Look.panel(parent, "Kits", "KITS", width + pad * 2, bodyFor(tallest))
+	local panel = Look.panel(parent, "Kits", "KITS", width + pad * 2, bodyFor(tallest), "kits")
 
 	-- Coins at the right of the header: the coin, then the count.
 	local purse = Instance.new("UIListLayout")
@@ -218,6 +220,10 @@ local function buildKits(parent: Instance): Kits
 	for index, id in book.Order do
 		local col, row = (index - 1) % k.Columns, (index - 1) // k.Columns
 		local slab = Candy.slab(panel.gui, "Kit" .. id, k.Card, "plain", true)
+		-- the kit's own colour (Tokens class.*; the Boxer is the Base class): the owner, 2026-12-11
+		local kitColour = Tokens.hex["class." .. id] or Tokens.hex["class.Base"]
+		slab.tint(kitColour)
+		local kitTones = CandyLook.tinted(kitColour, "rest")
 		slab.gui.Position =
 			UDim2.fromOffset(pad + col * (k.Card.X + spec.Gap), top + row * (k.Card.Y + spec.Gap))
 		-- the portrait, with the rays behind it while this kit is described
@@ -230,6 +236,23 @@ local function buildKits(parent: Instance): Kits
 		frame.ZIndex = 3
 		frame.ClipsDescendants = true
 		frame.Parent = slab.face
+		-- a deeper well of the kit's colour behind the grey fighter, so the pale portrait stands out
+		frame.BackgroundTransparency = 0
+		frame.BackgroundColor3 = Color3.new(1, 1, 1)
+		local wellCorner = Instance.new("UICorner")
+		wellCorner.CornerRadius = UDim.new(0, 10)
+		wellCorner.Parent = frame
+		local wellLight = Instance.new("UIGradient")
+		wellLight.Rotation = 90
+		wellLight.Color = ColorSequence.new(
+			Color3.fromHex(CandyLook.mix(kitTones.base, CandyLook.Ink, 0.15)),
+			Color3.fromHex(kitTones.lip)
+		)
+		wellLight.Parent = frame
+		local wellEdge = Instance.new("UIStroke")
+		wellEdge.Color = Color3.fromHex(CandyLook.Ink)
+		wellEdge.Thickness = 2
+		wellEdge.Parent = frame
 		local rays = Candy.rays(frame, Icons.id("rays"), k.Portrait * 1.6)
 		rays.ZIndex = 3
 		local portrait = Icons.image(frame, "portrait_" .. id, k.Portrait)
@@ -243,20 +266,28 @@ local function buildKits(parent: Instance): Kits
 		local badge = Candy.slab(slab.face, "Badge", k.Badge, "money", false)
 		badge.gui.Position = UDim2.fromOffset(k.Portrait + 8, 38)
 		badge.gui.ZIndex = 4
+		-- the badge's contents get their own holder: the face also holds the shine strip, which a
+		-- row layout on the face would count as an item and push the word off the badge
+		local content = Instance.new("Frame")
+		content.Name = "Content"
+		content.BackgroundTransparency = 1
+		content.Size = UDim2.fromScale(1, 1)
+		content.ZIndex = 5
+		content.Parent = badge.face
 		local row_ = Instance.new("UIListLayout")
 		row_.FillDirection = Enum.FillDirection.Horizontal
 		row_.HorizontalAlignment = Enum.HorizontalAlignment.Center
 		row_.VerticalAlignment = Enum.VerticalAlignment.Center
 		row_.Padding = UDim.new(0, 3)
 		row_.SortOrder = Enum.SortOrder.LayoutOrder
-		row_.Parent = badge.face
-		local coin = Icons.image(badge.face, "candyCoin", k.Coin)
+		row_.Parent = content
+		local coin = Icons.image(content, "candyCoin", k.Coin)
 		coin.LayoutOrder = 1
 		coin.ZIndex = 5
-		local mark = Icons.image(badge.face, "candyTick", k.Coin)
+		local mark = Icons.image(content, "candyTick", k.Coin)
 		mark.LayoutOrder = 1
 		mark.ZIndex = 5
-		local word = Candy.words(badge.face, "Word", spec.Text.Badge)
+		local word = Candy.words(content, "Word", spec.Text.Badge)
 		word.LayoutOrder = 2
 		word.AutomaticSize = Enum.AutomaticSize.X
 		word.Size = UDim2.fromOffset(0, k.Badge.Y - 8)
@@ -275,17 +306,21 @@ local function buildKits(parent: Instance): Kits
 	end
 
 	-- Under the grid: the described kit's blurb at its real height, then its two skills behind their keys.
-	local about = Instance.new("Frame")
-	about.Name = "About"
-	about.BackgroundTransparency = 1
-	about.Position = UDim2.fromOffset(pad, top + gridHeight + spec.Gap)
-	about.Size = UDim2.fromOffset(width, tallest + k.Lines + k.Skills)
-	about.Parent = panel.gui
+	-- They sit on a block of the panel's own colour (Pet Simulator 99's coloured side blocks), in white.
+	local about = Candy.block(panel.gui, "About", panel.tones)
+	about.Position = UDim2.fromOffset(pad - 8, top + gridHeight + spec.Gap)
+	about.Size = UDim2.fromOffset(width + 16, tallest + k.Lines + k.Skills + 16)
+	local inset = Instance.new("UIPadding")
+	inset.PaddingLeft = UDim.new(0, 12)
+	inset.PaddingRight = UDim.new(0, 12)
+	inset.PaddingTop = UDim.new(0, 8)
+	inset.Parent = about
 	local stack = Instance.new("UIListLayout")
 	stack.Padding = UDim.new(0, k.Lines)
 	stack.SortOrder = Enum.SortOrder.LayoutOrder
 	stack.Parent = about
-	local blurb = Candy.read(about, "Blurb", spec.Text.Body, tone.Text, Enum.FontWeight.SemiBold)
+	local blurb =
+		Candy.read(about, "Blurb", spec.Text.Body, CandyLook.Word, Enum.FontWeight.SemiBold)
 	blurb.LayoutOrder = 1
 	blurb.TextWrapped = true
 	blurb.TextTruncate = Enum.TextTruncate.None
@@ -294,7 +329,7 @@ local function buildKits(parent: Instance): Kits
 	line.Name = "Skills"
 	line.BackgroundTransparency = 1
 	line.LayoutOrder = 2
-	line.Size = UDim2.fromOffset(width, k.Skills)
+	line.Size = UDim2.fromOffset(width - 8, k.Skills)
 	line.Parent = about
 	local across = Instance.new("UIListLayout")
 	across.FillDirection = Enum.FillDirection.Horizontal
@@ -303,13 +338,13 @@ local function buildKits(parent: Instance): Kits
 	across.SortOrder = Enum.SortOrder.LayoutOrder
 	across.Parent = line
 	local function skill(order: number, letter: string): TextLabel
-		local cap = Candy.slab(line, "Key" .. letter, Vector2.new(k.Key, k.Key + 2), "menu", false)
+		local cap = Candy.slab(line, "Key" .. letter, Vector2.new(k.Key, k.Key + 2), "plain", false)
 		cap.gui.LayoutOrder = order
 		local glyph = Candy.words(cap.face, "Letter", spec.Text.Body)
 		glyph.Text = letter
 		glyph.Size = UDim2.fromScale(1, 1)
 		glyph.ZIndex = 4
-		local label = Candy.read(line, "Skill" .. letter, spec.Text.Body, tone.Text)
+		local label = Candy.read(line, "Skill" .. letter, spec.Text.Body, CandyLook.Word)
 		label.LayoutOrder = order + 1
 		label.AutomaticSize = Enum.AutomaticSize.X
 		label.Size = UDim2.fromOffset(0, k.Skills)
@@ -329,6 +364,7 @@ local function buildKits(parent: Instance): Kits
 		cards = cards,
 		coins = coins,
 		blurb = blurb,
+		about = about,
 		mobility = mobility,
 		attack = attack,
 		blurbHeight = blurbHeight,
@@ -349,12 +385,18 @@ local function buildSettings(parent: Instance): Settings
 		"Settings",
 		"SETTINGS",
 		s.Width,
-		count * s.Switch.Y + (count - 1) * s.Between
+		count * s.Switch.Y + (count - 1) * s.Between,
+		"settings"
 	)
 	local switches: { [string]: Candy.Toggle } = {}
 	for index, entry in spec.Switches do
 		local y = top + (index - 1) * (s.Switch.Y + s.Between)
-		local label = Candy.read(panel.gui, entry.id, spec.Text.Name, tone.Text)
+		-- each switch sits on a block of the panel's colour, its name in white
+		local row = Candy.block(panel.gui, "Row_" .. entry.id, panel.tones)
+		row.Position = UDim2.fromOffset(pad - 8, y - 3)
+		row.Size = UDim2.new(1, -(pad - 8) * 2, 0, s.Switch.Y + 6)
+		local label = Candy.read(panel.gui, entry.id, spec.Text.Name, CandyLook.Word)
+		label.ZIndex = 3
 		label.Text = entry.label
 		label.Position = UDim2.fromOffset(pad, y)
 		label.Size = UDim2.new(1, -(pad * 2 + s.Switch.X + spec.Gap), 0, s.Switch.Y)
@@ -502,7 +544,9 @@ function InterimHudController:KnitStart()
 		if kit then
 			local height = kits.blurbHeight[described]
 			kits.blurb.Text = kit.blurb
-			kits.blurb.Size = UDim2.fromOffset(kits.width, height)
+			kits.blurb.Size = UDim2.fromOffset(kits.width - 8, height)
+			kits.about.Size =
+				UDim2.fromOffset(kits.width + 16, height + spec.Kits.Lines + spec.Kits.Skills + 16)
 			kits.mobility.Text = kit.mobility.name
 			kits.attack.Text = kit.attack.name
 			kits.panel.setBody(kits.bodyFor(height))
@@ -603,6 +647,12 @@ function InterimHudController:KnitStart()
 		end)
 	end
 	dim.Activated:Connect(function()
+		show(nil)
+	end)
+	kits.panel.close.Activated:Connect(function()
+		show(nil)
+	end)
+	settings.panel.close.Activated:Connect(function()
 		show(nil)
 	end)
 	UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)

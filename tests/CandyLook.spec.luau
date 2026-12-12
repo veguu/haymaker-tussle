@@ -48,6 +48,24 @@ return {
 		assert(CandyLook.tones("no", "pressed").base == CandyLook.tones("no", "rest").base)
 	end,
 
+	["a tinted slab keeps its colour as the base, lit above it, lip below it, stone when locked"] = function()
+		local t = CandyLook.tinted("#FF7A2F", "rest")
+		assert(t.base == "#FF7A2F")
+		assert(brightness(t.lit) > brightness(t.base) and brightness(t.lip) < brightness(t.base))
+		local p = CandyLook.tinted("#FF7A2F", "pointed")
+		assert(brightness(p.base) > brightness(t.base), "the pointer lightens a tinted face too")
+		assert(CandyLook.tinted("#FF7A2F", "locked") == CandyLook.Locked)
+	end,
+
+	["every panel colour has a lit top lighter than its base and a darker lip"] = function()
+		for name, t in CandyLook.Panels do
+			assert(
+				brightness(t.lit) > brightness(t.base) and brightness(t.lip) < brightness(t.base),
+				name
+			)
+		end
+	end,
+
 	["an unknown job is an error, not a silent colour"] = function()
 		assert(not pcall(CandyLook.tones, "kitTempest", "rest"))
 	end,

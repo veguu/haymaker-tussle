@@ -18,7 +18,10 @@
 --   fact   purple a fact about the round (HUD area 1: the clock, the count, the last ones, the lobby sign)
 --   train  teal   the training area (HUD area 1's TRAINING AREA sign)
 --   (fact and train were added for HUD area 1, design/hud-area1-plan.md section 5.1; the menus never use them)
--- Kit colours are never used (the owner, 2026-12-06, widened 2026-12-07).
+-- Kit colours: the owner, 2026-12-11, "Use kit colours" (replacing the 12-06/07 "Drop kit colours" picks). A kit
+-- card is a slab TINTED from its kit's colour (Tokens class.*) with `tinted`; a job colour still means its job.
+-- Panels: each panel has its own strong colour (PANELS), as each Pet Simulator 99 panel does (Inventory purple,
+-- Rank Rewards sky blue, Golden Pets yellow): its block of colour and its title use it.
 
 local CandyLook = {}
 
@@ -69,6 +72,27 @@ function CandyLook.tones(job: string, state: string): { lit: string, base: strin
 		}
 	end
 	return tones
+end
+
+-- Each panel's own colour (three tones like a job). Kits grape, settings sky.
+CandyLook.Panels = {
+	kits = { lit = "#C48CFF", base = "#9B4DFF", lip = "#6A2BC2" },
+	settings = { lit = "#7FD4FF", base = "#2FA8F0", lip = "#1A72B0" },
+} :: { [string]: { lit: string, base: string, lip: string } }
+
+--- The three tones of a slab tinted from one colour `base` ("#RRGGBB", e.g. a kit's), in `state`: the lit top is
+--- the colour 40% toward white, the lip 40% toward the ink; pointed lightens the base like a job slab; locked is
+--- the same flat stone as any locked slab.
+function CandyLook.tinted(base: string, state: string): { lit: string, base: string, lip: string }
+	if state == "locked" then
+		return CandyLook.Locked
+	end
+	local lit = CandyLook.mix(base, "#FFFFFF", 0.4)
+	local lip = CandyLook.mix(base, CandyLook.Ink, 0.4)
+	if state == "pointed" then
+		return { lit = lit, base = CandyLook.mix(base, lit, 0.45), lip = lip }
+	end
+	return { lit = lit, base = base, lip = lip }
 end
 
 --- `a` moved `t` (0..1) of the way toward `b`, both "#RRGGBB".

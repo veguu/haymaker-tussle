@@ -138,6 +138,7 @@ export type Slab = {
 	face: Frame, -- put content here
 	outline: UIStroke,
 	set: (job: string, locked: boolean?) -> (),
+	tint: (colour: string?) -> (), -- colour the slab from one "#RRGGBB" (a kit's) instead of its job; nil = job
 	mark: (colour: string?, thickness: number?) -> (), -- recolour the outline (nil = ink)
 }
 
@@ -191,9 +192,10 @@ function Candy.slab(
 	fade.Parent = shine
 
 	local job_, locked_, pointed, pressed = job, false, false, false
+	local tint_: string? = nil
 	local function paint()
 		local state = if locked_ then "locked" elseif pointed then "pointed" else "rest"
-		local t = CandyLook.tones(job_, state)
+		local t = if tint_ then CandyLook.tinted(tint_, state) else CandyLook.tones(job_, state)
 		lip.BackgroundColor3 = hex(t.lip)
 		shade.Color = ColorSequence.new(hex(t.lit), hex(t.base))
 		shine.Visible = not locked_
@@ -233,6 +235,10 @@ function Candy.slab(
 			job_, locked_ = newJob, isLocked == true
 			paint()
 		end,
+		tint = function(colour: string?)
+			tint_ = colour
+			paint()
+		end,
 		mark = function(colour: string?, thickness: number?)
 			outline.Color = hex(colour or CandyLook.Ink)
 			outline.Thickness = thickness or CandyLook.Outline
@@ -240,21 +246,39 @@ function Candy.slab(
 	}
 end
 
+export type Tones = { lit: string, base: string, lip: string }
+
 export type Panel = {
 	gui: Frame,
-	header: Slab,
 	title: TextLabel,
-	readout: Frame, -- the right end of the header, for a count
+	readout: Frame, -- the top right, left of the close button, for a count
+	close: TextButton, -- the red X
+	tones: Tones, -- the panel's own colour, for its blocks
 }
 
---- The light tray `size` units, its header slab doing `job` with `title` on it. The header is `band` units tall,
---- inset 8 inside the top of the tray.
+--- A block of colour inside a panel (Pet Simulator 99's coloured side blocks and tiles): `tones` lit at the top,
+--- base at the bottom, rounded, with an ink rim.
+function Candy.block(parent: Instance, name: string, tones: Tones): Frame
+	local b = blank("Frame", name, parent) :: Frame
+	b.BackgroundTransparency = 0
+	b.BackgroundColor3 = Color3.new(1, 1, 1)
+	corner(b, CandyLook.Corner)
+	rim(b, CandyLook.Outline, CandyLook.Ink)
+	local g = Instance.new("UIGradient")
+	g.Rotation = 90
+	g.Color = ColorSequence.new(hex(tones.lit), hex(tones.base))
+	g.Parent = b
+	return b
+end
+
+--- The light tray `size` units in the panel colour `tones`: the title floats in big outlined words across the
+--- top-left of the rim, a red X sits on the top-right corner, and the top `band` units are kept for them.
 function Candy.panel(
 	parent: Instance,
 	name: string,
 	title: string,
 	size: Vector2,
-	job: string,
+	tones: Tones,
 	band: number
 ): Panel
 	local gui = blank("Frame", name, parent) :: Frame
@@ -280,20 +304,46 @@ function Candy.panel(
 	bands.Rotation = 30
 	bands.Parent = gui
 
-	local header = Candy.slab(gui, "Header", Vector2.new(size.X - 16, band), job, false)
-	header.gui.Position = UDim2.fromOffset(8, 8)
-	local heading = Candy.words(header.face, "Title", math.floor(band * 0.6))
+	-- a strip of the panel colour along the top, under the floating title (the panel's colour at a glance)
+	local cap = Candy.block(gui, "Cap", tones)
+	cap.Position = UDim2.fromOffset(8, 8)
+	cap.Size = UDim2.new(1, -16, 0, band)
+
+	-- the title: big white words with the ink outline, riding over the top-left of the rim
+	local titleSize = math.floor(band * 0.85)
+	local heading = Candy.words(gui, "Title", titleSize)
 	heading.Text = title
 	heading.TextXAlignment = Enum.TextXAlignment.Left
-	heading.Position = UDim2.fromOffset(14, 0)
-	heading.Size = UDim2.new(0.5, -14, 1, 0)
-	heading.ZIndex = 4
-	local readout = blank("Frame", "Readout", header.face) :: Frame
+	heading.AnchorPoint = Vector2.new(0, 0.5)
+	heading.Position = UDim2.fromOffset(18, 8 + band * 0.3)
+	heading.Size = UDim2.new(0.6, 0, 0, titleSize + 8)
+	heading.TextTruncate = Enum.TextTruncate.None
+	heading.Rotation = -2 -- a slight tilt, as the references' titles have
+	heading.ZIndex = 6
+
+	-- the red X on the top-right corner
+	local closeSize = math.floor(band * 0.95)
+	local x = Candy.slab(gui, "Close", Vector2.new(closeSize, closeSize), "no", true)
+	x.gui.AnchorPoint = Vector2.new(0.5, 0.5)
+	x.gui.Position = UDim2.new(1, -10, 0, 10)
+	x.gui.ZIndex = 7
+	local cross = Candy.words(x.face, "X", math.floor(closeSize * 0.6))
+	cross.Text = "X"
+	cross.Size = UDim2.fromScale(1, 1)
+	cross.ZIndex = 8
+
+	local readout = blank("Frame", "Readout", gui) :: Frame
 	readout.AnchorPoint = Vector2.new(1, 0)
-	readout.Position = UDim2.new(1, -10, 0, 0)
-	readout.Size = UDim2.new(0.5, -10, 1, 0)
-	readout.ZIndex = 4
-	return { gui = gui, header = header, title = heading, readout = readout }
+	readout.Position = UDim2.new(1, -(closeSize / 2 + 22), 0, 8)
+	readout.Size = UDim2.new(0.4, 0, 0, band)
+	readout.ZIndex = 6
+	return {
+		gui = gui,
+		title = heading,
+		readout = readout,
+		close = x.gui :: TextButton,
+		tones = tones,
+	}
 end
 
 --- A dark rounded pill `size` units with an ink outline (for a count, a hint or a note).

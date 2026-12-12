@@ -101,7 +101,9 @@ end
 
 export type Panel = {
 	gui: Frame,
-	readout: Frame, -- the right end of the header
+	readout: Frame, -- the top right, left of the X
+	close: TextButton, -- the red X: closes the panel
+	tones: Candy.Tones, -- the panel's own colour (CandyLook.Panels)
 	foot: TextLabel,
 	tallest: Vector2, -- the size it is fitted and centred by
 	setBody: (units: number) -> (), -- grows or shrinks downward only
@@ -117,12 +119,13 @@ function InterimHud.panel(
 	name: string,
 	title: string,
 	width: number,
-	body: number
+	body: number,
+	colour: string -- a CandyLook.Panels name
 ): Panel
 	local p = spec.Panel
 	local top = InterimHud.top()
 	local tallest = Vector2.new(width, top + body + p.Foot)
-	local candy = Candy.panel(parent, name, title, tallest, "menu", p.Band)
+	local candy = Candy.panel(parent, name, title, tallest, CandyLook.Panels[colour], p.Band)
 	local gui = candy.gui
 	gui.AnchorPoint = Vector2.new(0.5, 0)
 	gui.ZIndex = 10
@@ -140,6 +143,8 @@ function InterimHud.panel(
 	return {
 		gui = gui,
 		readout = candy.readout,
+		close = candy.close,
+		tones = candy.tones,
 		foot = foot,
 		tallest = tallest,
 		setBody = function(units: number)
