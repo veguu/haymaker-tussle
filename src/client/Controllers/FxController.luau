@@ -1131,6 +1131,15 @@ function FxController:KitSwing(character: Model, side: string)
 	end)
 end
 
+--- The Boxer's Barrage landing: ONE recording of a run of punches (SoundBank boxer_barrage), from the attacker, left
+--- to ring over the whole barrage. Called on the run's first hit only.
+function FxController:BarrageSound(attacker: Model)
+	local root = attacker:FindFirstChild("HumanoidRootPart")
+	if root and root:IsA("BasePart") then
+		Sfx.play("boxer_barrage", root)
+	end
+end
+
 --- That character's kit swing was refused or beaten: its strike is not shown.
 function FxController:KitSwingCancel(character: Model)
 	swingTokens[character] = (swingTokens[character] or 0) + 1

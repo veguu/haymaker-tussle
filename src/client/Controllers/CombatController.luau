@@ -1042,6 +1042,13 @@ function CombatController:KnitStart()
 						if swing and (Abilities.KitSwings :: any)[swing] then
 							fx:KitHit(target, attacker, swing, strength, quiet)
 						else
+							-- The Boxer's Barrage sounds as ONE recording of a run of punches, at its first hit, in
+							-- place of the punch sound (the owner, 2026-12-11: a sequence recording, never single hits).
+							local barrage = attacker ~= nil
+								and attacker:GetAttribute("HT_Casting") == "Barrage"
+							if barrage and not quiet then
+								fx:BarrageSound(attacker :: Model)
+							end
 							-- A stunning punch (strength 0) still lands as a hit, sized like a light one.
 							M1Play.pin(attacker, landed)
 							fx:HitBurst(
@@ -1049,7 +1056,7 @@ function CombatController:KnitStart()
 								attacker,
 								if strength > 0 then strength else STUN_HIT_SIZE,
 								anim:StrikeTip(attacker),
-								felt or quiet,
+								felt or quiet or barrage,
 								swing == "Uppercut" and fx:OwnUppercut(attacker)
 							)
 							M1Play.pin(attacker, nil)

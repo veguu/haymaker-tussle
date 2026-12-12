@@ -511,6 +511,16 @@ local SoundBank: { [string]: Entry } = {
 	-- barrages"; the old Firefly sound, id 77158742323702, bad). A dense flurry, loud for 0.8 s; KitFx plays it ONCE
 	-- at the first rake. Its level relative to its peak is 3.1 dB above the old sound's, so `volume` is 0.75 x 0.70;
 	-- not yet heard in a play test.
+	-- Boxer's Barrage: ONE recording of a run of punches, played once at the barrage's first hit and left to ring
+	-- (the owner, 2026-12-11: "dont combine sfx but get a audio that just has a sequence of hits"). Picked blind as
+	-- the best of nine (boxer_barrage C, "yes(best)", headphones). Loud from its first moment; about 1.6 s. The
+	-- volume is a starting value, not yet heard in a play test.
+	["boxer_barrage"] = {
+		takes = { { id = 108575892208319, length = 1.70, start = 0, volume = 0.7 } },
+		looped = false,
+		name = "punch barrage sfx",
+		creator = "Axellatic",
+	},
 	["beast_rake"] = {
 		takes = { { id = 116815008338657, length = 2.03, start = 0, volume = 0.53 } },
 		looped = false,
