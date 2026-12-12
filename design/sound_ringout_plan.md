@@ -71,3 +71,11 @@ two off at once: one sound, not two.
 
 "Yes, all your picks": it plays when the victim is counted out; the same sound for "fell" as for "knocked"; everyone
 hears it the same, flat. Nothing for "left". Once per batch.
+
+## Rounds and the pick (2026-12-11)
+- ringout1, 37 dark designed booms: 3 ok, no good. Owner: "i want it to be more like starry/energetic like super smash bros or like brawl halla".
+- ringout2, 41 bright sparkles and magic explosions: 5 ok, no good. Owner: "i realize its more like a SHINE sound with impact. like super smash".
+- ringout3, 42 shine-with-impact sounds: 2 good. Picked: "crit_hit" by f0Iys (109324530741350, 0.93 s), now SoundBank `ring_out`.
+  Its louder twin was also good but "good for a gun game, not sounds for a battle. i liek that feel though".
+- Wired: `RingOutSoundController` + `Core/RingOutCall` (0a5c080). Not yet heard in a real round.
+- The ring-out light in the air is its own piece (session "Ring-out VFX"), plan waiting on the owner.

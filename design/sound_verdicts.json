@@ -27444,7 +27444,32 @@
    "files": [
     "study/masterclass/out/sfx/ringout2/level_won_sparkle_burst.wav"
    ],
-   "source": "chat 2026-12-11"
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/level_won_sparkle_burst.wav": {
+     "sub": -34.1,
+     "body": -29.8,
+     "lowmid": -3.1,
+     "mid": -6.1,
+     "high": -5.7,
+     "sub_minus_body": -4.3,
+     "body_minus_mid": -23.7,
+     "over_2k_pct": 30.0,
+     "low_tone": -19.1,
+     "crest": 16.3,
+     "seconds": 1.29,
+     "attack_ms": 180,
+     "lows_peak_after_ms": -165,
+     "lows_last_ms": 180
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/level_won_sparkle_burst.wav": [
+     "a punch 0.28",
+     "a bell or chime 0.22",
+     "a slap 0.21"
+    ]
+   }
   },
   {
    "id": "sort-ringout2-2",
@@ -27460,7 +27485,32 @@
    "files": [
     "study/masterclass/out/sfx/ringout2/gg_magic_burst3.wav"
    ],
-   "source": "chat 2026-12-11"
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/gg_magic_burst3.wav": {
+     "sub": -2.6,
+     "body": -6.7,
+     "lowmid": -8.6,
+     "mid": -14.2,
+     "high": -12.0,
+     "sub_minus_body": 4.1,
+     "body_minus_mid": 7.5,
+     "over_2k_pct": 7.6,
+     "low_tone": -7.9,
+     "crest": 16.4,
+     "seconds": 1.57,
+     "attack_ms": 345,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 20
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/gg_magic_burst3.wav": [
+     "a punch 0.49",
+     "an explosion 0.40",
+     "a fire explosion 0.37"
+    ]
+   }
   },
   {
    "id": "sort-ringout2-3",
@@ -27476,7 +27526,32 @@
    "files": [
     "study/masterclass/out/sfx/ringout2/bw_prismblow_end.wav"
    ],
-   "source": "chat 2026-12-11"
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/bw_prismblow_end.wav": {
+     "sub": -6.5,
+     "body": -3.2,
+     "lowmid": -9.1,
+     "mid": -10.7,
+     "high": -10.4,
+     "sub_minus_body": -3.3,
+     "body_minus_mid": 7.5,
+     "over_2k_pct": 11.3,
+     "low_tone": -6.8,
+     "crest": 16.1,
+     "seconds": 0.94,
+     "attack_ms": 10,
+     "lows_peak_after_ms": 90,
+     "lows_last_ms": 455
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/bw_prismblow_end.wav": [
+     "a punch 0.44",
+     "an explosion 0.41",
+     "an electric zap 0.35"
+    ]
+   }
   },
   {
    "id": "sort-ringout2-4",
@@ -27492,7 +27567,32 @@
    "files": [
     "study/masterclass/out/sfx/ringout2/gg_magic_burst.wav"
    ],
-   "source": "chat 2026-12-11"
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/gg_magic_burst.wav": {
+     "sub": -4.2,
+     "body": -5.9,
+     "lowmid": -8.6,
+     "mid": -11.1,
+     "high": -8.3,
+     "sub_minus_body": 1.7,
+     "body_minus_mid": 5.2,
+     "over_2k_pct": 17.9,
+     "low_tone": -5.3,
+     "crest": 16.8,
+     "seconds": 1.45,
+     "attack_ms": 200,
+     "lows_peak_after_ms": 155,
+     "lows_last_ms": 265
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/gg_magic_burst.wav": [
+     "an explosion 0.36",
+     "a fire explosion 0.35",
+     "a punch 0.32"
+    ]
+   }
   },
   {
    "id": "sort-ringout2-5",
@@ -27508,7 +27608,32 @@
    "files": [
     "study/masterclass/out/sfx/ringout2/gg_explosion_impact.wav"
    ],
-   "source": "chat 2026-12-11"
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/gg_explosion_impact.wav": {
+     "sub": -4.2,
+     "body": -5.2,
+     "lowmid": -9.9,
+     "mid": -9.2,
+     "high": -10.3,
+     "sub_minus_body": 1.1,
+     "body_minus_mid": 4.0,
+     "over_2k_pct": 14.1,
+     "low_tone": -5.9,
+     "crest": 15.9,
+     "seconds": 1.95,
+     "attack_ms": 85,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 75
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/gg_explosion_impact.wav": [
+     "an explosion 0.44",
+     "a fire explosion 0.41",
+     "a deep boom 0.24"
+    ]
+   }
   },
   {
    "id": "sort-ringout2-6",
@@ -27524,7 +27649,32 @@
    "files": [
     "study/masterclass/out/sfx/ringout2/confetti_explode02.wav"
    ],
-   "source": "chat 2026-12-11"
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/confetti_explode02.wav": {
+     "sub": -11.9,
+     "body": -5.3,
+     "lowmid": -4.8,
+     "mid": -6.6,
+     "high": -10.3,
+     "sub_minus_body": -6.6,
+     "body_minus_mid": 1.4,
+     "over_2k_pct": 14.8,
+     "low_tone": -3.6,
+     "crest": 21.9,
+     "seconds": 1.74,
+     "attack_ms": 10,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 15
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/confetti_explode02.wav": [
+     "a fire explosion 0.44",
+     "an explosion 0.36",
+     "thunder 0.17"
+    ]
+   }
   },
   {
    "id": "sort-ringout2-7",
@@ -27540,7 +27690,32 @@
    "files": [
     "study/masterclass/out/sfx/ringout2/anime_impact_noise1.wav"
    ],
-   "source": "chat 2026-12-11"
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/anime_impact_noise1.wav": {
+     "sub": -5.0,
+     "body": -6.9,
+     "lowmid": -6.6,
+     "mid": -9.2,
+     "high": -8.4,
+     "sub_minus_body": 1.8,
+     "body_minus_mid": 2.3,
+     "over_2k_pct": 17.7,
+     "low_tone": -5.4,
+     "crest": 11.9,
+     "seconds": 2.64,
+     "attack_ms": 680,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 25
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/anime_impact_noise1.wav": [
+     "a fire explosion 0.45",
+     "an explosion 0.44",
+     "a punch 0.28"
+    ]
+   }
   },
   {
    "id": "sort-ringout2-8",
@@ -27556,7 +27731,32 @@
    "files": [
     "study/masterclass/out/sfx/ringout2/pse_synth_sparkle_burst1.wav"
    ],
-   "source": "chat 2026-12-11"
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/pse_synth_sparkle_burst1.wav": {
+     "sub": -27.2,
+     "body": -43.3,
+     "lowmid": -52.5,
+     "mid": -13.5,
+     "high": -0.2,
+     "sub_minus_body": 16.1,
+     "body_minus_mid": -29.8,
+     "over_2k_pct": 95.3,
+     "low_tone": -18.8,
+     "crest": 20.2,
+     "seconds": 0.81,
+     "attack_ms": 5,
+     "lows_peak_after_ms": 5,
+     "lows_last_ms": 35
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/pse_synth_sparkle_burst1.wav": [
+     "an electric zap 0.28",
+     "a musical note 0.27",
+     "a bell or chime 0.26"
+    ]
+   }
   },
   {
    "id": "sort-ringout2-9",
@@ -27572,7 +27772,32 @@
    "files": [
     "study/masterclass/out/sfx/ringout2/gg_ground_slam_lightning.wav"
    ],
-   "source": "chat 2026-12-11"
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/gg_ground_slam_lightning.wav": {
+     "sub": -2.1,
+     "body": -6.6,
+     "lowmid": -11.1,
+     "mid": -13.3,
+     "high": -14.6,
+     "sub_minus_body": 4.5,
+     "body_minus_mid": 6.7,
+     "over_2k_pct": 4.9,
+     "low_tone": -8.0,
+     "crest": 10.4,
+     "seconds": 2.47,
+     "attack_ms": 695,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 430
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/gg_ground_slam_lightning.wav": [
+     "a fire explosion 0.41",
+     "an explosion 0.31",
+     "a heavy body blow 0.25"
+    ]
+   }
   },
   {
    "id": "sort-ringout2-10",
@@ -27588,7 +27813,32 @@
    "files": [
     "study/masterclass/out/sfx/ringout2/magic_fire_small_hard_explosion.wav"
    ],
-   "source": "chat 2026-12-11"
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/magic_fire_small_hard_explosion.wav": {
+     "sub": -6.6,
+     "body": -4.3,
+     "lowmid": -7.9,
+     "mid": -9.6,
+     "high": -8.5,
+     "sub_minus_body": -2.3,
+     "body_minus_mid": 5.3,
+     "over_2k_pct": 18.5,
+     "low_tone": -4.5,
+     "crest": 13.4,
+     "seconds": 3.2,
+     "attack_ms": 200,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 115
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/magic_fire_small_hard_explosion.wav": [
+     "a fire explosion 0.49",
+     "an explosion 0.41",
+     "a punch 0.24"
+    ]
+   }
   },
   {
    "id": "sort-ringout2-11",
@@ -27604,7 +27854,32 @@
    "files": [
     "study/masterclass/out/sfx/ringout2/pse_magic_glow_bursts9.wav"
    ],
-   "source": "chat 2026-12-11"
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/pse_magic_glow_bursts9.wav": {
+     "sub": -5.1,
+     "body": -1.7,
+     "lowmid": -19.0,
+     "mid": -41.7,
+     "high": -64.3,
+     "sub_minus_body": -3.4,
+     "body_minus_mid": 40.0,
+     "over_2k_pct": 0.0,
+     "low_tone": -9.5,
+     "crest": 17.8,
+     "seconds": 1.2,
+     "attack_ms": 280,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 40
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/pse_magic_glow_bursts9.wav": [
+     "a whoosh 0.22",
+     "a deep boom 0.14",
+     "a heavy body blow 0.07"
+    ]
+   }
   },
   {
    "id": "sort-ringout2-12",
@@ -27620,7 +27895,32 @@
    "files": [
     "study/masterclass/out/sfx/ringout2/pse_energy_blasts4.wav"
    ],
-   "source": "chat 2026-12-11"
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/pse_energy_blasts4.wav": {
+     "sub": -11.0,
+     "body": -10.2,
+     "lowmid": -9.5,
+     "mid": -7.2,
+     "high": -2.8,
+     "sub_minus_body": -0.8,
+     "body_minus_mid": -3.0,
+     "over_2k_pct": 58.0,
+     "low_tone": -5.1,
+     "crest": 17.5,
+     "seconds": 2.47,
+     "attack_ms": 100,
+     "lows_peak_after_ms": 870,
+     "lows_last_ms": 170
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/pse_energy_blasts4.wav": [
+     "an electric zap 0.44",
+     "a fire explosion 0.37",
+     "an explosion 0.29"
+    ]
+   }
   },
   {
    "id": "sort-ringout2-13",
@@ -27636,7 +27936,32 @@
    "files": [
     "study/masterclass/out/sfx/ringout2/bw_magic_projection_new.wav"
    ],
-   "source": "chat 2026-12-11"
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/bw_magic_projection_new.wav": {
+     "sub": -4.0,
+     "body": -6.7,
+     "lowmid": -10.7,
+     "mid": -8.9,
+     "high": -7.6,
+     "sub_minus_body": 2.7,
+     "body_minus_mid": 2.2,
+     "over_2k_pct": 23.8,
+     "low_tone": -7.8,
+     "crest": 15.7,
+     "seconds": 3.17,
+     "attack_ms": 2145,
+     "lows_peak_after_ms": -110,
+     "lows_last_ms": 275
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/bw_magic_projection_new.wav": [
+     "a punch 0.43",
+     "an explosion 0.41",
+     "an electric zap 0.37"
+    ]
+   }
   },
   {
    "id": "sort-ringout2-14",
@@ -27652,7 +27977,32 @@
    "files": [
     "study/masterclass/out/sfx/ringout2/magic_explosion_arty.wav"
    ],
-   "source": "chat 2026-12-11"
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/magic_explosion_arty.wav": {
+     "sub": -4.7,
+     "body": -3.5,
+     "lowmid": -10.4,
+     "mid": -11.0,
+     "high": -13.8,
+     "sub_minus_body": -1.2,
+     "body_minus_mid": 7.5,
+     "over_2k_pct": 6.7,
+     "low_tone": -7.0,
+     "crest": 12.9,
+     "seconds": 2.22,
+     "attack_ms": 75,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 2000
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/magic_explosion_arty.wav": [
+     "a fire explosion 0.40",
+     "an explosion 0.37",
+     "a punch 0.30"
+    ]
+   }
   },
   {
    "id": "sort-ringout2-15",
@@ -27668,7 +28018,32 @@
    "files": [
     "study/masterclass/out/sfx/ringout2/star_shine.wav"
    ],
-   "source": "chat 2026-12-11"
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/star_shine.wav": {
+     "sub": -43.2,
+     "body": -35.9,
+     "lowmid": -24.1,
+     "mid": -8.4,
+     "high": -0.7,
+     "sub_minus_body": -7.3,
+     "body_minus_mid": -27.5,
+     "over_2k_pct": 96.2,
+     "low_tone": -3.3,
+     "crest": 16.2,
+     "seconds": 1.9,
+     "attack_ms": 340,
+     "lows_peak_after_ms": -125,
+     "lows_last_ms": 590
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/star_shine.wav": [
+     "an electric zap 0.42",
+     "a punch 0.30",
+     "an explosion 0.20"
+    ]
+   }
   },
   {
    "id": "sort-ringout2-16",
@@ -27684,7 +28059,32 @@
    "files": [
     "study/masterclass/out/sfx/ringout2/galaxy_star_burst.wav"
    ],
-   "source": "chat 2026-12-11"
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/galaxy_star_burst.wav": {
+     "sub": -15.4,
+     "body": -4.7,
+     "lowmid": -5.5,
+     "mid": -5.1,
+     "high": -13.8,
+     "sub_minus_body": -10.7,
+     "body_minus_mid": 0.4,
+     "over_2k_pct": 19.3,
+     "low_tone": -3.3,
+     "crest": 13.4,
+     "seconds": 3.17,
+     "attack_ms": 10,
+     "lows_peak_after_ms": 1240,
+     "lows_last_ms": 410
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/galaxy_star_burst.wav": [
+     "an explosion 0.55",
+     "a fire explosion 0.51",
+     "a deep boom 0.30"
+    ]
+   }
   },
   {
    "id": "sort-ringout2-17",
@@ -27700,7 +28100,32 @@
    "files": [
     "study/masterclass/out/sfx/ringout2/magic_heavy_explosion_scifi.wav"
    ],
-   "source": "chat 2026-12-11"
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/magic_heavy_explosion_scifi.wav": {
+     "sub": -4.0,
+     "body": -3.7,
+     "lowmid": -13.3,
+     "mid": -12.7,
+     "high": -11.2,
+     "sub_minus_body": -0.4,
+     "body_minus_mid": 9.0,
+     "over_2k_pct": 9.9,
+     "low_tone": -9.4,
+     "crest": 11.2,
+     "seconds": 3.18,
+     "attack_ms": 975,
+     "lows_peak_after_ms": -250,
+     "lows_last_ms": 770
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/magic_heavy_explosion_scifi.wav": [
+     "a fire explosion 0.54",
+     "an explosion 0.48",
+     "a deep boom 0.29"
+    ]
+   }
   },
   {
    "id": "sort-ringout2-18",
@@ -27716,7 +28141,32 @@
    "files": [
     "study/masterclass/out/sfx/ringout2/pse_magic_burst5.wav"
    ],
-   "source": "chat 2026-12-11"
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/pse_magic_burst5.wav": {
+     "sub": -7.0,
+     "body": -4.6,
+     "lowmid": -8.6,
+     "mid": -9.8,
+     "high": -6.8,
+     "sub_minus_body": -2.4,
+     "body_minus_mid": 5.3,
+     "over_2k_pct": 25.9,
+     "low_tone": -4.1,
+     "crest": 19.9,
+     "seconds": 1.68,
+     "attack_ms": 80,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 210
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/pse_magic_burst5.wav": [
+     "a punch 0.45",
+     "an electric zap 0.30",
+     "an explosion 0.29"
+    ]
+   }
   },
   {
    "id": "sort-ringout2-19",
@@ -27732,7 +28182,32 @@
    "files": [
     "study/masterclass/out/sfx/ringout2/energy_explosion.wav"
    ],
-   "source": "chat 2026-12-11"
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/energy_explosion.wav": {
+     "sub": -0.6,
+     "body": -10.5,
+     "lowmid": -15.9,
+     "mid": -18.0,
+     "high": -20.6,
+     "sub_minus_body": 9.9,
+     "body_minus_mid": 7.5,
+     "over_2k_pct": 1.2,
+     "low_tone": -14.6,
+     "crest": 7.9,
+     "seconds": 2.64,
+     "attack_ms": 1420,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 280
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/energy_explosion.wav": [
+     "a fire explosion 0.56",
+     "an explosion 0.48",
+     "a deep boom 0.37"
+    ]
+   }
   },
   {
    "id": "sort-ringout2-20",
@@ -27748,7 +28223,32 @@
    "files": [
     "study/masterclass/out/sfx/ringout2/pse_magic_burst2.wav"
    ],
-   "source": "chat 2026-12-11"
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/pse_magic_burst2.wav": {
+     "sub": -4.7,
+     "body": -5.2,
+     "lowmid": -9.4,
+     "mid": -9.7,
+     "high": -8.6,
+     "sub_minus_body": 0.5,
+     "body_minus_mid": 4.5,
+     "over_2k_pct": 20.1,
+     "low_tone": -6.0,
+     "crest": 18.0,
+     "seconds": 1.64,
+     "attack_ms": 25,
+     "lows_peak_after_ms": 5,
+     "lows_last_ms": 290
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/pse_magic_burst2.wav": [
+     "a punch 0.50",
+     "an explosion 0.46",
+     "a deep boom 0.38"
+    ]
+   }
   },
   {
    "id": "sort-ringout2-21",
@@ -27764,7 +28264,32 @@
    "files": [
     "study/masterclass/out/sfx/ringout2/ax_fireworks_explosion.wav"
    ],
-   "source": "chat 2026-12-11"
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/ax_fireworks_explosion.wav": {
+     "sub": -9.2,
+     "body": -3.7,
+     "lowmid": -7.3,
+     "mid": -6.9,
+     "high": -12.3,
+     "sub_minus_body": -5.5,
+     "body_minus_mid": 3.2,
+     "over_2k_pct": 12.3,
+     "low_tone": -4.0,
+     "crest": 15.8,
+     "seconds": 2.81,
+     "attack_ms": 660,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 365
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/ax_fireworks_explosion.wav": [
+     "a fire explosion 0.56",
+     "an explosion 0.51",
+     "a deep boom 0.30"
+    ]
+   }
   },
   {
    "id": "sort-ringout2-22",
@@ -27780,7 +28305,32 @@
    "files": [
     "study/masterclass/out/sfx/ringout2/grenade_explosion_scifi_energy.wav"
    ],
-   "source": "chat 2026-12-11"
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/grenade_explosion_scifi_energy.wav": {
+     "sub": -1.8,
+     "body": -5.5,
+     "lowmid": -13.1,
+     "mid": -19.3,
+     "high": -22.7,
+     "sub_minus_body": 3.7,
+     "body_minus_mid": 13.8,
+     "over_2k_pct": 0.8,
+     "low_tone": -9.4,
+     "crest": 10.2,
+     "seconds": 2.08,
+     "attack_ms": 100,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 1030
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/grenade_explosion_scifi_energy.wav": [
+     "a fire explosion 0.41",
+     "an explosion 0.41",
+     "a deep boom 0.32"
+    ]
+   }
   },
   {
    "id": "sort-ringout2-23",
@@ -27796,7 +28346,32 @@
    "files": [
     "study/masterclass/out/sfx/ringout2/gg_magic_energy_charge_burst.wav"
    ],
-   "source": "chat 2026-12-11"
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/gg_magic_energy_charge_burst.wav": {
+     "sub": -5.1,
+     "body": -4.0,
+     "lowmid": -10.0,
+     "mid": -12.8,
+     "high": -8.4,
+     "sub_minus_body": -1.1,
+     "body_minus_mid": 8.8,
+     "over_2k_pct": 16.3,
+     "low_tone": -9.3,
+     "crest": 13.5,
+     "seconds": 1.96,
+     "attack_ms": 460,
+     "lows_peak_after_ms": 45,
+     "lows_last_ms": 90
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/gg_magic_energy_charge_burst.wav": [
+     "an electric zap 0.41",
+     "a punch 0.32",
+     "a wet splat 0.15"
+    ]
+   }
   },
   {
    "id": "sort-ringout2-24",
@@ -27812,7 +28387,32 @@
    "files": [
     "study/masterclass/out/sfx/ringout2/pse_synth_sparkle_burst2.wav"
    ],
-   "source": "chat 2026-12-11"
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/pse_synth_sparkle_burst2.wav": {
+     "sub": -39.3,
+     "body": -48.6,
+     "lowmid": -43.0,
+     "mid": -7.8,
+     "high": -0.8,
+     "sub_minus_body": 9.4,
+     "body_minus_mid": -40.9,
+     "over_2k_pct": 99.9,
+     "low_tone": -10.4,
+     "crest": 13.0,
+     "seconds": 0.65,
+     "attack_ms": 40,
+     "lows_peak_after_ms": -35,
+     "lows_last_ms": 40
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/pse_synth_sparkle_burst2.wav": [
+     "a bell or chime 0.30",
+     "ice or glass cracking 0.19",
+     "a punch 0.17"
+    ]
+   }
   },
   {
    "id": "sort-ringout2-25",
@@ -27828,7 +28428,32 @@
    "files": [
     "study/masterclass/out/sfx/ringout2/elimination_redcurson.wav"
    ],
-   "source": "chat 2026-12-11"
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/elimination_redcurson.wav": {
+     "sub": -4.7,
+     "body": -4.3,
+     "lowmid": -11.1,
+     "mid": -11.0,
+     "high": -8.7,
+     "sub_minus_body": -0.4,
+     "body_minus_mid": 6.7,
+     "over_2k_pct": 16.3,
+     "low_tone": -6.3,
+     "crest": 14.0,
+     "seconds": 0.89,
+     "attack_ms": 30,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 200
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/elimination_redcurson.wav": [
+     "an explosion 0.37",
+     "a punch 0.35",
+     "a fire explosion 0.30"
+    ]
+   }
   },
   {
    "id": "sort-ringout2-26",
@@ -27844,7 +28469,32 @@
    "files": [
     "study/masterclass/out/sfx/ringout2/aether_magic_explosion.wav"
    ],
-   "source": "chat 2026-12-11"
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/aether_magic_explosion.wav": {
+     "sub": -2.3,
+     "body": -7.2,
+     "lowmid": -11.9,
+     "mid": -10.1,
+     "high": -12.7,
+     "sub_minus_body": 4.9,
+     "body_minus_mid": 2.9,
+     "over_2k_pct": 10.1,
+     "low_tone": -8.1,
+     "crest": 14.4,
+     "seconds": 3.13,
+     "attack_ms": 2085,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 130
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/aether_magic_explosion.wav": [
+     "a fire explosion 0.55",
+     "an explosion 0.51",
+     "a deep boom 0.28"
+    ]
+   }
   },
   {
    "id": "sort-ringout2-27",
@@ -27860,7 +28510,32 @@
    "files": [
     "study/masterclass/out/sfx/ringout2/gg_wind_burst_shockwave.wav"
    ],
-   "source": "chat 2026-12-11"
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/gg_wind_burst_shockwave.wav": {
+     "sub": -3.5,
+     "body": -5.7,
+     "lowmid": -9.7,
+     "mid": -10.7,
+     "high": -10.4,
+     "sub_minus_body": 2.3,
+     "body_minus_mid": 5.0,
+     "over_2k_pct": 9.6,
+     "low_tone": -5.2,
+     "crest": 18.1,
+     "seconds": 1.53,
+     "attack_ms": 305,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 145
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/gg_wind_burst_shockwave.wav": [
+     "a fire explosion 0.36",
+     "a punch 0.33",
+     "an explosion 0.31"
+    ]
+   }
   },
   {
    "id": "sort-ringout2-28",
@@ -27876,7 +28551,32 @@
    "files": [
     "study/masterclass/out/sfx/ringout2/shooting_star_gravity.wav"
    ],
-   "source": "chat 2026-12-11"
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/shooting_star_gravity.wav": {
+     "sub": -7.1,
+     "body": -5.1,
+     "lowmid": -4.8,
+     "mid": -9.2,
+     "high": -13.5,
+     "sub_minus_body": -2.0,
+     "body_minus_mid": 4.1,
+     "over_2k_pct": 8.4,
+     "low_tone": -3.5,
+     "crest": 17.1,
+     "seconds": 2.16,
+     "attack_ms": 525,
+     "lows_peak_after_ms": -90,
+     "lows_last_ms": 285
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/shooting_star_gravity.wav": [
+     "a fire explosion 0.42",
+     "an explosion 0.27",
+     "a drum 0.18"
+    ]
+   }
   },
   {
    "id": "sort-ringout2-29",
@@ -27892,7 +28592,32 @@
    "files": [
     "study/masterclass/out/sfx/ringout2/big_magic_explosion.wav"
    ],
-   "source": "chat 2026-12-11"
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/big_magic_explosion.wav": {
+     "sub": -3.9,
+     "body": -3.8,
+     "lowmid": -9.9,
+     "mid": -14.4,
+     "high": -14.2,
+     "sub_minus_body": -0.0,
+     "body_minus_mid": 10.5,
+     "over_2k_pct": 4.9,
+     "low_tone": -6.3,
+     "crest": 12.5,
+     "seconds": 1.99,
+     "attack_ms": 405,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 585
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/big_magic_explosion.wav": [
+     "an explosion 0.51",
+     "a fire explosion 0.46",
+     "a deep boom 0.39"
+    ]
+   }
   },
   {
    "id": "sort-ringout2-30",
@@ -27908,7 +28633,32 @@
    "files": [
     "study/masterclass/out/sfx/ringout2/sparkle_impact1.wav"
    ],
-   "source": "chat 2026-12-11"
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/sparkle_impact1.wav": {
+     "sub": -3.3,
+     "body": -8.3,
+     "lowmid": -11.4,
+     "mid": -8.7,
+     "high": -7.5,
+     "sub_minus_body": 5.0,
+     "body_minus_mid": 0.4,
+     "over_2k_pct": 24.5,
+     "low_tone": -7.8,
+     "crest": 15.0,
+     "seconds": 1.17,
+     "attack_ms": 5,
+     "lows_peak_after_ms": 400,
+     "lows_last_ms": 175
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/sparkle_impact1.wav": [
+     "a punch 0.47",
+     "an explosion 0.45",
+     "a fire explosion 0.39"
+    ]
+   }
   },
   {
    "id": "sort-ringout2-31",
@@ -27924,7 +28674,32 @@
    "files": [
     "study/masterclass/out/sfx/ringout2/gg_magic_burst_hit.wav"
    ],
-   "source": "chat 2026-12-11"
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/gg_magic_burst_hit.wav": {
+     "sub": -1.9,
+     "body": -5.9,
+     "lowmid": -13.9,
+     "mid": -16.9,
+     "high": -14.8,
+     "sub_minus_body": 4.0,
+     "body_minus_mid": 11.0,
+     "over_2k_pct": 3.8,
+     "low_tone": -9.8,
+     "crest": 15.2,
+     "seconds": 1.11,
+     "attack_ms": 60,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 40
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/gg_magic_burst_hit.wav": [
+     "a punch 0.50",
+     "an electric zap 0.45",
+     "a heavy body blow 0.32"
+    ]
+   }
   },
   {
    "id": "sort-ringout2-32",
@@ -27940,7 +28715,32 @@
    "files": [
     "study/masterclass/out/sfx/ringout2/shooting_star.wav"
    ],
-   "source": "chat 2026-12-11"
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/shooting_star.wav": {
+     "sub": -59.7,
+     "body": -51.8,
+     "lowmid": -38.2,
+     "mid": -14.4,
+     "high": -0.2,
+     "sub_minus_body": -7.9,
+     "body_minus_mid": -37.5,
+     "over_2k_pct": 100.0,
+     "low_tone": -4.1,
+     "crest": 16.1,
+     "seconds": 1.13,
+     "attack_ms": 280,
+     "lows_peak_after_ms": 225,
+     "lows_last_ms": 325
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/shooting_star.wav": [
+     "an electric zap 0.19",
+     "ice or glass cracking 0.10",
+     "a whoosh 0.08"
+    ]
+   }
   },
   {
    "id": "sort-ringout2-33",
@@ -27956,7 +28756,32 @@
    "files": [
     "study/masterclass/out/sfx/ringout2/anime_shine.wav"
    ],
-   "source": "chat 2026-12-11"
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/anime_shine.wav": {
+     "sub": -26.0,
+     "body": -26.9,
+     "lowmid": -16.2,
+     "mid": -1.2,
+     "high": -6.8,
+     "sub_minus_body": 0.9,
+     "body_minus_mid": -25.7,
+     "over_2k_pct": 83.9,
+     "low_tone": -8.0,
+     "crest": 16.4,
+     "seconds": 2.78,
+     "attack_ms": 30,
+     "lows_peak_after_ms": -20,
+     "lows_last_ms": 80
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/anime_shine.wav": [
+     "an explosion 0.14",
+     "a whoosh 0.12",
+     "a heavy body blow 0.10"
+    ]
+   }
   },
   {
    "id": "sort-ringout2-34",
@@ -27972,7 +28797,32 @@
    "files": [
     "study/masterclass/out/sfx/ringout2/launch_star_blast.wav"
    ],
-   "source": "chat 2026-12-11"
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/launch_star_blast.wav": {
+     "sub": -5.6,
+     "body": -2.9,
+     "lowmid": -9.3,
+     "mid": -10.6,
+     "high": -20.4,
+     "sub_minus_body": -2.7,
+     "body_minus_mid": 7.7,
+     "over_2k_pct": 3.1,
+     "low_tone": -5.1,
+     "crest": 13.9,
+     "seconds": 2.41,
+     "attack_ms": 330,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 650
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/launch_star_blast.wav": [
+     "a fire explosion 0.37",
+     "an explosion 0.34",
+     "a punch 0.23"
+    ]
+   }
   },
   {
    "id": "sort-ringout2-35",
@@ -27988,7 +28838,32 @@
    "files": [
     "study/masterclass/out/sfx/ringout2/firework_explode.wav"
    ],
-   "source": "chat 2026-12-11"
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/firework_explode.wav": {
+     "sub": -33.2,
+     "body": -7.2,
+     "lowmid": -2.4,
+     "mid": -7.8,
+     "high": -11.5,
+     "sub_minus_body": -26.0,
+     "body_minus_mid": 0.6,
+     "over_2k_pct": 12.5,
+     "low_tone": -7.9,
+     "crest": 21.9,
+     "seconds": 2.84,
+     "attack_ms": 5,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 60
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/firework_explode.wav": [
+     "a fire explosion 0.34",
+     "an explosion 0.31",
+     "a whoosh 0.23"
+    ]
+   }
   },
   {
    "id": "sort-ringout2-36",
@@ -28004,7 +28879,32 @@
    "files": [
     "study/masterclass/out/sfx/ringout2/gg_star_glint.wav"
    ],
-   "source": "chat 2026-12-11"
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/gg_star_glint.wav": {
+     "sub": -3.5,
+     "body": -7.0,
+     "lowmid": -9.3,
+     "mid": -10.7,
+     "high": -8.1,
+     "sub_minus_body": 3.5,
+     "body_minus_mid": 3.7,
+     "over_2k_pct": 17.5,
+     "low_tone": -6.1,
+     "crest": 17.2,
+     "seconds": 2.01,
+     "attack_ms": 220,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 210
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/gg_star_glint.wav": [
+     "a punch 0.44",
+     "an explosion 0.43",
+     "an electric zap 0.42"
+    ]
+   }
   },
   {
    "id": "sort-ringout2-37",
@@ -28020,7 +28920,32 @@
    "files": [
     "study/masterclass/out/sfx/ringout2/pse_magic_burst1.wav"
    ],
-   "source": "chat 2026-12-11"
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/pse_magic_burst1.wav": {
+     "sub": -4.7,
+     "body": -6.1,
+     "lowmid": -8.7,
+     "mid": -8.8,
+     "high": -8.1,
+     "sub_minus_body": 1.4,
+     "body_minus_mid": 2.7,
+     "over_2k_pct": 24.4,
+     "low_tone": -5.6,
+     "crest": 16.8,
+     "seconds": 1.99,
+     "attack_ms": 80,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 215
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/pse_magic_burst1.wav": [
+     "a punch 0.51",
+     "an electric zap 0.37",
+     "a drum 0.35"
+    ]
+   }
   },
   {
    "id": "sort-ringout2-38",
@@ -28036,7 +28961,32 @@
    "files": [
     "study/masterclass/out/sfx/ringout2/sparkle_impact2.wav"
    ],
-   "source": "chat 2026-12-11"
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/sparkle_impact2.wav": {
+     "sub": -3.3,
+     "body": -8.3,
+     "lowmid": -11.4,
+     "mid": -8.7,
+     "high": -7.6,
+     "sub_minus_body": 5.0,
+     "body_minus_mid": 0.4,
+     "over_2k_pct": 24.5,
+     "low_tone": -7.8,
+     "crest": 15.0,
+     "seconds": 1.17,
+     "attack_ms": 5,
+     "lows_peak_after_ms": 400,
+     "lows_last_ms": 175
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/sparkle_impact2.wav": [
+     "a punch 0.48",
+     "an explosion 0.47",
+     "a fire explosion 0.40"
+    ]
+   }
   },
   {
    "id": "sort-ringout2-39",
@@ -28052,7 +29002,32 @@
    "files": [
     "study/masterclass/out/sfx/ringout2/shimmer_impact.wav"
    ],
-   "source": "chat 2026-12-11"
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/shimmer_impact.wav": {
+     "sub": -29.3,
+     "body": -16.4,
+     "lowmid": -3.7,
+     "mid": -5.0,
+     "high": -6.3,
+     "sub_minus_body": -12.9,
+     "body_minus_mid": -11.4,
+     "over_2k_pct": 26.5,
+     "low_tone": -3.2,
+     "crest": 20.7,
+     "seconds": 1.6,
+     "attack_ms": 75,
+     "lows_peak_after_ms": -70,
+     "lows_last_ms": 115
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/shimmer_impact.wav": [
+     "a drum 0.35",
+     "a punch 0.32",
+     "an explosion 0.26"
+    ]
+   }
   },
   {
    "id": "sort-ringout2-40",
@@ -28068,7 +29043,32 @@
    "files": [
     "study/masterclass/out/sfx/ringout2/gg_energy_orb_blast1.wav"
    ],
-   "source": "chat 2026-12-11"
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/gg_energy_orb_blast1.wav": {
+     "sub": -1.7,
+     "body": -6.7,
+     "lowmid": -11.8,
+     "mid": -16.0,
+     "high": -17.4,
+     "sub_minus_body": 5.0,
+     "body_minus_mid": 9.3,
+     "over_2k_pct": 2.7,
+     "low_tone": -9.5,
+     "crest": 13.7,
+     "seconds": 2.65,
+     "attack_ms": 365,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 150
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/gg_energy_orb_blast1.wav": [
+     "an explosion 0.47",
+     "a fire explosion 0.45",
+     "a deep boom 0.43"
+    ]
+   }
   },
   {
    "id": "sort-ringout2-41",
@@ -28084,7 +29084,32 @@
    "files": [
     "study/masterclass/out/sfx/ringout2/gg_shockwave_impact2.wav"
    ],
-   "source": "chat 2026-12-11"
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/gg_shockwave_impact2.wav": {
+     "sub": -3.4,
+     "body": -6.0,
+     "lowmid": -9.6,
+     "mid": -9.2,
+     "high": -12.1,
+     "sub_minus_body": 2.6,
+     "body_minus_mid": 3.2,
+     "over_2k_pct": 11.0,
+     "low_tone": -6.1,
+     "crest": 15.6,
+     "seconds": 1.88,
+     "attack_ms": 115,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 380
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/gg_shockwave_impact2.wav": [
+     "a fire explosion 0.37",
+     "a punch 0.31",
+     "an explosion 0.31"
+    ]
+   }
   },
   {
    "id": "brzup1-1",
@@ -28099,6 +29124,38 @@
    "reading": [],
    "files": [
     "out/sfx/brzup1/u105007260947549.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "brzup1-2",
+   "date": "2026-12-11",
+   "verdict": "good",
+   "theme": "bruiser_up_hit",
+   "rung": "brzup1",
+   "kind": "single",
+   "sure": true,
+   "what": "JunHit3 (roboloc2200) 105305174628865",
+   "words": "very good",
+   "reading": [],
+   "files": [
+    "out/sfx/brzup1/u105305174628865.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "brzup1-3",
+   "date": "2026-12-11",
+   "verdict": "bad",
+   "theme": "bruiser_up_hit",
+   "rung": "brzup1",
+   "kind": "single",
+   "sure": true,
+   "what": "Anime Punch cut (A_I30K) 127192183612713",
+   "words": null,
+   "reading": [],
+   "files": [
+    "out/sfx/brzup1/u127192183612713.wav"
    ],
    "source": "chat 2026-12-11"
   }
@@ -28485,15 +29542,6 @@
    "about": "brzup1 sorting round (Bruiser uppercut hit, 12 sounds)",
    "expect": "2 to 4 good, mostly the heavier GleonoffG-style blows; thin or cartoon ones bad",
    "why": "taste score top 12 of 41; owner's earlier good punches were heavy dry thumps",
-   "outcome": null,
-   "right": null
-  },
-  {
-   "n": 37,
-   "date": "2026-12-11",
-   "about": "sort ringout3: the ring-out sound, 42 shine-with-impact library sounds (GleonoffG shine/glints/heavy hits, BWMixezz prism and melee hits, crit/perfect/special hits, parries, KO hits, metal rings, bat hits), round 2's five oks as anchors, 6 s each",
-   "expect": "good: sounds that are a hit and a bright ring at once (gg_shine_burst, bw_prismblow_end, crit_hit_wanderer, special_hit_06, heavy_hit_ko, parry_fx1, pse_anvil_ring1); bad: glints alone (gg_glint1-4), plain body hits with no shine (fp_hit_body, bw_melee_hit3), bat hits, and the bonk",
-   "why": "owner: 'more like a SHINE sound with impact, like super smash'; round 2's oks were bw_prismblow_end (a prism ring + hit) and the start of a hard explosion",
    "outcome": null,
    "right": null
   }

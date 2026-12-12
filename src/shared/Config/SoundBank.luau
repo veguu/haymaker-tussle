@@ -298,12 +298,15 @@ local SoundBank: { [string]: Entry } = {
 		name = "HT skill_ready",
 		creator = "Haymaker Tussle (synthesised, make_ui_sounds.py)",
 	},
-	-- ko: the standing count falls
+	-- ko: a player is counted out of the round (RingOutSoundController, flat, once per batch).
+	-- The owner's pick, 2026-12-11, round ringout3 (design/sound_ringout_plan.md): "crit_hit" marked good,
+	-- after asking for "a SHINE sound with impact, like super smash". Its louder twin "critical-hit-sounds-
+	-- effect-Loud" (135698842254153) was also good but "good for a gun game, not sounds for a battle".
 	["ring_out"] = {
-		takes = { { id = 117168801692223, length = 0.18, start = 0, volume = 0.22 } },
+		takes = { { id = 109324530741350, length = 0.93, start = 0, volume = 0.5 } },
 		looped = false,
-		name = "HT ring_out",
-		creator = "Haymaker Tussle (synthesised, make_ui_sounds.py)",
+		name = "crit_hit",
+		creator = "f0Iys",
 	},
 	-- the last-players popup, 5
 	["last_5"] = {
