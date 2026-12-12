@@ -594,7 +594,7 @@ local function duckMusic()
 end
 
 -- M8a, the launched state: speed streaks while your own fighter flies. Each streak is its own thin needle (VFX
--- Studio no. 1753) born at a random angle in the screen's outer band, pointing at the centre, shooting outward and
+-- Studio no. 1921, one solid sharp spindle) born at a random angle in the screen's outer band, pointing at the centre, shooting outward and
 -- fading within a quarter second; more of them the faster you fly. The middle of the screen stays clear.
 -- (The first version stamped one ring texture over the screen; the owner: "it looks so cheaply made".)
 type Streak = {
