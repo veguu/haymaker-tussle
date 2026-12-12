@@ -1197,8 +1197,10 @@ local function flipTrap(character: Model, root: BasePart, look: Vector3)
 		return any
 	end)
 
-	-- Each bomb goes off when its fuse has burnt down: its blast, and its own sound at it, cutting the last one's tail.
-	local lastSound: Sound? = nil
+	-- Each bomb goes off when its fuse has burnt down: its blast. ONE sound carries all three (the owner, 2026-12-11: never
+	-- match the sound to the combat timings; a bang per bomb with cutoffs read as drums), started by the first bomb that
+	-- goes off and left to ring.
+	local sounded = false
 	for index = 1, cfg.Pops do
 		later(BombDrop.bangAt(cfg, index), function()
 			local bomb = laid[index]
@@ -1210,8 +1212,10 @@ local function flipTrap(character: Model, root: BasePart, look: Vector3)
 			local row = Vector3.new(from.X, bottom, from.Z) + across * BombDrop.across(cfg, index)
 			remove(bomb)
 			bombBlast(row + UP * (bombs.Size / 2), floorY)
-			Sfx.fadeOut(lastSound, 0.08)
-			lastSound = Sfx.play("trick_bomb", spot(CFrame.new(row + UP), 3.5), 0.04)
+			if not sounded then
+				sounded = true
+				Sfx.play("trick_bomb", spot(CFrame.new(row + UP), 3.5), 0.04)
+			end
 			if index == cfg.Pops and laidBombs[character] == laid then
 				laidBombs[character] = nil
 			end
