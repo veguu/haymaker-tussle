@@ -113,3 +113,12 @@ twobody: the fighter's left arm cuts 0.27 into the target's left arm at 173 (the
 
 Next: the props (wound 176+, floor X 186-205, flood 350-420, ember 380-470, the six Loose-* parts 384-450 with the target
 hidden from 384), the look channels, then splining.
+
+## The break, blocked (2026-12-12)
+
+`tools/cross_break.py 384` snaps the six Loose-* boxes onto the rig's parts on 384 (matrix difference 0), hides the rig's
+body from 384, sizes the loose head to the visible 1.2 cube, and hands the two wound strokes to Loose-Torso (a second
+Child Of, influences switched on 384). Falls keyed by hand with q_edit `obj` edits: head forward 384-404 (face down, one
+bounce rolling onto its back by 418, slide to 430); near (left) arm out 388-405, far arm 390-407; torso topples back off
+the legs 392-414; legs tip outward 398-418; bounces a quarter of the drop or less; all still by 442. Floor: rests at
+0.00-0.01; in-between dips of 0.04-0.06 left at 402-407 for the landing handles in splining.
