@@ -65,4 +65,19 @@ return {
 
 	-- M9's duck under a launch of your own fighter: down this many dB fast, held, then back
 	duck = { db = -3.5, downSeconds = 0.05, holdSeconds = 0.15, upSeconds = 0.5 },
+
+	-- M8a's launch streaks over the screen while your own fighter flies: VFX Studio no. 758 "ring pull 2", a 4x4
+	-- flipbook (cell = one frame's pixels, measured in Studio). Opacity from min at the launch speed to max at fullAt
+	-- times it; cover = the streak circle's width in screen widths
+	streaks = {
+		image = "rbxassetid://14057339637",
+		grid = 4,
+		cell = 256,
+		fps = 24,
+		strength = { min = 0.15, max = 0.3 },
+		fullAt = 2.5,
+		fadeIn = 0.08,
+		fadeOut = 0.25,
+		cover = 1.3,
+	},
 }

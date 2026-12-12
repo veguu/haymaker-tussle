@@ -592,23 +592,93 @@ local function duckMusic()
 	end
 end
 
+-- M8a, the launched state: speed streaks at the screen's edges while your own fighter flies (VFX Studio no. 758,
+-- a 4x4 flipbook of radial streaks round an empty centre, so the ring stays readable). Stronger the faster you fly.
+local streakGui: ScreenGui? = nil
+local streakImage: ImageLabel? = nil
+local streakStrength = 0 -- 0..1, eased toward the target each frame
+local streakClock = 0
+
+local function streakLabel(): ImageLabel
+	if streakImage and streakImage.Parent then
+		return streakImage
+	end
+	local s = Cfg.streaks
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "HT_LaunchStreaks"
+	gui.IgnoreGuiInset = true
+	gui.ResetOnSpawn = false
+	gui.DisplayOrder = 940
+	local image = Instance.new("ImageLabel")
+	image.BackgroundTransparency = 1
+	image.AnchorPoint = Vector2.new(0.5, 0.5)
+	image.Position = UDim2.fromScale(0.5, 0.5)
+	image.Size = UDim2.fromScale(s.cover, s.cover)
+	image.SizeConstraint = Enum.SizeConstraint.RelativeXX -- a circle of streaks, as wide as the screen
+	image.Image = s.image
+	image.ImageColor3 = Color3.new(1, 1, 1)
+	image.ImageRectSize = Vector2.new(s.cell, s.cell)
+	image.ImageTransparency = 1
+	image.Parent = gui
+	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	streakGui, streakImage = gui, image
+	return image
+end
+
+local function stepStreaks(dt: number, target: number)
+	local s = Cfg.streaks
+	local rate = if target > streakStrength then 1 / s.fadeIn else 1 / s.fadeOut
+	if target > streakStrength then
+		streakStrength = math.min(target, streakStrength + dt * rate)
+	else
+		streakStrength = math.max(target, streakStrength - dt * rate)
+	end
+	if streakStrength <= 0 then
+		if streakGui then
+			streakGui.Enabled = false
+		end
+		return
+	end
+	local image = streakLabel()
+	if streakGui then
+		streakGui.Enabled = true
+	end
+	streakClock += dt
+	local frame = math.floor(streakClock * s.fps) % (s.grid * s.grid)
+	image.ImageRectOffset =
+		Vector2.new((frame % s.grid) * s.cell, math.floor(frame / s.grid) * s.cell)
+	image.ImageTransparency = 1 - streakStrength * s.strength.max
+end
+
 local function watchLaunches()
 	local launchSpeed = GameConfig.AirRecovery.LaunchMinSpeed
 	local wasLaunched = false
-	RunService.Heartbeat:Connect(function()
+	RunService.Heartbeat:Connect(function(dt: number)
 		local character = Players.LocalPlayer.Character
 		local root = rootOf(character)
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 		local launched = false
+		local flat = 0
 		if root and humanoid then
 			local v = root.AssemblyLinearVelocity
-			launched = humanoid.FloorMaterial == Enum.Material.Air
-				and v.X * v.X + v.Z * v.Z >= launchSpeed * launchSpeed
+			flat = math.sqrt(v.X * v.X + v.Z * v.Z)
+			launched = humanoid.FloorMaterial == Enum.Material.Air and flat >= launchSpeed
 		end
 		if launched and not wasLaunched then
 			duckMusic()
 		end
 		wasLaunched = launched
+		-- the streaks: weakest at the launch speed, full at Cfg.streaks.fullAt times it
+		local s = Cfg.streaks
+		local target = 0
+		if launched and settingOn("effects") then
+			local share = math.clamp((flat / launchSpeed - 1) / (s.fullAt - 1), 0, 1)
+			target = (s.strength.min + (s.strength.max - s.strength.min) * share) / s.strength.max
+		end
+		local ok, problem = pcall(stepStreaks, dt, target)
+		if not ok then
+			warn("launch streaks failed: " .. tostring(problem))
+		end
 	end)
 end
 

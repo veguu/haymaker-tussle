@@ -1123,6 +1123,6 @@ Everything below is on `combat-study`. The cameras are keyed in `animations/came
   - M7b, the finisher words, is dropped by question 7.
 - **Still to build after slice 3:**
   - M1, the opening: a keyed arena shot per map, which needs each map's geometry in Blender, and one ready move per kit.
-  - M8a's streaks, waiting on the owner for a texture: a white-on-black radial speed-lines frame, 1024 px, empty in its middle 60 %, 4 frames for a flicker.
+  - M8a's streaks: VFX Studio no. 758 "ring pull 2" (id 14057339637, 4x4 flipbook, radial streaks round an empty centre) is the candidate; judge its whole flipbook in Studio before building on it.
   - M8a's wind loop.
   - The Music volume control, which needs the new HUD's settings screen.
