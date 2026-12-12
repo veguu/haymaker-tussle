@@ -1200,9 +1200,9 @@ the phone feed).
 - **Q3. Player list. ANSWERED 2026-12-11 ("go with all your recommendations"): Roblox's player list is turned OFF
   from Starting to RoundOver and back on in the lobby.** The feed stays on the right; the "kept" branch is now only
   a note in section 2.
-- **Q4. Winner call. PARTLY ANSWERED 2026-12-11: a bots-only ending names the winning bot with its portrait.** That
-  part is in the plan (section 5.7). Still open: for a player, "NAME WINS!" with the winner's picture for 3 s, and
-  "YOU WIN!" on the winner's own screen: yes, or only the ROUND OVER strip as in the mock?
+- **Q4. Winner call. ANSWERED 2026-12-11: a bots-only ending names the winning bot with its portrait, and "Add
+  winner call" for players.** "NAME WINS!" with the winner's picture for 3 s, and "YOU WIN!" on the winner's own
+  screen, as section 5.7 describes.
 - **Q5. Voice lines.** Where are the four recorded lines? They are not in the vault or anywhere I searched on this
   PC. And do you want to record "three", "two", "one" and "tussle" for the count? (Still open. For now the count is
   sound only; that was a session's reading on 2026-12-11, not your pick, and question 1 of
