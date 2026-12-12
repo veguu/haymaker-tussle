@@ -59,6 +59,9 @@ for name, move in MOVES.items():
         lines.append("\t\town = true, -- no kit has this clip: Shared/ClipBuild plays it as it is")
     else:
         lines.append("\t\twhole = true, -- thrown on the run it keeps its legs")
+    if "carry" in clip:  # root motion taken out of the clip by its keying script: the game carries the root instead
+        lines.append("\t\t-- studs the root is carried forward along its facing at each frame, 60 a second (Core/RootCarry)")
+        lines.append(f"\t\tcarry = {{ {', '.join(f'{v:g}' for v in clip['carry'])} }},")
     lines.append("\t\tframes = {")
     for key in keys:
         f = round(key["t"] * 60)

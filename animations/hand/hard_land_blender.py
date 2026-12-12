@@ -316,14 +316,18 @@ SIZES = dict(r6_rig.SIZES, Head=(1.25, 1.25, 1.25))  # the R6 head mesh, not its
 CORNERS = [(x, y, z) for x in (-0.5, 0.5) for y in (-1, 1) for z in (-0.5, 0.5)]
 frames, notes = [], []
 pins = {}
+torso_joint, torso_back = [], []  # per frame: the root joint's Transform, and the torso centre's z (back) in root space
 for f in range(END + 1):
     scene.frame_set(f)
     row = []
     for name in PARTS:
         m = r6_rig.local_transform(rig, name)
+        if name == "Torso":
+            torso_joint.append(m.copy())
         row += [m[0][3], m[1][3], m[2][3]] + [m[i][j] for i in range(3) for j in range(3)]
-    frames.append([round(v, 5) for v in row])
+    frames.append(row)
     pm = r6_rig.part_matrices(rig)
+    torso_back.append(pm["Torso"].translation.z)
     low = min((pm[p] @ Vector(c)).y for p in ("Right Leg", "Left Leg", "Right Arm", "Left Arm") for c in CORNERS)
     hits = []
     for arm in ("Right Arm", "Left Arm"):
@@ -351,7 +355,29 @@ for f in range(END + 1):
     notes.append(f"{f:3d} torso {pm['Torso'].translation.y:+.2f} crown {head + 3:.2f} fists {fists[0]:.2f}/{fists[1]:.2f} "
                  f"low {low + 3:+.3f} | " + " | ".join(tops) + ("  HITS " + ", ".join(hits) if hits else ""))
 
-clip = {"id": NAME, "name": NAME, "loop": False,
+# ---------------------------------------------------------------- root motion: the rise's forward travel goes to the root
+# The rise stands the body up a step ahead (torso back -1.45 at UP). Played in place, the clip would end 1.45 ahead of
+# the root and the fade-out would slide it back (the owner objects to any backward motion here). So the travel is taken
+# OUT of the root joint and given to the root instead (root motion extraction): `carry` is how far forward the game
+# moves the root along its facing at each frame (Controllers/AnimController, Core/RootCarry), and the torso is shifted
+# back by the same amount, so root + clip shows exactly what was keyed and the clip ends over the root. The carry is
+# read off the keyed torso curve itself (no new motion): 0 through the hold, then the torso's own forward travel from
+# HOLD_END, scaled so it reaches the whole offset (1.45) at UP; never backward.
+start_back, end_back = torso_back[HOLD_END], torso_back[UP]
+travel = -end_back  # standing at UP, the torso centre's whole offset ahead of the root
+carry = []
+for f in range(END + 1):
+    share = 0.0 if f <= HOLD_END else (start_back - torso_back[min(f, UP)]) / (start_back - end_back)
+    carry.append(max(carry[-1] if carry else 0.0, min(travel, share * travel)))
+c0 = JF["Torso"][0]
+for f, row in enumerate(frames):
+    m = c0.inverted() @ Matrix.Translation((0, 0, carry[f])) @ c0 @ torso_joint[f]  # the torso shifted back by the carry
+    row[0:12] = [m[0][3], m[1][3], m[2][3]] + [m[i][j] for i in range(3) for j in range(3)]
+    frames[f] = [round(v, 5) for v in row]
+print("root carry (studs forward) at 40/46/54/62/70/72:", [round(carry[f], 3) for f in (HOLD_END, 46, 54, 62, UP, END)],
+      "torso back after the carry at 70:", round(end_back + carry[UP], 4))
+
+clip = {"id": NAME, "name": NAME, "loop": False, "carry": [round(v, 4) for v in carry],
         "keys": [{"t": f / 60, "poses": {p: {"cf": v[i * 12:i * 12 + 12], "style": "Linear", "dir": "In"} for i, p in enumerate(PARTS)}}
                  for f, v in enumerate(frames)]}
 os.makedirs(os.path.join(ROOT, "animations", "hand", "out"), exist_ok=True)

@@ -116,9 +116,14 @@ posed on our boxes and rendered from our right, left and game cameras beside our
   foot leading last; it plants heel first at 62 (toe edge z -2.20, sole 1.70 ahead of the root, beside the front foot)
   and rolls flat by 66 while the body comes over it. The foot only moves forward (at most 0.03 back while it lands).
   Rise strip: `work/push-dash-films/strip-8-rise-frames-40-72.jpg`.
-- **Known effect in game.** The clip now ends with the body 1.45 studs ahead of the root (it was at the root). When it
-  fades out over its last 0.25 s into the normal pose, that offset goes back to the root. Not seen yet in game; if it
-  shows, the root could be carried forward by the step, or the clip could hold its end pose longer. Left to the owner.
+- **Known effect in game, fixed (root motion).** The clip ended with the body 1.45 studs ahead of the root, so its
+  fade-out slid the body back (the owner objects to backward motion here). Now the rise's travel is baked out of the
+  root joint into a `carry` curve (`hard_land_blender.py`, read off the keyed torso: 0 through the hold, then the torso's
+  own forward travel from 40, scaled to 1.45 at 70, never backward), and AnimController carries your own root forward
+  along its facing by that curve each physics step (`Core/RootCarry`), so root plus clip shows what was keyed and the
+  clip ends over the root. The carry runs on through the crouch's own fade-out and stops at once on any cut (a swing, a
+  dash, a jump or fall, a block, a hit, knocked about, a cutscene, running off) or at a wall within 1 stud ahead; a
+  ledge is walked off. Bots (server-owned roots) are not carried: theirs rise in place over the root.
 
 Readout of the fourth-fix bake: lowest corner +0.002 to +0.009 through the landing and hold, -0.02 for three frames as
 the heel lands (62-64); planted edges still to 0.000 in the hold; legs never through each other; Left Arm/Head 0.04 (the

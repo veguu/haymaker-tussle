@@ -33,6 +33,7 @@ local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local FeelTap = require(ReplicatedStorage.Shared.FeelTap)
 local MoveFxConfig = require(ReplicatedStorage.Shared.Config.MoveFxConfig)
 local WallStickLook = require(ReplicatedStorage.Shared.Core.WallStickLook)
+local RootCarry = require(ReplicatedStorage.Shared.Core.RootCarry)
 local LiveLegs = require(script.Parent.Parent.LiveLegs)
 
 local cfg = GameConfig.Animation
@@ -257,6 +258,12 @@ local FAST_FADE = 0.05
 -- fades into whatever plays underneath over its last quarter second (vault: Clip Handoffs - Air to Land to Idle).
 local CROUCH_RUN_OFF_FROM = 12 / 60
 local CROUCH_FADE_OUT = 0.25
+-- Its rise stands the body up a step ahead (1.45 studs). That travel is baked out of the clip into its `carry` curve
+-- (Core/RootCarry), and your own root is carried forward along its facing by the same amount as the clip plays, so the
+-- clip ends over the root and its fade-out slides nothing back. Anything that cuts the crouch stops the carry at once;
+-- a wall within CARRY_REACH studs ahead stops it too (a ledge is walked off as any step would be).
+local CARRY_REACH = 1
+local CARRY_RAY_DROPS = { 0, 2 } -- studs below the root the wall is looked for at: the chest, and the shins
 local STRIKE_EVENT = AnimSequence.STRIKE_EVENT
 local TIP_LIFE = 0.5 -- seconds the fist's position stays useful after the strike
 
@@ -395,6 +402,9 @@ type Fighter = {
 	pushOff: AnimationTrack?, -- a wall push-off's kick playing (PushOff)
 	landing: AnimationTrack?, -- the landing crouch playing (HardLand), cut by anything the body does next
 	landingAt: number, -- when it began
+	-- your own root carried forward with the crouch's rise (Core/RootCarry): the track, its curve, how far it has gone,
+	-- and the clip time last read off the track (a fading track no longer says it is playing, so time runs on from there)
+	carry: { track: AnimationTrack, curve: { number }, carried: number, t: number, at: number }?,
 }
 
 local animations: { [string]: Animation } = {}
@@ -792,6 +802,67 @@ local function watchTurn(model: Model, velocity: Vector3, now: number)
 	end
 end
 
+--- Your own root carried forward with the landing crouch's rise (Core/RootCarry), read off the track's time each physics
+--- step so the root and the clip move together: what was keyed shows, and the clip ends over the root. The root is
+--- moved the way an assembly is (its root part's CFrame, as MovementController's drag does), along its flat facing,
+--- velocity untouched. A wall ahead (chest or shin height, CARRY_REACH studs off) ends the carry there.
+local carryParams = RaycastParams.new()
+carryParams.FilterType = Enum.RaycastFilterType.Exclude
+carryParams.RespectCanCollide = true
+local function carryRoot(model: Model, fighter: Fighter)
+	local carry = fighter.carry
+	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not carry or not root then
+		fighter.carry = nil
+		return
+	end
+	local now = os.clock()
+	local track = carry.track
+	local t
+	if track.IsPlaying then
+		t = track.TimePosition
+		carry.t, carry.at = t, now
+	elseif carry.t >= track.Length - CROUCH_FADE_OUT - 0.05 then
+		t = carry.t + (now - carry.at) -- its own fade-out: the clip runs on to its end
+	else
+		fighter.carry = nil -- stopped early by something that is not the crouch's fade
+		return
+	end
+	local finished = t >= track.Length
+	local due = RootCarry.step(carry.curve, t, carry.carried)
+	if due > 0 then
+		local flat = root.CFrame.LookVector * Vector3.new(1, 0, 1)
+		if flat.Magnitude < 0.5 then
+			return -- not standing upright: wait
+		end
+		local facing = flat.Unit
+		carryParams.FilterDescendantsInstances = CollectionService:GetTagged(COMBATANT_TAG)
+		local wall: number? = nil
+		for _, drop in CARRY_RAY_DROPS do
+			local hit = workspace:Raycast(
+				root.Position - Vector3.new(0, drop, 0),
+				facing * (due + CARRY_REACH),
+				carryParams
+			)
+			if hit and math.abs(hit.Normal.Y) < 0.5 and (wall == nil or hit.Distance < wall) then
+				wall = hit.Distance
+			end
+		end
+		local moved, blocked = RootCarry.clear(due, wall, CARRY_REACH)
+		if moved > 0 then
+			root.CFrame = root.CFrame + facing * moved
+		end
+		carry.carried += due
+		if blocked then
+			fighter.carry = nil
+			return
+		end
+	end
+	if finished then
+		fighter.carry = nil
+	end
+end
+
 local function updateFighter(model: Model, dt: number)
 	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local humanoid = model:FindFirstChildOfClass("Humanoid")
@@ -1063,6 +1134,11 @@ local function updateFighter(model: Model, dt: number)
 		crouch:Play(KICK_FADE, 1, 1)
 		fighter.landing = crouch
 		fighter.landingAt = now
+		local curve = Clips.HardLand and Clips.HardLand.carry
+		fighter.carry = if model == game:GetService("Players").LocalPlayer.Character
+				and RootCarry.has(curve)
+			then { track = crouch, curve = curve, carried = 0, t = 0, at = os.clock() }
+			else nil
 	elseif
 		fighter.wasAirborne
 		and not airborne
@@ -1115,25 +1191,30 @@ local function updateFighter(model: Model, dt: number)
 	-- being knocked about, a cutscene. Running off cuts it once the hold has begun; otherwise it fades out at its end.
 	-- While it plays the skid (Brake, same layer) stays off: the hard landing's own slowdown is not a brake.
 	local crouching = fighter.landing
+	local cut = airborne
+		or fighter.swingName ~= nil
+		or fighter.heldSwing ~= nil
+		or fighter.dashing
+		or fighter.cutscene
+		or blocking
+		or knocked
+		or skidding
+		or fighter.hitAt > fighter.landingAt
+	-- The root carry runs on through the crouch's own fade-out (the rise ends in it), but stops the moment anything
+	-- cuts the crouch: it is the clip's own travel, and a cut clip has none left to show.
+	if fighter.carry and cut then
+		fighter.carry = nil
+	end
 	if crouching and not crouching.IsPlaying then
 		fighter.landing, crouching = nil, nil
 	elseif crouching then
 		local t = crouching.TimePosition
 		local fade = nil
-		if
-			airborne
-			or fighter.swingName ~= nil
-			or fighter.heldSwing ~= nil
-			or fighter.dashing
-			or fighter.cutscene
-			or blocking
-			or knocked
-			or skidding
-			or fighter.hitAt > fighter.landingAt
-		then
+		if cut then
 			fade = FAST_FADE
 		elseif t >= CROUCH_RUN_OFF_FROM and speed > cfg.SprintBlendLow and slowing < 0 then
 			fade = cfg.FadeSeconds
+			fighter.carry = nil -- running off: the run takes the body on from here
 		elseif t >= crouching.Length - CROUCH_FADE_OUT then
 			fade = CROUCH_FADE_OUT
 		end
@@ -2106,6 +2187,15 @@ function AnimController:KnitStart()
 		end
 	end)
 	RunService.PreSimulation:Connect(function(dt: number)
+		local mine = game:GetService("Players").LocalPlayer.Character
+		local carrying = mine and fighters[mine]
+		if carrying and carrying.carry then
+			-- cosmetic: a fault here drops the carry and never stops the step below or the movement
+			local ok = pcall(carryRoot, mine :: Model, carrying)
+			if not ok then
+				carrying.carry = nil
+			end
+		end
 		for model, fighter in fighters do
 			local name = fighter.swingName
 			local track = name and fighter.tracks[name]
