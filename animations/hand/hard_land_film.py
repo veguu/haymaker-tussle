@@ -1,7 +1,9 @@
 """Renders the HardLand bake (animations/hand/out/hard_land.json) to judge it: a pose sheet (side and game camera, the
 landing's beats) or a real-speed film (60 fps, the game camera beside a side camera).
 
-  blender.exe -b --factory-startup --python animations/hand/hard_land_film.py -- <out folder> sheet|film|strip|slow   (strip: every frame 0-14; slow: the start at 4x slower)
+  blender.exe -b --factory-startup --python animations/hand/hard_land_film.py -- <out folder> sheet|film|strip|slow|compare|riseStrip
+   (strip: every frame 0-14; slow: the start at 4x slower; compare: the three R6 references' holds beside ours, set
+   HT_MAIN to the main checkout when run in a worktree; riseStrip: every second frame of the rise 40-72)
 
 The body stays in place (the skid the game adds is not shown, so the legs can be judged). The game camera is the
 vault's (Blender Mastery 1: 12.1 behind, 4.7 up, 70 degrees vertical), turned a little to the side like a player's.
@@ -101,6 +103,34 @@ if MODE == "sheet":
             s.camera = c
             s.render.filepath = os.path.abspath(os.path.join(OUT, "%s_%02d.jpg" % (tag, f)))
             bpy.ops.render.render(write_still=True)
+elif MODE == "compare":  # the R6 references' hold frames on the same boxes, floor and cameras, beside our hold
+    import r6_clips  # noqa: E402  (same module as R)
+    MAIN = os.environ.get("HT_MAIN", os.getcwd())  # the study files live in the main checkout, not in a worktree
+
+    def ref(path, key, f):
+        _, uniq = r6_clips.load(os.path.join(MAIN, path))
+        c = next(c for c in uniq if key in c.id)
+        return c.pose(f / 60)
+
+    poses = [("ref1_toolbox_f22", ref("study/toolbox_anims/anims.json.gz", "107428963708793", 22)),
+             ("ref2_redcube_f0", ref("study/masterclass/out/clips.json", "iamfishyhehe|120", 0)),
+             ("ref3_ousmane_f22", ref("study/masterclass/out/clips.json", "OUSMANEJUMP", 22)),
+             ("ours_f12", clip.pose(12 / 60))]
+    s.render.resolution_x, s.render.resolution_y = 400, 360
+    for tag, pose in poses:
+        for p, m in pose.items():
+            place(parts[p], m)
+        for c, view in ((right, "r"), (side, "s"), (behind, "b")):
+            s.camera = c
+            s.render.filepath = os.path.abspath(os.path.join(OUT, "%s_%s.jpg" % (view, tag)))
+            bpy.ops.render.render(write_still=True)
+elif MODE == "riseStrip":  # the rise, every second frame 40-72 from the right: the back leg's swing forward
+    s.render.resolution_x, s.render.resolution_y = 400, 360
+    s.camera = right
+    for f in range(40, 73, 2):
+        pose_at(f)
+        s.render.filepath = os.path.abspath(os.path.join(OUT, "t_%02d.jpg" % f))
+        bpy.ops.render.render(write_still=True)
 elif MODE == "strip":  # the start, every frame 0-14 from the right: how the legs follow the torso into the sink
     s.render.resolution_x, s.render.resolution_y = 400, 360
     s.camera = right

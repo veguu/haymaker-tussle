@@ -53,13 +53,16 @@ JF = r6_rig.joint_frames()
 # TORSO: frame -> (drop, pitch forward, back, turn, roll). drop = how far the torso centre is below standing;
 # back < 0 = the torso carried forward over the front knee. turn > 0 brings the right shoulder forward (toward the
 # reaching hand), roll < 0 dips the right side.   R6 references: drop 0.9-1.4, pitch 30-45, forward 0.1-0.9.
+HOLD_DROP = 0.72  # fourth fix: the references' hold with the body raised by the depth their back foot sinks
 TORSO = {
     0: (0.10, 8, -0.04, 0, 0),          # contact: barely down yet, but falling fast (the first key leaves at speed)
-    DEEP: (0.66, 31, -0.30, 5, -3),     # two thirds of the way down: the fast part of the sink
-    HOLD: (0.98, 43, -0.44, 7, -5),     # a long, heavy slow-down into the hold (no overshoot, no ease back up)
-    HOLD_END: (0.98, 43, -0.44, 7, -5),
-    UP: (0.0, 7, 0.0, 0, 0),            # standing, near the default Stance
-    END: (0.0, 7, 0.0, 0, 0),
+    DEEP: (0.52, 31, -0.30, 5, -3),     # two thirds of the way down: the fast part of the sink
+    HOLD: (HOLD_DROP, 43, -0.44, 7, -5),  # a long, heavy slow-down into the hold (no overshoot, no ease back up)
+    HOLD_END: (HOLD_DROP, 43, -0.44, 7, -5),
+    46: (0.70, 38, -0.60, 5, -4),       # the rise goes FORWARD: the body rolls onto the front foot as the back leg lifts
+    54: (0.40, 22, -1.02, 3, -2),       # ... and travels on over it while the back leg swings through under it
+    UP: (0.0, 7, -1.45, 0, 0),          # standing a step further forward, over both feet
+    END: (0.0, 7, -1.45, 0, 0),
 }
 # ARMS: frame -> the way the arm points from the shoulder to the fist, in ROOT space (x right, y up, z back)
 R_ARM = {                               # the reaching hand: down and a little forward, toward the floor
@@ -67,7 +70,7 @@ R_ARM = {                               # the reaching hand: down and a little f
     7: (0.10, -0.92, -0.40),
     HOLD: (0.10, -0.92, -0.40),  # keyed at the hold too, so the fist does not drift while the torso settles
     HOLD_END: (0.10, -0.92, -0.40),
-    55: (0.34, -0.94, -0.20),            # a little out from the side while the back leg steps in past it
+    54: (0.40, -0.90, -0.10),            # a little out from the side while the back leg swings through past it
     UP - 2: (0.12, -1.0, -0.10),
     END: (0.12, -1.0, -0.10),
 }
@@ -94,17 +97,31 @@ HEAD = {0: (-4, 0), 7: (30, -3), HOLD_END: (28, -3), UP: (2, 0), END: (2, 0)}
 #     the body), foot 1.5-1.75 behind, its top kept at the hip (torso space y -1.0) 1.27-1.43 above the floor.
 TOE_OUT = 6  # toes turned out, degrees, the whole clip
 HEEL = {"Left Leg"}  # legs that pivot on the back edge of the sole
+# Back leg, fourth fix (2026-12-11, owner: "the biggest problem was the back leg"): the references hang it FROM THE HIP
+# (torso space 0.50, -1.00, 0.00), tilted 50, out 15, the foot tucked in under the body, and sink its far end 0.4 into
+# the floor. Ours had its top slid 0.43 up into the torso and its sole hovering on one corner, so it read as kicked out.
+# Now its top sits at the hip and the whole body is raised (HOLD_DROP) by what their foot sinks, instead.
+# A key given as ("top", (x, y, z) in TORSO space, tilt forward, tilt out) places the leg by its top: the swing in the
+# rise is keyed that way, the top sliding up into the hip and travelling forward with the body while the leg rotates.
+BACK_HOLD = ("top", (0.50, -0.88, 0.02), 55, 9, "planted")  # tilt 55: the references 50-55
 LEGS = {
     "Right Leg": {                      # the kneeling leg: lands under the hip, then trails back onto its toe edge
         0: (0.58, 0.05, 0.08, 14, 4),   # contact: under the hip, just off the floor
-        3: (0.32, 0.66, 0.12, 34, 8),   # swinging back behind the falling hips, a frame or two behind the torso
-        7: (0.12, 1.22, 0.0, 53, 11),   # planted on its toe edge, after the torso's fast part
-        HOLD: (0.08, 1.22, 0.0, 55, 12),
-        HOLD_END: (0.08, 1.22, 0.0, 55, 12),
-        43: (0.12, 1.12, 0.14, 48, 11),  # the rise: the back foot lifts first ...
-        49: (0.38, 0.55, 0.26, 24, 6),   # ... carries in clear of the floor ...
-        55: (0.60, -0.40, 0.0, 2, 0),    # ... and plants again under the hip
-        END: (0.60, -0.40, 0.0, 1, 0),
+        3: (0.40, 0.66, 0.12, 32, 7),   # swinging back behind the falling hips, a frame or two behind the torso
+        7: BACK_HOLD,                   # planted on its toe edge, after the torso's fast part
+        HOLD: BACK_HOLD,
+        HOLD_END: BACK_HOLD,
+        # The rise (owner: "it should swing forwards on the ease back, not backwards"; "it needs to swing not just
+        # shift, like it would go under the torso, rotated flat, and then out with the foot swinging forward"; "it must
+        # also shift forwards during the swing"). One step, the foot only ever moving forward:
+        43: ("top", (0.54, -0.80, -0.10), 60, 8),   # the foot peels off the floor, the top starting forward
+        48: ("top", (0.60, -0.50, -0.55), 80, 4),   # under the torso, rotated flat: knee end forward, foot tucked up
+        53: ("top", (0.58, -0.42, -0.70), 30, 1),   # the foot swings down and through under the body ...
+        57: ("top", (0.56, -0.40, -0.36), -13, 0),  # ... and out in front, the foot leading last
+        62: (0.58, -2.20, 0.10, -7, 0),              # plants ahead heel first, the body still coming over it
+        66: (0.58, -2.20, 0.03, -2, 0),
+        UP: (0.58, -2.20, 0.0, 0, 0),
+        END: (0.58, -2.20, 0.0, 0, 0),
     },
     "Left Leg": {                       # the front leg: reaches forward heel first and plants as the hips drop
         0: (-0.58, -0.10, 0.06, -6, 0),
@@ -112,10 +129,9 @@ LEGS = {
         6: (-0.72, -0.82, 0.0, -16, -7),  # the heel plants as the torso finishes its fast drop
         HOLD: (-0.72, -0.82, 0.0, -18, -9),
         HOLD_END: (-0.72, -0.82, 0.0, -18, -9),
-        57: (-0.72, -0.82, 0.0, -10, -5),  # pushes the body up off it, then steps back in under the hip
-        61: (-0.66, -0.40, 0.20, -4, -1),
-        66: (-0.56, 0.02, 0.0, 0, 0),
-        END: (-0.56, 0.02, 0.0, 0, 0),
+        50: (-0.72, -0.82, 0.0, -8, -5),   # stays planted: the body rises onto it and travels over it
+        UP: (-0.72, -0.82, 0.0, 0, 0),     # the foot rolls flat, the body now over it
+        END: (-0.72, -0.82, 0.0, 0, 0),
     },
 }
 FAST_START = {"Torso": 0}  # the first key of these leaves at speed (the fall goes on into the sink)
@@ -215,7 +231,20 @@ for leg, keys in LEGS.items():
     toe = empty("Toe." + leg[0], base, turn, 0.6, "CIRCLE")
     toe.rotation_mode = "XYZ"
     knee = empty("Knee." + leg[0], base, Matrix.Identity(4), 0.25, "SPHERE")
-    for f, (x, z, lift, forward, out) in keys.items():
+    for f, key in keys.items():
+        if key[0] == "top":  # placed by its top: the sole edge is worked back from where the top of the leg sits
+            _, top_in_torso, forward, out, *planted = key
+            top = torso_at(f) @ Vector(top_in_torso)
+            way = (turn.to_3x3() @ Vector((side * math.sin(math.radians(out)), math.cos(math.radians(forward)),
+                                           -math.sin(math.radians(forward))))).normalized()
+            back = turn.to_3x3() @ Vector((0, math.sin(math.radians(forward)), math.cos(math.radians(forward))))
+            edge = top - 2 * way - (-0.5 if heel else 0.5) * back
+            x, z = edge.x, edge.z
+            lift = edge.y + r6_rig.ROOT_HEIGHT - 0.5 * math.sin(math.radians(abs(out))) - 0.008
+            print(f"{leg} {f}: edge x {x:+.2f} z {z:+.2f} lift {lift:+.3f} (tilt {forward}, out {out})")
+            lift = 0.0 if planted else max(lift, 0.0)  # a planted key stands on the floor
+        else:
+            x, z, lift, forward, out = key
         # a leg tilted out stands on the outer corner of its toe edge: lift it by that much so the inner one stays up
         edge = Vector((x, -r6_rig.ROOT_HEIGHT + lift + 0.5 * math.sin(math.radians(abs(out))) + 0.008, z))
         toe.location = edge

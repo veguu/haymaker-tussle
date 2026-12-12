@@ -86,7 +86,46 @@ slid-up top. Timing landmarks kept: 0, 12, 40, 70; the hold is dead still. The r
 foot is no longer under its hip: the back foot steps in first (lifts 41, plants under the hip at 55), then the front
 foot steps back (lifts 58, plants 66), never both off the floor.
 
-Readout of this bake: lowest corner +0.006 above the floor; both planted edges still to 0.000 through the hold; legs
+## Back leg (fourth fix) and a forward rise (2026-12-11)
+
+The owner on film 7: "for the landing, the biggest problem was the back leg". This time it was judged by looking: the
+three references' hold frames (toolbox `107428963708793` f22, redcube `iamfishyhehe|120` f0, `OUSMANEJUMP` f22) were
+posed on our boxes and rendered from our right, left and game cameras beside our hold
+(`hard_land_film.py ... compare`, `work/push-dash-films/8-back-leg-references-vs-old-hold.jpg`).
+
+- **What differed.** In all three the back leg hangs FROM THE HIP: its top at the torso's bottom (torso space
+  0.50, -1.00, 0.00), 1.3 above the floor, and its far end pressed 0.4 INTO the floor, so it reads as a shin on the
+  ground. Ours had its top slid 0.43 up into the torso (torso space 0.65, -0.57) and its sole centre 0.51 above the floor,
+  balanced on one corner: the whole 2-stud block showed, hovering, and it read as a leg kicked out backwards. It also
+  leaned out 27 degrees in the game view against their 15 (foot less tucked under the body). Tilt (54 against 50) and how
+  far behind the foot sits (1.52 against 1.55) were already close: the fault was height, not angle.
+- **The fix.** The leg is now placed by its top: at the hip (torso space 0.50, -0.88, 0.02; 0.1 above the references, as
+  the R6 slide allows), tilted 55 (references 50-55), out 9 (measured 15-20 with the toe-out), foot tucked to x 0.07 and
+  1.70 behind, on its toe edge. Since our foot may not sink, the whole body is raised instead of the leg flattened: the
+  hold drop is 0.72 (was 0.98; OUSMANEJUMP 0.72-0.88), DEEP 0.52 to keep the same ease. The front leg is unchanged
+  (its top comes down to torso-space y +0.08, inside the references' -0.31 to +0.29). Order kept: the torso leads, the
+  back leg plants on 7, a frame behind the front heel; landmarks 0/12/40/70; the hold dead still.
+- **The rise now goes forward only** (owner: "it should swing forwards on the ease back, not backwards"; "it needs to
+  swing not just shift, like it would go under the torso, rotated flat, and then out with the foot swinging forward";
+  "it must also shift forwards during the swing"). The front foot stays planted (its heel at x -0.72, z -0.82 from 6 to
+  the end; it only rolls flat). The torso rolls forward onto it from 40 (back -0.44 to -0.60 at 46, -1.02 at 54) and
+  stands at 70 a step further forward (back -1.45). The back leg is ONE eased step that rotates and travels at once,
+  keyed by where its top sits in the torso: it peels off its toe at 41-43 (tilt 55 to 60), its top slides up into the
+  hip and forward as it goes; at 48 it is under the torso rotated flat (tilt 80, the top as the knee forward, the foot
+  tucked up behind, 0.7 off the floor); it swings down through vertical at 55 and out in front to tilt -13 at 57, the
+  foot leading last; it plants heel first at 62 (toe edge z -2.20, sole 1.70 ahead of the root, beside the front foot)
+  and rolls flat by 66 while the body comes over it. The foot only moves forward (at most 0.03 back while it lands).
+  Rise strip: `work/push-dash-films/strip-8-rise-frames-40-72.jpg`.
+- **Known effect in game.** The clip now ends with the body 1.45 studs ahead of the root (it was at the root). When it
+  fades out over its last 0.25 s into the normal pose, that offset goes back to the root. Not seen yet in game; if it
+  shows, the root could be carried forward by the step, or the clip could hold its end pose longer. Left to the owner.
+
+Readout of the fourth-fix bake: lowest corner +0.002 to +0.009 through the landing and hold, -0.02 for three frames as
+the heel lands (62-64); planted edges still to 0.000 in the hold; legs never through each other; Left Arm/Head 0.04 (the
+generous head box, as before), Left Arm/Left Leg 0.02 in the standing end pose. `smooth.py`: 0 stops, roughness 0.18,
+no kinks, the arm never through the body.
+
+The third fix's readout, for the record: lowest corner +0.006 above the floor; both planted edges still to 0.000 through the hold; legs
 never through each other; the balance arm's root and the front leg's top share 0.11 studs inside the torso box in the
 hold (not visible: both are inside the torso, as in the references); the arm and the head box 0.04 (the head box is
 the generous 1.25 mesh box). `smooth.py`: 0 stops, roughness 0.16, no kinks, arm never through the body.
