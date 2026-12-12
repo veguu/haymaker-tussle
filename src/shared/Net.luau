@@ -29,6 +29,7 @@ export type EventName =
 	| "PunchStarted" -- server to all: this character started a swing (Left, Right, Uppercut, Cyclone or a kit swing's skill id), its place in the M1 string (0 for a skill), and a skill's windup
 	| "HitConfirmed" -- server to all: this character's swing hit this target: strength (0 for a stunning punch), the string step, and true when a special shows its own hit (no punch burst or sound)
 	| "Knockback" -- server to the target's client: launch velocity, and lift if airborne
+	| "KoHit" -- server to all: this standing fighter was just launched hard enough to be carried off (Core/KoPredict); everyone hears the KO hit
 	| "BumpHappened" -- server to all: these two characters bumped
 	| "PropelRequest" -- client to server: I propelled, and how charged it was (0 to 1, only for how it looks)
 	| "PropelStarted" -- server to other clients: this player propelled, this charged (0 to 1)

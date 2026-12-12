@@ -19,7 +19,11 @@ local Knit = require(ReplicatedStorage.Packages.Knit)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local BumpPredict = require(ReplicatedStorage.Shared.BumpPredict)
 local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
+local ActiveArena = require(ReplicatedStorage.Shared.ActiveArena)
 local Combat = require(ReplicatedStorage.Shared.Core.Combat)
+local KoCall = require(ReplicatedStorage.Shared.Config.KoCall)
+local KoPredict = require(ReplicatedStorage.Shared.Core.KoPredict)
+local Round = require(ReplicatedStorage.Shared.Core.Round)
 local Moves = require(ReplicatedStorage.Shared.Core.Moves)
 local Net = require(ReplicatedStorage.Shared.Net)
 local FeelTap = require(ReplicatedStorage.Shared.FeelTap)
@@ -172,6 +176,60 @@ function KnockbackService:KnockLocked(model: Model, now: number, speed: number):
 	return now - hit.at < Moves.knockLockShortest(knockCfg, hit.speed, fastest)
 end
 
+-- THE KO HIT (Core/KoPredict, Config/KoCall; the owner: "Predict at the hit"): a launch of a fighter standing in the
+-- round that will carry them off the oval if they do nothing tells every client at once, and they play crit_hit.
+local koCalledAt: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
+local koPhys: KoPredict.Physics? = nil
+local function callKo(self: any, target: Model, x: number, z: number, up: number, airUp: number)
+	local round = Knit.GetService("RoundService")
+	if not round:IsStanding(target) then
+		return
+	end
+	local root = Combatants.rootOf(target)
+	if not root then
+		return
+	end
+	if not koPhys then
+		-- the same merged numbers the bodies' owners move by (MovementController): CombatConfig over GameConfig
+		local move: any = (CombatConfig :: any).movementSettings((GameConfig :: any).Movement)
+		koPhys = {
+			groundDecay = move.KnockbackDecay,
+			airDecay = move.KnockbackAirDecay,
+			gravity = workspace.Gravity,
+			maxSpeed = move.KnockbackMaxSpeed,
+		}
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { target }
+	local grounded = workspace:Raycast(root.Position, Vector3.new(0, -4.5, 0), params) ~= nil
+	local live = ActiveArena.get()
+	local semiX, semiZ = Round.semiAxes(live)
+	local oval = { cx = live.CenterX, cz = live.CenterZ, semiX = semiX, semiZ = semiZ }
+	local pos = root.Position
+	local lift = if grounded then up else airUp
+	if
+		not KoPredict.carriesOut(
+			koPhys :: KoPredict.Physics,
+			oval,
+			pos.X,
+			pos.Z,
+			x,
+			z,
+			lift,
+			KoCall.Margin
+		)
+	then
+		return
+	end
+	local now = os.clock()
+	if not KoPredict.shouldCall(koCalledAt[target], now, KoCall.Gap) then
+		return
+	end
+	koCalledAt[target] = now
+	self._koHit:FireAllClients(target)
+end
+
 --- Launches a target. `up` applies if it's on the ground, `airUp` if it's in the air.
 --- `speedKeep` is the share of running speed it keeps; left out, the normal hit rule applies.
 --- `selfRecoil` marks what a punch costs its own thrower, which isn't a hit and works differently in
@@ -198,6 +256,12 @@ function KnockbackService:Launch(
 			airUp = airUp,
 			own = selfRecoil or nil, -- what a punch costs its own thrower, not a hit
 		})
+	end
+	if not selfRecoil then
+		local ok, err = pcall(callKo, self, target, x, z, up, airUp) -- a sound cue: never in the way of the launch
+		if not ok then
+			warn(`[KoHit] {err}`)
+		end
 	end
 	if player then
 		self._remote:FireClient(player, Vector3.new(x, up, z), airUp, speedKeep, selfRecoil)
@@ -409,6 +473,7 @@ end
 function KnockbackService:KnitInit()
 	self._remote = Net.server("Knockback")
 	self._bumpHappened = Net.server("BumpHappened")
+	self._koHit = Net.server("KoHit")
 	PhysicsService:RegisterCollisionGroup(COLLISION_GROUP)
 	PhysicsService:CollisionGroupSetCollidable(COLLISION_GROUP, COLLISION_GROUP, false)
 end

@@ -14,7 +14,7 @@
    Trickster: the four most different instruments). It cost 384 credits, not the 2,900 I estimated: a v3 take with
    automatic length costs 8 credits here.
 
-### When crit_hit plays (open)
+### When crit_hit plays (decided: "Predict at the hit", built)
 
 The server cannot tell at the moment of a hit that it will send someone off: a launched fighter can still be saved
 or hit again, which is why the knockout callout waits for the batch (hud-area1-plan.md 5.10). Two honest ways to
@@ -27,7 +27,15 @@ put `crit_hit` on "the hit that sends them off":
   if the launch will carry them out. On the frame of the hit, but sometimes wrong: a fighter who steers back gets a
   crit with no knockout, and a fighter who drifts out after a weak hit gets a knockout with no crit.
 
-My pick: at the crossing. The owner decides.
+My pick was the crossing; the owner chose **"Predict at the hit"**. Built: `Core/KoPredict` (the carry of a launch
+against the oval's edge, plus a 3-stud margin, one call per victim per second; `Config/KoCall`), asked by
+`KnockbackService:Launch` for every launch of a standing fighter, bots included; Net `KoHit` to all;
+`RingOutSoundController` plays `crit_hit` on it. Not covered: a skill that moves its victim without
+`KnockbackService:Launch`, and walls or obstacles in the way (the oval is treated as open).
+
+Then the owner, the same day: "please make a universal sound for the death too, when its truly confirmed", and at
+once "however nvm, this will just be the ring out vfx, which will obviously have audio". So the confirmed out has no
+sound from this plan: the ring-out finisher carries it. The batch now plays only the knocker's own note.
 
 
 

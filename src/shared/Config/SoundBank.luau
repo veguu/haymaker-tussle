@@ -298,7 +298,8 @@ local SoundBank: { [string]: Entry } = {
 		name = "HT skill_ready",
 		creator = "Haymaker Tussle (synthesised, make_ui_sounds.py)",
 	},
-	-- ko: a player is counted out of the round (RingOutSoundController, flat, once per batch).
+	-- ko: the KO hit, for everyone, on a hit the server predicts will carry a fighter off (Net KoHit, Core/KoPredict,
+	-- RingOutSoundController, flat; the owner chose "Predict at the hit" 2026-12-11).
 	-- The owner's pick, 2026-12-11, round ringout3 (design/sound_ringout_plan.md): "crit_hit" marked good,
 	-- after asking for "a SHINE sound with impact, like super smash". Its louder twin "critical-hit-sounds-
 	-- effect-Loud" (135698842254153) was also good but "good for a gun game, not sounds for a battle".

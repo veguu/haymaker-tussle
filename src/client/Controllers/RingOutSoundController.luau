@@ -1,37 +1,36 @@
 --!strict
--- RingOutSoundController - the ring-out call: when a player is counted out of the round, everyone hears one
--- flat sound over the fight (design/sound_ringout_plan.md, agreed by the owner 2026-12-11).
+-- RingOutSoundController - the knockout sounds (design/sound_ringout_plan.md and design/kill_mark_plan.md, the owner's
+-- answers of 2026-12-11).
 --
--- It listens to RoundService's RingOut remote (in ReplicatedStorage.HT_RoundState, which exists only while
--- rounds are on) and asks Core/RingOutCall whether this out plays: "knocked" and "fell" do, "left" doesn't,
--- and the outs of one batch play once. The sound is SoundBank's "ring_out" role, played 2D.
+-- THE KO HIT, for everyone: when the server predicts a launch will carry a fighter off the arena (KnockbackService,
+-- Core/KoPredict) it fires Net "KoHit", and every client plays SoundBank "ring_out" (crit_hit) flat, on the frame of
+-- the hit. The owner: "the crit hit plays on the hit that sends them off", then chose "Predict at the hit".
 --
--- YOUR OWN KNOCKOUT (design/kill_mark_plan.md): when the out is credited to you (the remote's 7th argument, the
--- knocker's user id), you alone also hear your class's note, one step higher per knockout this round up to a fifth
+-- YOUR OWN KNOCKOUT, for you alone: when RoundService's RingOut settles an out credited to you (its 7th argument, the
+-- knocker's user id), you hear your class's note, one step higher per knockout this round up to a fifth
 -- (Core/KillMark). Roles kill_<Class>_<step> in SoundBank; until a class's notes are there, nothing plays.
+--
+-- The confirmed out has no sound of its own here: the ring-out finisher (design/ringout_vfx_plan.md) carries it,
+-- with its own audio (the owner: "this will just be the ring out vfx, which will obviously have audio").
 --
 -- Client only, no requests to the server. Cosmetic: a failed sound never touches the round.
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Players = game:GetService("Players")
-
 local Knit = require(ReplicatedStorage.Packages.Knit)
-local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local KillMark = require(ReplicatedStorage.Shared.Core.KillMark)
-local RingOutCall = require(ReplicatedStorage.Shared.Core.RingOutCall)
+local Net = require(ReplicatedStorage.Shared.Net)
 local Sfx = require(ReplicatedStorage.Shared.Sfx)
 local SoundBank = require(ReplicatedStorage.Shared.Config.SoundBank)
 
 local FOLDER = "HT_RoundState"
 local REMOTE = "RingOut"
-local GAP: number = (GameConfig :: any).Arena.EliminationBatchSeconds -- one call per settled batch
 
 local RingOutSoundController = Knit.CreateController({
 	Name = "RingOutSoundController",
 })
 
-local lastAt: number? = nil
 local hooked: RemoteEvent? = nil
 local mine = KillMark.new()
 
@@ -44,29 +43,16 @@ local function playMyNote()
 	end
 end
 
-local function onRingOut(_victim: string?, _credited: string?, cause: string?, ...: any)
+local function onRingOut(_victim: string?, _credited: string?, _cause: string?, ...: any)
 	local args = table.pack(...)
 	local knockerId: number? = if type(args[4]) == "number" then args[4] else nil -- 7th: the knocker's user id
 	local batch: number? = if type(args[7]) == "number" then args[7] else nil -- 10th: the batch number
 	local folder = ReplicatedStorage:FindFirstChild(FOLDER)
 	local round = folder and folder:GetAttribute("Round")
-	if
-		KillMark.credit(
-			mine,
-			if type(round) == "number" then round else nil,
-			batch,
-			knockerId,
-			Players.LocalPlayer.UserId
-		)
-	then
+	local roundNumber: number? = if type(round) == "number" then round else nil
+	if KillMark.credit(mine, roundNumber, batch, knockerId, Players.LocalPlayer.UserId) then
 		task.defer(playMyNote)
 	end
-	local now = os.clock()
-	if not RingOutCall.shouldPlay(cause, now, lastAt, GAP) then
-		return
-	end
-	lastAt = now
-	pcall(Sfx.play, "ring_out", nil, 0)
 end
 
 local function hook(folder: Instance)
@@ -85,6 +71,14 @@ function RingOutSoundController:KnitStart()
 	ReplicatedStorage.ChildAdded:Connect(function(child)
 		if child.Name == FOLDER then
 			hook(child)
+		end
+	end)
+	task.spawn(function()
+		local koHit = Net.client("KoHit")
+		if koHit then
+			koHit.OnClientEvent:Connect(function()
+				pcall(Sfx.play, "ring_out", nil, 0)
+			end)
 		end
 	end)
 end
