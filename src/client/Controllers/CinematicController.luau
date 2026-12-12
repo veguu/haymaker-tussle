@@ -32,6 +32,7 @@ local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local Net = require(ReplicatedStorage.Shared.Net)
 
 local WINNER_TAG = "HT_RoundWinner"
+local FIGHTER_TAG = "HT_Fighter" -- RoundService's: on every body in the round
 local BIND = "HT_RoundEndCamera"
 
 local CinematicController = Knit.CreateController({ Name = "CinematicController" })
@@ -145,14 +146,15 @@ local function hideHud(gui: ScreenGui): () -> ()
 	end
 end
 
--- Plays one baked track on `anchor` until it ends or the film is stopped. Returns false when stopped.
-local function playTrack(film: number, name: string, anchor: CFrame): boolean
+-- Plays one baked track on `anchor` until it ends or the film is stopped. Returns false when stopped. `skip` skips
+-- that many seconds in (a late joiner picks the opening up where the server's clock is).
+local function playTrack(film: number, name: string, anchor: CFrame, skip: number?): boolean
 	local track = CameraTracks[name]
 	local camera = workspace.CurrentCamera
 	if not track or not camera then
 		return true
 	end
-	local started = os.clock()
+	local started = os.clock() - (skip or 0)
 	local length = track.to - track.from
 	local done = false
 	RunService:BindToRenderStep(BIND, Enum.RenderPriority.Camera.Value + 5, function()
@@ -325,6 +327,53 @@ local function drainColour(): () -> ()
 		task.delay(Cfg.drainSeconds, function()
 			grade:Destroy()
 		end)
+	end
+end
+
+-- M1, the round's opening, while Starting holds everyone still: the arena from high outside its edge (everyone), then a
+-- cut to your own fighter, low and close, and one move round behind your shoulder that settles on the play view before
+-- FIGHT (fighters only; anyone else goes back to their own camera after the arena). Both tracks are keyed in Blender
+-- (animations/camera/opening_camera.py). Late: it starts where the server's countdown is, or not at all near the end.
+local function openingFilm(number: number, state: Instance)
+	local o = Cfg.opening
+	local endsAt = state:GetAttribute("CountdownEnd")
+	local camera = workspace.CurrentCamera
+	if typeof(endsAt) ~= "number" or not camera or not settingOn("cinematics") then
+		return
+	end
+	local total = GameConfig.Round.StartingSeconds
+	local elapsed = math.max(total - (endsAt - workspace:GetServerTimeNow()), 0)
+	if total - elapsed < o.skipUnder then
+		return
+	end
+	local fovBefore = camera.FieldOfView
+	local arena = ActiveArena.get()
+	local bearing = math.rad(o.bearings[ActiveArena.mapId() or ""] or o.bearings.default)
+	local at = Vector3.new(arena.CenterX, arena.CenterY + Cfg.standHeight, arena.CenterZ)
+	local facing = Vector3.new(-math.sin(bearing), 0, -math.cos(bearing))
+	local ok = true
+	if elapsed < o.arenaSeconds then
+		ok = playTrack(number, o.arenaTrack, CFrame.lookAt(at, at + facing), elapsed)
+	end
+	local character = Players.LocalPlayer.Character
+	local root = rootOf(character)
+	if
+		ok
+		and playing == number
+		and root
+		and character
+		and CollectionService:HasTag(character, FIGHTER_TAG)
+	then
+		local look = root.CFrame.LookVector
+		local flat = Vector3.new(look.X, 0, look.Z)
+		flat = if flat.Magnitude > 0.01 then flat.Unit else Vector3.new(0, 0, -1)
+		local anchor = CFrame.lookAt(root.Position, root.Position + flat)
+		playTrack(number, o.fighterTrack, anchor, math.max(elapsed - o.arenaSeconds, 0))
+	end
+	-- the stock camera carries on from the track's last pose (it reads the camera back), so there is no jump here
+	if playing == number then
+		camera.CameraType = Enum.CameraType.Custom
+		camera.FieldOfView = fovBefore
 	end
 end
 
@@ -848,9 +897,30 @@ function CinematicController:KnitStart()
 				task.spawn(finalTwo)
 			end
 		end)
+		local function startOpening(at: Instance)
+			local number = playing
+			task.spawn(function()
+				local ok, problem = pcall(openingFilm, number, at)
+				if not ok then
+					warn("opening film failed: " .. tostring(problem))
+					RunService:UnbindFromRenderStep(BIND)
+					local camera = workspace.CurrentCamera
+					if camera then
+						camera.CameraType = Enum.CameraType.Custom
+					end
+				end
+			end)
+		end
+		if state:GetAttribute("Phase") == "Starting" then
+			playing += 1
+			startOpening(state) -- joined mid-opening
+		end
 		state:GetAttributeChangedSignal("Phase"):Connect(function()
 			playing += 1 -- any phase change stops a film still running
 			endFinalTwo() -- and the duel's light and music end with the fight
+			if state:GetAttribute("Phase") == "Starting" then
+				startOpening(state)
+			end
 			if state:GetAttribute("Phase") ~= "RoundOver" then
 				return
 			end
