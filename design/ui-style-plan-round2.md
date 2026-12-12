@@ -176,7 +176,24 @@ done through Open Cloud: that leaves the PC, so it waits for the owner's word wi
 Build order: section 2 and 3 first (they change every panel), then 4, then 5 (no server work), then 6, then 7.
 Coins, Emotes and the wheel last, since they wait on the answers below.
 
-## 9. Questions for the owner
+## 9. The owner's answers (2026-12-11)
+
+1. Coin packs: "Yes, 4 packs" (500 / 49 R$, 1,200 / 99, 3,000 / 199, 8,000 / 449).
+2. Emotes: "4 starters" (wave, flex, beckon taunt, small victory dance; 150 to 400 Coins).
+3. Emotes in fights: "Also in rounds" (moving, punching or being hit still cancels one).
+4. Codes: "One release code, 250 Coins" (the word is a placeholder, HAYMAKER, until the owner names it).
+5. Game passes: not answered; default kept: none yet.
+6. Later the same day: "i want a floss emote like from fortnite and the expesnive emotes like that should have
+   audio like music or something fun". So the starters become five: wave, flex, beckon, victory dance, and the
+   FLOSS (the well-known dance move: arms swinging straight side to side across the hips while the hips swing the
+   other way; the dance itself is public, nothing of Fortnite's is copied: no music, no animation data, no name
+   beyond "Floss"). The pricier emotes (the floss and the victory dance, 400 Coins and up) play a short looping
+   music track with the dance, heard by players nearby (an AudioPlayer on the dancer, through the Audio API Roblox
+   recommends over Sound), stopping when the emote ends. The music must be licensed for Roblox use: tracks from
+   Roblox's own licensed music library (Creator Store audio from Roblox's distributor partners), never a song
+   ripped from Fortnite or elsewhere. Cheap emotes stay silent.
+
+## 10. The questions as asked
 
 1. **Coin packs.** Sell Coins for Robux at all? If yes, my suggestion is four packs, sized from today's economy
    (kits cost 300 to 750 Coins, a day's quests pay 175): 500 Coins for 49 Robux, 1,200 for 99, 3,000 for 199,
