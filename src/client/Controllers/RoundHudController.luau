@@ -16,6 +16,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local StarterGui = game:GetService("StarterGui")
+local TextChatService = game:GetService("TextChatService")
 local UserInputService = game:GetService("UserInputService")
 
 local Knit = require(ReplicatedStorage.Packages.Knit)
@@ -869,6 +870,22 @@ function RoundHudController:KnitStart()
 	store = Instance.new("Folder")
 	store.Name = "Portraits"
 	store.Parent = gui
+	-- Roblox's chat goes to the lower left on screens without touch (the owner's pick, design/hud-area1-plan.md
+	-- section 7), freeing the top left for the row; on touch it stays where Roblox puts it, since the lower left is
+	-- where the thumb steers.
+	local function placeChat()
+		pcall(function()
+			local window = TextChatService:FindFirstChildOfClass("ChatWindowConfiguration")
+			if window then
+				local touch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+				window.VerticalAlignment = if touch
+					then Enum.VerticalAlignment.Top
+					else Enum.VerticalAlignment.Bottom
+			end
+		end)
+	end
+	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(placeChat)
+	placeChat()
 	local existing = ReplicatedStorage:FindFirstChild("HT_RoundState")
 	if existing then
 		task.spawn(hook, existing)

@@ -65,10 +65,12 @@ InterimHud.Spec = {
 		Lines = 6,
 	},
 	Settings = { Width = 320, Switch = Vector2.new(84, 40), Between = 12 },
-	Switches = { -- Core/PlayerSettings; "roster" is left out, the roster it hid is gone
+	Switches = { -- Core/PlayerSettings; "roster" hides the fighters' row of the round HUD (RoundHudController)
+		{ id = "roster", label = "Fighter row" },
 		{ id = "shake", label = "Screen shake" },
 		{ id = "flash", label = "Flashes" },
 		{ id = "effects", label = "Effects" },
+		{ id = "vibration", label = "Vibration" },
 	},
 	Bar = { Width = 220, Height = 12, Y = 0.92, Notch = 2, Tick = Vector2.new(4, 20) },
 }

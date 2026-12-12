@@ -242,8 +242,11 @@ local function makeReadout(): TextLabel?
 	gui.ResetOnSpawn = false
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 	local label = Instance.new("TextLabel")
-	label.AnchorPoint = Vector2.new(0.5, 0)
-	label.Position = UDim2.new(0.5, 0, 0, 8)
+	-- Above the developer readouts over the speed bar (bar bottom at 0.92 of the height, 12 px tall, readouts up to
+	-- 48 px over it): the top centre belongs to the round HUD's fighters' row (design/hud-area1-plan.md section 7).
+	-- FeelLogController's toast takes this same slot for its short life.
+	label.AnchorPoint = Vector2.new(0.5, 1)
+	label.Position = UDim2.new(0.5, 0, 0.92, -66)
 	label.Size = UDim2.fromOffset(340, 28)
 	label.BackgroundTransparency = 0.4
 	label.BackgroundColor3 = Color3.new(0, 0, 0)

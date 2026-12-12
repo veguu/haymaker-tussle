@@ -27,6 +27,7 @@ local CollectionService = game:GetService("CollectionService")
 local ContextActionService = game:GetService("ContextActionService")
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
+local TextChatService = game:GetService("TextChatService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local StarterGui = game:GetService("StarterGui")
@@ -205,6 +206,58 @@ function AdminController:_build(player: Player)
 	opener.Parent = root
 	scaled(opener)
 	corner(opener, 6)
+
+	-- Beside the interim strip (the owner's answer, 2026-12-11, design/hud-area1-plan.md section 7): its left edge
+	-- 8 px right of the strip, its bottom level with the strip's, on every device. The bottom left is where the chat
+	-- goes on a computer. Until the strip exists it keeps the old bottom-left spot.
+	local stripWatch: { RBXScriptConnection } = {}
+	local function placeOpener()
+		local hud = playerGui:FindFirstChild("HT_InterimHud")
+		local strip = hud and hud:FindFirstChild("Strip")
+		if not (strip and strip:IsA("GuiObject")) then
+			opener.Position = UDim2.new(0, edge, 1, -edge)
+			return
+		end
+		local at = strip.AbsolutePosition - root.AbsolutePosition
+		opener.Position =
+			UDim2.fromOffset(at.X + strip.AbsoluteSize.X + 8, at.Y + strip.AbsoluteSize.Y)
+	end
+	local function watchStrip()
+		for _, c in stripWatch do
+			c:Disconnect()
+		end
+		table.clear(stripWatch)
+		local hud = playerGui:FindFirstChild("HT_InterimHud")
+		local strip = hud and hud:FindFirstChild("Strip")
+		if strip and strip:IsA("GuiObject") then
+			table.insert(
+				stripWatch,
+				strip:GetPropertyChangedSignal("AbsolutePosition"):Connect(placeOpener)
+			)
+			table.insert(
+				stripWatch,
+				strip:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeOpener)
+			)
+		end
+		placeOpener()
+	end
+	playerGui.ChildAdded:Connect(function(child)
+		if child.Name == "HT_InterimHud" then
+			task.defer(watchStrip)
+		end
+	end)
+	root:GetPropertyChangedSignal("AbsolutePosition"):Connect(placeOpener)
+	task.defer(watchStrip)
+
+	-- Roblox's chat hides while the panel is open and comes back when it closes (the owner's answer, 2026-12-11).
+	local function chatShown(on: boolean)
+		pcall(function()
+			local window = TextChatService:FindFirstChildOfClass("ChatWindowConfiguration")
+			if window then
+				window.Enabled = on
+			end
+		end)
+	end
 
 	-- a plain Frame, never a CanvasGroup (UI Map: a CanvasGroup draws its lettering soft when scaled)
 	local shownAt = UDim2.new(0, edge, 1, -edge)
@@ -505,6 +558,7 @@ function AdminController:_build(player: Player)
 			panel.Position = hiddenAt()
 			TweenService:Create(panel, slide, { Position = shownAt }):Play()
 			opener.Visible = false
+			chatShown(false)
 			placeStats()
 			send("state")
 		else
@@ -514,6 +568,7 @@ function AdminController:_build(player: Player)
 				if not open then
 					panel.Visible = false
 					opener.Visible = true
+					chatShown(true)
 					placeStats()
 				end
 			end)

@@ -3,7 +3,7 @@
 -- currently in the game ... we're rebuilding it"); the new HUD brings its own menu.
 --
 -- What stays is only what other code still asks of it, so nothing that is not UI breaks:
---   GetSetting(id)   the player's saved settings ("roster", "shake", "flash", "effects", "cinematics": on unless the profile says
+--   GetSetting(id)   the player's saved settings ("roster", "shake", "flash", "effects", "cinematics", "vibration": on unless the profile says
 --                    off), read from the player attribute HT_SettingsOff (Core/PlayerSettings, saved by the server).
 --                    spicycaik's CombatController, FxController and StaggerFeelController read them.
 --   SettingChanged   (id, on) when a saved setting changes.
@@ -15,7 +15,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local Signal = require(ReplicatedStorage.Packages.Signal)
 
-local SETTING_IDS = { "roster", "shake", "flash", "effects", "cinematics" }
+local SETTING_IDS = { "roster", "shake", "flash", "effects", "cinematics", "vibration" }
 
 local MenuController = Knit.CreateController({
 	Name = "MenuController",

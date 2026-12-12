@@ -18,6 +18,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local StarterGui = game:GetService("StarterGui")
 local TextService = game:GetService("TextService")
 local UserInputService = game:GetService("UserInputService")
 
@@ -27,6 +28,7 @@ local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local AbilityKit = require(ReplicatedStorage.Shared.Core.AbilityKit)
 local CandyLook = require(ReplicatedStorage.Shared.Core.CandyLook)
+local RoundHud = require(ReplicatedStorage.Shared.Core.RoundHud)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Tokens = require(ReplicatedStorage.Shared.Tokens)
 local Typography = require(ReplicatedStorage.Shared.Typography)
@@ -825,6 +827,18 @@ function InterimHudController:_speedBar(
 	lust.Position = UDim2.new(1, -spec.Edge, 0.42, 0)
 	lust.Size = UDim2.fromOffset(190, 150)
 	lust.TextXAlignment = Enum.TextXAlignment.Right
+	-- On a phone the Bloodlust box hides while Roblox's chat is open (design/hud-area1-plan.md section 7): the
+	-- opened chat and the round HUD take that room. Checked twice a second.
+	task.spawn(function()
+		while lust.Parent do
+			local view = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize
+				or Vector2.zero
+			local touch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+			local ok, chatOpen = pcall(StarterGui.GetCore, StarterGui, "ChatActive")
+			lust.Visible = not (RoundHud.isPhone(view.X, view.Y, touch) and ok and chatOpen == true)
+			task.wait(0.5)
+		end
+	end)
 
 	local lastStatus, lastLust = "", ""
 	RunService.RenderStepped:Connect(function()

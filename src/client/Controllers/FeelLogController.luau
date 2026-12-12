@@ -86,6 +86,24 @@ function FeelLogController:Status(): (number, string)
 	return #marks, lastLine
 end
 
+-- The toast shares one slot with the Studio move readout (MovementController's HT_MoveReadout): directly above the
+-- developer readouts over the speed bar, since the round HUD's fighters' row owns the top centre
+-- (design/hud-area1-plan.md section 7). While the toast shows, the readout steps aside.
+local function readoutShown(on: boolean)
+	local gui = player:FindFirstChild("PlayerGui")
+	local readout = gui and gui:FindFirstChild("HT_MoveReadout")
+	if readout and readout:IsA("ScreenGui") then
+		readout.Enabled = on
+	end
+end
+
+local function hideToast()
+	if label then
+		label.Visible = false
+	end
+	readoutShown(true)
+end
+
 local function toast(words: string)
 	local shown = label
 	if not shown then
@@ -95,8 +113,8 @@ local function toast(words: string)
 		gui.DisplayOrder = 50
 		gui.Parent = player:WaitForChild("PlayerGui")
 		local made = Instance.new("TextLabel")
-		made.AnchorPoint = Vector2.new(0.5, 0)
-		made.Position = UDim2.new(0.5, 0, 0, 44)
+		made.AnchorPoint = Vector2.new(0.5, 1)
+		made.Position = UDim2.new(0.5, 0, 0.92, -66)
 		made.Size = UDim2.fromOffset(220, 30)
 		made.BackgroundColor3 = Color3.new(0, 0, 0)
 		made.BackgroundTransparency = 0.35
@@ -110,6 +128,7 @@ local function toast(words: string)
 	end
 	shown.Text = words
 	shown.Visible = true
+	readoutShown(false)
 	labelUntil = os.clock() + cfg.ToastSeconds
 end
 
@@ -418,7 +437,7 @@ function FeelLogController:KnitStart()
 	-- ONE PHYSICS STEP, after the bodies have moved.
 	local function frame(dt: number)
 		if label and label.Visible and os.clock() >= labelUntil then
-			label.Visible = false
+			hideToast()
 		end
 		local character = player.Character
 		local root = character and character:FindFirstChild("HumanoidRootPart")
@@ -519,9 +538,7 @@ function FeelLogController:KnitStart()
 			unwatch(mine)
 			unwatch(theirs)
 			watched, other = nil, nil
-			if label then
-				label.Visible = false
-			end
+			hideToast()
 		end
 	end
 	--- Switch the recorder on or off (it still needs the admin panel).
