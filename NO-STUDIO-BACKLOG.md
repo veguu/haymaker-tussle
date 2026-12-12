@@ -23,6 +23,13 @@ How sessions use it:
 (empty: the owner adds items here)
 
 ## Suggested by sessions
+
+- Knockout note, the fifth (ace): transcribe 20+ Valorant fifth kills note by note from the kill-sound video
+  (V3Dm0GkXEjg, audio in the temp claude-yt folder), build fifths from their shared rhythm and melody, and send a
+  FIFTH-ONLY page (owner: not the whole string). Best so far: Inferno grace +5, accent +7, grace +2, accent home
+  (round ace5, pick 7); keep notes low and the two pairs close, one melody. Round ace6 sent, unmarked. Then upload each
+  class's five notes (kill 1-4 takes in study/masterclass/out/sfx/kill3t) into SoundBank kill_<Class>_1..5. See
+  design/kill_note_study.md. (knockout-note session, 2026-12-12)
 - (push-dash, 2026-12-12) Bots are not carried forward by the HardLand crouch rise (their roots belong to the server), so their front foot slides back about 1.45 studs; carry bot roots on the server.
 - (push-dash, 2026-12-12) Fill bots lost the dash/punch combo links in the merge with the new bot brain (DummyService); decide whether they should have them.
 - (push-dash, 2026-12-12) Studio: real-speed films of all six push-dash pieces (the 12-12 visit only got 3-8 fps with four windows open); check the merged landing cloud and the shorter pull-back.
