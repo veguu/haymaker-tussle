@@ -1,4 +1,4 @@
-# The ring-out sound (plan, 2026-12-11, waiting for the owner)
+# The ring-out sound (plan, 2026-12-11, agreed by the owner the same day)
 
 Third in the order of sound rounds (`design/sound_moments.md`, "What this changes in the order of rounds"). The punch
 swing, the second, is done: Whoosh_low2 for punches 1 to 3, the same at pitch 0.85 for the last.
@@ -66,3 +66,8 @@ two off at once: one sound, not two.
 2. **Falling off on your own ("fell"):** the same sound (my pick: it is still a ring-out and still changes the
    round), a quieter version of it, or none?
 3. **Who hears it:** everyone the same, flat (my pick), or placed in 3D where they went off?
+
+## The owner's answers (2026-12-11)
+
+"Yes, all your picks": it plays when the victim is counted out; the same sound for "fell" as for "knocked"; everyone
+hears it the same, flat. Nothing for "left". Once per batch.

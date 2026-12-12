@@ -26175,6 +26175,15 @@
    "why": "the owner called both 'a bit too heavy' at pitch 1, so lower is worse; a third to half a step up, not the extreme, by the don't-jump-to-extremes taste",
    "outcome": "Whoosh_low2 at pitch 1.0 'best', at 0.85 good ('also pretty good, for heavier hitting'), 1.15 and 1.3 ok; m1 small whoosh bad at every pitch",
    "right": "wrong"
+  },
+  {
+   "n": 34,
+   "date": "2026-12-11",
+   "about": "sort ringout1: the ring-out sound, 37 library sounds (designed booms and impacts, GleonoffG shockwaves and explosions, falling whooshes, two crowd reactions, two generic elimination stings), 6 s each",
+   "expect": "good: the deep designed booms with a short tail (apm_deep_boom12/01, pse_subwoofer_boom, daily_deep_impact_boom) and GleonoffG's shockwave impacts; bad: the crowd sounds alone, the slow rake/gong whooshes (no punch), the blade whoosh (too small), and the generic elimination stings (too game-UI)",
+   "why": "the plan's 'falling whoosh into a low boom' and the owner's punchy-fight-calls answer; the owner picked boom_low and heavy hits from the same APM/PSE family before; whooshes alone have never been liked for a big moment",
+   "outcome": null,
+   "right": null
   }
  ],
  "limits": [
