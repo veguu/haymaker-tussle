@@ -1214,7 +1214,8 @@ the phone feed).
   area 1 is the out cross, and LAST ONE, FINAL TWO and FINAL 2 are purple with the other round facts (section 5.1).
 - **Q7. Phones with more than ten fighters. ANSWERED 2026-12-11 ("go with all your recommendations"): a count plate
   until ten are left, then heads.**
-- **Q8. Haptics.** A short vibration on TUSSLE! and on your own knockouts, with a Vibration switch: yes or no?
+- **Q8. Haptics. ANSWERED 2026-12-11: "Yes, with a switch".** A short vibration on TUSSLE! and on your own
+  knockouts, with a Vibration switch in Settings (section 6).
 - **Q9. Count sound.** Once the numbers are recorded: voice with a soft tick under it, or the voice alone? (Set
   aside with Q5 on 2026-12-11, "Skip voice for now".)
 - **Q10. Numbers for watchers. ANSWERED 2026-12-11 (the owner's word, relayed by another session): during 3-2-1 and
