@@ -219,4 +219,39 @@ return {
 		decide(me(view("me", 0, 0)), {}, memory, 30)
 		assert(memory.tension == 0 and memory.grudge == "x")
 	end,
+
+	["the guard: one roll per approach, up after its reaction, never with a low guard"] = function()
+		-- someone 8 studs away, facing it and running at it
+		local function coming(): BotMind.View
+			return view("a", 8, 0, { facingX = -1, facingZ = 0, vx = -40 })
+		end
+		local function run(roll: number, guardShare: number?): (BotMind.Decision, BotMind.Decision)
+			local memory = BotMind.newMemory(-10)
+			memory.slip = roll
+			local m = me(view("me", 0, 0, { facingX = 1 }), { guardShare = guardShare })
+			local first = decide(m, { coming() }, memory, 0)
+			memory.slip = 0.99 -- the roll is kept for the whole approach
+			local later = decide(m, { coming() }, memory, LEVEL.ReactionSeconds + 0.05)
+			return first, later
+		end
+		local first, later = run(0.2)
+		assert(not first.block, "not before its reaction time")
+		assert(later.block and not later.punch, "then up, and no swing while blocking")
+		local _, none = run(0.9)
+		assert(not none.block, "most approaches are not blocked")
+		local _, low = run(0.2, 0.1)
+		assert(not low.block, "a low guard is not used")
+	end,
+
+	["the counter: only on a seen swing, once per approach"] = function()
+		local memory = BotMind.newMemory(-10)
+		memory.slip = 0.05 -- inside CounterChance
+		local m = me(view("me", 0, 0, { facingX = 1 }))
+		local swinging = view("a", 5, 0, { facingX = -1, swinging = true })
+		decide(m, { swinging }, memory, 0)
+		local d = decide(m, { swinging }, memory, LEVEL.ReactionSeconds + 0.05)
+		assert(d.block and d.counter)
+		local again = decide(m, { swinging }, memory, LEVEL.ReactionSeconds + 0.1)
+		assert(again.block and not again.counter, "one counter per approach")
+	end,
 }

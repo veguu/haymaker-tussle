@@ -92,6 +92,9 @@ type Dash = {
 
 local records: { [Player]: Record } = {}
 local dashes: { [Model]: Dash } = {}
+-- A round's fill bots keep the same record, keyed by the body (design/bots/ai-rework-plan.md section 8): their
+-- block and counter run on exactly the rules a player's do (BlockAs, CounterAs).
+local botRecords: { [Model]: Record } = setmetatable({}, { __mode = "k" }) :: any
 
 local function trace(message: string)
 	if workspace:GetAttribute("HaymakerCombatDebug") then
@@ -115,6 +118,23 @@ local function recordFor(player: Player): Record
 			lastUppercut = -math.huge,
 		}
 		records[player] = record
+	end
+	return record
+end
+
+local function botRecordFor(model: Model): Record
+	local record = botRecords[model]
+	if not record then
+		record = {
+			down = {},
+			bucket = { tokens = INPUTS_PER_SECOND, at = os.clock() },
+			blocking = false,
+			lastCounter = -math.huge,
+			blockLockedUntil = 0,
+			lastDash = -math.huge,
+			lastUppercut = -math.huge,
+		}
+		botRecords[model] = record
 	end
 	return record
 end
@@ -230,7 +250,7 @@ function MoveService:Defend(
 		return { result = "counter", launch = 0, stagger = 0, hitstun = 0, shove = 0 }
 	end
 	local player = Combatants.playerOf(target)
-	local record = player and records[player]
+	local record = if player then records[player] else botRecords[target]
 	local blocking = record ~= nil
 		and record.blocking
 		and target:GetAttribute(BLOCK_ATTRIBUTE) ~= nil
@@ -297,6 +317,67 @@ function MoveService:Defend(
 		end
 	end
 	return defence
+end
+
+--- A fill bot raises or drops its guard (its F held or let go), on the same rules as a player's: the guard only
+--- opens when it may act, is not punching, has no counter lock and no committed special. Returns whether it is up.
+function MoveService:BlockAs(model: Model, on: boolean): boolean
+	local record = botRecordFor(model)
+	if not on then
+		if record.blocking then
+			setBlocking(record, model, false)
+		end
+		return false
+	end
+	local now = os.clock()
+	if
+		not record.blocking
+		and canAct(model)
+		and now >= record.blockLockedUntil
+		and not ((cfg.Input.PunchHoldsJumpBlock or 0) >= 0.5 and Knit.GetService("EndlagService")
+			:IsPunchBusy(model, now))
+		and Knit.GetService("SpecialService"):GuardAsked(model)
+	then
+		setBlocking(record, model, true)
+	end
+	return record.blocking
+end
+
+--- A fill bot's counter (M1 while blocking), on a player's rules: its cooldown, its catch window, and a whiff that
+--- leaves the guard down for MissLock. A bot's press has no travel time, so it gets no ping credit.
+function MoveService:CounterAs(model: Model)
+	local record = botRecordFor(model)
+	local now = os.clock()
+	if not record.blocking or now - record.lastCounter < cfg.Block.CounterCooldown then
+		return
+	end
+	record.lastCounter = now
+	record.counterAt = now
+	record.counterCredit = 0
+	trace(`{model.Name} counter attempt`)
+	task.delay(cfg.Block.CounterWindow + 0.03, function()
+		if record.counterAt == now then
+			setBlocking(record, model, false)
+			record.blockLockedUntil = os.clock() + cfg.Block.MissLock
+			if model.Parent then
+				self._defence:FireAllClients(model, nil, "counterMiss")
+			end
+			trace(`{model.Name} counter missed`)
+		end
+	end)
+end
+
+--- How much of a fill bot's guard is left, 0 to 1 (Moves.guardTake keeps it; full when it has not blocked lately).
+function MoveService:GuardShareOf(model: Model): number
+	local record = botRecords[model]
+	if not record then
+		return 1
+	end
+	local left = Moves.guardLeft(cfg.Block, record.guard, record.guardAt, os.clock())
+	if left == math.huge then
+		return 1
+	end
+	return math.clamp(left / math.max(cfg.Block.GuardMax, 1), 0, 1)
 end
 
 --- Is this fighter holding a block right now?

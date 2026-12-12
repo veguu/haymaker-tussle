@@ -38,7 +38,12 @@ export type Settings = {
 	NoticeDistance: number, -- a target nearer than this is "in view" for the reaction time
 	PunchLead: number, -- how far ahead it judges reach: about the punch's windup
 	CloseTurnDistance: number, -- nearer than this and not facing them, it brakes to turn instead of circling
-	TrackingLag: number, -- how old the positions it is given are; it reads motion, so it leads a target by this too
+	TrackingLag: number,
+	BlockChance: number, -- share of approaches it blocks (the plan's "1 in 3")
+	CounterChance: number, -- share it also counters (the plan's "about 1 in 8"); inside BlockChance
+	GuardDistance: number, -- an attacker this near, facing it and closing, is an approach
+	GuardHoldSeconds: number, -- the longest it holds one guard
+	GuardLowShare: number, -- below this share of its guard left, it stops blocking -- how old the positions it is given are; it reads motion, so it leads a target by this too
 }
 
 export type View = {
@@ -68,6 +73,10 @@ export type Memory = {
 	seenSince: { [string]: number }, -- when each fighter first came into reach
 	pressAt: number?, -- a decided press waiting for its human delay
 	slip: number, -- a fresh random each decision, 0 to 1
+	guardFor: string?, -- the fighter coming at it that its guard decision is about
+	guardRoll: number?, -- that approach's one roll: block it, counter it, or neither
+	guardSince: number?,
+	countered: boolean?, -- its one counter for this approach is spent
 }
 
 export type Me = {
@@ -77,6 +86,7 @@ export type Me = {
 	nextIsFinisher: boolean,
 	dashReady: boolean,
 	hitstunOver: boolean,
+	guardShare: number?, -- how much of its guard is left, 0 to 1 (full if left out)
 }
 
 export type Decision = {
@@ -86,6 +96,8 @@ export type Decision = {
 	stickZ: number,
 	punch: boolean,
 	dash: boolean,
+	block: boolean, -- hold the guard up (F)
+	counter: boolean, -- press the counter (M1 while blocking)
 	note: string, -- for the debug label
 }
 
@@ -246,7 +258,7 @@ end
 --- settings (Config/CombatConfig.Punch: FinisherLaunch, MomentumSpeed, MomentumLaunchBase/PerSpeed,
 --- LaunchCeiling) and `hitbox` the punch hitbox check, given by the caller so this module stays pure:
 --- `hitbox(fromX, fromZ, faceX, faceZ, atX, atZ, extraReach) -> boolean`.
-function BotMind.decide(
+local function decideMoves(
 	cfg: Settings,
 	rules: any,
 	arena: Arena,
@@ -264,6 +276,8 @@ function BotMind.decide(
 		stickZ = 0,
 		punch = false,
 		dash = false,
+		block = false,
+		counter = false,
 		note = "",
 	}
 	-- tension: doing nothing makes it bolder
@@ -482,6 +496,84 @@ function BotMind.decide(
 			decision.punch = true
 			memory.pressAt = nil
 		end
+	end
+	return decision
+end
+
+--- THE GUARD (plan section 4.5). A person cannot react to a 0.08 s windup, so a guard is a read of someone coming
+--- at them: each approach (a fighter within GuardDistance, facing it, closing or already swinging) gets one roll.
+--- About BlockChance of them it holds a block from its reaction time on, for at most GuardHoldSeconds; about
+--- CounterChance it also tries the counter when it sees the swing (late, through its own lag: a real read that a
+--- feint or a pause baits, and a whiff leaves it open). Never with a low guard, never while thrown, and it does not
+--- swing while blocking.
+local function guard(
+	cfg: Settings,
+	me: Me,
+	others: { View },
+	memory: Memory,
+	now: number,
+	decision: Decision
+)
+	local view = me.view
+	if view.knocked or (me.guardShare or 1) < cfg.GuardLowShare then
+		memory.guardFor = nil
+		return
+	end
+	local incoming: View? = nil
+	local nearest = math.huge
+	for _, other in others do
+		if not other.stunned and not other.knocked then
+			local dx, dz = view.x - other.x, view.z - other.z
+			local d = math.sqrt(dx * dx + dz * dz)
+			if d < cfg.GuardDistance and d < nearest and d > 1e-6 then
+				local facing = (other.facingX * dx + other.facingZ * dz) / d
+				local closing = (other.vx * dx + other.vz * dz) / d
+					- (view.vx * dx + view.vz * dz) / d
+				if facing > 0.7 and (other.swinging or closing > 5) then
+					incoming, nearest = other, d
+				end
+			end
+		end
+	end
+	if not incoming then
+		memory.guardFor = nil
+		return
+	end
+	if memory.guardFor ~= incoming.id then
+		memory.guardFor = incoming.id
+		memory.guardRoll = memory.slip
+		memory.guardSince = now
+		memory.countered = false
+	end
+	local roll = memory.guardRoll or 1
+	local since = now - (memory.guardSince or now)
+	if roll >= cfg.BlockChance or since < cfg.ReactionSeconds or since > cfg.GuardHoldSeconds then
+		return
+	end
+	decision.block = true
+	decision.punch = false
+	decision.dash = false
+	decision.note ..= `, guard up for {incoming.id}`
+	if roll < cfg.CounterChance and incoming.swinging and not memory.countered then
+		decision.counter = true
+		memory.countered = true
+	end
+end
+
+--- One decision: the plays (decideMoves), then the guard on top.
+function BotMind.decide(
+	cfg: Settings,
+	rules: any,
+	arena: Arena,
+	me: Me,
+	others: { View },
+	memory: Memory,
+	now: number,
+	hitbox: (number, number, number, number, number, number, number) -> boolean
+): Decision
+	local decision = decideMoves(cfg, rules, arena, me, others, memory, now, hitbox)
+	if decision.mode ~= "recover" then
+		guard(cfg, me, others, memory, now, decision)
 	end
 	return decision
 end

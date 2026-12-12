@@ -787,6 +787,7 @@ local function mindThink(dummy: Dummy, root: BasePart, now: number): (number, nu
 		dashReady = (dummy.state.propelCooldownLeft or 0) <= 0
 			and (dummy.state.propelLeft or 0) <= 0,
 		hitstunOver = dummy.model:GetAttribute("HT_Stunned") == nil,
+		guardShare = Knit.GetService("MoveService"):GuardShareOf(dummy.model),
 	}
 	local live = ActiveArena.get()
 	local semiX, semiZ = Round.semiAxes(live)
@@ -800,6 +801,11 @@ local function mindThink(dummy: Dummy, root: BasePart, now: number): (number, nu
 		if dashed then
 			dummy.state = dashed
 		end
+	end
+	-- its guard (F) and counter go through MoveService on a player's rules
+	local moves = Knit.GetService("MoveService")
+	if moves:BlockAs(dummy.model, decision.block) and decision.counter then
+		moves:CounterAs(dummy.model)
 	end
 	if decision.punch then
 		dummy.lastPunch = now
@@ -1195,6 +1201,9 @@ local function stepDummy(
 		else
 			inputX, inputZ = think(dummy, root, now)
 		end
+	elseif dummy.spec.fill and dummy.model:GetAttribute("HT_Blocking") ~= nil then
+		-- thrown, stunned or out of the fight: its F is let go
+		Knit.GetService("MoveService"):BlockAs(dummy.model, false)
 	end
 	-- Off the floor and free to act, it fights where it is being thrown, as a player would.
 	if grounded or stunned or dummy.spec.trainer then
@@ -1349,10 +1358,15 @@ local function stepDummy(
 			root.Position.Y - live.CenterY
 		)
 		else 1
+	-- blocking, it moves at Block.MoveShare, as a player does (MovementController)
+	local blockShare = if dummy.model:GetAttribute("HT_Blocking") ~= nil
+		then (CombatConfig :: any).Block.MoveShare
+		else 1
 	local x, z = Momentum.velocity(
 		dummy.state,
 		Combat.staggerSpeedShare(GameConfig.Stagger, dummy.model:GetAttribute("HT_Stagger") or 0)
 			* wade
+			* blockShare
 	)
 	if grounded then
 		dummy.slammed = false

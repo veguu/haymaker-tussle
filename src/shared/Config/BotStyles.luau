@@ -31,6 +31,11 @@ return {
 		CloseTurnDistance = 10,
 		AirSteerShare = 1, -- thrown, it steers as hard as a player can (the test bot: TestBot.AirSteerShare)
 		TrackingLag = 0.2, -- positions it sees are this old (BotService keeps the history)
+		BlockChance = 0.33, -- the plan: blocks 1 in 3
+		CounterChance = 0.12, -- and counters about 1 in 8
+		GuardDistance = 14,
+		GuardHoldSeconds = 1.2,
+		GuardLowShare = 0.35,
 	},
 	TrackingLag = 0.2, -- the same, for the caller
 }

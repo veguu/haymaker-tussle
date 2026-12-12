@@ -43,6 +43,7 @@ local KNOCK: any = game_.Knockback
 local BOT: any = game_.TestBot
 local ROUND: any = game_.Round
 local HITS: number = PUNCH.ComboHits
+local BLOCK: any = C.Block
 local GRAVITY = 196.2
 local STEP = 1 / 30
 local FALL_SECONDS = math.sqrt(2 * game_.Arena.EliminationDepth / GRAVITY)
@@ -80,6 +81,11 @@ export type Fighter = {
 	swingKind: string?,
 	swingSpeed: number?,
 	momentums: number,
+	blocking: boolean?, -- its guard is up (MoveService's block, simplified)
+	guard: number?, -- guard left (Block.GuardMax when full; it does not regenerate here)
+	counterAt: number?,
+	blocked: number?,
+	countered: number?,
 	note: string?,
 	history: { string }?,
 }
@@ -234,6 +240,7 @@ local function mindBrain(world: World, f: Fighter): (number, number, boolean, bo
 		nextIsFinisher = Combat.comboStep(PUNCH, f.step, now, f.lastComboHit) >= HITS,
 		dashReady = (f.state.propelCooldownLeft or 0) <= 0 and (f.state.propelLeft or 0) <= 0,
 		hitstunOver = now >= f.stunUntil,
+		guardShare = (f.guard or BLOCK.GuardMax) / BLOCK.GuardMax,
 	}
 	local arena = {
 		cx = world.arena.CenterX,
@@ -260,6 +267,10 @@ local function mindBrain(world: World, f: Fighter): (number, number, boolean, bo
 		if dashed then
 			f.state = dashed
 		end
+	end
+	f.blocking = d.block and f.swingAt == nil and now >= f.stunUntil
+	if f.blocking and d.counter then
+		f.counterAt = now
 	end
 	return d.stickX, d.stickZ, d.punch, false
 end
@@ -329,6 +340,35 @@ local function landSwing(world: World, f: Fighter)
 	if not target then
 		return
 	end
+	-- a counter timed on it wins; a held guard takes the hit's stagger instead of the hit, and breaks when empty
+	local now = world.now
+	if target.blocking and target.counterAt then
+		local into = now - target.counterAt
+		if into >= BLOCK.CounterStartup and into <= BLOCK.CounterWindow then
+			target.countered = (target.countered or 0) + 1
+			target.counterAt = nil
+			f.stunUntil = now + BLOCK.CounterHitstun
+			local bx, bz = f.x - target.x, f.z - target.z
+			local len = math.max(math.sqrt(bx * bx + bz * bz), 0.01)
+			f.state = Momentum.applyKnock(
+				f.state,
+				MOVE,
+				bx / len * BLOCK.CounterShove,
+				bz / len * BLOCK.CounterShove
+			)
+			return
+		end
+	end
+	if target.blocking then
+		local left = (target.guard or BLOCK.GuardMax) - outcome.stagger
+		if left > 0 then
+			target.guard = left
+			target.blocked = (target.blocked or 0) + 1
+			return
+		end
+		target.guard = BLOCK.GuardMax -- broken: the hit lands, the guard is full again after it
+		target.blocking = false
+	end
 	f.landed += 1
 	target.lastHitBy, target.lastHitAt = f, world.now
 	if f.memory then
@@ -384,7 +424,17 @@ local function stepWorld(
 		else
 			f.lockedBy = nil
 			local grounded = now >= f.airUntil and onFloor(world, f.x, f.z)
-			f.state = Momentum.step(f.state, MOVE, ix, iz, grounded, STEP, nil, nil, MOVE.RunSpeed)
+			f.state = Momentum.step(
+				f.state,
+				MOVE,
+				ix,
+				iz,
+				grounded,
+				STEP,
+				nil,
+				nil,
+				if f.blocking then MOVE.RunSpeed * BLOCK.MoveShare else MOVE.RunSpeed
+			)
 			local vx, vz = Momentum.velocity(f.state)
 			f.x += vx * STEP
 			f.z += vz * STEP
