@@ -359,3 +359,9 @@ head's scale (it jumped 4 studs at the catch before).
 **Uploaded on the owner's word ("Yes, upload and save", 2026-12-11), group 2970443, all approved:** DragonHead
 70609014448358, DragonJaw 108017047262994, DragonEyes 94908909129421 (Models, from GLB), DragonSkin 73177217060609
 (Image: the GLB carries no texture, the skin being an emission material, so it is set as each part's TextureID).
+
+## Sound (owner, relayed 2026-12-11)
+
+The finisher's own audio is the one sound everyone hears at a confirmed ring-out: "please make a universal sound for the death too, when its truly confirmed", then "however nvm, this will just be the ring out vfx, which will obviously have audio". Since 9ef4881, `crit_hit` plays at the hit (Core/KoPredict, Net KoHit). At the batch's settle, RingOutSoundController plays only the knocker's private class note. Don't edit RingOutSoundController for the finisher.
+
+Still to do: a sound plan for each scene, beat by beat, agreed before building (Dragon: the burst, the jaws closing, the gulp, the fire breath; the plain light: one rising tone). Per the owner's rule against matching sounds to every hit, each scene gets one whole sound covering its beats, not a sound per beat. The finisher is built with no sound so far.
