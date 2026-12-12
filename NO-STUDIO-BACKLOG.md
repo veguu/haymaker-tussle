@@ -26,3 +26,4 @@ How sessions use it:
 ## Done
 
 - Cross Burn (study piece): bodies splined from R6 clips (study/masterclass/out/crossburn/r6_spline.mp4); next per plan 02: rewrite fx_crossburn.py from the markers, scene place, Studio visits for the takes.
+- (ring-out sound session, 2026-12-11) `design/sound_verdicts.json` lost entries twice to two sessions writing it at once (one read an old copy, then wrote it back). Make `verdicts.py` and the round loggers re-read the file and merge just before writing, or keep one file per round.
