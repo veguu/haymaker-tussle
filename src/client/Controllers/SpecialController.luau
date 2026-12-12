@@ -558,12 +558,13 @@ function SpecialController:KnitStart()
 		runT(character, root, "FlipTrap", cfg, token, "KitT", true)
 		return nil
 	end
-	-- BEAST T, the Claw Drag (stand-in clip: the kit's dash punch). Whoever it meets is carried to the end of the
+	-- BEAST T, the Claw Drag: its own clips (BstT and its carry, throw and stop, keyed in Blender: claw_drag_plan.md;
+	-- Core/QClip.claw swaps them by what the bodies show). Whoever it meets is carried to the end of the
 	-- drag with the Beast (design/kits/ringout_rework_plan_v1.md): it keeps a step behind them while the server
 	-- carries them, and waits there if the carry shows up late. (Running into them instead, the body stopped against
 	-- theirs and the run ended as "blocked": measured in play 2026-12-07, the Beast went 15 studs, its catch 23.)
 	play.BeastLeap = function(character, root, cfg, token)
-		runT(character, root, "BeastLeap", cfg, token, "DashPunch", false, { carries = true })
+		runT(character, root, "BeastLeap", cfg, token, "KitT", false, { carries = true })
 		return nil
 	end
 	-- DRAGON T, the forward wingbeat (stand-in clip: the old upward beat).
@@ -765,7 +766,6 @@ function SpecialController:KnitStart()
 				if root and root:IsA("BasePart") then
 					local side = if skillId == "Feint"
 						then "KitRTell"
-						elseif skillId == "BeastLeap" then "DashPunch"
 						elseif SLOT[skillId] == "mobility" and skillId ~= "Maul" then "KitT"
 						else "KitR"
 					anim:PlaySwing(character, side, cfg.Startup)

@@ -83,6 +83,12 @@ local OWN_LEGS: { [string]: boolean } = {
 	DrgTLandFall = true,
 	DrgTLandCoast = true,
 	DrgTStop = true,
+	-- The Claw Drag's clips (2026-12-11, claw_drag_plan.md 12 item 10): the run's carried feet and the stop's crouch are keyed.
+	BstT = true,
+	BstTStop = true,
+	BstTClose = true,
+	BstTDrag = true,
+	BstTHeave = true,
 }
 -- Kit stances whose legs were posed to be played as keyed: while the fighter stands in one, LiveLegs leaves both legs
 -- alone. Core/Legs.bend otherwise moved the front leg's top 0.7 to 1.24 studs off its hip in seven of the eight stances
@@ -166,7 +172,8 @@ for kitId, prefix in ELEMENTAL_PREFIX do
 		end
 	end
 	CLIP_ARMS[prefix .. "R"] = "Right Arm"
-	CLIP_ARMS[prefix .. "T"] = "Right Arm"
+	-- a Q move's own clip names the arm its hit lands with (the Claw Drag's first bite is the left claw)
+	CLIP_ARMS[prefix .. "T"] = Clips[prefix .. "T"] and Clips[prefix .. "T"].limb or "Right Arm"
 end
 
 -- The kit a fighter is wearing, for the punches it throws: a player's HT_Kit, or a round bot's own. Nil otherwise.
@@ -202,6 +209,11 @@ for _, prefix in ELEMENTAL_PREFIX do
 	local q = Clips[prefix .. "T"]
 	if q and q.free then
 		FREE_AFTER[prefix .. "T"] = q.free
+	end
+	-- its own stop (the Claw Drag's BstTStop): walking off once its claws have landed takes the legs back
+	local stop = Clips[prefix .. "TStop"]
+	if stop and stop.free then
+		FREE_AFTER[prefix .. "TStop"] = stop.free
 	end
 	for hit = 1, 4 do -- a kick that keeps both its own legs: they go back to the run once it has landed
 		local clip = Clips[`{prefix}Hit{hit}`]
@@ -336,6 +348,7 @@ type Fighter = {
 	offsetting: boolean,
 	swingName: string?,
 	wing: QClip.WingState?, -- what a Wingbeat's flight has shown so far (Core/QClip.latch), from its press
+	claw: QClip.ClawState?, -- a Claw Drag's run, carry and throw (Core/QClip.claw), from its press
 	rocking: AnimationTrack?, -- a block rock playing (BlockRock), cut by the next swing
 	breaking: AnimationTrack?, -- the guard-break clip playing (GuardBreak)
 	breakName: string?, -- its clip name without "Run", so it can move to its legless twin
@@ -846,6 +859,61 @@ local function updateWing(
 	end
 end
 
+-- THE CLAW DRAG'S RUN, CARRY AND THROW (design/kits/plans_v2/claw_drag_plan.md sections 8 and 12; Core/QClip.claw),
+-- read from the replicated bodies, so every screen shows the same carry.
+
+-- Studs to the nearest fighter ahead of `root` in its lane (within 3 across and 6 up or down), or nil.
+local function fighterAhead(model: Model, root: BasePart): number?
+	local look = root.CFrame.LookVector * Vector3.new(1, 0, 1)
+	if look.Magnitude < 0.05 then
+		return nil
+	end
+	look = look.Unit
+	local best: number? = nil
+	for _, other in CollectionService:GetTagged(COMBATANT_TAG) do
+		local otherRoot = other ~= model and other:FindFirstChild("HumanoidRootPart")
+		if otherRoot and otherRoot:IsA("BasePart") then
+			local offset = otherRoot.Position - root.Position
+			local ahead = offset:Dot(look)
+			local across = (offset - look * ahead) * Vector3.new(1, 0, 1)
+			if
+				ahead > 0
+				and across.Magnitude < 3
+				and math.abs(offset.Y) < 6
+				and (best == nil or ahead < best)
+			then
+				best = ahead
+			end
+		end
+	end
+	return best
+end
+
+-- One update of a Claw Drag clip on this fighter.
+local function updateClaw(model: Model, fighter: Fighter, root: BasePart, dt: number)
+	local name = fighter.swingName
+	local s = fighter.claw
+	local clip = name and Clips[name]
+	local track = name and fighter.tracks[name]
+	if not name or not s or not clip or not track or not track.IsPlaying then
+		return
+	end
+	local velocity = root.AssemblyLinearVelocity
+	local what, value, at, fade = QClip.claw(clip, track.TimePosition * 60, s, {
+		ahead = fighterAhead(model, root),
+		flat = Vector3.new(velocity.X, 0, velocity.Z).Magnitude,
+		dt = dt,
+		remote = model ~= game:GetService("Players").LocalPlayer.Character,
+	})
+	if what == "swap" then
+		wingSwap(fighter, value, fade or SWING_FADE, (at or 0) / 60, 1)
+	elseif what == "wrap" then
+		track.TimePosition = value / 60
+	elseif what == "rate" and math.abs(track.Speed - value) > 0.01 then
+		track:AdjustSpeed(value) -- the carry is played by the distance carried
+	end
+end
+
 local function updateFighter(model: Model, dt: number)
 	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local humanoid = model:FindFirstChildOfClass("Humanoid")
@@ -978,9 +1046,20 @@ local function updateFighter(model: Model, dt: number)
 		updateWing(model, fighter, root, grounded, now)
 	end
 
-	-- A swing that has run its course fades into whatever is underneath, so it never pops.
+	-- The Claw Drag's run, carry and throw (Core/QClip.claw): before the end-fade check, so the carry's loop is seen.
+	if fighter.claw and fighter.swingName then
+		updateClaw(model, fighter, root, dt)
+	end
+
+	-- A swing that has run its course fades into whatever is underneath, so it never pops. (The Claw Drag's carry
+	-- loops on until its rule ends it.)
 	local swing = fighter.swingName and fighter.tracks[fighter.swingName]
-	if swing and swing.IsPlaying and swing.TimePosition >= swing.Length - cfg.SwingEndFade then
+	if
+		swing
+		and swing.IsPlaying
+		and swing.TimePosition >= swing.Length - cfg.SwingEndFade
+		and not (fighter.claw and Clips[fighter.swingName :: string].heave)
+	then
 		swing:Stop(cfg.SwingEndFade)
 		fighter.swingName = nil
 	elseif
@@ -1265,9 +1344,20 @@ function AnimController:PlaySwing(
 				callback()
 			end
 		end
+		-- the Claw Drag pressed with a fighter already close ahead: its close load, straight into the carry
+		local closeName = Clips[chosen].close
+		if closeName and fighter.tracks[closeName] and root then
+			local ahead = fighterAhead(model, root)
+			if ahead and ahead <= QClip.Claw.CatchReach then
+				chosen = closeName
+				track = fighter.tracks[closeName]
+			end
+		end
 		fighter.swingName = chosen
 		-- a flight clip ended by its markers (the Wingbeat) remembers its flight from the press (Core/QClip.latch)
 		fighter.wing = if Clips[chosen].stopBefore then QClip.newWing() else nil
+		-- the Claw Drag remembers its carry from the press (Core/QClip.claw)
+		fighter.claw = if Clips[chosen].drag then QClip.newClaw() else nil
 		fighter.lastSide = side
 		fighter.strikeArm = (own and CLIP_ARMS[own]) or SWING_ARMS[side]
 		if STEPPING[chosen] and root then
@@ -1544,6 +1634,8 @@ function AnimController:QRunEnded(model: Model?, reason: string)
 	local what, to = QClip.onRunEnd(Clips[name], reason, track.TimePosition)
 	if what == "jump" and to then
 		track.TimePosition = to
+	elseif what == "swap" and Clips[name].stop then
+		wingSwap(fighter, Clips[name].stop :: string, to or SWING_FADE, 0, 1) -- the run's own stop (the Claw Drag)
 	elseif what == "stop" then
 		self:CancelSwing(model, to)
 	end

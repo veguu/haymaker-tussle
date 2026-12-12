@@ -32,10 +32,19 @@ MOVES = {  # the clip's name in the game: its bake and its markers (frames at 60
     "DrgTLandFall": dict(bake="animations/hand/out/DrgTLandFall.json", strike=0, landing=True, contact=4, branch=8, ownUntil=10, free=14, coast="DrgTLandCoast"),
     "DrgTLandCoast": dict(bake="animations/hand/out/DrgTLandCoast.json", strike=0, landing=True, contact=4, free=14, ownUntil=40),
     "DrgTStop": dict(bake="animations/hand/out/DrgTStop.json", strike=0, landing=True, contact=4, free=12, ownUntil=27),
+    # the Beast's Claw Drag (design/kits/plans_v2/claw_drag_plan.md, body B): keyed in animations/hand/q/bst/<Clip>.blend,
+    # baked by animations/hand/q/bst/bst_bake.py. The run swaps to the carry when it meets a fighter (Core/QClip.claw),
+    # the carry plays by the distance carried and ends in the throw or the stop, and a run ended before its own stop
+    # at `arriveAt` swaps in BstTStop (Core/QClip.onRunEnd).
+    "BstT": dict(bake="animations/hand/out/BstT.json", strike=6, free=38, arriveAt=40, limb="Left Arm", stop="BstTStop", drag="BstTDrag", close="BstTClose"),
+    "BstTStop": dict(bake="animations/hand/out/BstTStop.json", strike=0, free=6),
+    "BstTClose": dict(bake="animations/hand/out/BstTClose.json", strike=6, limb="Left Arm", drag="BstTDrag", dragAt=2),
+    "BstTDrag": dict(bake="animations/hand/out/BstTDrag.json", strike=0, heave="BstTHeave", stop="BstTStop", waitStart=6, waitEnd=12, loopStart=44, loopEnd=60),
+    "BstTHeave": dict(bake="animations/hand/out/BstTHeave.json", strike=0, resume="BstT", resumeAt=29, backAt=10),
 }
 # Marker fields beyond strike/free/early, written as frames / 60 or as clip names: Core/QClip reads them.
-FRAME_FIELDS = ["land", "loopStart", "loopEnd", "stopBefore", "contact", "branch", "ownUntil"]
-NAME_FIELDS = ["stop", "coast"]
+FRAME_FIELDS = ["land", "loopStart", "loopEnd", "stopBefore", "contact", "branch", "ownUntil", "arriveAt", "dragAt", "waitStart", "waitEnd", "resumeAt", "backAt"]
+NAME_FIELDS = ["stop", "coast", "limb", "drag", "close", "heave", "resume"]
 JOINTS = ["Torso", "Head", "Right Arm", "Left Arm", "Right Leg", "Left Leg"]
 
 

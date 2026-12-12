@@ -28,6 +28,18 @@ export type Clip = {
 	branch: number?, -- where it splits by the speed into play on, `coast` or a release
 	coast: string?,
 	ownUntil: number?, -- it keeps its own legs until here (AnimController's OWN_LEGS)
+	-- The Claw Drag's clips (design/kits/plans_v2/claw_drag_plan.md section 12), seconds:
+	arriveAt: number?, -- where the run's own stop is keyed; a run that ends before it swaps in `stop`
+	limb: string?, -- the arm whose bite lands the hit (AnimController's CLIP_ARMS)
+	drag: string?, -- the carry clip a fighter met ahead swaps in (`dragAt`: from that frame)
+	close: string?, -- the clip played instead when the press is made with a fighter already close ahead
+	dragAt: number?,
+	heave: string?, -- the throw that ends a carry
+	waitStart: number?, -- the carry's strain, wrapped while the Beast waits on still ground
+	waitEnd: number?,
+	resume: string?, -- a throw goes back into this clip, at `resumeAt`, from its own `backAt`
+	resumeAt: number?,
+	backAt: number?,
 }
 
 -- How long a clip with `early = "stop"` takes to fade out when its run is cut short (seconds).
@@ -39,6 +51,18 @@ QClip.EarlyStopFade = 0.15
 function QClip.onRunEnd(clip: Clip, reason: string, at: number): (string, number?)
 	if reason == "stunned" or reason == "knocked" then
 		return "stop", nil
+	end
+	-- A run with its own stop keyed at `arriveAt` (the Claw Drag): ended before it, the stop clip `stop` is swapped in
+	-- from its start, never a jump inside this one. Returns "swap" with the fade.
+	if clip.arriveAt and clip.stop then
+		if reason == "arrived" then
+			return if at < clip.arriveAt - QClip.Claw.ArriveSlack / 60 then "swap" else "keep",
+				QClip.Claw.EarlyFade
+		end
+		if at < (clip.free or clip.arriveAt) then
+			return "swap", QClip.Claw.WallFade
+		end
+		return "keep", nil
 	end
 	if reason == "arrived" or clip.free == nil then
 		return "keep", nil
@@ -321,6 +345,125 @@ function QClip.wing(clip: Clip, frame: number, s: WingState, input: WingInput): 
 	local loopStart, loopEnd = f(clip.loopStart), f(clip.loopEnd)
 	if loopStart and loopEnd and not input.grounded and frame >= loopEnd then
 		return "wrap", loopStart + (frame - loopEnd)
+	end
+	return "play", nil
+end
+
+-- THE CLAW DRAG'S CLIPS (design/kits/plans_v2/claw_drag_plan.md, sections 8 and 12). The run (BstT) swaps to the carry
+-- (BstTDrag) when the Beast meets a fighter ahead, the carry plays by the distance the Beast is carried and loops,
+-- and it ends in the throw (BstTHeave, back into the run's skid) or, with no carry, in the stop (BstTStop). Every
+-- screen reads the same replicated bodies, so the rule needs only what any screen sees: how far ahead the nearest
+-- fighter in the Beast's lane is, and how fast the Beast moves. Frames below are at 60 a second.
+
+QClip.Claw = {
+	CatchReach = 4.5, -- a fighter this close ahead, in the lane, is met (the plan's 4.5: the close press, 4.8)
+	LoseReach = 7, -- a carried fighter further than this ahead has been thrown off
+	SlowSpeed = 5, -- slower than this the Beast is standing (the server's own test of a still Beast)
+	WaitMax = 0.7, -- the longest the carry waits on still ground (SpecialController's CARRY_WAIT)
+	StopAfterSlow = 0.25, -- standing this long in the drive: the carry is over with nothing thrown
+	FramesPerStud = 2, -- the drive's keys: 2 frames for each stud carried
+	RateMax = 2.5, -- the drive never plays faster than this (frames per frame), so a wrap is never skipped
+	WrapAhead = 3, -- the loop wraps this many frames before its end (its 8-frame rake cycle repeats there)
+	RemoteFrom = 12, -- on another screen, a run seen standing from here (before `free`) has hit a wall
+	RemoteStopSpeed = 6,
+	ArriveSlack = 4, -- a run that arrives this many frames before `arriveAt` arrived early
+	CatchFade = 2 / 60,
+	CloseFade = 2 / 60,
+	HeaveFade = 3 / 60,
+	StopFade = 5 / 60,
+	WallFade = 1 / 60,
+	EarlyFade = 4 / 60,
+	ResumeFade = 4 / 60,
+}
+
+export type ClawState = {
+	slowFor: number, -- seconds the Beast has been standing, in a row
+	waited: number, -- seconds the carry's strain has been wrapped
+}
+
+function QClip.newClaw(): ClawState
+	return { slowFor = 0, waited = 0 }
+end
+
+export type ClawInput = {
+	ahead: number?, -- studs to the nearest fighter ahead in the Beast's lane, nil for none
+	flat: number, -- the Beast's flat speed
+	dt: number,
+	remote: boolean?, -- another screen's Beast: no run end is heard, its body is read instead
+}
+
+--- One update of a Claw Drag clip `clip` at `frame`. Returns what to do:
+--- "swap", clip name, its start frame, fade (seconds) | "wrap", the frame to go to | "rate", frames per frame | "play".
+function QClip.claw(
+	clip: Clip,
+	frame: number,
+	s: ClawState,
+	input: ClawInput
+): (string, any, number?, number?)
+	local C = QClip.Claw
+	local function f(seconds: number?): number?
+		return if seconds then seconds * 60 else nil
+	end
+	s.slowFor = if input.flat < C.SlowSpeed then s.slowFor + input.dt else 0
+	local met = input.ahead ~= nil and input.ahead <= C.CatchReach
+	-- The run: a fighter met before its arrival is carried; seen standing on another screen, it hit a wall.
+	local free = f(clip.free)
+	if clip.drag and free and not clip.dragAt then
+		if frame < free and met then
+			return "swap", clip.drag, 0, C.CatchFade
+		end
+		if
+			input.remote
+			and clip.stop
+			and frame >= C.RemoteFrom
+			and frame < free
+			and input.flat < C.RemoteStopSpeed
+		then
+			return "swap", clip.stop, 0, C.WallFade
+		end
+		return "play", nil
+	end
+	-- The close press: at its end it is the carry's slam.
+	if clip.drag and clip.dragAt then
+		if frame >= clip.seconds * 60 - 1 then
+			return "swap", clip.drag, f(clip.dragAt), C.CloseFade
+		end
+		return "play", nil
+	end
+	-- The carry.
+	local waitStart, waitEnd = f(clip.waitStart), f(clip.waitEnd)
+	if clip.heave and waitStart and waitEnd then
+		local held = input.ahead ~= nil and input.ahead <= C.LoseReach
+		if frame < waitEnd then
+			-- the ram and the strain: nobody there, no carry
+			if not held then
+				return "swap", clip.stop, 0, C.StopFade
+			end
+			if frame >= waitEnd - 1 and input.flat < C.SlowSpeed then
+				if s.waited >= C.WaitMax then
+					return "swap", clip.stop, 0, C.StopFade
+				end
+				s.waited += (waitEnd - waitStart) / 60
+				return "wrap", waitStart
+			end
+			return "play", nil
+		end
+		if not held then
+			return "swap", clip.heave, 0, C.HeaveFade
+		end
+		if s.slowFor >= C.StopAfterSlow then
+			return "swap", clip.stop, 0, C.StopFade
+		end
+		local loopStart, loopEnd = f(clip.loopStart), f(clip.loopEnd)
+		if loopStart and loopEnd and frame >= loopEnd - C.WrapAhead then
+			return "wrap", frame - (loopEnd - loopStart)
+		end
+		return "rate", math.clamp(input.flat * C.FramesPerStud / 60, 0, C.RateMax)
+	end
+	-- The throw: back into the run.
+	local backAt = f(clip.backAt)
+	if clip.resume and backAt and frame >= backAt then
+		return "swap", clip.resume, f(clip.resumeAt) or 0, C.ResumeFade
 	end
 	return "play", nil
 end

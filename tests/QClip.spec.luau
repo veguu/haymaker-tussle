@@ -238,4 +238,116 @@ return {
 			assert(piece.landing and piece.contact and piece.free and piece.ownUntil, name)
 		end
 	end,
+	-- THE CLAW DRAG (claw_drag_plan.md sections 8 and 12; Core/QClip.claw)
+	["the Claw Drag's run ended by a wall swaps in its stop, never a jump"] = function()
+		local run: any = BlenderMoves.BstT
+		for _, reason in { "blocked", "short", "contact", "landed" } do
+			local what, fade = QClip.onRunEnd(run, reason, 20 / 60)
+			assert(what == "swap" and fade == QClip.Claw.WallFade, reason)
+		end
+		assert(QClip.onRunEnd(run, "blocked", 39 / 60) == "keep", "past free it plays on")
+		assert(QClip.onRunEnd(run, "arrived", 39 / 60) == "keep", "arrived on time")
+		assert(QClip.onRunEnd(run, "arrived", 30 / 60) == "swap", "arrived early")
+		assert(QClip.onRunEnd(run, "knocked", 20 / 60) == "stop")
+	end,
+	["the Claw Drag's run swaps to the carry when it meets a fighter before its arrival"] = function()
+		local run: any = BlenderMoves.BstT
+		local s = QClip.newClaw()
+		local what, name, at = QClip.claw(run, 14, s, { ahead = 4, flat = 80, dt = 1 / 60 })
+		assert(what == "swap" and name == run.drag and at == 0)
+		assert(
+			QClip.claw(run, 14, s, { ahead = 8, flat = 80, dt = 1 / 60 }) == "play",
+			"too far ahead"
+		)
+		assert(QClip.claw(run, 40, s, { ahead = 4, flat = 5, dt = 1 / 60 }) == "play", "past free")
+	end,
+	["another screen's Claw Drag seen standing before its arrival shows the stop"] = function()
+		local run: any = BlenderMoves.BstT
+		local s = QClip.newClaw()
+		assert(QClip.claw(run, 20, s, { flat = 2, dt = 1 / 60, remote = true }) == "swap")
+		assert(
+			QClip.claw(run, 20, s, { flat = 2, dt = 1 / 60 }) == "play",
+			"its own screen hears the run end"
+		)
+		assert(
+			QClip.claw(run, 8, s, { flat = 2, dt = 1 / 60, remote = true }) == "play",
+			"still setting off"
+		)
+	end,
+	["the close press hands over to the carry's slam"] = function()
+		local close: any = BlenderMoves.BstTClose
+		local s = QClip.newClaw()
+		local what, name, at =
+			QClip.claw(close, close.seconds * 60, s, { ahead = 2, flat = 0, dt = 1 / 60 })
+		assert(what == "swap" and name == close.drag and at == close.dragAt * 60)
+	end,
+	["the carry waits on still ground, then gives up into the stop"] = function()
+		local drag: any = BlenderMoves.BstTDrag
+		local s = QClip.newClaw()
+		local wrapped = 0
+		for _ = 1, 20 do
+			local what, value =
+				QClip.claw(drag, drag.waitEnd * 60 - 0.5, s, { ahead = 3, flat = 0, dt = 0.1 })
+			if what == "wrap" then
+				assert(value == drag.waitStart * 60)
+				wrapped += 1
+			else
+				assert(what == "swap" and value == drag.stop, what)
+				break
+			end
+		end
+		assert(
+			wrapped >= 1 and wrapped * (drag.waitEnd - drag.waitStart) <= QClip.Claw.WaitMax + 0.11
+		)
+	end,
+	["the carry plays by the distance carried and loops"] = function()
+		local drag: any = BlenderMoves.BstTDrag
+		local s = QClip.newClaw()
+		local what, rate = QClip.claw(drag, 20, s, { ahead = 3, flat = 45, dt = 1 / 60 })
+		assert(what == "rate" and math.abs(rate - 45 * 2 / 60) < 1e-6)
+		local w, to =
+			QClip.claw(drag, drag.loopEnd * 60 - 2, s, { ahead = 3, flat = 45, dt = 1 / 60 })
+		assert(w == "wrap" and math.abs(to - (drag.loopEnd * 60 - 2 - 16)) < 1e-6)
+	end,
+	["a carried fighter thrown off ends the carry in the heave, and the heave goes back into the run's skid"] = function()
+		local drag: any = BlenderMoves.BstTDrag
+		local s = QClip.newClaw()
+		local what, name = QClip.claw(drag, 30, s, { ahead = nil, flat = 40, dt = 1 / 60 })
+		assert(what == "swap" and name == drag.heave)
+		local heave: any = BlenderMoves.BstTHeave
+		local w, back, at = QClip.claw(heave, 10, s, { flat = 20, dt = 1 / 60 })
+		assert(w == "swap" and back == "BstT" and at == 29)
+		assert(QClip.claw(heave, 6, s, { flat = 20, dt = 1 / 60 }) == "play")
+	end,
+	["a carry that stands in the drive with nobody thrown ends in the stop"] = function()
+		local drag: any = BlenderMoves.BstTDrag
+		local s = QClip.newClaw()
+		local what, name
+		for _ = 1, 30 do
+			what, name = QClip.claw(drag, 30, s, { ahead = 3, flat = 1, dt = 1 / 60 })
+			if what == "swap" then
+				break
+			end
+		end
+		assert(what == "swap" and name == drag.stop)
+	end,
+	["the Claw Drag's clips match the plan's markers"] = function()
+		local run: any = BlenderMoves.BstT
+		assert(math.abs(run.strike * 60 - 6) <= 1, "strike")
+		assert(run.free * 60 > 35.9 and run.free < run.arriveAt, "free")
+		-- an uncut run arrives by its distance (30.66 studs) at 40.3, before its clock's cap (claw_drag_plan.md 2.2)
+		assert(math.abs(run.arriveAt * 60 - 40.3) <= 1, "arrive")
+		assert(
+			run.arriveAt * 60 < QClip.travelEnd(run.strike, QShape.seconds(S.BeastLeap)),
+			"inside the run's cap"
+		)
+		assert(run.seconds * 60 >= 74, "length")
+		assert(run.limb == "Left Arm", "the left claw bites first")
+		local drag: any = BlenderMoves.BstTDrag
+		assert(math.abs((drag.loopEnd - drag.loopStart) * 60 - 16) < 1e-6, "the loop is 16 frames")
+		assert(math.abs((drag.waitEnd - drag.waitStart) * 60 - 6) < 1e-6, "the wait is 6 frames")
+		for _, name in { "BstTStop", "BstTClose", "BstTDrag", "BstTHeave" } do
+			assert((BlenderMoves :: any)[name], `{name} is not in BlenderMoves`)
+		end
+	end,
 }
