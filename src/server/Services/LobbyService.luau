@@ -32,6 +32,7 @@ local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
 
 local Knit = require(ReplicatedStorage.Packages.Knit)
+local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local Lobby = require(ReplicatedStorage.Shared.Core.Lobby)
 local LobbyLayout = require(ReplicatedStorage.Shared.Config.LobbyLayout)
@@ -45,6 +46,9 @@ local IN_LOBBY = "HT_InLobby"
 -- FREE PRACTICE (owner, 2026-11-18): past the training wall the fight's limits are off. The server marks a
 -- player standing in the training zone HT_TrainingFree; every cooldown check and the ultimate meter read it.
 local FREE = "HT_TrainingFree"
+-- Since 2026-12-06 (design/cooldowns-plan.md) free practice keeps the cooldowns unless CombatConfig.Training.NoCooldowns
+-- is 1: this mark is what every cooldown check reads.
+local NO_COOLDOWNS = "HT_NoCooldowns"
 local FLOOR_THICKNESS = 8
 local STAND_HEIGHT = 3 -- a standing body's root is this far above the floor
 local CHECK_SECONDS = 0.1
@@ -1251,6 +1255,11 @@ function LobbyService:KnitStart()
 						-- what the bots did to you in training stays in training
 						Knit.GetService("StaggerService"):Reset(character)
 					end
+				end
+				-- No cooldowns: only in free practice, and only with the switch on (CombatConfig.Training.NoCooldowns).
+				local noCooldowns = free and (CombatConfig.Training :: any).NoCooldowns == 1
+				if noCooldowns ~= (player:GetAttribute(NO_COOLDOWNS) == true) then
+					player:SetAttribute(NO_COOLDOWNS, if noCooldowns then true else nil)
 				end
 				if free then
 					training += 1

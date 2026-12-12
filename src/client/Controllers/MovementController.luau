@@ -29,9 +29,9 @@ local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
-local VelocityMeter = require(ReplicatedStorage.Shared.Core.VelocityMeter)
 local ActiveArena = require(ReplicatedStorage.Shared.ActiveArena)
 local Pond = require(ReplicatedStorage.Shared.Core.Pond)
+local AirPunch = require(ReplicatedStorage.Shared.Core.AirPunch)
 local AirRecovery = require(ReplicatedStorage.Shared.Core.AirRecovery)
 local Clash = require(ReplicatedStorage.Shared.Core.Clash)
 local BumpPredict = require(ReplicatedStorage.Shared.BumpPredict)
@@ -41,8 +41,10 @@ local AimAssist = require(ReplicatedStorage.Shared.Core.AimAssist)
 local Jump = require(ReplicatedStorage.Shared.Core.Jump)
 local Momentum = require(ReplicatedStorage.Shared.Core.Momentum)
 local Moves = require(ReplicatedStorage.Shared.Core.Moves)
+local QShape = require(ReplicatedStorage.Shared.Core.QShape)
 local SkillMove = require(ReplicatedStorage.Shared.Core.SkillMove)
 local Net = require(ReplicatedStorage.Shared.Net)
+local FeelTap = require(ReplicatedStorage.Shared.FeelTap)
 
 local STEP_NAME = "HaymakerMovement"
 local STEP_PRIORITY = Enum.RenderPriority.Input.Value + 1
@@ -50,12 +52,12 @@ local INPUT_STALE_SECONDS = 0.25
 local MIN_LIFT = 1 -- below this a knock isn't a lift, just the floor's own tiny motion
 local LAND_CHECK_SECONDS = 0.25 -- a jump can't count as landed this soon
 local PUSH_GRACE_SECONDS = 0.05 -- a body gets this long to catch up with its own push
+local COYOTE_SECONDS = 0.1 -- a jump pressed this soon after running off an edge still goes
 local SKILL_MOVE_WAIT = 0.15 -- a kit move the step can't start within this long is dropped
 local UNDO_SECONDS = 1 -- a refused punch's push is taken back only if the answer comes this soon
 
 -- The rework's numbers (Config/CombatConfig) win over the generated GameConfig.Movement.
 local cfg = CombatConfig.movementSettings(GameConfig.Movement :: any)
-local meterCfg = CombatConfig.Meter
 local kickCfg = GameConfig.Kick
 local airCfg = GameConfig.AirRecovery
 local jumpCfg = GameConfig.Jump
@@ -66,6 +68,8 @@ local punchCfg = GameConfig.Punch
 local stringRoomCfg: any = table.clone(GameConfig.Punch :: any)
 stringRoomCfg.LockMinDistance = CombatConfig.Punch.StepStop
 local GLIDE_LAND_SECONDS = 0.05 -- an air punch's glide can't count as landed this soon
+local LUNGE_STALE_SECONDS = 0.25 -- an air punch's push not stepped for this long is dropped, not resumed
+local LUNGE_FACE_SECONDS = 0.05 -- the body keeps facing its aim this long past the strike
 -- A dive that has met the floor counts as landed after this long even if FloorMaterial never says so.
 local DIVE_TOUCH_SECONDS = 0.2
 
@@ -83,15 +87,47 @@ local MovementController = Knit.CreateController({
 	-- What the HUD reads, written once per movement step from the real state. Never read back by
 	-- movement itself. Times are os.clock().
 	Hud = {
+		mode = "run", -- what is moving the body this step, for the feel recorder: run, air, jump, knock, launch, flight, dive, glide, lunge, drag, held, clash
 		speed = 0, -- real flat speed, studs/s, from the root's velocity
 		propelLeft = 0, -- seconds of propel cooldown left
 		jumpReadyAt = 0, -- when Space can jump again
-		meter = 0, -- the velocity meter, 0 to 100: the gear read against top gear (Core/VelocityMeter)
-		gear = 0, -- the same meter (kept under its old name for the readers that still use it)
+		coyote = false, -- just off an edge: a jump pressed now still goes (COYOTE_SECONDS)
+		-- THE KNOCK LOCK: seconds until a hit's knock has faded enough to dash or jump again (Moves.knockWait);
+		-- 0 when free. MoveController reads it.
+		knockWait = 0,
 	},
 })
 
 type Input = { move: Vector3, cameraRelative: boolean, at: number }
+
+-- AN AIR PUNCH'S PUSH (Core/AirPunch, design/air-punch-plan.md): one push worked out like a throw, added to what
+-- the body is already doing. `goal`, `strikeAt` and `launched` are set at the click; the push itself is worked
+-- out at the next movement step, from the body as it is then. `x`, `z` are what it adds to the flat velocity
+-- now, `up` the vertical speed it has given so far, `given` how many seconds' worth of the full push the body
+-- has really had. `shed` is the share of a launch being given up as the push comes in.
+type Lunge = {
+	goal: Vector3,
+	strikeAt: number,
+	whole: number, -- the punch's whole windup
+	launched: boolean,
+	face: Vector3?,
+	thrown: boolean,
+	at: number,
+	lastAt: number,
+	given: number,
+	share: number,
+	pushX: number,
+	pushY: number,
+	pushZ: number,
+	shedX: number,
+	shedY: number,
+	shedZ: number,
+	up: number,
+	x: number,
+	z: number,
+	hit: boolean,
+	done: boolean, -- no longer held: it only fades from here (the strike has passed, it hit, or a wall)
+}
 
 -- A FLIGHT: the body is carried along one line at one speed (the rework's dashes, the aimed propulsion,
 -- the slam's dive; MoveController starts them). Nothing steers it while it lasts.
@@ -110,9 +146,17 @@ export type Flight = {
 	-- exitSpeed, covering the same distance in the same time. Without one it is `speed` throughout.
 	taper: number?,
 	behind: number?, -- never closer than this to a fighter ahead: it follows them instead of running through
+	-- With `behind`: waiting a step behind that fighter is not "blocked" (a carry the server starts late, the Claw
+	-- Drag); the flight goes on until its distance or its seconds are used up.
+	follows: boolean?,
 	-- A blink: it ends at exactly `distance`. (At this speed one long frame is several studs: measured 2026-12-02, a
 	-- 22-stud step went anywhere from 12 to 30.)
 	exact: boolean?,
+	-- A kit's Q move (Core/QShape, design/kits/ringout_q_feel_plan_v1.md): its speed follows the shape over time
+	-- instead of `speed`, `ramp` and `taper`; a glide's shape also sets the rise and fall (the run's own height, from
+	-- the floor or the air).
+	shape: QShape.Shape?,
+	steer: number?, -- radians a second the movement keys may turn it while it lasts (none: it holds its line)
 	stopWhen: (() -> boolean)?, -- checked every step: true ends it ("contact")
 	-- Why it ended: "arrived", "landed", "contact", "blocked" (something solid), "stunned" or "knocked".
 	onEnd: ((reason: string) -> ())?,
@@ -273,10 +317,6 @@ function MovementController:_bind(
 	local flat = Vector3.new(look.X, 0, look.Z)
 	flat = if flat.Magnitude > 0.001 then flat.Unit else Vector3.new(0, 0, -1)
 	local state = Momentum.new(flat.X, flat.Z)
-	-- The velocity meter (Core/VelocityMeter): filled while Shift is held, drained when it is let go (only
-	-- above the speed it stops draining at). Stepped once a frame below. `gear` is its name from the gear
-	-- shift it replaced: it now holds the meter, 0 to Max.
-	local gear = VelocityMeter.start(meterCfg)
 	local lean = 0
 	-- The dash goes on the press, always a plain one: there is no charging it (user, 2026-11-12).
 	local propelRequested = false
@@ -284,6 +324,7 @@ function MovementController:_bind(
 	-- `id` is the skill to show and tell the server about; a lunge has none.
 	local skillMove: { id: string?, cfg: any, at: number }? = nil
 	local knockGraceUntil = 0
+	local knockLocks = false -- a hit's knock is on this body and has not yet faded to Knock.FreeSpeed
 	local thrownAt = -math.huge -- when a knockback last reached this body (a drag gives way to it)
 	-- The M1 lock holding this body: who, how far in front of them (fixed when it began), and when it was
 	-- last seen, so a string's next punch carries on the same lock rather than starting a new one.
@@ -307,7 +348,11 @@ function MovementController:_bind(
 	-- the punch lands as it arrives (CombatService gives it the longer AirWindup). A plain hitbox: no slam.
 	local jumping = false
 	local jumpReadyAt = 0
-	local glide: { dir: Vector3, speed: number, t: number }? = nil
+	local glide: { dir: Vector3, speed: number, t: number, rise: number? }? = nil -- `rise`: thrown in a launch
+	-- THE AIR PUNCH'S ARC (2026-12-06, CombatConfig.AirPunch.Arc): in place of that glide, one push and a real arc.
+	local lunge: Lunge? = nil
+	local launchPunched = false -- this launch has had its one softening air punch
+	local leftFloorAt = 0 -- flat speed the body left the floor with
 	local steerX, steerZ = 0, 0 -- a launched body's own steering, on top of its push
 	local speedShare = 1 -- how much of running speed stagger leaves
 	local pondShare = 1 -- how much of it wading in a pond leaves (Core/Pond), eased on its own
@@ -359,6 +404,13 @@ function MovementController:_bind(
 	local function endFlight(reason: string)
 		local ended = flight
 		flight = nil
+		-- Why the last flight ended and how long it had flown, for play tests to read (on this client only).
+		if ended then
+			character:SetAttribute(
+				"HT_LastFlightEnd",
+				`{reason} t={math.floor(ended.t * 100 + 0.5) / 100} steps={ended.steps}`
+			)
+		end
 		if ended and ended.onEnd then
 			task.spawn(ended.onEnd, reason)
 		end
@@ -368,6 +420,7 @@ function MovementController:_bind(
 		airRun = nil
 		jumping = false
 		glide = nil
+		lunge = nil
 		endFlight("knocked")
 		endDive()
 	end
@@ -432,13 +485,22 @@ function MovementController:_bind(
 			end
 			return
 		end
+		-- On the floor, what your own punch costs you is speed, and nothing else: it is not a hit, so it can't end a dash
+		-- or a jump you have since started, or stop a combo's hold on you.
+		if selfRecoil then
+			state = Momentum.applyKnock(state, cfg, velocity.X, velocity.Z, speedKeep or 1)
+			pushGraceUntil = os.clock() + PUSH_GRACE_SECONDS
+			return
+		end
 		endJump()
+		launchPunched = false
 		self.Knocked:Fire()
 		-- A hit's own lift and fall take over from any recovery lift still running.
 		liftUntil, liftSet = 0, false
 		state = Momentum.applyKnock(state, cfg, velocity.X, velocity.Z, speedKeep)
 		knockGraceUntil = os.clock() + cfg.KnockbackGraceSeconds
 		thrownAt = os.clock()
+		knockLocks = true -- (a hit, not what your own punch costs you: that path returned above)
 		local grounded = humanoid.FloorMaterial ~= Enum.Material.Air
 		local current = root.AssemblyLinearVelocity
 		-- Never adds lift to someone already rising, so repeated hits can't fly them upward.
@@ -461,6 +523,9 @@ function MovementController:_bind(
 			humanoid:ChangeState(Enum.HumanoidStateType.Freefall)
 		end
 		root.AssemblyLinearVelocity = Vector3.new(vx, rise, vz)
+		if FeelTap.on then
+			FeelTap.note("knock", { vx = vx, vy = rise, vz = vz, air = not grounded })
+		end
 	end
 
 	-- The server has moved this body somewhere else. Nothing it was doing carries over, or the speed of
@@ -517,19 +582,71 @@ function MovementController:_bind(
 		return aimSpot()
 	end
 
-	self._punchThrown = function(swing: string?, keepSpeed: boolean?, noGlide: boolean?)
-		-- In the air, the punch is the air punch: a glide toward the aim, and nothing else.
+	self._punchThrown = function(
+		swing: string?,
+		keepSpeed: boolean?,
+		noGlide: boolean?,
+		windup: number?
+	)
+		-- In the air, the punch is the air punch: thrown toward the aim, and nothing else.
 		if humanoid.FloorMaterial == Enum.Material.Air then
 			local offset = airPunchGoal() - root.Position
 			local distance = offset.Magnitude
+			local arc: any = (CombatConfig :: any).AirPunch
+			if AirPunch.on(arc) then
+				-- One push, then physics (Core/AirPunch). Only the aim and the moment of the strike are fixed here:
+				-- the push is worked out at the next movement step, from the body as it is then.
+				local thrownIn = AirRecovery.isLaunched(airCfg, state.knockX, state.knockZ)
+				if thrownIn and launchPunched then
+					return -- this launch has been softened once: the punch is thrown out of it with no push
+				end
+				if AirPunch.travel(arc, distance, punchCfg.AirReach) > 0.5 and not noGlide then
+					local level = Vector3.new(offset.X, 0, offset.Z)
+					local clock = os.clock()
+					lunge = {
+						goal = root.Position + offset,
+						strikeAt = clock + (windup or punchCfg.AirWindup),
+						whole = windup or punchCfg.AirWindup,
+						launched = thrownIn,
+						face = if level.Magnitude > 0.05 then level.Unit else nil,
+						thrown = false,
+						at = clock,
+						lastAt = clock,
+						given = 0,
+						share = 0,
+						pushX = 0,
+						pushY = 0,
+						pushZ = 0,
+						shedX = 0,
+						shedY = 0,
+						shedZ = 0,
+						up = 0,
+						x = 0,
+						z = 0,
+						hit = false,
+						done = false,
+					}
+					launchPunched = launchPunched or thrownIn
+					airRun = nil
+					glide = nil
+				end
+				return
+			end
+			-- The old glide (AirPunch.Arc = 0).
 			-- Stop a little short of whatever it is, so the fist meets them instead of the body.
 			local travel = math.clamp(distance - 2.5, 0, punchCfg.AirReach)
+			local launched = AirRecovery.isLaunched(airCfg, state.knockX, state.knockZ)
+			if launched and launchPunched then
+				return -- this launch has been softened once: it carries on, and the punch is thrown out of it
+			end
 			if travel > 0.5 and not noGlide then
 				glide = {
 					dir = offset.Unit,
 					speed = travel / punchCfg.AirGlideSeconds,
 					t = 0,
+					rise = if launched then root.AssemblyLinearVelocity.Y else nil,
 				}
+				launchPunched = launchPunched or launched
 				airRun = nil
 			end
 			return
@@ -614,8 +731,27 @@ function MovementController:_bind(
 		end
 	end
 	-- The server refused that punch, so it never happened: its push goes back too.
+	self._punchLanded = function()
+		local l = lunge
+		if not l or l.hit or not l.thrown then
+			return
+		end
+		local keep = (CombatConfig :: any).AirPunch.HitKeep
+		l.hit, l.done = true, true
+		l.x, l.z = l.x * keep, l.z * keep
+		local slowed = table.clone(state)
+		slowed.speed = state.speed * keep
+		state = slowed
+		if FeelTap.on then
+			FeelTap.note("lunge", { hit = true, keep = keep })
+		end
+	end
+
 	self._punchRefused = function()
 		punchRequested = false
+		if lunge then
+			lunge.done = true -- the push it already had can't be taken back; it stops being held and fades
+		end
 		local pushed = lastPush
 		lastPush = nil
 		if pushed and os.clock() - pushed.at <= UNDO_SECONDS then
@@ -637,6 +773,9 @@ function MovementController:_bind(
 	-- The Dash skill (the Base kit's mobility, Q / B). AbilityController owns the key and calls
 	-- RequestDash; the dash goes on the next step.
 	self._requestDash = function()
+		if self.Hud.knockWait > 0 then
+			return -- the knock lock: no dash out of a slide
+		end
 		propelRequested = true
 	end
 	trove:Add(function()
@@ -691,6 +830,7 @@ function MovementController:_bind(
 	self._fly = function(spec: Flight)
 		endFlight("knocked")
 		glide = nil
+		lunge = nil
 		airRun = nil
 		local started = table.clone(spec) :: any
 		started.t = 0
@@ -705,12 +845,16 @@ function MovementController:_bind(
 	self._flying = function(): boolean
 		return flight ~= nil
 	end
+	self._shaped = function(): boolean
+		return flight ~= nil and flight.shape ~= nil
+	end
 	-- ONE push: the body takes this velocity now, and from here it is an ordinary flight under gravity,
 	-- steered like any jump (the aimed propulsion). Nothing writes its speed again.
 	self._launch = function(velocity: Vector3)
 		endFlight("knocked")
 		endDive()
 		glide = nil
+		lunge = nil
 		local level = Vector3.new(velocity.X, 0, velocity.Z)
 		state = if level.Magnitude > 0.5
 			then Momentum.moving(state, level.X, level.Z, level.Magnitude)
@@ -728,6 +872,7 @@ function MovementController:_bind(
 		endFlight("knocked")
 		endDive()
 		glide = nil
+		lunge = nil
 		airRun = nil
 		local now3 = root.AssemblyLinearVelocity
 		local started = table.clone(spec)
@@ -747,8 +892,17 @@ function MovementController:_bind(
 		local x, z = Momentum.facing(state)
 		return Vector3.new(x, 0, z)
 	end
+	self._keysAim = function(): Vector3?
+		local x, z = worldInput(input)
+		if x == 0 and z == 0 then
+			return nil
+		end
+		return Vector3.new(x, 0, z)
+	end
 	trove:Add(function()
+		self._keysAim = nil
 		self._jump, self._fly, self._flying, self._aimSpot, self._facing = nil, nil, nil, nil, nil
+		self._shaped = nil
 		self._launch, self._dive, self._diving = nil, nil, nil
 	end)
 
@@ -835,27 +989,26 @@ function MovementController:_bind(
 		local hud = self.Hud
 		local flatVelocity = root.AssemblyLinearVelocity
 		hud.speed = Vector3.new(flatVelocity.X, 0, flatVelocity.Z).Magnitude
-		if Players.LocalPlayer:GetAttribute("HT_TrainingFree") == true then
+		if Players.LocalPlayer:GetAttribute("HT_NoCooldowns") == true then
 			state.propelCooldownLeft = 0 -- free practice on the training grounds: no dash cooldown
 		end
 		hud.propelLeft =
 			math.max(state.propelCooldownLeft or 0, (self._dashReadyAt or 0) - os.clock(), 0)
 		hud.jumpReadyAt = jumpReadyAt
-		-- The gear shift (Core/VelocityMeter): the gear sets the speed you can build toward; the 0 to 100
-		-- velocity meter is the gear read against top gear.
-		-- Shift held (never while typing): the meter fills; let go, it drains toward its floor.
-		local shiftHeld = UserInputService:GetFocusedTextBox() == nil
-			and (
-				UserInputService:IsKeyDown(Enum.KeyCode.LeftShift)
-				or UserInputService:IsKeyDown(Enum.KeyCode.RightShift)
-				or UserInputService:IsGamepadButtonDown(
-					Enum.UserInputType.Gamepad1,
-					Enum.KeyCode.ButtonL3
-				)
+		if knockLocks then
+			local knockX, knockZ = state.knockX or 0, state.knockZ or 0
+			hud.knockWait = Moves.knockWait(
+				(CombatConfig :: any).Knock,
+				math.sqrt(knockX * knockX + knockZ * knockZ),
+				cfg.KnockbackDecay,
+				os.clock() - thrownAt
 			)
-		gear = VelocityMeter.step(meterCfg, gear, shiftHeld, dt)
-		hud.gear = gear
-		hud.meter = VelocityMeter.meter(meterCfg, gear)
+			knockLocks = hud.knockWait > 0
+		else
+			hud.knockWait = 0
+		end
+		-- (The gear shift's meter went 2026-12-06: the keys build up to one running speed, cfg.RunSpeed, and Shift is the
+		-- dash. design/run-and-keys-plan.md.)
 		local inputX, inputZ = worldInput(input)
 		-- Winding up a heavy kick: rooted to the spot, the keys do nothing.
 		local rooted = os.clock() < rootedUntil
@@ -881,6 +1034,8 @@ function MovementController:_bind(
 		local air = character:GetAttribute("HT_Air")
 		airSeconds = if grounded then 0 else airSeconds + dt
 		if grounded then
+			leftFloorAt = hud.speed
+			launchPunched = false
 			slammed = false
 			lifts, liftUntil, liftSet = AirRecovery.newLifts(), 0, false
 		end
@@ -906,6 +1061,7 @@ function MovementController:_bind(
 			if readout then
 				readout.Text = `Clash   Stagger {character:GetAttribute("HT_Stagger") or 0}`
 			end
+			hud.mode = "clash"
 			return
 		end
 
@@ -975,9 +1131,14 @@ function MovementController:_bind(
 		then
 			endDive()
 		end
+		-- A stun ends a jump's hold on its speed: it used to be given back when the stun let go, and shot the body off.
+		if stunned and airRun then
+			airRun.keep = nil
+		end
 		-- Frozen in ice (the Frost kit's Frostbite; StatusService): held where they are. Nothing they
 		-- were doing carries on: no travel, no push, no steering. They still fall.
 		if character:GetAttribute("HT_Frozen") ~= nil then
+			endJump()
 			state = Momentum.stopped(state)
 			pushX, pushZ, steerX, steerZ = 0, 0, 0, 0
 			skillMove = nil
@@ -988,9 +1149,10 @@ function MovementController:_bind(
 			state = Momentum.stopped(state)
 			pushX, pushZ, steerX, steerZ = 0, 0, 0, 0
 			skillMove = nil
-			glide = nil
+			endJump()
 			humanoid.WalkSpeed = 0
 			humanoid:Move(Vector3.zero, false)
+			hud.mode = "held"
 			return
 		end
 		-- Stunned by a punch of someone's M1 string (StatusService): LOCKED in front of them, facing them,
@@ -1057,7 +1219,7 @@ function MovementController:_bind(
 				state = Momentum.stopped(state)
 				pushX, pushZ, steerX, steerZ = 0, 0, 0, 0
 				skillMove = nil
-				glide = nil
+				endJump()
 				humanoid.WalkSpeed = 0
 				humanoid:Move(Vector3.zero, false)
 				local facing = Vector3.new(from.X - spot.X, 0, from.Z - spot.Z)
@@ -1072,11 +1234,16 @@ function MovementController:_bind(
 				local carried = if dt > 0 then stepped / dt else Vector3.zero
 				root.AssemblyLinearVelocity =
 					Vector3.new(carried.X, root.AssemblyLinearVelocity.Y, carried.Z)
+				hud.mode = "drag"
 				return
 			end
 		end
 		-- Anywhere in the air without something else moving the body, the keys steer it.
 		local freeAir = not grounded and not floating and not airRun and not stunned
+		-- Steering still going on landing carries on along the floor too, and fades there, instead of stopping dead.
+		if grounded and not stunned and (steerX ~= 0 or steerZ ~= 0) then
+			state = Momentum.addPush(state, cfg, steerX, steerZ)
+		end
 		if not floating and not freeAir then
 			steerX, steerZ = 0, 0
 		end
@@ -1086,12 +1253,24 @@ function MovementController:_bind(
 			pushX, pushZ = 0, 0
 		end
 
+		-- COYOTE TIME: a jump pressed just after running off an edge still goes. Never out of a jump, a dash or a launch.
+		-- (a press at its very end is still waiting here a frame or two later)
+		local coyote = not grounded
+			and airSeconds <= COYOTE_SECONDS + 0.05
+			and not airRun
+			and not jumping
+			and not glide
+			and not lunge
+			and not flight
+			and not dive
+			and now - thrownAt > airSeconds + 0.1
+		hud.coyote = coyote and airSeconds <= COYOTE_SECONDS
 		local pressed = jumpRequest
 		jumpRequest = nil
 		if
 			pressed
 			and not flight
-			and grounded
+			and (grounded or coyote)
 			and not floating
 			and not stunned
 			and not rooted
@@ -1129,9 +1308,8 @@ function MovementController:_bind(
 			if grounded and airRun.t >= LAND_CHECK_SECONDS then
 				if airRun.keep then
 					state = Momentum.landed(state, cfg)
-					-- Traction: a landing faster than the gear allows is taken down to near the gear's speed.
-					local most = VelocityMeter.topSpeed(meterCfg, gear)
-						* CombatConfig.Movement.LandingCarry
+					-- Traction: a landing faster than running speed is taken down to near it.
+					local most = cfg.RunSpeed * CombatConfig.Movement.LandingCarry
 					if state.speed > most then
 						local held = table.clone(state)
 						held.speed = most
@@ -1149,6 +1327,7 @@ function MovementController:_bind(
 		end
 
 		if glide then
+			hud.mode = "glide"
 			glide.t += dt
 			propelRequested, punchRequested = false, false
 			pushX, pushZ, lift = 0, 0, 0
@@ -1157,7 +1336,23 @@ function MovementController:_bind(
 			local done = (grounded and glide.t >= GLIDE_LAND_SECONDS)
 				or stunned
 				or glide.t >= punchCfg.AirGlideSeconds
-			if done then
+			if done and glide.rise then
+				-- Out of a launch: most of it carries on from here (AirRecovery.isLaunched).
+				state = Momentum.scaleKnock(state, airCfg.LaunchKeep)
+				local vx, vz = Momentum.velocity(state, speedShare * pondShare)
+				root.AssemblyLinearVelocity = Vector3.new(
+					vx,
+					AirRecovery.afterGlide(
+						airCfg,
+						glide.rise :: number,
+						workspace.Gravity,
+						punchCfg.AirGlideSeconds
+					),
+					vz
+				)
+				knockGraceUntil = now + cfg.KnockbackGraceSeconds
+				glide = nil
+			elseif done then
 				-- Arrived: it carries on with a little of the glide's speed, as an ordinary fall.
 				state = if level.Magnitude > 0.05
 					then Momentum.moving(
@@ -1189,6 +1384,7 @@ function MovementController:_bind(
 		-- (Moves.diveSteer), easing off in time not to overshoot. The first floor it meets ends it, once,
 		-- with the speed it was closing at just before contact.
 		if dive then
+			hud.mode = "dive"
 			local d = dive
 			d.t += dt
 			local moving = root.AssemblyLinearVelocity
@@ -1213,12 +1409,7 @@ function MovementController:_bind(
 					then flatSpeed * flatSpeed / math.sqrt(flatSpeed * flatSpeed + into * into)
 					else 0
 				state = if carried > 1
-					then Momentum.moving(
-						state,
-						d.vx,
-						d.vz,
-						math.min(carried, VelocityMeter.topSpeed(meterCfg, gear))
-					)
+					then Momentum.moving(state, d.vx, d.vz, math.min(carried, cfg.RunSpeed))
 					else Momentum.stopped(state)
 				task.spawn(d.onLand, math.max(-d.vy, 0), root.Position)
 			else
@@ -1275,21 +1466,45 @@ function MovementController:_bind(
 		end
 
 		if flight then
+			hud.mode = "flight"
 			local f = flight
 			-- Its clock starts with the first step that moves it. (Measured 2026-11-29 at 9 frames a second: counting
 			-- the frame BEFORE it moved, a 0.14 s dash was called "blocked" and ended without ever moving.)
 			if f.steps > 0 then
 				f.t += dt
+				-- A shape's own clock stops while it waits a step behind a fighter it carries (the Claw Drag waiting
+				-- for the server's carry): its surges are not used up standing still.
+				if f.shape and not (f :: any).heldBehind then
+					(f :: any).shapeT = ((f :: any).shapeT or 0) + dt
+				end
 			end
 			f.steps += 1
 			propelRequested, punchRequested = false, false
 			pushX, pushZ, lift = 0, 0, 0
 			steerX, steerZ = 0, 0
+			if f.steer and f.steer > 0 and (inputX ~= 0 or inputZ ~= 0) then
+				local sx, sz = QShape.steer(f.dir.X, f.dir.Z, inputX, inputZ, f.steer * dt)
+				f.dir = Vector3.new(sx, 0, sz)
+			end
 			local level = Vector3.new(f.dir.X, 0, f.dir.Z)
 			local along = if level.Magnitude > 0.05 then level.Unit else nil
-			local travelled = (root.Position - f.from).Magnitude
+			-- a steered run's path bends, so its length is counted step by step, not as a straight line from the start
+			local here = root.Position
+			local open: any = f
+			if f.steer then
+				local stepped = if open.lastAt
+					then (here - open.lastAt) * Vector3.new(1, 0, 1)
+					else Vector3.zero
+				open.walked = (open.walked or 0) + stepped.Magnitude
+				open.lastAt = here
+			end
+			local travelled = if f.steer then open.walked else (here - f.from).Magnitude
+			local shapeT: number = open.shapeT or 0
+			local rising = if f.shape then QShape.rise(f.shape, shapeT, workspace.Gravity) else nil
 			local reason: string? = nil
-			if f.landEnds and grounded and f.t >= GLIDE_LAND_SECONDS then
+			-- an air dive touching down, or a glide that has come back down to the floor
+			local comesDown = f.landEnds or (rising ~= nil and rising < 0)
+			if comesDown and grounded and f.t >= GLIDE_LAND_SECONDS then
 				reason = "landed"
 			elseif travelled >= f.distance - 0.5 or f.t >= f.seconds then
 				reason = "arrived"
@@ -1299,6 +1514,7 @@ function MovementController:_bind(
 				f.steps > 3
 				and f.t > 0.1
 				and not f.hover
+				and not (f.follows and (f :: any).heldBehind)
 				and hud.speed < ((f :: any).lastPace or f.speed) * 0.2
 				and travelled < f.distance * 0.9
 			then
@@ -1328,17 +1544,28 @@ function MovementController:_bind(
 				-- Never further in one step than what is left of it: a near-instant dash on a slow frame
 				-- would otherwise overshoot the stretch that was checked for walls.
 				local length = f.distance / math.max(f.speed, 0.001)
-				local asked = if f.taper
-					then Moves.dashSpeedAt(
+				local asked = if f.shape
+					then QShape.pace(f.shape, shapeT)
+					elseif not f.taper then f.speed
+					elseif (CombatConfig :: any).Dash.OnTheClock >= 0.5 then Moves.dashPace(
+						f.speed,
+						f.exitSpeed,
+						f.taper,
+						length,
+						f.distance,
+						f.t,
+						travelled,
+						dt
+					)
+					else Moves.dashSpeedAt(
 						f.speed,
 						f.exitSpeed,
 						f.taper,
 						f.t / math.max(length, 0.001)
 					)
-					else f.speed
 				-- A run that builds up (`ramp` seconds to its full speed) rather than starting at it: the gut
 				-- punch's first steps and the spin's wind-in. It starts at a quarter so the first frame moves.
-				if f.ramp and f.ramp > 0 then
+				if f.ramp and f.ramp > 0 and not f.shape then
 					asked *= math.clamp(0.25 + 0.75 * f.t / f.ramp, 0.25, 1)
 				end
 				-- ... but never slower than the speed it leaves with: the last step used to crawl in at whatever
@@ -1348,6 +1575,7 @@ function MovementController:_bind(
 					math.max((f.distance - travelled) / math.max(dt, 1 / 240), f.exitSpeed or 0)
 				)
 				if f.behind and along then
+					(f :: any).heldBehind = false
 					for _, other in CollectionService:GetTagged("HT_Combatant") do
 						local otherRoot = other ~= character
 							and other:FindFirstChild("HumanoidRootPart")
@@ -1356,10 +1584,11 @@ function MovementController:_bind(
 							local ahead = offset:Dot(along)
 							local across = (offset - along * ahead) * Vector3.new(1, 0, 1)
 							if ahead > 0 and across.Magnitude < 3 and math.abs(offset.Y) < 6 then
-								pace = math.min(
-									pace,
-									math.max(ahead - f.behind, 0) / math.max(dt, 1 / 240)
-								)
+								local held = math.max(ahead - f.behind, 0) / math.max(dt, 1 / 240)
+								if held < pace then
+									pace = held;
+									(f :: any).heldBehind = true
+								end
 							end
 						end
 					end
@@ -1376,8 +1605,14 @@ function MovementController:_bind(
 					-- A float holds its height: gravity pulls for the whole step after this is written, so
 					-- zero would sink (measured 2026-11-30: 2.9 studs lost over a 0.35 s float at 12 frames a
 					-- second). Half a step of gravity upward cancels the fall over the step that follows.
+					-- A glide (the Wingbeat) writes its own rise and fall, with the same half step of gravity added back.
 					root.AssemblyLinearVelocity = if f.hover
 						then Vector3.new(0, workspace.Gravity * dt / 2, 0)
+						elseif rising and along then Vector3.new(
+							along.X * pace,
+							rising + workspace.Gravity * dt / 2,
+							along.Z * pace
+						)
 						else f.dir * pace
 				end
 				if along then
@@ -1557,17 +1792,8 @@ function MovementController:_bind(
 			-- and the keys only get Movement.AirControl of the floor's turning, braking and speeding up. So
 			-- a small correction answers, and neither a hard turn nor S can reverse a flight (rework-13;
 			-- before it an air run steered, braked and sped up exactly as on the floor).
-			state = Momentum.step(
-				state,
-				cfg,
-				inputX,
-				inputZ,
-				grounded,
-				dt,
-				drive,
-				side,
-				VelocityMeter.topSpeed(meterCfg, gear)
-			)
+			state =
+				Momentum.step(state, cfg, inputX, inputZ, grounded, dt, drive, side, cfg.RunSpeed)
 			if rooted then
 				state = Momentum.rootSlow(state, cfg, dt)
 			end
@@ -1616,6 +1842,20 @@ function MovementController:_bind(
 					kickCfg.LaunchSteerAcceleration * share,
 					dt
 				)
+				-- Simply off an edge, not launched: steering bends the fall, it never speeds it up.
+				if
+					not AirRecovery.isLaunched(airCfg, state.knockX, state.knockZ)
+					and now - thrownAt > airSeconds
+				then
+					local baseX, baseZ = Momentum.velocity(state, speedShare * pondShare)
+					steerX, steerZ = AirRecovery.capSteer(
+						baseX,
+						baseZ,
+						steerX,
+						steerZ,
+						math.max(leftFloorAt, airCfg.LedgeSteerSpeed)
+					)
+				end
 			end
 		end
 
@@ -1638,18 +1878,125 @@ function MovementController:_bind(
 		local chargeShare = if character:GetAttribute("HT_Charging") ~= nil
 			then GameConfig.SkillHold.MoveShare
 			else 1
-		-- Blocking (F held; MoveController says so at once, the server's mark follows): slow.
-		local blockShare = if self._blocking
-				or character:GetAttribute("HT_Blocking") ~= nil
-			then CombatConfig.Block.MoveShare
-			else 1
+		-- Blocking (F held): slow. MoveController says so the moment it starts and ends, and follows the server when
+		-- that opens or drops the guard itself.
+		local blockShare = if self._blocking then CombatConfig.Block.MoveShare else 1
 		local travelShare = if airRun and airRun.keep
 			then 1
 			else speedShare * pondShare * chargeShare * blockShare
 		local wantX, wantZ = Momentum.velocity(state, travelShare)
 		pushX, pushZ = AirRecovery.fade(airCfg, pushX, pushZ, dt)
 		pushX, pushZ = AirRecovery.limit(airCfg, pushX, pushZ, wantX + steerX, wantZ + steerZ)
-		local totalX, totalZ = wantX + steerX + pushX, wantZ + steerZ + pushZ
+		-- THE AIR PUNCH'S ARC. One push on top of everything above, and gravity left alone: until the strike the
+		-- push is held (coming in over its short build), after it the flat part fades. Nothing here writes where
+		-- the body is, and its own travel carries on underneath.
+		local lungeX, lungeZ = 0, 0
+		if lunge and (stunned or now - lunge.lastAt > LUNGE_STALE_SECONDS) then
+			lunge = nil
+		end
+		if lunge then
+			local l: Lunge = lunge
+			local arc: any = (CombatConfig :: any).AirPunch
+			if not l.thrown then
+				l.thrown = true
+				l.at, l.lastAt = now, now
+				local ownY = velocity.Y
+				if l.launched then
+					-- Thrown by a launch: it keeps LaunchKeep of it (the owner, 2026-12-03: an air punch softens a
+					-- launch). The rest is shed over the push's build, so the path bends instead of jumping.
+					local keep = airCfg.LaunchKeep
+					l.shedX = (state.knockX or 0) * (1 - keep)
+					l.shedZ = (state.knockZ or 0) * (1 - keep)
+					state = Momentum.scaleKnock(state, keep)
+					wantX, wantZ = Momentum.velocity(state, travelShare)
+					if ownY > 0 then
+						l.shedY = ownY * (1 - keep)
+						ownY -= l.shedY
+					end
+					knockGraceUntil = now + cfg.KnockbackGraceSeconds
+				end
+				local offset = l.goal - root.Position
+				local travel = AirPunch.travel(arc, offset.Magnitude, punchCfg.AirReach)
+				local to = if offset.Magnitude > 0.001 then offset.Unit * travel else Vector3.zero
+				local seconds = l.strikeAt - now
+				-- A launched body rises on lighter gravity (DiveKick.AirGravityScale): count it for as much of the
+				-- throw as the body will still be rising.
+				local pull = workspace.Gravity
+				if floating and ownY > 0 and seconds > 0 then
+					local rising =
+						math.clamp(ownY / (pull * kickCfg.AirGravityScale * seconds), 0, 1)
+					pull *= 1 - (1 - kickCfg.AirGravityScale) * rising
+				end
+				-- How far the body can fall before a floor stops it (nil with none in reach): an aim down there
+				-- needs no lift.
+				local standing = root.Size.Y / 2 + humanoid.HipHeight
+				local under = workspace:Raycast(
+					root.Position,
+					Vector3.new(0, -(standing + punchCfg.AirReach + 4), 0),
+					floorParams
+				)
+				local floorDrop = if under
+					then math.max(root.Position.Y - standing - under.Position.Y, 0)
+					else nil
+				local short
+				l.pushX, l.pushY, l.pushZ, short = AirPunch.push(
+					arc,
+					to.X,
+					to.Y,
+					to.Z,
+					wantX + steerX + pushX,
+					ownY,
+					wantZ + steerZ + pushZ,
+					l.shedX,
+					l.shedY,
+					l.shedZ,
+					pull,
+					seconds,
+					l.whole,
+					floorDrop,
+					l.launched and ownY > 0 -- a launch's rise is not fought: it is softened, not cancelled
+				)
+				l.up = l.shedY -- the body still has all of what it is shedding
+				l.x, l.z = l.shedX, l.shedZ
+				if FeelTap.on then
+					FeelTap.note("lunge", {
+						travel = travel,
+						seconds = seconds,
+						push = Vector3.new(l.pushX, l.pushY, l.pushZ).Magnitude,
+						up = l.pushY,
+						short = short,
+						launched = l.launched,
+						floor = floorDrop,
+					})
+				end
+			end
+			if not l.done and now >= l.strikeAt then
+				l.done = true
+			end
+			if l.done then
+				l.x, l.z = AirPunch.fade(arc, l.x, l.z, dt)
+				if l.x == 0 and l.z == 0 then
+					lunge = nil
+				end
+			else
+				-- What it has really had so far, then the share to hold for the coming step: on the clock, so a
+				-- slow screen flies the same arc.
+				l.given += l.share * (now - l.lastAt)
+				l.share = AirPunch.share(arc, now - l.at, dt, l.given)
+				l.x = AirPunch.carried(l.pushX, l.shedX, l.share)
+				l.z = AirPunch.carried(l.pushZ, l.shedZ, l.share)
+				local up = AirPunch.carried(l.pushY, l.shedY, l.share)
+				lift += up - l.up
+				l.up = up
+				if now - l.at < arc.BuildSeconds + dt then
+					-- still coming in: the body can't have caught up with it yet, so it isn't a wall
+					pushGraceUntil = now + PUSH_GRACE_SECONDS
+				end
+			end
+			l.lastAt = now
+			lungeX, lungeZ = l.x, l.z
+		end
+		local totalX, totalZ = wantX + steerX + pushX + lungeX, wantZ + steerZ + pushZ + lungeZ
 		local wanted = math.sqrt(totalX * totalX + totalZ * totalZ)
 		if
 			wanted > realSpeed + cfg.WallSpeedMargin
@@ -1665,8 +2012,14 @@ function MovementController:_bind(
 			state = clamped
 			steerX, steerZ = steerX * share, steerZ * share
 			pushX, pushZ = pushX * share, pushZ * share
+			if lunge then
+				-- A wall stops an air punch's push too, and it isn't built back up.
+				lunge.x, lunge.z = lunge.x * share, lunge.z * share
+				lunge.done = true
+				lungeX, lungeZ = lunge.x, lunge.z
+			end
 			wantX, wantZ = Momentum.velocity(state, travelShare)
-			totalX, totalZ = wantX + steerX + pushX, wantZ + steerZ + pushZ
+			totalX, totalZ = wantX + steerX + pushX + lungeX, wantZ + steerZ + pushZ + lungeZ
 			wanted = math.sqrt(totalX * totalX + totalZ * totalZ)
 		end
 
@@ -1699,6 +2052,16 @@ function MovementController:_bind(
 				else AirRecovery.fallVelocity(airCfg, workspace.Gravity, 1, velocity.Y, dt)
 			root.AssemblyLinearVelocity = Vector3.new(totalX, liftedFall(fall) + lift, totalZ)
 		end
+		hud.mode = if airRun
+			then "jump"
+			elseif state.knockX ~= nil or state.knockZ ~= nil then (if grounded
+				then "knock"
+				else "launch")
+			elseif grounded then "run"
+			else "air"
+		if lunge and not grounded then
+			hud.mode = "lunge"
+		end
 		lift = 0
 		liftSet = false
 
@@ -1710,6 +2073,10 @@ function MovementController:_bind(
 			false
 		)
 		align.CFrame = CFrame.lookAt(Vector3.zero, heading)
+		-- An air punch faces what it was thrown at until it has struck, whatever way the body is travelling.
+		if lunge and lunge.face and now < lunge.strikeAt + LUNGE_FACE_SECONDS then
+			align.CFrame = CFrame.lookAt(Vector3.zero, lunge.face)
+		end
 
 		if rootJoint then
 			local leanShare = math.clamp(state.speed / cfg.MaxSpeed, 0, 1)
@@ -1724,11 +2091,10 @@ function MovementController:_bind(
 			local propelText = if wait > 0
 				then string.format("Propel %.1f", wait)
 				else "Propel ready"
-			readout.Text = `Speed {math.floor(realSpeed + 0.5)} / {math.floor(
-				VelocityMeter.topSpeed(meterCfg, gear) + 0.5
-			)}   Meter {math.floor(gear + 0.5)}   {propelText}   Stagger {character:GetAttribute(
-				"HT_Stagger"
-			) or 0}`
+			readout.Text =
+				`Speed {math.floor(realSpeed + 0.5)} / {math.floor(cfg.RunSpeed + 0.5)}   {propelText}   Stagger {character:GetAttribute(
+					"HT_Stagger"
+				) or 0}`
 		end
 	end)
 end
@@ -1746,6 +2112,16 @@ end
 --- Carries the body along a line (a rework dash, the propulsion, the slam's dive). It replaces any flight
 --- or glide already running. False when there is no body.
 function MovementController:Fly(spec: Flight): boolean
+	if FeelTap.on then
+		FeelTap.note("fly", {
+			speed = spec.speed,
+			distance = spec.distance,
+			seconds = spec.seconds,
+			ground = spec.ground,
+			exact = spec.exact,
+			exit = spec.exitSpeed,
+		})
+	end
 	if self._fly then
 		self._fly(spec)
 		return true
@@ -1755,6 +2131,12 @@ end
 
 function MovementController:IsFlying(): boolean
 	return self._flying ~= nil and self._flying()
+end
+
+--- Is the body in a kit's Q move (a flight with its own shape, Core/QShape)? Its view follows its own speed, not the
+--- Shift dash's narrowing.
+function MovementController:IsShapedFlight(): boolean
+	return self._shaped ~= nil and self._shaped()
 end
 
 --- ONE push (the aimed propulsion): the body takes this velocity now and flies on under gravity, steered
@@ -1793,6 +2175,12 @@ function MovementController:Facing(): Vector3?
 	return if self._facing then self._facing() else nil
 end
 
+--- The flat way the movement keys point in the world (camera-relative, not unit); nil when no key is held or
+--- there is no body. The kits' mobility moves are aimed by it (design/kits/ringout_rework_plan_v1.md).
+function MovementController:KeysAim(): Vector3?
+	return if self._keysAim then self._keysAim() else nil
+end
+
 --- Blocking slows the body from this frame on, without waiting for the server's mark.
 function MovementController:SetBlocking(on: boolean)
 	self._blocking = on
@@ -1825,9 +2213,23 @@ function MovementController:SkillMove(id: string?, move: any): boolean
 	return false
 end
 
-function MovementController:PunchThrown(swing: string?, keepSpeed: boolean?, noGlide: boolean?)
+--- `windup`: seconds until this punch strikes (an air punch is thrown to arrive then).
+function MovementController:PunchThrown(
+	swing: string?,
+	keepSpeed: boolean?,
+	noGlide: boolean?,
+	windup: number?
+)
 	if self._punchThrown then
-		self._punchThrown(swing, keepSpeed, noGlide)
+		self._punchThrown(swing, keepSpeed, noGlide, windup)
+	end
+end
+
+--- Your punch connected. An air punch's body hit something: its forward speed drops to AirPunch.HitKeep at
+--- once (the one honest reason for a speed to change in no time) and the rest fades.
+function MovementController:PunchLanded()
+	if self._punchLanded then
+		self._punchLanded()
 	end
 end
 

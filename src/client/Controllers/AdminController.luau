@@ -18,6 +18,7 @@
 -- THE LOOK OF IT: a plain owner's tool (not the game's UI), made a lot bigger (owner 2026-11-27): it fills the left
 -- side from under the fighters' row down to the bottom-left corner (Config/Admin.Panel), with no blur behind it (the
 -- map stays sharp to look at). Opens and closes with a short slide (none with Reduced Motion).
+-- A fourth tab, Feel (2026-12-03): combat and movement numbers changed while you play (Ui/FeelTab).
 -- MADE SIMPLER (owner 2026-11-28, his pick B from work/map2s-3/admin_options_sheet.jpg): three tabs, Play (the round,
 -- the NPCs, you), View (the map, the camera, the looks) and Test (speed, sounds); every button and switch is a one-line
 -- tile, two to a row; the map life list is folded behind one tile.
@@ -36,6 +37,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local AdminConfig = require(ReplicatedStorage.Shared.Config.Admin)
+local FeelLogConfig = require(ReplicatedStorage.Shared.Config.FeelLog)
 local Envs = require(ReplicatedStorage.Shared.Config.MapEnvironments)
 local Admin = require(ReplicatedStorage.Shared.Core.Admin)
 local Round = require(ReplicatedStorage.Shared.Core.Round)
@@ -43,6 +45,7 @@ local ActiveArena = require(ReplicatedStorage.Shared.ActiveArena)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Typography = require(ReplicatedStorage.Shared.Typography)
 local HudTheme = require(script.Parent.Parent.Ui.HudTheme)
+local FeelTab = require(script.Parent.Parent.Ui.FeelTab)
 local SoundPicker = require(script.Parent.Parent.Ui.SoundPicker)
 
 local cfg: any = AdminConfig
@@ -269,7 +272,7 @@ function AdminController:_build(player: Player)
 		local tab = Instance.new("TextButton")
 		tab.Name = name
 		tab.LayoutOrder = order
-		tab.Size = UDim2.new(1 / 3, -3, 1, 0)
+		tab.Size = UDim2.new(1 / 4, -3, 1, 0)
 		tab.BackgroundColor3 = C.PanelRaised
 		tab.AutoButtonColor = true
 		tab.FontFace = FONT_BOLD
@@ -1239,6 +1242,22 @@ function AdminController:_build(player: Player)
 		overlay.Visible = statsOn
 	end
 
+	-- FEEL: combat and movement numbers, changed while you play (Ui/FeelTab)
+	FeelTab.build({
+		page = page("Feel", 4),
+		opener = opener,
+		heading = heading,
+		info = info,
+		button = button,
+		slider = slider,
+		text = text,
+		corner = corner,
+		nextOrder = nextOrder,
+		refresh = refresh,
+		say = say,
+		send = send,
+	})
+
 	local measureLine = "Not measured yet."
 	local measuring: { frames: { number }, cpu: { number }, gpu: { number }, ends: number }? = nil
 	local perfPage = page("Test", 3) -- Test: speed and sounds
@@ -1268,6 +1287,35 @@ function AdminController:_build(player: Player)
 		if not SoundPicker.toggle() then
 			say("the sound picker is Studio only, and only while sounds are still to be picked")
 		end
+	end)
+	-- THE FEEL RECORDER (design/combat-feel-plan.md): a tap of its key keeps the moments round it (FeelLogController)
+	heading(perfPage, "Feel recorder")
+	local feelLog = Knit.GetController("FeelLogController")
+	local feelLogCfg: any = FeelLogConfig
+	toggle(
+		perfPage,
+		`Record ({feelLogCfg.BadKey} = felt bad, {feelLogCfg.GoodKey} = felt good)`,
+		function()
+			return feelLog:Wanted()
+		end,
+		function(on)
+			feelLog:SetOn(on)
+			refresh()
+		end
+	)
+	info(perfPage, function()
+		local count, last = feelLog:Status()
+		return `{count} mark(s), {last}. Tell Claude "done" BEFORE pressing Stop: Stop throws the marks away.`
+	end)
+	button(perfPage, "Print marks to the Output", function()
+		say("printing the marks to the Output")
+		task.spawn(function()
+			feelLog:Print()
+		end)
+	end)
+	button(perfPage, "Clear marks", function()
+		feelLog:Clear()
+		refresh()
 	end)
 
 	local function stat(name: string): number?

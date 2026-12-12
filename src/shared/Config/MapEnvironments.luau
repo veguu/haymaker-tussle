@@ -277,6 +277,8 @@ MapEnvironments.Maps = {
 	lobby = {
 		name = "Cliffside Courtyard",
 		lobby = true,
+		-- its music, the whole time it is up (2026-12-11; Config/LobbySounds, played by Shared/MapSounds)
+		sounds = { data = "LobbySounds" },
 		environment = {
 			-- golden hour: a low, warm sun from the lobby's left (late clock time swings it toward -X), long
 			-- readable shadows, shade that leans violet so lit and shaded stone separate by hue, a warm haze
@@ -697,6 +699,8 @@ MapEnvironments.Maps.meadow = {
 		water = 0.55,
 	},
 	environment = meadowEnvironment,
+	-- its fight music (2026-12-11; Config/MeadowSounds, played by Shared/MapSounds)
+	sounds = { data = "MeadowSounds" },
 	-- Shared/MapExtras: the windmill's sails turn about their hub (arena-local; design/maps/out/suite/meadow_r3/
 	-- landmarks.json; the axis points at the arena), at 9 turns a minute: noticeably moving from the arena (owner
 	-- 2026-11-26: "it should be notiacble that its moving tho, dont make it slow"; it was 3; MapMotion allows up to 12)
@@ -709,9 +713,85 @@ MapEnvironments.Maps.meadow = {
 				"Map_Meadow_WindmillSails_Cream_N",
 				"Map_Meadow_Backdrop_Sails",
 			},
-			hub = { -375.39, 292.69, -797.7 }, -- the 1.7x mill on its lifted island (meadow.py, out/suite/meadow_r3)
-			axis = { 0.4258, 0, 0.9048 },
+			-- the 1.7x mill on its lifted island, at its NEW place (M4, 2026-12-11: the islands moved in to his distance
+			-- rule; meadow.py --next turns the mill to face the arena; design/maps/suite/meadow_sharp_studio.py prints it)
+			hub = { -319.07, 292.69, -510.68 },
+			axis = { 0.5299, 0, 0.8481 },
 			rpm = 9,
+		},
+		-- M4 (2026-12-11), the six new islands' moving pieces (design/maps/suite/meadow_more.py; hubs from
+		-- out/suite/meadow_sharp/more.json, read back in the place). The watermill's wheel turns on its axle the way its
+		-- race drives it (the bottom of the wheel runs toward the arena with the water).
+		{
+			parts = { "Map_Meadow_Wheel" },
+			hub = { -360.62, 103.15, 409.49 },
+			axis = { 0.766, 0, 0.6428 },
+			rpm = 4,
+		},
+		-- the maypole's twelve ribbons and their tassels go round the pole
+		{
+			parts = { "Map_Meadow_Ribbons" },
+			hub = { 279.22, 76.71, -446.91 },
+			axis = { 0, 1, 0 },
+			rpm = 2,
+		},
+		-- the six kites lean from side to side on their strings, each about its own peg on the hill (the hub). The axis
+		-- runs from the peg to the kite's anchor triangle under the arena (-150, -40, 0: meadow_sharp_game.py), so the
+		-- anchor never moves and the kite still draws at the lowest graphics; from the arena that is a sway left and
+		-- right. Each its own reach, pace and start so they never move together.
+		{
+			mode = "swing",
+			parts = { "Map_Meadow_Kite_01" },
+			hub = { -539.55, 87.18, -8.87 },
+			axis = { 0.9504, -0.3103, 0.0216 },
+			amp = 4,
+			period = 9,
+			phase = 0,
+		},
+		{
+			mode = "swing",
+			parts = { "Map_Meadow_Kite_02" },
+			hub = { -542.33, 87.18, -20.97 },
+			axis = { 0.95, -0.308, 0.0508 },
+			amp = 3,
+			period = 12,
+			phase = 0.35,
+		},
+		{
+			mode = "swing",
+			parts = { "Map_Meadow_Kite_03" },
+			hub = { -537.55, 87.18, -31.81 },
+			axis = { 0.9473, -0.3109, 0.0778 },
+			amp = 5,
+			period = 7.5,
+			phase = 0.6,
+		},
+		{
+			mode = "swing",
+			parts = { "Map_Meadow_Kite_04" },
+			hub = { -534.46, 87.18, -17.19 },
+			axis = { 0.9485, -0.3138, 0.0424 },
+			amp = 5,
+			period = 8.5,
+			phase = 0.15,
+		},
+		{
+			mode = "swing",
+			parts = { "Map_Meadow_Kite_05" },
+			hub = { -542.47, 87.18, -39.99 },
+			axis = { 0.9469, -0.3068, 0.0965 },
+			amp = 3.5,
+			period = 10.5,
+			phase = 0.8,
+		},
+		{
+			mode = "swing",
+			parts = { "Map_Meadow_Kite_06" },
+			hub = { -544.73, 87.18, 1.96 },
+			axis = { 0.9518, -0.3067, -0.0047 },
+			amp = 4.5,
+			period = 11,
+			phase = 0.5,
 		},
 	},
 	-- the phone path: far islands and small far detail come out of a phone's copy of the map, and so does the floor
@@ -784,8 +864,10 @@ MapEnvironments.Maps.meadow = {
 		flocks = {
 			{
 				kind = "Gull",
-				centre = { -150, 70, -420 },
-				radii = { 170, 110 },
+				-- (M4: was -150, 70, -420 / 170, 110, which now cuts the mill island's edge; both loops checked against
+				-- the islands' new places, 1.2 island-radii clear and more)
+				centre = { -120, 75, -400 },
+				radii = { 150, 100 },
 				dir = 1,
 				period = 20,
 				count = 6,
@@ -795,8 +877,8 @@ MapEnvironments.Maps.meadow = {
 			},
 			{
 				kind = "Gull",
-				centre = { 420, 55, -120 },
-				radii = { 150, 120 },
+				centre = { 400, 60, -150 }, -- (M4: was 420, 55, -120 / 150, 120: through the new sunflower rise)
+				radii = { 140, 110 },
 				dir = -1,
 				period = 20,
 				count = 5,
@@ -989,6 +1071,8 @@ MapEnvironments.Maps.quarry = {
 		spawnShare = 0.9,
 	},
 	environment = quarryEnvironment,
+	-- its fight music (2026-12-11; Config/QuarrySounds, played by Shared/MapSounds)
+	sounds = { data = "QuarrySounds" },
 	-- Shared/MapExtras: the derrick's boom, its ropes and its hanging block swing round the mast (5 parts), and the
 	-- lowest-quality backdrop's boom with them (Map_Quarry_Backdrop_Boom sits inside the real one: quarry_backdrop.py),
 	-- 25 degrees each way, a full swing every 16 s, as in his preview. The hub is the mast's foot on its island
@@ -1285,6 +1369,8 @@ MapEnvironments.Maps.harbour = {
 		spawnShare = 0.9,
 	},
 	environment = harbourEnvironment,
+	-- its fight music (2026-12-11; Config/HarbourSounds, played by Shared/MapSounds)
+	sounds = { data = "HarbourSounds" },
 	-- the phone path: the ring of far peaks (_Far0 .. _Far11: 1,200-1,540 studs out, hazed) and the snow grain over the
 	-- painted ground (Map 1's HT_GrassGrain rule, life-4) come out of a phone's copy of the map
 	phoneHide = { "_Far", "HT_SnowGrain" },

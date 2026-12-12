@@ -1,0 +1,16 @@
+shot 1 ( body 11565 px | changed px a frame: min 391, 10% 459, median 794 | frames with 0-2 changed: 0 | longest run of them: 0
+shot 2A  body  6979 px | changed px a frame: min 12, 10% 27, median 57 | frames with 0-2 changed: 0 | longest run of them: 0
+shot 2B  body 14190 px | changed px a frame: min 39, 10% 62, median 165 | frames with 0-2 changed: 0 | longest run of them: 0
+shot 2C  body 24346 px | changed px a frame: min 51, 10% 100, median 189 | frames with 0-2 changed: 0 | longest run of them: 0
+shot 3 ( body  3807 px | changed px a frame: min 51, 10% 61, median 94 | frames with 0-2 changed: 0 | longest run of them: 0
+shot 5 ( body  3012 px | changed px a frame: min 3, 10% 10, median 24 | frames with 0-2 changed: 0 | longest run of them: 0
+41 hand None | target chest 45% across | frame share: his right arm 0.00, head 0.00, all of him 0.31
+44 hand None | target chest 45% across | frame share: his right arm 0.00, head 0.05, all of him 0.19
+45 hand 105% across 47% down | target chest 45% across | frame share: his right arm 0.00, head 0.06, all of him 0.13
+46 hand 66% across 54% down | target chest 45% across | frame share: his right arm 1.00, head 0.00, all of him 1.00
+47 hand 42% across 50% down | target chest 45% across | frame share: his right arm 0.42, head 0.00, all of him 0.71
+60 hand 43% across 50% down | target chest 46% across | frame share: his right arm 0.40, head 0.00, all of him 0.67
+101 hand 43% across 50% down | target chest 46% across | frame share: his right arm 0.40, head 0.06, all of him 0.46
+104 hand 43% across 50% down | target chest 46% across | frame share: his right arm 0.40, head 0.00, all of him 0.68
+119 hand 43% across 50% down | target chest 46% across | frame share: his right arm 0.40, head 0.06, all of him 0.46
+changed px a frame 47-101: min 24 median 93; frames 0-2: 0

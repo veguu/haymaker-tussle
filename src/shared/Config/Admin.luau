@@ -9,11 +9,13 @@
 local Admin = {
 	Enabled = true,
 	-- the owner's Roblox UserId (the account signed in to Studio on this place, read 2026-11-27). Never a username.
-	UserIds = { 190554622 },
+	-- 210649679 (spicycaik) added 2026-12-03, the owner's word, so the panel opens in private servers too.
+	UserIds = { 190554622, 210649679 },
 	-- anyone in a Studio play test of the place (RunService:IsStudio() on the server) may open it too
 	StudioAnyone = true,
 	Key = "P", -- an Enum.KeyCode name: opens and closes the panel (the sound picker's old key, 2026-11-27)
 	RateSeconds = 0.08, -- at most one request this often per player; faster ones are dropped
+	MaxText = 1000, -- the longest text one request may carry (a Feel tab set)
 	MaxSpawn = 25, -- the most NPCs one "Spawn" makes
 	MaxBots = 50, -- never more fill bots than this in the server (a spawn is cut to fit)
 	-- the fight's time limit the panel can set, in seconds; 0 = no limit (the game's own rule: last one standing)

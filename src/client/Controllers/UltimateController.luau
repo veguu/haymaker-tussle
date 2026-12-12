@@ -32,6 +32,8 @@ local FLIGHT_RISE = 18
 -- up on the normal view.
 local DIP_IN, DIP_HOLD, DIP_OUT = 0.2, 0.15, 0.35
 local GRADE_IN = 0.12
+local MAX_ERRORS = 5 -- failed frames before a cutscene gives up and hands everything back
+local TIMEOUT_SPARE = 2 -- seconds past its end it is ended anyway
 local HEAVY_STRENGTH = GameConfig.Animation.HitStopFullStrength
 
 local UltimateController = Knit.CreateController({
@@ -64,26 +66,50 @@ local function hideUi(hidden: { [ScreenGui]: boolean })
 	end
 end
 
-local function hideCore(): { [Enum.CoreGuiType]: boolean }
-	local was: { [Enum.CoreGuiType]: boolean } = {}
-	for _, kind in Enum.CoreGuiType:GetEnumItems() do
-		if kind ~= Enum.CoreGuiType.All then
-			was[kind] = StarterGui:GetCoreGuiEnabled(kind)
+-- Roblox's own UI (chat, backpack, player list) as it was before the FIRST cutscene that still owns this screen.
+-- Two can overlap (a finisher landed on someone whose own is still ending): the second must not take the first's
+-- hidden state for the player's own, so the state is kept once and given back when the last one ends.
+local coreSaved: { [Enum.CoreGuiType]: boolean }? = nil
+local coreHolders = 0
+
+--- Hides Roblox's UI for one cutscene. Returns what gives it back, safe to call more than once.
+local function hideCore(): () -> ()
+	if coreHolders == 0 then
+		local was: { [Enum.CoreGuiType]: boolean } = {}
+		for _, kind in Enum.CoreGuiType:GetEnumItems() do
+			if kind ~= Enum.CoreGuiType.All then
+				was[kind] = StarterGui:GetCoreGuiEnabled(kind)
+			end
+		end
+		coreSaved = was
+	end
+	coreHolders += 1
+	pcall(StarterGui.SetCoreGuiEnabled, StarterGui, Enum.CoreGuiType.All, false)
+	local released = false
+	return function()
+		if released then
+			return
+		end
+		released = true
+		coreHolders -= 1
+		if coreHolders == 0 then
+			for kind, on in coreSaved or {} do
+				pcall(StarterGui.SetCoreGuiEnabled, StarterGui, kind, on)
+			end
+			coreSaved = nil
 		end
 	end
-	pcall(StarterGui.SetCoreGuiEnabled, StarterGui, Enum.CoreGuiType.All, false)
-	return was
 end
 
-local function restoreUi(hidden: { [ScreenGui]: boolean }, core: { [Enum.CoreGuiType]: boolean }?)
+local function restoreUi(hidden: { [ScreenGui]: boolean }, giveCore: (() -> ())?)
 	for gui in hidden do
 		if gui.Parent then
 			gui.Enabled = true
 		end
 	end
 	table.clear(hidden)
-	for kind, on in core or {} do
-		pcall(StarterGui.SetCoreGuiEnabled, StarterGui, kind, on)
+	if giveCore then
+		giveCore()
 	end
 end
 
@@ -228,12 +254,72 @@ function UltimateController:KnitStart()
 		end
 
 		local connection: RBXScriptConnection? = nil
-		connection = RunService.RenderStepped:Connect(function()
-			-- (cutscene time: the timeline's pauses in, kits-8i)
-			local t = Ultimates.clock(
-				line,
-				if clock then clock() else workspace:GetServerTimeNow() - startedAt
-			)
+		local errors = 0
+		local finished = false
+
+		-- Everything this ultimate took from the player, given back ONCE, whatever ended it: the end, a respawn, a
+		-- fighter leaving or an error. The camera and the HUD come first, and each part is separate, so one that
+		-- fails can't keep the rest (a player must never be left in a cutscene).
+		local function finish()
+			if finished then
+				return
+			end
+			finished = true
+			if connection then
+				connection:Disconnect()
+			end
+			local function part(give: () -> ())
+				local ok, problem = pcall(give)
+				if not ok then
+					warn(`[Ultimate] cleanup: {problem}`)
+				end
+			end
+			part(function()
+				if role and camera then
+					camera.CameraType = Enum.CameraType.Custom
+					camera.FieldOfView = fovBefore
+				end
+			end)
+			-- under the dip's full black: the HUD comes back with the normal camera
+			part(function()
+				restoreUi(hiddenUi, coreWas)
+			end)
+			part(function()
+				if removeGrade then
+					removeGrade()
+				end
+			end)
+			part(function()
+				UltimateFx.finish(ctx)
+			end)
+			part(function()
+				if myFacing and myFacing.Parent then
+					local root = myFacing.Parent :: BasePart
+					myFacing.CFrame = root.CFrame.Rotation
+					myFacing.Enabled = true
+				end
+			end)
+			part(function()
+				if (soloShown and line.soloArm) or vanished then
+					setSolo("", false)
+				end
+			end)
+			part(function()
+				if barraging then
+					anim:SetBarrage(attacker, false)
+				end
+				if dashing then
+					anim:SetDash(attacker, false)
+				end
+				anim:SetCutscene(attacker, false)
+				anim:SetCutscene(target, false)
+				anim:StopClip(attacker)
+				anim:StopClip(target)
+			end)
+		end
+
+		-- One frame of it, at cutscene time `t`.
+		local function step(t: number)
 			if role and t < ending + 0.1 then
 				hideUi(hiddenUi)
 			end
@@ -454,6 +540,9 @@ function UltimateController:KnitStart()
 				-- flurry's constant jitter, a new set direction every 1/30 s, and one directional jolt as each
 				-- big hit's freeze ends (Ultimates.shake). It moves the camera sideways, so the aim stays put.
 				local sx, sy = Ultimates.shake(line, t)
+				if Knit.GetController("MenuController"):GetSetting("shake") == false then
+					sx, sy = 0, 0 -- the player switched screen shake off
+				end
 				-- the cutscene owns the camera every frame (kits-8c: anything that resets its type mid-way, such as
 				-- Studio's assistant ending a call, would otherwise hand it back to the player's camera)
 				if camera.CameraType ~= Enum.CameraType.Scriptable then
@@ -488,44 +577,37 @@ function UltimateController:KnitStart()
 				dipped = true
 				CutsceneScreen.blackout(0, DIP_IN, DIP_HOLD, DIP_OUT)
 			end
+		end
+
+		connection = RunService.RenderStepped:Connect(function()
+			-- (cutscene time: the timeline's pauses in, kits-8i)
+			local t = Ultimates.clock(
+				line,
+				if clock then clock() else workspace:GetServerTimeNow() - startedAt
+			)
+			local ok, problem = pcall(step, t)
+			if not ok then
+				-- Its time still moves on, so the same moment isn't tried again every frame.
+				lastT = math.max(lastT, t)
+				errors += 1
+				warn(`[Ultimate] {problem}`)
+			end
 			-- Over at its end, or the moment it is interrupted: either body gone, or this player's own body
-			-- replaced (a respawn). Camera, controls and HUD come back either way.
+			-- replaced (a respawn). Or it keeps failing.
 			local interrupted = not attacker.Parent
 				or not target.Parent
 				or (role ~= nil and player.Character ~= me)
-			if t >= ending + 0.1 or interrupted then
-				if connection then
-					connection:Disconnect()
-				end
-				if barraging then
-					anim:SetBarrage(attacker, false)
-				end
-				if dashing then
-					anim:SetDash(attacker, false)
-				end
-				anim:SetCutscene(attacker, false)
-				anim:SetCutscene(target, false)
-				anim:StopClip(attacker)
-				anim:StopClip(target)
-				if removeGrade then
-					removeGrade()
-				end
-				-- under the dip's full black: the HUD comes back with the normal camera
-				restoreUi(hiddenUi, coreWas)
-				if role and camera then
-					camera.CameraType = Enum.CameraType.Custom
-					camera.FieldOfView = fovBefore
-				end
-				if (soloShown and line.soloArm) or vanished then
-					setSolo("", false)
-				end
-				if myFacing and myFacing.Parent then
-					local root = myFacing.Parent :: BasePart
-					myFacing.CFrame = root.CFrame.Rotation
-					myFacing.Enabled = true
-				end
+			if t >= ending + 0.1 or interrupted or errors >= MAX_ERRORS then
+				finish()
 			end
 		end)
+		-- The last resort, should the frames above ever stop running. (A Studio replay keeps its own time.)
+		if not clock then
+			local left = Ultimates.realAt(line, line.cinematic)
+				+ cfg.FlightSeconds
+				- (workspace:GetServerTimeNow() - startedAt)
+			task.delay(math.max(left, 0) + TIMEOUT_SPARE, finish)
+		end
 	end
 
 	if startedRemote then

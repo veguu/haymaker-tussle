@@ -1,17 +1,16 @@
 --!strict
--- DashFx - what a dash looks like: after-images of the body left along the path, thin speed lines
--- trailing off it, streaks of wind peeling away and a puff of dust at the feet. All of it is Trails,
--- particles and faded copies of the character's own parts. Decoration on this client only: nothing here
--- can collide, block a ray or affect gameplay.
+-- DashFx - what a dash looks like: thin speed lines trailing off the body, streaks of wind peeling away and a puff
+-- of dust at the feet. All of it is Trails and particles. Decoration on this client only: nothing here can collide,
+-- block a ray or affect gameplay.
+--
+-- No after-images: the owner, 2026-12-07: "i want to remove all afterimages on the dashes i dont really like hwo
+-- they look" (the faded copies of the body left along the path are gone from every dash).
 --
 -- HOW IT'S BUILT. Each character gets one kit the first time it dashes, kept until it's gone: the
--- Trails and emitters sit on its root part, switched on for the length of a dash. The after-images are
--- a few sets of copies of its visible parts, made once and reused: every DashGhostEvery seconds the
--- oldest set is moved to where the body is right now, then fades. So a dash creates no new instances
--- after the first. One Heartbeat connection runs all of it and disconnects when nothing is showing.
+-- Trails and emitters sit on its root part, switched on for the length of a dash. So a dash creates no new
+-- instances after the first. One Heartbeat connection runs all of it and disconnects when nothing is showing.
 --
--- Far from the camera it does less: past DashGhostRange no after-images, past DashFxRange nothing.
--- Touch devices get fewer lines, streaks and after-image parts.
+-- Past DashFxRange from the camera it shows nothing. Touch devices get fewer lines and streaks.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -29,8 +28,7 @@ local WHITE = Color3.new(1, 1, 1)
 local PALE = Color3.fromRGB(240, 242, 245)
 -- A dash is coloured by how charged it is: white for a tap, through pale gold, to a bright neon orange
 -- at full. Even the full colour stays light, so it glows rather than going dark.
--- HEAD is where a line or streak starts and what an after-image is when it appears; TAIL is what each
--- fades to.
+-- HEAD is where a line or streak starts; TAIL is what each fades to.
 local COOL_TAIL = Color3.fromRGB(208, 211, 216)
 local WARM_HEAD = Color3.fromRGB(255, 255, 255)
 local WARM_TAIL = Color3.fromRGB(224, 227, 232)
@@ -44,19 +42,20 @@ local PUFF_SIZE = 2.75 -- the image is 5.5 studs across; the swirl at its bigges
 local PUFF_SECONDS = 0.9 -- the reference plays in 0.93 s
 local PUFF_FOOT = 0.378
 local ROOT_TO_FLOOR = 3 -- R6: the root's middle is 3 studs above the soles
-local PARK = CFrame.new(0, -1000, 0)
-local FIRST_GHOST_DELAY = 0.03
-local GHOST_SHOW_DELAY = 0.045 -- at dash speed the body is about 4 studs clear by then
+-- Where each speed line leaves the body, in the root's space (R6: the torso is 2 wide and 2 tall round the
+-- root, the legs hang below it): four on the back of the torso, then one at the top of each leg.
+local LINE_SEATS = {
+	Vector3.new(-0.7, 0.65, 0),
+	Vector3.new(0.6, 0.2, 0),
+	Vector3.new(-0.3, -0.4, 0),
+	Vector3.new(0.75, -0.8, 0),
+	Vector3.new(-0.5, -1.5, 0),
+	Vector3.new(0.5, -1.8, 0),
+}
+local LINE_BEHIND = 0.55 -- studs behind the root's middle: just off the torso's back face
 local QUALITY = if UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
 	then 0.6
 	else 1
-
-type Ghost = {
-	parts: { BasePart },
-	sources: { BasePart },
-	bornAt: number,
-	live: boolean,
-}
 
 type Kit = {
 	root: BasePart,
@@ -66,12 +65,6 @@ type Kit = {
 	charge: ParticleEmitter,
 	head: Color3,
 	tail: Color3,
-	ghosts: { Ghost },
-	ghostSources: number,
-	holder: Folder?,
-	nextGhost: number,
-	nextGhostAt: number,
-	ghosting: boolean,
 	endsAt: number,
 	running: boolean,
 }
@@ -106,8 +99,8 @@ local function lineTrail(
 	width: number,
 	seconds: number
 ): Trail
-	local top = attachmentAt(root, "HT_DashLineA", Vector3.new(x, y + width / 2, 0.4))
-	local bottom = attachmentAt(root, "HT_DashLineB", Vector3.new(x, y - width / 2, 0.4))
+	local top = attachmentAt(root, "HT_DashLineA", Vector3.new(x, y + width / 2, LINE_BEHIND))
+	local bottom = attachmentAt(root, "HT_DashLineB", Vector3.new(x, y - width / 2, LINE_BEHIND))
 	local trail = Instance.new("Trail")
 	trail.Name = "HT_DashLine"
 	trail.Attachment0 = top
@@ -131,15 +124,16 @@ end
 
 local function buildKit(root: BasePart): Kit
 	local trails: { Trail } = {}
-	local count = math.max(3, math.floor(cfg.DashLineCount * QUALITY + 0.5))
+	-- The lines leave the BACK of the torso, and the last ones the tops of the legs: never the head, and never
+	-- wider than the body. The first build spread ten of them from the feet to above the head and out past the
+	-- arms (the owner, 2026-12-05: "the trail lines are too much. should be connected to the torso and maybe the
+	-- upper legs but definitely not the head. and also they poke out of the front").
+	local count = math.clamp(math.floor(cfg.DashLineCount * QUALITY + 0.5), 3, #LINE_SEATS)
 	for index = 1, count do
-		-- Spread from the feet to above the head, alternating sides, so they outline the body.
-		local side = if index % 2 == 0 then 1 else -1
-		local x = side * (0.3 + random:NextNumber() * 1.2)
-		local y = -2.4 + (index - 0.5) / count * 4.6 + (random:NextNumber() - 0.5) * 0.3
-		local width = cfg.DashLineWidth * (0.6 + random:NextNumber() * 0.9)
-		local seconds = cfg.DashLineSeconds * (0.55 + random:NextNumber() * 0.9)
-		table.insert(trails, lineTrail(root, x, y, width, seconds))
+		local seat = LINE_SEATS[index]
+		local width = cfg.DashLineWidth * (0.7 + random:NextNumber() * 0.6)
+		local seconds = cfg.DashLineSeconds * (0.7 + random:NextNumber() * 0.6)
+		table.insert(trails, lineTrail(root, seat.X, seat.Y, width, seconds))
 	end
 
 	-- Streaks of wind peeling off the body: sprites squashed thin and laid along the way they fly.
@@ -230,127 +224,9 @@ local function buildKit(root: BasePart): Kit
 		charge = charge,
 		head = WHITE,
 		tail = COOL_TAIL,
-		ghosts = {},
-		ghostSources = 0,
-		holder = nil,
-		nextGhost = 1,
-		nextGhostAt = 0,
-		ghosting = false,
 		endsAt = 0,
 		running = false,
 	}
-end
-
--- The parts an after-image copies: everything visible on the body, hair and hats included.
-local function sourcesOf(character: Model, root: BasePart): { BasePart }
-	local limit = math.max(6, math.floor(cfg.DashGhostMaxParts * QUALITY + 0.5))
-	local list: { BasePart } = {}
-	for _, item in character:GetDescendants() do
-		if #list >= limit then
-			break
-		end
-		if
-			item:IsA("BasePart")
-			and item ~= root
-			and item.Transparency < 0.9
-			and item.Archivable
-		then
-			table.insert(list, item)
-		end
-	end
-	return list
-end
-
--- One set of copies: plain glowing shapes of each part, with nothing left inside them (no joints, no
--- textures, no face), parked out of sight until they're placed.
-local function makeGhost(sources: { BasePart }, holder: Folder): Ghost
-	local parts: { BasePart } = {}
-	local from: { BasePart } = {}
-	for _, source in sources do
-		local ok, copy = pcall(function(): BasePart
-			return source:Clone()
-		end)
-		if ok and copy then
-			for _, child in copy:GetChildren() do
-				if child:IsA("SpecialMesh") then
-					child.TextureId = ""
-				elseif not child:IsA("DataModelMesh") then
-					child:Destroy()
-				end
-			end
-			if copy:IsA("MeshPart") then
-				copy.TextureID = ""
-			end
-			copy.Anchored = true
-			copy.CanCollide = false
-			copy.CanQuery = false
-			copy.CanTouch = false
-			copy.CastShadow = false
-			copy.Massless = true
-			copy.Material = Enum.Material.Neon
-			copy.Transparency = 1
-			copy.CFrame = PARK
-			copy.Parent = holder
-			table.insert(parts, copy)
-			table.insert(from, source)
-		end
-	end
-	return { parts = parts, sources = from, bornAt = 0, live = false }
-end
-
-local function dropGhosts(kit: Kit)
-	if kit.holder then
-		kit.holder:Destroy()
-	end
-	kit.holder = nil
-	kit.ghosts = {}
-	kit.ghostSources = 0
-	kit.nextGhost = 1
-end
-
--- Makes this character's sets of copies, or keeps the ones it has if its body hasn't changed.
-local function ensureGhosts(kit: Kit, character: Model)
-	local sources = sourcesOf(character, kit.root)
-	if kit.holder and kit.ghostSources == #sources then
-		return
-	end
-	dropGhosts(kit)
-	if #sources == 0 then
-		return
-	end
-	local holder = Instance.new("Folder")
-	holder.Name = "HT_DashGhosts"
-	holder.Parent = workspace
-	kit.holder = holder
-	kit.ghostSources = #sources
-	-- Enough sets that the oldest has faded out by the time it's needed again.
-	local sets =
-		math.clamp(math.ceil(cfg.DashGhostSeconds / math.max(cfg.DashGhostEvery, 0.02)) + 1, 2, 8)
-	for _ = 1, sets do
-		table.insert(kit.ghosts, makeGhost(sources, holder))
-	end
-end
-
--- Puts the oldest set where the body is right now, in its pose. It stays hidden for a moment (the
--- step shows it after GHOST_SHOW_DELAY), so it never sits on top of the body it was copied from.
-local function stamp(kit: Kit, now: number)
-	local ghost = kit.ghosts[kit.nextGhost]
-	if not ghost then
-		return
-	end
-	kit.nextGhost = kit.nextGhost % #kit.ghosts + 1
-	for index, part in ghost.parts do
-		local source = ghost.sources[index]
-		part.Transparency = 1
-		if source.Parent then
-			part.Size = source.Size
-			part.CFrame = source.CFrame
-		else
-			part.CFrame = PARK
-		end
-	end
-	ghost.bornAt = now
-	ghost.live = true
 end
 
 local function stop(kit: Kit)
@@ -371,34 +247,6 @@ local function step()
 				stop(kit)
 			else
 				busy = true
-				if kit.ghosting and now >= kit.nextGhostAt then
-					stamp(kit, now)
-					kit.nextGhostAt = math.max(kit.nextGhostAt + cfg.DashGhostEvery, now)
-				end
-			end
-		end
-		for _, ghost in kit.ghosts do
-			if ghost.live then
-				local age = (now - ghost.bornAt) / cfg.DashGhostSeconds
-				if age >= 1 then
-					ghost.live = false
-					for _, part in ghost.parts do
-						part.Transparency = 1
-						part.CFrame = PARK
-					end
-				else
-					busy = true
-					if now - ghost.bornAt >= GHOST_SHOW_DELAY then
-						-- Fades from the dash's colour toward its deeper one as it goes.
-						local start = cfg.DashGhostTransparency
-						local transparency = start + (1 - start) * age
-						local colour = kit.head:Lerp(kit.tail, age)
-						for _, part in ghost.parts do
-							part.Transparency = transparency
-							part.Color = colour
-						end
-					end
-				end
 			end
 		end
 		if not busy then
@@ -419,12 +267,11 @@ local function kitFor(character: Model, root: BasePart): Kit
 	end
 	local made = buildKit(root)
 	kits[character] = made
-	-- A body that leaves the world takes its after-images with it.
+	-- A body that leaves the world stops showing its dash.
 	character.AncestryChanged:Connect(function()
 		if not character:IsDescendantOf(workspace) then
 			stop(made)
 			made.charge.Enabled = false
-			dropGhosts(made)
 		end
 	end)
 	return made
@@ -451,8 +298,25 @@ function DashFx.charge(character: Model, power: number?)
 	kit.charge.Enabled = true
 end
 
---- Shows a dash on `character` for `seconds`: speed lines and wind streaks for as long as it runs,
---- after-images left along the way, and dust at the feet if it starts on the ground. `power` is how
+--- Only the dust puff at the feet, if `character` is on the ground: a kit's Q move setting off (no lines or streaks,
+--- so it never looks like the Shift dash).
+function DashFx.puff(character: Model)
+	local root = character:FindFirstChild("HumanoidRootPart")
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	if not root or not root:IsA("BasePart") or not humanoid then
+		return
+	end
+	local camera = workspace.CurrentCamera
+	if camera and (camera.CFrame.Position - root.Position).Magnitude > cfg.DashFxRange then
+		return
+	end
+	if humanoid.FloorMaterial ~= Enum.Material.Air then
+		kitFor(character, root).dust:Emit(1)
+	end
+end
+
+--- Shows a dash on `character` for `seconds`: speed lines and wind streaks for as long as it runs, and dust at the
+--- feet if it starts on the ground. `power` is how
 --- charged it is, 0 to 1: it sets the colour, white for a tap to a fiery orange at full, and a charged
 --- one throws more streaks.
 function DashFx.play(character: Model, seconds: number, power: number?)
@@ -486,12 +350,7 @@ function DashFx.play(character: Model, seconds: number, power: number?)
 		kit.dust:Emit(1)
 	end
 
-	kit.ghosting = distance <= cfg.DashGhostRange
-	if kit.ghosting then
-		ensureGhosts(kit, character)
-	end
 	kit.endsAt = now + seconds
-	kit.nextGhostAt = now + FIRST_GHOST_DELAY
 	kit.running = true
 	if not table.find(live, kit) then
 		table.insert(live, kit)

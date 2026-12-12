@@ -82,7 +82,7 @@ local function blink(): boolean
 		or not root:IsA("BasePart")
 		or not canAct(character)
 		or (
-			not (Players.LocalPlayer:GetAttribute("HT_TrainingFree") == true)
+			not (Players.LocalPlayer:GetAttribute("HT_NoCooldowns") == true)
 			and not Blink.ready(blinkCfg, now, lastBlink)
 		)
 	then
@@ -142,7 +142,7 @@ local HANDLERS: { [string]: () -> boolean } = {
 local TIMINGS: { [string]: () -> (number, number, boolean) } = {
 	Blink = function()
 		local character = Players.LocalPlayer.Character
-		return lastBlink + (if Players.LocalPlayer:GetAttribute("HT_TrainingFree") == true
+		return lastBlink + (if Players.LocalPlayer:GetAttribute("HT_NoCooldowns") == true
 			then 0
 			else blinkCfg.Cooldown),
 			blinkCfg.Cooldown,
@@ -166,7 +166,7 @@ local function kitMove(skillId: string): boolean
 		not move
 		or not character
 		or not canAct(character)
-		or (not (Players.LocalPlayer:GetAttribute("HT_TrainingFree") == true) and not SkillMove.ready(
+		or (not (Players.LocalPlayer:GetAttribute("HT_NoCooldowns") == true) and not SkillMove.ready(
 			move,
 			now,
 			lastKitMove[skillId]
@@ -186,7 +186,7 @@ for skillId, move in book.KitMoves :: { [string]: any } do
 	TIMINGS[skillId] = function()
 		local character = Players.LocalPlayer.Character
 		return (lastKitMove[skillId] or -math.huge) + (if Players.LocalPlayer:GetAttribute(
-				"HT_TrainingFree"
+				"HT_NoCooldowns"
 			) == true
 			then 0
 			else move.Cooldown),
@@ -272,9 +272,24 @@ function AbilityController:Use(slot: string): boolean
 		return false
 	end
 	-- Still recovering from the last move (Core/Endlag): a mobility skill doesn't start. (Attack
-	-- skills are swings, and CombatController holds those back itself.)
+	-- skills are swings, and CombatController holds those back itself.) A landed punch lets a skill cut its recovery
+	-- (the hit-confirm cancel, design/flow-plan.md).
 	local endlag = Knit.GetController("EndlagController")
-	if slot == "mobility" and endlag:IsBusy() then
+	-- Pressed inside the last moment of a recovery, ANY skill is remembered and goes the first frame it can, like an M1
+	-- (CombatConfig.Timing.QueueSeconds; only the specials were, until 2026-12-06). The last press wins.
+	local wait = endlag:BusyUntilFor("Skill") - os.clock()
+	if wait > 0 and wait <= CombatConfig.Timing.QueueSeconds then
+		self._queue = (self._queue or 0) + 1
+		local mine = self._queue
+		task.delay(wait, function()
+			if self._queue == mine then
+				self:Use(slot)
+			end
+		end)
+		return true
+	end
+	self._queue = (self._queue or 0) + 1
+	if slot == "mobility" and endlag:IsBusyFor("Skill") then
 		self.SkillBlocked:Fire(slot)
 		return false
 	end
@@ -361,11 +376,34 @@ function AbilityController:KnitStart()
 		end,
 		true,
 		Enum.ContextActionPriority.High.Value,
-		Enum.KeyCode.T,
+		Enum.KeyCode.Q, -- (T until 2026-12-06: design/run-and-keys-plan.md; the dash went to Shift)
 		Enum.KeyCode.ButtonB
 	)
-	-- R / L2: attack. HELD (2026-11-15): pressing winds it up, letting go throws it (by itself after
-	-- SkillHold.MaxHoldSeconds). How long it was held changes nothing (CombatController).
+	-- E / L2 (R until 2026-12-06: design/run-and-keys-plan.md): attack. It GOES ON THE PRESS (design/flow-plan.md, agreed
+	-- 2026-12-06); it was held to wind up and thrown on the release until then, and how long it was held changed
+	-- nothing. Pressed a moment before it can go, it is remembered and goes the first frame it can.
+	local attackQueue = 0
+	local function throwAttack(skillId: string)
+		local combat = Knit.GetController("CombatController")
+		local wait = combat:GetSkillTiming(skillId) - os.clock()
+		if wait > 0 and wait <= CombatConfig.Timing.QueueSeconds then
+			attackQueue += 1
+			local mine = attackQueue
+			task.delay(wait, function()
+				if attackQueue == mine then
+					throwAttack(skillId)
+				end
+			end)
+			return
+		end
+		attackQueue += 1
+		local went = combat:ThrowSkill(skillId)
+		if TIMINGS[skillId] then
+			(if went then self.SkillUsed else self.SkillBlocked):Fire("attack")
+		elseif not went then
+			self.SkillBlocked:Fire("attack")
+		end
+	end
 	ContextActionService:BindAction(
 		SLOT_ACTIONS.attack,
 		function(_name: string, inputState: Enum.UserInputState)
@@ -373,27 +411,15 @@ function AbilityController:KnitStart()
 			local skill = self:GetSkill("attack")
 			if inputState == Enum.UserInputState.Begin then
 				if skill.built and combat:IsSkill(skill.id) then
-					if not combat:StartCharge(skill.id) then
-						self.SkillBlocked:Fire("attack")
-					end
+					throwAttack(skill.id)
 				else
 					self:Use("attack")
-				end
-			elseif
-				inputState == Enum.UserInputState.End
-				or inputState == Enum.UserInputState.Cancel
-			then
-				if combat:IsCharging() then
-					local went = combat:ReleaseCharge()
-					if TIMINGS[skill.id] then
-						(if went then self.SkillUsed else self.SkillBlocked):Fire("attack")
-					end
 				end
 			end
 			return Enum.ContextActionResult.Pass
 		end,
 		true,
-		Enum.KeyCode.R,
+		Enum.KeyCode.E,
 		Enum.KeyCode.ButtonL2
 	)
 

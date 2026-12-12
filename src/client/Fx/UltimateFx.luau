@@ -476,8 +476,16 @@ local KITS: { [string]: { [string]: (Context, State) -> () } } = {
 }
 KITS.Inferno.launch = function() end -- the comet's tail is already on them
 
+-- Off (the owner, 2026-12-11, after playing Flashover: "those sfx and vfx gotta go bruh esp the weird vibrating noise and
+-- the knockback vfx", and "also applies to the haymaker which we gotta redo as well"). Both ultimates play with no
+-- effects and no sounds until they are redone; the code stays for that.
+local CUES_ON = false
+
 --- Plays the cue `name` of `ctx.kit`'s ultimate.
 function UltimateFx.cue(name: string, ctx: Context)
+	if not CUES_ON then
+		return
+	end
 	if name == "charge" then
 		task.spawn(charge, ctx)
 		return
@@ -493,6 +501,21 @@ function UltimateFx.cue(name: string, ctx: Context)
 	if play and state then
 		task.spawn(play, ctx, state)
 	end
+end
+
+--- The ultimate is over on this screen, or was cut short (a fighter left, a respawn): nothing of it stays. The
+--- cues that clean up after others may never have come.
+function UltimateFx.finish(ctx: Context)
+	local state = states[ctx]
+	if not state then
+		return
+	end
+	FlashoverFx.finish(state)
+	if state.bed and state.bed.Parent then
+		tween(state.bed, 0.3, { Volume = 0 })
+		Debris:AddItem(state.bed, 0.4)
+	end
+	state.bed = nil
 end
 
 return UltimateFx

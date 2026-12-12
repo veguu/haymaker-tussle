@@ -92,11 +92,60 @@ return {
 		assert(not Endlag.busy(CFG, nil, 0))
 	end,
 
+	["a punch's lock holds back a jump and a block, and no other move's does"] = function()
+		for _, punch in
+			{ "PunchLight", "PunchFinisher", "PunchMomentum", "PunchCharged", "Punch", "Uppercut" }
+		do
+			assert(Endlag.isPunch(punch), punch)
+			assert(Endlag.punchBusy(CFG, punch, 10, 9.5), `{punch} did not hold`)
+			assert(not Endlag.punchBusy(CFG, punch, 10, 10), `{punch} held past its end`)
+		end
+		-- a dash's own lock, a slam's, a kick's and a kit skill's leave jump and block alone
+		for _, other in
+			{ "Dash", "Blink", "Slam", "SlamHeavy", "Kick", "Cyclone", "Meteor", "AirShot", "" }
+		do
+			assert(not Endlag.isPunch(other), other)
+			assert(not Endlag.punchBusy(CFG, other, 10, 9.5), `{other} held a jump back`)
+		end
+		assert(
+			not Endlag.isPunch(nil) and not Endlag.punchBusy(CFG, nil, 10, 9.5),
+			"no move at all held"
+		)
+		-- the server's slack lets a press right on time through, as for every lock
+		assert(not Endlag.punchBusy(CFG, "PunchLight", 10, 10 - CFG.Tolerance / 2, CFG.Tolerance))
+		assert(Endlag.punchBusy(CFG, "PunchLight", 10, 10 - CFG.Tolerance * 2, CFG.Tolerance))
+		assert(
+			not Endlag.punchBusy(OFF, "PunchLight", 10, 9.5),
+			"with endlag switched off nothing holds"
+		)
+	end,
+
 	["switched off, nothing locks"] = function()
 		assert(Endlag.recovery(OFF, "Uppercut", false) == 0)
 		assert(Endlag.started(OFF, "Uppercut", 100, 0.35) == -math.huge)
 		assert(Endlag.started(OFF, "Uppercut", 100, 0.35, 42) == 42)
 		assert(not Endlag.busy(OFF, 1e9, 0))
 		assert(Endlag.landed(OFF, "Uppercut", 7, 1) == 7)
+	end,
+
+	["a landed punch may be cut by the moves the cancel list names; a miss may not"] = function()
+		local cancels = { Dash = true, Jump = true, Skill = true }
+		for _, wanted in { "Dash", "Jump", "Skill" } do
+			assert(Endlag.hitCancels("PunchLight", true, wanted, cancels), wanted)
+			assert(
+				not Endlag.hitCancels("PunchLight", false, wanted, cancels),
+				"a miss: " .. wanted
+			)
+		end
+		assert(not Endlag.hitCancels("PunchLight", true, "Punch", cancels), "not another punch")
+		assert(not Endlag.hitCancels("PunchLight", true, nil, cancels))
+	end,
+
+	["only a punch's lock is cut by a hit-confirm cancel, never a dash's or a skill's"] = function()
+		local cancels = { Dash = true, Jump = true, Skill = true }
+		assert(Endlag.hitCancels("Uppercut", true, "Dash", cancels))
+		assert(Endlag.hitCancels("Punch", true, "Jump", cancels), "the dash punch's lock")
+		assert(not Endlag.hitCancels("Dash", true, "Jump", cancels))
+		assert(not Endlag.hitCancels("Cyclone", true, "Dash", cancels))
 	end,
 }

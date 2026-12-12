@@ -312,4 +312,65 @@ return {
 		end
 		assert(y < -20, `ended at {y}`)
 	end,
+
+	-- The owner, 2026-12-03: an air punch softens a launch, it doesn't end it.
+	["an air punch softens a launch and never saves you from one by itself"] = function()
+		local air: any = GameConfig.AirRecovery
+		local combat = require("../src/shared/Config/CombatConfig")
+		local HITSTUN, CADENCE = 0.3, 0.43 -- seconds before they can act, and between two air punches
+		local glide, reach = GameConfig.Punch.AirGlideSeconds, GameConfig.Punch.AirReach - 2.5
+
+		-- How far a launch carries a body in `seconds`, mashing air punches back at the arena or not.
+		local function carried(launch: number, seconds: number, mashing: boolean): number
+			local state = Momentum.applyKnock(Momentum.new(0, -1), MOVE, 0, launch)
+			local z, t, dt = 0, 0, 1 / 60
+			local nextPunch, punched = HITSTUN, false
+			while t < seconds do
+				if mashing and t >= nextPunch then
+					nextPunch += CADENCE
+					if AirRecovery.isLaunched(air, state.knockX, state.knockZ) and not punched then
+						-- The glide home: the launch waits for it, then goes on with what is left.
+						punched = true
+						z -= reach
+						t += glide
+						state = Momentum.scaleKnock(state, air.LaunchKeep)
+					end
+				end
+				local knock = (state.knockZ or 0) - MOVE.KnockbackAirDecay * dt
+				state = Momentum.scaleKnock(
+					state,
+					math.max(knock, 0) / math.max(state.knockZ or 0, 0.001)
+				)
+				z += (state.knockZ or 0) * dt
+				t += dt
+			end
+			return z
+		end
+
+		for _, launch in { combat.Punch.FinisherLaunch, combat.Bloodlust.HeavyLaunch, 115 } do
+			local free, mashed = carried(launch, 1.2, false), carried(launch, 1.2, true)
+			assert(mashed < free * 0.85, `{launch}: it helps ({mashed} of {free})`)
+			assert(
+				mashed > free * 0.4,
+				`{launch}: it doesn't save you by itself ({mashed} of {free})`
+			)
+		end
+	end,
+
+	["a launch's rise is softened with it, and a fall is left alone"] = function()
+		local air: any = GameConfig.AirRecovery
+		local later = AirRecovery.afterGlide(air, 60, GRAVITY, 0.18)
+		assert(near(later, (60 - GRAVITY * 0.18) * air.LaunchKeep, 1e-6), "a rise keeps its share")
+		assert(near(AirRecovery.afterGlide(air, -20, GRAVITY, 0.18), -20 - GRAVITY * 0.18, 1e-6))
+	end,
+
+	["steering off a ledge bends the fall but never speeds it up"] = function()
+		local x, z = AirRecovery.capSteer(30, 0, 26, 0, 30)
+		assert(near(x, 0) and near(z, 0), "already at the speed it left with: forward adds nothing")
+		local sx, sz = AirRecovery.capSteer(30, 0, 0, 26, 30)
+		local size = math.sqrt((30 + sx) ^ 2 + sz ^ 2)
+		assert(near(size, 30, 1e-6) and sz > 0, "sideways turns it, at the same speed")
+		local bx = AirRecovery.capSteer(30, 0, -20, 0, 30)
+		assert(near(bx, -20), "and braking is free")
+	end,
 }

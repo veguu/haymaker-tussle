@@ -105,13 +105,50 @@ function Combat.comboStep(
 	return math.floor(nextStep)
 end
 
---- The step after a swing that was step `step` and landed `hits` hits: the next one on a hit (the
---- first again after the last), the first after a miss.
-function Combat.comboAfter(cfg: ComboSettings, step: number, hits: number): number
-	if hits <= 0 or step >= cfg.ComboHits then
+--- The step after a swing that was step `step`: the next one (the first again after the last). A miss
+--- counts as a swing (the owner, 2026-12-06, design/cooldowns-plan.md piece 2: "Looks good, build it"):
+--- before that a miss started the string over, so clicking at the air threw the quick first punch for
+--- ever and never reached the slow last one or the rest after it. A string left alone for
+--- ComboResetSeconds still starts over (comboStep).
+function Combat.comboAfter(cfg: ComboSettings, step: number): number
+	if step ~= step or step >= cfg.ComboHits then
 		return 1
 	end
-	return step + 1
+	return math.max(math.floor(step), 1) + 1
+end
+
+-- THE STRING REST (design/cooldowns-plan.md piece 1). When the string's last punch has been thrown, M1
+-- waits StringRestSeconds more after that punch's own lock is over before anything of the M1 family can
+-- go again. Dash, jump, block and the skills only wait for the lock, as before.
+
+export type RestSettings = {
+	ComboHits: number,
+	StringRestSeconds: number?,
+}
+
+--- When the rest after this swing ends, or nil if it owes none. Only the grounded string's last punch
+--- owes one (a running, charged or air punch never does, though the first two count as the last step).
+--- `lockEndsAt` is when the swing's own lock (startup, active time and recovery) is over.
+function Combat.stringRestEnds(
+	cfg: RestSettings,
+	kind: string,
+	air: boolean,
+	step: number,
+	lockEndsAt: number
+): number?
+	if kind ~= "chain" or air or step ~= step or step < cfg.ComboHits then
+		return nil
+	end
+	local rest = cfg.StringRestSeconds
+	if type(rest) ~= "number" or rest ~= rest or rest <= 0 then
+		return nil
+	end
+	return lockEndsAt + math.min(rest, 5)
+end
+
+--- Is the rest over at `now`? `tolerance` is the slack the server gives a client's clock.
+function Combat.restOver(restUntil: number?, now: number, tolerance: number?): boolean
+	return restUntil == nil or now >= restUntil - (tolerance or 0)
 end
 
 --- Does this step of the string knock back (the last one) rather than stun?
@@ -495,9 +532,37 @@ end
 --- An attack skill's throw (R): outward speed ArcBase and lift Lift, both times `power` (1 unless a
 --- move sets it), the outward speed also times the target's stagger like any hit. How fast the thrower
 --- was going adds nothing. Returns outward speed, then lift.
-function Combat.uppercutArc(cfg: any, staggerMultiplier: number, power: number?): (number, number)
+--- `ceiling` is the hardest it may launch outward (the M1 family's, Config/CombatConfig.Punch.LaunchCeiling): the
+--- lift is not held by it. Left out, there is none.
+function Combat.uppercutArc(
+	cfg: any,
+	staggerMultiplier: number,
+	power: number?,
+	ceiling: number?
+): (number, number)
 	local scale = if power and power == power then math.max(power, 0) else 1
-	return cfg.ArcBase * staggerMultiplier * scale, cfg.Lift * scale
+	local outward = cfg.ArcBase * staggerMultiplier * scale
+	if type(ceiling) == "number" and ceiling == ceiling and ceiling >= 0 then
+		outward = math.min(outward, ceiling)
+	end
+	return outward, cfg.Lift * scale
+end
+
+--- A hit on a fighter frozen in ice breaks it and throws them harder: `bonus` times the launch and the lift, but the
+--- launch never above `ceiling` (the skills', Config/CombatConfig.Punch.SkillLaunchCeiling). A bonus under 1, or one
+--- that is not a number, is no bonus.
+function Combat.shatter(
+	launch: number,
+	lift: number,
+	bonus: number,
+	ceiling: number?
+): (number, number)
+	local times = if type(bonus) == "number" and bonus == bonus then math.max(bonus, 1) else 1
+	local out = launch * times
+	if type(ceiling) == "number" and ceiling == ceiling and ceiling >= 0 then
+		out = math.min(out, math.max(ceiling, launch)) -- (it never makes a hit WEAKER than it was unfrozen)
+	end
+	return out, lift * times
 end
 
 --- The swing to throw now: the next in the order, or back to the first after a pause.
@@ -513,9 +578,45 @@ function Combat.comboSwing(
 	return nextSide
 end
 
---- Was this punch beaten to it? True if its thrower got hit after pressing it.
-function Combat.punchCancelled(cfg: PunchSettings, pressedAt: number?, lastHitAt: number?): boolean
-	return cfg.HitCancelsPunch and pressedAt ~= nil and lastHitAt ~= nil and lastHitAt >= pressedAt
+--- FIRST TO LAND WINS (the owner, 2026-12-11: "first to land punch wins, cancells the other punch. only special
+--- moves should have armored windup"; this replaced the trade of 2026-11-23, where two punches that met both landed).
+--- Does a hit that landed on a fighter at `hitAt` cancel the attack they pressed at `pressedAt`? Yes if it came at or
+--- after the press and the attack has not landed yet, in its windup or its active frames alike. An attack that has
+--- already landed has won and goes on. An `armored` one (a heavy special with ArmoredWindup) is never cancelled by a hit.
+function Combat.hitCancels(
+	pressedAt: number?,
+	hitAt: number?,
+	landed: boolean?,
+	armored: boolean?
+): boolean
+	if armored or landed or pressedAt == nil or hitAt == nil then
+		return false
+	end
+	return hitAt >= pressedAt
+end
+
+--- Was this punch beaten to it? The rule above for an M1, a heavy punch or an attack skill's swing (none of them armoured),
+--- behind the HitCancelsPunch setting.
+function Combat.punchCancelled(
+	cfg: PunchSettings,
+	pressedAt: number?,
+	lastHitAt: number?,
+	landed: boolean?
+): boolean
+	return cfg.HitCancelsPunch and Combat.hitCancels(pressedAt, lastHitAt, landed, false)
+end
+
+--- Two swings that have each reached the other, both to be decided in the same server step: which lands? The one due
+--- to strike first (`impactAt`, the press moved back by the thrower's ping, plus the windup) lands and cancels the
+--- other. An exact tie lands neither: both are cancelled, so nobody wins on a name or on the order the server heard
+--- them. ("a", "b" or "neither".)
+function Combat.firstToLand(aImpactAt: number, bImpactAt: number): string
+	if aImpactAt < bImpactAt then
+		return "a"
+	elseif bImpactAt < aImpactAt then
+		return "b"
+	end
+	return "neither"
 end
 
 --- A swing's edge, for drawing it: a ring of points around someone at the origin facing

@@ -12,6 +12,13 @@
 
 local KitClipBake = {}
 
+-- Roblox's own CFrame in the game; Lune's copy when the tests run outside it.
+local CFrame: any = CFrame
+if CFrame == nil then
+	local outside = "@lune/roblox"
+	CFrame = (require :: any)(outside).CFrame
+end
+
 local FPS = 60
 local JOINTS = { "Torso", "Head", "Right Arm", "Left Arm", "Right Leg", "Left Leg" }
 

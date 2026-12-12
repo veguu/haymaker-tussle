@@ -20,9 +20,12 @@ local Abilities = require(ReplicatedStorage.Shared.Config.Abilities)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local HitRules = require(ReplicatedStorage.Shared.Core.HitRules)
+local M1Play = require(script.Parent.Parent.Fx.M1.M1Play)
 local Moves = require(ReplicatedStorage.Shared.Core.Moves)
 local Combat = require(ReplicatedStorage.Shared.Core.Combat)
+local SwingSound = require(ReplicatedStorage.Shared.Core.SwingSound)
 local Net = require(ReplicatedStorage.Shared.Net)
+local FeelTap = require(ReplicatedStorage.Shared.FeelTap)
 
 local punchCfg = GameConfig.Punch
 local holdCfg = GameConfig.SkillHold
@@ -32,6 +35,8 @@ local COMBATANT_TAG = "HT_Combatant"
 local FLASH_SECONDS = 0.12
 -- How big a stunning punch's burst is drawn (it carries no knockback to size it by).
 local STUN_HIT_SIZE = 40
+-- A contact this player's screen already showed: the server's word on that target within this long is the same hit.
+local ECHO_SECONDS = 0.6
 
 local CombatController = Knit.CreateController({
 	Name = "CombatController",
@@ -41,6 +46,9 @@ local CombatController = Knit.CreateController({
 })
 
 local function flash(target: Model)
+	if Knit.GetController("MenuController"):GetSetting("flash") == false then
+		return
+	end
 	local highlight = Instance.new("Highlight")
 	highlight.FillColor = Color3.new(1, 1, 1)
 	highlight.FillTransparency = 0.3
@@ -59,7 +67,11 @@ local function addStaggerLabel(model: Instance)
 	end
 	-- Only training dummies carry a permanent label. Opponents get the HUD's one target chip, and
 	-- your own stagger is on your panel.
-	if model:GetAttribute("HT_Dummy") ~= true or model:GetAttribute("HT_Bot") == true then
+	if
+		model:GetAttribute("HT_Dummy") ~= true
+		or model:GetAttribute("HT_Bot") == true
+		or model:GetAttribute("HT_FillBot") ~= nil -- a round's bots are opponents
+	then
 		return
 	end
 	local head = model:WaitForChild("Head", 5)
@@ -106,7 +118,6 @@ function CombatController:KnitStart()
 	local clashTap = Net.client("ClashTap")
 	local result = Net.client("PunchResult")
 	local chargeStart = Net.client("SkillChargeStart")
-	local holdRemote = Net.client("PunchHold")
 	local rules: HitRules.Settings = CombatConfig.Punch
 
 	local nextSide = "Right"
@@ -117,11 +128,11 @@ function CombatController:KnitStart()
 	local undoSide = "Right"
 	-- An attack skill being charged (R held): which, and since when on this clock.
 	local charge: { side: string, at: number }? = nil
-	-- M1 is down since this moment (this clock). The punch goes on RELEASE: a short tap is the light punch,
-	-- a hold is the charged one (Core/HitRules). The server times the hold itself; this copy is only for
+	-- M1 is down since this moment (this clock). The punch goes on RELEASE: how long it is held changes
+	-- nothing about the punch (Core/HitRules). The server times the hold itself; this copy is only for
 	-- what the puncher sees and feels at once.
 	local holdAt: number? = nil
-	local holdShown = false -- the charged punch's drawn-back hold is showing
+	local holdShown = false -- the air shot's hold pose is showing (the old Sniper only)
 	-- The Sniper's air shot: floating while it charges, and whether this time in the air has had its one.
 	local airShotCfg: any = CombatConfig.Specials.AirShot
 	local specialRequest = Net.client("SpecialRequest")
@@ -132,7 +143,19 @@ function CombatController:KnitStart()
 	-- longer startup, or a setup punch's.
 	local nextStep = 1
 	local undoStep = 1
+	-- The string rest (Core/Combat.stringRestEnds): no punch of the M1 family before this, on this clock.
+	local restUntil: number? = nil
+	local undoRest: number? = nil
 	local lastLanded = -math.huge
+	-- A punch thrown on the floor is still in its startup until then (this clock): Space or Shift can upgrade it
+	-- into the uppercut or the dash punch (design/flow-plan.md). 0 when none is.
+	local startupUntil = 0
+	local takenBack: number? = nil -- the punch (its number) last taken back for an upgrade: its late start is ignored
+	-- How many punches this client has asked for. The server counts them too and says which one each answer is for:
+	-- at a medium ping the answer to one punch comes after the next has been thrown, and must not be taken for its.
+	local sent = 0
+	local latest: number? = nil -- the swing out now: which punch, or nil for another move (its answers have no number)
+	local shownAt: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any -- contacts already shown here
 
 	-- The class profile worn (Config/CombatConfig.Classes, the HT_Class attribute): it paces the M1.
 	local function profile(): any
@@ -150,7 +173,117 @@ function CombatController:KnitStart()
 			and character:GetAttribute("HT_RoundHold") == nil
 			and character:GetAttribute("HT_Spectating") == nil
 			and character:GetAttribute("HT_Clash") == nil
-			and character:GetAttribute("HT_Blocking") == nil
+			-- (this player's own keys: the server's mark is a round trip behind, and ate the punch after a block)
+			and not Knit.GetController("MoveController").State.blocking
+	end
+	-- Which of those refused it, in a word, for the feel recorder (shared/FeelTap). Only asked while it records.
+	local function punchWhy(character: Model?): string
+		if character == nil then
+			return "no body"
+		end
+		for _, flag in { "HT_Stunned", "HT_RoundHold", "HT_Spectating", "HT_Clash" } do
+			if character:GetAttribute(flag) ~= nil then
+				return flag
+			end
+		end
+		if character:GetAttribute("HT_Air") ~= nil then
+			return "HT_Air"
+		elseif Knit.GetController("MoveController").State.blocking then
+			return "blocking"
+		end
+		return "charging a skill"
+	end
+
+	-- Could this punch land on `target`, as far as this screen can tell? The server has the real rules; a fighter it
+	-- is unsure of simply shows nothing until the server says so.
+	local function foe(target: Instance): Model?
+		if
+			not target:IsA("Model")
+			or target == player.Character
+			or target:GetAttribute("HT_Spectating") ~= nil
+			or target:GetAttribute("HT_RoundHold") ~= nil
+			or target:GetAttribute("HT_Ultimate") ~= nil
+			or target:GetAttribute("HT_Blocking") ~= nil
+		then
+			return nil
+		end
+		local inRound = player:GetAttribute("HT_InRound") == true
+		local other = Players:GetPlayerFromCharacter(target)
+		local theirs = if other
+			then other:GetAttribute("HT_InRound") == true
+			else target:GetAttribute("HT_FillBot") ~= nil
+		if inRound ~= theirs or (other and not inRound) then
+			return nil
+		end
+		return target
+	end
+
+	-- THE CONTACT (the owner, 2026-12-03): the moment the fist meets someone ON THIS SCREEN, a flash, a light freeze
+	-- and the hit's sound. The burst, the flinch, the stagger and the launch still wait for the server, so a contact it
+	-- turns down looks like a graze. The same hit area and strength as the server's (Core/HitRules).
+	local function showContact(
+		character: Model,
+		side: string,
+		hitbox: any,
+		strength: number,
+		windup: number
+	)
+		local asked = os.clock()
+		anim:AtStrike(character, function()
+			-- Not a swing that was dropped, or one with no strike of its own.
+			if os.clock() - asked < windup * 0.5 or not anim:StrikeTip(character) then
+				return
+			end
+			local root = character:FindFirstChild("HumanoidRootPart")
+			if not root or not root:IsA("BasePart") then
+				return
+			end
+			local at = root.Position
+			local look = Vector3.new(root.CFrame.LookVector.X, 0, root.CFrame.LookVector.Z)
+			if look.Magnitude < 0.01 then
+				return
+			end
+			look = look.Unit
+			local params = RaycastParams.new()
+			params.FilterType = Enum.RaycastFilterType.Exclude
+			params.FilterDescendantsInstances = CollectionService:GetTagged(COMBATANT_TAG)
+			params.IgnoreWater = true
+			local any = false
+			for _, other in CollectionService:GetTagged(COMBATANT_TAG) do
+				local target = foe(other)
+				local theirs = target and target:FindFirstChild("HumanoidRootPart")
+				if not target or not theirs or not theirs:IsA("BasePart") then
+					continue
+				end
+				local to = theirs.Position
+				if
+					Combat.inHitbox(
+						hitbox,
+						at.X,
+						at.Y,
+						at.Z,
+						look.X,
+						look.Z,
+						to.X,
+						to.Y,
+						to.Z,
+						side
+					) and workspace:Raycast(at, to - at, params) == nil
+				then
+					any = true
+					shownAt[target] = os.clock()
+					flash(target)
+					fx:ContactSound(target, if strength > 0 then strength else STUN_HIT_SIZE)
+				end
+			end
+			if any then
+				movement:PunchLanded()
+				anim:ContactStop(character, strength)
+				if FeelTap.on then
+					FeelTap.note("contact", { side = side, strength = strength })
+				end
+			end
+		end)
 	end
 
 	-- When the next swing can start: the punch's cooldown (at the class's pace), or the endlag of whatever
@@ -161,11 +294,22 @@ function CombatController:KnitStart()
 			endlag:BusyUntil()
 		)
 	end
+	-- When the next M1 can go: that, and after the string's last punch the string rest as well (design/cooldowns-plan.md
+	-- piece 1), unless free practice has its cooldowns off. The uppercut and the kits' swings only wait for readyAt.
+	local function m1ReadyAt(): number
+		local rest = if restUntil and player:GetAttribute("HT_NoCooldowns") ~= true
+			then restUntil
+			else -math.huge
+		return math.max(readyAt(), rest)
+	end
 
-	-- The HUD's view of the punch: when it can swing again, the whole wait that started, and whether
-	-- the body is in a state to swing at all.
+	-- The HUD's view of the punch: when it can swing again, the whole wait that started (the rest's too), and
+	-- whether the body is in a state to swing at all.
 	self._timing = function(): (number, number, boolean)
-		return readyAt(), punchCfg.Cooldown + recovery, canPunch(player.Character)
+		local ready = m1ReadyAt()
+		return ready,
+			math.max(punchCfg.Cooldown + recovery, ready - lastPress),
+			canPunch(player.Character)
 	end
 
 	-- A punch goes on the RELEASE of M1 (the rework, 2026-11-29). `held` is how long it was down; left out
@@ -174,23 +318,26 @@ function CombatController:KnitStart()
 	local function throw(now: number, character: Model, held: number?)
 		local humanoid = character:FindFirstChildOfClass("Humanoid")
 		local air = humanoid ~= nil and humanoid.FloorMaterial == Enum.Material.Air
-		-- Its kind (a tap's chain or momentum punch, a hold's charged one) and so its timing: the same rule
-		-- the server uses (Core/HitRules, Config/CombatConfig.Timing).
+		-- Its kind (the chain or, at speed, the momentum punch; how long M1 was held changes nothing) and so its
+		-- timing: the same rule the server uses (Core/HitRules, Config/CombatConfig.Timing).
 		local class = profile()
-		local held01 = HitRules.charge(rules, held)
-		local kind = HitRules.kind(rules, movement.Hud.speed, held01)
+		local kind = HitRules.kind(rules, movement.Hud.speed)
 		if now - lastLanded > punchCfg.ComboResetSeconds then
 			nextStep = 1
 		end
 		local step = if kind ~= "chain" then punchCfg.ComboHits elseif air then 1 else nextStep
-		local timing = HitRules.timing(CombatConfig.Timing, kind, step, punchCfg.ComboHits, held01)
-		local windupPace, recoveryPace = HitRules.pace(class, kind, air)
+		local timing = HitRules.timing(CombatConfig.Timing, kind, step, punchCfg.ComboHits)
+		local windupPace, recoveryPace = HitRules.pace(class, kind, air, step)
 		local windup = (if air then punchCfg.AirWindup else timing.startup) * windupPace
 		endlag:Start(timing.name, windup + HitRules.lead(timing, 0, recoveryPace))
-		-- The chain moves on AS THE PUNCH IS THROWN, expecting it to land (rework-13). It used to wait for the
-		-- server's "hit", which a quick chain outruns: the fourth press was still "hit 3" here, so the
-		-- finisher played the jab's clip and the jab's timing (measured 2026-11-29). A miss still starts
-		-- the chain over, and a refused punch puts it back.
+		startupUntil = if air then 0 else now + windup
+		-- The string's last punch owes a rest once its lock is over; any other punch owes none.
+		undoRest = restUntil
+		restUntil = Combat.stringRestEnds(punchCfg :: any, kind, air, step, endlag:BusyUntil())
+		-- The chain moves on AS THE PUNCH IS THROWN (rework-13). It used to wait for the server's "hit", which a
+		-- quick chain outruns: the fourth press was still "hit 3" here, so the finisher played the jab's clip and
+		-- the jab's timing (measured 2026-11-29). A miss counts as a swing too (2026-12-06); a refused punch puts
+		-- it back.
 		undoStep = nextStep
 		if kind == "chain" and not air then
 			nextStep = if step >= punchCfg.ComboHits then 1 else step + 1
@@ -202,26 +349,43 @@ function CombatController:KnitStart()
 		recovery = 0
 		buffered = nil
 		local swing = nextSide
-		-- A charged punch is its own move for kits that have one (the Boxer's overhand haymaker); it
-		-- carries on from the coil the hold was showing.
 		holdShown = false
-		if kind == "charged" then
-			anim:SetCharge(character, held01) -- a kit whose charged move is a blend throws it at this charge
-		end
-		anim:PlaySwing(
-			character,
-			if kind == "charged" and not air then "Charged" else swing,
-			windup,
-			if air then nil else step
-		)
-		fx:Swing(character)
+		anim:PlaySwing(character, swing, windup, if air then nil else step)
+		fx:Swing(character, SwingSound.weight(swing, step, punchCfg.ComboHits))
+		M1Play.step(character, if air then nil else step)
 		nextSide = Combat.nextSwing(nextSide)
-		-- A momentum or charged punch keeps the puncher's running speed: only the chain slows them to
+		-- A momentum punch keeps the puncher's running speed: only the chain slows them to
 		-- Punch.MoveSpeed. So a missed running punch carries them on past whoever they swung at.
 		-- A class that shoots (the Sniper) does not glide at its target in the air: it shoots while it falls.
-		movement:PunchThrown(swing, kind ~= "chain", class.AirShot == true)
+		movement:PunchThrown(swing, kind ~= "chain", class.AirShot == true, windup)
+		sent += 1
+		latest = sent
 		request:FireServer()
+		if FeelTap.on then
+			FeelTap.note("punch", {
+				act = "thrown",
+				kind = kind,
+				step = step,
+				windup = windup,
+				held = held,
+				air = air or nil,
+				serial = sent,
+			})
+			FeelTap.note("send", { remote = "PunchRequest", serial = sent })
+		end
 		self.PunchEvent:Fire("thrown")
+		local outcome = Moves.classOutcome(
+			class,
+			HitRules.outcome(rules, kind, step, punchCfg.ComboHits, movement.Hud.speed),
+			(CombatConfig.Punch :: any).LaunchCeiling
+		)
+		showContact(
+			character,
+			swing,
+			HitRules.hitArea(punchCfg :: any, outcome),
+			outcome.launch,
+			windup
+		)
 	end
 
 	-- Pressing M1 down starts the hold; letting go throws the punch. Released a moment too early, the
@@ -261,7 +425,7 @@ function CombatController:KnitStart()
 		recovery = 0
 		endlag:Start("AirShot", CombatConfig.specialLead("AirShot"))
 		anim:PlaySwing(character, "Charged", 0.05)
-		fx:Swing(character)
+		fx:Swing(character, SwingSound.weight("Charged", nil, punchCfg.ComboHits))
 		if specialRequest then
 			specialRequest:FireServer("air", aim)
 		end
@@ -284,12 +448,24 @@ function CombatController:KnitStart()
 		if not character or not canPunch(character) or charge then
 			buffered = nil
 			self.PunchEvent:Fire("blocked")
-		elseif now >= readyAt() then
+			if FeelTap.on then
+				FeelTap.note("punch", { act = "release refused", why = punchWhy(character) })
+			end
+		elseif now >= m1ReadyAt() then
 			throw(now, character, now - heldSince)
-		elseif Combat.pressBuffers(punchCfg, now, readyAt()) then
+		elseif Combat.pressBuffers(punchCfg, now, m1ReadyAt()) then
 			buffered = now
+			if FeelTap.on then
+				FeelTap.note("punch", { act = "buffered", readyIn = m1ReadyAt() - now })
+			end
 		else
 			self.PunchEvent:Fire("blocked")
+			if FeelTap.on then
+				FeelTap.note(
+					"punch",
+					{ act = "release refused", why = "not ready", readyIn = m1ReadyAt() - now }
+				)
+			end
 		end
 	end
 	self._releaseHold = releaseHold
@@ -303,9 +479,10 @@ function CombatController:KnitStart()
 		end
 	end
 
-	-- M1 is one of the rework's four keys: MoveController (Core/ComboInput) sees every press and release
-	-- first, and says whether it made something else (a counter, a slam, part of a combined move). Only a
-	-- press it leaves alone is the plain punch's hold, and only a release it calls "punch" throws one.
+	-- M1 is one of the four keys: MoveController (Core/ComboInput) sees every press first, and says whether it made
+	-- something else (a counter, a slam, a dash punch out of a dash). A press it leaves alone THROWS THE PUNCH AT ONCE
+	-- (design/flow-plan.md, agreed 2026-12-06; it went on the release until then). Pressed a moment too early, it is
+	-- remembered and goes the moment it can. Letting go does nothing.
 	ContextActionService:BindAction(ACTION, function(_name: string, inputState: Enum.UserInputState)
 		local now = os.clock()
 		local character = player.Character
@@ -316,28 +493,61 @@ function CombatController:KnitStart()
 					clashTap:FireServer()
 				end
 			elseif moves:Key("M1", true) then
-				holdAt = nil
+				buffered = nil -- the press made another move
 			elseif not character or not canPunch(character) or charge then
 				buffered = nil
-				holdAt = nil
 				self.PunchEvent:Fire("blocked")
+				if FeelTap.on then
+					FeelTap.note("punch", { act = "press refused", why = punchWhy(character) })
+				end
+			elseif now >= m1ReadyAt() then
+				throw(now, character)
+			elseif Combat.pressBuffers(punchCfg, now, m1ReadyAt()) then
+				buffered = now
+				if FeelTap.on then
+					FeelTap.note("punch", { act = "buffered", readyIn = m1ReadyAt() - now })
+				end
 			else
-				holdAt = now
-				if holdRemote then
-					holdRemote:FireServer()
+				self.PunchEvent:Fire("blocked")
+				if FeelTap.on then
+					FeelTap.note(
+						"punch",
+						{ act = "press refused", why = "not ready", readyIn = m1ReadyAt() - now }
+					)
 				end
 			end
 		elseif
 			inputState == Enum.UserInputState.End or inputState == Enum.UserInputState.Cancel
 		then
-			if moves:Key("M1", false) then
-				releaseHold()
-			else
-				holdAt = nil
-			end
+			moves:Key("M1", false)
 		end
 		return Enum.ContextActionResult.Pass
 	end, true, Enum.UserInputType.MouseButton1, Enum.KeyCode.ButtonR2)
+
+	-- Is a punch of ours on the floor still in its startup (so Space or Shift can upgrade it)?
+	self._inStartup = function(): boolean
+		return latest ~= nil and os.clock() < startupUntil
+	end
+	-- The punch in its startup is taken back for an upgrade (MoveController: the uppercut, the dash punch). Its lock,
+	-- its cooldown, its side, its step and the string rest go back to before it, as for a refused punch; the server
+	-- does the same (CombatService:CancelStartup). False when there is none to take back.
+	self._cancelStartup = function(): boolean
+		if not self._inStartup() then
+			return false
+		end
+		startupUntil = 0
+		takenBack = latest
+		latest = nil
+		buffered = nil
+		endlag:Undo()
+		lastPress = undoPress or lastPress
+		nextSide = undoSide
+		nextStep = undoStep
+		restUntil = undoRest
+		anim:CancelSwing(player.Character)
+		movement:PunchRefused()
+		return true
+	end
 
 	-- A rework move that is a swing (MoveController: the uppercut, a dash punch's strike), shown at once
 	-- like a punch. `force` skips the wait for the last move's recovery (a dash punch strikes out of its
@@ -348,6 +558,9 @@ function CombatController:KnitStart()
 		if not character or not canPunch(character) or (not force and now < readyAt()) then
 			return false
 		end
+		latest = nil
+		startupUntil = 0
+		nextStep = 1 -- (the server starts the string over after a move's swing too: CombatService:ThrowMove)
 		endlag:Start(if side == "Uppercut" then side else "Punch", windup + punchCfg.ActiveSeconds)
 		undoPress, undoSide = lastPress, nextSide
 		lastPress = now
@@ -356,10 +569,11 @@ function CombatController:KnitStart()
 		holdAt = nil
 		holdShown = false -- this swing takes over the drawn-back arm; left on, the next frame would cancel it
 		anim:PlaySwing(character, side, windup)
-		fx:Swing(character)
+		fx:Swing(character, SwingSound.weight(side, nil, punchCfg.ComboHits))
 		self.PunchEvent:Fire("thrown")
 		return true
 	end
+	self._readyAt = readyAt
 	self._canSwing = function(): boolean
 		local character = player.Character
 		return character ~= nil and canPunch(character) and os.clock() >= readyAt()
@@ -386,8 +600,9 @@ function CombatController:KnitStart()
 	local function skillReady(move: any, now: number, character: Model?): boolean
 		return character ~= nil
 			and canPunch(character)
-			and now >= readyAt()
-			and now - move.last >= (if Players.LocalPlayer:GetAttribute("HT_TrainingFree")
+			-- (a landed punch lets a kit skill cut its recovery: the hit-confirm cancel, design/flow-plan.md)
+			and (now >= readyAt() or endlag:Cancels("Skill"))
+			and now - move.last >= (if Players.LocalPlayer:GetAttribute("HT_NoCooldowns")
 					== true
 				then 0
 				else move.cfg.Cooldown)
@@ -418,6 +633,8 @@ function CombatController:KnitStart()
 			return false
 		end
 		buffered = nil
+		latest = nil
+		startupUntil = 0
 		move.last = now
 		undoPress, undoSide = lastPress, nextSide
 		lastPress = now
@@ -428,7 +645,7 @@ function CombatController:KnitStart()
 			windup + punchCfg.ActiveSeconds + (if move.cfg.Cast then move.cfg.Cast.Lead or 0 else 0)
 		)
 		anim:PlaySwing(character, side, windup)
-		fx:Swing(character)
+		fx:Swing(character, SwingSound.weight(side, nil, punchCfg.ComboHits))
 		if move.cfg.Roots ~= false then
 			movement:HeavyKickStarted(windup + move.cfg.RootAfter)
 		end
@@ -491,7 +708,7 @@ function CombatController:KnitStart()
 
 	-- For the HUD: when the uppercut can be thrown again, and whether the body can swing at all.
 	self._uppercutTiming = function(): (number, number, boolean)
-		local wait = if Players.LocalPlayer:GetAttribute("HT_TrainingFree") == true
+		local wait = if Players.LocalPlayer:GetAttribute("HT_NoCooldowns") == true
 			then 0
 			else upperCfg.Cooldown
 		return math.max(heavies.Uppercut.last + wait, readyAt()),
@@ -507,10 +724,12 @@ function CombatController:KnitStart()
 		if not move then
 			return 0, 1, false
 		end
-		local wait = if Players.LocalPlayer:GetAttribute("HT_TrainingFree") == true
+		local wait = if Players.LocalPlayer:GetAttribute("HT_NoCooldowns") == true
 			then 0
 			else move.cfg.Cooldown
-		return math.max(move.last + wait, readyAt()), move.cfg.Cooldown, canPunch(player.Character)
+		-- (a landed punch's recovery doesn't hold a kit skill back: the hit-confirm cancel, design/flow-plan.md)
+		local swingReady = if endlag:Cancels("Skill") then -math.huge else readyAt()
+		return math.max(move.last + wait, swingReady), move.cfg.Cooldown, canPunch(player.Character)
 	end
 	self._isSkill = function(side: string): boolean
 		return heavies[side] ~= nil
@@ -538,11 +757,9 @@ function CombatController:KnitStart()
 		then
 			holdAt = nil
 		end
-		-- While the charge builds, the held pose follows it (a kit whose charged move is a blend by the charge).
-		if holdAt and holdShown and character then
-			anim:SetCharge(character, HitRules.charge(rules, now - holdAt))
-		end
-		-- M1 held past a tap is a charge: the kit's charged punch draws back and waits (kits with one).
+		-- M1 held on the floor shows nothing: the body stays in its stance, since a hold makes the punch no stronger
+		-- (design/no-charge-plan.md; it used to draw the charged punch back). Only the old Sniper air shot below still
+		-- reads a hold, and no class has AirShot now.
 		if
 			holdAt
 			and not holdShown
@@ -550,10 +767,13 @@ function CombatController:KnitStart()
 			and now - holdAt > CombatConfig.Punch.TapSeconds
 		then
 			local humanoid = character:FindFirstChildOfClass("Humanoid")
-			if humanoid and humanoid.FloorMaterial ~= Enum.Material.Air then
-				holdShown = true
-				anim:HoldSwing(character, "Charged")
-			elseif humanoid and profile().AirShot and not airShotUsed and canPunch(character) then
+			if
+				humanoid
+				and humanoid.FloorMaterial == Enum.Material.Air
+				and profile().AirShot
+				and not airShotUsed
+				and canPunch(character)
+			then
 				-- In the air, a class that shoots floats while this charges: stopped dead, until it looses.
 				holdShown = true
 				floating = true
@@ -607,8 +827,18 @@ function CombatController:KnitStart()
 		end
 		if buffered then
 			if not Combat.bufferLive(punchCfg, now, buffered) or not canPunch(character) then
+				if FeelTap.on then
+					FeelTap.note("punch", {
+						act = "buffer lost",
+						why = if canPunch(character) then "ran out" else punchWhy(character),
+						readyIn = m1ReadyAt() - now,
+					})
+				end
 				buffered = nil
-			elseif character and now >= readyAt() then
+			elseif character and now >= m1ReadyAt() then
+				if FeelTap.on then
+					FeelTap.note("punch", { act = "buffer fired", waited = now - buffered })
+				end
 				buffered = nil
 				throw(now, character)
 			end
@@ -616,16 +846,33 @@ function CombatController:KnitStart()
 	end)
 
 	if result then
-		result.OnClientEvent:Connect(function(attacker: Model, kind: string)
+		result.OnClientEvent:Connect(function(attacker: Model, kind: string, serial: any)
+			if FeelTap.on then
+				FeelTap.note("recv", {
+					remote = "PunchResult",
+					who = if attacker then attacker.Name else nil,
+					kind = kind,
+					serial = if type(serial) == "number" then serial else nil,
+					old = if attacker == player.Character and serial ~= latest then true else nil,
+				})
+			end
 			if attacker == player.Character then
 				if kind == "hit" or kind == "miss" or kind == "refused" or kind == "cancelled" then
 					self.PunchEvent:Fire(kind)
 				end
+				-- The answer to an earlier swing: the one out now is not it, and keeps its timing and its swing.
+				if serial ~= latest then
+					if kind == "hit" then
+						lastLanded = os.clock()
+					end
+					return
+				end
 				if kind == "miss" then
+					-- (a miss no longer starts the string over: it counts as a swing, design/cooldowns-plan.md piece 2)
 					recovery = punchCfg.MissRecovery
-					nextStep = 1
 				elseif kind == "hit" then
 					endlag:Landed()
+					movement:PunchLanded()
 					-- A landed punch keeps the chain alive. (Its place already moved on when it was thrown.)
 					lastLanded = os.clock()
 				elseif kind == "refused" or kind == "cancelled" then
@@ -634,6 +881,7 @@ function CombatController:KnitStart()
 					lastPress = undoPress or lastPress
 					nextSide = undoSide
 					nextStep = undoStep
+					restUntil = undoRest
 					movement:PunchRefused()
 				elseif kind == "clash" then
 					buffered = nil
@@ -643,6 +891,10 @@ function CombatController:KnitStart()
 				anim:CancelSwing(attacker)
 				-- A kit's attack skill that never got to strike doesn't show its strike.
 				fx:KitSwingCancel(attacker)
+			elseif kind == "upgraded" and attacker and attacker ~= player.Character then
+				-- Someone else's punch became their uppercut or dash punch: its swing stops here, and the new move's
+				-- own start (PunchStarted, MoveStarted) follows. Our own client took its punch back already.
+				anim:CancelSwing(attacker)
 			end
 		end)
 	end
@@ -661,60 +913,144 @@ function CombatController:KnitStart()
 	end
 
 	-- Attackers are characters, not players, because the test bot punches too.
-	started.OnClientEvent:Connect(function(attacker: Model, side: string, step: any)
-		if attacker == player.Character then
-			-- Our swing already played. Follow the server's side in case they differ, and its place in
-			-- the chain.
-			if not heavies[side] then
-				nextSide = Combat.nextSwing(side)
-			end
-			if type(step) == "number" and step >= 1 then
-				nextStep = if step >= punchCfg.ComboHits then 1 else step + 1
-			end
-		elseif attacker and attacker.Parent then
-			-- Deferred: AnimController starts this swing's clip from the same remote, and the kits' M1 effects
-			-- read which clip it is (Fx/M1/M1Play), so they must run after it whichever listener fires first.
-			task.defer(function()
-				if attacker.Parent then
-					fx:Swing(attacker)
-					fx:KitSwing(attacker, side)
+	started.OnClientEvent:Connect(
+		function(
+			attacker: Model,
+			side: string,
+			step: any,
+			_: any,
+			kind: any,
+			_power: any,
+			serial: any
+		)
+			if attacker == player.Character then
+				if serial ~= nil and serial == takenBack then
+					return -- a punch this client took back for an upgrade: its place in the string never moved
 				end
-			end)
+				-- Our swing already played. Follow the server's side in case they differ, and its place in
+				-- the chain.
+				if not heavies[side] then
+					nextSide = Combat.nextSwing(side)
+				end
+				if type(step) == "number" and step >= 1 then
+					nextStep = if step >= punchCfg.ComboHits then 1 else step + 1
+					-- The server counted it as the string's last punch where this screen didn't: its rest starts here too.
+					-- (An air punch is always step 1 on the server, so a chain step 4 is a grounded one.)
+					if kind == "chain" and step >= punchCfg.ComboHits and restUntil == nil then
+						restUntil = Combat.stringRestEnds(
+							punchCfg :: any,
+							"chain",
+							false,
+							step,
+							endlag:BusyUntil()
+						)
+					end
+				end
+			elseif attacker and attacker.Parent then
+				-- Deferred: AnimController starts this swing's clip from the same remote, and the kits' M1 effects
+				-- read which clip it is (Fx/M1/M1Play), so they must run after it whichever listener fires first.
+				task.defer(function()
+					if attacker.Parent then
+						fx:Swing(
+							attacker,
+							SwingSound.weight(
+								side,
+								if type(step) == "number" then step else nil,
+								punchCfg.ComboHits
+							)
+						)
+						M1Play.step(attacker, if type(step) == "number" then step else nil)
+						fx:KitSwing(attacker, side)
+					end
+				end)
+			end
 		end
-	end)
+	)
 
 	confirmed.OnClientEvent:Connect(
-		function(attacker: Model, target: Model, strength: number, step: number?)
+		function(attacker: Model, target: Model, strength: number, step: number?, ownHit: boolean?)
+			if FeelTap.on then
+				FeelTap.note("recv", {
+					remote = "HitConfirmed",
+					who = if attacker then attacker.Name else nil,
+					target = if target then target.Name else nil,
+					strength = strength,
+					step = step,
+				})
+			end
 			-- Hit while charging: the charge is gone (the server drops it too).
 			if target == player.Character and charge then
 				dropCharge(target, true)
 			end
+			if ownHit == true and target and target.Parent then
+				-- A special whose effect is its hit (the Trickster's bombs): the body flinches now, with no punch
+				-- burst, punch sound or freeze on the attacker, who is somewhere else (plan: trickster_bombs_plan_v1.md).
+				flash(target)
+				anim:HitLanded(nil, target, strength, nil, nil, false)
+				return
+			end
 			if target and target.Parent then
-				-- Shown the moment this client's swing reaches its Hit event, at the fist.
-				anim:AtStrike(attacker, function()
+				-- What this screen already showed at the contact isn't shown again.
+				local shown = if attacker == player.Character then shownAt[target] else nil
+				local felt = shown ~= nil and os.clock() - shown <= ECHO_SECONDS
+				if felt then
+					shownAt[target] = nil
+				end
+				-- A confirmation that comes after the attacker's next punch began is still for the punch that
+				-- landed: which swing it is for is settled now, on arrival (Fx/M1/M1Play, Core/LateHit).
+				local landed = M1Play.claim(attacker, step)
+				local function show()
 					if target.Parent then
+						if not felt and attacker == player.Character and shownAt[target] then
+							-- (the server was quicker than the fist: the contact has only just been shown)
+							felt = true
+							shownAt[target] = nil
+						end
 						-- An uppercut's arc leaves a trail behind the body it threw.
 						if anim:LastSwing(attacker) == "Uppercut" then
 							fx:LaunchTrail(target)
 							fx:UppercutHit(target)
 						end
-						flash(target)
-						anim:HitLanded(attacker, target, strength, step)
+						if not felt then
+							flash(target)
+						end
+						anim:HitLanded(attacker, target, strength, step, nil, felt)
 						-- A kit's attack skill lands with its own hit, in its kit's look.
 						local swing = anim:LastSwing(attacker)
 						if swing and (Abilities.KitSwings :: any)[swing] then
 							fx:KitHit(target, attacker, swing, strength)
 						else
 							-- A stunning punch (strength 0) still lands as a hit, sized like a light one.
+							M1Play.pin(attacker, landed)
 							fx:HitBurst(
 								target,
 								attacker,
 								if strength > 0 then strength else STUN_HIT_SIZE,
-								anim:StrikeTip(attacker)
+								anim:StrikeTip(attacker),
+								felt
 							)
+							M1Play.pin(attacker, nil)
+							local shake = CombatConfig.Punch.HitShake
+							local mine = player.Character
+							if
+								shake > 0
+								and swing ~= "Uppercut" -- it has its own
+								and mine
+								and (attacker == mine or target == mine)
+							then
+								fx:CameraKick(shake)
+							end
 						end
 					end
-				end)
+				end
+				if landed then
+					-- The punch that landed has already struck on this screen, so its hit is shown now. Waiting
+					-- for the strike would wait for the NEXT punch's, and show this hit a punch late.
+					show()
+				else
+					-- Shown the moment this client's swing reaches its Hit event, at the fist.
+					anim:AtStrike(attacker, show)
+				end
 			end
 			local _ = step
 		end
@@ -753,6 +1089,21 @@ end
 --- A rework move's swing, shown at once (MoveController). False when the body can't swing now.
 function CombatController:MoveSwing(side: string, windup: number, force: boolean?): boolean
 	return self._moveSwing ~= nil and self._moveSwing(side, windup, force)
+end
+
+--- Is a punch of ours on the floor still in its startup, so a second key can upgrade it (design/flow-plan.md)?
+function CombatController:InStartup(): boolean
+	return self._inStartup ~= nil and self._inStartup()
+end
+
+--- Takes back the punch in its startup for an upgrade. False when there is none.
+function CombatController:CancelStartup(): boolean
+	return self._cancelStartup ~= nil and self._cancelStartup()
+end
+
+--- When the next swing could start (os.clock()), whatever else the body is doing.
+function CombatController:ReadyAt(): number
+	return if self._readyAt then self._readyAt() else -math.huge
 end
 
 --- Could a swing start right now?

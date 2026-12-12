@@ -84,13 +84,34 @@ local function block(size: Vector3, material: Enum.Material, colour: Color3): Pa
 	return part
 end
 
--- Runs `step(t)` every frame until it returns false.
+-- Runs `step(t)` every frame until it returns false. Every piece shares the one frame loop, which only runs while there
+-- are pieces (a Quake's 27 chunks had a loop each).
+type Step = { run: (t: number) -> boolean, started: number }
+local steps: { Step } = {}
+local running: RBXScriptConnection? = nil
 local function animate(step: (t: number) -> boolean)
-	local started = os.clock()
-	local connection: RBXScriptConnection
-	connection = RunService.RenderStepped:Connect(function()
-		if not step((os.clock() - started) / FxKit.slowness()) then
-			connection:Disconnect()
+	table.insert(steps, { run = step, started = os.clock() })
+	if running then
+		return
+	end
+	running = RunService.RenderStepped:Connect(function()
+		local now, slowness = os.clock(), FxKit.slowness()
+		for index = #steps, 1, -1 do
+			local one = steps[index]
+			-- (one that fails is dropped, and never takes the others with it)
+			local ok, more = pcall(one.run, (now - one.started) / slowness)
+			if not ok or not more then
+				if not ok then
+					warn(`[Crater] {more}`)
+				end
+				-- (a step may have added others at the end: this one's place is still its own)
+				steps[index] = steps[#steps]
+				steps[#steps] = nil
+			end
+		end
+		if #steps == 0 and running then
+			running:Disconnect()
+			running = nil
 		end
 	end)
 end
@@ -160,6 +181,7 @@ local function fly(part: BasePart, s: number, velocity: Vector3, k: number, para
 	local spin = part.CFrame.Rotation
 	local landed: CFrame? = nil
 	local landedAt = 0
+	local lookedAt = 0 -- the floor is looked for 30 times a second, whatever the frame rate
 	animate(function(t)
 		if not part.Parent then
 			return false
@@ -168,7 +190,8 @@ local function fly(part: BasePart, s: number, velocity: Vector3, k: number, para
 			local p = start + velocity * t + Vector3.yAxis * (-0.5 * GRAVITY * t * t)
 			local turn = CFrame.Angles(math.rad(TILTS[k] * 6 * t), math.rad(TURNS[k] * 2 * t), 0)
 			part.CFrame = CFrame.new(p) * turn * spin
-			if t > 0.1 and velocity.Y - GRAVITY * t < 0 then
+			if t > 0.1 and velocity.Y - GRAVITY * t < 0 and t - lookedAt >= 1 / 30 then
+				lookedAt = t
 				local ground = floorAt(p, params)
 				if ground and p.Y <= ground.Y + s * 0.3 then
 					landed = CFrame.new(ground) * turn * spin

@@ -25,39 +25,34 @@ local function lerp(a: number, b: number, t: number): number
 	return a + (b - a) * t
 end
 
---- How charged a hold is: 0 for a tap (`tap` seconds or less), up to 1 after `full` more seconds.
-function Moves.charge(tap: number, full: number, held: number?): number
-	if held == nil or not isFinite(held) or held <= tap then
-		return 0
-	end
-	if full <= 0 then
-		return 1
-	end
-	return math.clamp((held - tap) / full, 0, 1)
-end
+-- No move here grows with how long its key was held (design/no-charge-plan.md, the owner 2026-12-06: "remove the
+-- charging boost", "just buff all the movement stuff to accomodate the lack of boosting"). A key may still be held
+-- so another key can join it for a combined move (Core/ComboInput).
 
 -- THE JUMP ---------------------------------------------------------------------------------------------
 
---- A standing jump's upward speed for this charge (0 to 1).
-function Moves.standingJump(cfg: any, charge: number): number
-	return lerp(cfg.ChargedUpMin, cfg.ChargedUpMax, math.clamp(charge, 0, 1))
+--- A standing jump's upward speed: one height, however long Space was held.
+function Moves.standingJump(cfg: any): number
+	return cfg.StandingUp
 end
 
 --- How strong a takeoff was, 0 to 1, for the slam it may end in: a running jump by its real speed against
---- top speed, a standing one by its charge.
+--- top speed, a standing one at `standing` (Jump.StandingStrength). A running jump is never weaker than a standing
+--- one (2026-12-06: at the one running speed of 50 it read 0.5, under a standing jump's 0.8).
 function Moves.takeoffStrength(
 	running: boolean,
 	speed: number,
 	topSpeed: number,
-	charge: number
+	standing: number
 ): number
+	local least = math.clamp(standing, 0, 1)
 	if running then
 		if not isFinite(speed) or topSpeed <= 0 then
-			return 0
+			return least
 		end
-		return math.clamp(speed / topSpeed, 0, 1)
+		return math.max(math.clamp(speed / topSpeed, 0, 1), least)
 	end
-	return math.clamp(charge, 0, 1)
+	return least
 end
 
 -- THE DASH ---------------------------------------------------------------------------------------------
@@ -68,11 +63,24 @@ function Moves.burstSpeed(cfg: any, speed: number): number
 	return math.min(cfg.BurstBase + cfg.BurstPerSpeed * real, cfg.BurstMax)
 end
 
---- A standing dash for this charge: how far, and how long it takes. A full charge is almost instant.
-function Moves.chargedDash(cfg: any, charge: number): (number, number)
-	local share = math.clamp(charge, 0, 1)
-	return lerp(cfg.ChargedDistanceMin, cfg.ChargedDistanceMax, share),
-		lerp(cfg.ChargedSecondsSlow, cfg.ChargedSecondsFast, share)
+--- A standing dash: how far, and how long it takes. One length, however long Q was held.
+function Moves.standingDash(cfg: any): (number, number)
+	return cfg.StandingDistance, cfg.StandingSeconds
+end
+
+--- THE BOOST: the running speed a dash leaves its body at. The larger of the speed it had, the share of the dash's own
+--- speed it keeps (`cfg.ExitSpeedShare`), and `cfg.BoostExit` times the running speed; never above `most` (the scale's
+--- top). From there Momentum eases it back to the running speed, so the boost always fades.
+function Moves.dashExit(
+	cfg: any,
+	runSpeed: number,
+	ownSpeed: number,
+	dashSpeed: number,
+	most: number
+): number
+	local own = if isFinite(ownSpeed) then math.max(ownSpeed, 0) else 0
+	local kept = if isFinite(dashSpeed) then math.max(dashSpeed, 0) * cfg.ExitSpeedShare else 0
+	return math.min(math.max(own, kept, runSpeed * (cfg.BoostExit or 1)), most)
 end
 
 --- A dash's length once a wall `wallDistance` studs along it is counted (nil: nothing in the way). It stops
@@ -84,12 +92,93 @@ function Moves.clipDash(distance: number, wallDistance: number?, margin: number)
 	return math.clamp(wallDistance - margin, 0, distance)
 end
 
---- The aimed propulsion for this charge: its launch speed along the aim, and the slam strength its airtime
---- counts as. It is ONE push: gravity has the body from there.
-function Moves.propulsion(cfg: any, charge: number): (number, number)
-	local share = math.clamp(charge, 0, 1)
-	return lerp(cfg.LaunchSpeedMin, cfg.LaunchSpeedMax, share),
-		lerp(cfg.StrengthMin, cfg.StrengthMax, share)
+--- The aimed propulsion: its launch speed along the aim, and the slam strength its airtime counts as. It is ONE
+--- push: gravity has the body from there.
+function Moves.propulsion(cfg: any): (number, number)
+	return cfg.LaunchSpeed, cfg.Strength
+end
+
+--- THE KNOCK LOCK: how long until a knocked fighter may dash or jump again, in seconds; 0 when they may now.
+--- `knockSpeed` is how much of the hit's knock is left (studs/s) and `decay` what it loses every second by itself.
+--- They are locked while more than `FreeSpeed` of it is left. (Holding against the knock fades it faster than this
+--- says, so the real wait can be shorter: ask again each step.)
+--- `sinceHit` is how long ago the hit was: the lock never outlasts `MaxSeconds` from the hit, however hard it was.
+function Moves.knockWait(
+	knock: { FreeSpeed: number, MaxSeconds: number? },
+	knockSpeed: number,
+	decay: number,
+	sinceHit: number?
+): number
+	if not (knockSpeed > knock.FreeSpeed) then
+		return 0 -- (written this way round so a speed that is not a number is "free", never a lock that can't end)
+	end
+	local wait = (knockSpeed - knock.FreeSpeed) / math.max(decay, 0.001)
+	local most = knock.MaxSeconds
+	if type(most) == "number" and most == most then
+		local gone = if type(sinceHit) == "number" and sinceHit == sinceHit
+			then math.max(sinceHit, 0)
+			else 0
+		wait = math.min(wait, math.max(most - gone, 0))
+	end
+	return wait
+end
+
+--- The SERVER's side of the knock lock: the shortest time after a launch of `launchSpeed` in which a fighter playing
+--- fair could be free of it. That is the knock fading as fast as it ever can (`fastestDecay`: its own fade plus what
+--- holding against it adds), less a little for lag. The server refuses a dash or jump only inside this time, so it
+--- never refuses a client that was right; the client itself keeps the real lock, from its own body's knock.
+function Moves.knockLockShortest(
+	knock: { FreeSpeed: number, ServerSlack: number, MaxSeconds: number? },
+	launchSpeed: number,
+	fastestDecay: number
+): number
+	if not (launchSpeed > knock.FreeSpeed) then
+		return 0
+	end
+	local fair = (launchSpeed - knock.FreeSpeed) / math.max(fastestDecay, 0.001)
+	local most = knock.MaxSeconds
+	if type(most) == "number" and most == most then
+		fair = math.min(fair, most) -- the client's own lock ends there too
+	end
+	return math.max(fair - knock.ServerSlack, 0)
+end
+
+--- How much of its length a dash has covered `u` of the way through its time (0 to 1), as a share from 0 to 1:
+--- what `dashSpeedAt`'s curve adds up to. Half way through its time a front-loaded dash is well past half way.
+function Moves.dashShareAt(mean: number, exit: number, taper: number, u: number): number
+	local done = math.clamp(u, 0, 1)
+	if mean <= 0 then
+		return done
+	end
+	local leave = math.min(math.max(exit, 0), mean)
+	local power = math.max(taper, 0)
+	return (leave * done + (mean - leave) * (1 - (1 - done) ^ (power + 1))) / mean
+end
+
+--- The speed a dash should HOLD for the coming `step` seconds so that it is where its curve says when they are
+--- over. The body moves at one speed between two movement steps, and those can be far apart on a slow screen;
+--- reading the curve at the start of each step (`dashSpeedAt`) is too fast for the whole step, so the dash ran
+--- ahead of its curve and arrived early, earlier the slower the screen (measured 2026-12-05: 0.18 s for a 0.22 s
+--- dash at 60 frames a second, 0.15 s at 13). This aims at the curve instead, from where the body REALLY is
+--- (`travelled`), so an uneven frame is made up on the next one.
+--- `seconds` is the dash's whole time, `distance` its whole length, `t` how long it has been going.
+--- Never slower than the speed it leaves at, never faster than the curve's own top speed.
+function Moves.dashPace(
+	mean: number,
+	exit: number,
+	taper: number,
+	seconds: number,
+	distance: number,
+	t: number,
+	travelled: number,
+	step: number
+): number
+	local leave = math.min(math.max(exit, 0), mean)
+	local peak = leave + (math.max(taper, 0) + 1) * (mean - leave)
+	local ahead = math.max(step, 1 / 240)
+	local target = distance
+		* Moves.dashShareAt(mean, exit, taper, (t + ahead) / math.max(seconds, 0.001))
+	return math.clamp((target - travelled) / ahead, leave, math.max(peak, leave))
 end
 
 --- A dash's speed `u` of the way through its time (0 to 1): most of its push at the start, easing down to
@@ -174,19 +263,18 @@ end
 
 -- THE COMBINED MOVES -----------------------------------------------------------------------------------
 
---- The uppercut's power (a multiple of the kit Uppercut's arc) for this charge.
-function Moves.uppercutPower(cfg: any, charge: number): number
-	return lerp(cfg.PowerMin, cfg.PowerMax, math.clamp(charge, 0, 1))
+--- The uppercut's power (a multiple of the kit Uppercut's arc).
+function Moves.uppercutPower(cfg: any): number
+	return cfg.Power
 end
 
---- What a dash punch does on landing: the dash's speed is carried into it, and the M1 charge adds to it.
-function Moves.dashPunch(cfg: any, dashSpeed: number, punchCharge: number): Outcome
+--- What a dash punch does on landing: the dash's speed is carried into it.
+function Moves.dashPunch(cfg: any, dashSpeed: number): Outcome
 	local speed = if isFinite(dashSpeed) then math.clamp(dashSpeed, 0, cfg.SpeedCredit) else 0
-	local charge = math.clamp(punchCharge, 0, 1)
 	return {
-		launch = cfg.LaunchBase + cfg.LaunchPerSpeed * speed + cfg.ChargeLaunch * charge,
+		launch = cfg.LaunchBase + cfg.LaunchPerSpeed * speed,
 		hitstun = cfg.Hitstun,
-		stagger = cfg.Stagger + cfg.ChargeStagger * charge,
+		stagger = cfg.Stagger,
 		reach = 1,
 		width = 1,
 		wave = false,
@@ -279,10 +367,10 @@ export type SlamImpact = {
 	slamDown: boolean, -- a clean heavy centre hit opens a finisher
 }
 
---- A slam's landing. `commit` is the takeoff's recorded strength (real speed, or earned jump or propulsion
---- charge), 0 to 1; `closingSpeed` is how fast the body was going INTO the floor just before contact (studs/s,
+--- A slam's landing. `commit` is the takeoff's recorded strength (real speed, or a standing jump's or propulsion's
+--- fixed strength), 0 to 1; `closingSpeed` is how fast the body was going INTO the floor just before contact (studs/s,
 --- along the floor's normal). The strength is the LESSER of the two shares, so the heavy tier needs a strong
---- voluntary takeoff AND a hard landing: a long fall alone, or a full charge landed softly, can't reach it.
+--- voluntary takeoff AND a hard landing: a long fall alone, or a strong takeoff landed softly, can't reach it.
 function Moves.slamImpact(cfg: any, commit: number, closingSpeed: number): SlamImpact
 	local setup = if isFinite(commit) then math.clamp(commit, 0, 1) else 0
 	local landing = if isFinite(closingSpeed)
@@ -324,11 +412,6 @@ function Moves.slamHit(impact: SlamImpact, distance: number): (number?, number?,
 	return impact.stun * share, impact.stagger * share, false
 end
 
---- The delayed strike's impact stagger for this M1 charge.
-function Moves.delayedStagger(cfg: any, punchCharge: number): number
-	return lerp(cfg.StaggerMin, cfg.StaggerMax, math.clamp(punchCharge, 0, 1))
-end
-
 -- BLOCK AND COUNTER ------------------------------------------------------------------------------------
 
 export type Defence = {
@@ -357,14 +440,19 @@ function Moves.defend(
 	stagger: number,
 	hitstun: number,
 	breaksGuard: boolean?,
-	fromCounter: boolean?
+	fromCounter: boolean?,
+	credit: number? -- seconds the counter's press spent on its way here: they count toward its startup
 ): Defence
 	if fromCounter or not blocking then
 		return { result = "none", launch = launch, stagger = stagger, hitstun = hitstun, shove = 0 }
 	end
 	-- The counter has its own startup: it catches a hit from CounterStartup after its M1 to CounterWindow.
 	local since = if counterAt then now - counterAt else -1
-	if since >= (cfg.CounterStartup or 0) and since <= cfg.CounterWindow then
+	if
+		counterAt
+		and since + math.max(credit or 0, 0) >= (cfg.CounterStartup or 0)
+		and since <= cfg.CounterWindow
+	then
 		return { result = "counter", launch = 0, stagger = 0, hitstun = 0, shove = cfg.CounterShove }
 	end
 	if breaksGuard then
@@ -377,6 +465,46 @@ function Moves.defend(
 		}
 	end
 	return { result = "block", launch = 0, stagger = 0, hitstun = 0, shove = 0 }
+end
+
+--- THE GUARD (balance pass 3, 2026-12-11): a held block is not free forever. Every hit it absorbs costs it the hit's
+--- stagger (so a heavy class and a heavy hit wear it down faster), and when it runs out the hit that emptied it breaks
+--- through as a guard break (Moves.defend's "break": it lands in full and opens the defender). Before this a block
+--- absorbed every hit of every kit but the Quake's centre and a heavy slam's, with no cost, so a fighter holding F at
+--- the edge could not be rung out at all. `GuardMax` is a full guard; it starts filling again `GuardRegenDelay`
+--- seconds after the last hit it took, at `GuardRegenPerSecond`. Without a GuardMax setting a guard never wears.
+--- The guard left at `now`, from what it was after its last hit (`guard`, nil: full) at `lastAt`.
+function Moves.guardLeft(cfg: any, guard: number?, lastAt: number?, now: number): number
+	local most = cfg.GuardMax
+	if type(most) ~= "number" or not isFinite(most) or most <= 0 then
+		return math.huge
+	end
+	if guard == nil or lastAt == nil or guard ~= guard then
+		return most
+	end
+	local idle = now - lastAt - (cfg.GuardRegenDelay or 0)
+	local regained = if idle > 0 and idle == idle then idle * (cfg.GuardRegenPerSecond or 0) else 0
+	return math.clamp(guard + regained, 0, most)
+end
+
+--- A blocked hit costing `cost` lands on the guard at `now`. Returns the guard after it and whether it broke. A broken
+--- guard is full again afterwards (the break itself is the price). A cost that is negative or not a number is none.
+function Moves.guardTake(
+	cfg: any,
+	guard: number?,
+	lastAt: number?,
+	now: number,
+	cost: number
+): (number, boolean)
+	local left = Moves.guardLeft(cfg, guard, lastAt, now)
+	if left == math.huge then
+		return left, false
+	end
+	local spent = if type(cost) == "number" and isFinite(cost) and cost > 0 then cost else 0
+	if left - spent <= 0 then
+		return cfg.GuardMax, true
+	end
+	return left - spent, false
 end
 
 --- The speed to play the guard-break clip at so it lasts the defender's real stun (`stun` seconds): the clip's
@@ -401,13 +529,18 @@ function Moves.class(classes: any, name: any): any
 	return if type(found) == "table" then found else classes[classes.Default]
 end
 
---- A punch's outcome as this class throws it. A charged punch's reach also takes the class's ChargeReach.
-function Moves.classOutcome(profile: any, outcome: Outcome, charged: boolean?): Outcome
+--- A punch's outcome as this class throws it. `ceiling` (Config/CombatConfig.Punch.LaunchCeiling) is the hardest any punch of the M1 family may launch, after the
+--- class's own strength: left out, there is none.
+function Moves.classOutcome(profile: any, outcome: Outcome, ceiling: number?): Outcome
+	local launch = outcome.launch * profile.Launch
+	if type(ceiling) == "number" and ceiling == ceiling and ceiling >= 0 then
+		launch = math.min(launch, ceiling)
+	end
 	return {
-		launch = outcome.launch * profile.Launch,
+		launch = launch,
 		hitstun = outcome.hitstun * profile.Hitstun,
 		stagger = outcome.stagger * profile.Stagger,
-		reach = outcome.reach * profile.Reach * (if charged then profile.ChargeReach else 1),
+		reach = outcome.reach * profile.Reach,
 		width = outcome.width * profile.Width,
 		wave = outcome.wave,
 		arc = profile.Arc,

@@ -27,7 +27,7 @@ export type EventName =
 	| "UltimateEnded" -- server to all: this attacker's ultimate on this target is over
 	| "UppercutRequest" -- client to server: I released the Uppercut. No arguments, ever.
 	| "PunchStarted" -- server to all: this character started a swing (Left, Right, Uppercut, Cyclone or a kit swing's skill id), its place in the M1 string (0 for a skill), and a skill's windup
-	| "HitConfirmed" -- server to all: this character's swing hit this target: strength (0 for a stunning punch), the string step
+	| "HitConfirmed" -- server to all: this character's swing hit this target: strength (0 for a stunning punch), the string step, and true when a special shows its own hit (no punch burst or sound)
 	| "Knockback" -- server to the target's client: launch velocity, and lift if airborne
 	| "BumpHappened" -- server to all: these two characters bumped
 	| "PropelRequest" -- client to server: I propelled, and how charged it was (0 to 1, only for how it looks)
@@ -67,10 +67,13 @@ export type EventName =
 	| "MoveStarted" -- server to all: this character began this rework move (a name), with one number (its charge, strength or radius) and a point or direction
 	| "DefenceResult" -- server to all: this defender met this attacker's hit with "block", "counter" or "counterMiss"
 	| "BloodlustState" -- server to one client: your Bloodlust toward each fighter: a list of { target, value 0 to 100, open seconds left }
+	| "SettingSet" -- client to server: this Settings switch (its id) is now on or off; saved with the profile
 	| "ClassSelect" -- client to server: wear this ACTIVE KIT now, even mid-round (a kit id); a developer's test setting, Studio and admins only
 	| "SpecialRequest" -- client to server: I pressed my kit's special ("attack" = R, "mobility" = T), with an aim (a Vector3 or nil). The server knows the kit.
 	| "SpecialStarted" -- server to all: this character began this special (a skill id), aimed this way (a Vector3)
-	| "SpecialEnded" -- server to all: this character's special (a skill id) is over: "done", "cancelled" (a counter or a hit) or "stopped" (by its owner)
+	| "SpecialEnded" -- server to all: this character's special (a skill id) is over: "done", "cancelled" (a counter or a hit), "stopped" (by its owner) or "defused" (a counter put out the Trickster's laid bombs)
+	| "FeelMark" -- client to server: I tapped the feel recorder's mark key: the mark's number (1 to Config/FeelLog.MaxMarks) and nothing else; only someone who may have the admin panel is answered
+	| "FeelMarkData" -- server to that client only: the mark's number and what the server did in the moments round it (a list of Core/FeelLog entries)
 
 local Net = {}
 

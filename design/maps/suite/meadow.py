@@ -271,7 +271,9 @@ def surface_cut():
     floor_piece("turf")
     MF = _FLOOR["mod"]
     area = {}
-    for layer in ("turf", "tramp", "earth", "lip"):
+    # M4 (2026-12-11): the fuller stands are their own flat piece (Floor_Lush) once meadow_floor_lush.json exists
+    layers = ("turf", "tramp", "earth", "lip") + (("lush",) if "lush" in _FLOOR["shapes"] else ())
+    for layer in layers:
         part, key = MF.PIECES[layer][0].split("_", 1)[1], MF.PIECES[layer][1]
         bm = floor_piece(layer)
         up, down = _area_up(bm)
@@ -288,7 +290,7 @@ def surface_cut():
     assert abs(sum(area.values()) + pond_area - disc) < 1.0, ("the cut floor does not add up", area, pond_area, disc)
     print(f"FLOOR radius {RADIUS}, cut: trampled {area['tramp'] / disc:.1%}, earth {(area['earth'] + area['lip']) / disc:.1%} of the floor", flush=True)
     DATA["floor"] = {"colour": list(GRASS_GAME), "material": "Grass"}  # the collider's (what footsteps and dust read)
-    DATA["floor_studs"] = dict(FLOOR_STUDS, colours={f"Map_{NAME}_{MF.PIECES[k][0]}": list(MF.C[MF.PIECES[k][1]]) for k in ("turf", "tramp", "earth", "lip")})
+    DATA["floor_studs"] = dict(FLOOR_STUDS, colours={f"Map_{NAME}_{MF.PIECES[k][0]}": list(MF.C[MF.PIECES[k][1]]) for k in layers})
 
 
 def surface():
@@ -1185,14 +1187,35 @@ ISLANDS = [
     ("FarNW", -1450.0, -2050.0, 190.0, 130.0, 180.0, 26.0, "leaf_far", 130.0),
     ("FarN", 260.0, -2500.0, 230.0, 150.0, 210.0, 30.0, "leaf_far", 150.0),
 ]
+# M4 (2026-12-11) MEADOW_NEXT: `--next` = the owner's distance (big near pieces about 470 studs out at their nearest, the next
+# about 580, nothing under 375) and six new islands (meadow_more.py; his "Keep all six"). Every island moves by one step of its
+# centre (meadow_places.py STEP) and everything on an island is placed from its centre, so it all moves with it. Without `--next`
+# the build is the map as it stands in the place.
+NEXT = "--next" in sys.argv
+NEW_ISLES = {}
+if NEXT:
+    _d = os.path.dirname(os.path.abspath(__file__))
+    if _d not in sys.path:
+        sys.path.insert(0, _d)
+    import meadow_places
+
+    assert meadow_places.STEP and meadow_places.NEW_FIXED, "meadow_places.STEP / NEW_FIXED are empty"
+    ISLANDS = [(i[0], i[1] + meadow_places.STEP[i[0]][0], i[2] + meadow_places.STEP[i[0]][1]) + tuple(i[3:]) for i in ISLANDS]
+    # the new islands: a low rise in the middle (each builder shapes its own ground on top), rock as deep as the island is wide
+    HILL = {"Kites": 34.0, "Sunflowers": 26.0, "Maypole": 8.0, "Barn": 8.0, "Watermill": 14.0, "Stones": 22.0}
+    for _n, (_cx, _cz, _rx, _rz, _top) in meadow_places.NEW_FIXED.items():
+        ISLANDS.append((_n, _cx, _cz, _rx, _rz, _top, HILL[_n], "leaf_land", round(min(_rx, _rz) * 1.25, 1)))
+        NEW_ISLES[_n] = ISLANDS[-1]
 ISLE = {i[0]: i for i in ISLANDS}
-VC = (-120.0, -1150.0)  # the village green: the middle of the village island
+VC = (ISLE["Village"][1], ISLE["Village"][2])  # the village green: the middle of the village island (-120, -1150 before M4)
 # MESH GROUPS: neighbouring islands share their meshes (the fix round's packing took Map 1 from 120 to 272 meshes, each
 # a draw call). Every group spans under 2,048 studs (the mesh limit); the far islands keep their own names (phones
 # drop "_FarN..."). Used by islands(), vput(), far_tree(), haystack() and hedge().
 GROUP = {"Village": "N", "Mill": "N", "Farm": "N", "GroveE": "E", "Orchard": "E", "Pasture": "E", "GroveW": "W",
          "Hamlet": "W", "Dovecote": "W", "": "N",  # "": the village's first ring and the windmill (sails: *_N)
          "FarNE": "FarNEN", "FarN": "FarNEN"}  # still "_FarN...", so phones drop them
+if NEXT:  # M4: the new islands join their side's group (each group still spans under 2,048 studs)
+    GROUP.update({"Kites": "W", "Stones": "W", "Watermill": "W", "Sunflowers": "E", "Barn": "E", "Maypole": "N"})
 
 
 def grp(region):
@@ -1299,6 +1322,8 @@ def islands():
         # the underside: jumbled bands of rock tapering to a keel, sized to the island
         size = min(rx, rz)
         for frac, drop, sz, rkey in ((0.93, 6.0, 0.16, "stone_rock"), (0.72, 0.3, 0.22, "stone_rock"), (0.46, 0.6, 0.28, "stone_deep")):
+            if name in NEW_ISLES or (NEXT and name.startswith("Far")):  # M4: a new island's rocks, and the three far islands', a third bigger, so fewer of them (the triangle budget)
+                sz *= 1.32
             per = math.pi * (rx + rz) * frac
             cnt = max(6, int(per / (size * sz * 0.85)))
             for k in range(cnt):
@@ -1307,7 +1332,8 @@ def islands():
                 x, z = cx + math.cos(a) * rx * ok, cz + math.sin(a) * rz * ok
                 big = rng.uniform(0.6, 1.4)
                 s3 = (size * sz * big * 1.3, size * sz * big * 1.15, size * sz * big * 1.4)
-                c = chunk(s3, rng, cuts=rng.randint(11, 15), bevel=0.0)
+                cuts = rng.randint(11, 15)
+                c = chunk(s3, rng, cuts=cuts - 6 if name in NEW_ISLES else cuts, bevel=0.0)  # M4: the new islands' rock lighter
                 if drop > 1:  # the top band sits flat under the soil
                     foot = top - drop - s3[2] * 0.8
                     flat_top(c, s3[2] * 0.8)
@@ -2608,7 +2634,16 @@ def add_lobby():
     _base_add_lobby()
 
 
+def more():
+    """M4: the six new islands' own things (meadow_more.py), after pack() so they can use every helper above."""
+    _p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "meadow_more.py")
+    exec(compile(open(_p, encoding="utf-8").read(), _p, "exec"), globals())
+    more_islands()  # noqa: F821  (meadow_more.py's)
+
+
 BUILDERS = [surface, edge, crag, pond, floor_flowers] if NEAR_ONLY else [surface, edge, crag, pond, islands, village, farm, groves, pack, floor_flowers]
+if NEXT and not NEAR_ONLY:
+    BUILDERS.insert(BUILDERS.index(pack) + 1, more)
 ART = next((a for a in sys.argv if a == "--art" or a.startswith("--art=")), None)
 if ART:  # ONLY what the art pass changed, for a patch upload (art_patch_export.py); --art=mill (artpass-2: the pond, the
     # mill), --art=rim (artpass-3: the lip, the soil, the rock) and --art=houses (artpass-4: the houses, the farm's

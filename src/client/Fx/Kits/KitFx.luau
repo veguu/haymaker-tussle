@@ -13,12 +13,18 @@ local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local Workspace = game:GetService("Workspace")
 
+local BombDrop = require(ReplicatedStorage.Shared.Core.BombDrop)
 local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local Lib = require(ReplicatedStorage.Shared.Config.VfxLibrary)
 local Sfx = require(ReplicatedStorage.Shared.Sfx)
 local FxKit = require(script.Parent.Parent.FxKit)
 local Crater = require(script.Parent.Crater)
+local AirFx = require(script.Parent.Parent.AirFx)
+local DashFx = require(script.Parent.Parent.DashFx)
+local StepBurstFx = require(script.Parent.Parent.StepBurstFx)
 local Tornado = require(script.Parent.Tornado)
 local FrostFx = require(script.Parent.Parent.FrostFx)
 local KitModels = require(script.Parent.Parent.KitModels)
@@ -105,6 +111,7 @@ local function burst(
 		spinSign = 1,
 		ending = finish,
 		name = "HT_KitFx",
+		quality = FxKit.QUALITY,
 	})
 end
 
@@ -511,49 +518,10 @@ local function fireball(character: Model, root: BasePart, look: Vector3)
 	end)
 end
 
-local function combust(_character: Model, root: BasePart, _look: Vector3)
-	local cfg = specials.Combust
-	local start = root.Position
-	later(cfg.Startup, function()
-		local floor = floorAt(start)
-		-- REDO v2: the launch cracks the floor under it (the references' ground hits: solid chunks, a warm tint)
-		Crater.ring(floor, 1.4, 4.5, 9, 1.2, 0.8)
-		Crater.tint(floor, Color3.fromRGB(255, 140, 60), 0.28, 0.25, 40)
-		-- an artist's original pillar of fire, not layers of ours
-		PackFx.play("FirePillar", floor + UP * 3.9)
-		sound("fire_launch", root)
-		-- a fire trail off the feet while rising
-		every(0.45, function(t)
-			if not root.Parent then
-				return false
-			end
-			if math.floor(t / 0.05) ~= math.floor((t - 1 / 60) / 0.05) then
-				burst("Combust", CFrame.new(root.Position - UP * 2.5), {
-					L({
-						name = "trail",
-						tex = Lib.VsFlamePuffs,
-						size = { { 0, 1.6 }, { 1, 0.4 } },
-						life = { 0.3 },
-						colour = "light",
-						bright = 3,
-						emit = 0.6,
-						rot = { 0, 360 },
-					}),
-				}, 1, nil, 0.4)
-			end
-			return true
-		end)
-	end)
-end
-
 -- ---- FROST ---------------------------------------------------------------------------------------------------------
-
-local ICE =
-	{ Color3.fromRGB(170, 225, 255), Color3.fromRGB(140, 205, 250), Color3.fromRGB(195, 240, 255) }
 
 local function glacier(_character: Model, root: BasePart, look: Vector3)
 	local cfg = specials.IceWall
-	local right = Vector3.new(-look.Z, 0, look.X)
 	sound("ice_whoosh", root, { pitch = 0.8 })
 	later(cfg.Startup, function()
 		if not root.Parent then
@@ -579,156 +547,112 @@ local function glacier(_character: Model, root: BasePart, look: Vector3)
 		}, 1, nil, 0.8)
 		-- one sound for the whole run of spikes (it rings the length of the run)
 		sound("ice_wall", root)
-		-- REDO v2 (owner 2026-12-03: "the ice spikes which is just a straight line of spikes"). The opening is the
-		-- archived Frost kit's Glacier eruption (Fx/FrostFx.strike, reviewed with the owner over ice-1 to ice-17):
+		-- The archived Frost kit's Glacier eruption (Fx/FrostFx.strike, reviewed with the owner over ice-1 to ice-17):
 		-- about twenty crystals of very different sizes leaning OUT of one white flash, the PSYCHIS "Ice Eruption"
-		-- fan (YouTube nOloysSOoGY; design/kits/combat_research_v1.md section 2). Past that fan, the wave's run
-		-- keeps growing a jagged RIDGE, not a row: every crystal its own height, lean and turn, leaning away from
-		-- the run's line, the tallest near the middle of the run.
+		-- fan (YouTube nOloysSOoGY; design/kits/combat_research_v1.md section 2).
+		-- GONE 2026-12-06: the run of crystals past the fan. Only two or three of them fitted inside the move's reach,
+		-- so they stood beside the eruption as a few stray spikes. The owner, seeing them on film: "the weird small
+		-- spikes on the stomp have to go". Nothing is drawn along the rest of the move's reach now.
 		FrostFx.strike(root, look)
-		local params = solidParams()
-		local wall = workspace:Raycast(start, look * cfg.Range, params)
-		local reach = if wall then wall.Distance else cfg.Range
-		-- a fixed jumble (no random): heights, side offsets and leans that never repeat in step
-		local HEIGHTS = { 3.1, 5.6, 2.4, 4.4, 6.4, 2.9, 4.9, 3.6 }
-		local SIDES = { 0.2, -1.5, 1.7, -0.6, 1.1, -1.9, 0.7, -1.1 }
-		local LEANS = { 14, 33, 24, 9, 38, 20, 28, 17 }
-		local count = 0
-		local along = 14 -- the eruption covers the first stretch
-		while along <= reach do
-			local at = start + look * along
-			local ground = FxKit.floorUnder(at + UP * 3, 12)
-			if ground then
-				local delay = along / cfg.Speed
-				for k = 1, 2 do
-					count += 1
-					local i = 1 + (count - 1) % #HEIGHTS
-					local side = SIDES[i] * 1.3
-					local middle = 1 - math.abs(along / reach - 0.55) -- taller toward the middle of the run
-					local height = HEIGHTS[i] * (0.75 + 0.45 * middle)
-					local lean = LEANS[i] * (if side >= 0 then 1 else -1) -- away from the line
-					local base =
-						KitModels.rooted(ground + right * side, look, lean, count * 53 + k * 29)
-					KitModels.erupt(
-						if i % 3 == 0 then "Ice_SpikeThick" else "Ice_SpikeTall",
-						height,
-						base,
-						delay + (k - 1) * 0.03,
-						cfg.SpikeSeconds,
-						ICE[1 + (count + 1) % #ICE],
-						Enum.Material.SmoothPlastic,
-						0.15,
-						nil,
-						nil,
-						nil
-					)
-				end
-				later(delay, function()
-					burst("IceWall", CFrame.new(ground + UP * 0.3), {
-						L({
-							name = "row chips",
-							tex = Lib.StarChunkShaded,
-							size = 1.6,
-							life = { 0.25 },
-							count = 1,
-							colour = "mid",
-							bright = 2,
-							emit = 0.4,
-							z = 1,
-						}),
-						L({
-							name = "row mist",
-							tex = Lib.SmokeSwirlPale,
-							size = 3.2,
-							life = { 0.5 },
-							count = 1,
-							colour = "light",
-							bright = 0.6,
-							emit = 0,
-							transp = { { 0, 0.3 }, { 1, 1 } },
-							z = -0.2,
-						}),
-						L({
-							name = "row shards",
-							tex = Lib.VsSharpShard,
-							size = { { 0, 0.6 }, { 1, 0 } },
-							life = { 0.3 },
-							count = 3,
-							colour = "hot",
-							bright = 5,
-							emit = 1,
-							speed = { 10, 16 },
-							drag = 6,
-							spread = { 50, 50 },
-							accel = Vector3.new(0, -30, 0),
-							z = 1,
-						}),
-					}, 1, nil, 0.6)
-				end)
-			end
-			along += 2.6
-		end
 	end)
 end
+
+-- The low cold mist beside Frost's slide (PackFx's WhiteFog, see frostDash).
+local FROST_MIST_STEP = 1.5 -- studs slid between puffs, as on the board the owner picked from
+local FROST_MIST_MOVING = 20 -- studs a second: the approved ice trail's own measure of the slide (FrostFx TRAIL_MOVING)
+local FROST_MIST_HOST = Vector3.new(2, 0.4, 2) -- the flat part each edge's fog sits on, as on the board
+local FROST_MIST_SIDE = 3 -- studs from the path's middle to where the mist rises: the ice trail is about 6 wide
+local FROST_MIST_HOSTS = 6 -- parts the puffs come off in turn: a slow frame (5 studs) lets out about 4 puffs
+local FROST_MIST_LONGEST = 1.5 -- seconds: the mist gives up if the slide somehow never ends
 
 local function frostDash(_character: Model, root: BasePart, look: Vector3)
 	local cfg = specials.FrostDash
 	sound("ice_freeze", root)
-	-- REDO v2: the archived Frost kit's Frostbite (Fx/FrostFx, owner-reviewed): a burst of ice where it sets off and
-	-- a thick blue wake with small crystals coming up behind, on top of the frost trail below.
+	-- The archived Frost kit's Frostbite (Fx/FrostFx, owner-reviewed): a burst of ice where it sets off, and the
+	-- approved trail of flat ice laid behind it.
 	FrostFx.frostbite(root, look, cfg.Seconds)
-	later(cfg.Startup, function()
-		local nextAt = 0
-		every(cfg.Seconds + 0.05, function(t)
-			if not root.Parent then
-				return false
+	-- NOT YET: real smoke in icy white where it sets off, in place of the navy blob the burst used to leave (the owner,
+	-- 2026-12-06: "Icy white real smoke"). Three builds from the Bruiser's cloud ("Cloud1" of DustBlast) failed review:
+	-- too faint; then rising into curls 2.4 character heights tall; then, slowed, a still cream ball (the texture is tan
+	-- under any tint). The source is wrong for a cold white smoke; the owner picks one from the filmed fog board.
+	-- GONE 2026-12-06: three layers fired every 0.04 s along the path ("frost trail", "frost glints", "frost sheet",
+	-- added 2026-12-03 on top of the approved trail). With the wake in FrostFx they made the row of glowing blue balls
+	-- behind the body.
+	-- The low cold mist: ONE layer of an artist's effect, fog A of the board the owner picked from ("A follows the
+	-- body", 2026-12-06), a third stronger ("A third stronger"), rising from the ice trail's two edges and drifting out
+	-- over the grass ("Beside the trail"), since on the white ice it cannot be seen. One puff for every FROST_MIST_STEP
+	-- studs slid, from the left and right edge in turn, from the moment the body starts sliding until it slows out of
+	-- the slide: the same measure the approved trail uses, so the mist runs the trail's whole length. Each puff comes
+	-- off a flat part on the floor at the edge, facing away from the path: its box spreads the puffs and its front
+	-- throws them outward. The parts take turns (odd ones the right edge, even ones the left), so no part is moved
+	-- twice in one frame even when a slow frame lets out several puffs, which would pile them where it last stood.
+	local edges: { BasePart } = {}
+	for _ = 1, FROST_MIST_HOSTS do
+		local fog = PackFx.layer("WhiteFog")
+		if not fog then
+			for _, edge in edges do
+				edge:Destroy()
 			end
-			if t >= nextAt then
-				nextAt = t + 0.04
-				local floor = floorAt(root.Position)
-				burst("FrostDash", CFrame.new(floor + UP * 0.25), {
-					L({
-						name = "frost trail",
-						tex = Lib.SmokeSwirlPale,
-						size = { { 0, 2.4 }, { 1, 3.4 } },
-						life = { 0.6 },
-						colour = "light",
-						bright = 0.8,
-						emit = 0.2,
-						rot = { 0, 360 },
-						transp = { { 0, 0.25 }, { 1, 1 } },
-						z = -0.3,
-					}),
-					L({
-						name = "frost glints",
-						tex = Lib.VsSnowflake,
-						size = { { 0, 0.35 }, { 1, 0 } },
-						life = { 0.5 },
-						count = 2,
-						colour = "hot",
-						bright = 5,
-						emit = 1,
-						speed = { 2, 4 },
-						spread = { 90, 90 },
-						spin = { 60, 140 },
-						z = 1,
-					}),
-					L({
-						name = "frost sheet",
-						tex = Lib.RingGlowWhite,
-						orient = "flat",
-						size = 2.4,
-						life = { 0.8 },
-						colour = "mid",
-						bright = 1.5,
-						emit = 0.6,
-						transp = { { 0, 0.4 }, { 0.7, 0.6 }, { 1, 1 } },
-						z = -0.6,
-					}),
-				}, 1, nil, 0.9)
+			return
+		end
+		local host = Instance.new("Part")
+		host.Name = "HT_FrostMist"
+		host.Anchored = true
+		host.CanCollide = false
+		host.CanQuery = false
+		host.CanTouch = false
+		host.Transparency = 1
+		host.Size = FROST_MIST_HOST
+		host.CFrame = CFrame.new(floorAt(root.Position) + UP * 0.4)
+		fog.Parent = host
+		host.Parent = Workspace
+		table.insert(edges, host)
+	end
+	-- Counted from where the body stood at the key, and each puff let out at its own point along the path: one frame
+	-- can carry the body 5 studs (measured at the start of the slide), and counting from the first frame's spot left
+	-- the slide's first stretch bare.
+	local last = root.Position
+	local owed = 0 -- studs along the path to the next puff
+	local slid = false
+	local turn = 1
+	every(FROST_MIST_LONGEST, function()
+		if not root.Parent then
+			return false
+		end
+		local moving = root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)
+		local at = root.Position
+		if moving.Magnitude <= FROST_MIST_MOVING then
+			if slid then
+				return false -- slowed out of the slide: the mist ends where the trail does
 			end
-			return true
-		end)
+			return
+		end
+		slid = true
+		local path = (at - last) * Vector3.new(1, 0, 1)
+		local length = path.Magnitude
+		local ahead = if length > 0.01 then path.Unit else moving.Unit
+		local right = ahead:Cross(UP)
+		while owed <= length do
+			local out = right * (if turn % 2 == 1 then 1 else -1)
+			local edge = floorAt(last + ahead * owed) + UP * 0.4 + out * FROST_MIST_SIDE
+			local host = edges[turn]
+			host.CFrame = CFrame.lookAt(edge, edge + out)
+			local fog = host:FindFirstChildWhichIsA("ParticleEmitter")
+			if fog then
+				fog:Emit(1)
+			end
+			turn = turn % FROST_MIST_HOSTS + 1
+			owed += FROST_MIST_STEP
+		end
+		owed -= length
+		last = at
+		return
+	end)
+	-- the last puffs live 1.3 s
+	later(FROST_MIST_LONGEST + 1.5, function()
+		for _, edge in edges do
+			edge:Destroy()
+		end
 	end)
 end
 
@@ -956,83 +880,379 @@ local function feintEvade(character: Model, foeAt: Vector3)
 	end)
 end
 
-local function flipTrap(_character: Model, root: BasePart, _look: Vector3)
-	local cfg = specials.FlipTrap
-	local at = floorAt(root.Position) + UP * 0.6
-	sound("dash", root, { pitch = 1.6, volume = 0.7 })
-	burst("FlipTrap", CFrame.new(at), {
+-- ---- TRICKSTER T: the Roll's bombs (design/kits/plans_v2/trickster_bombs_plan_v1.md) ---------------------------------
+-- The owner, 2026-12-11: "round bombs", "three the same", 0.15 s apart. Three bombs leave a hand low by the hip in the
+-- startup, fall (Core/BombDrop, the rule the server hits by), bounce once and sit in a row across the roll. Each fuse
+-- burns down at one speed with a spark on its tip, so the shortest goes first; when its spark reaches the bomb, it goes
+-- off. The bombs are drawn from the Blender model in the place (HT_KitModels.TricksterBomb and TricksterFuse); until it is
+-- there, plain stand-ins show where they are. The blast is a STAND-IN too, until its pack entry is built in Studio from
+-- the reference (plan section 4); the sound, trick_bomb, is a stand-in until the owner's round.
+
+-- Bombs laid and not yet gone off, per Trickster, so a counter can put them out on every screen (KitFx.play
+-- "FlipTrapDefused").
+type Bomb = { body: BasePart, fuse: BasePart, spark: ParticleEmitter, tip: Attachment, gone: boolean }
+local laidBombs: { [Model]: { Bomb } } = {}
+
+local BOMB_COLLAR = 0.075 -- the model's collar above its ball (studs; the stand-in ball has none)
+local BOMB_SPREAD_SECONDS = 0.12 -- from the hand into their row, as they fall
+local BOMB_HAND_SIDE = 0.9 -- the hand they leave is this far to the right of the root
+local STANDIN_CORD = 0.045
+local STANDIN_COLOUR = Color3.fromRGB(45, 40, 52)
+local BLAST_FIRE =
+	{ Color3.fromRGB(255, 250, 220), Color3.fromRGB(255, 130, 30), Color3.fromRGB(170, 40, 15) }
+local BLAST_SMOKE = { Color3.fromRGB(40, 38, 42), Color3.fromRGB(120, 118, 120) }
+
+local function hidden(part: BasePart)
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CanTouch = false
+	part.CastShadow = false
+	part.CFrame = CFrame.new(0, -1000, 0)
+end
+
+-- A bomb's body and its fuse, from the model when it is in the place, else plain stand-ins. Returns the body, its
+-- height, the fuse and the fuse's cross-section (it is stretched to its length every frame).
+local function bombPieces(size: number): (BasePart, number, BasePart, Vector3)
+	local body: BasePart
+	local tall: number
+	if KitModels.has("TricksterBomb") then
+		local part, full = KitModels.piece("TricksterBomb", size + BOMB_COLLAR)
+		body, tall = part, full.Y
+	else
+		local ball = Instance.new("Part")
+		ball.Name = "TricksterBomb (stand-in)"
+		ball.Shape = Enum.PartType.Ball
+		ball.Size = Vector3.one * size
+		ball.Material = Enum.Material.SmoothPlastic
+		ball.Color = STANDIN_COLOUR
+		hidden(ball)
+		ball.Parent = workspace
+		body, tall = ball, size
+	end
+	local fuse: BasePart
+	local section: Vector3
+	if KitModels.has("TricksterFuse") then
+		local part, full = KitModels.piece("TricksterFuse", 1)
+		fuse, section = part, full
+	else
+		local cord = Instance.new("Part")
+		cord.Name = "TricksterFuse (stand-in)"
+		cord.Material = Enum.Material.SmoothPlastic
+		cord.Color = Color3.fromRGB(70, 60, 50)
+		hidden(cord)
+		cord.Parent = workspace
+		fuse, section = cord, Vector3.new(STANDIN_CORD, 1, STANDIN_CORD)
+	end
+	return body, tall, fuse, section
+end
+
+local function fuseSpark(fuse: BasePart): (ParticleEmitter, Attachment)
+	local tip = Instance.new("Attachment")
+	tip.Name = "Tip"
+	tip.Parent = fuse
+	local spark = M1Fx.emitter(
 		L({
-			name = "laid sparks",
-			tex = Lib.VsSparkles,
-			size = { { 0, 0.6 }, { 1, 0 } },
-			life = { 0.45 },
-			count = 5,
-			colour = "hot",
-			bright = 5,
-			emit = 1,
-			speed = { 1, 3 },
-			spread = { 90, 90 },
-		}),
-		L({
-			name = "fuse",
+			name = "fuse spark",
 			tex = Lib.LibSpark,
-			size = { { 0, 0.3 }, { 1, 0 } },
-			life = { cfg.Fuse },
-			count = 3,
+			size = { { 0, 0.35 }, { 1, 0 } },
+			life = { 0.1, 0.2 },
+			loop = 45,
 			colour = "hot",
-			bright = 8,
+			bright = 6,
 			emit = 1,
-			speed = { 4, 8 },
-			drag = 2,
-			spread = { 40, 40 },
-			accel = Vector3.new(0, -15, 0),
+			speed = { 3, 6 },
+			drag = 3,
+			spread = { 60, 60 },
+			accel = Vector3.new(0, -20, 0),
+			world = true, -- the sparks stay where they flew, as the bomb falls
 		}),
-	}, 1, nil, cfg.Startup + cfg.Fuse + 0.1)
-	for pop = 1, cfg.Pops do
-		later(cfg.Startup + cfg.Fuse + (pop - 1) * cfg.PopSeconds, function()
-			local last = pop == cfg.Pops
-			local jitter = Vector3.new(math.random() - 0.5, 0, math.random() - 0.5)
-				* (if last then 0 else 4)
-			burst("FlipTrap", CFrame.new(at + jitter + UP * 0.6), {
-				flash(if last then 5 else 3),
-				L({
-					name = "pop",
-					tex = Lib.VsSparkles,
-					size = if last then 5 else 3,
-					life = { 0.25 },
-					colour = if pop % 2 == 0 then "light" else "hot",
-					bright = 5,
-					emit = 1,
-					z = 1,
-				}),
-				L({
-					name = "pop star",
-					tex = Lib.Star149,
-					size = { { 0, if last then 3 else 2 }, { 1, 0 } },
-					life = { 0.12 },
-					colour = "hot",
-					bright = 7,
-					emit = 1,
-					rot = { 0, 90 },
-					z = 1.2,
-				}),
-				L({
-					name = "pop smoke",
-					tex = Lib.SmokePuffRing,
-					size = if last then 4 else 2.5,
-					life = { 0.45 },
-					colour = "deep",
-					bright = 0.9,
-					emit = 0,
-					z = -0.3,
-				}),
-				sparks(Lib.VsConfetti, if last then 12 else 5, 22, "light"),
-			}, 1, nil, 0.6)
-			if pop == 1 then
-				-- one sound holds all the pops
-				sound("trick_pops", nil)
+		paletteOf("FlipTrap"),
+		1,
+		1
+	)
+	spark.Parent = tip
+	spark.Enabled = true
+	return spark, tip
+end
+
+-- The bomb blast (plan section 4). The reference's anatomy (Heroes Battlegrounds, Explosion Hero, ZwobFglymJM 18.80-20.40
+-- s), built the way flame_spell_os builds its fire (one emission per layer, ease-out size curves, a black LightEmission -1
+-- twin behind the flash) but squat and lumpy instead of its pillar, so it does not read as the Inferno.
+-- Fix 1 (the reviewer's and the owner's "Fix it"): orange lobes instead of a lemon dome (less glow, gold to deep red),
+-- smoke grey and see-through instead of an ink block (its middle raised so no flat line runs along the floor), the
+-- dark-red arcs big enough to curl round the fire, embers that read.
+local function bombBlast(at: Vector3, floorY: number?)
+	local cfg = specials.FlipTrap
+	local deep = Color3.fromRGB(170, 40, 15)
+	local gold = Color3.fromRGB(255, 190, 70)
+	burst("FlipTrap", CFrame.new(at + UP * 0.8), {
+		L({
+			name = "flash ball",
+			tex = Lib.Flare134New,
+			size = { { 0, 3 }, { 1, 3.5 } },
+			life = { 0.06 },
+			over = { BLAST_FIRE[1], BLAST_FIRE[1] },
+			transp = { { 0, 0 }, { 1, 0 } },
+			bright = 3,
+			emit = 1,
+			z = 3,
+		}),
+		L({
+			name = "dark twin",
+			tex = Lib.Flare134New,
+			size = { { 0, 6 }, { 0.1, 3.3 }, { 0.3, 1 }, { 0.67, 0 }, { 1, 0 } },
+			life = { 0.3 },
+			over = { Color3.new(0, 0, 0), Color3.new(0, 0, 0) },
+			transp = { { 0, 0 }, { 1, 0 } },
+			bright = 1,
+			emit = -1,
+			z = -2,
+		}),
+		L({
+			name = "fire core",
+			tex = Lib.BombFireCore,
+			size = { { 0, 2 }, { 0.3, 4.5 }, { 1, 5.5 } },
+			life = { 0.25 },
+			over = { Color3.fromRGB(255, 235, 170), gold, BLAST_FIRE[2] },
+			transp = { { 0, 0 }, { 0.6, 0.1 }, { 1, 1 } },
+			bright = 2,
+			emit = 0.6,
+			rot = { 0, 360 },
+			z = 2,
+		}),
+		L({
+			name = "fire lobes",
+			tex = Lib.BombFireLobes,
+			delay = 0.03,
+			count = 4,
+			size = { { 0, 1.5 }, { 0.05, 4.5 }, { 0.2, 6.5 }, { 0.5, 7.5 }, { 1, 8 } },
+			life = { 0.45, 0.6 },
+			over = { gold, BLAST_FIRE[2], Color3.fromRGB(215, 70, 20), deep },
+			transp = { { 0, 0 }, { 0.5, 0.05 }, { 0.75, 0.4 }, { 1, 1 } },
+			bright = 1.5,
+			emit = 0.2,
+			speed = { 4, 8 },
+			drag = 5,
+			spread = { 40, 40 },
+			accel = Vector3.new(0, 8, 0),
+			rot = { 0, 360 },
+			spin = { -30, 30 },
+			z = 1,
+		}),
+		L({
+			name = "dark-red arcs",
+			tex = Lib.BombArc,
+			delay = 0.12,
+			count = 4,
+			size = { { 0, 6 }, { 0.4, 11 }, { 1, 13 } },
+			life = { 0.6, 0.75 },
+			over = { Color3.fromRGB(190, 40, 20), Color3.fromRGB(110, 20, 12) },
+			transp = { { 0, 0 }, { 0.6, 0.25 }, { 1, 1 } },
+			bright = 1.5,
+			emit = 0.2,
+			rot = { 0, 360 },
+			spin = { -200, 200 },
+			z = 0.5,
+		}),
+		L({
+			name = "ember spray",
+			tex = Lib.BombEmbers,
+			delay = 0.02,
+			size = { { 0, 4 }, { 1, 9 } },
+			life = { 0.4 },
+			over = { gold, BLAST_FIRE[2] },
+			transp = { { 0, 0 }, { 0.6, 0.2 }, { 1, 1 } },
+			bright = 2,
+			emit = 1,
+			rot = { 0, 360 },
+			z = 1.5,
+		}),
+		L({
+			name = "flying embers",
+			tex = Lib.LibSpark,
+			count = 16,
+			size = { { 0, 1.1 }, { 0.6, 0.7 }, { 1, 0 } },
+			life = { 0.6, 0.9 },
+			over = { gold, BLAST_FIRE[2], deep },
+			transp = { { 0, 0 }, { 1, 0.3 } },
+			bright = 3,
+			emit = 1,
+			speed = { 30, 50 },
+			drag = 4,
+			spread = { 85, 85 },
+			accel = Vector3.new(0, -30, 0),
+			world = true,
+			z = 2,
+		}),
+	}, 1, nil, 1.7)
+	-- The smoke rises from higher up, so its puffs' middles sit about half their size above the floor (no straight line
+	-- along the floor); the torn smoke drawing tinted charcoal (the dark smoke drawing read as a black ink block on every
+	-- tint), the floor showing through, thinning to grey haze.
+	burst("FlipTrap", CFrame.new(at + UP * 3.2), {
+		L({
+			name = "smoke",
+			tex = Lib.BombHaze,
+			delay = 0.08,
+			count = 5,
+			size = { { 0, 3 }, { 0.3, 8 }, { 0.6, 10.5 }, { 1, 12 } },
+			life = { 1.1, 1.4 },
+			over = { Color3.fromRGB(70, 66, 68), Color3.fromRGB(140, 136, 136) },
+			transp = { { 0, 0.25 }, { 0.35, 0.4 }, { 0.75, 0.8 }, { 1, 1 } },
+			bright = 1,
+			emit = 0,
+			speed = { 2, 5 },
+			drag = 2,
+			spread = { 90, 90 },
+			accel = Vector3.new(0, 3, 0),
+			rot = { 0, 360 },
+			spin = { -15, 15 },
+			z = -1,
+		}),
+		L({
+			name = "grey haze",
+			tex = Lib.BombHaze,
+			delay = 0.25,
+			count = 2,
+			size = { { 0, 8 }, { 1, 15 } },
+			life = { 1.5 },
+			over = { BLAST_SMOKE[2], Color3.fromRGB(160, 158, 158) },
+			transp = { { 0, 0.6 }, { 0.6, 0.75 }, { 1, 1 } },
+			bright = 1,
+			emit = 0,
+			speed = { 2, 4 },
+			drag = 1,
+			spread = { 60, 60 },
+			accel = Vector3.new(0, 1.5, 0),
+			rot = { 0, 360 },
+			z = -2,
+		}),
+	}, 1, nil, 1.9)
+	if floorY then
+		burst("FlipTrap", CFrame.new(at.X, floorY + 0.15, at.Z), {
+			groundRing(Lib.VsRingShock, 1, cfg.Radius * 2, "white", 0.25),
+		}, 1, nil, 0.8)
+	end
+end
+
+local function flipTrap(character: Model, root: BasePart, look: Vector3)
+	local cfg = specials.FlipTrap
+	local bombs = cfg.Bombs
+	local gravity = workspace.Gravity
+	local from = root.Position
+	local floor = FxKit.floorUnder(from + UP * 2, bombs.FloorReach)
+	local floorY = if floor then floor.Y else nil
+	local across = look:Cross(UP)
+	across = if across.Magnitude > 0.01 then across.Unit else Vector3.xAxis
+	local hand = Vector3.new(from.X, 0, from.Z) + across * BOMB_HAND_SIDE
+	sound("dash", root, { pitch = 1.6, volume = 0.7 })
+
+	local laid: { Bomb } = {}
+	local tall: { number } = {}
+	local sections: { Vector3 } = {}
+	for index = 1, cfg.Pops do
+		local body, height, fuse, section = bombPieces(bombs.Size)
+		local spark, tip = fuseSpark(fuse)
+		spark.Enabled = false
+		laid[index] = { body = body, fuse = fuse, spark = spark, tip = tip, gone = false }
+		tall[index] = height
+		sections[index] = section
+	end
+	laidBombs[character] = laid
+
+	local function remove(bomb: Bomb)
+		bomb.gone = true
+		bomb.spark.Enabled = false
+		bomb.body:Destroy()
+		-- the fuse keeps its last sparks a moment (they are in the world, but their emitter is on the fuse)
+		Debris:AddItem(bomb.fuse, 0.3)
+		bomb.fuse.Transparency = 1
+	end
+
+	-- Where every bomb is, each frame: falling from the hand into its row, bouncing, sitting; the fuse burning down.
+	local lastBang = BombDrop.bangAt(cfg, cfg.Pops)
+	every(lastBang + 0.1, function(t)
+		local any = false
+		for index, bomb in laid do
+			if not bomb.gone then
+				any = true
+				if t >= bombs.Release then
+					local bottom = BombDrop.bottomY(cfg, from.Y, floorY, gravity, t)
+					local row = Vector3.new(from.X, 0, from.Z)
+						+ across * BombDrop.across(cfg, index)
+					local share = math.clamp((t - bombs.Release) / BOMB_SPREAD_SECONDS, 0, 1)
+					local level = hand:Lerp(row, 1 - (1 - share) * (1 - share))
+					local turn = CFrame.Angles(0, math.rad(40 + index * 75), 0) -- each fuse leans its own way
+					local base = CFrame.new(level.X, bottom, level.Z) * turn
+					bomb.body.CFrame = base * CFrame.new(0, tall[index] / 2, 0)
+					local left = BombDrop.fuseLeft(cfg, index, t)
+					local section = sections[index]
+					bomb.fuse.Size = Vector3.new(section.X, math.max(left, 0.02), section.Z)
+					bomb.fuse.CFrame = base * CFrame.new(0, tall[index] - 0.04 + left / 2, 0)
+					bomb.tip.Position = Vector3.new(0, left / 2, 0)
+					bomb.spark.Enabled = true
+				end
+			end
+		end
+		return any
+	end)
+
+	-- Each bomb goes off when its fuse has burnt down: its blast, and its own sound at it, cutting the last one's tail.
+	local lastSound: Sound? = nil
+	for index = 1, cfg.Pops do
+		later(BombDrop.bangAt(cfg, index), function()
+			local bomb = laid[index]
+			if bomb.gone then
+				return -- defused
+			end
+			local bottom =
+				BombDrop.bottomY(cfg, from.Y, floorY, gravity, BombDrop.bangAt(cfg, index))
+			local row = Vector3.new(from.X, bottom, from.Z) + across * BombDrop.across(cfg, index)
+			remove(bomb)
+			bombBlast(row + UP * (bombs.Size / 2), floorY)
+			Sfx.fadeOut(lastSound, 0.08)
+			lastSound = Sfx.play("trick_bomb", spot(CFrame.new(row + UP), 3.5), 0.04)
+			if index == cfg.Pops and laidBombs[character] == laid then
+				laidBombs[character] = nil
 			end
 		end)
+	end
+end
+
+-- A counter put out this Trickster's laid bombs (SpecialEnded "defused"): the sparks go out with a small grey puff and
+-- the bombs fade away.
+local function flipTrapDefused(character: Model)
+	local laid = laidBombs[character]
+	if not laid then
+		return
+	end
+	laidBombs[character] = nil
+	for _, bomb in laid do
+		if not bomb.gone then
+			bomb.gone = true
+			bomb.spark.Enabled = false
+			burst("FlipTrap", CFrame.new(bomb.tip.WorldPosition), {
+				L({
+					name = "fizzle puff",
+					tex = Lib.SmokePuffRing,
+					size = { { 0, 0.4 }, { 1, 1.6 } },
+					life = { 0.4, 0.6 },
+					count = 2,
+					over = BLAST_SMOKE,
+					bright = 0.9,
+					emit = 0,
+					speed = { 1, 2 },
+					spread = { 30, 30 },
+					rot = { 0, 360 },
+				}),
+			}, 1, nil, 0.7)
+			for _, part in { bomb.body, bomb.fuse } do
+				TweenService
+					:Create(part, TweenInfo.new(0.3 * FxKit.slowness()), { Transparency = 1 })
+					:Play()
+				Debris:AddItem(part, 0.35 * FxKit.slowness())
+			end
+		end
 	end
 end
 
@@ -1111,7 +1331,10 @@ end
 local function rake(root: BasePart, index: number, last: boolean)
 	-- the right hand swipes down to the left, the left hand down to the right; the last one is bigger
 	clawMarks(root, if index % 2 == 1 then -38 else 38, if last then 1.35 else 1)
-	sound("beast_rake", root, { pitch = 1 + index * 0.04 })
+	-- One flurry sound covers the whole barrage (the owner's pick, 2026-12-07), so it plays on the first rake only.
+	if index == 1 then
+		sound("beast_rake", root)
+	end
 end
 
 local function maul(_character: Model, root: BasePart, _look: Vector3)
@@ -1123,74 +1346,6 @@ local function maul(_character: Model, root: BasePart, _look: Vector3)
 			end
 		end)
 	end
-end
-
-local function beastLeap(_character: Model, root: BasePart, _look: Vector3)
-	local cfg = specials.BeastLeap
-	sound("swing_heavy", root, { pitch = 1.2, volume = 0.8 })
-	later(cfg.Startup, function()
-		burst("BeastLeap", CFrame.new(floorAt(root.Position) + UP * 0.2), {
-			rollDust(3.5, "deep", 0.6),
-		}, 1, nil, 0.7)
-		local wasUp = false
-		local params = solidParams()
-		every(cfg.WatchSeconds, function()
-			if not root.Parent then
-				return false
-			end
-			local grounded = workspace:Raycast(root.Position, Vector3.new(0, -3.6, 0), params)
-				~= nil
-			if not grounded then
-				wasUp = true
-				return true
-			end
-			if not wasUp then
-				return true
-			end
-			local floor = floorAt(root.Position)
-			-- REDO v2: the landing breaks the floor (TSB's downslam slabs, HBG's chunks)
-			Crater.ring(floor, 1.8, 5.5, 10, 1.4, 0.9)
-			Crater.throw(floor, 5, 26, 0.8)
-			burst("BeastLeap", CFrame.new(floor + UP * 0.3), {
-				flash(5),
-				groundRing(Lib.RingBurstInk, 1, cfg.Radius * 2.3, "dark", 0.5),
-				groundRing(Lib.RingBurstTwotone, 1, cfg.Radius * 2, "light", 0.45),
-				L({
-					name = "crack",
-					tex = Lib.VsCrack,
-					orient = "flat",
-					size = cfg.Radius * 1.4,
-					life = { 0.9 },
-					colour = "dark",
-					bright = 0,
-					emit = 0,
-					static = true,
-					transp = { { 0, 0 }, { 0.7, 0.3 }, { 1, 1 } },
-					z = -0.6,
-				}),
-				L({
-					name = "rocks",
-					tex = Lib.VsRocks,
-					size = { { 0, 0.9 }, { 1, 0.5 } },
-					life = { 0.5, 0.7 },
-					count = 8,
-					colour = "mid",
-					bright = 1.5,
-					emit = 0,
-					speed = { 18, 28 },
-					drag = 2,
-					spread = { 50, 50 },
-					accel = Vector3.new(0, -60, 0),
-					static = true,
-					spin = { 200, 400 },
-					z = 1,
-				}),
-				smoke(Lib.VsDust, 6, "deep", 0.8, 4),
-			}, 1, nil, 1)
-			sound("boom_low", root, { pitch = 1.1, volume = 0.9 })
-			return false
-		end)
-	end)
 end
 
 -- ---- DRAGON --------------------------------------------------------------------------------------------------------
@@ -1403,6 +1558,11 @@ end
 
 -- ---- BRUISER -------------------------------------------------------------------------------------------------------
 
+local QUAKE_SMOKE_AFTER = 0.18 -- seconds after the slam: when the flash has gone
+local QUAKE_SMOKE_SPOTS = 5 -- clouds in the ring
+local QUAKE_SMOKE_OUT = 0.42 -- of the move's radius: just outside the heaved floor
+local QUAKE_SMOKE_SIZE = 0.6 -- the size the owner picked the cloud at
+
 local function quake(_character: Model, root: BasePart, _look: Vector3)
 	local cfg = specials.Quake
 	sound("swing_heavy", root, { pitch = 0.7, volume = 0.9 })
@@ -1412,150 +1572,195 @@ local function quake(_character: Model, root: BasePart, _look: Vector3)
 		end
 		local floor = floorAt(root.Position)
 		local cf = CFrame.new(floor + UP * 0.2)
-		-- REDO v2 (owner 2026-12-03: the Bruiser's VFX "not very good at all"). Built from the references' ground
-		-- slams (design/kits/combat_research_v1.md section 2: HBG's explosion slam, the "Ground Slam" showcase
-		-- jLa_4IxpUxc, TSB's downslam): the FLOOR ITSELF heaves up in a ring of solid tilted chunks (Kits/Crater),
-		-- glowing cracks spread through it, puffy shaded smoke rolls out low, long rays shoot along the floor, a few
-		-- pieces are thrown, and the screen tints for a moment.
+		-- REMADE 2026-12-05 from ONE reference, layer by layer, filmed at real speed beside it: the "Ground Slam" of
+		-- the "Roblox Anime VFX Showcase" (YouTube jLa_4IxpUxc, 17.3 to 24 s; frames, both films and the comparison in
+		-- study/refs/vfx_specials/bruiser/). The owner: "yes build it from that reference".
+		-- WHAT THE REFERENCE IS: a white-hot burst with a narrow spray of long thin rays shooting UP, about two
+		-- character heights; a warm wash over the floor for a few frames; a ball of puffy shaded cream smoke, and more
+		-- of it rolling out low; glowing branching cracks across the floor that stay for seconds; heaved slabs and a
+		-- few rocks tossed up.
+		-- WHAT WAS HERE BEFORE (v2, mixed from three references): filmed at real speed it showed a ring of dark chunks
+		-- and a brown see-through dust swirl, and none of its flash, rays or glowing cracks.
+		-- KEPT from it: the floor heaving up in solid chunks (Kits/Crater) and the screen tint. GONE: the brown dust
+		-- swirl, which the reference does not have. Colours are the Bruiser's own gold and dust, not the reference's
+		-- orange-red.
 		Crater.ring(floor, 2.6, 9.5, 18, 1.8, 1.25)
 		Crater.throw(floor, 9, 34, 1)
 		Crater.tint(floor, Color3.fromRGB(255, 170, 90), 0.35, 0.3, 45)
 		burst("Quake", cf, {
 			L({
-				name = "glow cracks",
+				name = "floor wash",
+				tex = Lib.MxGlow,
+				orient = "flat",
+				size = { { 0, 10 }, { 0.2, 17 }, { 1, 18 } },
+				life = { 0.3 },
+				colour = "wash",
+				bright = 2,
+				emit = 1,
+				transp = { { 0, 0.25 }, { 1, 1 } },
+				z = -0.3,
+			}),
+			L({
+				-- the cracks: there at nearly full size at once, and the last thing to go
+				name = "cracks",
 				tex = Lib.VsCrackWeb,
 				orient = "flat",
-				size = { { 0, 9 }, { 0.15, 15 }, { 1, 15 } },
-				life = { 1.6 },
-				colour = "hot",
-				bright = 6,
-				emit = 1,
+				size = { { 0, 8 }, { 0.06, 14 }, { 1, 14 } },
+				life = { 2.4 },
+				count = 3,
+				colour = "crack",
+				bright = 3,
+				emit = 0.8,
 				static = true,
-				transp = { { 0, 0 }, { 0.5, 0.15 }, { 1, 1 } },
+				transp = { { 0, 0 }, { 0.6, 0.1 }, { 1, 1 } },
+				rot = { -180, 180 },
 				z = -0.4,
 			}),
 			L({
-				name = "floor rays",
-				orient = "along",
-				tex = Lib.CapsuleStreak,
-				size = { { 0, 0.5 }, { 1, 0 } },
-				life = { 0.18, 0.26 },
-				count = 14,
-				colour = "white",
-				bright = 8,
+				name = "crack core",
+				tex = Lib.VsCrackWeb,
+				orient = "flat",
+				size = { { 0, 5 }, { 0.06, 8 }, { 1, 8 } },
+				life = { 1.3 },
+				colour = "crackHot",
+				bright = 5,
 				emit = 1,
-				speed = { 80, 120 },
-				drag = 6,
-				spread = { 84, 180 },
-				squash = { { 0, 3 }, { 1, 2.5 } }, -- POSITIVE stretches along the flight (measured in Studio 2026-12-03: -3 gave short blobs); range -3..3
+				static = true,
+				transp = { { 0, 0 }, { 0.5, 0.1 }, { 1, 1 } },
+				rot = { -180, 180 },
+				z = -0.35,
+			}),
+			L({
+				name = "flash",
+				tex = Lib.MxGlow,
+				size = { { 0, 5 }, { 0.3, 9 }, { 1, 10 } },
+				life = { 0.14 },
+				colour = "white",
+				bright = 6,
+				emit = 1,
+				transp = { { 0, 0 }, { 0.5, 0.2 }, { 1, 1 } },
+				z = 2,
+			}),
+			L({
+				name = "burst",
+				tex = Lib.PfChunkStar,
+				size = { { 0, 5 }, { 0.25, 8.5 }, { 1, 9 } },
+				life = { 0.2 },
+				colour = "white",
+				bright = 6,
+				emit = 1,
+				transp = { { 0, 0 }, { 0.6, 0.1 }, { 1, 1 } },
+				rot = { -180, 180 },
+				z = 2.2,
+			}),
+			L({
+				-- the spray of rays straight up: long, thin, fast, in a narrow cone
+				name = "rays up",
+				tex = Lib.PfStreak,
+				orient = "along",
+				size = { { 0, 5 }, { 0.5, 4 }, { 1, 0 } },
+				squash = { { 0, 2.2 }, { 1, 1.6 } },
+				life = { 0.2, 0.38 },
+				count = 36,
+				colour = "hot",
+				bright = 6,
+				emit = 1,
+				speed = { 90, 170 },
+				drag = 7,
+				spread = { 11, 11 },
 				z = 1.5,
 			}),
-			flash(7),
 			L({
-				name = "crater crack",
-				tex = Lib.VsCrack,
-				orient = "flat",
-				size = 11,
-				life = { 1.6 },
-				colour = "dark",
-				bright = 0,
-				emit = 0,
-				static = true,
-				transp = { { 0, 0 }, { 0.7, 0.3 }, { 1, 1 } },
-				z = -0.6,
-			}),
-			L({
+				-- a few rocks tossed up. In the first try they were the palette's darkest colour and big, and read
+				-- as black blobs in front of the smoke: smaller and stone grey now.
 				name = "rocks",
 				tex = Lib.VsRocks,
-				size = { { 0, 1.1 }, { 1, 0.6 } },
-				life = { 0.6, 0.8 },
-				count = 12,
+				size = { { 0, 0.8 }, { 1, 0.5 } },
+				life = { 0.7, 0.9 },
+				count = 10,
 				colour = "mid",
 				bright = 1.5,
 				emit = 0,
-				speed = { 20, 34 },
+				speed = { 34, 50 },
 				drag = 1.5,
-				spread = { 45, 45 },
-				accel = Vector3.new(0, -70, 0),
-				static = true,
+				spread = { 35, 35 },
+				accel = Vector3.new(0, -80, 0),
 				spin = { 200, 420 },
 				z = 1,
 			}),
-			L({
-				name = "debris",
-				tex = Lib.VsDebris,
-				size = { { 0, 0.7 }, { 1, 0.3 } },
-				life = { 0.5 },
-				count = 8,
-				colour = "light",
-				bright = 1.5,
-				emit = 0.2,
-				speed = { 16, 26 },
-				drag = 2,
-				spread = { 60, 60 },
-				accel = Vector3.new(0, -60, 0),
-				z = 1,
-			}),
-		}, 1, nil, 1.2)
-		PackFx.play("DustBlast", floor + UP * 0.5, cfg.Radius / 16) -- an artist's original: dust and wind over the floor
+		}, 1, nil, 2.6)
+		-- the smoke: one layer of an artist's original (Fx/Pack/PackFx), a soft cloud in pale stone dust, in place
+		-- of two layers of cartoon cloud puffs. It is thrown out LOW, in a ring round the heaved floor, a moment
+		-- AFTER the flash, at the size the owner picked it at. (Played once at the middle at full size, its dense
+		-- opening was spent under the flash and behind the rubble, and only thin plumes rising showed.)
+		later(QUAKE_SMOKE_AFTER, function()
+			for index = 1, QUAKE_SMOKE_SPOTS do
+				local angle = math.rad(20 + (index - 1) * 360 / QUAKE_SMOKE_SPOTS)
+				local out = Vector3.new(math.cos(angle), 0, math.sin(angle))
+					* (cfg.Radius * QUAKE_SMOKE_OUT)
+				PackFx.play(
+					"StoneSmoke",
+					floorAt(floor + out + UP * 3) + UP * 0.4,
+					QUAKE_SMOKE_SIZE
+				)
+			end
+		end)
 		sound("bruiser_quake", root)
 	end)
 end
 
-local function tackle(_character: Model, root: BasePart, _look: Vector3)
+-- THE CHARGE, remade 2026-12-05 from ONE reference: RSB Studios' "NEW dash VFX, is it clean?" (YouTube xMybWUghySg,
+-- the side view at 5.5 to 6.9 s; frames in study/refs/vfx_specials/bruiser/charge_ref_side.jpg), which the owner
+-- sent for the dash. What it shows: three to five long thin white wind lines trailing off the body, one
+-- see-through after-image of the body just behind it, and a small white puff of dust at the back foot, with a
+-- bigger puff where it sets off. That is what the game's own approved dash draws (Fx/DashFx), so the Charge IS
+-- that dash, at a charge that gives the Bruiser's pale gold, with the drive-off burst and a stomp under each
+-- footfall. (Small cream foot puffs were tried too: filmed, they hung at head height, so they were taken out.)
+-- GONE: the grey dust clouds every 0.07 s and the "air smear" pushed ahead of the body, which the reference does
+-- not have.
+local TACKLE_DASH_POWER = 0.6 -- DashFx colours a dash by its charge: 0.6 is pale gold, not the full neon orange
+local TACKLE_PUFF_EVERY = 0.14 -- seconds between footfalls: about one a stride
+-- Each footfall STOMPS (the owner, 2026-12-05: "the charge is supposed to be heavy so maybe there should be like
+-- stomp effects on the ground under his feet while he runs"): the game's floor burst (Fx/StepBurstFx, the ring and
+-- crescents of a hard step) under the foot that lands, left then right.
+local TACKLE_STOMP_SCALE = 0.85 -- against a landing's burst (0.6 read as thin little rings, not as a heavy foot)
+local TACKLE_STOMP_SIDE = 0.55 -- studs from the body's middle to the foot
+
+local function tackle(character: Model, root: BasePart, _look: Vector3)
 	local cfg = specials.Tackle
 	sound("dash", root, { pitch = 0.7, volume = 0.9 })
 	later(cfg.Startup, function()
+		if not root.Parent then
+			return
+		end
 		-- the shoulder drives off (no contact cue reaches the client, so the thud lands on the drive)
 		sound("bruiser_tackle", root)
-		-- the drive-off: a white shock ring round the feet and a burst of dust (TSB dash starts)
+		-- the drive-off: a white shock ring round the feet and a burst of pale smoke
 		burst("Tackle", CFrame.new(floorAt(root.Position) + UP * 0.2), {
 			groundRing(Lib.VsRingShock, 1, 7, "light", 0.3),
-			smoke(Lib.VsCloudPuffs, 2.6, "mid", 0.7, 5),
 		}, 1, nil, 0.8)
+		-- real smoke kicked up as it drives off (an artist's layer, small), not cartoon puffs: two small clouds side
+		-- by side just behind the feet, so it opens as a low wide bank and not as one round ball
+		local behind = floorAt(root.Position) - flat(root.CFrame.LookVector) * 0.8 + UP * 0.4
+		local across = root.CFrame.RightVector
+		PackFx.play("StoneSmoke", behind + across * 1.1, 0.36)
+		PackFx.play("StoneSmoke", behind - across * 1.1, 0.36)
+		-- the shockwave of a heavy body setting off (Fx/AirFx): white, as for every dash
+		AirFx.boom(root.Position, flat(root.CFrame.LookVector), 1.15, 1)
+		-- the wind lines and the after-images, for as long as it runs
+		DashFx.play(character, cfg.Seconds, TACKLE_DASH_POWER)
 		local nextAt = 0
+		local foot = 1
 		every(cfg.Seconds, function(t)
 			if not root.Parent then
 				return false
 			end
 			if t >= nextAt then
-				nextAt = t + 0.07
-				local look = flat(root.CFrame.LookVector)
-				burst("Tackle", CFrame.new(floorAt(root.Position) + UP * 0.2), {
-					L({
-						name = "run dust",
-						tex = Lib.VsCloudPuffs, -- REDO v2: puffy shaded dust kicked up behind (the dash references)
-						size = { { 0, 1.6 }, { 0.4, 2.8 }, { 1, 3.2 } },
-						rot = { 0, 360 },
-						life = { 0.5 },
-						colour = "mid",
-						bright = 0.9,
-						emit = 0,
-						speed = { 2, 4 },
-						spread = { 60, 60 },
-						transp = { { 0, 0.2 }, { 1, 1 } },
-					}),
-				}, 1, nil, 0.6)
-				local front = root.Position + look * 1.6 + UP * 0.8
-				burst(
-					"Tackle",
-					CFrame.lookAt(front, front + look) * CFrame.Angles(-math.pi / 2, 0, 0),
-					{
-						L({
-							name = "air smear",
-							tex = Lib.LibWindTorn,
-							orient = "flat",
-							size = { { 0, 3 }, { 1, 4 } },
-							life = { 0.12 },
-							colour = "light",
-							bright = 1.5,
-							emit = 0.3,
-							transp = { { 0, 0.4 }, { 1, 1 } },
-						}),
-					},
-					1,
-					root,
-					0.2
+				nextAt = t + TACKLE_PUFF_EVERY
+				foot = -foot
+				StepBurstFx.play(
+					root.Position + root.CFrame.RightVector * (foot * TACKLE_STOMP_SIDE),
+					TACKLE_STOMP_SCALE
 				)
 			end
 			return true
@@ -1563,9 +1768,10 @@ local function tackle(_character: Model, root: BasePart, _look: Vector3)
 	end)
 end
 
+-- (The Inferno's Blastoff and the Beast's Pounce lost their effects with their moves in the ring-out rework of
+-- 2026-12-06: their replacements, the Jet Dash and the Claw Drag, show the dash gust until their own are made.)
 local PLAYERS: { [string]: (Model, BasePart, Vector3) -> () } = {
 	Fireball = fireball,
-	Combust = combust,
 	IceWall = glacier,
 	FrostDash = frostDash,
 	Twister = twister,
@@ -1573,16 +1779,15 @@ local PLAYERS: { [string]: (Model, BasePart, Vector3) -> () } = {
 	Feint = feint,
 	FlipTrap = flipTrap,
 	Maul = maul,
-	BeastLeap = beastLeap,
 	DragonBreath = dragonBreath,
 	Wingbeat = wingbeat,
 	Quake = quake,
 	Tackle = tackle,
 }
 
---- Is this one of the remade kits' specials (or one of their moments, like "FeintEvade")?
+--- Is this one of the remade kits' specials (or one of their moments, like "FeintEvade" or "FlipTrapDefused")?
 function KitFx.has(skillId: string): boolean
-	return PLAYERS[skillId] ~= nil or skillId == "FeintEvade"
+	return PLAYERS[skillId] ~= nil or skillId == "FeintEvade" or skillId == "FlipTrapDefused"
 end
 
 --- Shows `character`'s special `skillId` starting now. `way` is the flat way it faces (a direction) or, for
@@ -1594,6 +1799,10 @@ function KitFx.play(character: Model, skillId: string, way: Vector3)
 	end
 	if skillId == "FeintEvade" then
 		feintEvade(character, way)
+		return
+	end
+	if skillId == "FlipTrapDefused" then
+		flipTrapDefused(character)
 		return
 	end
 	local player = PLAYERS[skillId]

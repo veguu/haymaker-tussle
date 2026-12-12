@@ -249,9 +249,9 @@ return {
 		)
 		assert(Combat.comboStep(punch, 9, 10, 9.9) == 1, "nonsense starts it over")
 		assert(Combat.comboStep(punch, 0 / 0, 10, 9.9) == 1, "NaN starts it over")
-		assert(Combat.comboAfter(punch, 1, 1) == 2 and Combat.comboAfter(punch, 3, 1) == 4)
-		assert(Combat.comboAfter(punch, 4, 1) == 1, "after the last, the first again")
-		assert(Combat.comboAfter(punch, 3, 0) == 1, "a miss starts it over")
+		assert(Combat.comboAfter(punch, 1) == 2 and Combat.comboAfter(punch, 3) == 4)
+		assert(Combat.comboAfter(punch, 4) == 1, "after the last, the first again")
+		assert(Combat.comboAfter(punch, 0 / 0) == 1, "NaN: the first again")
 		for step = 1, 3 do
 			assert(not Combat.isFinisher(punch, step), `punch {step} stuns`)
 		end
@@ -437,6 +437,76 @@ return {
 		assert(not Combat.punchCancelled(off, 10, 10.05), "the setting turns it off")
 	end,
 
+	["no trade: a hit in a punch's active frames cancels it too, if it hasn't landed"] = function()
+		-- pressed at 10, live from 10.1: the trade (2026-11-23) let a live punch land anyway; now it is cancelled
+		assert(Combat.punchCancelled(PUNCH, 10, 10.02, false), "hit early in the windup: beaten")
+		assert(
+			Combat.punchCancelled(PUNCH, 10, 10.08, false),
+			"hit just before it goes live: beaten"
+		)
+		assert(Combat.punchCancelled(PUNCH, 10, 10.12, false), "hit while it is live: beaten too")
+		assert(Combat.punchCancelled(PUNCH, 10, 10, false), "hit at the very press: beaten")
+	end,
+
+	["a punch that landed first has won: a later hit on its thrower doesn't take it back"] = function()
+		assert(not Combat.punchCancelled(PUNCH, 10, 10.2, true), "it landed: it stands")
+		assert(not Combat.hitCancels(10, 10.2, true, false), "the same in the plain rule")
+	end,
+
+	["a hit cancels an unarmoured special, never an armoured one (ArmoredWindup)"] = function()
+		assert(
+			Combat.hitCancels(10, 10.1, false, false),
+			"a light special is cancelled like a punch"
+		)
+		assert(not Combat.hitCancels(10, 10.1, false, true), "an armoured windup goes on")
+		assert(not Combat.hitCancels(10, 10.6, false, true), "and so does its strike")
+		assert(
+			not Combat.hitCancels(10, 9.9, false, false),
+			"a hit before the press: nothing to beat"
+		)
+		assert(not Combat.hitCancels(nil, 10.1, false, false), "nothing pressed: nothing to cancel")
+	end,
+
+	["ArmoredWindup is a switch per special, on only the heavy long-windup ones to start"] = function()
+		local CombatConfig = require("../src/shared/Config/CombatConfig") :: any
+		local armoured = 0
+		for id, move in CombatConfig.Specials do
+			local flag = move.ArmoredWindup
+			assert(
+				flag == nil or type(flag) == "boolean",
+				`{id}: ArmoredWindup is true, false or absent`
+			)
+			if flag then
+				armoured += 1
+			end
+		end
+		assert(
+			CombatConfig.Specials.Chop.ArmoredWindup == true,
+			"the Greataxe's Chop starts armoured"
+		)
+		assert(
+			CombatConfig.Specials.Quake.ArmoredWindup == true,
+			"the Bruiser's Quake starts armoured"
+		)
+		assert(not CombatConfig.Specials.Barrage.ArmoredWindup, "a quick special stays cancellable")
+		assert(armoured < 6, "most specials are not armoured")
+		assert((PUNCH :: any).ArmoredWindup == nil, "a punch has no armour")
+	end,
+
+	["first to land wins: of two swings that reach each other, the earlier strike lands"] = function()
+		assert(Combat.firstToLand(10.1, 10.2) == "a", "a strikes first")
+		assert(Combat.firstToLand(10.2, 10.1) == "b", "b strikes first")
+		assert(Combat.firstToLand(10.1, 10.1001) == "a", "however small the lead")
+	end,
+
+	["an exact tie lands neither: the fair way, favouring nobody"] = function()
+		assert(Combat.firstToLand(10.1, 10.1) == "neither", "a dead tie")
+		assert(
+			Combat.firstToLand(10.1, 10.1) == Combat.firstToLand(10.1, 10.1),
+			"and always the same answer"
+		)
+	end,
+
 	["the drawn outline matches what really hits, for every swing"] = function()
 		for _, side in { "Left", "Right", "Uppercut" } do
 			local outline = Combat.hitboxOutline(PUNCH, 64, side)
@@ -549,6 +619,64 @@ return {
 		assert(not Combat.cooldownReady(PUNCH, 10.2, 10), "too soon must be refused")
 		assert(Combat.cooldownReady(PUNCH, 10.27, 10), "within the tolerance must pass")
 		assert(Combat.cooldownReady(PUNCH, 10.32, 10), "the full cooldown must pass")
+	end,
+
+	["a miss counts as a swing: clicking at the air reaches the last punch"] = function()
+		local cfg = { ComboHits = 4, ComboResetSeconds = 1, LockDistance = 4 }
+		local step = 1
+		local seen = {}
+		for _ = 1, 4 do
+			table.insert(seen, step)
+			step = Combat.comboAfter(cfg :: any, step)
+		end
+		assert(table.concat(seen, ",") == "1,2,3,4", `four swings: {table.concat(seen, ",")}`)
+		assert(step == 1, "then the first again")
+		assert(
+			Combat.comboAfter(cfg :: any, 2.7) == 3,
+			"a stray fraction is read as its whole step"
+		)
+	end,
+
+	["the string rest: only the grounded string's last punch owes one"] = function()
+		local cfg = { ComboHits = 4, StringRestSeconds = 0.9 }
+		assert(
+			Combat.stringRestEnds(cfg, "chain", false, 4, 10) == 10.9,
+			"the last punch: 0.9 after its lock"
+		)
+		for step = 1, 3 do
+			assert(
+				Combat.stringRestEnds(cfg, "chain", false, step, 10) == nil,
+				`punch {step} owes none`
+			)
+		end
+		assert(Combat.stringRestEnds(cfg, "chain", true, 4, 10) == nil, "an air punch owes none")
+		assert(
+			Combat.stringRestEnds(cfg, "momentum", false, 4, 10) == nil,
+			"a running punch owes none"
+		)
+		assert(
+			Combat.stringRestEnds(cfg, "charged", false, 4, 10) == nil,
+			"a charged punch owes none"
+		)
+		assert(Combat.stringRestEnds(cfg, "chain", false, 0 / 0, 10) == nil, "NaN step owes none")
+		assert(
+			Combat.stringRestEnds({ ComboHits = 4, StringRestSeconds = 0 }, "chain", false, 4, 10)
+				== nil,
+			"0 is no rest"
+		)
+		assert(
+			Combat.stringRestEnds({ ComboHits = 4 }, "chain", false, 4, 10) == nil,
+			"no setting is no rest"
+		)
+		assert(
+			Combat.stringRestEnds({ ComboHits = 4, StringRestSeconds = 99 }, "chain", false, 4, 10)
+				== 15,
+			"never more than 5 s, whatever is typed"
+		)
+		assert(Combat.restOver(nil, 10), "nothing owed: over")
+		assert(not Combat.restOver(10.9, 10.5), "inside it: not over")
+		assert(Combat.restOver(10.9, 10.86, 0.06), "inside the tolerance: over")
+		assert(Combat.restOver(10.9, 10.9), "at its end: over")
 	end,
 
 	["the rate limit blocks floods and refills over time"] = function()

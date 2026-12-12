@@ -8,12 +8,17 @@
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local Net = require(ReplicatedStorage.Shared.Net)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
+local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
+local MoveFxConfig = require(ReplicatedStorage.Shared.Config.MoveFxConfig)
+local MoveFxScale = require(ReplicatedStorage.Shared.Core.MoveFxScale)
+local SwingSound = require(ReplicatedStorage.Shared.Core.SwingSound)
 local Sfx = require(ReplicatedStorage.Shared.Sfx)
 local GroundBreak = require(ReplicatedStorage.Shared.Core.GroundBreak)
 local Abilities = require(ReplicatedStorage.Shared.Config.Abilities)
@@ -30,6 +35,7 @@ local InfernoFx = require(script.Parent.Parent.Fx.InfernoFx)
 local SkillFx = require(script.Parent.Parent.Fx.SkillFx)
 local TricksterFx = require(script.Parent.Parent.Fx.TricksterFx)
 local PunchHitFx = require(script.Parent.Parent.Fx.PunchHitFx)
+local DashDetailFx = require(script.Parent.Parent.Fx.DashDetailFx)
 local StepBurstFx = require(script.Parent.Parent.Fx.StepBurstFx)
 local SwingTrailFx = require(script.Parent.Parent.Fx.SwingTrailFx)
 -- The four kits' M1 effects, library textures only (design/kits/m1_vfx_blueprint_v1.md).
@@ -72,7 +78,7 @@ local chargeShaking = false
 local CHARGE_PITCH_LOW = 0.5
 local CHARGE_PITCH_HIGH = 0.95
 
---- A dash starting: after-images, speed lines, wind streaks and dust (Fx/DashFx), and its gust of
+--- A dash starting: speed lines, wind streaks and dust (Fx/DashFx), and its gust of
 --- wind. `seconds` is how long that dash runs, `power` how charged it is (0 to 1), which colours it
 --- and deepens its sound.
 --- A remade elemental kit's special on screen (Fx/Kits/KitFx): its thrower calls it at the press, everyone else on
@@ -90,8 +96,20 @@ function FxController:PropelGust(character: Model, seconds: number?, power: numb
 	end
 	local charge = math.clamp(power or 0, 0, 1)
 	DashFx.play(character, length, charge)
-	-- The burst on the floor it pushes off from (nothing in the air).
-	StepBurstFx.play(root.Position, 1)
+	-- The burst on the floor it pushes off from (nothing in the air): bigger and plainer to see the more
+	-- the dash was charged.
+	local dashSize, dashShow = MoveFxScale.ofShare(MoveFxConfig, charge)
+	StepBurstFx.play(root.Position, dashSize, false, dashShow)
+	-- A dash charged at least this much sets off with a shockwave (Fx/AirFx), bigger and plainer the more it was
+	-- charged; a tap dash has none, so the two never look alike.
+	local velocity = root.AssemblyLinearVelocity
+	local level = Vector3.new(velocity.X, 0, velocity.Z)
+	local way = if level.Magnitude > 1 then level.Unit else root.CFrame.LookVector
+	if charge >= MoveFxConfig.BoomFromCharge then
+		AirFx.boom(root.Position, way, dashSize, dashShow)
+	end
+	-- What makes this kit's dash its own: its small coloured pieces (Fx/DashDetailFx). Nothing for a kit with none.
+	DashDetailFx.play(character, way, length, dashSize)
 	-- A sharp gust of air, pitched up a little, over the old whoosh as a soft tail.
 	Sfx.play(
 		"dash",
@@ -100,6 +118,45 @@ function FxController:PropelGust(character: Model, seconds: number?, power: numb
 		{ pitch = 1.15 - 0.2 * charge, volume = 0.8 + 0.25 * charge, cut = 0.5 }
 	)
 	Sfx.play("propel", root, PITCH_VARY, { volume = 0.4 })
+end
+
+--- A kit's Q move setting off: only the dust puff at the feet (Fx/DashFx), never the Shift dash's lines, streaks,
+--- burst and sound (design/kits/ringout_q_feel_plan_v1.md: the Q moves "feel the exact same as the shift dash").
+function FxController:DashPuff(character: Model)
+	DashFx.puff(character)
+end
+
+--- The view widens with a move's own speed while it lasts: `paceAt(t)` studs/s at `t` seconds in, `perSpeed` degrees
+--- for each stud/s above running speed. A jet that builds pushes in as it builds; claw surges bump with each bite.
+--- Shares the dash zoom's slot (one dash or Q move at a time).
+function FxController:MoveFov(seconds: number, paceAt: (number) -> number, perSpeed: number)
+	local camera = workspace.CurrentCamera
+	if not camera or seconds <= 0 or perSpeed <= 0 then
+		return
+	end
+	local name = "HT_DashZoom"
+	RunService:UnbindFromRenderStep(name)
+	local baseFov = self._baseFov or (camera.FieldOfView - kickFov - dashFov - speedFov)
+	self._baseFov = baseFov
+	local started = os.clock()
+	local run = (CombatConfig :: any).Movement.RunSpeed
+	local most = cfg.DashFovPunch * 1.5
+	local fade = 0.15 -- after the move, back to nothing
+	RunService:BindToRenderStep(name, Enum.RenderPriority.Camera.Value + 2, function()
+		local t = os.clock() - started
+		if t >= seconds + fade then
+			dashFov = 0
+			camera.FieldOfView = baseFov + kickFov + speedFov
+			RunService:UnbindFromRenderStep(name)
+			return
+		end
+		local wide = math.clamp((paceAt(math.min(t, seconds)) - run) * perSpeed, 0, most)
+		if t > seconds then
+			wide *= 1 - (t - seconds) / fade
+		end
+		dashFov = wide
+		camera.FieldOfView = baseFov + kickFov + dashFov + speedFov
+	end)
 end
 
 --- A blink (Tempest's Q): the body closes to nothing at `from`, a few thin streaks cross the gap, and
@@ -158,7 +215,9 @@ function FxController:PropelCharge(character: Model, power: number?)
 			local camera = workspace.CurrentCamera
 			if camera then
 				local wobble = os.clock() * 55
-				local size = cfg.ChargeShakeStuds * chargePower
+				-- (none when the player switched screen shake off)
+				local shake = Knit.GetController("MenuController"):GetSetting("shake") ~= false
+				local size = if shake then cfg.ChargeShakeStuds * chargePower else 0
 				camera.CFrame *= CFrame.new(
 					math.sin(wobble) * size,
 					math.cos(wobble * 1.3) * size,
@@ -227,7 +286,8 @@ function FxController:AirPunchGust(character: Model, direction: Vector3)
 	if not root or direction.Magnitude < 0.01 then
 		return
 	end
-	AirFx.gust(root.Position, direction)
+	local size, show = MoveFxScale.ofSpeed(MoveFxConfig, root.AssemblyLinearVelocity.Magnitude)
+	AirFx.gust(root.Position, direction, size, show)
 end
 
 -- The kit a body is wearing, for the looks a kit gives its ordinary moves (its own punch hit, its own
@@ -238,8 +298,32 @@ local function kitOf(character: Model?): string?
 	return if typeof(kit) == "string" then kit else nil
 end
 
---- A landed hit on the target, sending them away from the attacker.
-function FxController:HitBurst(target: Model, attacker: Model?, strength: number, tip: Vector3?)
+-- The sound of an M1 landing: m1_hit, and for a strong hit (the launch) the finisher, with its long tail. One sound.
+local function hitSound(root: BasePart, strength: number)
+	Sfx.playLayered(
+		if strength >= cfg.StrongHitSpeed then "m1_finish" else "m1_hit",
+		root,
+		M1_PITCH_VARY
+	)
+end
+
+--- This player's own punch has just met `target` on their own screen: the hit's sound, now. HitBurst is told it was
+--- heard, so the server's word doesn't play it again.
+function FxController:ContactSound(target: Model, strength: number)
+	local root = target:FindFirstChild("HumanoidRootPart")
+	if root and root:IsA("BasePart") then
+		hitSound(root, strength)
+	end
+end
+
+--- A landed hit on the target, sending them away from the attacker. `heard`: its sound has already played.
+function FxController:HitBurst(
+	target: Model,
+	attacker: Model?,
+	strength: number,
+	tip: Vector3?,
+	heard: boolean?
+)
 	local root = target:FindFirstChild("HumanoidRootPart") :: BasePart? -- lihfolk-ignore: findfirstchild-chain (a type cast, nil-checked just below)
 	if not root then
 		return
@@ -271,9 +355,10 @@ function FxController:HitBurst(target: Model, attacker: Model?, strength: number
 		end
 	end
 
-	-- The punch (m1_hit); a strong hit (the launch) is the finisher (m1_finish, with its long tail) and the
-	-- launch's whoosh.
-	Sfx.playLayered(if strong then "m1_finish" else "m1_hit", root, M1_PITCH_VARY)
+	if not heard then
+		hitSound(root, strength)
+	end
+	-- a strong hit's launch has its whoosh as well
 	if strong then
 		Sfx.play("launch", root, PITCH_VARY)
 		-- Smoke left along the flight path, so a big launch is readable across the arena (Fx/AirFx).
@@ -293,8 +378,9 @@ function FxController:BumpPuff(a: Model, b: Model, knock: number?)
 	local middle = rootA.Position:Lerp(rootB.Position, 0.5)
 	-- A small plain pop between them and a small burst on the floor at their feet (Fx/AirFx,
 	-- Fx/StepBurstFx).
-	AirFx.bump(middle, share)
-	StepBurstFx.play(middle - Vector3.yAxis * (cfg.FootDrop - 1), 0.45 * share)
+	local _, bumpShow = MoveFxScale.ofSpeed(MoveFxConfig, knock or 20)
+	AirFx.bump(middle, share, bumpShow)
+	StepBurstFx.play(middle - Vector3.yAxis * (cfg.FootDrop - 1), 0.45 * share, false, bumpShow)
 	Sfx.play(
 		"punch_hit",
 		rootA,
@@ -345,13 +431,77 @@ function FxController:ClashRepel(target: Model, attacker: Model)
 	Sfx.play("punch_hit", rootT, PITCH_VARY, { volume = 0.55 })
 end
 
+--- A hit landing on `target`'s guard: a small fan of white dashes between the two (Fx/ClashFx), with the
+--- sounds a blocked hit has always had.
+function FxController:BlockHit(target: Model, attacker: Model)
+	local rootT = target:FindFirstChild("HumanoidRootPart") :: BasePart? -- lihfolk-ignore: findfirstchild-chain (a type cast, nil-checked just below)
+	local rootA = attacker:FindFirstChild("HumanoidRootPart") :: BasePart? -- lihfolk-ignore: findfirstchild-chain (a type cast, nil-checked just below)
+	if not rootT or not rootA then
+		return
+	end
+	local line =
+		Vector3.new(rootA.Position.X - rootT.Position.X, 0, rootA.Position.Z - rootT.Position.Z)
+	local back = if line.Magnitude > 0.01 then line.Unit else rootA.CFrame.LookVector
+	ClashFx.block(rootT.Position + back * math.min(line.Magnitude / 2, 2))
+	Sfx.play("punch_crack", rootT, PITCH_VARY, { volume = 0.8 })
+	Sfx.play("punch_hit", rootT, PITCH_VARY, { volume = 0.55 })
+end
+
+local GUARD_BREAK_TINT = Color3.fromRGB(255, 130, 160)
+local GUARD_BREAK_TINT_SECONDS = 0.35
+local GUARD_BREAK_DIZZY_SECONDS = 1 -- when the server sent no stun length
+
+--- `target`'s guard has been forced open and it is stunned for `stun` seconds: the whole body blooms soft
+--- pink for a moment, two thin pink-red rings show round the torso, and a yellow dizzy circle rides on the
+--- head until the stun is over (Fx/ClashFx, after the owner's Type Soul reference). It has no sound of its
+--- own here.
+function FxController:GuardBreak(target: Model, stun: number?)
+	local torso = target:FindFirstChild("Torso") or target:FindFirstChild("HumanoidRootPart")
+	if not torso or not torso:IsA("BasePart") then
+		return
+	end
+	ClashFx.guardBreak(torso.Position)
+	local head = target:FindFirstChild("Head")
+	if head and head:IsA("BasePart") then
+		ClashFx.dizzy(head, stun or GUARD_BREAK_DIZZY_SECONDS)
+	end
+	local old = target:FindFirstChild("HT_GuardBreakTint")
+	if old then
+		old:Destroy()
+	end
+	local tint = Instance.new("Highlight")
+	tint.Name = "HT_GuardBreakTint"
+	tint.FillColor = GUARD_BREAK_TINT
+	tint.FillTransparency = 0.25
+	tint.OutlineTransparency = 1
+	tint.DepthMode = Enum.HighlightDepthMode.Occluded
+	tint.Parent = target
+	TweenService:Create(
+		tint,
+		TweenInfo.new(GUARD_BREAK_TINT_SECONDS, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+		{ FillTransparency = 1 }
+	):Play()
+	task.delay(GUARD_BREAK_TINT_SECONDS + 0.05, function()
+		tint:Destroy()
+	end)
+end
+
 -- A camera hit that fades to exactly nothing: a shake and a quick widen of the view. This is the only
 -- thing that moves the camera for effect, and it only adds to what's there.
 function FxController:CameraKick(size: number)
 	local camera = workspace.CurrentCamera
-	if not camera then
+	if not camera or Knit.GetController("MenuController"):GetSetting("shake") == false then
 		return
 	end
+	-- A smaller hit never cuts a bigger one's kick short (a heavy punch felt weak whenever anything else landed).
+	local last = self._kick
+	if last then
+		local share = math.clamp((os.clock() - last.at) / cfg.KickShakeSeconds, 0, 1)
+		if size < last.size * (1 - share) * (1 - share) then
+			return
+		end
+	end
+	self._kick = { size = size, at = os.clock() }
 	local name = "HT_CameraKick"
 	RunService:UnbindFromRenderStep(name)
 	local baseFov = self._baseFov or (camera.FieldOfView - kickFov - dashFov - speedFov)
@@ -376,17 +526,6 @@ function FxController:CameraKick(size: number)
 		kickFov = cfg.KickFovPunch * size * left
 		camera.FieldOfView = baseFov + kickFov + dashFov + speedFov
 	end)
-end
-
--- The floor straight below someone, looking past every fighter and all of this file's own parts.
-local function findFloor(character: Model, root: BasePart, reach: number): RaycastResult?
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
-	local ignore: { Instance } = CollectionService:GetTagged("HT_Combatant")
-	table.insert(ignore, character)
-	params.FilterDescendantsInstances = ignore
-	params.IgnoreWater = true
-	return workspace:Raycast(root.Position, Vector3.new(0, -reach, 0), params)
 end
 
 -- A map's painted ground colours (Config/GroundColours/<map>, generated by design/maps/ground_colours.py from
@@ -672,35 +811,17 @@ function FxController:LaunchTrail(target: Model)
 	end
 end
 
-function FxController:JumpBreak(character: Model, floorReach: number)
-	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart? -- lihfolk-ignore: findfirstchild-chain (a type cast, nil-checked on the next line)
-	if not root then
-		return
-	end
-	local floor = findFloor(character, root, floorReach)
-	local feet = if floor then floor.Position else root.Position - Vector3.yAxis * cfg.FootDrop
-	if floor then
-		breakFloor(floor)
-		if character == Players.LocalPlayer.Character then
-			self:CameraKick(cfg.GroundBreakShake)
-		end
-	end
-	-- The white burst and smoke on the floor it left (Fx/StepBurstFx).
-	StepBurstFx.play(feet + Vector3.yAxis, 0.8)
-	Sfx.play("bump", root, 0, {
-		pitch = if floor then 0.8 else 1.3,
-		volume = if floor then 1 else 0.5,
-	})
-	if floor then
-		Sfx.play("ground_break", root, PITCH_VARY)
-	end
-end
-
 local SWING_RIBBON_LIFE = 0.1 -- seconds each bit of a swing's ribbon lasts (the reference erases it in 4 to 6 frames)
+-- Each body has ONE swing voice: a new swing cuts off what is left of the one before (a punch taken back for an
+-- uppercut or a dash punch, the tail of the string's last swing), as each of the ultimate's punches cuts off the last
+-- (Fx/UltimateFx). The cut is a short fade, not a dead stop, so it never clicks.
+local swingVoices: { [Model]: Sound? } = setmetatable({}, { __mode = "k" }) :: any
+local SWING_CUT_SECONDS = 0.06
 
 --- A swing: its sound, played as soon as the punch starts, and the ribbon its fist or foot leaves in
---- the air (Fx/SwingTrailFx). The spark is kept for punches that land (HitBurst).
-function FxController:Swing(character: Model)
+--- the air (Fx/SwingTrailFx). The spark is kept for punches that land (HitBurst). `weight` (Core/SwingSound) says
+--- which ONE sound it makes (light, finish or heavy); left out, it is a light one.
+function FxController:Swing(character: Model, weight: SwingSound.Weight?)
 	local anim = Knit.GetController("AnimController")
 	-- An M1 of one of the four kits shows its own windup tell and, at the strike, its own swing (Fx/M1/M1Play);
 	-- any other swing (the kits' specials) keeps the old ribbon.
@@ -726,10 +847,24 @@ function FxController:Swing(character: Model)
 	end
 	local root = character:FindFirstChild("HumanoidRootPart")
 	if root then
-		-- Heavy: a low whoosh with a thud in it that peaks as the punch goes active, over the old
-		-- swing's air, pitched down.
-		Sfx.play("swing_heavy", root, PITCH_VARY, { pitch = 0.88, volume = 0.5 })
-		Sfx.play("punch_swing", root, PITCH_VARY, { pitch = 0.85, volume = 0.55 })
+		-- ONE sound per swing (the owner, 2026-12-07: "Yes, one swing"); until then every punch layered both.
+		-- Heavy (the string's last punch, the moves and the skills): the owner's heavy woosh, at the pitch they picked
+		-- it at (it had been played at 0.88). Light (the string's first punches): the old punch swing, as it was,
+		-- until a light swing is picked for it.
+		Sfx.fadeOut(swingVoices[character], SWING_CUT_SECONDS)
+		-- The light swing is the owner's pick at pitch 1 (2026-12-11). The string's last punch plays the same sound at
+		-- pitch 0.85 ("also pretty good, for heavier hitting") and a little louder; the heavy woosh is for the special
+		-- heavy punches only (Core/SwingSound).
+		local voice = if weight == "heavy"
+			then Sfx.play("swing_heavy", root, PITCH_VARY, { volume = 0.5 })
+			elseif weight == "finish" then Sfx.play(
+				"punch_swing",
+				root,
+				PITCH_VARY,
+				{ pitch = 0.85, volume = 0.7 }
+			)
+			else Sfx.play("punch_swing", root, PITCH_VARY, { pitch = 1, volume = 0.55 })
+		swingVoices[character] = voice
 	end
 end
 
@@ -1036,9 +1171,7 @@ function FxController:KnitInit()
 	task.spawn(InfernoFx.preload)
 	task.spawn(FrostFx.preload)
 	task.spawn(BeastFx.preload)
-	task.spawn(DragonFx.preload, (Abilities.KitSwings :: any).Breath.Range)
-	task.spawn(BruiserFx.preload)
-	task.spawn(TricksterFx.preload)
+	-- (the archived Dragon, Bruiser and Trickster effects are made if they are ever needed)
 	task.spawn(SkillFx.preload, Abilities.Cyclone.Range)
 	local made = Instance.new("Folder")
 	made.Name = "HT_Fx"
@@ -1079,10 +1212,20 @@ local function driftSmoke(character: Model)
 		return
 	end
 	local feet = root.Position - Vector3.yAxis * cfg.FootDrop
-	AirFx.puff(feet + Vector3.yAxis * 0.5, -flat.Unit)
+	local puffSize, puffShow = MoveFxScale.ofSpeed(MoveFxConfig, speed)
+	AirFx.puff(feet + Vector3.yAxis * 0.5, -flat.Unit, puffSize, puffShow)
 end
 
 function FxController:KnitStart()
+	do
+		local menu = Knit.GetController("MenuController")
+		FxKit.setFull(menu:GetSetting("effects") ~= false)
+		menu.SettingChanged:Connect(function(id: string, on: boolean)
+			if id == "effects" then
+				FxKit.setFull(on)
+			end
+		end)
+	end
 	-- STUDIO ONLY: the M1 effects' review (design/kits/m1_vfx_blueprint_v1.md section 9.2). Setting the local
 	-- player's attribute HT_M1Preview to "side|step|charge|target|nonce" plays that M1 on our own character exactly as a
 	-- real one goes (the clip, the swing at its strike, the hit on the named model at the strike) without the server.
@@ -1099,8 +1242,14 @@ function FxController:KnitStart()
 				string.match(value, "^([^|]*)|([^|]*)|([^|]*)|?([^|]*)")
 			local anim = Knit.GetController("AnimController")
 			anim:SetCharge(character, tonumber(charge) or 0)
-			anim:PlaySwing(character, side or "Right", nil, tonumber(step))
-			self:Swing(character)
+			-- (an empty field matches as "", not nil)
+			local swingSide = if side and side ~= "" then side else "Right"
+			anim:PlaySwing(character, swingSide, nil, tonumber(step))
+			-- the same one swing sound a real one makes (Core/SwingSound)
+			self:Swing(
+				character,
+				SwingSound.weight(swingSide, tonumber(step), GameConfig.Punch.ComboHits)
+			)
 			local target = targetName
 				and targetName ~= ""
 				and workspace:FindFirstChild(targetName, true)
@@ -1112,8 +1261,8 @@ function FxController:KnitStart()
 				local after = me:GetAttribute("HT_FxFreezeAfter")
 				if type(after) == "number" then
 					task.delay(after, function()
-						local folder = workspace:FindFirstChild("HT_Fx")
-						for _, item in if folder then folder:GetDescendants() else {} do
+						local fxFolder = workspace:FindFirstChild("HT_Fx")
+						for _, item in if fxFolder then fxFolder:GetDescendants() else {} do
 							if item:IsA("ParticleEmitter") then
 								item.TimeScale = 0.001
 							end

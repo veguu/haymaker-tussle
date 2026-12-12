@@ -56,7 +56,7 @@ function PropelService:KnitStart()
 		if
 			last
 			and now - last < cfg.PropelCooldown - GameConfig.Punch.CooldownTolerance
-			and player:GetAttribute("HT_TrainingFree") ~= true -- free practice: no cooldown
+			and player:GetAttribute("HT_NoCooldowns") ~= true -- free practice: no cooldown
 		then
 			return
 		end

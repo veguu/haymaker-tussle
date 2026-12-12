@@ -17,6 +17,7 @@ local Admin = {}
 --   "flag"    a boolean (on or off)
 --   "count"   a whole number from 1 to MaxSpawn
 --   "length"  whole seconds: 0 (no limit) or FightLimit.Min to FightLimit.Max
+--   "text"    a Feel tab set as text, at most MaxText long (Core/Feel reads it and refuses anything it doesn't know)
 --   "id"      a short id (a map id or a spot id): letters, digits, _ and -, 1 to 40 long
 Admin.COMMANDS = {
 	state = "none", -- send me the panel's state
@@ -38,6 +39,7 @@ Admin.COMMANDS = {
 	["self.guard"] = "flag",
 	["self.ignore"] = "flag",
 	["self.teleport"] = "id",
+	["feel.set"] = "text",
 } :: { [string]: string }
 
 export type Spot = { id: string, name: string, x: number, y: number, z: number }
@@ -98,6 +100,11 @@ function Admin.check(cfg: any, name: any, arg: any, count: number): (boolean, an
 			or (arg ~= 0 and (arg < limit.Min or arg > limit.Max))
 		then
 			return false, `{name} needs 0 or {limit.Min} to {limit.Max} seconds`
+		end
+		return true, arg
+	elseif kind == "text" then
+		if type(arg) ~= "string" or #arg > cfg.MaxText then
+			return false, `{name} needs a text of at most {cfg.MaxText}`
 		end
 		return true, arg
 	elseif kind == "id" then

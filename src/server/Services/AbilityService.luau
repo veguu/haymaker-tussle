@@ -199,7 +199,7 @@ function AbilityService:KnitStart()
 		end
 		local now = os.clock()
 		if
-			player:GetAttribute("HT_TrainingFree") ~= true -- free practice: no cooldown
+			player:GetAttribute("HT_NoCooldowns") ~= true -- free practice: no cooldown
 			and not Blink.ready(
 				book.Blink,
 				now,
@@ -220,7 +220,7 @@ function AbilityService:KnitStart()
 		end
 		-- Still recovering from another move (Core/Endlag): no blink to show. Otherwise it starts its own.
 		local endlag = Knit.GetService("EndlagService")
-		if endlag:IsBusy(character, now) then
+		if endlag:IsBusyFor(character, now, "Skill") then -- (a landed punch lets a skill cut its recovery: design/flow-plan.md)
 			return
 		end
 		endlag:Start(character, "Blink", now)
@@ -246,7 +246,7 @@ function AbilityService:KnitStart()
 		end
 		local now = os.clock()
 		if
-			player:GetAttribute("HT_TrainingFree") ~= true
+			player:GetAttribute("HT_NoCooldowns") ~= true
 			and not SkillMove.ready(move, now, lastMove[player], GameConfig.Punch.CooldownTolerance)
 		then
 			return
@@ -260,7 +260,7 @@ function AbilityService:KnitStart()
 			return
 		end
 		local endlag = Knit.GetService("EndlagService")
-		if endlag:IsBusy(character, now) then
+		if endlag:IsBusyFor(character, now, "Skill") then -- (a landed punch lets a skill cut its recovery: design/flow-plan.md)
 			return
 		end
 		endlag:Start(character, skillId, now)

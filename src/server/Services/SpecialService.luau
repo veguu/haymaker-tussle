@@ -11,8 +11,9 @@
 -- A CAST is one use of a special, from its press to the end of its active time. One per fighter.
 --   A COUNTER on any of its hits ends the whole cast: nothing later of it lands (MoveService:Defend calls
 --   Cancel). Hits that already landed stand.
---   An ordinary clean hit on the caster ends it too, EXCEPT while it is `armored` (the Greataxe's chop,
---   once its swing is coming down): that follows through.
+--   An ordinary clean hit on the caster ends it too (first to land wins, Core/Combat.hitCancels), EXCEPT when the
+--   special has ArmoredWindup (Config/CombatConfig.Specials: the heavy ones with a long windup, the Greataxe's Chop and
+--   the Bruiser's Quake): that is hyperarmoured from the press and follows through.
 --   Its OWNER can stop only the Boxer's barrage, between beats (R again, or F), through a short exit recovery.
 --
 --   Barrage     Boxer R      a lane of punch beats; blockable; the last beat launches
@@ -31,11 +32,16 @@ local RunService = game:GetService("RunService")
 
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local Abilities = require(ReplicatedStorage.Shared.Config.Abilities)
+local BombDrop = require(ReplicatedStorage.Shared.Core.BombDrop)
+local Combat = require(ReplicatedStorage.Shared.Core.Combat)
 local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
+local KitThrow = require(ReplicatedStorage.Shared.Core.KitThrow)
 local Moves = require(ReplicatedStorage.Shared.Core.Moves)
+local QShape = require(ReplicatedStorage.Shared.Core.QShape)
 local SkillMove = require(ReplicatedStorage.Shared.Core.SkillMove)
 local Net = require(ReplicatedStorage.Shared.Net)
+local FeelTap = require(ReplicatedStorage.Shared.FeelTap)
 local Combatants = require(script.Parent.Parent.Combatants)
 
 local book: any = Abilities
@@ -47,6 +53,8 @@ local MOVE_LATENCY = 0.12 -- how long after a client's own move this server sees
 local BODY_LAG = 0.25 -- how much later still it can see that body on a slow frame rate or line (measured 2026-12-02: up to 0.3)
 local BLINK_ARRIVE_WAIT = 0.6 -- the longest the blink cut waits to see the body arrive
 local BLINK_SETTLE = 0.12 -- no new position for this long: the blink has arrived
+local RUN_SETS_OFF = 0.6 -- the longest a T run's sweep waits to see the body set off (setsOff)
+local CARRY_WAIT = 0.7 -- the longest the Claw Drag's client waits a step behind its catch (SpecialController's CARRY_WAIT)
 
 local SpecialService = Knit.CreateService({
 	Name = "SpecialService",
@@ -56,7 +64,8 @@ type Cast = {
 	id: string,
 	player: Player,
 	cancelled: boolean,
-	armored: boolean, -- an ordinary hit on the caster does not end it
+	armored: boolean, -- an ordinary hit on the caster does not end it (its ArmoredWindup, from the press)
+	pressedAt: number, -- when the server took the press
 	beatsOpen: boolean, -- its owner may stop it now
 	from: Vector3?, -- where the body was at the press (the remade kits' blasts and traps)
 	evading: boolean?, -- the Trickster's Feint is open: the next hit on it is evaded
@@ -85,6 +94,24 @@ local function rushing(model: Model, untilAt: number, speed: number): boolean
 		or (now < untilAt + BODY_LAG and flatVelocity(model).Magnitude > speed * 0.5)
 end
 
+-- A run the client moves (the kits' T runs) shows up here late: its startup, then the body's own lag (measured in
+-- play 2026-12-07: the Beast's run first seen moving half a second after the cast began, after a window timed from
+-- the cast had closed). Waits until this server sees the body leave `from`, at most `cap` seconds.
+local function setsOff(model: Model, from: Vector3, cap: number)
+	local untilAt = os.clock() + cap
+	while os.clock() < untilAt do
+		local root = Combatants.rootOf(model)
+		if not root then
+			return
+		end
+		local moved = Vector3.new(root.Position.X - from.X, 0, root.Position.Z - from.Z)
+		if moved.Magnitude > 1 then
+			return
+		end
+		RunService.Heartbeat:Wait()
+	end
+end
+
 local casts: { [Model]: Cast } = {}
 -- Released projectiles, walls, whirlwinds and traps still running after their thrower was freed (detach): a counter
 -- on the thrower still ends them.
@@ -95,6 +122,9 @@ local lastRequest: { [Player]: number } = {}
 local function trace(message: string)
 	if workspace:GetAttribute("HaymakerCombatDebug") then
 		print(`[Combat] {message}`)
+	end
+	if FeelTap.on then
+		FeelTap.note("trace", message) -- the feel recorder keeps these lines (FeelLogService)
 	end
 end
 
@@ -128,13 +158,25 @@ local function covered(from: Vector3, to: Vector3): boolean
 	return workspace:Raycast(from, to - from, solidParams()) ~= nil
 end
 
--- Every other fighter with a body, and where it is.
-local function others(character: Model): { { model: Model, at: Vector3 } }
+-- Every other fighter with a body, and where it is. `asSeen`: where `character`'s player SAW them when they struck,
+-- the same capped look back an M1 gets. For strikes from the body; a projectile, a trap or a wave is dodged where it is.
+local function others(character: Model, asSeen: boolean?): { { model: Model, at: Vector3 } }
 	local list = {}
+	local punchCfg = GameConfig.Punch
+	local player = if asSeen then Combatants.playerOf(character) else nil
+	local rewind = if player
+		then math.clamp(
+			player:GetNetworkPing() + punchCfg.InterpolationSeconds,
+			0,
+			punchCfg.MaxRewindSeconds
+		)
+		else 0
+	local audit = if rewind > 0 then Knit.GetService("SpeedAuditService") else nil
 	for _, model in Combatants.all() do
 		local root = model ~= character and Combatants.rootOf(model)
 		if root then
-			table.insert(list, { model = model, at = root.Position })
+			local at = if audit then audit:PositionAt(model, rewind) else nil
+			table.insert(list, { model = model, at = at or root.Position })
 		end
 	end
 	return list
@@ -161,17 +203,22 @@ function SpecialService:Cancel(character: Model, why: string?)
 	-- not an ordinary hit on the thrower: a released projectile is on its own)
 	if why == nil or why == "cancelled" then
 		for released, owner in loose do
-			if owner == character then
+			if owner == character and not released.cancelled then
 				released.cancelled = true
+				-- The Trickster's bombs are drawn on every screen until they go off: tell them the rest are defused, or
+				-- every client would still show them blowing up and hitting nobody.
+				if released.id == "FlipTrap" then
+					self._ended:FireAllClients(character, released.id, "defused")
+				end
 			end
 		end
 	end
 end
 
---- An ordinary clean hit landed on this fighter: their cast ends, unless it is in a committed swing.
+--- An ordinary clean hit landed on this fighter: their cast ends, unless it is hyperarmoured (ArmoredWindup).
 function SpecialService:Interrupted(character: Model)
 	local cast = casts[character]
-	if cast and not cast.armored then
+	if cast and Combat.hitCancels(cast.pressedAt, os.clock(), false, cast.armored) then
 		self:Cancel(character, "interrupted")
 	end
 end
@@ -273,19 +320,28 @@ function SpecialService:KnitStart()
 			cast.beatsOpen = false
 			local look = flatLook(character)
 			local last = beat == cfg.Beats
-			for _, other in others(character) do
+			-- (the beats walk them back along the lane, so the last one reaches a little further)
+			local length = if last then cfg.Length + cfg.LastReachExtra else cfg.Length
+			for _, other in others(character, true) do
 				local offset = other.at - root.Position
 				local along = offset.X * look.X + offset.Z * look.Z
 				local side = math.abs(offset.X * -look.Z + offset.Z * look.X)
 				if
 					along >= 0
-					and along <= cfg.Length
+					and along <= length
 					and side <= cfg.HalfWidth
 					and math.abs(offset.Y) <= cfg.Tall
 					and not covered(root.Position, other.at)
 				then
 					strike(cast, character, other.model, look, {
-						launch = if last then cfg.LastLaunch else 0,
+						-- every beat but the last tops them up to DragPush back along the lane
+						launch = if last
+							then cfg.LastLaunch
+							else math.max(
+								cfg.DragPush - math.max(flatVelocity(other.model):Dot(look), 0),
+								0
+							),
+						up = if last then cfg.LastUp else 0,
 						hitstun = if last then cfg.LastHitstun else cfg.Hitstun,
 						stagger = if last then cfg.LastStagger else cfg.Stagger,
 						gain = cfg.Gain,
@@ -305,7 +361,6 @@ function SpecialService:KnitStart()
 		if not hold(cast, character, cfg.Startup) then
 			return
 		end
-		cast.armored = true -- the committed striking beat can't be flinched out of by a light hit
 		-- (measured 2026-12-02: the run takes longer than MaxSeconds to get up to speed, and a long one was seen here
 		-- after the wait had ended, so the punch landed on screen and did nothing)
 		local untilAt = os.clock() + cfg.MaxSeconds + MOVE_LATENCY + GUT_RUN_SLACK
@@ -315,7 +370,7 @@ function SpecialService:KnitStart()
 				return
 			end
 			local look = flatLook(character)
-			for _, other in others(character) do
+			for _, other in others(character, true) do
 				local offset = other.at - root.Position
 				local flat = Vector3.new(offset.X, 0, offset.Z)
 				if
@@ -422,7 +477,7 @@ function SpecialService:KnitStart()
 			return
 		end
 		local look = flatLook(character)
-		for _, other in others(character) do
+		for _, other in others(character, true) do
 			local offset = other.at - root.Position
 			if
 				SkillMove.inFan(
@@ -556,13 +611,12 @@ function SpecialService:KnitStart()
 		end
 	end
 
-	-- GREATAXE R. A readable overhead hold (an ordinary hit interrupts it there), then a committed stroke:
-	-- its owner can't stop it and light hits don't. A direct hit breaks an ordinary block.
+	-- GREATAXE R. A readable overhead hold, then a committed stroke: hyperarmoured from the press (ArmoredWindup), so
+	-- neither its owner nor an ordinary hit stops it. A direct hit breaks an ordinary block.
 	run.Chop = function(cast, character, _flat, _aim, cfg)
 		if not hold(cast, character, cfg.Startup) then
 			return
 		end
-		cast.armored = true
 		local struck: { [Model]: boolean } = {}
 		local untilAt = os.clock() + cfg.Active
 		while os.clock() < untilAt and live(cast, character) do
@@ -571,7 +625,7 @@ function SpecialService:KnitStart()
 				return
 			end
 			local look = flatLook(character)
-			for _, other in others(character) do
+			for _, other in others(character, true) do
 				local offset = other.at - root.Position
 				if
 					not struck[other.model]
@@ -607,7 +661,6 @@ function SpecialService:KnitStart()
 		if not hold(cast, character, cfg.Startup) then
 			return
 		end
-		cast.armored = true
 		local thrown: { [Model]: boolean } = {}
 		local untilAt = os.clock() + cfg.Seconds + MOVE_LATENCY
 		while os.clock() < untilAt and live(cast, character) do
@@ -615,7 +668,7 @@ function SpecialService:KnitStart()
 			if not root then
 				return
 			end
-			for _, other in others(character) do
+			for _, other in others(character, true) do
 				local offset = other.at - root.Position
 				local flat = Vector3.new(offset.X, 0, offset.Z)
 				if
@@ -773,10 +826,6 @@ function SpecialService:KnitStart()
 		end
 	end
 
-	local function onFloor(root: BasePart): boolean
-		return workspace:Raycast(root.Position, Vector3.new(0, -4, 0), solidParams()) ~= nil
-	end
-
 	-- INFERNO R. A fire ball down the facing; it bursts on the first fighter or solid thing, or at its range.
 	run.Fireball = function(cast, character, _flat, _aim, cfg)
 		if not hold(cast, character, cfg.Startup) then
@@ -788,6 +837,7 @@ function SpecialService:KnitStart()
 		end
 		local dir = flatLook(character)
 		detach(cast, character)
+		local thrownFrom = root.Position
 		local at = root.Position + Vector3.new(0, 1, 0) + dir * 2
 		local travelled = 0
 		local burst = at
@@ -818,7 +868,9 @@ function SpecialService:KnitStart()
 			return
 		end
 		for _, hit in around(character, burst, cfg.Blast, cfg.Tall) do
-			strike(cast, character, hit.model, if hit.gap > 0.5 then hit.out else dir, {
+			-- away from the Inferno, not out from the blast (a fighter short of it is not thrown back at them)
+			local x, z = KitThrow.away(thrownFrom.X, thrownFrom.Z, hit.at.X, hit.at.Z, dir.X, dir.Z)
+			strike(cast, character, hit.model, Vector3.new(x, 0, z), {
 				launch = cfg.Launch,
 				up = cfg.Up,
 				hitstun = cfg.Hitstun,
@@ -828,20 +880,46 @@ function SpecialService:KnitStart()
 		end
 	end
 
-	-- INFERNO T. The leap is the client's; the blast is where the feet were at the press.
+	-- INFERNO T, the Jet Dash. The run is the client's; everyone it passes is shoved aside, away from its path, once.
 	run.Combust = function(cast, character, _flat, _aim, cfg)
 		if not hold(cast, character, cfg.Startup) then
 			return
 		end
-		local centre = cast.from or (Combatants.rootOf(character) :: BasePart).Position
-		for _, hit in around(character, centre, cfg.Radius, cfg.Tall) do
-			strike(cast, character, hit.model, hit.out, {
-				launch = cfg.Launch,
-				up = cfg.Lift,
-				hitstun = cfg.Hitstun,
-				stagger = cfg.Stagger,
-				gain = cfg.Gain,
-			})
+		local shoved: { [Model]: boolean } = {}
+		local last = cast.from or (Combatants.rootOf(character) :: BasePart).Position
+		setsOff(character, last, RUN_SETS_OFF)
+		local seconds = QShape.seconds(cfg)
+		local untilAt = os.clock() + seconds + MOVE_LATENCY
+		local average = QShape.distance(cfg) / seconds
+		while rushing(character, untilAt, average) and live(cast, character) do
+			local root = Combatants.rootOf(character)
+			if not root then
+				return
+			end
+			local here = root.Position
+			local path = passed(character, last, here, cfg.Radius, cfg.Tall)
+			last = here
+			-- the jet builds: a late pass shoves harder (measured here, from the body's own speed)
+			local launch = QShape.shove(
+				cfg.Launch,
+				flatVelocity(character).Magnitude,
+				cfg.ShoveRef,
+				cfg.ShoveLeast,
+				cfg.ShoveMost
+			)
+			for _, hit in path do
+				if not shoved[hit.model] and combat:CanFight(character, hit.model) then
+					shoved[hit.model] = true
+					strike(cast, character, hit.model, hit.out, {
+						launch = launch,
+						up = cfg.Lift,
+						hitstun = cfg.Hitstun,
+						stagger = cfg.Stagger,
+						gain = cfg.Gain,
+					})
+				end
+			end
+			RunService.Heartbeat:Wait()
 		end
 	end
 
@@ -978,8 +1056,12 @@ function SpecialService:KnitStart()
 		if cast.cancelled then
 			return
 		end
+		-- flung away from the Tempest (where it stands now, or where it cast from), never back over its head
+		local tempest = Combatants.rootOf(character)
+		local from = if tempest then tempest.Position else root.Position
 		for _, hit in around(character, centre, cfg.Radius + 1, cfg.Tall) do
-			strike(cast, character, hit.model, if hit.gap > 0.5 then hit.out else dir, {
+			local x, z = KitThrow.away(from.X, from.Z, hit.at.X, hit.at.Z, dir.X, dir.Z)
+			strike(cast, character, hit.model, Vector3.new(x, 0, z), {
 				launch = cfg.LastLaunch,
 				up = cfg.LastUp,
 				hitstun = cfg.LastHitstun,
@@ -1013,70 +1095,112 @@ function SpecialService:KnitStart()
 		end
 	end
 
-	-- TRICKSTER R. An open stance; the first hit on it is evaded (Evade), then the backfist from behind.
+	-- TRICKSTER R, the Afterimage strike. After the taunt, the nearest fighter within Reach in a Degrees fan ahead
+	-- is the target: every client sees the afterimage pop (the "evaded" message, its name kept from the old counter)
+	-- and the Trickster's own client blinks it Behind studs past them; Punish seconds later the backfist throws them
+	-- back the way the Trickster came, through the afterimage. Nobody in front: a whiff.
 	run.Feint = function(cast, character, _flat, _aim, cfg)
-		if not hold(cast, character, cfg.Startup) then
+		if not hold(cast, character, cfg.Startup + cfg.Window) then
 			return
 		end
-		cast.evading = true
-		local untilAt = os.clock() + cfg.Window
-		while os.clock() < untilAt and live(cast, character) and cast.evaded == nil do
-			RunService.Heartbeat:Wait()
-		end
-		cast.evading = false
-		local attacker = cast.evaded
-		if not attacker or not live(cast, character) then
+		local root = Combatants.rootOf(character)
+		if not root then
 			return
 		end
-		cast.armored = true
-		-- The Trickster's own client blinks it behind the attacker (SpecialController); the backfist follows.
-		self._ended:FireAllClients(character, cast.id, "evaded", attacker)
+		local look = flatLook(character)
+		local target: Model? = nil
+		local nearest = math.huge
+		for _, other in others(character, true) do
+			local offset = other.at - root.Position
+			local gap = Vector3.new(offset.X, 0, offset.Z).Magnitude
+			if
+				gap < nearest
+				and SkillMove.inFan(
+					cfg.Reach,
+					cfg.Degrees,
+					cfg.Tall,
+					look.X,
+					look.Z,
+					offset.X,
+					offset.Y,
+					offset.Z
+				)
+				and combat:CanFight(character, other.model)
+				and not covered(root.Position, other.at)
+			then
+				target, nearest = other.model, gap
+			end
+		end
+		if not target then
+			return
+		end
+		local origin = root.Position
+		self._ended:FireAllClients(character, cast.id, "evaded", target)
 		task.wait(cfg.Punish + MOVE_LATENCY)
-		local theirs = Combatants.rootOf(attacker)
-		if not theirs or not Combatants.isAlive(attacker) or not Combatants.isAlive(character) then
+		local theirs = Combatants.rootOf(target)
+		if not theirs or not Combatants.isAlive(target) or not live(cast, character) then
 			return
 		end
-		local look = Vector3.new(theirs.CFrame.LookVector.X, 0, theirs.CFrame.LookVector.Z)
-		strike(
-			cast,
-			character,
-			attacker,
-			if look.Magnitude > 0.01 then look.Unit else flatLook(character),
-			{
-				launch = cfg.Launch,
-				up = cfg.Up,
-				hitstun = cfg.Hitstun,
-				stagger = cfg.Stagger,
-				gain = cfg.Gain,
-			}
+		-- back toward where the Trickster stood, and on past it
+		local x, z = KitThrow.away(
+			theirs.Position.X,
+			theirs.Position.Z,
+			origin.X,
+			origin.Z,
+			-look.X,
+			-look.Z
 		)
+		strike(cast, character, target, Vector3.new(x, 0, z), {
+			launch = cfg.Launch,
+			up = cfg.Up,
+			hitstun = cfg.Hitstun,
+			stagger = cfg.Stagger,
+			gain = cfg.Gain,
+		})
 	end
 
-	-- TRICKSTER T. The flip is the client's; firecrackers pop where it took off.
+	-- TRICKSTER T. The roll is the client's; bombs drop where it set off and go off one after another (Core/BombDrop:
+	-- where they fall and when, the same rule every client draws them with).
 	run.FlipTrap = function(cast, character, _flat, _aim, cfg)
-		local spot = cast.from
-		if not spot or not hold(cast, character, cfg.Startup) then
+		local from = cast.from
+		local pressed = os.clock()
+		-- the dive dodges every hit in the middle of the roll (timed from the press, as the client's roll is)
+		combat:Dodge(character, cfg.DodgeFrom, cfg.DodgeSeconds)
+		if not from or not hold(cast, character, cfg.Startup) then
 			return
 		end
 		detach(cast, character)
 		-- The trap is on its own once laid: only a counter (which cancels the cast) defuses it.
-		task.wait(cfg.Fuse)
-		for pop = 1, cfg.Pops do
+		local bombs = cfg.Bombs
+		local floor = workspace:Raycast(
+			from + Vector3.yAxis * 2,
+			Vector3.new(0, -bombs.FloorReach, 0),
+			solidParams()
+		)
+		local floorY = if floor then floor.Position.Y else nil
+		for index = 1, cfg.Pops do
+			task.wait(math.max(pressed + BombDrop.bangAt(cfg, index) - os.clock(), 0))
 			if cast.cancelled then
 				return
 			end
-			local last = pop == cfg.Pops
-			for _, hit in around(character, spot, cfg.Radius, cfg.Tall) do
-				strike(cast, character, hit.model, hit.out, {
-					launch = if last then cfg.LastLaunch else 0,
-					up = if last then cfg.LastUp else 0,
-					hitstun = if last then cfg.LastHitstun else cfg.Hitstun,
-					stagger = if last then cfg.LastStagger else cfg.Stagger,
-					gain = cfg.Gain,
-				})
-			end
-			if not last then
-				task.wait(cfg.PopSeconds)
+			local last = index == cfg.Pops
+			local centre = Vector3.new(
+				from.X,
+				BombDrop.blastY(cfg, index, from.Y, floorY, workspace.Gravity),
+				from.Z
+			)
+			for _, hit in around(character, centre, cfg.Radius, cfg.Tall) do
+				if not covered(centre, hit.at) then
+					strike(cast, character, hit.model, hit.out, {
+						launch = if last then cfg.LastLaunch else 0,
+						up = if last then cfg.LastUp else 0,
+						hitstun = if last then cfg.LastHitstun else cfg.Hitstun,
+						stagger = if last then cfg.LastStagger else cfg.Stagger,
+						gain = cfg.Gain,
+						-- the blast is its hit on screen: no punch burst or punch sound on top (plan section 5)
+						ownHit = true,
+					})
+				end
 			end
 		end
 	end
@@ -1138,36 +1262,93 @@ function SpecialService:KnitStart()
 		end
 	end
 
-	-- BEAST T. The leap is the client's; when the body comes down, everyone under it is crushed.
+	-- BEAST T, the Claw Drag. The run is the client's; the first fighter met ahead is raked and carried along with
+	-- the Beast to the end of it, then thrown on.
 	run.BeastLeap = function(cast, character, _flat, _aim, cfg)
 		if not hold(cast, character, cfg.Startup) then
 			return
 		end
-		local root = Combatants.rootOf(character)
-		if not root then
-			return
-		end
-		local wasUp = false
-		local deadline = os.clock() + cfg.WatchSeconds
-		while os.clock() < deadline do
-			RunService.Heartbeat:Wait()
-			if not live(cast, character) then
+		local runs = QShape.seconds(cfg)
+		local average = QShape.distance(cfg) / runs
+		local carried: Model? = nil
+		local last = cast.from or (Combatants.rootOf(character) :: BasePart).Position
+		setsOff(character, last, RUN_SETS_OFF)
+		local setOff = os.clock()
+		local untilAt = setOff + runs + MOVE_LATENCY
+		-- The keys aim the drag (backwards too) while the body may still face the old way: the drag goes the way the
+		-- body travels, the facing only before it has moved.
+		local way = flatLook(character)
+		while rushing(character, untilAt, average) and live(cast, character) and not carried do
+			local root = Combatants.rootOf(character)
+			if not root then
 				return
 			end
-			local grounded = onFloor(root)
-			if not grounded then
-				wasUp = true
-			elseif wasUp then
+			local here = root.Position
+			local start = last
+			last = here
+			local moved = Vector3.new(here.X - start.X, 0, here.Z - start.Z)
+			if moved.Magnitude > 0.05 then
+				way = moved.Unit
+			end
+			local look = way
+			for _, hit in passed(character, start, here, cfg.Contact, 6) do
+				if (hit.at - start):Dot(look) > 0 and combat:CanFight(character, hit.model) then
+					local result = shove(cast, character, hit.model, look * average, {
+						hitstun = runs + 0.2,
+						stagger = cfg.Stagger / 2,
+						gain = cfg.Gain / 2,
+					})
+					if result == "hit" or result == "break" then
+						carried = hit.model
+					end
+					break
+				end
+			end
+			RunService.Heartbeat:Wait()
+		end
+		if not carried then
+			return
+		end
+		-- Carried: kept a step ahead of the Beast at the Beast's own speed, so each bite shoves it on, until the drag
+		-- is over, then thrown on. The Beast's client waits a step behind until it sees the carry, and its surges wait
+		-- with it (MovementController): the time it stood still is added to the drag here, up to CARRY_WAIT.
+		local still = 0
+		local stepAt = os.clock()
+		while
+			os.clock() < untilAt + math.min(still, CARRY_WAIT)
+			and live(cast, character)
+			and Combatants.isAlive(carried)
+		do
+			local look = way
+			local beastRoot = Combatants.rootOf(character)
+			local caughtRoot = Combatants.rootOf(carried)
+			if not beastRoot or not caughtRoot then
+				break
+			end
+			local now = os.clock()
+			local beastSpeed = math.max(flatVelocity(character):Dot(look), 0)
+			if beastSpeed < 5 then
+				still += now - stepAt
+			end
+			stepAt = now
+			local gap = (caughtRoot.Position - beastRoot.Position):Dot(look)
+			local catchUp = math.clamp((cfg.CarryGap - gap) * cfg.CarryCatchUp, -cfg.Low, cfg.Low)
+			-- never slower than the pace between bites: the Beast's client sees it late and waits a step behind where
+			-- it saw it, so a catch that stopped for a still Beast stalled the drag in pulses (measured in play
+			-- 2026-12-07: 14 studs in 2 s)
+			local pace = math.clamp(beastSpeed + catchUp, cfg.Low, cfg.Peak)
+			local need = look * pace - flatVelocity(carried)
+			if need.Magnitude > 2 then
+				knockback:Launch(carried, need.X, need.Z, 0, 0)
+			end
+			if not hold(cast, character, cfg.CarryEvery) then
 				break
 			end
 		end
-		if not wasUp or not canAct(character) then
-			return
-		end
-		cast.armored = true
-		for _, hit in around(character, root.Position, cfg.Radius, cfg.Tall) do
-			strike(cast, character, hit.model, hit.out, {
-				launch = cfg.Launch,
+		if Combatants.isAlive(carried) and not cast.cancelled then
+			local look = way
+			strike(cast, character, carried, look, {
+				launch = math.max(cfg.Launch - math.max(flatVelocity(carried):Dot(look), 0), 15),
 				up = cfg.Lift,
 				hitstun = cfg.Hitstun,
 				stagger = cfg.Stagger,
@@ -1188,7 +1369,7 @@ function SpecialService:KnitStart()
 				return
 			end
 			local look = flatLook(character)
-			for _, other in others(character) do
+			for _, other in others(character, true) do
 				local offset = other.at - root.Position
 				local along = offset.X * look.X + offset.Z * look.Z
 				local side = math.abs(offset.X * -look.Z + offset.Z * look.X)
@@ -1219,9 +1400,42 @@ function SpecialService:KnitStart()
 				return
 			end
 		end
+		-- The last gout: whoever the breath has been pushing is thrown on (each once). The push itself carries them
+		-- past the cone's end by now, so the gout reaches LastReach down the same lane (measured in play 2026-12-07:
+		-- a fighter pushed from 8 studs was about 29 out when the ticks ended).
+		local root = Combatants.rootOf(character)
+		if not root or not canAct(character) then
+			return
+		end
+		local look = flatLook(character)
+		for _, other in others(character, true) do
+			local offset = other.at - root.Position
+			local along = offset.X * look.X + offset.Z * look.Z
+			local side = math.abs(offset.X * -look.Z + offset.Z * look.X)
+			if
+				ticks[other.model] ~= nil
+				and along >= 0
+				and along <= cfg.LastReach
+				and side <= cfg.EndWidth
+				and math.abs(offset.Y) <= cfg.Tall
+				and not covered(root.Position, other.at)
+			then
+				strike(cast, character, other.model, look, {
+					launch = math.max(
+						cfg.LastLaunch - math.max(flatVelocity(other.model):Dot(look), 0),
+						20
+					),
+					up = cfg.LastUp,
+					hitstun = cfg.LastHitstun,
+					stagger = cfg.LastStagger,
+					gain = cfg.Gain,
+				})
+			end
+		end
 	end
 
-	-- DRAGON T. The wingbeat is the client's; its downdraft slams everyone below to the floor.
+	-- DRAGON T. The forward wingbeat is the client's run; its gust shoves everyone near where it beat, behind or
+	-- beside the way it went, away from that spot.
 	run.Wingbeat = function(cast, character, _flat, _aim, cfg)
 		if not hold(cast, character, cfg.Startup) then
 			return
@@ -1230,19 +1444,29 @@ function SpecialService:KnitStart()
 		if not root then
 			return
 		end
-		for _, other in others(character) do
-			local offset = other.at - root.Position
-			local flat = Vector3.new(offset.X, 0, offset.Z)
-			if flat.Magnitude <= cfg.Radius and offset.Y <= 1 and offset.Y >= -cfg.Depth then
-				local result = strike(cast, character, other.model, flatLook(character), {
-					launch = 0,
+		local from = cast.from or root.Position
+		-- the way it went: read off the body once it has moved (this server sees the run late)
+		local way = flatLook(character)
+		local deadline = os.clock() + MOVE_LATENCY + 0.1
+		while os.clock() < deadline do
+			RunService.Heartbeat:Wait()
+			if not live(cast, character) then
+				return
+			end
+			local moved = Vector3.new(root.Position.X - from.X, 0, root.Position.Z - from.Z)
+			if moved.Magnitude > 2 then
+				way = moved.Unit
+				break
+			end
+		end
+		for _, hit in around(character, from, cfg.Radius, cfg.Tall) do
+			if (hit.at - from):Dot(way) <= 1 then
+				strike(cast, character, hit.model, hit.out, {
+					launch = cfg.Launch,
 					hitstun = cfg.Hitstun,
 					stagger = cfg.Stagger,
 					gain = cfg.Gain,
 				})
-				if result == "hit" or result == "break" then
-					knockback:Launch(other.model, 0, 0, -cfg.Down, -cfg.Down)
-				end
 			end
 		end
 	end
@@ -1256,7 +1480,6 @@ function SpecialService:KnitStart()
 		if not root then
 			return
 		end
-		cast.armored = true
 		local centre = root.Position
 		local thrown: { [Model]: boolean } = {}
 		local started = os.clock()
@@ -1298,11 +1521,13 @@ function SpecialService:KnitStart()
 
 	-- BRUISER T. The charge is the client's; the first fighter met is carried on the shoulder and dumped.
 	run.Tackle = function(cast, character, _flat, _aim, cfg)
-		Knit.GetService("AbilityService"):GiveArmor(character, cfg.ArmorSeconds, cfg.ArmorShare)
+		-- (its knock-back armour only with ArmoredWindup on: the owner, 2026-12-11)
+		if cast.armored then
+			Knit.GetService("AbilityService"):GiveArmor(character, cfg.ArmorSeconds, cfg.ArmorShare)
+		end
 		if not hold(cast, character, cfg.Startup) then
 			return
 		end
-		cast.armored = true
 		local startedAt = os.clock()
 		local untilAt = startedAt + cfg.Seconds + MOVE_LATENCY
 		local carried: Model? = nil
@@ -1401,11 +1626,13 @@ function SpecialService:KnitStart()
 			end
 			return
 		end
+		-- Turned down: their client already started it and its cooldown, so it is told to take both back.
 		if
 			not canAct(character)
 			or character:GetAttribute("HT_Blocking") ~= nil
 			or endlag:IsBusy(character, now)
 		then
+			self._ended:FireClient(player, character, id, "refused")
 			return
 		end
 		local used = lastUse[player]
@@ -1414,10 +1641,11 @@ function SpecialService:KnitStart()
 			lastUse[player] = used
 		end
 		if
-			player:GetAttribute("HT_TrainingFree") ~= true
+			player:GetAttribute("HT_NoCooldowns") ~= true
 			and now - (used[id] or -math.huge)
 				< cfg.Cooldown - GameConfig.Punch.CooldownTolerance
 		then
+			self._ended:FireClient(player, character, id, "refused")
 			return
 		end
 		used[id] = now
@@ -1438,7 +1666,8 @@ function SpecialService:KnitStart()
 			id = id,
 			player = player,
 			cancelled = false,
-			armored = false,
+			armored = cfg.ArmoredWindup == true,
+			pressedAt = now,
 			beatsOpen = false,
 			from = (Combatants.rootOf(character) :: BasePart).Position,
 		}

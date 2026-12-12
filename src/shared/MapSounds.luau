@@ -4,10 +4,12 @@
 -- Shared/MapExtras makes one with the map and steps it with the map's life clock, so the sounds keep time with what
 -- moves: a cue fires when the clock passes its frame, the dragon's sounds ride with the dragon (its root node's pose,
 -- Core/LifeTracks), and a "pass" fires when the dragon crosses a source's bearing. Reduced Motion slows the life clock,
--- and the sounds with it. Cosmetic only: sounds hang on Attachments in Terrain on this client, nothing is sent anywhere,
+-- and the sounds with it (never the map's theme, `music`, which follows the round). Cosmetic only: sounds hang on Attachments in Terrain on this client, nothing is sent anywhere,
 -- and a missing piece is skipped, never an error.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local SoundService = game:GetService("SoundService")
+local TweenService = game:GetService("TweenService")
 
 local Core = require(script.Parent.Core.MapSounds)
 local LifeTracks = require(script.Parent.Core.LifeTracks)
@@ -66,6 +68,74 @@ function MapSounds.new(model: Model, cfg: any, touch: boolean): Sounds?
 			s.TimePosition = b.start or 0
 			s:Play()
 		end
+	end
+
+	-- the map's theme (`music`; allowed since 2026-12-11): heard everywhere, not placed in the world. It follows the round:
+	-- from the start on FIGHT, rising over `rise` seconds, out over `fall` seconds when the fight is over (Core.musicOn);
+	-- `when = "always"` (the lobby) plays the whole time the map is up. A map with music and no cues needs no `fps`/`loop`.
+	local music: Sound? = nil
+	local musicFall = 1.5
+	local musicTween: Tween? = nil
+	local phaseWatch: RBXScriptConnection? = nil
+	local m = d.music
+	if type(m) == "table" and m.id then
+		local s = Instance.new("Sound")
+		s.Name = "HT_MapMusic_" .. tostring(m.name or "Theme")
+		s.SoundId = "rbxassetid://" .. tostring(m.id)
+		s.Volume = 0
+		s.Looped = true
+		if m.loopEnd then
+			s.PlaybackRegionsEnabled = true
+			s.LoopRegion = NumberRange.new(0, m.loopEnd)
+		end
+		s.Parent = SoundService
+		music = s
+		musicFall = m.fall or 1.5
+		local playing = false
+		local function fade(to: number, seconds: number, after: (() -> ())?)
+			if musicTween then
+				musicTween:Cancel()
+			end
+			local tw = TweenService:Create(
+				s,
+				TweenInfo.new(seconds, Enum.EasingStyle.Sine, Enum.EasingDirection.Out),
+				{ Volume = to }
+			)
+			musicTween = tw
+			if after then
+				tw.Completed:Connect(function(state: Enum.PlaybackState)
+					if state == Enum.PlaybackState.Completed then
+						after()
+					end
+				end)
+			end
+			tw:Play()
+		end
+		local function follow(phase: any)
+			local want = Core.musicOn(phase, m.when)
+			if want and not playing then
+				playing = true
+				s.TimePosition = 0
+				s.Volume = 0
+				s:Play()
+				fade(m.volume, m.rise or 2.5, nil)
+			elseif not want and playing then
+				playing = false
+				fade(0, m.fall or 1.5, function()
+					s:Stop()
+				end)
+			end
+		end
+		task.spawn(function()
+			local state = ReplicatedStorage:WaitForChild("HT_RoundState", 10)
+			if not state or music ~= s then
+				return -- no round state, or the map went away while waiting
+			end
+			phaseWatch = state:GetAttributeChangedSignal("Phase"):Connect(function()
+				follow(state:GetAttribute("Phase"))
+			end)
+			follow(state:GetAttribute("Phase"))
+		end)
 	end
 
 	-- the dragon's root node, for the sounds that ride with it and the passes
@@ -128,6 +198,9 @@ function MapSounds.new(model: Model, cfg: any, touch: boolean): Sounds?
 	end
 
 	function self.step(_self: Sounds, clock: number)
+		if not (fps and loop) then
+			return -- a map with music only (no clock-timed cues)
+		end
 		local u = (clock * fps) % loop
 		local az: number? = nil
 		if dragonNode then
@@ -140,10 +213,13 @@ function MapSounds.new(model: Model, cfg: any, touch: boolean): Sounds?
 			end
 			az = Core.bearing(x, z)
 		end
-		if prevU then
+		do
 			for _, c in cues do
 				for _, f in c.frames do
-					if Core.crossed(prevU :: number, u, f, loop) then
+					local due = if prevU
+						then Core.crossed(prevU :: number, u, f, loop)
+						else Core.entered(u, f, loop)
+					if due then
 						fire(c.sound, c.cut)
 						break
 					end
@@ -168,6 +244,28 @@ function MapSounds.new(model: Model, cfg: any, touch: boolean): Sounds?
 	end
 
 	function self.destroy(_self: Sounds)
+		if phaseWatch then
+			phaseWatch:Disconnect()
+			phaseWatch = nil
+		end
+		if musicTween then
+			musicTween:Cancel()
+			musicTween = nil
+		end
+		if music then
+			-- the map is going: its music fades out rather than stopping dead (the Sound lives in SoundService)
+			local s = music
+			music = nil
+			if s.IsPlaying and s.Volume > 0 then
+				local tw = TweenService:Create(s, TweenInfo.new(musicFall), { Volume = 0 })
+				tw.Completed:Connect(function()
+					s:Destroy()
+				end)
+				tw:Play()
+			else
+				s:Destroy()
+			end
+		end
 		for _, a in made do
 			a:Destroy()
 		end

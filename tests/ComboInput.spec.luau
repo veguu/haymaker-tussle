@@ -1,6 +1,7 @@
 --!strict
--- The rework's key rules (design/combat-rework-prompt.md, section 6): which move four keys make, in which
--- order, exactly once. Spec files are required BY the runner: paths are relative to tests/.
+-- The key rules (design/flow-plan.md, agreed 2026-12-06): every move goes off on the press, and a combined move
+-- is a second key upgrading the first key's young move. Spec files are required BY the runner: paths are
+-- relative to tests/.
 local ComboInput = require("../src/shared/Core/ComboInput")
 local CombatConfig = require("../src/shared/Config/CombatConfig")
 
@@ -15,8 +16,14 @@ local LAUNCHED: ComboInput.Context =
 	{ grounded = false, moving = true, selfAir = false, canAct = true }
 local STUNNED: ComboInput.Context =
 	{ grounded = true, moving = false, selfAir = false, canAct = false }
+local PUNCHING: ComboInput.Context =
+	{ grounded = true, moving = false, selfAir = false, canAct = true, upgradable = true }
+local RUN_PUNCHING: ComboInput.Context =
+	{ grounded = true, moving = true, selfAir = false, canAct = true, upgradable = true }
+local DASHING: ComboInput.Context =
+	{ grounded = true, moving = true, selfAir = false, canAct = true, dashing = true }
 
--- Plays a list of { key, "down" | "up", time, context } and returns every move that went off, in order.
+-- Plays a list of { key, "down" | "up" | "tick", time, context } and returns every move that went off, in order.
 local function play(steps: { { any } }): ({ ComboInput.Action }, ComboInput.State)
 	local state = ComboInput.new()
 	local fired: { ComboInput.Action } = {}
@@ -42,198 +49,122 @@ local function names(fired: { ComboInput.Action }): string
 end
 
 return {
-	["M1 alone is a punch on release, with how long it was held"] = function()
-		local fired = play({ { "M1", "down", 0 }, { "M1", "up", 0.6 } })
+	["M1 is a punch on the press, and its release makes nothing"] = function()
+		local fired = play({ { "M1", "down", 0 } })
 		assert(names(fired) == "punch", names(fired))
-		assert(math.abs(fired[1].holds.M1 - 0.6) < 1e-9)
-	end,
-
-	["Space jumps at once on the run, and charges at rest"] = function()
-		local running = play({ { "Space", "down", 0, RUNNING }, { "Space", "up", 0.5, RUNNING } })
-		assert(names(running) == "jump", "one jump, on the press: " .. names(running))
-		assert(running[1].holds.Space == 0)
-		local standing, state = play({ { "Space", "down", 0 } })
-		assert(#standing == 0, "at rest the press only starts the charge")
-		local up = ComboInput.release(state, CFG, "Space", 0.7, REST)
-		assert(up and up.move == "jump" and math.abs(up.holds.Space - 0.7) < 1e-9)
-	end,
-
-	["Q alone is a dash on release"] = function()
-		local fired = play({ { "Q", "down", 0 }, { "Q", "up", 0.4 } })
-		assert(names(fired) == "dash" and math.abs(fired[1].holds.Q - 0.4) < 1e-9)
-	end,
-
-	["M1 then Space at rest is the uppercut, once, whichever key is let go first"] = function()
-		local spaceFirst = play({
-			{ "M1", "down", 0 },
-			{ "Space", "down", 0.2 },
-			{ "Space", "up", 0.3 },
-			{ "M1", "up", 0.5 },
-		})
-		assert(names(spaceFirst) == "uppercut", names(spaceFirst))
-		assert(math.abs(spaceFirst[1].holds.Space - 0.1) < 1e-9, "the quick one: Space was a tap")
-		local m1First = play({
-			{ "M1", "down", 0 },
-			{ "Space", "down", 0.2 },
-			{ "M1", "up", 1 },
-			{ "Space", "up", 1.4 },
-		})
-		assert(names(m1First) == "uppercut", "exactly one move: " .. names(m1First))
-		assert(math.abs(m1First[1].holds.Space - 0.8) < 1e-9, "charged by how long both were held")
-	end,
-
-	["on the run, M1 then Space is a jump, not an uppercut"] = function()
-		local fired = play({ { "M1", "down", 0, RUNNING }, { "Space", "down", 0.1, RUNNING } })
-		assert(names(fired) == "jump", names(fired))
-	end,
-
-	["swapping M1 and Q gives the two different dash attacks"] = function()
-		local punchFirst = play({
-			{ "M1", "down", 0 },
-			{ "Q", "down", 0.1 },
-			{ "Q", "up", 0.3 },
-			{ "M1", "up", 0.4 },
-		})
-		assert(names(punchFirst) == "dashPunch", names(punchFirst))
-		local dashFirst = play({
-			{ "Q", "down", 0 },
-			{ "M1", "down", 0.1 },
-			{ "M1", "up", 0.3 },
-			{ "Q", "up", 0.4 },
-		})
-		assert(names(dashFirst) == "delayedStrike", names(dashFirst))
-	end,
-
-	["each key of a combo is charged by its own hold: a late key earns nothing"] = function()
-		local fired = play({ { "Q", "down", 0 }, { "M1", "down", 1.95 }, { "Q", "up", 2 } })
-		assert(names(fired) == "delayedStrike")
-		assert(math.abs(fired[1].holds.Q - 2) < 1e-9, "the dash was held two seconds")
-		assert(math.abs(fired[1].holds.M1 - 0.05) < 1e-9, "the punch joined at the last moment")
-	end,
-
-	["Q with Space is the propulsion, in either order, and as a two-key tap on the run"] = function()
-		assert(names(play({
-			{ "Q", "down", 0 },
-			{ "Space", "down", 0.1 },
-			{ "Q", "up", 0.5 },
-			{ "Space", "up", 0.6 },
-		})) == "propulsion")
-		assert(names(play({
-			{ "Space", "down", 0 },
-			{ "Q", "down", 0.1 },
-			{ "Space", "up", 0.5 },
-			{ "Q", "up", 0.6 },
-		})) == "propulsion")
-		local tapped = play({
-			{ "Space", "down", 0, RUNNING },
-			{ "Q", "down", CFG.TwoKeyWindow - 0.01, MY_AIR },
-			{ "Q", "up", 0.3, MY_AIR },
-			{ "Space", "up", 0.3, MY_AIR },
-		})
-		assert(names(tapped) == "jump,propulsion", names(tapped))
-		local late = play({
-			{ "Space", "down", 0, RUNNING },
-			{ "Q", "down", CFG.TwoKeyWindow + 0.2, MY_AIR },
-			{ "Q", "up", 1, MY_AIR },
-		})
-		assert(names(late) == "jump,dash", "outside the window Q is its own dash: " .. names(late))
-	end,
-
-	["M1 in a jump you started is the slam; launched by someone else it is not"] = function()
-		assert(names(play({ { "M1", "down", 0, MY_AIR }, { "M1", "up", 0.1, MY_AIR } })) == "slam")
-		local launched = play({ { "M1", "down", 0, LAUNCHED }, { "M1", "up", 0.1, LAUNCHED } })
+		local held = play({ { "M1", "down", 0 }, { "M1", "up", 2 } })
 		assert(
-			names(launched) == "punch",
-			"a victim in the air only gets the plain air punch: " .. names(launched)
+			names(held) == "punch",
+			"a long hold is still one punch, on the press: " .. names(held)
 		)
+	end,
+
+	["Space jumps on the press, at rest as on the run"] = function()
+		for _, ctx in { REST, RUNNING } do
+			local fired = play({ { "Space", "down", 0, ctx }, { "Space", "up", 0.7, ctx } })
+			assert(names(fired) == "jump", names(fired))
+		end
+	end,
+
+	["Shift (Q) is a dash on the press, at rest as on the run"] = function()
+		for _, ctx in { REST, RUNNING } do
+			local fired = play({ { "Q", "down", 0, ctx }, { "Q", "up", 0.4, ctx } })
+			assert(names(fired) == "dash", names(fired))
+		end
+	end,
+
+	["Space during a standing punch's startup turns it into the uppercut"] = function()
+		local fired = play({ { "M1", "down", 0 }, { "Space", "down", 0.05, PUNCHING } })
+		assert(names(fired) == "punch,uppercut", names(fired))
+		assert(fired[2].upgrade == true, "the uppercut replaces the punch")
+	end,
+
+	["Space after the startup, or on the run, is a jump, not an uppercut"] = function()
+		local late = play({ { "M1", "down", 0 }, { "Space", "down", 0.3, REST } })
+		assert(names(late) == "punch,jump", names(late))
+		local running =
+			play({ { "M1", "down", 0, RUNNING }, { "Space", "down", 0.05, RUN_PUNCHING } })
+		assert(names(running) == "punch,jump", names(running))
+	end,
+
+	["Shift during a punch's startup, or M1 during a dash, is the dash punch: both orders give it"] = function()
+		local punchFirst = play({ { "M1", "down", 0 }, { "Q", "down", 0.05, PUNCHING } })
+		assert(names(punchFirst) == "punch,dashPunch", names(punchFirst))
+		assert(punchFirst[2].upgrade == true)
+		local dashFirst = play({ { "Q", "down", 0, RUNNING }, { "M1", "down", 0.1, DASHING } })
+		assert(names(dashFirst) == "dash,dashPunch", names(dashFirst))
+		assert(dashFirst[2].upgrade == true)
+	end,
+
+	["a punch then a late dash is a punch then a dash: never a dash punch by accident"] = function()
+		local fired = play({ { "M1", "down", 0 }, { "Q", "down", 0.3, REST } })
+		assert(names(fired) == "punch,dash", names(fired))
+		assert(fired[2].upgrade == nil)
+	end,
+
+	["there is no delayed strike: Shift then M1 is a dash then a punch"] = function()
+		local fired = play({ { "Q", "down", 0 }, { "M1", "down", 0.4, REST } })
+		assert(names(fired) == "dash,punch", names(fired))
+		assert(not ComboInput.known("delayedStrike"), "the server no longer takes it")
+	end,
+
+	["Shift in a flight of your own is the propulsion; in the air otherwise it is a dash"] = function()
+		local own = play({ { "Q", "down", 0, MY_AIR } })
+		assert(names(own) == "propulsion", names(own))
+		local launched = play({ { "Q", "down", 0, LAUNCHED } })
+		assert(names(launched) == "dash", names(launched))
+	end,
+
+	["M1 in a jump you started is the slam; launched by someone else it is a punch"] = function()
+		assert(names((play({ { "M1", "down", 0, MY_AIR } }))) == "slam")
+		assert(names((play({ { "M1", "down", 0, LAUNCHED } }))) == "punch")
+		local sniper: ComboInput.Context =
+			{ grounded = false, moving = true, selfAir = true, canAct = true, noSlam = true }
+		assert(
+			names((play({ { "M1", "down", 0, sniper } }))) == "punch",
+			"a class that never slams"
+		)
+	end,
+
+	["Space in the air makes nothing"] = function()
+		assert(#(play({ { "Space", "down", 0, MY_AIR } })) == 0)
+		assert(#(play({ { "Space", "down", 0, LAUNCHED } })) == 0)
 	end,
 
 	["F blocks while held, M1 in a block is a counter, and nothing else fires"] = function()
 		local fired = play({
 			{ "F", "down", 0 },
-			{ "M1", "down", 0.2 },
-			{ "M1", "up", 0.3 },
-			{ "Space", "down", 0.4 },
-			{ "Space", "up", 0.5 },
-			{ "Q", "down", 0.6 },
-			{ "Q", "up", 0.7 },
-			{ "F", "up", 1 },
+			{ "M1", "down", 0.1 },
+			{ "Space", "down", 0.2 },
+			{ "Q", "down", 0.3 },
+			{ "F", "up", 0.5 },
 		})
 		assert(names(fired) == "blockStart,counter,blockEnd", names(fired))
 	end,
 
-	["blocking over a charge throws the charge away"] = function()
-		local fired = play({
-			{ "M1", "down", 0 },
-			{ "F", "down", 0.5 },
-			{ "M1", "up", 0.8 },
-			{ "F", "up", 1 },
-		})
+	["a locked body makes nothing, and a lock lowers the guard"] = function()
+		assert(#(play({ { "M1", "down", 0, STUNNED }, { "Q", "down", 0.1, STUNNED } })) == 0)
+		local fired = play({ { "F", "down", 0 }, { "F", "tick", 0.2, STUNNED } })
 		assert(names(fired) == "blockStart,blockEnd", names(fired))
-		local combo = play({
-			{ "M1", "down", 0 },
-			{ "Q", "down", 0.2 },
-			{ "F", "down", 0.5 },
-			{ "Q", "up", 0.6 },
-			{ "M1", "up", 0.7 },
-			{ "F", "up", 1 },
-		})
-		assert(names(combo) == "blockStart,blockEnd", names(combo))
 	end,
 
-	["a stun over a held key throws it away: its release fires nothing"] = function()
-		local solo =
-			play({ { "M1", "down", 0 }, { "", "tick", 0.3, STUNNED }, { "M1", "up", 0.6 } })
-		assert(#solo == 0, names(solo))
-		local combo = play({
-			{ "Q", "down", 0 },
-			{ "M1", "down", 0.1 },
-			{ "", "tick", 0.3, STUNNED },
-			{ "Q", "up", 0.6 },
-			{ "M1", "up", 0.7 },
-		})
-		assert(#combo == 0, names(combo))
-		local pressed = play({ { "Q", "down", 0, STUNNED }, { "Q", "up", 0.5 } })
-		assert(#pressed == 0, "a key pressed while stunned makes nothing either")
-		local block = play({ { "F", "down", 0 }, { "", "tick", 0.3, STUNNED }, { "F", "up", 0.6 } })
-		assert(
-			names(block) == "blockStart,blockEnd",
-			"a stun drops the block, once: " .. names(block)
-		)
-	end,
-
-	["a hold goes off by itself at the longest hold, and its release then fires nothing"] = function()
-		local fired = play({
-			{ "M1", "down", 0 },
-			{ "Q", "down", 0.5 },
-			{ "", "tick", 0.5 + CFG.MaxHoldSeconds, REST },
-			{ "Q", "up", 9 },
-			{ "M1", "up", 9.1 },
-		})
-		assert(names(fired) == "dashPunch", names(fired))
+	["a key held down repeats nothing"] = function()
+		local fired = play({ { "M1", "down", 0 }, { "M1", "down", 0.1 }, { "M1", "down", 0.2 } })
+		assert(names(fired) == "punch", names(fired))
 	end,
 
 	["a new body leaves nothing pending"] = function()
-		local _, state =
-			play({ { "M1", "down", 0 }, { "Space", "down", 0.1 }, { "F", "down", 0.2 } })
+		local _, state = play({ { "F", "down", 0 }, { "M1", "down", 0.1 } })
 		ComboInput.clear(state)
-		assert(not state.blocking and state.combo == nil and next(state.down) == nil)
-		assert(ComboInput.release(state, CFG, "M1", 1, REST) == nil)
+		assert(next(state.down) == nil and not state.blocking)
+		assert(#(play({ { "M1", "down", 0.2 } })) == 1, "the next press is a fresh punch")
 	end,
 
-	["the server reads holds from its own key times, and refuses the wrong order"] = function()
-		local holds = ComboInput.holds("dashPunch", { M1 = 10, Q = 10.5 }, 11)
-		assert(holds and math.abs(holds.M1 - 1) < 1e-9 and math.abs(holds.Q - 0.5) < 1e-9)
-		assert(
-			ComboInput.holds("dashPunch", { M1 = 10.5, Q = 10 }, 11) == nil,
-			"Q first is the other move"
-		)
-		assert(ComboInput.holds("delayedStrike", { M1 = 10.5, Q = 10 }, 11) ~= nil)
-		assert(ComboInput.holds("uppercut", { M1 = 10 }, 11) == nil, "a combo needs both keys down")
-		assert(ComboInput.holds("nonsense", {}, 11) == nil)
-		local quick = ComboInput.holds("propulsion", { Q = 10 }, 11)
-		assert(quick and quick.Q == 0 and quick.Space == 0, "one key of two is the quick version")
-		local tap = ComboInput.holds("dash", {}, 11)
-		assert(tap and tap.Q == 0, "a key the server never saw down is a tap")
+	["the server knows each move a client may ask for, and nothing else"] = function()
+		for _, move in { "jump", "dash", "propulsion", "uppercut", "dashPunch", "slam", "counter" } do
+			assert(ComboInput.known(move), move)
+		end
+		assert(not ComboInput.known("punch"), "a punch has its own remote")
+		assert(not ComboInput.known("charged"))
 	end,
 }

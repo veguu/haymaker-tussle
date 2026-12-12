@@ -17,7 +17,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
+local KitThrow = require(ReplicatedStorage.Shared.Core.KitThrow)
 local Moves = require(ReplicatedStorage.Shared.Core.Moves)
+local QShape = require(ReplicatedStorage.Shared.Core.QShape)
+local QClip = require(ReplicatedStorage.Shared.Core.QClip)
 local Net = require(ReplicatedStorage.Shared.Net)
 
 local specials: any = CombatConfig.Specials
@@ -69,9 +72,9 @@ local KIT_SPECIALS: { [string]: boolean } = {
 -- a leap or a burst, aimed by the keys, the travel, away from or onto the nearest fighter. Given no id, so none of
 -- the archived kits' effects or remotes run.
 local function moveOf(skillId: string, cfg: any): any?
-	if skillId == "Combust" then
-		return { Kind = "leap", Aim = "keys", Up = cfg.Up, Speed = cfg.Speed }
-	elseif skillId == "FrostDash" then
+	-- (Combust, FlipTrap, BeastLeap and Wingbeat were leaps here until the ring-out rework of 2026-12-06; they are
+	-- runs now, see `runT` below.)
+	if skillId == "FrostDash" then
 		return {
 			Kind = "burst",
 			Aim = "keys",
@@ -79,25 +82,10 @@ local function moveOf(skillId: string, cfg: any): any?
 			Seconds = cfg.Seconds,
 			Turn = cfg.Turn,
 		}
-	elseif skillId == "FlipTrap" then
-		return { Kind = "leap", Aim = "away", Up = cfg.Up, Speed = cfg.Speed, Range = cfg.Range }
-	elseif skillId == "BeastLeap" then
-		return {
-			Kind = "leap",
-			Aim = "foe",
-			Up = cfg.Up,
-			Speed = cfg.Speed,
-			Range = cfg.Range,
-			Short = 0,
-			MaxSpeed = cfg.MaxSpeed,
-			Hang = cfg.Hang,
-		}
-	elseif skillId == "Wingbeat" then
-		return { Kind = "leap", Aim = "keys", Up = cfg.Up, Speed = cfg.Drift }
 	elseif skillId == "Tackle" then
 		return {
 			Kind = "burst",
-			Aim = "travel",
+			Aim = "keys",
 			Speed = cfg.Speed,
 			Seconds = cfg.Seconds,
 			Turn = cfg.Turn,
@@ -114,6 +102,8 @@ local function moveOf(skillId: string, cfg: any): any?
 	return nil
 end
 
+local DashPath = require(script.Parent.Parent.DashPath)
+
 local SpecialController = Knit.CreateController({
 	Name = "SpecialController",
 })
@@ -129,6 +119,7 @@ function SpecialController:KnitStart()
 	local endlag = Knit.GetController("EndlagController")
 
 	local lastUse: { [string]: number } = {}
+	local undo: { id: string, lastUse: number? }? = nil -- what the last press changed, should the server refuse it
 	local casting: string? = nil -- the special running on this body, by this client's own clock
 	local castToken = 0
 
@@ -148,39 +139,43 @@ function SpecialController:KnitStart()
 			and character:GetAttribute("HT_Spectating") == nil
 			and character:GetAttribute("HT_Ultimate") == nil
 			and character:GetAttribute("HT_Frozen") == nil
-			and character:GetAttribute("HT_Blocking") == nil
+			and not Knit.GetController("MoveController").State.blocking
 	end
 
-	local function solidParams(): RaycastParams
-		local params = RaycastParams.new()
-		params.FilterType = Enum.RaycastFilterType.Exclude
-		params.FilterDescendantsInstances = CollectionService:GetTagged(COMBATANT_TAG)
-		params.RespectCanCollide = true
-		params.IgnoreWater = true
-		return params
-	end
-
-	-- A travelling special's length once walls are counted: its whole path is swept with the body's width
-	-- before the body moves, so a fast blink stops at a thin wall.
+	-- A travelling special's length once walls are counted (DashPath).
 	local function clip(from: Vector3, dir: Vector3, distance: number): number
-		local params = solidParams()
-		local reach = distance + CombatConfig.Dash.WallMargin
-		local wall: number? = nil
-		local swept = workspace:Spherecast(from, 1.4, dir * reach, params)
-		if swept then
-			wall = swept.Distance
-		end
-		local line = workspace:Raycast(from, dir * reach, params)
-		if line and (wall == nil or line.Distance < wall) then
-			wall = line.Distance
-		end
-		return Moves.clipDash(distance, wall, CombatConfig.Dash.WallMargin)
+		local margin = CombatConfig.Dash.WallMargin
+		return Moves.clipDash(distance, DashPath.wall(from, dir, distance + margin), margin)
 	end
 
 	local function facing(root: BasePart): Vector3
 		local look = movement:Facing() or root.CFrame.LookVector
 		local flat = Vector3.new(look.X, 0, look.Z)
 		return if flat.Magnitude > 0.01 then flat.Unit else Vector3.new(0, 0, -1)
+	end
+
+	-- Is the body standing on something? (A mobility run on the floor keeps to the floor; in the air it runs flat.)
+	local function onFloor(root: BasePart): boolean
+		local params = RaycastParams.new()
+		params.FilterType = Enum.RaycastFilterType.Exclude
+		params.FilterDescendantsInstances = CollectionService:GetTagged(COMBATANT_TAG)
+		params.RespectCanCollide = true
+		return workspace:Raycast(root.Position, Vector3.new(0, -4, 0), params) ~= nil
+	end
+
+	-- The way a kit's mobility move goes (the ring-out rework: "Keys may aim them"): the movement keys, else the
+	-- facing, or straight back from it for the Trickster's roll (Core/KitThrow.aim).
+	local function aimed(root: BasePart, backWithNoKeys: boolean?): Vector3
+		local keys = movement:KeysAim()
+		local face = facing(root)
+		local x, z = KitThrow.aim(
+			if keys then keys.X else 0,
+			if keys then keys.Z else 0,
+			face.X,
+			face.Z,
+			backWithNoKeys
+		)
+		return Vector3.new(x, 0, z)
 	end
 
 	-- The flat way to where the cursor points; with none, the way the body faces.
@@ -243,12 +238,17 @@ function SpecialController:KnitStart()
 	-- How long a special's RUN takes to reach its speed (rework-13: both used to jump from rest to full speed
 	-- in one frame, 0 to 75 studs/s).
 	local RUN_RAMP = 0.14
+	-- A run that carries whoever it catches (the Claw Drag) keeps a step behind them and waits there for the server
+	-- to start the carry, then follows it (measured in play 2026-12-07: the carry seen 0.45 s after the touch; with 0.5
+	-- here the run ran out of time at 20 of its 25 studs).
+	local CARRY_WAIT = 0.7
+	local CARRY_BEHIND = 3
 	local GUT_WINDUP = 4 / 60 -- from reaching someone to the fist in the belly
 	-- The run-in plays as it is; the punch at the end of it goes when he gets there (onEnd below).
 	play.GutPunch = function(character, root, cfg, token)
 		anim:HoldSwing(character, "Gut")
 		afterStartup(token, cfg.Startup, function()
-			local dir = facing(root)
+			local dir = aimed(root)
 			local distance = clip(root.Position, dir, cfg.Speed * cfg.MaxSeconds)
 			if distance < 1 then
 				anim:PlaySwing(character, "Gut", GUT_WINDUP)
@@ -261,7 +261,7 @@ function SpecialController:KnitStart()
 				distance = distance,
 				seconds = distance / cfg.Speed + 0.05 + RUN_RAMP * 0.4,
 				ramp = RUN_RAMP, -- the first steps build up to the run
-				ground = true,
+				ground = onFloor(root),
 				exitSpeed = 12, -- a skid on a miss
 				behind = 3.5, -- never through the one he is punching
 				stopWhen = function(): boolean
@@ -424,9 +424,10 @@ function SpecialController:KnitStart()
 		planted(character, root, "Quake", cfg, cfg.Spread)
 		return facing(root)
 	end
+	-- TRICKSTER R, the Afterimage strike: the taunting stance plays where the afterimage will stay; the server picks
+	-- the target and says "evaded" with it, and the handler below blinks this body past them.
 	play.Feint = function(character, root, cfg)
-		movement:HeavyKickStarted(cfg.Startup + cfg.Window)
-		-- the stance is up after the startup, and the waving plays through the window (stretched over both it only crawled)
+		movement:HeavyKickStarted(cfg.Startup + cfg.Window + cfg.Punish)
 		anim:PlaySwing(character, "KitRTell", cfg.Startup)
 		fx:KitSpecial(character, "Feint", facing(root))
 		return nil
@@ -452,7 +453,7 @@ function SpecialController:KnitStart()
 				-- A run along the floor: the rework's own dash path (Fly). (The skill-move runner's burst writes the
 				-- old game's dash state, which the rework's movement no longer runs: measured 2026-12-02, a 110
 				-- studs/s skate went 7 studs.) "travel" keeps the way the body is already going.
-				local dir = facing(root)
+				local dir = if move.Aim == "keys" then aimed(root) else facing(root)
 				if move.Aim == "travel" then
 					local v = root.AssemblyLinearVelocity
 					local level = Vector3.new(v.X, 0, v.Z)
@@ -468,7 +469,7 @@ function SpecialController:KnitStart()
 						distance = distance,
 						seconds = distance / move.Speed + 0.05 + RUN_RAMP * 0.4,
 						ramp = RUN_RAMP,
-						ground = true,
+						ground = onFloor(root),
 						behind = cfg.Behind,
 						exitSpeed = 12,
 					})
@@ -478,52 +479,90 @@ function SpecialController:KnitStart()
 			end
 		end)
 	end
+	-- THE RING-OUT REWORK'S RUNS (2026-12-06): the kits' mobility moves travel the way the keys aim, each in its own
+	-- shape (Core/QShape, design/kits/ringout_q_feel_plan_v1.md, 2026-12-07: they had felt "the exact same as the
+	-- shift dash"). Until each has its own clip and effects it borrows a clip (`side`). It no longer shows the Shift
+	-- dash's gust, only a dust puff where it sets off, and the camera widens with the speed the shape builds.
+	local function runT(
+		character: Model,
+		root: BasePart,
+		skillId: string,
+		cfg: any,
+		token: number,
+		side: string,
+		backWithNoKeys: boolean?,
+		extra: { [string]: any }?
+	)
+		anim:PlaySwing(character, side, cfg.Startup)
+		fx:KitSpecial(character, skillId, facing(root))
+		afterStartup(token, cfg.Startup, function()
+			local dir = aimed(root, backWithNoKeys)
+			local seconds = QShape.seconds(cfg)
+			local distance = clip(root.Position, dir, QShape.distance(cfg))
+			if distance < 1 then
+				return
+			end
+			local glides = QShape.rise(cfg, 0, workspace.Gravity) ~= nil
+			fx:DashPuff(character)
+			fx:MoveFov(seconds, function(t: number): number
+				return QShape.pace(cfg, t)
+			end, cfg.FovPerSpeed or 0)
+			local spec: any = {
+				dir = dir,
+				speed = distance / math.max(seconds, 0.01), -- the average: the shape sets the pace
+				distance = distance,
+				seconds = seconds + QClip.FlightExtra,
+				shape = cfg,
+				steer = if cfg.SteerDegrees then math.rad(cfg.SteerDegrees) else nil,
+				ground = onFloor(root) and not glides,
+				exitSpeed = if cfg.ExitRun
+					then CombatConfig.Movement.RunSpeed * cfg.ExitRun
+					else math.min(QShape.pace(cfg, seconds), 25),
+			}
+			if side == "KitT" then
+				-- the move's own clip, keyed to this shape: a run cut short jumps it to its arrival (Core/QClip)
+				spec.onEnd = function(reason: string)
+					anim:QRunEnded(character, reason)
+				end
+			end
+			for key, value in extra or {} do
+				spec[key] = value
+			end
+			if spec.carries then
+				spec.carries = nil
+				spec.behind = CARRY_BEHIND
+				spec.follows = true
+				spec.seconds += CARRY_WAIT
+			end
+			movement:Fly(spec)
+		end)
+	end
+
+	-- INFERNO T, the Jet Dash: its own clip (InfT, keyed in Blender to the build, design/kits/ringout_mobility_anims_v1.md).
 	play.Combust = function(character, root, cfg, token)
-		moving(character, root, "Combust", cfg, token, "KitT")
+		runT(character, root, "Combust", cfg, token, "KitT")
 		return nil
 	end
 	play.FrostDash = function(character, root, cfg, token)
 		moving(character, root, "FrostDash", cfg, token, "KitT")
 		return nil
 	end
+	-- TRICKSTER T, the low roll (stand-in clip: the old flip); with no key held it goes straight back.
 	play.FlipTrap = function(character, root, cfg, token)
-		moving(character, root, "FlipTrap", cfg, token, "KitT")
+		runT(character, root, "FlipTrap", cfg, token, "KitT", true)
 		return nil
 	end
-	-- BEAST T: one push up and across, aimed to come down on the nearest fighter, then gravity (the rework's Launch).
-	-- (Through the skill-move runner its 46 studs/s lift never left the floor: measured 2026-12-02, it rose 0.6 studs.)
+	-- BEAST T, the Claw Drag (stand-in clip: the kit's dash punch). Whoever it meets is carried to the end of the
+	-- drag with the Beast (design/kits/ringout_rework_plan_v1.md): it keeps a step behind them while the server
+	-- carries them, and waits there if the carry shows up late. (Running into them instead, the body stopped against
+	-- theirs and the run ended as "blocked": measured in play 2026-12-07, the Beast went 15 studs, its catch 23.)
 	play.BeastLeap = function(character, root, cfg, token)
-		anim:PlaySwing(character, "KitT", cfg.Startup)
-		fx:KitSpecial(character, "BeastLeap", facing(root))
-		afterStartup(token, cfg.Startup, function()
-			local up = cfg.Up * 1.3
-			local air = 2 * up / workspace.Gravity
-			local dir, distance = facing(root), nil
-			for _, other in CollectionService:GetTagged(COMBATANT_TAG) do
-				local theirs = other ~= character and other:FindFirstChild("HumanoidRootPart")
-				if
-					theirs
-					and theirs:IsA("BasePart")
-					and other:GetAttribute("HT_Spectating") == nil
-				then
-					local offset = theirs.Position - root.Position
-					local flat = Vector3.new(offset.X, 0, offset.Z)
-					if
-						flat.Magnitude > 0.5
-						and flat.Magnitude <= cfg.Range
-						and (not distance or flat.Magnitude < distance)
-					then
-						dir, distance = flat.Unit, flat.Magnitude
-					end
-				end
-			end
-			local flatSpeed = if distance then math.min(distance / air, cfg.MaxSpeed) else cfg.Speed
-			movement:Launch(Vector3.new(dir.X * flatSpeed, up, dir.Z * flatSpeed))
-		end)
+		runT(character, root, "BeastLeap", cfg, token, "DashPunch", false, { carries = true })
 		return nil
 	end
+	-- DRAGON T, the forward wingbeat (stand-in clip: the old upward beat).
 	play.Wingbeat = function(character, root, cfg, token)
-		moving(character, root, "Wingbeat", cfg, token, "KitT")
+		runT(character, root, "Wingbeat", cfg, token, "KitT")
 		return nil
 	end
 	play.Tackle = function(character, root, cfg, token)
@@ -549,7 +588,7 @@ function SpecialController:KnitStart()
 		anim:PlaySwing(character, "KitT", cfg.Startup)
 		fx:KitSpecial(character, "GaleStep", facing(root))
 		afterStartup(token, cfg.Startup, function()
-			local dir = facing(root)
+			local dir = aimed(root)
 			local distance = clip(root.Position, dir, cfg.Distance)
 			if distance >= 1 then
 				local speed = cfg.Distance / cfg.Seconds
@@ -558,7 +597,7 @@ function SpecialController:KnitStart()
 					speed = speed,
 					distance = distance,
 					seconds = distance / speed + 0.05,
-					ground = true,
+					ground = onFloor(root),
 					exact = true,
 					exitSpeed = 0,
 				})
@@ -588,12 +627,13 @@ function SpecialController:KnitStart()
 			or movement:IsFlying()
 			or movement:IsDiving()
 			or (
-				player:GetAttribute("HT_TrainingFree") ~= true
+				player:GetAttribute("HT_NoCooldowns") ~= true
 				and now - (lastUse[skillId] or -math.huge) < cfg.Cooldown
 			)
 		then
 			return false
 		end
+		undo = { id = skillId, lastUse = lastUse[skillId] }
 		lastUse[skillId] = now
 		castToken += 1
 		local token = castToken
@@ -617,7 +657,7 @@ function SpecialController:KnitStart()
 		if not cfg then
 			return 0, 1, false
 		end
-		local wait = if player:GetAttribute("HT_TrainingFree") == true then 0 else cfg.Cooldown
+		local wait = if player:GetAttribute("HT_NoCooldowns") == true then 0 else cfg.Cooldown
 		return (lastUse[skillId] or -math.huge) + wait,
 			cfg.Cooldown,
 			character ~= nil and canAct(character)
@@ -627,8 +667,13 @@ function SpecialController:KnitStart()
 	-- still to come of it here is dropped.
 	if ended then
 		ended.OnClientEvent:Connect(function(character: any, skillId: any, why: any, other: any)
-			-- The Trickster's Feint evaded a hit: everyone sees the afterimage pop and the backfist; its own client
-			-- moves the body behind the attacker, facing them.
+			-- A counter put out the Trickster's laid bombs: the ones still to go fizzle out on every screen.
+			if why == "defused" and typeof(character) == "Instance" and character:IsA("Model") then
+				fx:KitSpecial(character, "FlipTrapDefused", Vector3.zero)
+				return
+			end
+			-- The Trickster's Afterimage strike found its target ("evaded", a name kept from the old counter): everyone
+			-- sees the afterimage pop where it stood and the backfist; its own client moves the body past the target.
 			if why == "evaded" and typeof(character) == "Instance" and character:IsA("Model") then
 				local foe = if typeof(other) == "Instance" and other:IsA("Model")
 					then other
@@ -639,14 +684,22 @@ function SpecialController:KnitStart()
 					fx:KitSpecial(character, "FeintEvade", foeRoot.Position)
 					anim:PlaySwing(character, "KitR", cfg.Punish)
 					if character == player.Character then
+						-- The Afterimage strike: past the target as seen from where the Trickster stood, facing back at
+						-- them (the backfist then throws them back through the afterimage).
 						local root = character:FindFirstChild("HumanoidRootPart")
-						local look =
-							Vector3.new(foeRoot.CFrame.LookVector.X, 0, foeRoot.CFrame.LookVector.Z)
-						look = if look.Magnitude > 0.01 then look.Unit else Vector3.new(0, 0, -1)
-						local behind = foeRoot.Position - look * cfg.Behind
 						if root and root:IsA("BasePart") then
+							local x, z = KitThrow.away(
+								root.Position.X,
+								root.Position.Z,
+								foeRoot.Position.X,
+								foeRoot.Position.Z,
+								root.CFrame.LookVector.X,
+								root.CFrame.LookVector.Z
+							)
+							local past = Vector3.new(x, 0, z)
+							local behind = foeRoot.Position + past * cfg.Behind
 							root.AssemblyLinearVelocity = Vector3.zero
-							root.CFrame = CFrame.lookAt(behind, behind + look)
+							root.CFrame = CFrame.lookAt(behind, behind - past)
 						end
 					end
 				end
@@ -668,6 +721,13 @@ function SpecialController:KnitStart()
 			end
 			if character ~= player.Character or type(skillId) ~= "string" then
 				return
+			end
+			-- The server turned the press down (a hit got there first): it never happened, so its cooldown and its
+			-- recovery come back.
+			if why == "refused" and undo and undo.id == skillId then
+				lastUse[skillId] = undo.lastUse :: any
+				undo = nil
+				endlag:Undo(skillId)
 			end
 			if casting == skillId then
 				casting = nil
@@ -699,9 +759,18 @@ function SpecialController:KnitStart()
 				if root and root:IsA("BasePart") then
 					local side = if skillId == "Feint"
 						then "KitRTell"
+						elseif skillId == "BeastLeap" then "DashPunch"
 						elseif SLOT[skillId] == "mobility" and skillId ~= "Maul" then "KitT"
 						else "KitR"
 					anim:PlaySwing(character, side, cfg.Startup)
+					if cfg.Distance and cfg.Speed and SLOT[skillId] == "mobility" then
+						-- the ring-out rework's runs: the dash gust as their stand-in effect
+						task.delay(cfg.Startup, function()
+							if character.Parent then
+								fx:PropelGust(character, cfg.Distance / cfg.Speed, 0)
+							end
+						end)
+					end
 					local look = Vector3.new(root.CFrame.LookVector.X, 0, root.CFrame.LookVector.Z)
 					fx:KitSpecial(
 						character,

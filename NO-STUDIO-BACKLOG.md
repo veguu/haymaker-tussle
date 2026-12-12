@@ -1,0 +1,20 @@
+# Work that needs no Studio window
+
+Sessions waiting for a Studio slot take work from here, after the no-Studio parts of their own job
+are done. The owner decides what is on this list and in what order.
+
+How sessions use it:
+
+- Take the top unticked item under "To do". Write your session name beside it before you start, so
+  two sessions don't take the same one.
+- Tick it when it is finished and add one line saying where the result is.
+- Don't add to "To do" yourself. Put ideas under "Suggested by sessions" and the owner moves the
+  ones they want.
+
+## To do
+
+(empty: the owner adds items here)
+
+## Suggested by sessions
+
+## Done

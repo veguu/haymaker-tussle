@@ -25,7 +25,7 @@ def seq(s):
     out="%s>%s"%(n(v0),n(e[1]))
     if abs(e[1]-v1)>0.03*abs(e[1]-v0): out+="@%d%%>%s"%(round(e[0]*100),n(v1))
     a,b=reach(s,.5),reach(s,.9)
-    out+="[%d/%d]"%(round(a*100),round(b*100))
+    out+="[%s/%s]"%tuple("-" if q is None else round(q*100) for q in (a,b))
     return out
 def col(s):
     h=[]

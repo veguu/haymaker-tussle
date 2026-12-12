@@ -51,52 +51,49 @@ return {
 	["the chain is four hits: three setup punches, then the one that launches"] = function()
 		assert(HITS == 4, "DESIGN: the grounded chain is four hits")
 		for step = 1, HITS - 1 do
-			local hit = HitRules.outcome(RULES, "chain", step, HITS, 0, 0)
+			local hit = HitRules.outcome(RULES, "chain", step, HITS, 0)
 			assert(hit.launch == 0, `setup punch {step} must not launch`)
 			assert(hit.hitstun > 0 and hit.stagger > 0, "a setup punch still stuns and staggers")
 		end
-		local last = HitRules.outcome(RULES, "chain", HITS, HITS, 0, 0)
+		local last = HitRules.outcome(RULES, "chain", HITS, HITS, 0)
 		assert(last.launch > 0, "the last punch knocks them away")
 	end,
 
 	["a tap is the chain when slow and one momentum punch when fast, by real speed"] = function()
-		assert(HitRules.kind(RULES, 0, 0) == "chain")
-		assert(HitRules.kind(RULES, RULES.MomentumSpeed - 0.01, 0) == "chain")
-		assert(HitRules.kind(RULES, RULES.MomentumSpeed, 0) == "momentum")
-		local slow = HitRules.outcome(RULES, "momentum", HITS, HITS, 0, RULES.MomentumSpeed)
-		local fast = HitRules.outcome(RULES, "momentum", HITS, HITS, 0, 100)
+		assert(HitRules.kind(RULES, 0) == "chain")
+		assert(HitRules.kind(RULES, RULES.MomentumSpeed - 0.01) == "chain")
+		assert(HitRules.kind(RULES, RULES.MomentumSpeed) == "momentum")
+		local slow = HitRules.outcome(RULES, "momentum", HITS, HITS, RULES.MomentumSpeed)
+		local fast = HitRules.outcome(RULES, "momentum", HITS, HITS, 100)
 		assert(slow.launch > 0, "a momentum punch always launches")
 		assert(fast.launch > slow.launch, "and harder the faster the attacker is going")
 		assert(fast.stagger > slow.stagger, "a stronger hit staggers more")
 	end,
 
-	["a hold is the charged punch: a tap is not, and a full charge is a shockwave"] = function()
-		assert(HitRules.charge(RULES, nil) == 0, "no hold seen is a tap")
-		assert(HitRules.charge(RULES, RULES.TapSeconds) == 0, "a short tap is not a charge")
-		assert(HitRules.charge(RULES, 0 / 0) == 0, "nonsense is a tap")
-		local half = HitRules.charge(RULES, RULES.TapSeconds + RULES.ChargeSeconds / 2)
-		assert(near(half, 0.5, 0.001), `half the charge time is half a charge, got {half}`)
-		assert(HitRules.charge(RULES, 60) == 1, "it stops at a full charge")
-		assert(HitRules.kind(RULES, 0, half) == "charged")
-		assert(HitRules.kind(RULES, 100, half) == "charged", "a hold is charged at any speed")
-
-		local low = HitRules.outcome(RULES, "charged", HITS, HITS, 0.1, 0)
-		local mid = HitRules.outcome(RULES, "charged", HITS, HITS, 0.6, 0)
-		local full = HitRules.outcome(RULES, "charged", HITS, HITS, 1, 0)
-		assert(mid.launch > low.launch and full.launch > mid.launch, "charge adds knockback")
-		assert(mid.reach > low.reach and mid.width > low.width, "charge grows the hit area")
-		assert(not mid.wave and full.wave, "only a full charge is the shockwave")
-		assert(full.reach == RULES.WaveReach and full.width == RULES.WaveWidth)
-		assert(full.reach > mid.reach, "the shockwave reaches further than any lesser charge")
+	["a hold is never the charged punch: a long-held M1 is the same punch as a tap"] = function()
+		-- (design/no-charge-plan.md, the owner 2026-12-06: "remove the charging boost")
+		assert(HitRules.charge == nil, "nothing reads a hold's length any more")
+		for _, speed in { 0, RULES.MomentumSpeed - 0.01 } do
+			assert(HitRules.kind(RULES, speed) == "chain", `at {speed}: the string`)
+		end
+		assert(HitRules.kind(RULES, 100) == "momentum", "fast: the running punch")
+		local last = HitRules.outcome(RULES, "chain", HITS, HITS, 0)
+		assert(not last.wave and last.reach == 1 and last.width == 1, "no punch is a shockwave")
+		assert(
+			RULES.WaveReach == nil and RULES.ChargedReachMax == nil,
+			"the charged settings are gone"
+		)
 	end,
 
 	["the hit area grows with the outcome and a normal punch's is left alone"] = function()
 		local base = { Range = 7, TargetRadius = 2, OverlapRadius = 2.5, Windup = 0.16 }
-		local normal = HitRules.outcome(RULES, "chain", 1, HITS, 0, 0)
+		local normal = HitRules.outcome(RULES, "chain", 1, HITS, 0)
 		assert(HitRules.hitArea(base, normal) == base, "a normal punch uses the normal settings")
-		local wave = HitRules.outcome(RULES, "charged", HITS, HITS, 1, 0)
-		local area = HitRules.hitArea(base, wave)
-		assert(area.Range == 7 * RULES.WaveReach and area.TargetRadius == 2 * RULES.WaveWidth)
+		-- (a bigger outcome, as a class's reach makes one: the M1 itself no longer grows)
+		local big = table.clone(normal)
+		big.reach, big.width = 1.3, 1.15
+		local area = HitRules.hitArea(base, big)
+		assert(area.Range == 7 * 1.3 and area.TargetRadius == 2 * 1.15)
 		assert(area.Windup == 0.16, "timings are not stretched")
 		assert(base.Range == 7, "the normal settings are never changed")
 	end,
@@ -106,13 +103,13 @@ return {
 		local CombatConfig = require("../src/shared/Config/CombatConfig")
 		local Moves = require("../src/shared/Core/Moves")
 		local base = { Range = 7, TargetRadius = 2, HookOuterDegrees = 55, HookInnerDegrees = 20 }
-		local normal = HitRules.outcome(RULES, "chain", 1, HITS, 0, 0)
+		local normal = HitRules.outcome(RULES, "chain", 1, HITS, 0)
 		-- The Brawler has no arc of its own: the punch leans to the punching hand, as it always has.
-		local brawler = Moves.classOutcome(CombatConfig.Classes.Brawler, normal, false)
+		local brawler = Moves.classOutcome(CombatConfig.Classes.Brawler, normal)
 		assert(brawler.arc == nil and HitRules.hitArea(base, brawler) == base)
 		for _, name in { "Slayer", "Berserker", "Sniper" } do
 			local profile = (CombatConfig.Classes :: any)[name]
-			local area = HitRules.hitArea(base, Moves.classOutcome(profile, normal, false))
+			local area = HitRules.hitArea(base, Moves.classOutcome(profile, normal))
 			local leftLow, leftHigh = Combat.swingArc(area :: any, "Left")
 			local rightLow, rightHigh = Combat.swingArc(area :: any, "Right")
 			assert(leftLow == -profile.Arc / 2 and leftHigh == profile.Arc / 2, name)
@@ -133,34 +130,36 @@ return {
 				`{what} is {value}, outside {low} to {high}`
 			)
 		end
-		local light = HitRules.timing(T, "chain", 1, HITS, 0)
+		local light = HitRules.timing(T, "chain", 1, HITS)
 		band(light.startup, 0.080, 0.125, "light startup")
 		band(light.active, 0.055, 0.090, "light active")
-		band(light.recovery, 0.110, 0.175, "light recovery")
+		-- (upper bound 0.175 -> 0.2 on 2026-12-06: the owner asked for more endlag, design/cooldowns-plan.md piece 4)
+		band(light.recovery, 0.110, 0.2, "light recovery")
 		assert(
-			HitRules.timing(T, "chain", HITS - 1, HITS, 0).name == light.name,
+			HitRules.timing(T, "chain", HITS - 1, HITS).name == light.name,
 			"hits 1 to 3 share it"
 		)
-		local finisher = HitRules.timing(T, "chain", HITS, HITS, 0)
-		band(finisher.startup, 0.150, 0.210, "finisher startup")
+		local finisher = HitRules.timing(T, "chain", HITS, HITS)
+		-- (upper bounds 0.21 -> 0.25 and 0.31 -> 0.4 on 2026-12-06: design/cooldowns-plan.md piece 4)
+		band(finisher.startup, 0.150, 0.250, "finisher startup")
 		band(finisher.active, 0.070, 0.110, "finisher active")
-		band(finisher.recovery, 0.210, 0.310, "finisher recovery")
+		band(finisher.recovery, 0.210, 0.400, "finisher recovery")
+		assert(T.Light.RecoveryMiss > T.Light.Recovery, "a missed string punch recovers longer")
 		assert(finisher.name ~= light.name, "the fourth hit has its own, slower timing")
-		local tapCharge = HitRules.timing(T, "charged", HITS, HITS, 0)
-		local fullCharge = HitRules.timing(T, "charged", HITS, HITS, 1)
-		band(tapCharge.startup, 0.090, 0.160, "charged startup")
-		band(tapCharge.active, 0.075, 0.120, "charged active")
-		band(tapCharge.recovery + tapCharge.extra, 0.190, 0.340, "charged recovery, least")
-		band(fullCharge.recovery + fullCharge.extra, 0.190, 0.340, "charged recovery, most")
-		assert(fullCharge.extra > tapCharge.extra, "more force, more recovery")
-		local running = HitRules.timing(T, "momentum", HITS, HITS, 0)
-		band(running.startup, 0.075, 0.140, "running hit startup")
+		-- (the charged punch's timing went with it, 2026-12-06: no M1 adds recovery on top)
+		assert(T.Charged == nil and finisher.extra == 0 and light.extra == 0, "no extra recovery")
+		local running = HitRules.timing(T, "momentum", HITS, HITS)
+		-- (upper bound 0.14 -> 0.16 on 2026-12-11, balance pass 3: with the first hit to land winning, a running punch must
+		-- wind up longer than the jab, or running in and tapping beats every standing fighter)
+		band(running.startup, 0.075, 0.160, "running hit startup")
 		band(running.recovery, 0.160, 0.270, "running hit recovery")
 		assert(T.Momentum.RecoveryMiss > T.Momentum.Recovery, "a running miss recovers longer")
 		band(T.Uppercut.Startup, 0.110, 0.180, "uppercut startup")
 		band(T.Uppercut.Active, 0.075, 0.110, "uppercut active")
 		band(T.Uppercut.Recovery, 0.170, 0.280, "uppercut recovery")
-		band(T.QueueSeconds, 0.100, 0.140, "the input queue")
+		-- (0.10 to 0.14 until 2026-12-06; the flow plan's one buffer for every move is 0.15, inside the vault's 0.1 to
+		-- 0.2: "08 Animation/05 Systems/Combat Combo Systems.md")
+		band(T.QueueSeconds, 0.100, 0.200, "the input queue")
 		local block = CombatConfig.Block :: any
 		band(block.CounterStartup, 0.035, 0.065, "counter startup")
 		band(block.CounterWindow - block.CounterStartup, 0.100, 0.150, "counter catch")
@@ -169,7 +168,7 @@ return {
 
 	["a class paces the startup and the recovery, never the active time"] = function()
 		local T = CombatConfig.Timing :: any
-		local light = HitRules.timing(T, "chain", 1, HITS, 0)
+		local light = HitRules.timing(T, "chain", 1, HITS)
 		local plain = HitRules.lead(light, 1, 1)
 		assert(
 			near(plain, light.startup + light.active, 1e-9),
@@ -188,7 +187,7 @@ return {
 		local T = CombatConfig.Timing :: any
 		assert(
 			config.Endlag.PunchLightHit == T.Light.Recovery
-				and config.Endlag.PunchLightMiss == T.Light.Recovery
+				and config.Endlag.PunchLightMiss == T.Light.RecoveryMiss
 		)
 		assert(config.Endlag.PunchFinisherMiss == T.Finisher.Recovery)
 		assert(
@@ -229,9 +228,10 @@ return {
 		local light = Momentum.applyKnock(runner(50), MOVE, 0, -12)
 		local _, lightZ = Momentum.velocity(light)
 		assert(near(lightZ, -62, 0.001), `a light jab adds little, got {lightZ}`)
-		local strong = Momentum.applyKnock(runner(50), MOVE, 0, -130)
+		-- (100, not 130: since balance pass 2 a body carries at most Movement.KnockbackMaxSpeed, 120, of knock)
+		local strong = Momentum.applyKnock(runner(50), MOVE, 0, -100)
 		local _, strongZ = Momentum.velocity(strong)
-		assert(near(strongZ, -180, 0.001), `a strong hit adds a lot the same way, got {strongZ}`)
+		assert(near(strongZ, -150, 0.001), `a strong hit adds a lot the same way, got {strongZ}`)
 		assert(strong.speed == 50, "their own running is untouched")
 	end,
 
@@ -269,6 +269,43 @@ return {
 		assert(Combat.staggerSpeedShare(stagger, 100000) == full, "past the cap changes nothing")
 	end,
 
+	["one hit of a chain may have a startup of its own"] = function()
+		local CombatConfig = require("../src/shared/Config/CombatConfig")
+		-- The Tempest's hits 1 to 3 are punches now (the owner, 2026-12-06: "A, punches then kick"): all at the class's pace.
+		local tempest = CombatConfig.Classes.Tempest
+		for step = 1, 4 do
+			assert(
+				HitRules.pace(tempest, "chain", false, step) == tempest.Windup,
+				`the Tempest's hit {step} keeps the class's`
+			)
+		end
+		assert(
+			HitRules.pace(CombatConfig.Classes.Brawler, "chain", false, 1) == 1,
+			"and other classes"
+		)
+		local inferno = CombatConfig.Classes.Inferno
+		assert(
+			HitRules.pace(inferno, "chain", true, 4) == inferno.Windup,
+			"an air punch keeps the class's"
+		)
+		assert(
+			HitRules.pace(inferno, "momentum", true, 4) == inferno.Windup,
+			"and an air running one"
+		)
+		local finisher = HitRules.timing(CombatConfig.Timing, "chain", 4, 4)
+		local kick = HitRules.pace(inferno, "chain", false, 4)
+		assert(
+			math.abs(finisher.startup * kick - 0.234) < 1e-6,
+			"the Inferno's kick lands in 0.234 s"
+		)
+		for step = 1, 3 do
+			assert(
+				HitRules.pace(inferno, "chain", false, step) == inferno.Windup,
+				`its punch {step} keeps the class's`
+			)
+		end
+	end,
+
 	["a class may pace its chain apart from its other attacks"] = function()
 		local CombatConfig = require("../src/shared/Config/CombatConfig")
 		local slayer, brawler = CombatConfig.Classes.Slayer, CombatConfig.Classes.Brawler
@@ -277,17 +314,25 @@ return {
 			windup == slayer.ChainWindup and recovery == slayer.ChainCooldown,
 			"the chain's own pace"
 		)
-		local light = HitRules.timing(CombatConfig.Timing, "chain", 1, 4, 0)
+		local light = HitRules.timing(CombatConfig.Timing, "chain", 1, 4)
 		assert(math.abs(light.startup * windup - 0.2) < 1e-6, "a plain cut starts up in 0.2 s")
 		assert(
 			math.abs(light.recovery + HitRules.lead(light, 0, recovery) - light.active - 0.28)
 				< 1e-6,
 			"and recovers in 0.28 s"
 		)
-		for _, kind in { "charged", "momentum" } do
-			local w, r = HitRules.pace(slayer, kind :: any, false)
-			assert(w == slayer.Windup and r == slayer.Cooldown, `{kind} keeps the class's pace`)
-		end
+		local airWindup, airRecovery = HitRules.pace(slayer, "chain", true)
+		assert(
+			airWindup == slayer.Windup and airRecovery == slayer.Cooldown,
+			"an air punch keeps the class's pace"
+		)
+		-- The running punch goes at the STRING's pace since the 2026-12-06 balance pass (design/balance-plan.md):
+		-- with the class's general pace it was the Slayer's fast way round its own slow string.
+		local runWindup, runRecovery = HitRules.pace(slayer, "momentum", false)
+		assert(
+			runWindup == slayer.ChainWindup and runRecovery == slayer.ChainCooldown,
+			"a running punch goes at the string's pace"
+		)
 		local airWindup, airRecovery = HitRules.pace(slayer, "chain", true)
 		assert(
 			airWindup == slayer.Windup and airRecovery == slayer.Cooldown,
@@ -298,6 +343,51 @@ return {
 			w == brawler.Windup and r == brawler.Cooldown,
 			"a class without its own chain pace is unchanged"
 		)
+	end,
+
+	["a tap that waited in the queue is still a tap"] = function()
+		local keep = GameConfig.Punch.ReleaseKeepSeconds
+		-- Held, let go, thrown 0.12 s later from the queue: the server must see the hold as it was, not with the wait
+		-- added. (The hold no longer changes the punch, 2026-12-06; the server still reads it so a newer press keeps
+		-- its own.)
+		local tap = RULES.TapSeconds - 0.05
+		local held, fromRelease =
+			HitRules.held(nil, { held = tap, at = 10 + tap }, 10 + tap + 0.12, keep)
+		assert(held == tap and fromRelease)
+		assert(HitRules.kind(RULES, 0) == "chain", "and it comes out as the string's punch")
+		-- A new press held past an old release is its own hold.
+		local charged, old = HitRules.held(10.3, { held = 0.09, at = 10.09 }, 11.3, keep)
+		assert(not old and math.abs((charged :: number) - 1) < 1e-9)
+		-- Still down (a hold that ran to its longest): timed to now.
+		local full = HitRules.held(10, nil, 12, keep)
+		assert(full == 2)
+		assert((HitRules.held(nil, nil, 12, keep)) == nil, "nothing was held")
+	end,
+
+	["the beat before a launch is off until the owner picks it, and is added to the hitstun"] = function()
+		assert(
+			CombatConfig.Punch.LaunchHoldSeconds == 0,
+			"it changes how a launch feels: the owner picks it in play"
+		)
+		local hold, stun = HitRules.launchHold(RULES :: any, RULES.FinisherHitstun)
+		assert(
+			hold == 0 and stun == RULES.FinisherHitstun,
+			"with no beat set a launch is exactly as it was"
+		)
+		-- the references' beat: they hold for it, and are still stunned for the whole hitstun after they fly
+		hold, stun = HitRules.launchHold({ LaunchHoldSeconds = 0.12 }, 0.3)
+		assert(hold == 0.12 and math.abs(stun - 0.42) < 1e-9)
+		-- nonsense is no beat, and a beat is never longer than half a second
+		for _, bad in { -1, 0 / 0, "0.2", false } :: { any } do
+			hold, stun = HitRules.launchHold({ LaunchHoldSeconds = bad }, 0.3)
+			assert(hold == 0 and stun == 0.3, `{tostring(bad)} made a beat`)
+		end
+		hold = HitRules.launchHold({}, 0.3)
+		assert(hold == 0)
+		hold, stun = HitRules.launchHold({ LaunchHoldSeconds = 9 }, 0.3)
+		assert(hold == 0.5 and stun == 0.8)
+		hold, stun = HitRules.launchHold({ LaunchHoldSeconds = 0.12 }, 0 / 0)
+		assert(hold == 0.12 and stun == 0.12, "a hitstun that is not a number stunned for ever")
 	end,
 
 	["the old game's numbers are overridden in place, and the clash is retired"] = function()

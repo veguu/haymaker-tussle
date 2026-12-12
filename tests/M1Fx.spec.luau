@@ -18,6 +18,7 @@ local function load(path: string, extra: { [string]: any }?): any
 		NumberSequenceKeypoint = roblox.NumberSequenceKeypoint,
 		NumberRange = roblox.NumberRange,
 		ColorSequence = roblox.ColorSequence,
+		ColorSequenceKeypoint = roblox.ColorSequenceKeypoint, -- a layer whose colour changes over its life (`over`)
 		Enum = roblox.Enum,
 		math = math,
 		string = string,
@@ -38,8 +39,18 @@ end
 
 local Lib = load("src/shared/Config/VfxLibrary.luau")
 local Styles = require("../src/shared/Config/AnimClipsKitStyles")
+local Limbs = { limbs = require("../src/shared/ClipBuild").limbs(Styles) }
 local function service()
-	return { Shared = { Config = { VfxLibrary = Lib, AnimClipsKitStyles = Styles } } }
+	return {
+		Shared = {
+			Config = { VfxLibrary = Lib, AnimClipsKitStyles = Styles },
+			ClipData = {
+				get = function()
+					return Limbs
+				end,
+			},
+		},
+	}
 end
 local fakeGame = {
 	GetService = function(_, _name)
@@ -56,6 +67,23 @@ local function kit(name: string): any
 end
 local KITS = {
 	Boxer = kit("Boxer"),
+}
+local KitSets = load("src/client/Fx/Kits/KitM1Sets.luau", {
+	game = fakeGame,
+	require = function(x)
+		return x
+	end,
+})
+-- the hits remade for motion (2026-12-05); the other kits still wear the old shared template
+local BURST_KITS = {
+	Boxer = KITS.Boxer,
+	Frost = KitSets.Frost,
+	Inferno = KitSets.Inferno,
+	Tempest = KitSets.Tempest,
+	Trickster = KitSets.Trickster,
+	Beast = KitSets.Beast,
+	Dragon = KitSets.Dragon,
+	Bruiser = KitSets.Bruiser,
 }
 local M1Fx = load("src/client/Fx/M1/M1Fx.luau", {
 	game = fakeGame,
@@ -124,7 +152,9 @@ return {
 
 	["each kit's swing and hit has a dark layer and a hot layer, and enough of them"] = function()
 		local minimum = {
-			Boxer = { swing = 3, hit = 7 },
+			-- a simple hit and a near-empty swing (the owner, 2026-12-04; the newer battlegrounds M1s and Frigid Rush):
+			-- a haze, a pop and a crown of dashes on the hit; two hairlines on the swing
+			Boxer = { swing = 1, hit = 4 },
 		}
 		for kitName, k in KITS do
 			for _, beat in { "swing", "hit" } do
@@ -137,7 +167,8 @@ return {
 					end
 				end
 				-- the Boxer's swing is a glint and a crack of air: its dark is the hit's, by design (blueprint 5)
-				if not (kitName == "Boxer" and beat == "swing") then
+				-- nor has its simple hit one since 2026-12-04: the references' plain hits are a bright spark and nothing dark
+				if kitName ~= "Boxer" then
 					assert(dark, `{kitName} {beat}: no dark layer`)
 				end
 				assert(hot, `{kitName} {beat}: no hot layer`)
@@ -186,6 +217,68 @@ return {
 		eachLayer(function(kitName, _beat, layer)
 			assert((layer.z or 0) <= 2 + 1e-6, `{kitName} {layer.name}: ZOffset {layer.z}`)
 		end)
+	end,
+
+	-- Lib.LibLight's line runs ACROSS a particle. A VelocityParallel layer of it with no turn slides sideways like a shard
+	-- (the owner, 2026-12-04: "why are there sparks flying sideways?"; measured in Studio the same day).
+	["a streak points the way it flies"] = function()
+		eachLayer(function(kitName, _beat, layer)
+			if layer.orient == "along" and layer.tex.id == Lib.LibLight.id then
+				assert(
+					layer.rot and layer.rot[1] == 90 and (layer.rot[2] or 90) == 90,
+					`{kitName} {layer.name}: a streak needs rot = \{ 90 \} to lie along its flight`
+				)
+				for _, key in layer.squash or {} do
+					assert(
+						key[2] >= 0,
+						`{kitName} {layer.name}: a negative squash widens it across its flight`
+					)
+				end
+			end
+		end)
+	end,
+
+	["a remade hit bursts: born big, thrown hard, never swelling"] = function()
+		-- The owner, 2026-12-05, after playing hits that had the right layers: "they sorta just get bigger over time
+		-- slowly ... its not about the size or the particles but rather how they move". Numbers from the downloads'
+		-- settings and the reference videos (vault: "M1 Hit Effects - Study ...", section "Motion").
+		local FRAME = 1 / 60
+		for kitName in BURST_KITS do
+			for _, layer in BURST_KITS[kitName].hit do
+				assert((layer.delay or 0) == 0, `{kitName} {layer.name} arrives late`)
+				assert(
+					not layer.world,
+					`{kitName} {layer.name} must ride the victim, not stay in the air`
+				)
+				local biggest, peakAt = 0, 0
+				for _, key in layer.size do
+					if key[2] > biggest * 1.03 then
+						biggest, peakAt = key[2], key[1]
+					end
+				end
+				assert(
+					layer.size[1][2] >= biggest * 0.4,
+					`{kitName} {layer.name}: born at under 40 % of its size, so it swells instead of bursting`
+				)
+				assert(
+					peakAt <= 0.3,
+					`{kitName} {layer.name}: still growing after 30 % of its life`
+				)
+				if layer.speed and layer.speed[#layer.speed] >= 8 then
+					local drag = layer.drag or 0
+					assert(
+						drag > 0,
+						`{kitName} {layer.name}: thrown with no drag, so it drifts instead of bursting`
+					)
+					local life = (layer.life[1] + layer.life[#layer.life]) / 2
+					local share = (1 - 2 ^ (-drag * 2 * FRAME)) / (1 - 2 ^ (-drag * life))
+					assert(
+						share >= 0.4,
+						`{kitName} {layer.name}: only {math.floor(share * 100)} % of its travel in two frames (the pro hits: 44 to 55 %)`
+					)
+				end
+			end
+		end
 	end,
 
 	["colours come from the kit's palette"] = function()
@@ -237,11 +330,11 @@ return {
 	["sizes are sized to their unit: a hit stays near the torso"] = function()
 		for kitName, k in KITS do
 			for _, layer in k.hit do
-				-- at most about 1.6 torso heights across before the finisher's 1.25 (blueprint: confined to the torso,
-				-- a burst may go a little bigger)
+				-- cores are 3 to 4 studs and one soft glow opens to 6 (the pro files, 2026-12-05); nothing bigger than that
+				-- on a plain hit
 				if not layer.finisher and layer.orient ~= "screen" then
 					assert(
-						peak(layer.size) * 2 <= (if kitName == "Boxer" then 2.2 else 3.4),
+						peak(layer.size) * 2 <= 6.2,
 						`{kitName} hit {layer.name} is {peak(layer.size) * 2} torsos`
 					)
 				end

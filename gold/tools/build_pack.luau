@@ -94,6 +94,9 @@ for _, path in paths do
 		end
 		if item.ClassName == "ParticleEmitter" then
 			emitters += 1
+			-- The game's player releases EmitCount once. An aura's layer left switched on would also pour out at its
+			-- Rate for as long as the copy lives (found 2026-12-06: sparks lingering four seconds after a dash).
+			item.Enabled = false
 			local layout = read(item, "FlipbookLayout")
 			local grid = read(item, "FlipbookIncompatible")
 			item:SetAttribute("Grid", if layout == nil and grid then grid else nil)

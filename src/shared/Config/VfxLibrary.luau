@@ -188,6 +188,46 @@ local VfxLibrary: { [string]: Texture } = {
 	VsCloudPuffs = t(1027, "vfxstudio", "Images/cloudsdust", 12447064407, 4, 4, 16), -- shaded cartoon cloud puffs
 	UniqueFire = t(1030, "blue", "Unique Fire Explosion", 86644934246125, 4, 4, 16), -- flames that break apart
 	VsCrackWeb = t(1029, "vfxstudio", "Images/Crack_16_Big_01", 93520831389146, 1, 1, 1), -- bright spider-web cracks
+	-- The drawings of the practice impact (study/masterclass/tools/fx_impact.py, after the Jaxelos hit in the owner's
+	-- downloads), used by the Boxer's M1 hit. Numbered from 1101.
+	-- The Boxer's simple hit (2026-12-04): the centre the owner picked from the board of sixteen (number 10), number
+	-- 932 on the vault's VFX Studio sheets: four drawings of a spiky burst that fills, thins to lines and ends as dust.
+	VsNeedleBurst = t(1032, "vfxstudio", "932", 16504055084, 2, 2, 4),
+	-- Frost's star (2026-12-04): a star of many thin uneven rays, like the one-frame star of Frigid Rush's hits.
+	VsRayStar = t(1033, "vfxstudio", "pureblast", 2512988643, 1, 1, 1),
+	-- The Boxer's burst (2026-12-05): four chunky, blunt, spiky blast drawings (the owner's pick 9 from the board).
+	ImpactPow = t(1034, "blue", "Impact15", 12800351103, 2, 2, 4),
+	-- The dizzy stars of a broken guard (2026-12-05): one solid five-point star, the cartoon kind. Number 2169 on the
+	-- vault's VFX Studio sheets. The owner, of the four-point star used first: "i dont think the star texture is right".
+	VsStarFive = t(1035, "vfxstudio", "Images/shape_star_1", 12362715122, 1, 1, 1),
+	-- From the pro M1 hit effects in the owner's downloads (2026-12-05; vault "M1 Hit Effects - Study of the Owner's
+	-- References and Four Opened Pro Files"). Numbered from 1201.
+	PfHitBurst = t(1201, "downloads", "TSBG HitEffect1 hit", 10198439352, 4, 4, 16), -- a small star burst, played once
+	PfStreak = t(1202, "downloads", "TSBG HitEffect1 Shardes", 7994629137, 1, 1, 1), -- one thin streak, lying along X
+	PfChunkStar = t(1203, "downloads", "battlegrounds MainHit Smol", 10310285221, 1, 1, 1), -- chunky eight-point star
+	PfThinRing = t(1204, "downloads", "battlegrounds MainHit Ring", 1084991215, 1, 1, 1), -- thin ring, fine radial texture
+	PfSparkle = t(1205, "downloads", "battlegrounds MainHit Sparkles", 10310289435, 1, 1, 1), -- small four-point star
+	PfCrack = t(1206, "downloads", "battlegrounds MainHit Crack", 10516131606, 1, 1, 1), -- spiky burst with crack tendrils
+	PfFire50 = t(1207, "downloads", "redcube Fire50", 16860461660, 4, 4, 16), -- a flame that plays once
+	-- The artists' own fire, from the originals in Fx/Pack (2026-12-11), numbered from 1301: the flame of "flame spell
+	-- os" (FirePillar.rbxm, emitter "Fire9"), already shipped there; the body of Flashover's burning fist
+	-- (design/kits/plans_v2/flashover_fist_fire_plan.md, section 5). Grid as the artist's emitter sets it.
+	PackFire9 = t(1301, "pack", "FlameSpell Fire9", 16845480590, 4, 4, 16),
+	MxGlow = t(1101, "masterclass", "soft glow", 284205403, 1, 1, 1),
+	MxBurstA = t(1102, "masterclass", "impact burst A", 115257157082446, 4, 4, 16),
+	MxBurstB = t(1103, "masterclass", "impact burst B", 13736993818, 4, 4, 16),
+	MxBurstC = t(1104, "masterclass", "impact burst C", 12385813444, 1, 1, 1),
+	MxSpikes = t(1105, "masterclass", "thrown spikes", 129378836572027, 4, 4, 16),
+	MxSpeck = t(1106, "masterclass", "speck", 13047163430, 1, 1, 1),
+	MxSmokeRollA = t(1107, "masterclass", "rolling smoke A", 16867375106, 4, 4, 16),
+	MxSmokeRollB = t(1108, "masterclass", "rolling smoke B", 135225004857852, 4, 4, 16),
+	-- The Trickster bombs' blast (design/kits/plans_v2/research/trickster_bomb_studio_prep.md: VFX Studio pictures,
+	-- none used by another piece). Numbers are the catalogue's.
+	BombFireLobes = t(1253, "vfxstudio", "fire_push_out_explode", 82201938834946, 4, 4, 16),
+	BombFireCore = t(983, "vfxstudio", "explosionfire", 16924518099, 2, 2, 4),
+	BombHaze = t(335, "vfxstudio", "realistic smoke that tears apart", 11989899750, 4, 4, 16),
+	BombArc = t(3331, "vfxstudio", "brush arc, black with white hairs", 15149886056, 1, 1, 1),
+	BombEmbers = t(1244, "vfxstudio", "scattered red-orange dots", 81341549421996, 4, 4, 16),
 }
 
 return VfxLibrary

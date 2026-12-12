@@ -60,6 +60,10 @@ if _sails_from and "sails" in CFG:
 _falls_from = next((a.split("=", 1)[1] for a in ARGS if a.startswith("--falls=")), None)
 if _falls_from:
     CFG["falls"] = _falls_from
+# M4 (2026-12-11): `--catch-step=<x>,<z>` (Roblox studs) moves the catch island's copy with its island (the grass map's
+# islands moved in: meadow_places.STEP["Mill"] = 50.3, 290.3; the painted catch island itself was stepped in the place)
+_catch_step = next((a.split("=", 1)[1] for a in ARGS if a.startswith("--catch-step=")), None)
+CATCH_STEP = tuple(float(c) for c in _catch_step.split(",")) if _catch_step else (0.0, 0.0)
 LIFT = 1.12  # as quarry_backdrop.py: the painted average lifted a little to read like the sunlit paint
 ANCHOR = [Vector((0.0, 0.0, -300.0)), Vector((0.1, 0.0, -300.0)), Vector((0.0, 0.1, -300.0))]  # Blender: under the arena
 for o in list(bpy.data.objects):
@@ -206,7 +210,7 @@ if MAP == "meadow":
         mid = Vector((sum(p.x for p in ws) / len(ws), sum(p.y for p in ws) / len(ws), 0.0))
 
         def xf(p, mid=mid, s=s, drop=drop):
-            return Vector((mid.x + (p.x - mid.x) * s, mid.y + (p.y - mid.y) * s, p.z - drop))
+            return Vector((mid.x + (p.x - mid.x) * s + CATCH_STEP[0], mid.y + (p.y - mid.y) * s - CATCH_STEP[1], p.z - drop))
 
         copy_into(fb, ob, xf)
     # the sails: 1.5% smaller about the hub, 0.4 behind along the axis; anchored on the axis above the arena's middle

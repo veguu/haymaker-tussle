@@ -70,7 +70,8 @@ function ClashController:KnitStart()
 			stopShowing(a, b)
 			if winner and winner.Parent then
 				anim:PlaySwing(winner, FINISH_SWING)
-				fx:Swing(winner)
+				-- the blow that ends a clash is a finisher: the heavy swing sound (Core/SwingSound)
+				fx:Swing(winner, "heavy")
 			end
 		end
 	)

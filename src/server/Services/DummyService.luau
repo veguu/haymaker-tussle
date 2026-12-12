@@ -35,8 +35,11 @@ local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local AirRecovery = require(ReplicatedStorage.Shared.Core.AirRecovery)
 local ActiveArena = require(ReplicatedStorage.Shared.ActiveArena)
 local BotBrain = require(ReplicatedStorage.Shared.Core.BotBrain)
+local BotLooks = require(ReplicatedStorage.Shared.Core.BotLooks)
+local BotLooksConfig = require(ReplicatedStorage.Shared.Config.BotLooks)
 local Clash = require(ReplicatedStorage.Shared.Core.Clash)
 local Combat = require(ReplicatedStorage.Shared.Core.Combat)
+local Legs = require(ReplicatedStorage.Shared.Core.Legs)
 local DiveKick = require(ReplicatedStorage.Shared.Core.DiveKick)
 local Momentum = require(ReplicatedStorage.Shared.Core.Momentum)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -90,6 +93,7 @@ export type Spec = {
 	fights: boolean?, -- the test bot: chases and punches players
 	fill: boolean?, -- a fill bot: fights anyone in the round, removed when out
 	colour: Color3?,
+	look: BotLooks.Look?, -- one of a round's bots: the regular it is (Core/BotLooks)
 	fallY: number?, -- below this it goes home; the training fall line if left out
 	-- a training-section bot: its settings (Lobby.Training.Bots), the spot it guards and how far from it
 	trainer: { bot: any, x: number, z: number, radius: number }?,
@@ -123,6 +127,9 @@ type Dummy = {
 	lockSeenAt: number?,
 	-- Its own last ground punch: it runs no faster than Punch.MoveSpeed for MoveSeconds after (Combat.stringSpeed).
 	punchedAt: number?,
+	-- Its settling step after a punch (Core/Legs.SETTLE_BOT): which punch it was for, and how far it has gone.
+	settleFor: number?,
+	settled: number?,
 	-- A clash dummy's next swing on its beat, and the flash that warns of it (a trainer whose bot has a Beat).
 	beatDue: number?,
 	tell: Highlight?,
@@ -275,9 +282,15 @@ end
 
 local function applyStationary(dummy: Dummy, on: boolean)
 	local root = Combatants.rootOf(dummy.model)
+	local was = dummy.stationary
 	dummy.stationary = on
 	dummy.model:SetAttribute(Combatants.STATIONARY_ATTRIBUTE, if on then true else nil)
-	paint(dummy.model, if on then STATIONARY_COLOUR else PHYSICS_COLOUR)
+	-- (a dummy made with a colour of its own keeps it: a round's bots were all painted the training orange here)
+	if on then
+		paint(dummy.model, STATIONARY_COLOUR)
+	elseif was or not dummy.spec.colour then
+		paint(dummy.model, dummy.spec.colour or PHYSICS_COLOUR)
+	end
 	if dummy.label then
 		dummy.label.Text = labelText(dummy)
 	end
@@ -318,8 +331,8 @@ local function sendHome(self: any, dummy: Dummy)
 	self.DummyReset:Fire(dummy.model)
 end
 
---- Builds a dummy where the spec says. This takes a moment, because Roblox builds the rig.
-function DummyService:Spawn(spec: Spec): Model
+-- A dummy's own rig, in its colour.
+local function rig(spec: Spec): Model
 	local description = Instance.new("HumanoidDescription")
 	local body = spec.colour or PHYSICS_COLOUR
 	description.HeadColor = if spec.colour then Color3.fromRGB(245, 205, 170) else PHYSICS_COLOUR
@@ -330,6 +343,48 @@ function DummyService:Spawn(spec: Spec): Model
 	description.RightLegColor = body:Lerp(Color3.new(0, 0, 0), 0.35)
 	local model = Players:CreateHumanoidModelFromDescription(description, Enum.HumanoidRigType.R6)
 	description:Destroy()
+	return model
+end
+
+-- A round's bots are copies of one blank body: Roblox takes a moment to build a rig, and a round can need 24.
+local blankBody: Model? = nil
+local function botBody(look: BotLooks.Look): Model
+	local blank = blankBody
+	if not blank then
+		local description = Instance.new("HumanoidDescription")
+		blank = Players:CreateHumanoidModelFromDescription(description, Enum.HumanoidRigType.R6)
+		description:Destroy()
+		blankBody = blank
+	end
+	local model = (blank :: Model):Clone()
+	local shirt, skin = Color3.fromRGB(unpack(look.colour)), Color3.fromRGB(unpack(look.skin))
+	local shorts = shirt:Lerp(Color3.new(0, 0, 0), BotLooksConfig.ShortsShade)
+	local colours = {
+		Head = skin,
+		["Left Arm"] = skin,
+		["Right Arm"] = skin,
+		Torso = shirt,
+		["Left Leg"] = shorts,
+		["Right Leg"] = shorts,
+	}
+	local body = model:FindFirstChildOfClass("BodyColors")
+	for name, colour in colours do
+		if body then
+			(body :: any)[string.gsub(name, " ", "") .. "Color3"] = colour
+		end
+		local part = model:FindFirstChild(name)
+		if part and part:IsA("BasePart") then
+			part.Color = colour
+		end
+	end
+	model:SetAttribute("HT_Look", look.id)
+	model:SetAttribute("HT_Shirt", look.shirt)
+	return model
+end
+
+--- Builds a dummy where the spec says. This takes a moment, because Roblox builds the rig.
+function DummyService:Spawn(spec: Spec): Model
+	local model = if spec.look then botBody(spec.look) else rig(spec)
 	model.Name = spec.name
 	model:SetAttribute(Combatants.DUMMY_ATTRIBUTE, true)
 	if spec.fights and not spec.fill then
@@ -537,23 +592,6 @@ local function nearestFighter(root: BasePart, self: Model): BasePart?
 				if distance < bestDistance then
 					best, bestDistance = other, distance
 				end
-			end
-		end
-	end
-	return best
-end
-
--- The nearest player anywhere, at any height: who to get away from when launched.
-local function nearestInAir(root: BasePart): BasePart?
-	local best: BasePart? = nil
-	local bestDistance = math.huge
-	for _, player in Players:GetPlayers() do
-		local character = player.Character
-		local other = character and Combatants.isAlive(character) and Combatants.rootOf(character)
-		if other then
-			local distance = (other.Position - root.Position).Magnitude
-			if distance < bestDistance then
-				best, bestDistance = other, distance
 			end
 		end
 	end
@@ -1009,19 +1047,14 @@ local function stepDummy(
 	elseif fighting and not air and not stunned then
 		inputX, inputZ = think(dummy, root, now)
 	end
-	if air ~= "float" then
+	-- Off the floor and free to act, it fights where it is being thrown, as a player would.
+	if grounded or stunned or dummy.spec.trainer then
 		dummy.steerX, dummy.steerZ = 0, 0
 	elseif fighting and botCfg.AirSteers then
-		-- Launched, it tries to get away from whoever is nearest, like a person would.
-		local nearest = if dummy.spec.fill
-			then nearestFighter(root, dummy.model)
-			else nearestInAir(root)
-		if nearest then
-			local away = Vector3.new(
-				root.Position.X - nearest.Position.X,
-				0,
-				root.Position.Z - nearest.Position.Z
-			)
+		-- Launched, it makes for the middle of the arena: away from the edge, like a person would.
+		do
+			local away =
+				Vector3.new(ARENA_CENTER.X - root.Position.X, 0, ARENA_CENTER.Z - root.Position.Z)
 			if away.Magnitude > 0.01 then
 				local share = DiveKick.launchSteerShare(
 					kickCfg,
@@ -1040,8 +1073,17 @@ local function stepDummy(
 			end
 		end
 	end
-	dummy.state =
-		Momentum.step(dummy.state, moveCfg, inputX, inputZ, grounded or air == "float", dt)
+	dummy.state = Momentum.step(
+		dummy.state,
+		moveCfg,
+		inputX,
+		inputZ,
+		grounded or air == "float",
+		dt,
+		nil,
+		nil,
+		(botCfg :: any).TopSpeed
+	)
 	-- Throwing M1s: running, no faster than Punch.MoveSpeed (Combat.stringSpeed).
 	if grounded and (dummy.state.propelLeft or 0) <= 0 then
 		local capped = Combat.stringSpeed(punchCfg, dummy.state.speed, dummy.punchedAt, now)
@@ -1066,6 +1108,52 @@ local function stepDummy(
 			local slowed = table.clone(dummy.state)
 			slowed.speed = capped
 			dummy.state = slowed
+		end
+	end
+	-- Settling after its string, like a player's (Core/Legs.settleStep): once the punch is over and it stands, its body
+	-- steps forward up to Legs.SETTLE_BOT, eased in, and never into whoever is in front (the owner, 2026-12-06: "only the leg
+	-- follows, rest of the body stays", then "A, really move")
+	local sincePunch = if dummy.punchedAt then now - dummy.punchedAt else math.huge
+	if
+		grounded
+		and not busy
+		and air == nil
+		and dummy.state.speed < 1
+		and sincePunch > Legs.SETTLE_BOT_FROM
+		and sincePunch < Legs.SETTLE_WITHIN + 0.6
+		and dt > 0
+	then
+		if dummy.settleFor ~= dummy.punchedAt then
+			dummy.settleFor, dummy.settled = dummy.punchedAt, 0
+		end
+		local gone = dummy.settled or 0
+		local delta = (Legs.SETTLE_BOT - gone) * (1 - math.exp(-dt * Legs.SETTLE_EASE))
+		if delta > 0.0005 then
+			local others: { { x: number, z: number } } = {}
+			for _, other in CollectionService:GetTagged(Combatants.TAG) do
+				local otherRoot = other ~= dummy.model and Combatants.rootOf(other)
+				if otherRoot then
+					local offset = otherRoot.Position - root.Position
+					if offset.Magnitude < 12 then
+						table.insert(others, { x = offset.X, z = offset.Z })
+					end
+				end
+			end
+			delta = math.min(
+				delta,
+				math.max(
+					Combat.frontRoom(punchCfg, dummy.state.headingX, dummy.state.headingZ, others),
+					0
+				)
+			)
+			if delta > 0 then
+				dummy.settled = gone + delta
+				root.CFrame += Vector3.new(
+					dummy.state.headingX * delta,
+					0,
+					dummy.state.headingZ * delta
+				)
+			end
 		end
 	end
 	if air == "hold" then
@@ -1117,6 +1205,9 @@ local function stepDummy(
 	)
 	if grounded then
 		dummy.slammed = false
+	elseif air == nil then
+		x += dummy.steerX
+		z += dummy.steerZ
 	end
 	if air == "float" then
 		root.AssemblyLinearVelocity = Vector3.new(
@@ -1151,28 +1242,42 @@ local function stepDummy(
 end
 
 --- Builds fill bots at these spots (they wait there until a round places them). Yields while the rigs are
---- built. `colours` cycles.
-function DummyService:SpawnFill(
-	spots: { CFrame },
-	colours: { Color3 },
-	startIndex: number
-): { Model }
+--- built. Each is one of the regulars (Core/BotLooks), never the same one as a bot that is still here.
+local dealing: { [number]: boolean } = {} -- numbers of fill bots being built right now (SpawnFill yields)
+function DummyService:SpawnFill(spots: { CFrame }): { Model }
+	local taken = table.clone(dealing)
+	for model, dummy in dummies do
+		if dummy.spec.fill and dummy.spec.look and model.Parent then
+			taken[dummy.spec.look.number] = true
+		end
+	end
+	local numbers = BotLooks.free(taken, #spots)
+	for _, n in numbers do
+		dealing[n] = true
+	end
 	local made: { Model } = {}
 	for i, spot in spots do
-		local n = startIndex + i - 1
-		table.insert(
-			made,
-			self:Spawn({
-				name = `Bot {n}`,
-				home = spot,
-				startStagger = 0,
-				resetSeconds = botCfg.ReturnSeconds,
-				fights = true,
-				fill = true,
-				colour = colours[(n - 1) % #colours + 1],
-				fallY = arena.CenterY - arena.EliminationDepth,
-			})
-		)
+		local look = BotLooks.deal(BotLooksConfig, numbers[i])
+		local ok, model = pcall(self.Spawn, self, {
+			name = look.name,
+			look = look,
+			home = spot,
+			startStagger = 0,
+			resetSeconds = botCfg.ReturnSeconds,
+			fights = true,
+			fill = true,
+			colour = Color3.fromRGB(unpack(look.colour)),
+			fallY = arena.CenterY - arena.EliminationDepth,
+		})
+		-- the number is held until the bot is here to hold it (or it failed, and with it the rest of the batch)
+		dealing[numbers[i]] = nil
+		if not ok then
+			for j = i + 1, #numbers do
+				dealing[numbers[j]] = nil
+			end
+			error(model, 0)
+		end
+		table.insert(made, model)
 	end
 	return made
 end

@@ -7,24 +7,33 @@ local Player = require(RS:WaitForChild("Player"))
 local stage = workspace:WaitForChild("Stage")
 local clips = Http:JSONDecode(require(RS:WaitForChild("Clips")))
 
-local function play(fx)
-	if fx.Parent.Name == workspace:GetAttribute("Mute") then
+local clock = 0 -- frames since the start; workspace.Speed slows everything together
+local kick, kicked = 0, -9 -- how hard the last hit pushes the camera, and when it landed
+local function play(fx, now)
+	if not now and string.find(workspace:GetAttribute("Mute") or "", fx.Parent.Name, 1, true) then
 		return
 	end
 	local copy = fx:Clone()
 	local only = workspace:GetAttribute("Only") -- play a single layer, by name
 	if only and only ~= "" then
 		for _, x in copy:GetDescendants() do
-			if (x:IsA("ParticleEmitter") or x:IsA("Beam") or (x:IsA("Model") and x:FindFirstChild("Start"))) and x.Name ~= only then
+			if
+				(x:IsA("ParticleEmitter") or x:IsA("Beam") or (x:IsA("Model") and x:FindFirstChild("Start")))
+				and x.Name ~= only
+			then
 				x:Destroy()
 			end
 		end
 	end
 	copy.Parent = workspace
 	Player.emit(copy)
+	for when, strength in string.gmatch(fx:GetAttribute("Kicks") or "", "([%d%.]+):([%d%.]+)") do
+		task.delay(tonumber(when) * Player.slow, function()
+			kick, kicked = tonumber(strength), clock / 60
+		end)
+	end
 	game:GetService("Debris"):AddItem(copy, 6 * Player.slow)
 end
-local clock = 0 -- frames since the start; workspace.Speed slows everything together
 RunService.PreSimulation:Connect(function(dt)
 	local speed = workspace:GetAttribute("Speed") or 1
 	Player.slow = 1 / speed
@@ -49,7 +58,8 @@ local function animate(rig, clip, gap)
 		for part, frames in clip do
 			local m = joints[part]
 			if m then
-				m.Transform = CFrame.new(table.unpack(frames[i + 1])):Lerp(CFrame.new(table.unpack(frames[math.min(i + 2, n)])), k)
+				m.Transform = CFrame.new(table.unpack(frames[i + 1]))
+					:Lerp(CFrame.new(table.unpack(frames[math.min(i + 2, n)])), k)
 			end
 		end
 		if fx then
@@ -82,14 +92,27 @@ for _, holder in stage:GetChildren() do
 		end)
 	end
 end
+-- for filming: workspace.Fire = "Pillar" plays that station once, at once, even when it is muted
+workspace:GetAttributeChangedSignal("Fire"):Connect(function()
+	local holder = stage:FindFirstChild(workspace:GetAttribute("Fire") or "")
+	for _, fx in holder and holder:GetChildren() or {} do
+		play(fx, true)
+	end
+end)
 local view = workspace:GetAttribute("Start") or 1
 RunService:BindToRenderStep("View", Enum.RenderPriority.Last.Value, function()
 	local cam = workspace.CurrentCamera
 	local at = stage:FindFirstChild("Cam" .. view)
 	if at then
 		cam.CameraType = Enum.CameraType.Scriptable
+		-- in a tenth of a second the view closes in, then takes half a second to settle; the shake dies with it
+		local t = clock / 60 - kicked
+		local closed = if t < 0.1 then t / 0.1 else math.max(0, 1 - (t - 0.1) / 0.5) ^ 2
+		local shake = kick * math.max(0, 1 - t / 0.55) ^ 2 * math.rad(1.4)
+		local n = t * 25
 		cam.CFrame = at.CFrame
-		cam.FieldOfView = 60
+			* CFrame.Angles(math.noise(n, 1) * shake * 2, math.noise(n, 7) * shake * 2, math.noise(n, 13) * shake)
+		cam.FieldOfView = 60 - 8 * kick * closed
 	elseif cam.CameraType == Enum.CameraType.Scriptable then
 		cam.CameraType = Enum.CameraType.Custom
 		cam.FieldOfView = 70
