@@ -31186,6 +31186,595 @@
    "source": "elevenlabs",
    "numbers": null,
    "heard": "headphones"
+  },
+  {
+   "id": "sort-kill2-1",
+   "date": "2026-12-12",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill2, sound 1: brass5_4, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Brass swell rising into a huge orchestral brass and timpani chord hit, deep boom, long ringing hall tail. Built from the Valorant kill-banner study. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note. 33 of 64 left unmarked.",
+   "words": "toooo long",
+   "note": "",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill2t/brass5_4.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill2-2",
+   "date": "2026-12-12",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill2, sound 2: ice5_3, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Ice cracking build up into a massive glacier impact with a deep boom and a ringing crystal choir chord, long icy reverb tail. Built from the Valorant kill-banner study. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note. 33 of 64 left unmarked.",
+   "words": "lots of these have like no oomph",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill2t/ice5_3.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill2-3",
+   "date": "2026-12-12",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill2, sound 3: ice2_4, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Heavy ice block shattering with a low sub impact and a ringing glass chord, two hits, large icy cavern. Built from the Valorant kill-banner study. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note. 33 of 64 left unmarked.",
+   "words": "lots of these have like no oomph",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill2t/ice2_4.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill2-4",
+   "date": "2026-12-12",
+   "verdict": "liked",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill2, sound 4: bell2_2, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Heavy brass boxing bell hit layered with a low boom drum, power chord tone, short metallic ring, stadium echo. Built from the Valorant kill-banner study. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note. 33 of 64 left unmarked.",
+   "words": "lots of these have like no oomph",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill2t/bell2_2.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill2-5",
+   "date": "2026-12-12",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill2, sound 5: ice5_1, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Ice cracking build up into a massive glacier impact with a deep boom and a ringing crystal choir chord, long icy reverb tail. Built from the Valorant kill-banner study. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note. 33 of 64 left unmarked.",
+   "words": "lots of these have like no oomph",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill2t/ice5_1.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill2-6",
+   "date": "2026-12-12",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill2, sound 6: toy5_4, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Rising slide whistle into a huge toy piano and xylophone chord hit with a deep boom and a springy echo, long tail. Built from the Valorant kill-banner study. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note. 33 of 64 left unmarked.",
+   "words": "lots of these have like no oomph",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill2t/toy5_4.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill2-7",
+   "date": "2026-12-12",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill2, sound 7: toy1_3, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Big toy piano chord slammed hard with a deep cartoon bass thump under it, springy double hit, large room. Built from the Valorant kill-banner study. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note. 33 of 64 left unmarked.",
+   "words": "lots of these have like no oomph",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill2t/toy1_3.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill2-8",
+   "date": "2026-12-12",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill2, sound 8: brass3_2, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Fiery low brass blast with a bass drum impact and a short fire whoosh, two hits, wide hall. Built from the Valorant kill-banner study. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note. 33 of 64 left unmarked.",
+   "words": "lots of these have like no oomph",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill2t/brass3_2.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill2-11",
+   "date": "2026-12-12",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill2, sound 11: toy2_1, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Giant music box chord struck with a low boing and a punchy kick drum, two quick hits, wide reverb. Built from the Valorant kill-banner study. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note. 33 of 64 left unmarked.",
+   "words": "lots of these have like no oomph",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill2t/toy2_1.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill2-12",
+   "date": "2026-12-12",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill2, sound 12: ice1_1, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Large sheet of thick ice cracking with a deep bass thump under it, crystal glass chord ringing, wide cold cave reverb. Built from the Valorant kill-banner study. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note. 33 of 64 left unmarked.",
+   "words": "lots of these have like no oomph",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill2t/ice1_1.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill2-14",
+   "date": "2026-12-12",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill2, sound 14: bell3_2, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Huge fight bell clang over a deep impact thud, double hit, ringing low and wide, arena. Built from the Valorant kill-banner study. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note. 33 of 64 left unmarked.",
+   "words": "lots of these have like no oomph",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill2t/bell3_2.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill2-15",
+   "date": "2026-12-12",
+   "verdict": "liked",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill2, sound 15: brass2_3, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Heavy orchestral brass hit with a timpani strike under it, fifth chord, quick second brass stab, big hall reverb. Built from the Valorant kill-banner study. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note. 33 of 64 left unmarked.",
+   "words": "lots of these have like no oomph",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill2t/brass2_3.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill2-16",
+   "date": "2026-12-12",
+   "verdict": "liked",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill2, sound 16: brass1_1, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Low brass power chord stab, trombones and tubas, with a deep sub boom, short and punchy, large concert hall. Built from the Valorant kill-banner study. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note. 33 of 64 left unmarked.",
+   "words": "lots of these have like no oomph",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill2t/brass1_1.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill2-17",
+   "date": "2026-12-12",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill2, sound 17: bell5_3, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Rising whoosh into a massive boxing bell triple ring with a deep boom and arena echo, long ring out. Built from the Valorant kill-banner study. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note. 33 of 64 left unmarked.",
+   "words": "lots of these have like no oomph",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill2t/bell5_3.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill2-22",
+   "date": "2026-12-12",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill2, sound 22: toy1_2, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Big toy piano chord slammed hard with a deep cartoon bass thump under it, springy double hit, large room. Built from the Valorant kill-banner study. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note. 33 of 64 left unmarked.",
+   "words": "lots of these have like no oomph",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill2t/toy1_2.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill2-24",
+   "date": "2026-12-12",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill2, sound 24: toy2_3, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Giant music box chord struck with a low boing and a punchy kick drum, two quick hits, wide reverb. Built from the Valorant kill-banner study. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note. 33 of 64 left unmarked.",
+   "words": "lots of these have like no oomph",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill2t/toy2_3.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill2-25",
+   "date": "2026-12-12",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill2, sound 25: bell3_1, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Huge fight bell clang over a deep impact thud, double hit, ringing low and wide, arena. Built from the Valorant kill-banner study. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note. 33 of 64 left unmarked.",
+   "words": "lots of these have like no oomph",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill2t/bell3_1.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill2-29",
+   "date": "2026-12-12",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill2, sound 29: toy2_4, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Giant music box chord struck with a low boing and a punchy kick drum, two quick hits, wide reverb. Built from the Valorant kill-banner study. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note. 33 of 64 left unmarked.",
+   "words": "lots of these have like no oomph",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill2t/toy2_4.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill2-32",
+   "date": "2026-12-12",
+   "verdict": "liked",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill2, sound 32: brass1_3, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Low brass power chord stab, trombones and tubas, with a deep sub boom, short and punchy, large concert hall. Built from the Valorant kill-banner study. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note. 33 of 64 left unmarked.",
+   "words": "lots of these have like no oomph",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill2t/brass1_3.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill2-33",
+   "date": "2026-12-12",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill2, sound 33: ice1_2, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Large sheet of thick ice cracking with a deep bass thump under it, crystal glass chord ringing, wide cold cave reverb. Built from the Valorant kill-banner study. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note. 33 of 64 left unmarked.",
+   "words": "lots of these have like no oomph",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill2t/ice1_2.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill2-34",
+   "date": "2026-12-12",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill2, sound 34: brass3_1, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Fiery low brass blast with a bass drum impact and a short fire whoosh, two hits, wide hall. Built from the Valorant kill-banner study. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note. 33 of 64 left unmarked.",
+   "words": "lots of these have like no oomph",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill2t/brass3_1.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill2-37",
+   "date": "2026-12-12",
+   "verdict": "liked",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill2, sound 37: brass2_1, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Heavy orchestral brass hit with a timpani strike under it, fifth chord, quick second brass stab, big hall reverb. Built from the Valorant kill-banner study. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note. 33 of 64 left unmarked.",
+   "words": "lots of these have like no oomph",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill2t/brass2_1.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill2-42",
+   "date": "2026-12-12",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill2, sound 42: ice1_3, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Large sheet of thick ice cracking with a deep bass thump under it, crystal glass chord ringing, wide cold cave reverb. Built from the Valorant kill-banner study. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note. 33 of 64 left unmarked.",
+   "words": "lots of these have like no oomph",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill2t/ice1_3.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill2-44",
+   "date": "2026-12-12",
+   "verdict": "liked",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill2, sound 44: bell2_1, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Heavy brass boxing bell hit layered with a low boom drum, power chord tone, short metallic ring, stadium echo. Built from the Valorant kill-banner study. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note. 33 of 64 left unmarked.",
+   "words": "lots of these have like no oomph",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill2t/bell2_1.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill2-45",
+   "date": "2026-12-12",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill2, sound 45: bell3_3, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Huge fight bell clang over a deep impact thud, double hit, ringing low and wide, arena. Built from the Valorant kill-banner study. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note. 33 of 64 left unmarked.",
+   "words": "lots of these have like no oomph",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill2t/bell3_3.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill2-49",
+   "date": "2026-12-12",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill2, sound 49: brass1_4, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Low brass power chord stab, trombones and tubas, with a deep sub boom, short and punchy, large concert hall. Built from the Valorant kill-banner study. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note. 33 of 64 left unmarked.",
+   "words": "lots of these have like no oomph",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill2t/brass1_4.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill2-55",
+   "date": "2026-12-12",
+   "verdict": "liked",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill2, sound 55: brass2_2, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Heavy orchestral brass hit with a timpani strike under it, fifth chord, quick second brass stab, big hall reverb. Built from the Valorant kill-banner study. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note. 33 of 64 left unmarked.",
+   "words": "i like",
+   "note": "",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill2t/brass2_2.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill2-57",
+   "date": "2026-12-12",
+   "verdict": "liked",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill2, sound 57: toy2_2, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Giant music box chord struck with a low boing and a punchy kick drum, two quick hits, wide reverb. Built from the Valorant kill-banner study. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note. 33 of 64 left unmarked.",
+   "words": "lots of these have like no oomph",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill2t/toy2_2.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill2-62",
+   "date": "2026-12-12",
+   "verdict": "liked",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill2, sound 62: ice1_4, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Large sheet of thick ice cracking with a deep bass thump under it, crystal glass chord ringing, wide cold cave reverb. Built from the Valorant kill-banner study. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note. 33 of 64 left unmarked.",
+   "words": "lots of these have like no oomph",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill2t/ice1_4.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill2-63",
+   "date": "2026-12-12",
+   "verdict": "liked",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill2, sound 63: bell3_4, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Huge fight bell clang over a deep impact thud, double hit, ringing low and wide, arena. Built from the Valorant kill-banner study. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note. 33 of 64 left unmarked.",
+   "words": "lots of these have like no oomph",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill2t/bell3_4.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill2-64",
+   "date": "2026-12-12",
+   "verdict": "liked",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill2, sound 64: brass2_4, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Heavy orchestral brass hit with a timpani strike under it, fifth chord, quick second brass stab, big hall reverb. Built from the Valorant kill-banner study. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note. 33 of 64 left unmarked.",
+   "words": "lots of these have like no oomph",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill2t/brass2_4.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
   }
  ],
  "references": [
@@ -31597,8 +32186,8 @@
    "about": "sort kill2: your own knockout note round 2, 64 ElevenLabs v3 takes from the Valorant kill-banner study (low impact layer, chord, double hit, big space), 4 classes (bell Brawler, brass Inferno, ice Frost, toy Trickster) x 4 prompts (1-3 plus a bigger fifth-kill 5) x 4 takes",
    "expect": "Bell and brass prompts get most goods (lead: brass1 and brass2, the hall brass that won round 1 plus a sub layer); ice middling; toy mostly bad again (toy tones failed in round 1); the *5 fifth-kill takes rank above the plain ones of the same instrument.",
    "why": "round 1 (prediction 37): 7 good of 48, all brass or bell, the hall brass best, every glockenspiel/music box/celesta bad; owner said all lacked impact and pointed to Valorant kill banners, so round 2 adds the impact layer",
-   "outcome": null,
-   "right": null
+   "outcome": "10 good of 64: brass2 4 of 4 (55 \"i like\"), brass1 2, bell2 2, bell3 1, ice1 1, toy2 1; every fifth-kill (*5) take failed (brass5_4 \"toooo long\"); 33 unmarked; owner: lots have no oomph",
+   "right": "partly: brass lead right; toy not all bad; fifths ranking above wrong"
   }
  ],
  "limits": [

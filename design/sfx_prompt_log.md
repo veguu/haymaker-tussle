@@ -76,3 +76,21 @@ elderflame, etc for good impact".
   from hit and whoosh rounds does not carry over to this kind of sound.
 - My onset counter's "more than one hit" flag did not predict the marks: the flagged brass_c3 was bad, but chime_b2,
   b3 and b4 were ok.
+
+
+## Round kill2 (2026-12-12): prompts from the Valorant kill-banner study
+
+Sixteen prompts, each naming a low impact, a chord, a double hit and a big space (`design/kill_note_study.md`); four
+for each class, the fourth being a bigger fifth-kill version. Owner's marks: 10 good, 21 ok, 9 bad, 33 unmarked of 64;
+"lots of these have like no oomph".
+
+- **brass2** ("Heavy orchestral brass hit with a timpani strike under it, fifth chord, quick second brass stab, big hall
+  reverb") was 4 of 4 good, one marked "i like". The best prompt of both rounds.
+- brass1 (low brass power chord, sub boom, concert hall) 2 good; bell2 (brass boxing bell, low boom drum, stadium
+  echo) 2 good; bell3 1; ice1 (ice cracking, bass thump, glass chord, cave) 1; toy2 (giant music box chord, low boing,
+  kick drum) 1.
+- **Every fifth-kill prompt failed** ("Rising ... into ..., long tail"): the brass one "toooo long". A swell or build
+  plus a long tail reads as too long for this moment.
+- Named timpani or a drum under the tone worked better than "sub bass punch" or "deep boom" alone.
+
+Next: climbs (`study/masterclass/tools/climb.py`): each good take pitch-shifted +0, +2, +3, +5, +7, on page climb1.
