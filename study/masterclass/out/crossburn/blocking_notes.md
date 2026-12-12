@@ -122,3 +122,18 @@ Child Of, influences switched on 384). Falls keyed by hand with q_edit `obj` edi
 bounce rolling onto its back by 418, slide to 430); near (left) arm out 388-405, far arm 390-407; torso topples back off
 the legs 392-414; legs tip outward 398-418; bounces a quarter of the drop or less; all still by 442. Floor: rests at
 0.00-0.01; in-between dips of 0.04-0.06 left at 402-407 for the landing handles in splining.
+
+## Props, look and markers (2026-12-12)
+
+`tools/cross_props.py` keys them from the plan's cue list (one typed key per entry): wound strokes born on 184 (hairline),
+opened to 0.6 wide 336-340, stage 1/2/3 at 184/336/380; floor X crack 186-205, flood 350-420, ember 420-570; camera look
+saturation 0 -> -0.3 by 160, -0.1 from 336; vignette 0 -> 0.35 (160) -> 0.4 (212) -> 0.45 (330); one blur still on 336.
+Markers: pass 174, cut 176, cracks 186, drip1 268, fists 322, frames 332, burst 336, flood 350, burn 380, break 384, flick 480.
+Fixed: the wound strokes were turned about the chest's vertical axis (they poked in and out of the chest and read as one
+flat line, then a slab); now turned about its normal (cross_setup.py fixed too). Checked on renders at 300, 341, 420.
+Bake: blender -b out/crossburn/crossburn.blend --python tools/qbake.py -- --cam CrossCam --objects
+"Target_Body,Wound1,Wound2,FloorX1,FloorX2,Loose-Head,Loose-Torso,Loose-Left Arm,Loose-Right Arm,Loose-Left Leg,Loose-Right Leg"
+(qbake now also bakes each object's and the camera's numeric custom properties: "p" and "Look").
+
+Next: the CONSTANT pose sheet beside the reference keys, then spline (handles: VECTOR on landings, plants and impacts;
+holds held still, no life layer, per the owner's 2026-12-11 "simple, not lively"), cleanup, bake, the section-10 checks.

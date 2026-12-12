@@ -11,8 +11,9 @@ earlier writer, moon_blender.py (v4), read its own old rigs. Same format as that
   turned round (diag(-1, 1, -1)) to face the first. So a part's world frame W (Roblox axes, read through
   q_rig.part_world and r6_rig.M inverse) is stored as root^-1 @ W, whatever the rig objects' own transforms are.
 - "fps", "end", "D", "events" (the scene's timeline markers, name -> frame), and with --cam the camera as "Cam" (position,
-  then the 3x3 rotation row by row, Roblox axes) and "Fov" (vertical degrees). With --objects, "Objects": name -> rows of the
-  object's world 4x4 in Roblox axes plus its "hide_render" state (props such as the wound, floor marks and loose parts).
+  then the 3x3 rotation row by row, Roblox axes) and "Fov" (vertical degrees) and "Look" (the camera's numeric custom properties per
+  frame: a grade keyed on it). With --objects, "Objects": name -> rows of {"m": the object's world 4x4 in Roblox axes,
+  "hide": its hide_render, "p": its numeric custom properties} (props such as the wound, floor marks and loose parts).
 
 D defaults to the second rig object's distance along -z (Roblox) from the first; --D overrides it.
 After writing, it rebuilds every part from the file and prints the worst difference against the rig (should be < 0.0001),
@@ -69,6 +70,11 @@ def flat(m, nd=5):
     return [round(m[i][j], nd) for i in range(4) for j in range(4)]
 
 
+def props_of(ob):
+    """the object's numeric custom properties (a prop's stage, crack, flood; the camera's look), as keyed on this frame"""
+    return {k: round(float(ob[k]), 4) for k in ob.keys() if isinstance(ob[k], (int, float)) and not k.startswith("_")}
+
+
 def world_parts(rig):
     return {p: MI @ q_rig.part_world(rig, p) for p in PARTS}
 
@@ -97,8 +103,9 @@ for f in range(first, last + 1):
         else:  # horizontal or auto (wide frame): the vertical angle from the horizontal one and the frame's shape
             fov = 2 * math.atan(math.tan(d.angle_x / 2) * sc.render.resolution_y / sc.render.resolution_x)
         bake["Fov"].append(round(math.degrees(fov), 3))
+        bake.setdefault("Look", []).append(props_of(cam))
     for o in objs:
-        bake["Objects"][o.name].append({"m": flat(MI @ o.matrix_world @ r6_rig.M), "hide": bool(o.hide_render)})
+        bake["Objects"][o.name].append({"m": flat(MI @ o.matrix_world @ r6_rig.M), "hide": bool(o.hide_render), "p": props_of(o)})
 
 events = {m.name: m.frame for m in sc.timeline_markers}
 with open(out, "w") as fh:
