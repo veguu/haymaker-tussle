@@ -211,3 +211,22 @@ What the measurements say against the owner's past marks: the owner's good marks
 - **The dragon: all three were bad** (the Hanzo dragon, a realistic roar, a realistic breath "so quiet"). The deep, realistic beast kind is out.
 
 **Round `ringout_refs2`** (fire only). YouTube began asking for sign-in on most videos, so only one anime clip came down (Fairy Tail's Fire Dragon's Roar, `BBLB809yZzA`, bright, centre 1.5 kHz). The Shenron (Dragon Ball) roar `devfrcWaiVw` and summon `kS5ESX0C0dA` are to be retried later, not worked around. The rest of the round is fire sounds from the owner's own downloaded effects, two of them already marked good alone (FireHit, FireBurst2). Bite references are still missing.
+
+**Round `ringout_refs2` answered** (`sort "ringout_refs2 1=g 2=g 3=b 4=b 5=g 6=b | on=headphones"`):
+- **Good:** FireBurst (a flame whoosh held about 0.85 s, centre about 970 Hz, half lows), burn_final (a low flame burst dying over 1.3 s, centre 300 Hz) and FireBurst2 (a bright flame burst, centre 1.7 kHz).
+- **Bad:**
+  - FireHit, an impact with fire (rough, 91 % lows);
+  - the anime fire-dragon roar (a voice roar);
+  - fireburn, a crackle centred near 9.5 kHz.
+- So the Dragon's fire is a whoosh-burst of flame, mid to low. It is not a hit, not a roar with a voice, and not a high crackle.
+- With round 1, every roar, real or anime, has been bad. So the bite may not be a roar at all.
+
+**Round `ringout_refs3`** asks what KIND the jaws closing is. Six sounds the owner has marked before, one of each kind:
+- a grab (Fire Fury GrabSound);
+- a hard hit (Mugen Hard Hit);
+- a combat impact (Impact19, good in pool1);
+- the catch "Grab" ("best" in round catch1);
+- GleonoffG's Shockwave Impact (round ringout1's best "ok");
+- a ground slam.
+
+It is published as an in-app page.
