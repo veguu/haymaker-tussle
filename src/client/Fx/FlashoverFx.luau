@@ -301,6 +301,27 @@ local function fistOut(state: any)
 	end
 end
 
+-- The fist's own beats, shared by the full cues and the fist-only cues (FlashoverFx.fistCues).
+-- On the dash a moving torch trails its flame: more of them, so the trail is one streak.
+local function fistDash(state: any)
+	if state.fistBody and not (state.fistOut or state.fistLow) then
+		state.fistBody.Rate = BODY_DASH_RATE
+	end
+end
+
+-- At the punch the fist flares bigger (owner, "Burn bigger"); tongues burn on.
+local function fistHit(state: any)
+	state.fistLow = true
+	if state.fistBody and not state.fistOut then
+		state.fistBody.Rate = BODY_LOW_RATE
+		local low = {}
+		for _, pair in bodySize(BODY_LOW_SIZE) do
+			table.insert(low, NumberSequenceKeypoint.new(pair[1], pair[2]))
+		end
+		state.fistBody.Size = NumberSequence.new(low)
+	end
+end
+
 local function soot(size: number, rate: number): { [string]: any }
 	return {
 		name = "soot",
@@ -502,10 +523,7 @@ function FlashoverFx.cues(tools: Tools): { [string]: (any, any) -> () }
 	end
 
 	function cues.dash(ctx, state)
-		-- a moving torch trails its flame: more of them, so the trail is one streak
-		if state.fistBody and not (state.fistOut or state.fistLow) then
-			state.fistBody.Rate = BODY_DASH_RATE
-		end
+		fistDash(state)
 		local root = partOf(ctx.attacker, "HumanoidRootPart")
 		local floor = root and FxKit.floorUnder(root.Position, 8, { ctx.attacker, ctx.target })
 		if floor then
@@ -519,16 +537,7 @@ function FlashoverFx.cues(tools: Tools): { [string]: (any, any) -> () }
 	function cues.hit(ctx, state)
 		-- The fist flares bigger at the punch so it reads over the target (owner 2026-12-11: the low lick was hidden in
 		-- the shot from behind the attacker). Root, scraps and tongues burn on.
-		state.fistLow = true
-		if state.fistBody and not state.fistOut then
-			state.fistBody.Rate = BODY_LOW_RATE
-			local low = {}
-			for _, pair in bodySize(BODY_LOW_SIZE) do
-				table.insert(low, NumberSequenceKeypoint.new(pair[1], pair[2]))
-			end
-			state.fistBody.Size = NumberSequence.new(low)
-			-- tongues burn on: the fist flares at the punch (owner, "Burn bigger")
-		end
+		fistHit(state)
 
 		local torso = partOf(ctx.target, "Torso") or partOf(ctx.target, "UpperTorso")
 		if not torso then
@@ -804,6 +813,24 @@ function FlashoverFx.cues(tools: Tools): { [string]: (any, any) -> () }
 	end
 
 	return cues
+end
+
+--- Only the burning fist, for while the rest of the ultimate's effects are off (owner 2026-12-11, "Fist fire on"):
+--- it lights, trails on the dash, flares at the punch and goes out at the boom; nothing else plays.
+function FlashoverFx.fistCues(tools: Tools): { [string]: (any, any) -> () }
+	local full = FlashoverFx.cues(tools)
+	return {
+		light = full.light,
+		dash = function(_ctx, state)
+			fistDash(state)
+		end,
+		hit = function(_ctx, state)
+			fistHit(state)
+		end,
+		boom = function(_ctx, state)
+			fistOut(state)
+		end,
+	}
 end
 
 return FlashoverFx
