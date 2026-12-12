@@ -832,7 +832,17 @@ winner only when exactly one fighter is left and it is a bot. When the last real
 bots still stand, the server ends the round with no winner at all (`Core/Round.settle`, `Round.luau:143-150`: with
 no players left "bots do not fight on among themselves and nobody wins"; `RoundService.luau:117-128` counts the
 players). Area 1 cannot name a bot the server did not name, so that ending shows "ROUND OVER". If the owner wants a
-bot named there too, the server has to pick one (the crowned bot would be the natural pick); that is question Q13.
+bot named there too, the server has to pick one (the crowned bot would be the natural pick); that was question Q13.
+
+**Q13 answered 2026-12-11: "Let the bots fight on".** So the server rule changes: when no player is left and two or
+more bots stand, the round goes on until one bot is left, and that bot is the winner, named with BOT and its
+portrait like any one-bot win (answer (g)). The change is one rule: `Round.settle` stops returning "none" for
+`players == 0` (its spec in `tests/` changes with it; the two calls at `RoundService.luau:408` and `:504` stay as
+they are). Everyone left is watching then, so area 1 shows the watcher's view from the per-viewer table (5.8) with
+the row, feed and strip live until the bot winner's call. Checked: fill bots already aim at "the nearest other fighter still in the
+round" (`DummyService.luau:578`), bots included, so they do fight each other. Unsure, to check in the build: that the admin time limit (FightEnd) or the
+arena closing still ends a stalled bot fight; if bots stall, the build adds a time limit for bots-only fights and says
+so.
 
 If an admin stop turns RoundOver into Intermission in one frame, whatever is up closes in 0.18 s. When Intermission
 starts, the map fade covers the screen for about two seconds; the "NEXT ROUND" strip appears after it, when the
@@ -1222,9 +1232,8 @@ New questions from this fix:
 - **Q12. Watchers during Starting.** "Lobby players keep their lobby screen": I took that to mean no numbers and no
   TUSSLE! for them, and kept the row filling on their screen. Right, or should nothing at all change for them until
   the fight is on?
-- **Q13. Two or more bots left and no player.** The server ends that round with no winner, so area 1 shows ROUND
-  OVER; it can name a bot only when exactly one is left. Do you want the server to pick a winning bot there (the
-  crowned one)?
+- **Q13. Two or more bots left and no player. ANSWERED 2026-12-11: "Let the bots fight on".** The round goes on
+  until one bot is left, which wins with its name and portrait (section 5.7).
 - **Q14. The lean.** Candy slabs are made of Roblox's own objects and cannot lean, so I stood the plates and cards
   straight and kept the lean only on 3-2-1 and TUSSLE!. That sets aside your "lean is good". Agree, or should the
   plates be slanted pictures and not the shared slabs?
