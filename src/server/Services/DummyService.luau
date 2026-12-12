@@ -44,6 +44,8 @@ local Combat = require(ReplicatedStorage.Shared.Core.Combat)
 local Legs = require(ReplicatedStorage.Shared.Core.Legs)
 local DiveKick = require(ReplicatedStorage.Shared.Core.DiveKick)
 local Momentum = require(ReplicatedStorage.Shared.Core.Momentum)
+local Moves = require(ReplicatedStorage.Shared.Core.Moves)
+local Jump = require(ReplicatedStorage.Shared.Core.Jump)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Round = require(ReplicatedStorage.Shared.Core.Round)
 local Pond = require(ReplicatedStorage.Shared.Core.Pond)
@@ -139,6 +141,20 @@ type Dummy = {
 	mind: BotMind.Memory?, -- a fill bot's memory (Core/BotMind): its target, tension, grudge
 	mindHitAt: number?, -- the lastHit its memory has heard about
 	note: string?, -- its last decision, for the label in Studio
+	grounded: boolean?, -- on the floor this step
+	jumpAt: number?, -- a fill bot's own jump: when, and the root's height at takeoff
+	jumpFromY: number?,
+	jumpReadyAt: number?,
+	-- a fill bot's slam dive (the client's own dive, MovementController, with Config/CombatConfig.Slam's numbers)
+	dive: {
+		at: number,
+		t: number,
+		target: Vector3,
+		floorY: number,
+		vx: number,
+		vz: number,
+		maxSpeed: number,
+	}?,
 }
 
 local DummyService = Knit.CreateService({
@@ -761,6 +777,7 @@ local function mindThink(dummy: Dummy, root: BasePart, now: number): (number, nu
 					lockedBy = if holder then mindId(holder) else nil,
 					swinging = swinging,
 					crowd = targetsOf[id] or 0,
+					blocking = model:GetAttribute("HT_Blocking") ~= nil,
 				})
 			end
 		end
@@ -789,6 +806,10 @@ local function mindThink(dummy: Dummy, root: BasePart, now: number): (number, nu
 			and (dummy.state.propelLeft or 0) <= 0,
 		hitstunOver = dummy.model:GetAttribute("HT_Stunned") == nil,
 		guardShare = Knit.GetService("MoveService"):GuardShareOf(dummy.model),
+		airborne = dummy.jumpFromY ~= nil and not dummy.grounded,
+		jumpReady = dummy.grounded == true
+			and dummy.jumpFromY == nil
+			and now >= (dummy.jumpReadyAt or 0),
 	}
 	local live = ActiveArena.get()
 	local semiX, semiZ = Round.semiAxes(live)
@@ -807,6 +828,39 @@ local function mindThink(dummy: Dummy, root: BasePart, now: number): (number, nu
 	local moves = Knit.GetService("MoveService")
 	if moves:BlockAs(dummy.model, decision.block) and decision.counter then
 		moves:CounterAs(dummy.model)
+	end
+	-- its jump: a player's takeoff record (MoveService), lifted with a player's numbers (MovementController)
+	local humanoid = (dummy.model :: Model):FindFirstChildOfClass("Humanoid")
+	if decision.jump and humanoid and moves:JumpAs(dummy.model) then
+		local cc: any = CombatConfig
+		local speed = dummy.state.speed
+		local up = if speed < cc.Input.MoveSpeed
+			then Moves.standingJump(cc.Jump)
+			else (Jump.launch(GameConfig.Jump :: any, speed))
+		local fx, fz = Momentum.velocity(dummy.state)
+		dummy.jumpAt, dummy.jumpFromY = now, root.Position.Y
+		dummy.jumpReadyAt = now + (GameConfig.Jump :: any).Cooldown
+		humanoid:ChangeState(Enum.HumanoidStateType.Freefall)
+		root.AssemblyLinearVelocity = Vector3.new(fx, up, fz)
+	end
+	-- its slam: allowed only after that jump; the dive is stepped in stepDummy
+	if decision.slam and dummy.jumpFromY then
+		local target =
+			moves:SlamAs(dummy.model, Vector3.new(decision.aimX, dummy.jumpFromY, decision.aimZ))
+		if target then
+			local slam: any = (CombatConfig :: any).Slam
+			local moving = root.AssemblyLinearVelocity
+			local entry = math.sqrt(moving.X * moving.X + moving.Z * moving.Z)
+			dummy.dive = {
+				at = now,
+				t = 0,
+				target = target,
+				floorY = dummy.jumpFromY :: number,
+				vx = moving.X,
+				vz = moving.Z,
+				maxSpeed = math.min(slam.MaxSteerSpeed, math.max(entry, slam.MinSteerSpeed)),
+			}
+		end
 	end
 	if decision.punch then
 		dummy.lastPunch = now
@@ -1187,6 +1241,51 @@ local function stepDummy(
 	end
 	if dummy.stationary then
 		return
+	end
+
+	-- A FILL BOT'S OWN JUMP AND SLAM. Back on the floor its jump is over. A slam's dive is the client's dive
+	-- (MovementController): the velocity at the click is kept, extra pull blends in, the flat path is steered to the
+	-- landing (Moves.diveSteer); touching down, the slam lands through MoveService as a player's does.
+	dummy.grounded = grounded
+	if grounded and dummy.jumpAt and now - dummy.jumpAt > 0.2 and not dummy.dive then
+		dummy.jumpAt, dummy.jumpFromY = nil, nil
+	end
+	local dive = dummy.dive
+	if dive then
+		local slam: any = (CombatConfig :: any).Slam
+		if stunned or air ~= nil or now - dive.at > slam.ArmSeconds then
+			dummy.dive = nil
+		elseif grounded and dive.t > 0.05 then
+			dummy.dive = nil
+			dummy.jumpAt, dummy.jumpFromY = nil, nil
+			dummy.state = Momentum.stopped(dummy.state)
+			Knit.GetService("MoveService"):SlamLandAs(dummy.model)
+		else
+			dive.t += dt
+			local moving = root.AssemblyLinearVelocity
+			local pull = slam.DiveGravity * math.min(dive.t / math.max(slam.DiveBlend, 0.001), 1)
+			local vy = moving.Y - pull * dt
+			local height = math.max(root.Position.Y - dive.floorY, 0)
+			local timeLeft = Moves.fallTime(height, vy, workspace.Gravity + pull)
+			dive.vx, dive.vz = Moves.diveSteer(
+				dive.vx,
+				dive.vz,
+				dive.target.X - root.Position.X,
+				dive.target.Z - root.Position.Z,
+				timeLeft,
+				slam.SteerAccel,
+				dive.maxSpeed,
+				dt
+			)
+			humanoid.WalkSpeed = 0
+			humanoid:Move(Vector3.zero, false)
+			root.AssemblyLinearVelocity = Vector3.new(dive.vx, vy, dive.vz)
+			local heading = Vector3.new(dive.vx, 0, dive.vz)
+			if heading.Magnitude > 2 then
+				dummy.align.CFrame = CFrame.lookAt(Vector3.zero, heading)
+			end
+			return
+		end
 	end
 
 	-- A launched body loses its push at the same rate as on the floor, so an uppercut

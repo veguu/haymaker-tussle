@@ -254,4 +254,41 @@ return {
 		local again = decide(m, { swinging }, memory, LEVEL.ReactionSeconds + 0.1)
 		assert(again.block and not again.counter, "one counter per approach")
 	end,
+
+	["it jumps to slam only onto a bunch or a blocker, then dives at them"] = function()
+		local function chance(others: { BotMind.View }): BotMind.Decision
+			local memory = BotMind.newMemory(-10)
+			memory.slip = 0 -- takes any chance it has
+			return decide(me(view("me", 0, 0), { jumpReady = true }), others, memory, 0)
+		end
+		local lone = chance({ view("a", 20, 0) })
+		assert(not lone.jump, "no jump for one fighter standing in the open")
+		local pair = chance({ view("a", 20, 0), view("b", 22, 2) })
+		assert(pair.jump, "two bunched together: jump in")
+		local far = chance({ view("a", 60, 0), view("b", 62, 2) })
+		assert(not far.jump, "out of a jump's reach")
+		local edge = chance({ view("a", 88, 0), view("b", 90, 2) })
+		assert(not edge.jump, "never to a landing near the edge")
+
+		local memory = BotMind.newMemory(-10)
+		memory.slip = 0
+		decide(
+			me(view("me", 0, 0), { jumpReady = true }),
+			{ view("a", 20, 0), view("b", 22, 2) },
+			memory,
+			0
+		)
+		local early = decide(me(view("me", 0, 0), { airborne = true }), {}, memory, 0.1)
+		assert(not early.slam, "not before SlamAfter")
+		local dive =
+			decide(me(view("me", 0, 0), { airborne = true }), {}, memory, LEVEL.SlamAfter + 0.01)
+		assert(dive.slam and dive.aimX > 15, "dives at the bunch")
+		local again = decide(
+			me(view("me", 0, 0), { jumpReady = true }),
+			{ view("a", 20, 0), view("b", 22, 2) },
+			memory,
+			1
+		)
+		assert(not again.jump, "not again before JumpEvery")
+	end,
 }

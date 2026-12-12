@@ -43,7 +43,13 @@ export type Settings = {
 	CounterChance: number, -- share it also counters (the plan's "about 1 in 8"); inside BlockChance
 	GuardDistance: number, -- an attacker this near, facing it and closing, is an approach
 	GuardHoldSeconds: number, -- the longest it holds one guard
-	GuardLowShare: number, -- below this share of its guard left, it stops blocking -- how old the positions it is given are; it reads motion, so it leads a target by this too
+	GuardLowShare: number, -- below this share of its guard left, it stops blocking
+	JumpEvery: number, -- the least seconds between its jumps
+	JumpChance: number, -- share of decisions with a slam chance that take it
+	SlamAfter: number, -- seconds into its jump before it dives
+	SlamReachMin: number, -- a slam's target is this far away at least
+	SlamReachMax: number, -- and at most (Slam.JumpDistance is 37)
+	SlamCrowdRadius: number, -- fighters this near each other count as bunched (Slam.Medium.Radius) -- how old the positions it is given are; it reads motion, so it leads a target by this too
 }
 
 export type View = {
@@ -59,6 +65,7 @@ export type View = {
 	lockedBy: string?, -- held in someone's string
 	swinging: boolean, -- a swing in its windup, visible
 	crowd: number, -- how many bots are on this fighter now
+	blocking: boolean?, -- its guard is up (seen)
 }
 
 export type Arena = { cx: number, cz: number, semiX: number, semiZ: number }
@@ -77,6 +84,9 @@ export type Memory = {
 	guardRoll: number?, -- that approach's one roll: block it, counter it, or neither
 	guardSince: number?,
 	countered: boolean?, -- its one counter for this approach is spent
+	jumpedAt: number?, -- its last jump
+	slamAimX: number?, -- where that jump means to slam
+	slamAimZ: number?,
 }
 
 export type Me = {
@@ -87,6 +97,8 @@ export type Me = {
 	dashReady: boolean,
 	hitstunOver: boolean,
 	guardShare: number?, -- how much of its guard is left, 0 to 1 (full if left out)
+	airborne: boolean?, -- off the floor on a jump of its own
+	jumpReady: boolean?, -- on the floor and free to jump
 }
 
 export type Decision = {
@@ -98,6 +110,10 @@ export type Decision = {
 	dash: boolean,
 	block: boolean, -- hold the guard up (F)
 	counter: boolean, -- press the counter (M1 while blocking)
+	jump: boolean,
+	slam: boolean, -- dive onto (aimX, aimZ)
+	aimX: number,
+	aimZ: number,
 	note: string, -- for the debug label
 }
 
@@ -278,6 +294,10 @@ local function decideMoves(
 		dash = false,
 		block = false,
 		counter = false,
+		jump = false,
+		slam = false,
+		aimX = 0,
+		aimZ = 0,
 		note = "",
 	}
 	-- tension: doing nothing makes it bolder
@@ -560,7 +580,72 @@ local function guard(
 	end
 end
 
---- One decision: the plays (decideMoves), then the guard on top.
+--- THE JUMP AND THE SLAM (plan section 4.3, the owner: "include slams and jumps"). A slam stuns, it sends nobody: so
+--- a bot jumps only to slam onto two or more fighters bunched together, or onto one blocking near the edge (a heavy
+--- slam's centre breaks a guard), from SlamReachMin to SlamReachMax studs away, never more than once every
+--- JumpEvery seconds and never to a landing near the edge. In the air it dives after SlamAfter seconds, at where
+--- the target is going. No hopping for nothing: that is the tryhard the owner does not want.
+local function jumpAndSlam(
+	cfg: Settings,
+	arena: Arena,
+	me: Me,
+	others: { View },
+	memory: Memory,
+	now: number,
+	decision: Decision
+)
+	local view = me.view
+	if me.airborne then
+		if memory.slamAimX and now - (memory.jumpedAt or now) >= cfg.SlamAfter then
+			decision.slam = true
+			decision.aimX, decision.aimZ = memory.slamAimX :: number, memory.slamAimZ :: number
+			decision.note ..= ", slam"
+			memory.slamAimX, memory.slamAimZ = nil, nil
+		end
+		return
+	end
+	memory.slamAimX, memory.slamAimZ = nil, nil
+	if
+		not me.jumpReady
+		or view.knocked
+		or decision.block
+		or now - (memory.jumpedAt or -math.huge) < cfg.JumpEvery
+		or memory.slip >= cfg.JumpChance
+	then
+		return
+	end
+	local lead = cfg.SlamAfter + cfg.TrackingLag + 0.4 -- the jump, the dive and its own lag
+	for _, other in others do
+		if not other.knocked then
+			local x, z = other.x + other.vx * lead, other.z + other.vz * lead
+			local d = math.sqrt((x - view.x) ^ 2 + (z - view.z) ^ 2)
+			local _, _, edge = BotMind.outward(arena, x, z)
+			if d >= cfg.SlamReachMin and d <= cfg.SlamReachMax and edge >= cfg.EdgeMargin then
+				local bunched = 0
+				for _, near in others do
+					if
+						not near.knocked
+						and math.sqrt((near.x - other.x) ^ 2 + (near.z - other.z) ^ 2)
+							<= cfg.SlamCrowdRadius
+					then
+						bunched += 1
+					end
+				end
+				if bunched >= 2 or (other.blocking and edge < cfg.AngleWithin * 0.5) then
+					decision.jump = true
+					decision.punch = false
+					decision.dash = false
+					memory.jumpedAt = now
+					memory.slamAimX, memory.slamAimZ = x, z
+					decision.note ..= `, jump to slam {other.id}`
+					return
+				end
+			end
+		end
+	end
+end
+
+--- One decision: the plays (decideMoves), then the guard and the jump on top.
 function BotMind.decide(
 	cfg: Settings,
 	rules: any,
@@ -574,6 +659,7 @@ function BotMind.decide(
 	local decision = decideMoves(cfg, rules, arena, me, others, memory, now, hitbox)
 	if decision.mode ~= "recover" then
 		guard(cfg, me, others, memory, now, decision)
+		jumpAndSlam(cfg, arena, me, others, memory, now, decision)
 	end
 	return decision
 end

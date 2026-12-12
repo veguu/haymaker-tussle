@@ -36,6 +36,12 @@ return {
 		GuardDistance = 14,
 		GuardHoldSeconds = 1.2,
 		GuardLowShare = 0.35,
+		JumpEvery = 5,
+		JumpChance = 0.05, -- per decision (about 30 a second) while a slam is on
+		SlamAfter = 0.3,
+		SlamReachMin = 8,
+		SlamReachMax = 30,
+		SlamCrowdRadius = 6.5, -- Slam.Medium.Radius
 	},
 	TrackingLag = 0.2, -- the same, for the caller
 	Kit = "Boxer", -- every bot fights as the Boxer until the bots' own simple kits exist (plan section 5)
