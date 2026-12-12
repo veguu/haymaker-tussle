@@ -1,12 +1,18 @@
 # HUD area 1 (the round's information): the layout proof for design/hud-area1-plan.md.
 #
 # Written fresh on 2026-12-11 from the plan's sources (the code, the owner-reviewed mock, the inventory and research in
-# design/hud/area1_sources). Run:
+# design/hud/area1_sources). Fixed in place the same day on the owner's word ("Fix it") and his answers: Roblox's player
+# list is OFF from Starting to RoundOver and back on in the lobby; every bot name is printed whole, "BOT " included;
+# 3-2-1 and TUSSLE! are leaned images and are shown to fighters only; the ADMIN opener stands beside the interim strip.
+# The plates are candy slabs since the owner's "Yes, all four" (design/ui-style-plan.md, 2026-12-11): every plate's box
+# is unchanged, its lip is inside the box, and a 3-unit ink outline is drawn OUTSIDE it on all four sides. The old glass
+# plate's hard shadow dropped 5 px under the box is gone. Every plate is measured with its outline.
+# Run:
 #   "C:\Program Files\Blender Foundation\Blender 5.3\5.3\python\bin\python.exe" -I design/hud/area1_check.py > design/hud/area1_check.txt
 #
 # WHAT IT DOES. It builds every situation the server can publish (phase and its moments, clock, who you are, how many
 # stand, the fighters' row switch, signs, feed, staff readouts, the width of Roblox's own buttons, the larger-text
-# setting, an opened chat on touch screens, both answers to the player-list question), places every piece of area 1 by
+# setting, an opened chat on touch screens, Roblox's player list back on in the lobby), places every piece of area 1 by
 # the plan's rules and every other thing on screen from its code, and reports a fault for: two things that overlap, a
 # piece off the screen or outside the device's safe area, lettering under its floor, a picture under its floor, words
 # that do not fit their plate.
@@ -26,7 +32,7 @@
 #                it was 8-21 % wider than Lilita One, so every fit it passed still fits.
 #   TOPBAR 58    Roblox's reserved top space; BUTTONS 164 / 200 / 260 px for Roblox's own buttons at the left
 #   CHAT         the moved chat window's box on a computer; the opened chat's box on touch
-#   LIST         the size of Roblox's player list
+#   LIST         the size of Roblox's player list, and that it is open on every screen that is not a phone
 #   FIGHTER      where your own fighter stands in the plain game view (its head at 46 % of the height)
 #   LATER AREAS  the bottom 38 % of the screen is kept for the moves, ultimate and the other later areas
 
@@ -123,8 +129,8 @@ BOT_NAMES = [bot_name(n) for n in range(1, 51)]            # Config/Admin MaxBot
 TEST_BOT = "TestBot1"                                      # DummyService.luau:1376
 WORST_PLAYER = WIDEST * 20                                 # a display name at its 20-character worst
 TYPICAL_PLAYERS = ["Kairo", "xX_Shadow_Xx", "builderman", "CoolKid2015", "ImNotARobot_99"]
-def short_bot(name):                                       # the card's form: the BOT tab carries the word
-    return name[4:] if name.startswith("BOT ") else name
+def is_bot(name):                                          # a name the game built itself: it must never lose a letter
+    return name.startswith("BOT ") or name == TEST_BOT
 
 STRIP_NEXT = "NEXT ROUND"        # HudLogic.luau:67
 STRIP_STANDING = "STANDING"      # HudLogic.luau:81
@@ -155,6 +161,10 @@ TOPBAR = 58                      # ASSUMED: read live from GuiService.TopbarInse
 BUTTONS = [164, 200, 260]        # ASSUMED widths of Roblox's own buttons (164 is the docs' one example)
 FIGHTER_TOP = 0.46               # ASSUMED: your fighter's head, as a share of the height
 LATER_TOP = 0.62                 # the later areas' room starts here
+def outline(k, phone):           # a candy slab's ink outline, outside the plate's box: 3 units at 1280 x 720
+    return 3.0 * k if phone else 4.5 * k           # = 4.5 px on the 1920 stage; 3 px on the phone page
+LIP = 7.5                        # a slab's lip, inside the box: 5 units at 1280 x 720 = 7.5 px on the 1920 stage
+LEAN = math.tan(math.radians(13))  # the arena's lean (hud.src.html: plates 13 degrees); 3-2-1 and TUSSLE! are leaned images
 
 def is_phone(W, H, touch):       # Roblox's own "small touch screen" test (CoreScripts ViewportUtil.lua:72-75)
     return touch and (H < 500 or W < 700)
@@ -208,6 +218,13 @@ def plate_fit(scene, what, text_w, plate_w, pad):
     if text_w > plate_w - 2 * pad + 0.5:
         scene.fault("%s: its words (%.0f px) do not fit its plate (%.0f px inside)" % (what, text_w, plate_w - 2 * pad))
 
+def face_fit(scene, what, em, plate_h, k, phone, lines=1):
+    """A slab's words stand on its face, which is the plate less its lip: the capitals must fit there with 2 px to spare."""
+    face = plate_h - (5.0 if phone else LIP) * k
+    need = (lines - 1) * em * 1.15 + CAP * em + 4
+    if need > face + 0.5:
+        scene.fault("%s: its words (%.0f px tall) do not fit the slab's face (%.0f px)" % (what, need, face))
+
 def em_ok(scene, what, em, floor):
     if em < floor - 0.05:
         scene.fault("%s: lettering %.1f px is under the %.0f px floor" % (what, em, floor))
@@ -250,52 +267,64 @@ def strip(scene, words, W, H, k, buttons, sl, sr, phone, cx_under, under):
         w, h, fs = (246, 32, 15) if phone else (440, 60, 27)
     pw, ph = w * k, h * k
     em = fs * 1.04 * k
+    o = outline(k, phone)
     em_ok(scene, "strip '%s'" % words, em, EM_FLOOR_PHONE if phone else EM_FLOOR_WIDE)
-    lean = ph * 0.42 / 2
+    lean = ph * 0.42 / 2             # kept as side padding: the slab's round corners need less than the old slant did
     plate_fit(scene, "strip '%s'" % words, tw(words, em), pw, lean + 8 * k)
-    if under or pw > band_room(W, sl, sr, buttons):
-        cy, cx = TOPBAR + 4 + ph / 2, cx_under
+    face_fit(scene, "strip '%s'" % words, em, ph, k, phone)
+    if under or pw + 2 * o > band_room(W, sl, sr, buttons):
+        cy, cx = TOPBAR + 4 + o + ph / 2, cx_under
     else:
-        cy, cx = max((24 if phone else 54) * k, ph / 2 + 4), W / 2.0
-    scene.add("strip '%s'" % words, cx - pw / 2, cy - ph / 2, cx + pw / 2, cy + ph / 2 + 5 * k)
-    return cy + ph / 2 + 5 * k
+        cy, cx = max((24 if phone else 54) * k, ph / 2 + o + 2), W / 2.0
+    scene.add("strip '%s'" % words, cx - pw / 2 - o, cy - ph / 2 - o, cx + pw / 2 + o, cy + ph / 2 + o)
+    return cy + ph / 2 + o
 
-def row_wide(scene, n, W, H, k, buttons, sl, sr, names, big_text, list_w):
+def row_wide(scene, n, W, H, k, buttons, sl, sr, names, big_text):
     """The fighters' row on a computer or tablet (plan 5.3). Returns its bottom."""
     room_in = min(max(1150 * k, 0.6 * W), band_room(W, sl, sr, buttons))
     room_under = W - sl - sr - 48
-    if list_w:      # the other answer to the player-list question: the list's column is kept clear on both sides
-        room_in = min(room_in, 2 * (W / 2.0 - list_w - 16))
-        room_under = min(room_under, 2 * (W / 2.0 - list_w - 16))
     if n <= 5:
         h = max(62 * k, 51.0)
-        w, gap = 186 * k, 16 * k
+        gap = 16 * k
+        head = 2 * 0.36 * h
+        inner = (9 + 6 + 9) * k + head
+        # The cards' width is set once, when the cards form: the mock's 186, widened (all cards alike, up to 250) by
+        # what the longest name on them needs to print whole at the 13 px floor. In the bar when that fits beside
+        # Roblox's buttons, under the bar when it does not.
+        need = max([tw(nm, EM_FLOOR_WIDE) for nm in names[:n]] or [0.0]) + 1.0
+        w = min(max(186 * k, need + inner), 250 * k)
         total = n * w + (n - 1) * gap
         crown = 13 * k + 3
-        if total <= room_in:
+        if total + 2 * outline(k, False) <= room_in:
             cy = max(48 * k, h / 2 + crown + 2)
+            where = ""
         else:
             cy = TOPBAR + 6 + crown + h / 2
-            if total > room_under:                     # the cards narrow to what there is
-                w = (room_under - (n - 1) * gap) / n
-                total = room_under
+            where = ", under the bar"
+            if total + 2 * outline(k, False) > room_under:      # the cards narrow to what there is
+                total = room_under - 2 * outline(k, False)
+                w = (total - (n - 1) * gap) / n
                 if w < 150 * k:
                     scene.fault("row: %d cards would be %.0f px wide, under %.0f" % (n, w, 150 * k))
-        scene.add("row (%d cards)" % n, W / 2 - total / 2, cy - h / 2 - crown, W / 2 + total / 2, cy + h / 2 + 5 * k)
-        head = 2 * 0.36 * h
+        o = outline(k, False)
+        scene.add("row (%d cards, %.0f px each%s)" % (n, w, where),
+                  W / 2 - total / 2 - o, cy - h / 2 - crown, W / 2 + total / 2 + o, cy + h / 2 + o)
         if head < HEAD_FLOOR_WIDE - 0.05:
             scene.fault("row: a card's picture is %.1f px, under the %.0f px floor" % (head, HEAD_FLOOR_WIDE))
-        col = w - (9 + 6 + 9) * k - head
+        col = w - inner
         em_name = max(19.3 * k, EM_FLOOR_WIDE) * big_text
         em_ko = max(15.5 * k, EM_FLOOR_WIDE) * big_text
-        if em_name + 3 * k + em_ko > h - 6 * k:
+        if em_name + 3 * k + em_ko > h - LIP * k - 2:      # the two lines stand on the card's face, above its lip
             scene.fault("row: a card's two lines (%.0f px) are taller than the card" % (em_name + 3 * k + em_ko))
         plate_fit(scene, "card knockouts", tw("%d KO" % (MAX_TOTAL - 1), em_ko), col, 0)
-        for name in names:
-            fitted, em = fit_name(short_bot(name), col, em_name, EM_FLOOR_WIDE * big_text)
+        for name in names[:n]:
+            # the larger-text setting never costs a name a letter: it shrinks back to the 13 px floor before any cut
+            fitted, em = fit_name(name, col, em_name, EM_FLOOR_WIDE)
             if fitted is None:
                 scene.fault("row: no part of '%s' fits a card" % name)
-        return cy + h / 2 + 5 * k
+            elif is_bot(name) and fitted != name:
+                scene.fault("row: the bot name '%s' is cut on a card (%s)" % (name, fitted))
+        return cy + h / 2 + o
     pitch_floor = HEAD_FLOOR_WIDE / 0.84
     pitch_max = max(64 * k, pitch_floor)
     shown, more = n, 0
@@ -423,7 +452,10 @@ def sign_box(name, k, phone, big_text, room=1e9):
         pw = max(w * s, text_w + nw + 2 * lean + 20 * s)
     else:
         pw = max(w * s, text_w + 2 * lean + 20 * s)
-    return pw, ph + 5 * s
+    o = 3.0 * s if phone else 4.5 * s          # the slab's outline, outside the box on every side
+    need = (len(lines) - 1) * em * 1.15 + CAP * em + 4 + (5.0 if phone else LIP) * s
+    ph = max(ph, need)                         # a slab is never shorter than its words plus its lip
+    return pw + 2 * o, ph + 2 * o
 
 def sign_stack(scene, names, top, k, phone, cx, half_room, big_text):
     y = top + (3 if phone else 10 * k)
@@ -446,9 +478,44 @@ def widest_sign(k, phone, big_text):
 def picture_line_w(pic, em):
     return pic * 2 + tw("FELL", em) + 12
 
-def feed_wide(scene, lines, k, x_edge, side, top, room, big_text):
+def fit_line(a, verb, b, room, em, gap):
+    """One feed line (plan 5.4). The whole line shrinks together, half a pixel at a time, to the 13 px floor. If it
+    still does not fit, the names the game built (bots) keep every letter and a player's name is cut into what is left.
+    Returns (width, em) or None when the line must be drawn in the picture form."""
+    e = em
+    while True:
+        vw = tw(verb, e)
+        need = tw(a, e) + gap + vw + ((gap + tw(b, e)) if b else 0.0)
+        if need <= room:
+            return need, e
+        if e <= EM_FLOOR_WIDE:
+            break
+        e = max(EM_FLOOR_WIDE, e - 0.5)
+    names = [nm for nm in (a, b) if nm]
+    fixed = sum(tw(nm, e) for nm in names if is_bot(nm))
+    loose = [nm for nm in names if not is_bot(nm)]
+    rest = room - vw - gap * len(names) - fixed
+    if not loose or rest <= 0:
+        return None                      # a bot's name would lose letters: the picture form
+    used, share = 0.0, rest / len(loose)
+    if len(loose) == 2:                  # the shorter name takes what it needs, the longer one the remainder
+        short = min(tw(loose[0], e), tw(loose[1], e))
+        share_long = rest - min(short, rest / 2.0)
+        for nm in loose:
+            f, _ = fit_name(nm, share_long if tw(nm, e) > short else rest / 2.0, e, e)
+            if f is None:
+                return None
+            used += tw(f, e)
+    else:
+        f, _ = fit_name(loose[0], share, e, e)
+        if f is None:
+            return None
+        used = tw(f, e)
+    return fixed + used + vw + gap * len(names), e
+
+def feed_wide(scene, lines, k, x_edge, top, room, big_text):
     """The knockout feed on a computer or tablet (plan 5.4): lettering only, newest on top, four lines at most.
-    A line whose names would be cut under three letters is drawn in the picture form instead."""
+    A line that cannot be printed by the line rule is drawn in the picture form instead."""
     em = max(19.8 * k, EM_FLOOR_WIDE) * big_text
     pitch = em + 10 * k
     gap = 5 * k
@@ -458,25 +525,15 @@ def feed_wide(scene, lines, k, x_edge, side, top, room, big_text):
     if pw > room + 0.5:
         scene.fault("feed: not even the picture form (%.0f px) fits its room (%.0f px)" % (pw, room))
     for a, verb, b in lines:
-        vw = tw(verb, em)
-        if b is None:
-            fa, _ = fit_name(a, room - vw - gap, em, em)
-            lw = pw if fa is None else tw(fa, em) + gap + vw
-        else:
-            each = (room - vw - 2 * gap) / 2.0
-            fa, _ = fit_name(a, each, em, em)
-            fb, _ = fit_name(b, each, em, em)
-            lw = pw if (fa is None or fb is None) else tw(fa, em) + tw(fb, em) + vw + 2 * gap
-        if lw == pw:
+        got = fit_line(a, verb, b, room, em, gap)
+        lw = pw if got is None else got[0]
+        if got is None:
             pitch = max(pitch, pic + 6)
         widest = max(widest, lw)
     if not lines:
         return
     hgt = len(lines) * pitch
-    if side == "right":
-        scene.add("feed (%d lines)" % len(lines), x_edge - widest, top, x_edge, top + hgt)
-    else:
-        scene.add("feed (%d lines, left)" % len(lines), x_edge, top, x_edge + widest, top + hgt)
+    scene.add("feed (%d lines)" % len(lines), x_edge - widest, top, x_edge, top + hgt)
 
 def feed_pictures(scene, count, x_right, top, pic, em, floor):
     em_ok(scene, "picture feed word", em, floor)
@@ -489,7 +546,7 @@ def feed_pictures(scene, count, x_right, top, pic, em, floor):
 def list_width(W):               # ASSUMED size of Roblox's player list (its code is packed; plan 8)
     return max(180.0, 0.16 * W) + 8
 
-def others(scene, W, H, touch, phone, sl, sr, staff, in_round, list_kept, buttons, chat_open):
+def others(scene, W, H, touch, phone, sl, sr, staff, in_round, list_on, buttons, chat_open):
     Hg, Wg = H - TOPBAR, W - sl - sr
     s = max(0.92, min(Wg / 1280.0, Hg / 720.0, 1.35))                      # InterimHud.scaleFor
     scene.add("Roblox's buttons", sl, 0, sl + buttons, TOPBAR, "roblox")
@@ -502,6 +559,9 @@ def others(scene, W, H, touch, phone, sl, sr, staff, in_round, list_kept, button
         scene.add("developer readouts", W / 2 - 190 * s, by - 58 * s, W / 2 + 190 * s, by - 10 * s, "staff")
         # the plan moves the Studio move readout and the feel-mark toast into this stack (plan 7)
         scene.add("move readout / feel mark (moved, one slot)", W / 2 - 170, by - 58 * s - 34, W / 2 + 170, by - 58 * s - 6, "staff")
+        # the ADMIN opener: beside the interim strip, its bottom level with the strip's (plan 7, the owner's answer e)
+        ox = sl + 12 + 48 * s + 8
+        scene.add("ADMIN opener (beside the interim strip)", ox, cy + 80 * s - 50, ox + 172, cy + 80 * s, "staff")
         if not (phone and chat_open):                                       # plan 7: hidden on a phone under an open chat
             ly = TOPBAR + 0.42 * Hg                                         # InterimHudController.luau:699-702
             blood = (W - sr - 12 - 190, ly - 75, W - sr - 12, ly + 75)
@@ -513,34 +573,38 @@ def others(scene, W, H, touch, phone, sl, sr, staff, in_round, list_kept, button
     if not touch:
         cw, ch = min(480.0, 0.36 * W), 0.30 * H                             # ASSUMED size of the moved chat window
         scene.add("Roblox chat (moved, lower left)", 8, H - 8 - ch, 8 + cw, H - 8, "roblox")
-        if staff:                                                           # the opener is lifted above it (plan 7)
-            scene.add("ADMIN opener (lifted)", 16, H - 8 - ch - 8 - 50, 16 + 172, H - 8 - ch - 8, "staff")
-        if list_kept:
-            scene.add("Roblox player list", W - list_width(W), TOPBAR + 4, W - 8, TOPBAR + 4 + 0.45 * H, "roblox")
     elif chat_open:                                                         # touch: Roblox's own place, top left
         chat_right = sl + 8 + 0.40 * Wg
         scene.add("Roblox chat (opened by the player)", sl + 8, TOPBAR + 4, chat_right, TOPBAR + 4 + 0.42 * Hg, "roblox")
-    return s, blood, chat_right
+    list_left = None
+    if list_on:      # the owner's answer b: off from Starting to RoundOver, back on in the lobby (Intermission)
+        list_left = W - sr - list_width(W)
+        scene.add("Roblox player list (lobby only)", list_left, TOPBAR + 4, W - sr - 8, TOPBAR + 4 + 0.45 * H, "roblox")
+    return s, blood, chat_right, list_left
 
 # ------------------------------------------------------------------ one situation
-def build(screen, buttons, staff, big_text, list_kept, sit):
+def build(screen, buttons, staff, big_text, sit):
     name, W, H, touch, sl, sr, sb = screen
     phone = is_phone(W, H, touch)
     k = scale_phone(W, H) if phone else scale_wide(W, H)
+    list_on = (not phone) and sit["phase"] == "Intermission"     # ASSUMED open on computers and tablets, never on a phone
     sc = Scene("%s | buttons %d | %s | text x%.1f | list %s | %s" % (
-        name, buttons, "staff" if staff else "player", big_text, "kept" if list_kept else "hidden", sit["label"]))
+        name, buttons, "staff" if staff else "player", big_text, "on" if list_on else "off", sit["label"]))
     chat_open = touch and sit.get("chat", False)
-    s_interim, blood, chat_right = others(sc, W, H, touch, phone, sl, sr, staff, sit["you"] == "fighter",
-                                          list_kept, buttons, chat_open)
+    s_interim, blood, chat_right, list_left = others(sc, W, H, touch, phone, sl, sr, staff, sit["you"] == "fighter",
+                                                     list_on, buttons, chat_open)
     calling = bool(sit.get("tussle") or sit.get("winner"))
     pic = 24 * k if phone else max(24.0, 30 * k)
     em_pic = max(12 * k, EM_FLOOR_PHONE) if phone else max(15 * k, EM_FLOOR_WIDE)
     pic_col = picture_line_w(pic, em_pic)
 
     # --- the centre column: where signs and calls stand, and how wide they may be
-    span_l, span_r = sl + 12.0, W - sr - 12.0
+    # the column starts 8 px to the right of the interim strip of buttons, so a wide call can never reach it (plan 5.1)
+    span_l, span_r = sl + 12.0 + 48 * s_interim + 8, W - sr - 12.0
     if blood:
         span_r = min(span_r, blood[0] - 8)
+    if list_left is not None:      # in the lobby the list is back: the centre column ends 8 px short of it
+        span_r = min(span_r, list_left - 8)
     if chat_open:
         span_l = chat_right + 8
         span_r = min(span_r, W - sr - 10 - pic_col - 8)
@@ -564,21 +628,24 @@ def build(screen, buttons, staff, big_text, list_kept, sit):
         if phone:
             top = row_phone(sc, sit["n"], W, H, k, buttons, sl, sr, sit["phase"] != "Starting")
         else:
-            top = row_wide(sc, sit["n"], W, H, k, buttons, sl, sr, sit["names"], big_text,
-                           list_width(W) if list_kept else 0.0)
+            top = row_wide(sc, sit["n"], W, H, k, buttons, sl, sr, sit["names"], big_text)
     top = max(top, TOPBAR)
 
     # --- where the feed's lines end (settled before the calls)
     feed_em = max(19.8 * k, EM_FLOOR_WIDE) * big_text
     ftop = top + 8 * k
     feed_x1 = W - sr - 28 * k
-    if blood and not phone and not chat_open and not list_kept:
+    if blood and not phone and not chat_open:
         if ftop + 4 * max(feed_em + 10 * k, pic + 6) > blood[1] - 4:     # four lines would reach the staff readout
             feed_x1 = blood[0] - 8
             half_room = min(half_room, feed_x1 - picture_line_w(pic, feed_em) - 16 * k - cx)
 
     # --- signs
     signs = shown_signs(sit["signs"], calling)
+    if phone and top > TOPBAR + 0.5 and len(signs) > 1:
+        # On a phone whose top piece stands under the bar there is one sign slot, not two (plan 5.5): the passing
+        # sign has it for its short life and the state sign steps aside, then returns.
+        signs = signs[-1:]
     sign_stack(sc, signs, top, k, phone, cx, half_room, big_text)
     state_bottom = top
     for r in sc.rects:
@@ -592,7 +659,7 @@ def build(screen, buttons, staff, big_text, list_kept, sit):
     call_half = 0.0
     wide_cap = (0.86 if phone else 0.56) * (W - sl - sr)
     if sit.get("tussle"):
-        t1 = tw("TUSSLE!", 1.0) + 0.06
+        t1 = tw("TUSSLE!", 1.0) + 0.06 + CAP * LEAN        # seven leaned letter images: the lean adds to the width
         sin4 = math.sin(math.radians(4))
         per_em = CAP + 0.16 + sin4 * t1
         em = min(0.202 * H, (min(wide_cap, 2 * half_room) - 12) / t1, (band - sin4 * 12) / per_em)
@@ -622,11 +689,14 @@ def build(screen, buttons, staff, big_text, list_kept, sit):
             em_n, em_w = em_n * f, em_w * f
             em_ok(sc, "winner's name", em_n, 14.0 if phone else 16.0)
             p = 1.3 * em_n
-            fitted, _ = fit_name(who, room - p - 0.4 * em_n, em_n, em_n)
+            # the name shrinks to its floor before any letter is cut; its picture keeps its size
+            fitted, em_fit = fit_name(who, room - p - 0.4 * em_n, em_n, 14.0 if phone else 16.0)
             if fitted is None:
                 sc.fault("winner: '%s' cannot be cut to fit" % who)
                 fitted = who[:3]
-            ww = max(p + 0.4 * em_n + tw(fitted, em_n), tw("WINS!", em_w))
+            elif is_bot(who) and fitted != who:
+                sc.fault("winner: the bot name '%s' is cut (%s)" % (who, fitted))
+            ww = max(p + 0.4 * em_n + tw(fitted, em_fit), tw("WINS!", em_w))
             if ww > room + 0.5:
                 sc.fault("winner call is wider than its room")
             hh = natural * f
@@ -635,7 +705,7 @@ def build(screen, buttons, staff, big_text, list_kept, sit):
             call_half = ww / 2
     if sit.get("count"):
         em = 0.36 * H
-        dw, dh = adv("0") * em * MARGIN, CAP * em
+        dw, dh = (adv("0") + CAP * LEAN) * em * MARGIN, CAP * em    # a leaned image: the lean adds to its width
         o = 0.03 * em
         cy = 0.46 * H
         sc.add("countdown %s" % sit["count"], W / 2 - dw / 2 - o, cy - dh / 2 - o, W / 2 + dw / 2 + o, cy + dh / 2 + 2 * o,
@@ -649,11 +719,7 @@ def build(screen, buttons, staff, big_text, list_kept, sit):
             feed_pictures(sc, min(4, len(sit["feed"])), W - sr - 10, TOPBAR + 8, pic, em_pic, EM_FLOOR_WIDE)
         else:
             reserve = max(widest_sign(k, False, big_text) / 2, call_half) + 16 * k
-            if list_kept:
-                x0 = sl + 12 + 48 * s_interim + 12          # beside the interim strip, under Roblox's buttons
-                feed_wide(sc, sit["feed"], k, x0, "left", ftop, (W / 2 - reserve) - x0, big_text)
-            else:
-                feed_wide(sc, sit["feed"], k, feed_x1, "right", ftop, feed_x1 - (W / 2 + reserve), big_text)
+            feed_wide(sc, sit["feed"], k, feed_x1, ftop, feed_x1 - (W / 2 + reserve), big_text)
     check(sc, W, H, sl, sr, sb)
     return sc
 
@@ -666,6 +732,8 @@ FEEDS = {
     "feed 4 bots": [("BOT Granite Junior", "KO", "BOT Old Granite"), ("BOT Champ Junior 2", "KO", "BOT Granite Junior 2"),
                     ("BOT Granite Junior 2", "FELL", None), (TEST_BOT, "LEFT", None)],
 }
+LONG_BOTS = sorted(BOT_NAMES, key=lambda nm: -tw(nm, 1.0))[:5]
+SHORT_NAMES = ["Kairo", "BOT Rook", "BOT Ace", "Zed", TEST_BOT]
 EDGES = (1, 2, 5, 6, 10, 11, 17, 18, 25, 26, 51, 75)   # counts at which a rule switches on some screen
 
 def situations(touch):
@@ -752,7 +820,17 @@ def situations(touch):
                                         phase="RoundOver", you=you, piece="none", signs=signs, feed=FEEDS[fname], winner=who, chat=chat))
                     out.append(dict(label="RoundOver, no winner, you %s, signs %s, %s%s" % (you, signs, fname, tail),
                                     phase="RoundOver", you=you, piece="strip", words=STRIP_OVER, signs=signs, feed=FEEDS[fname], chat=chat))
-    return out
+    # The cards' width follows the names on them (plan 5.3), so every card situation is built three times: with the
+    # worst names (above), with the five longest names the game itself builds, and with short names.
+    more = []
+    for d in out:
+        if d.get("piece") == "row" and d["n"] <= 5:
+            for tag, names in (("longest bot names", LONG_BOTS), ("short names", SHORT_NAMES)):
+                e = dict(d)
+                e["names"] = names
+                e["label"] = d["label"] + ", cards with " + tag
+                more.append(e)
+    return out + more
 
 # ------------------------------------------------------------------ run
 def main():
@@ -776,16 +854,15 @@ def main():
         for buttons in BUTTONS:
             for staff in (False, True):
                 for big_text in (1.0, 1.3):
-                    for list_kept in ((False, True) if not touch else (False,)):
-                        for sit in sits:
-                            sc = build(screen, buttons, staff, big_text, list_kept, sit)
-                            n_screen += 1
-                            if sc.faults:
-                                f_screen += 1
-                                for f in sc.faults:
-                                    key = (name, re.sub(r"[0-9.]+", "#", f))
-                                    if key not in seen:
-                                        seen[key] = (f, sc.label)
+                    for sit in sits:
+                        sc = build(screen, buttons, staff, big_text, sit)
+                        n_screen += 1
+                        if sc.faults:
+                            f_screen += 1
+                            for f in sc.faults:
+                                key = (name, re.sub(r"[0-9.]+", "#", f))
+                                if key not in seen:
+                                    seen[key] = (f, sc.label)
         total += n_screen
         faults += f_screen
         print("%-24s %-7s scale %.3f   %6d situations   %d with faults" % (
@@ -797,7 +874,7 @@ def main():
             print("  [%s] %s\n      first seen: %s" % (name, f, label))
         print()
     # ---------------- reports the plan quotes
-    print("THE ROW, by how many stand (Roblox's buttons at 164 px, a player, normal text, the list hidden):")
+    print("THE ROW, by how many stand (Roblox's buttons at 164 px, a player, normal text; the list is off in a round):")
     for screen in SCREENS:
         name, W, H, touch, sl, sr, sb = screen
         phone = is_phone(W, H, touch)
@@ -808,34 +885,38 @@ def main():
             if phone:
                 row_phone(sc, n, W, H, k, 164, sl, sr, True)
             else:
-                row_wide(sc, n, W, H, k, 164, sl, sr, [], 1.0, 0.0)
+                row_wide(sc, n, W, H, k, 164, sl, sr, SHORT_NAMES, 1.0)
             r = sc.rects[0]
             print("      %2d: %s, x %.0f-%.0f, y %.0f-%.0f" % (n, r[0], r[1], r[3], r[2], r[4]))
     print()
-    print("NAMES ON A CARD (five or fewer standing; a bot's card prints its name without 'BOT ', which its picture's tab carries):")
+    print("NAMES ON A CARD (five or fewer standing; every name is printed as the game builds it, 'BOT ' included; the cards")
+    print("widen for the longest name on them; Roblox's buttons at 164 px, five cards, normal text and 1.3 times text):")
     for screen in SCREENS:
         name, W, H, touch, sl, sr, sb = screen
         if is_phone(W, H, touch):
             continue
         k = scale_wide(W, H)
         h = max(62 * k, 51.0)
-        col = 186 * k - 24 * k - 0.72 * h
+        inner = 24 * k + 0.72 * h
         em = max(19.3 * k, EM_FLOOR_WIDE)
-        whole, examples = 0, []
-        for nm in BOT_NAMES + [TEST_BOT]:
-            f, e = fit_name(short_bot(nm), col, em, EM_FLOOR_WIDE)
-            if f == short_bot(nm):
-                whole += 1
-            else:
-                examples.append("%s -> %s" % (nm, f))
-        f, e = fit_name(WORST_PLAYER, col, em, EM_FLOOR_WIDE)
-        typ = ["%s -> %s (%.1f px)" % ((t,) + fit_name(t, col, em, EM_FLOOR_WIDE)) for t in TYPICAL_PLAYERS]
-        print("  %s: name room %.0f px at %.1f px lettering; bot names whole %d of %d%s" % (
-            name, col, em, whole, len(BOT_NAMES) + 1, ("; cut: " + "; ".join(examples)) if examples else ""))
-        print("      the worst display name (20 x '%s') -> %s at %.1f px" % (WIDEST, f, e))
-        print("      typical: %s" % "; ".join(typ))
+        print("  %s" % name)
+        for tag, names in (("short names", SHORT_NAMES), ("the five longest bot names", LONG_BOTS),
+                           ("two worst display names", [WORST_PLAYER, WORST_PLAYER, "BOT Granite Junior 2", TEST_BOT, "BOT Old Granite 2"])):
+            sc = Scene("report")
+            row_wide(sc, 5, W, H, k, 164, sl, sr, names, 1.0)
+            r = sc.rects[0]
+            w = float(re.search(r"([0-9]+) px each", r[0]).group(1))
+            col = (r[3] - r[1] - 4 * 16 * k) / 5 - inner
+            fits = ["%s -> %s (%.1f px)" % ((nm,) + fit_name(nm, col, em, EM_FLOOR_WIDE)) for nm in names]
+            big = ["%.1f" % fit_name(nm, col, em * 1.3, EM_FLOOR_WIDE)[1] for nm in names]
+            print("      %s: %s, name room %.0f px" % (tag, r[0], col))
+            print("          %s" % "; ".join(fits))
+            print("          at 1.3 times text the same names are drawn at %s px" % ", ".join(big))
+        whole = sum(1 for nm in BOT_NAMES + [TEST_BOT]
+                    if fit_name(nm, max(186 * k, tw(nm, EM_FLOOR_WIDE) + 1 + inner) - inner, em, EM_FLOOR_WIDE)[0] == nm)
+        print("      every game-built bot name alone on a card: whole %d of %d" % (whole, len(BOT_NAMES) + 1))
     print()
-    print("NAMES IN THE FEED (each name gets half of what the line has left after its word; the list hidden, a player):")
+    print("NAMES IN THE FEED (the line shrinks as one to the 13 px floor; then bots keep every letter and players are cut; a player's screen):")
     for screen in SCREENS:
         name, W, H, touch, sl, sr, sb = screen
         if is_phone(W, H, touch):
@@ -843,19 +924,29 @@ def main():
         k = scale_wide(W, H)
         em = max(19.8 * k, EM_FLOOR_WIDE)
         room = (W - 28 * k) - (W / 2 + widest_sign(k, False, 1.0) / 2 + 16 * k)
-        each = (room - tw("KO", em) - 10 * k) / 2
-        f, _ = fit_name(WORST_PLAYER, each, em, em)
-        whole = sum(1 for nm in BOT_NAMES if fit_name(nm, each, em, em)[0] == nm)
-        typ = sum(1 for t in TYPICAL_PLAYERS if fit_name(t, each, em, em)[0] == t)
-        print("  %s: line room %.0f px, %.0f px a name at %.1f px; worst name -> %s; bot names whole %d of %d; typical names whole %d of %d" % (
-            name, room, each, em, f, whole, len(BOT_NAMES), typ, len(TYPICAL_PLAYERS)))
+        gap = 5 * k
+        def show(a, b, e0):
+            got = fit_line(a, "KO", b, room, e0, gap)
+            return "pictures" if got is None else "%.0f px wide at %.1f px" % got
+        bots = sum(1 for x in BOT_NAMES if fit_line(x, "KO", LONG_BOTS[0], room, em, gap) is not None
+                   and fit_line(x, "KO", LONG_BOTS[0], room, em, gap)[1] >= em - 0.01)
+        print("  %s: line room %.0f px at %.1f px lettering" % (name, room, em))
+        print("      the two longest bot names in one line: %s; at 1.3 times text: %s" % (
+            show(LONG_BOTS[0], LONG_BOTS[1], em), show(LONG_BOTS[0], LONG_BOTS[1], em * 1.3)))
+        print("      every bot name against the longest, whole at full size: %d of %d" % (bots, len(BOT_NAMES)))
+        print("      two worst display names: %s; a worst name and the longest bot name: %s" % (
+            show(WORST_PLAYER, WORST_PLAYER, em), show(WORST_PLAYER, LONG_BOTS[0], em)))
+        print("      typical names (%s KO %s): %s" % (TYPICAL_PLAYERS[1], TYPICAL_PLAYERS[4], show(TYPICAL_PLAYERS[1], TYPICAL_PLAYERS[4], em)))
     print()
-    print("SIGNS (plate width x height, px; the widest decides the feed's room):")
+    print("A BOT AS THE WINNER (the longest game-built name, a watcher's screen, Roblox's buttons at 164 px):")
     for screen in SCREENS:
         name, W, H, touch, sl, sr, sb = screen
-        phone = is_phone(W, H, touch)
-        k = scale_phone(W, H) if phone else scale_wide(W, H)
-        print("  %s: %s" % (name, "; ".join("%s %.0fx%.0f" % ((n,) + sign_box(n, k, phone, 1.0)) for n in SIGNS)))
+        for bt in (1.0, 1.3):
+            sit = dict(label="report", you="lobby", piece="none", signs=[], feed=[], winner="BOT Granite Junior 2", phase="RoundOver")
+            sc = build(screen, 164, False, bt, sit)
+            r = [x for x in sc.rects if x[0] == "winner call"][0]
+            print("  %s, text x%.1f: winner call %.0f x %.0f px, %s" % (
+                name, bt, r[3] - r[1], r[4] - r[2], "the name whole" if not sc.faults else "; ".join(sc.faults)))
     print()
     print("THE BIG PIECES (a player, Roblox's buttons at 164 px, 25 standing):")
     for screen in SCREENS:
@@ -866,7 +957,7 @@ def main():
                              ("YOU WIN!", dict(winner="YOU", phase="RoundOver", piece="none"))):
             sit = dict(label="report", you="fighter", piece="row", n=25, names=[], signs=[], feed=[])
             sit.update(extra)
-            sc = build(screen, 164, False, 1.0, False, sit)
+            sc = build(screen, 164, False, 1.0, sit)
             for r in sc.rects:
                 if r[0].startswith(label):
                     out.append("%s %.0f x %.0f px (%.0f %% x %.0f %%), y %.0f-%.0f" % (
