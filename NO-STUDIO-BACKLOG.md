@@ -24,6 +24,7 @@ How sessions use it:
 
 ## Suggested by sessions
 
+- (Tempest stance, 2026-12-11) Pick the Tempest stance from clips we hold: run `study/masterclass/tools/posefit/guardsearch.py`, render the top 24 held fist-guard frames (contact sheet was cut short), show the owner, then key the pick as TmpStance and finish the stance pipeline (STANCE_OWN_LEGS, upload, hit 4's ending).
 - Knockout note, the fifth (ace): transcribe 20+ Valorant fifth kills note by note from the kill-sound video
   (V3Dm0GkXEjg, audio in the temp claude-yt folder), build fifths from their shared rhythm and melody, and send a
   FIFTH-ONLY page (owner: not the whole string). Best so far: Inferno grace +5, accent +7, grace +2, accent home
