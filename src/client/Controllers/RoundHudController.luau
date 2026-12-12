@@ -962,6 +962,7 @@ function RoundHudController:KnitStart()
 	-- timers: the clocks, the countdown beat and lifetimes, ten times a second
 	local acc = 0
 	local tryClock = 0
+	local wasTimed = false
 	RunService.Heartbeat:Connect(function(dt)
 		acc += dt
 		if acc < 0.1 then
@@ -1000,9 +1001,12 @@ function RoundHudController:KnitStart()
 		for _, line in feed do
 			timed = timed or t < line.until_ + 0.2
 		end
-		if timed then
+		-- and once more on the tick after the last timed thing ends: a slow frame can step past an end's short grace,
+		-- which left TUSSLE! on screen until the next event (seen in a bot play test, 2026-12-11)
+		if timed or wasTimed then
 			safeDraw()
 		end
+		wasTimed = timed
 	end)
 end
 
