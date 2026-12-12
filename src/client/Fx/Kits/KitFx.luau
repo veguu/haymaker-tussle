@@ -1017,7 +1017,9 @@ local function bombBlast(at: Vector3, floorY: number?)
 			over = { Color3.fromRGB(255, 235, 170), gold, BLAST_FIRE[2] },
 			transp = { { 0, 0 }, { 0.6, 0.1 }, { 1, 1 } },
 			bright = 2,
-			emit = 0.6,
+			-- fully additive: the explosionfire drawing has a solid dark background, which showed as a square box
+			-- around the fire at 0.6 (seen in the fix 2 film)
+			emit = 1,
 			rot = { 0, 360 },
 			z = 2,
 		}),
@@ -1182,7 +1184,9 @@ local function bombBlast(at: Vector3, floorY: number?)
 				bright = 1,
 				emit = 0,
 				rot = { 0, 360 },
-				z = -3,
+				-- not pushed back: a ZOffset of -3 moved the flat mark 3 studs away from the camera, under the floor, and
+				-- it never showed (fix 2 films, snow and grass)
+				z = 0.1,
 			}),
 		}, 1, nil, 2.3)
 	end

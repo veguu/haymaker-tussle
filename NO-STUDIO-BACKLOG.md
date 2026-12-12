@@ -20,4 +20,6 @@ How sessions use it:
 
 ## Suggested by sessions
 
+- (Trickster bombs session) In a round, the bot portraits in `HT_Round.Portraits` showed at full-screen size (23 ViewportFrames of 1597x584 over the whole view, seen in Play 2026-12-11), so the fight could not be seen. Probably from the HUD fighter-row work; not checked which commit.
+
 ## Done
