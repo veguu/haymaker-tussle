@@ -1,0 +1,62 @@
+{
+ "run_dash": [
+  "133027959830755",
+  "9866243643",
+  "9885725006",
+  "136261611954156",
+  "4591569621",
+  "109085600225982",
+  "107153984171953",
+  "97469734910680"
+ ],
+ "run_dash_pro": [
+  "115849418704295",
+  "Combat_System_Test_Place (1).rbxl|Sprint|SwordAnimation|9096",
+  "Combat_System_Test_Place (1).rbxl|Sprint|DaggerAnimation|42768",
+  "Combat_System_Test_Place (1).rbxl|Sprint|NaginataAnimation|19950",
+  "9885475948",
+  "7042862947",
+  "83438697689021",
+  "98797418926363"
+ ],
+ "strike_toolbox": [
+  "130671630539128",
+  "101992964912205",
+  "129041303411933",
+  "128002245799092",
+  "130794229511507",
+  "107428963708793",
+  "133421301201396",
+  "126449724528198"
+ ],
+ "strike_slash": [
+  "138778288729603",
+  "100503909242030",
+  "122487588982965",
+  "95260103314018",
+  "105352930924565",
+  "9873278704",
+  "114111851145876",
+  "97908480101119"
+ ],
+ "strike_pro_dagger": [
+  "Combat_System_Test_Place (1).rbxl|Swing1|DaggerAnimation|40500",
+  "Combat_System_Test_Place (1).rbxl|Swing2|DaggerAnimation|40762",
+  "Combat_System_Test_Place (1).rbxl|Swing3|DaggerAnimation|40952",
+  "Combat_System_Test_Place (1).rbxl|Swing4|DaggerAnimation|40393",
+  "Combat_System_Test_Place (1).rbxl|Heavy|DaggerAnimation|37155",
+  "Combat_System_Test_Place (1).rbxl|Swing1|Blocking|25190",
+  "Combat_System_Test_Place (1).rbxl|Swing2|Blocking|25406",
+  "Combat_System_Test_Place (1).rbxl|Swing3|Blocking|25750"
+ ],
+ "pro_specials": [
+  "read shadow slave.rbxm|KeyframeSequence|riftkuro|1644",
+  "day4.rbxm|gravthrust|LightThrust|128",
+  "day3.rbxm|dragonwoundnohieghmo|Dragonwound|60",
+  "stuff.rbxm|KeyframeSequence_4|ilovekeyframes|4360",
+  "stuff.rbxm|KeyframeSequence_3|TemplateR6|3",
+  "Roblox_TSBG_Combat.rbxl|Imported Animation Clip|Rig|1837",
+  "battlegroundsFile.rbxl|Imported Animation Clip|Rig|3279",
+  "Roblox_TSBG_Combat.rbxl|1 finisher|Dummy|2217"
+ ]
+}
