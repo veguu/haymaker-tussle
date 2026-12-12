@@ -58,3 +58,14 @@ pushed by fire before the effects exist).
 
 Bodystats: 2 of 16 values outside the pros' range (hand travel 15.5 against 5-11; the pros are attack clips).
 The reviewer's sheets and scripts: C:\Users\spicy\AppData\Local\Temp\claude\s\249024375432\scratchpad\review\
+
+## The owner's verdict on J5 (2026-12-11) - this piece only, taste evidence for others
+
+"dash looks super weird, looks so wobbly and shivery. think you went way too much on the whoe lively thing that it just
+looks weird. too much salt ruins a dish"
+
+What it points at in J5: the additive "life" layer (the hands' judder every 3 frames through the whole flight, 1 to 2.5
+degrees, the feet drifting) and the two thrust pulses (arms snapping 14-18 degrees, the chest surging, the rear leg
+kicking) read as wobble and shiver, not as power. For the re-plan: life and secondary motion are seasoning, used
+sparingly and only where a beat needs them; the oomph must come from the main poses and their timing, not from
+shaking. No continuous judder; any push must read as one clear change of shape, not a twitch.

@@ -201,7 +201,7 @@ for i, ang in enumerate((50, -50)):
     c.name, c.target, c.subtarget = "Chest", T, "TRK-Chest"
     c.inverse_matrix = Matrix.Identity(4)
     w.rotation_mode = "XYZ"
-    w.rotation_euler = (0, math.radians(ang), 0)  # in the chest tracker's own axes; turned onto the chest face when keyed
+    w.rotation_euler = (0, 0, math.radians(ang))  # about the chest tracker's z, its outward normal (x across the chest, y up it)
     w["stage"] = 0.0  # 0 none, 1 hairline, 2 open, 3 char
     w.keyframe_insert('["stage"]', frame=0)
     w.scale = (0.0, 1.0, 1.0)  # unborn until the cut: length 0

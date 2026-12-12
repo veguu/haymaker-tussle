@@ -156,7 +156,12 @@ local CombatConfig = {
 		Finisher = { Startup = 0.22, Active = 0.09, Recovery = 0.36 }, -- chain hit 4
 		-- The running hit: a miss recovers longer than a hit.
 		-- RecoveryMiss was 0.27 (2026-12-06 balance pass): swinging at air while sprinting past can be punished
-		Momentum = { Startup = 0.1, Active = 0.09, Recovery = 0.2, RecoveryMiss = 0.45 },
+		-- Startup was 0.1 (balance pass 3, 2026-12-11): with the first hit to land winning, a running punch that came out
+		-- faster than a standing jab won every exchange, so running in and tapping beat standing your ground. It now winds
+		-- up a quarter longer than the jab: a fighter who jabs as the runner arrives wins, and running in is a read, not a
+		-- free hit. (It plays the string's last-place clip, drawn for the finisher's 0.22 s, so the gap between the
+		-- hit and the fist is smaller than it was; no clip was changed.)
+		Momentum = { Startup = 0.15, Active = 0.09, Recovery = 0.2, RecoveryMiss = 0.45 },
 		Uppercut = { Startup = 0.14, Active = 0.09, Recovery = 0.22 },
 	},
 
@@ -349,6 +354,13 @@ local CombatConfig = {
 		CounterHitstun = 0.3, -- and interrupts them this long: their move is cancelled
 		MissLock = 0.25, -- a counter that met nothing leaves you open this long: the block is down
 		-- A guard-BREAKING hit (the Greataxe's committed chop, a heavy slam's centre) beats a held block.
+		-- THE GUARD (balance pass 3, 2026-12-11; Core/Moves.guardTake). Every hit a block absorbs costs it the hit's
+		-- stagger; the hit that empties it breaks it like a guard-breaking hit (below). Before this a block took every hit
+		-- of six kits for free, so holding F at the edge could not be rung out. 70: one whole string of any kit's class
+		-- is held (the Bruiser's, the heaviest, costs 67); the Brawler's second string in a row breaks on its last hit.
+		GuardMax = 70,
+		GuardRegenDelay = 1, -- seconds after the last blocked hit before the guard starts to come back
+		GuardRegenPerSecond = 40, -- then it comes back this fast
 		BreakStagger = 20, -- stagger added on top of the hit's own
 		BreakHitstun = 0.45, -- the defender is opened up at least this long
 		-- The guard-break clip (design/kits/guard_break_blueprint_v1.md) is keyed at this length and played at
@@ -374,7 +386,7 @@ local CombatConfig = {
 		ContactRange = 6.5, -- within this of someone ahead, the punch goes at once
 		Behind = 3.5, -- and the dash never carries the puncher closer than this
 		ContactSpeed = 10, -- the speed kept into the punch: a short glide, to where the fist reaches
-		Windup = 0.04,
+		Windup = 0.08, -- was 0.04 (2026-12-11 balance pass: with first hit wins, no jab could beat it)
 		LaunchBase = 57, -- [was 50; the knockback raise above, the same share as the string's last hit]
 		-- launch = LaunchBase + LaunchPerSpeed x the dash's speed (credited to SpeedCredit) ... [was 55: 2026-12-06 balance pass, 59 to 78 by the dash's speed]
 		LaunchPerSpeed = 0.15, -- was 0.35 (2026-12-06 balance pass: it could reach 171)
@@ -937,7 +949,7 @@ local CombatConfig = {
 		DecayPerSecond = 14,
 		SetupGain = 6, -- a hit that does not launch
 		LaunchGain = 16, -- a hit that launches
-		HeavyGain = 24, -- a running punch, a launch of HeavyLaunch or more, a strong slam
+		HeavyGain = 24, -- an attack skill's swing, a launch of HeavyLaunch or more (a running punch only then: balance pass 3), a strong slam
 		HeavyLaunch = 75, -- a launch this strong counts as heavy (it was the charged punch's top launch, 75)
 		OpeningLaunch = 60, -- a launch at least this strong (or a slam-down) opens the finisher on that fighter
 		OpeningSeconds = 1.8, -- how long G stays open
@@ -1036,13 +1048,15 @@ local CombatConfig = {
 			Reach = 1,
 			Width = 1,
 		},
-		Tempest = { -- the fastest chain, a little longer, a little softer
+		Tempest = { -- the fastest chain, a little softer
 			Windup = 0.8,
 			Cooldown = 0.85,
 			Launch = 0.95, -- was 0.9 (2026-12-06 balance pass: class launch differences halved)
 			Stagger = 0.85,
 			Hitstun = 0.9,
-			Reach = 1.1,
+			-- was 1.1 (balance pass 3, 2026-12-11): with the first hit to land winning, the fastest chain that also reached
+			-- furthest won every M1 exchange against six of the seven other kits. Speed is its edge now; reach is the slow ones'.
+			Reach = 1,
 			Width = 1,
 		},
 		Trickster = {
@@ -1079,7 +1093,9 @@ local CombatConfig = {
 			Launch = 1.15, -- was 1.3 (2026-12-06 balance pass: class launch differences halved)
 			Stagger = 1.35,
 			Hitstun = 1.15,
-			Reach = 1,
+			-- was 1 (balance pass 3, 2026-12-11): the slowest chain of the kits, and with the first hit to land winning it lost
+			-- every M1 exchange, the Dragon's (faster and longer) included. The Dragon's reach: it wins by spacing, not speed.
+			Reach = 1.15,
 			Width = 1.2,
 		},
 	},

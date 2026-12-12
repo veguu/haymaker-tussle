@@ -25,7 +25,7 @@ end
 -- The kit a fighter wears (a player's HT_Kit), for the fist kits that share the boxer's clips.
 local function wornKit(model: Model): string?
 	local player = game:GetService("Players"):GetPlayerFromCharacter(model)
-	local kit = player and player:GetAttribute("HT_Kit")
+	local kit = if player then player:GetAttribute("HT_Kit") else model:GetAttribute("HT_Kit") -- a round's bot wears its kit on its body (DummyService)
 	return if typeof(kit) == "string" then kit else nil
 end
 

@@ -156,6 +156,14 @@ for f, h, c in ((140, 0.0, 0.0), (141, 0.0, 1.0)):
     chest.keyframe_insert("influence", frame=f)
 key_scale(141, 6.0)  # 8 would cut the floor at the chest's height
 key_scale(150, LODGED)
+# the sink-in (plan: "The press"): squeezed smaller as the target folds over the fist from 213. The chest carries it down
+# about 0.55 by 223, so the size is cut to keep its lower horn off the floor (lowest point = grip height - 0.68 x size)
+key_scale(213, LODGED)
+key_scale(217, 2.7)
+key_scale(223, 2.5)
+key_scale(264, 2.2)
+key_scale(266, 2.2)
+key_scale(267, 0.001)  # the burst (267): the prop goes, the effect's dome and flung moons take over
 print("lodge 141: chest front (Roblox) %s, grip %s" % (tuple(round(v, 2) for v in M.inverted() @ front),
                                                       tuple(round(v, 2) for v in M.inverted() @ grip)))
 
@@ -179,7 +187,7 @@ for fc in bag.fcurves:
             k.interpolation = "BEZIER"
         fc.update()
 
-for f in (14, 44, 70, 98, 109, 110, 117, 125, 133, 141, 150, 165):
+for f in (14, 44, 70, 98, 109, 110, 117, 125, 133, 141, 150, 165, 213, 217, 223, 264, 266, 267, 300):
     sc.frame_set(f)
     w = cr.matrix_world
     low = min((w @ v.co).z for v in cr.data.vertices)

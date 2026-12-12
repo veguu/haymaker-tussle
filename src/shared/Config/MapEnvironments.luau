@@ -277,6 +277,8 @@ MapEnvironments.Maps = {
 	lobby = {
 		name = "Cliffside Courtyard",
 		lobby = true,
+		-- its music, the whole time it is up (2026-12-11; Config/LobbySounds, played by Shared/MapSounds)
+		sounds = { data = "LobbySounds" },
 		environment = {
 			-- golden hour: a low, warm sun from the lobby's left (late clock time swings it toward -X), long
 			-- readable shadows, shade that leans violet so lit and shaded stone separate by hue, a warm haze
@@ -697,6 +699,8 @@ MapEnvironments.Maps.meadow = {
 		water = 0.55,
 	},
 	environment = meadowEnvironment,
+	-- its fight music (2026-12-11; Config/MeadowSounds, played by Shared/MapSounds)
+	sounds = { data = "MeadowSounds" },
 	-- Shared/MapExtras: the windmill's sails turn about their hub (arena-local; design/maps/out/suite/meadow_r3/
 	-- landmarks.json; the axis points at the arena), at 9 turns a minute: noticeably moving from the arena (owner
 	-- 2026-11-26: "it should be notiacble that its moving tho, dont make it slow"; it was 3; MapMotion allows up to 12)
@@ -1067,6 +1071,8 @@ MapEnvironments.Maps.quarry = {
 		spawnShare = 0.9,
 	},
 	environment = quarryEnvironment,
+	-- its fight music (2026-12-11; Config/QuarrySounds, played by Shared/MapSounds)
+	sounds = { data = "QuarrySounds" },
 	-- Shared/MapExtras: the derrick's boom, its ropes and its hanging block swing round the mast (5 parts), and the
 	-- lowest-quality backdrop's boom with them (Map_Quarry_Backdrop_Boom sits inside the real one: quarry_backdrop.py),
 	-- 25 degrees each way, a full swing every 16 s, as in his preview. The hub is the mast's foot on its island
@@ -1363,6 +1369,8 @@ MapEnvironments.Maps.harbour = {
 		spawnShare = 0.9,
 	},
 	environment = harbourEnvironment,
+	-- its fight music (2026-12-11; Config/HarbourSounds, played by Shared/MapSounds)
+	sounds = { data = "HarbourSounds" },
 	-- the phone path: the ring of far peaks (_Far0 .. _Far11: 1,200-1,540 studs out, hazed) and the snow grain over the
 	-- painted ground (Map 1's HT_GrassGrain rule, life-4) come out of a phone's copy of the map
 	phoneHide = { "_Far", "HT_SnowGrain" },

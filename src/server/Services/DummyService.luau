@@ -38,6 +38,8 @@ local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local AirRecovery = require(ReplicatedStorage.Shared.Core.AirRecovery)
 local ActiveArena = require(ReplicatedStorage.Shared.ActiveArena)
 local BotBrain = require(ReplicatedStorage.Shared.Core.BotBrain)
+local BotMind = require(ReplicatedStorage.Shared.Core.BotMind)
+local BotStyles = require(ReplicatedStorage.Shared.Config.BotStyles)
 local BotLooks = require(ReplicatedStorage.Shared.Core.BotLooks)
 local BotLooksConfig = require(ReplicatedStorage.Shared.Config.BotLooks)
 local Clash = require(ReplicatedStorage.Shared.Core.Clash)
@@ -46,6 +48,7 @@ local Legs = require(ReplicatedStorage.Shared.Core.Legs)
 local DiveKick = require(ReplicatedStorage.Shared.Core.DiveKick)
 local Momentum = require(ReplicatedStorage.Shared.Core.Momentum)
 local Moves = require(ReplicatedStorage.Shared.Core.Moves)
+local Jump = require(ReplicatedStorage.Shared.Core.Jump)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Round = require(ReplicatedStorage.Shared.Core.Round)
 local Pond = require(ReplicatedStorage.Shared.Core.Pond)
@@ -152,6 +155,33 @@ type Dummy = {
 	beatDue: number?,
 	tell: Highlight?,
 	thoughtAt: number?, -- the last time trainerThink ran (a stun, a launch or a lock skips it)
+	mind: BotMind.Memory?, -- a fill bot's memory (Core/BotMind): its target, tension, grudge
+	mindHitAt: number?, -- the lastHit its memory has heard about
+	note: string?, -- its last decision, for the label in Studio
+	grounded: boolean?, -- on the floor this step
+	jumpAt: number?, -- a fill bot's own jump: when, and the root's height at takeoff
+	jumpFromY: number?,
+	jumpReadyAt: number?,
+	-- a fill bot's slam dive (the client's own dive, MovementController, with Config/CombatConfig.Slam's numbers)
+	dive: {
+		at: number,
+		t: number,
+		target: Vector3,
+		floorY: number,
+		vx: number,
+		vz: number,
+		maxSpeed: number,
+	}?,
+	skillReadyAt: { [string]: number }?, -- a fill bot's kit skills, by slot: when each is off cooldown
+	-- a fill bot's skill run (the Boxer's Gut Punch: the client's Fly for a player, SpecialController)
+	run: {
+		startAt: number,
+		dirX: number,
+		dirZ: number,
+		speed: number,
+		left: number,
+		contact: number,
+	}?,
 }
 
 local DummyService = Knit.CreateService({
@@ -410,6 +440,7 @@ function DummyService:Spawn(spec: Spec): Model
 	end
 	if spec.fill then
 		model:SetAttribute(FILL_ATTRIBUTE, true)
+		model:SetAttribute("HT_Kit", BotStyles.Kit) -- the kit it fights with, read by every client's looks
 	end
 	placeAt(model, spec.home)
 	local humanoid = model:FindFirstChildOfClass("Humanoid") :: Humanoid
@@ -421,6 +452,12 @@ function DummyService:Spawn(spec: Spec): Model
 	humanoid:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
 	humanoid:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
 	humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	-- A round's bot wears its name over its head as a player does (Roblox's own name display), with nothing that
+	-- marks it as a bot (the owner, 2026-12-11: "i dont want ppl to know if a bot is a bot actually").
+	if spec.fill then
+		humanoid.DisplayName = spec.name
+		humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.Viewer
+	end
 	model.Parent = workspace
 	local root = model:WaitForChild("HumanoidRootPart") :: BasePart
 	root:SetNetworkOwner(nil)
@@ -451,7 +488,7 @@ function DummyService:Spawn(spec: Spec): Model
 		toB = true,
 		align = align,
 		tracks = loadTracks(humanoid),
-		label = addLabel(model),
+		label = if spec.fill then nil else addLabel(model), -- (training dummies keep their label)
 		steerX = 0,
 		steerZ = 0,
 	}
@@ -810,6 +847,223 @@ local function think(dummy: Dummy, root: BasePart, now: number, grounded: boolea
 	return inputX, inputZ
 end
 
+-- A FILL BOT'S THOUGHT (design/bots/ai-rework-plan.md; Core/BotMind decides, this only gathers what it may see and
+-- carries out what it chose). It sees every other fighter still in the round where they were BotStyles.TrackingLag
+-- ago, moving the way they were moving then, whether a swing of theirs is out and who holds them in a string; it
+-- knows nothing of anyone's keys. Its punch and its dash go through the same rules as a player's.
+local LEVEL: any = BotStyles.Level
+local mindRules: any = CombatConfig.Punch -- what a hit does (Core/HitRules settings): its throw estimates
+local mindIds: { [Model]: string } = setmetatable({}, { __mode = "k" }) :: any
+local nextMindId = 0
+local function mindId(model: Model): string
+	local id = mindIds[model]
+	if not id then
+		nextMindId += 1
+		id = `f{nextMindId}`
+		mindIds[model] = id
+	end
+	return id
+end
+
+local function mindHitbox(
+	fromX: number,
+	fromZ: number,
+	faceX: number,
+	faceZ: number,
+	atX: number,
+	atZ: number,
+	extra: number
+): boolean
+	local judged = if extra > 0 then BotBrain.judgedPunch(punchCfg, extra, 1) else punchCfg
+	return Combat.inHitbox(judged, fromX, 0, fromZ, faceX, faceZ, atX, 0, atZ)
+end
+
+local function mindThink(dummy: Dummy, root: BasePart, now: number): (number, number)
+	local memory = dummy.mind
+	if not memory then
+		memory = BotMind.newMemory(now)
+		dummy.mind = memory
+	end
+	assert(memory, "a fill bot's memory")
+	memory.slip = math.random()
+	-- a hit taken since it last thought: it is busy again (Round keeps who threw it, not this)
+	if dummy.lastHit > 0 and dummy.mindHitAt ~= dummy.lastHit then
+		dummy.mindHitAt = dummy.lastHit
+		BotMind.noteHit(memory, now, nil)
+	end
+	local combat = Knit.GetService("CombatService")
+	local audit = Knit.GetService("SpeedAuditService")
+	local lag = LEVEL.TrackingLag
+	local others: { BotMind.View } = {}
+	local targetsOf: { [string]: number } = {}
+	for _, other in dummies do
+		if other ~= dummy and other.spec.fill and other.mind and other.mind.target then
+			local t = other.mind.target :: string
+			targetsOf[t] = (targetsOf[t] or 0) + 1
+		end
+	end
+	for _, model in CollectionService:GetTagged(FIGHTER_TAG) do
+		if
+			model ~= dummy.model
+			and model:IsA("Model")
+			and model:GetAttribute("HT_Eliminated") == nil
+			and not shunned(model)
+		then
+			local otherRoot = Combatants.isAlive(model) and Combatants.rootOf(model)
+			if
+				otherRoot
+				and math.abs(otherRoot.Position.Y - root.Position.Y) <= punchCfg.VerticalLimit
+			then
+				local seen = audit:PositionAt(model, lag) or otherRoot.Position
+				local before = audit:PositionAt(model, lag + 0.1)
+				local vx, vz = 0, 0
+				if before then
+					vx, vz = (seen.X - before.X) / 0.1, (seen.Z - before.Z) / 0.1
+				end
+				local look = otherRoot.CFrame.LookVector
+				local swinging, holder = combat:BotSees(model)
+				local id = mindId(model)
+				table.insert(others, {
+					id = id,
+					x = seen.X,
+					z = seen.Z,
+					vx = vx,
+					vz = vz,
+					facingX = look.X,
+					facingZ = look.Z,
+					stunned = model:GetAttribute("HT_Stunned") ~= nil,
+					knocked = model:GetAttribute("HT_Air") ~= nil,
+					lockedBy = if holder then mindId(holder) else nil,
+					swinging = swinging,
+					crowd = targetsOf[id] or 0,
+					blocking = model:GetAttribute("HT_Blocking") ~= nil,
+				})
+			end
+		end
+	end
+	local vx, vz = Momentum.velocity(dummy.state)
+	local finisher, resting = combat:BotString(dummy.model)
+	local me: BotMind.Me = {
+		view = {
+			id = mindId(dummy.model),
+			x = root.Position.X,
+			z = root.Position.Z,
+			vx = vx,
+			vz = vz,
+			facingX = dummy.state.headingX,
+			facingZ = dummy.state.headingZ,
+			stunned = false,
+			knocked = dummy.state.knockX ~= nil,
+			lockedBy = nil,
+			swinging = false,
+			crowd = 0,
+		},
+		speed = dummy.state.speed,
+		canSwing = not resting
+			and now - (dummy.lastPunch or -math.huge) >= punchCfg.Cooldown
+			and dummy.model:GetAttribute("HT_Casting") == nil,
+		nextIsFinisher = finisher,
+		dashReady = (dummy.state.propelCooldownLeft or 0) <= 0
+			and (dummy.state.propelLeft or 0) <= 0,
+		hitstunOver = dummy.model:GetAttribute("HT_Stunned") == nil,
+		guardShare = Knit.GetService("MoveService"):GuardShareOf(dummy.model),
+		airborne = dummy.jumpFromY ~= nil and not dummy.grounded,
+		attackReady = now >= ((dummy.skillReadyAt or {}).attack or 0),
+		mobilityReady = now >= ((dummy.skillReadyAt or {}).mobility or 0),
+		jumpReady = dummy.grounded == true
+			and dummy.jumpFromY == nil
+			and now >= (dummy.jumpReadyAt or 0),
+	}
+	local live = ActiveArena.get()
+	local semiX, semiZ = Round.semiAxes(live)
+	local oval: BotMind.Arena =
+		{ cx = live.CenterX, cz = live.CenterZ, semiX = semiX, semiZ = semiZ }
+	local decision = BotMind.decide(LEVEL, mindRules, oval, me, others, memory, now, mindHitbox)
+	dummy.note = `{decision.mode}: {decision.note}`
+	if decision.dash then
+		local dashed =
+			Momentum.tryPropel(dummy.state, moveCfg, decision.stickX, decision.stickZ, "forward")
+		if dashed then
+			dummy.state = dashed
+		end
+	end
+	-- its guard (F) and counter go through MoveService on a player's rules
+	local moves = Knit.GetService("MoveService")
+	if moves:BlockAs(dummy.model, decision.block) and decision.counter then
+		moves:CounterAs(dummy.model)
+	end
+	-- its jump: a player's takeoff record (MoveService), lifted with a player's numbers (MovementController)
+	local humanoid = (dummy.model :: Model):FindFirstChildOfClass("Humanoid")
+	if decision.jump and humanoid and moves:JumpAs(dummy.model) then
+		local cc: any = CombatConfig
+		local speed = dummy.state.speed
+		local up = if speed < cc.Input.MoveSpeed
+			then Moves.standingJump(cc.Jump)
+			else (Jump.launch(GameConfig.Jump :: any, speed))
+		local fx, fz = Momentum.velocity(dummy.state)
+		dummy.jumpAt, dummy.jumpFromY = now, root.Position.Y
+		dummy.jumpReadyAt = now + (GameConfig.Jump :: any).Cooldown
+		humanoid:ChangeState(Enum.HumanoidStateType.Freefall)
+		root.AssemblyLinearVelocity = Vector3.new(fx, up, fz)
+	end
+	-- its slam: allowed only after that jump; the dive is stepped in stepDummy
+	if decision.slam and dummy.jumpFromY then
+		local target =
+			moves:SlamAs(dummy.model, Vector3.new(decision.aimX, dummy.jumpFromY, decision.aimZ))
+		if target then
+			local slam: any = (CombatConfig :: any).Slam
+			local moving = root.AssemblyLinearVelocity
+			local entry = math.sqrt(moving.X * moving.X + moving.Z * moving.Z)
+			dummy.dive = {
+				at = now,
+				t = 0,
+				target = target,
+				floorY = dummy.jumpFromY :: number,
+				vx = moving.X,
+				vz = moving.Z,
+				maxSpeed = math.min(slam.MaxSteerSpeed, math.max(entry, slam.MinSteerSpeed)),
+			}
+		end
+	end
+	-- its kit's skill, pressed as a player presses it (SpecialService:CastAs)
+	local slot = decision.special
+	if slot then
+		local id, skill = Knit.GetService("SpecialService"):CastAs(
+			dummy.model,
+			slot,
+			Vector3.new(decision.aimX, root.Position.Y, decision.aimZ)
+		)
+		if id and skill then
+			local ready = dummy.skillReadyAt or {}
+			ready[slot] = now + skill.Cooldown
+			dummy.skillReadyAt = ready
+			BotMind.noteHit(memory, now, nil)
+			local toward =
+				Vector3.new(decision.aimX - root.Position.X, 0, decision.aimZ - root.Position.Z)
+			if id == "GutPunch" and toward.Magnitude > 1 then
+				-- the run: straight at where it aimed, no further than the run's cap or just past the target
+				dummy.run = {
+					startAt = now + skill.Startup,
+					dirX = toward.Unit.X,
+					dirZ = toward.Unit.Z,
+					speed = skill.Speed,
+					left = math.min(skill.Speed * skill.MaxSeconds, toward.Magnitude + 2),
+					contact = skill.Contact,
+				}
+			end
+			return 0, 0
+		end
+	end
+	if decision.punch then
+		dummy.lastPunch = now
+		BotMind.noteHit(memory, now, nil) -- throwing is not doing nothing
+		combat:PunchAs(dummy.model, false, true)
+		-- Running on, held to Punch.MoveSpeed, like a player's M1 (MovementController).
+		dummy.punchedAt = now
+	end
+	return decision.stickX, decision.stickZ
+end
+
 -- A trainer's target: the nearest player in free practice inside its radius, at punching height.
 local function trainerTarget(dummy: Dummy, root: BasePart): BasePart?
 	local trainer = dummy.spec.trainer
@@ -1066,7 +1320,16 @@ local function stepDummy(
 		humanoid:Move(Vector3.zero, false)
 		dummy.state = Momentum.stopped(dummy.state)
 		dummy.lastHit = now
-		if t < line.cinematic then
+		if ult.role == "attacker" then
+			-- a bot throwing the ultimate: stood where the timeline puts it, facing its target, as a player's own
+			-- client stands them (UltimateController), until attackerFree lets it go (UltimateService)
+			local mine, theirs =
+				Ultimates.pose(line, math.min(t, line.cinematic), ult.attackerStart or Vector3.zero)
+			local at = ult.anchor:PointToWorldSpace(mine)
+			local faces = ult.anchor:PointToWorldSpace(theirs)
+			root.CFrame = CFrame.lookAt(at, Vector3.new(faces.X, at.Y, faces.Z))
+			root.AssemblyLinearVelocity = Vector3.zero
+		elseif t < line.cinematic then
 			local _, at = Ultimates.pose(line, t, Vector3.zero)
 			local spot = ult.anchor:PointToWorldSpace(at)
 			-- facing back toward the attacker, who stands behind them (+Z in the anchor), turned as the timeline turns
@@ -1202,6 +1465,96 @@ local function stepDummy(
 		return
 	end
 
+	-- A FILL BOT'S OWN JUMP AND SLAM. Back on the floor its jump is over. A slam's dive is the client's dive
+	-- (MovementController): the velocity at the click is kept, extra pull blends in, the flat path is steered to the
+	-- landing (Moves.diveSteer); touching down, the slam lands through MoveService as a player's does.
+	dummy.grounded = grounded
+	if grounded and dummy.jumpAt and now - dummy.jumpAt > 0.2 and not dummy.dive then
+		dummy.jumpAt, dummy.jumpFromY = nil, nil
+	end
+	local dive = dummy.dive
+	if dive then
+		local slam: any = (CombatConfig :: any).Slam
+		if stunned or air ~= nil or now - dive.at > slam.ArmSeconds then
+			dummy.dive = nil
+		elseif grounded and dive.t > 0.05 then
+			dummy.dive = nil
+			dummy.jumpAt, dummy.jumpFromY = nil, nil
+			dummy.state = Momentum.stopped(dummy.state)
+			Knit.GetService("MoveService"):SlamLandAs(dummy.model)
+		else
+			dive.t += dt
+			local moving = root.AssemblyLinearVelocity
+			local pull = slam.DiveGravity * math.min(dive.t / math.max(slam.DiveBlend, 0.001), 1)
+			local vy = moving.Y - pull * dt
+			local height = math.max(root.Position.Y - dive.floorY, 0)
+			local timeLeft = Moves.fallTime(height, vy, workspace.Gravity + pull)
+			dive.vx, dive.vz = Moves.diveSteer(
+				dive.vx,
+				dive.vz,
+				dive.target.X - root.Position.X,
+				dive.target.Z - root.Position.Z,
+				timeLeft,
+				slam.SteerAccel,
+				dive.maxSpeed,
+				dt
+			)
+			humanoid.WalkSpeed = 0
+			humanoid:Move(Vector3.zero, false)
+			root.AssemblyLinearVelocity = Vector3.new(dive.vx, vy, dive.vz)
+			local heading = Vector3.new(dive.vx, 0, dive.vz)
+			if heading.Magnitude > 2 then
+				dummy.align.CFrame = CFrame.lookAt(Vector3.zero, heading)
+			end
+			return
+		end
+	end
+
+	-- A FILL BOT'S SKILL RUN (the Boxer's Gut Punch): planted through its startup, then straight along its aim at
+	-- the skill's speed until it has gone its length or someone is within Contact ahead (SpecialService's run then
+	-- throws the punch), then a skid. A hit, a throw or the floor going stops it. Any other skill plants it.
+	local run = dummy.run
+	if run then
+		if stunned or air ~= nil or not grounded and now > run.startAt + 0.1 or run.left <= 0 then
+			dummy.run = nil
+			if not stunned and air == nil then
+				dummy.state = Momentum.moving(dummy.state, run.dirX, run.dirZ, 12)
+			end
+		else
+			humanoid.WalkSpeed = 0
+			humanoid:Move(Vector3.zero, false)
+			local dir = Vector3.new(run.dirX, 0, run.dirZ)
+			dummy.align.CFrame = CFrame.lookAt(Vector3.zero, dir)
+			if now < run.startAt then
+				root.AssemblyLinearVelocity = Vector3.new(0, root.AssemblyLinearVelocity.Y, 0)
+				return
+			end
+			for _, other in CollectionService:GetTagged(Combatants.TAG) do
+				local otherRoot = other ~= dummy.model and Combatants.rootOf(other)
+				if otherRoot then
+					local offset = otherRoot.Position - root.Position
+					local flat = Vector3.new(offset.X, 0, offset.Z)
+					if
+						flat.Magnitude <= run.contact
+						and flat:Dot(dir) > 0
+						and math.abs(offset.Y) <= 6
+					then
+						run.left = 0
+					end
+				end
+			end
+			if run.left > 0 then
+				run.left -= run.speed * dt
+				root.AssemblyLinearVelocity = Vector3.new(
+					run.dirX * run.speed,
+					root.AssemblyLinearVelocity.Y,
+					run.dirZ * run.speed
+				)
+				return
+			end
+		end
+	end
+
 	-- A launched body loses its push at the same rate as on the floor, so an uppercut
 	-- carries as far as any other hit of that strength.
 	local inputX, inputZ = 0, 0
@@ -1210,7 +1563,18 @@ local function stepDummy(
 			inputX, inputZ = trainerThink(dummy, root, now, trainerSees)
 		end
 	elseif fighting and not air and not stunned then
-		inputX, inputZ = think(dummy, root, now, grounded)
+		if dummy.spec.fill then
+			inputX, inputZ = mindThink(dummy, root, now)
+			-- a skill being cast plants it (the Barrage stands its ground), as a player's client does
+			if dummy.model:GetAttribute("HT_Casting") ~= nil then
+				inputX, inputZ = 0, 0
+			end
+		else
+			inputX, inputZ = think(dummy, root, now, grounded)
+		end
+	elseif dummy.spec.fill and dummy.model:GetAttribute("HT_Blocking") ~= nil then
+		-- thrown, stunned or out of the fight: its F is let go
+		Knit.GetService("MoveService"):BlockAs(dummy.model, false)
 	end
 	-- Off the floor and free to act, it fights where it is being thrown, as a player would.
 	if grounded or stunned or dummy.spec.trainer then
@@ -1231,7 +1595,9 @@ local function stepDummy(
 					dummy.steerZ,
 					away.Unit.X,
 					away.Unit.Z,
-					kickCfg.LaunchSteerSpeed * share * botCfg.AirSteerShare,
+					kickCfg.LaunchSteerSpeed
+						* share
+						* (if dummy.spec.fill then LEVEL.AirSteerShare else botCfg.AirSteerShare),
 					kickCfg.LaunchSteerAcceleration * share,
 					dt
 				)
@@ -1395,10 +1761,15 @@ local function stepDummy(
 			root.Position.Y - live.CenterY
 		)
 		else 1
+	-- blocking, it moves at Block.MoveShare, as a player does (MovementController)
+	local blockShare = if dummy.model:GetAttribute("HT_Blocking") ~= nil
+		then (CombatConfig :: any).Block.MoveShare
+		else 1
 	local x, z = Momentum.velocity(
 		dummy.state,
 		Combat.staggerSpeedShare(GameConfig.Stagger, dummy.model:GetAttribute("HT_Stagger") or 0)
 			* wade
+			* blockShare
 	)
 	if grounded then
 		dummy.slammed = false

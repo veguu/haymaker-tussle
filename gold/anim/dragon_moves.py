@@ -65,13 +65,7 @@ move("DrgR", [
     dict(at=55, s=3.0, pose=dict(body(-12, (0.03, 1, -0.66), (0, -0.5, -0.66), R=(1.8, -0.8, 1.6), L=(-2.0, -0.6, 1.2)), face=(-1, 14)), lag=dict(R=-1, L=2)),
 ], home=78, end=96)
 
-# T, the Wingbeat: arms up and wide, beaten down, and the knee goes up as they do
-move("DrgT", [
-    dict(at=1.5, s=0.42, pose=dict(body(0, (0, 1, -0.2), (0, -0.5, 0), R=WING_R, L=WING_L), RE=TOP_R, LE=TOP_L, RF=(0.55, -2.97, 0.5), LF=(-0.55, -2.97, -0.4), face=(0, 4))),
-    hit(6.4, "RF", dict(body(14, (0, 1, 0.14), (0, 0.05, -0.2), R=(2.1, -1.2, 0.3), L=(-2.1, -1.2, 0.3)), RF=(0.05, -0.3, -2.15), LF=(-0.45, -3.0, 0.4), face=(0, 0)), s=0.54,
-        air=dict(RF=(0, 24)), lag=dict(R=0.4, L=1.0)),
-    dict(at=15, s=1.7, pose=dict(body(10, (0, 1, 0.0), (0, 0, -0.15), R=(2.6, -0.7, 0.2), L=(-2.6, -0.7, 0.2)), RF=(0.1, -0.8, -2.05), LF=(-0.4, -2.85, 0.9), face=(0, 6))),
-], home=29, end=46, size=1.0)
+# T, the Wingbeat: keyed in Blender now (animations/hand/q/drg, KitMoves/BlenderMoves: animations/hand/blender_moves.py)
 
 if __name__ == "__main__":
     finish()

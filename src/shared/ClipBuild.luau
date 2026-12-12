@@ -108,9 +108,11 @@ function ClipBuild.build(sources: Sources, wanted: (string) -> boolean): { [stri
 			end
 		end
 	end
-	-- A remade clip no kit has (`own`: the landing crouch, HardLand) is played as it is, with no Run twin.
+	-- A remade clip with no keyed stub of its name (a move's ending pieces keyed in Blender, the Wingbeat's landings,
+	-- and the `own` clips no kit has: the landing crouch HardLand, WallStuck, WallPushOffR/L): played as it is. Those
+	-- are `whole` or `own`, so they get no Run twin.
 	for name, clip in remade do
-		if clip.own and not sources.kitStyles[name] and wanted(name) then
+		if clips[name] == nil and wanted(name) then
 			clips[name] = clip
 		end
 	end

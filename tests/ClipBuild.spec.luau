@@ -107,7 +107,13 @@ return {
 		local twins = 0
 		for name, clip in built do
 			local standing = string.match(name, "^(.+)Run$")
-			if standing and built[standing] and #clip.frames == #built[standing].frames then
+			-- (a `whole` one is a keyed twin of its own, legs and all: the Wingbeat's DrgTRun)
+			if
+				standing
+				and built[standing]
+				and not clip.whole
+				and #clip.frames == #built[standing].frames
+			then
 				twins += 1
 				assert(clip.seconds == built[standing].seconds, `{name} changed length`)
 				for _, frame in clip.frames do

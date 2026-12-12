@@ -43,6 +43,7 @@ local Knit = require(ReplicatedStorage.Packages.Knit)
 local Abilities = require(ReplicatedStorage.Shared.Config.Abilities)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
+local Bloodlust = require(ReplicatedStorage.Shared.Core.Bloodlust)
 local HitRules = require(ReplicatedStorage.Shared.Core.HitRules)
 local Moves = require(ReplicatedStorage.Shared.Core.Moves)
 local Clash = require(ReplicatedStorage.Shared.Core.Clash)
@@ -579,16 +580,18 @@ local function landHit(self: any, punch: Punch, target: Model, at: Vector3, from
 			Knit.GetService("StatusService"):Stun(target, (CombatConfig.Uppercut :: any).Hitstun)
 		end
 	end
-	-- BLOODLUST toward this target (UltimateService): a launch fills it, a heavy one more. A launch strong
-	-- enough opens the finisher on them, if the meter toward them is full.
+	-- BLOODLUST toward this target (UltimateService): a launch fills it, a heavy one more (Core/Bloodlust.launchGain:
+	-- a running punch only by its launch since balance pass 3). A launch strong enough opens the finisher on them, if
+	-- the meter toward them is full.
 	local ultimate = Knit.GetService("UltimateService")
-	local heavyHit = heavy ~= nil
-		or punch.kind == "momentum"
-		or (outcome ~= nil and outcome.launch >= CombatConfig.Bloodlust.HeavyLaunch)
 	ultimate:Gain(
 		punch.attacker,
 		target,
-		if heavyHit then CombatConfig.Bloodlust.HeavyGain else CombatConfig.Bloodlust.LaunchGain
+		Bloodlust.launchGain(
+			CombatConfig.Bloodlust :: any,
+			heavy ~= nil,
+			if outcome then outcome.launch else 0
+		)
 	)
 	ultimate:OpenWindow(punch.attacker, target, strength)
 	self._hitConfirmed:FireAllClients(punch.attacker, target, math.floor(strength), punch.step)
@@ -1342,10 +1345,29 @@ function CombatService:BotRestOver(model: Model, now: number): boolean
 	return Combat.restOver(botRestUntil[model], now)
 end
 
+--- What a round's fill bot may know of a fighter's fight right now (Core/BotMind), as a person watching would:
+--- whether a swing of theirs is out (its windup shows), and who holds them in a string.
+function CombatService:BotSees(model: Model): (boolean, Model?)
+	local hold = holdAhead[model]
+	return punches[model] ~= nil, if hold then hold.by else nil
+end
+
+--- A bot's own string as it stands: whether its next punch would be the string's last (the finisher), and whether
+--- it is resting after a string.
+function CombatService:BotString(model: Model): (boolean, boolean)
+	local now = os.clock()
+	local step = Combat.comboStep(punchCfg :: any, botSteps[model], now, botLastComboHit[model])
+	return step >= punchCfg.ComboHits, not Combat.restOver(botRestUntil[model], now)
+end
+
 --- A punch by the test bot, which its own brain decides to throw. The same hit rules as a player's,
 --- but slower to land so it can be dodged. A `wild` swing goes wide and hits nobody, and pays for the
 --- miss like anyone else.
-function CombatService:PunchAs(model: Model, wild: boolean?)
+---
+--- A round's fill bot (`fill`, design/bots/ai-rework-plan.md section 8) throws as a player does: at running speed the
+--- tap is the one running punch (its speed measured here, as for a player: SpeedAuditService), and with no extra
+--- windup (TestBot.ExtraWindup is the test bot's handicap, not theirs).
+function CombatService:PunchAs(model: Model, wild: boolean?, fill: boolean?)
 	local now = os.clock()
 	-- A stunned bot can't punch any more than a stunned player can.
 	if model:GetAttribute("HT_Stunned") ~= nil then
@@ -1356,11 +1378,44 @@ function CombatService:PunchAs(model: Model, wild: boolean?)
 		return
 	end
 	local side = Combat.comboSwing(punchCfg, botSides[model] or "Right", now, botLastSwing[model])
+	if fill then
+		local vx, vz = Knit.GetService("SpeedAuditService"):GetVelocity(model)
+		local speed = HitRules.creditedSpeed(rules, math.sqrt(vx * vx + vz * vz))
+		if HitRules.kind(rules, speed) == "momentum" then
+			local timing = HitRules.timing(
+				CombatConfig.Timing,
+				"momentum",
+				punchCfg.ComboHits,
+				punchCfg.ComboHits
+			)
+			botLastSwing[model] = now
+			botSides[model] = Combat.nextSwing(side)
+			botSteps[model] = 1 -- a running punch never advances the string: it starts over
+			self._punchStarted:FireAllClients(model, side, punchCfg.ComboHits, nil, "momentum", 0)
+			startPunch(
+				self,
+				model,
+				nil,
+				side,
+				now,
+				timing.startup,
+				0,
+				wild == true,
+				nil,
+				punchCfg.ComboHits,
+				nil,
+				"momentum",
+				HitRules.outcome(rules, "momentum", punchCfg.ComboHits, punchCfg.ComboHits, speed),
+				timing
+			)
+			return
+		end
+	end
 	local step = Combat.comboStep(punchCfg :: any, botSteps[model], now, botLastComboHit[model])
 	botLastSwing[model] = now
 	botSides[model] = Combat.nextSwing(side)
 	self._punchStarted:FireAllClients(model, side, step)
-	local windup = punchCfg.Windup + GameConfig.TestBot.ExtraWindup
+	local windup = punchCfg.Windup + (if fill then 0 else GameConfig.TestBot.ExtraWindup)
 	-- Its recovery is locked like a player's (design/bot-links-plan.md): a missed punch holds back the bot's dash and
 	-- jump, and a landed one lets them cut it (the hit-confirm cancel). Its next punch keeps its own pace.
 	Knit.GetService("EndlagService"):Start(model, "Punch", now, windup + punchCfg.ActiveSeconds)

@@ -88,3 +88,102 @@ Write `study/masterclass/tools/qbake.py <master.blend> --rigs Fighter,Target --o
 through `q_rig.part_world(rig, part)`, converted to Roblox axes with `r6_rig.M` inverse, relative to each body root as
 `moon_blender.py` line 305 writes them (the format twobody.py and moon_clips.py read). Check with a round trip through
 `moon_clips.py` (the v4 round trip gave 0.000024). Moonburst will use it, not write a second. Do this first, before the target.
+
+## Bake (2026-12-12)
+
+`tools/qbake.py` written and checked: worst rebuild 0.000006, moon_clips round trip 0.000013. Both right-foot plants (34, 88)
+grounded (they sat 0.2 under). Left for splining: in-between dips up to 0.12 (L 47-55, L 171, R 236-239).
+twobody: the fighter's left arm cuts 0.27 into the target's left arm at 173 (the pass): fix it when the target's guard is blocked.
+
+## The target, blocked (2026-12-12)
+
+- Guard rebuilt as an R6 boxing guard: arms slid in 0.25 and forward 0.35, blocks near level with the fists at chin height,
+  angled in (the first try, 45 degrees up, read as a reach). Tightens at 56, retreat step 118-130 (rear foot 0.35 back),
+  creeps up to 160, held to 176. Flinch 184 (twist 10 away from the pass, head down 0.1, guard tighter), eased by 196.
+- Head over the left shoulder 70 by 210. Two pivoting steps: left foot 205-222 (pivot on the right, body heading 115),
+  right foot 228-248 (pivot on the left, heading 40 = facing the fighter's back and the camera). Hips 1.86-1.95.
+- Look down 25 at 285, arms hanging at the sides (pointing forward they foreshortened over the chest and hid the X);
+  right hand up a little in front at 318, under the X; breath 332; jolt 342 (chest back 8, head back 10); hang to 376; held to 384.
+- R6 lessons from it: (1) the two legs touch side by side, so a planted foot whose block is turned off the body's facing
+  pushes its corner into the other leg: `pivot L; pivot R` at every step pose. (2) A rigid leg cannot lift its foot: slide
+  the Knee up (`value Knee.L loc y 0.45`). (3) Rear foot 0.35 behind, not 0.5. (4) `delete all F0 F1` also deletes the plant
+  switch a `lift` keyed on F0+1: re-run the lift.
+- Fighter: near arm keyed at 173 trailing back and up (it swung through the target's guard). twobody passes on every frame
+  (closest 0.31). Left for splining: at 173 his left arm is 0.14 into his own left leg (one in-between frame mid-dash).
+
+Next: the props (wound 176+, floor X 186-205, flood 350-420, ember 380-470, the six Loose-* parts 384-450 with the target
+hidden from 384), the look channels, then splining.
+
+## The break, blocked (2026-12-12)
+
+`tools/cross_break.py 384` snaps the six Loose-* boxes onto the rig's parts on 384 (matrix difference 0), hides the rig's
+body from 384, sizes the loose head to the visible 1.2 cube, and hands the two wound strokes to Loose-Torso (a second
+Child Of, influences switched on 384). Falls keyed by hand with q_edit `obj` edits: head forward 384-404 (face down, one
+bounce rolling onto its back by 418, slide to 430); near (left) arm out 388-405, far arm 390-407; torso topples back off
+the legs 392-414; legs tip outward 398-418; bounces a quarter of the drop or less; all still by 442. Floor: rests at
+0.00-0.01; in-between dips of 0.04-0.06 left at 402-407 for the landing handles in splining.
+
+## Props, look and markers (2026-12-12)
+
+`tools/cross_props.py` keys them from the plan's cue list (one typed key per entry): wound strokes born on 184 (hairline),
+opened to 0.6 wide 336-340, stage 1/2/3 at 184/336/380; floor X crack 186-205, flood 350-420, ember 420-570; camera look
+saturation 0 -> -0.3 by 160, -0.1 from 336; vignette 0 -> 0.35 (160) -> 0.4 (212) -> 0.45 (330); one blur still on 336.
+Markers: pass 174, cut 176, cracks 186, drip1 268, fists 322, frames 332, burst 336, flood 350, burn 380, break 384, flick 480.
+Fixed: the wound strokes were turned about the chest's vertical axis (they poked in and out of the chest and read as one
+flat line, then a slab); now turned about its normal (cross_setup.py fixed too). Checked on renders at 300, 341, 420.
+Bake: blender -b out/crossburn/crossburn.blend --python tools/qbake.py -- --cam CrossCam --objects
+"Target_Body,Wound1,Wound2,FloorX1,FloorX2,Loose-Head,Loose-Torso,Loose-Left Arm,Loose-Right Arm,Loose-Left Leg,Loose-Right Leg"
+(qbake now also bakes each object's and the camera's numeric custom properties: "p" and "Look").
+
+Next: the CONSTANT pose sheet beside the reference keys, then spline (handles: VECTOR on landings, plants and impacts;
+holds held still, no life layer, per the owner's 2026-12-11 "simple, not lively"), cleanup, bake, the section-10 checks.
+
+## Splined (2026-12-12)
+
+Every rig key BEZIER (auto-clamped, holds still, no life layer); VECTOR keys on the fist snaps 326/328, the flick 482, the
+flinch 184, the jolt 342 and every loose piece's landing. Breakdowns rest planted soles at 49, 51, 171, 238 (fighter) and
+211, 221, 225, 234 (target). Checks (moon_clips --run, twobody, floor): fighter knees PASS, smooth 0 stops, no arm through
+the body; twobody PASS every frame; loose pieces on the floor. Left: target knees fail on one frame (247, right foot 0.21
+ahead of the knee as it lands: breakdowns at 234/245 made it worse and were removed); soles dip 0.03-0.06 on a few
+in-between frames (fighter 47-55, target 220-246); fighter's left arm 0.14 into his leg on 173.
+Next: real-speed preview film, then the effects script, scene player, Studio visits.
+
+## Plan 2b: bodies re-keyed from R6 clips (2026-12-12)
+
+The owner on the splined typed-pose version: "yeah the anim looks super weird, the original was way better", then
+"Rebuild from R6 refs". Both bodies now come from real R6 clips through `tools/cross_src.py` (recipe
+`out/crossburn/r6_recipe.json`), blocked on Constant: fighter = game Stance, Juni (fancyslash download: crouch 45/96/123,
+release 136, rise 150, calm stand 204), toolbox Dash (10, 16), game HitSkid (2, 8), UnEquip's arm (30/38/46) for the
+flick; target = toolbox Blocking (20), Parryed (7, 40, 36) for flinch and jolt, Sword Walk (15, 45) for the turn,
+Juni 204 for the stand. Film: out/crossburn/r6_blocking.mp4. Weak spots: the crouch reads poorly from the front-side
+camera, the 174 pass is a jumble at the lens, the flick arm crosses the body.
+
+## Target frozen, shot 2 reversed (2026-12-12)
+
+Owner: "why does the victim turn" -> "Yes, keep it frozen" -> "Reverse shot 2". The turn was my invention for the camera.
+Target now: Blocking guard to 176, toolbox blockbreak (9922537347) at 6 on 184 (the guard knocked open), frozen on its
+frame 30 (arms hanging, chest open) to 383, the burst's jolt on 342 (blockbreak 12). Shot 2 (`tools/cross_cam2.py`): from
+180 the camera stands at (9, 3.4, 2.5) at the target's right front, aim (2.6, 3, -13), lens 38 -> 36; the target big on the
+left with the X toward the lens, the fighter small on the right with his back turned. Creep/kick/push frames kept.
+
+## Shot 1 widened, flick from Juni (2026-12-12)
+
+`tools/cross_cam1.py`: opening side view from (15, 3, -4.6) to (14.4, 2.9, -4.6) by 160, aim (0, 2.4, -4.6), lens 30 -> 28;
+from 175 aim (3, 2.8, -9.5). The crouch now sits whole in frame. Flick: Juni 245 (arm up and out) on 478, Juni 237 (snapped
+down and out) on 482, Juni 204 (rest) on 490; reads from behind. Pass (172-176) still the Dash clip's forward arms.
+
+## Splined (2026-12-12, plan 2b)
+
+`r6_recipe.json` with interp BEZIER and sharp (VECTOR) keys on 172/174/176/184/482 (fighter) and 184/342 (target), then
+`r6_post_edits.txt` through q_edit (crouch grounded and seated at 56/160/169, the 0-20 hold an exact copy of 0, the frozen
+target grounded with its left arm swung clear). Re-run order: cross_src -> q_edit post-edits -> cross_break 384 -> qbake.
+Plants: fighter [0,20] [56,169] [250,570]; target [0,176] [200,570]. Checks: twobody PASS every frame; no sole more than
+0.1 under the floor; knees fail where the clips themselves lead with a foot (fighter's skid 201, target's jolt 342, the
+crouch's front foot) - kept, the reference wins. Film: out/crossburn/r6_spline.mp4.
+
+## Start without the turn; the pass as a cut (2026-12-12)
+
+Owner: "id rather them just lean and ease into the anim ratther than some extra rotation stuff" -> fighter at heading 20.8
+from frame 0, the Juni-45 step key removed; stance eases straight into the crouch. Owner: "the mid dash anim does not read
+like an attack, looks like they are just leaping forward" -> arms keyed on Rashomon 42-48 (post-edits): hands crossed at
+172, sweeping open at 174, spread wide at 176, trailing open into the skid at 184. Legs still the Dash clip's stride.

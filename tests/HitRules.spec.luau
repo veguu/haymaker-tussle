@@ -149,7 +149,9 @@ return {
 		-- (the charged punch's timing went with it, 2026-12-06: no M1 adds recovery on top)
 		assert(T.Charged == nil and finisher.extra == 0 and light.extra == 0, "no extra recovery")
 		local running = HitRules.timing(T, "momentum", HITS, HITS)
-		band(running.startup, 0.075, 0.140, "running hit startup")
+		-- (upper bound 0.14 -> 0.16 on 2026-12-11, balance pass 3: with the first hit to land winning, a running punch must
+		-- wind up longer than the jab, or running in and tapping beats every standing fighter)
+		band(running.startup, 0.075, 0.160, "running hit startup")
 		band(running.recovery, 0.160, 0.270, "running hit recovery")
 		assert(T.Momentum.RecoveryMiss > T.Momentum.Recovery, "a running miss recovers longer")
 		band(T.Uppercut.Startup, 0.110, 0.180, "uppercut startup")

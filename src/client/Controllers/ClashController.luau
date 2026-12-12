@@ -18,7 +18,7 @@ local ClashController = Knit.CreateController({
 	Name = "ClashController",
 })
 
-type Showing = { a: Model, b: Model, nextPulse: number }
+type Showing = { a: Model, b: Model, nextPulse: number, sounded: boolean }
 
 function ClashController:KnitStart()
 	local started = Net.client("ClashStarted")
@@ -52,7 +52,7 @@ function ClashController:KnitStart()
 		-- Half a loop apart, so the fists alternate across the pair.
 		anim:SetBarrage(a, true, 0)
 		anim:SetBarrage(b, true, 0.5)
-		table.insert(showing, { a = a, b = b, nextPulse = os.clock() })
+		table.insert(showing, { a = a, b = b, nextPulse = os.clock(), sounded = false })
 	end)
 
 	ended.OnClientEvent:Connect(
@@ -94,7 +94,10 @@ function ClashController:KnitStart()
 				table.remove(showing, index)
 			elseif now >= one.nextPulse then
 				one.nextPulse = now + cfg.PulseSeconds
-				fx:ClashPulse(one.a, one.b)
+				-- ONE sound for the whole barrage, at its first pulse, left to ring (the owner, 2026-12-11: never
+				-- match the sound to the combat timings; a bump every 0.14 s read as drums).
+				fx:ClashPulse(one.a, one.b, one.sounded)
+				one.sounded = true
 			end
 		end
 	end)

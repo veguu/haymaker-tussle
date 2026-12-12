@@ -74,6 +74,7 @@ return {
 		{ 116, 70, 47 },
 	} :: { { number } },
 
-	-- Three bots can share a look, so each has three names. BOT says so: nobody should think they beat a person.
-	Names = { "BOT %s", "BOT %s Junior", "BOT Old %s" },
+	-- Three bots can share a look, so each has three names. Player-like, with no BOT mark (the owner, 2026-12-11: "i dont
+	-- want ppl to know if a bot is a bot actually, pls remove the BOT indivator"; it replaces the old BOT prefix).
+	Names = { "%s", "its_%s", "%sPlayz" },
 }

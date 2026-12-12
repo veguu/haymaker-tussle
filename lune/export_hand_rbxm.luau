@@ -151,9 +151,10 @@ do
 			all[name .. "Run"] = legless(clip)
 		end
 	end
-	-- A remade clip no kit has (`own`: the landing crouch, HardLand) as it is (Shared/ClipBuild; keep in step).
+	-- a remade clip with no keyed stub of its name (a move's ending pieces, and the `own` clips no kit has: HardLand,
+	-- WallStuck, WallPushOffR/L), as it is (Shared/ClipBuild; keep in step)
 	for name, clip in remade do
-		if clip.own and not kitStyles[name] then
+		if all[name] == nil then
 			all[name] = clip
 		end
 	end

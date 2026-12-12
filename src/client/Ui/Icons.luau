@@ -48,11 +48,57 @@ Icons.ids = {
 	class_Dragon = "rbxassetid://70409806648846",
 	class_Bruiser = "rbxassetid://107428366750681",
 	class_Trickster = "rbxassetid://93530568999006",
+	-- THE CANDY LOOK (design/ui-style-plan.md, 2026-12-11): glossy icons, the ray burst and the kit card portraits,
+	-- made in Blender (design/ui_style/icons/make_icons.py, portraits.py; renders in design/ui_style/icons/out).
+	-- Empty until uploaded: a screen asking for one draws nothing.
+	candyCoin = "rbxassetid://126706562019745",
+	candyGlove = "rbxassetid://86961797262618",
+	candyGear = "rbxassetid://110581725868363",
+	candyMoon = "rbxassetid://77030028862223",
+	candyLock = "rbxassetid://96905547530455",
+	candyTick = "rbxassetid://91413773953823",
+	rays = "rbxassetid://86744553940800",
+	portrait_Boxer = "rbxassetid://109791715694710",
+	portrait_Tempest = "rbxassetid://96179570334752",
+	portrait_Bruiser = "rbxassetid://116082986939628",
+	portrait_Inferno = "rbxassetid://115008327106338",
+	portrait_Frost = "rbxassetid://130772759164357",
+	portrait_Trickster = "rbxassetid://73842088008643",
+	portrait_Beast = "rbxassetid://105381980442579",
+	portrait_Dragon = "rbxassetid://120754160763581",
 } :: { [string]: string }
 
---- The asset id for an icon name, or "" when it has no art yet.
+-- Until a candy icon is uploaded, the older art it replaces stands in, so no button goes blank.
+Icons.standIns = {
+	-- round 2 (design/ui-style-plan-round2.md): until the art session uploads these, round 1's art stands in
+	strip_kits = "candyGlove",
+	strip_settings = "candyGear",
+	strip_afk = "candyMoon",
+	strip_shop = "candyCoin",
+	strip_quests = "candyTick",
+	strip_codes = "candyLock",
+	coins_1 = "candyCoin",
+	coins_2 = "candyCoin",
+	coins_3 = "candyCoin",
+	coins_4 = "candyCoin",
+	emote_Wave = "candyGlove",
+	emote_Flex = "candyGlove",
+	emote_Beckon = "candyGlove",
+	emote_Victory = "candyGlove",
+	emote_Floss = "candyGlove",
+	candyCoin = "coin",
+	candyGear = "toolSettings",
+	candyMoon = "toolAfk",
+	candyGlove = "classes",
+} :: { [string]: string }
+
+--- The asset id for an icon name (or its stand-in while it has no art yet), or "" when there is none.
 function Icons.id(name: string): string
-	return Icons.ids[name] or ""
+	local id = Icons.ids[name] or ""
+	if id == "" and Icons.standIns[name] then
+		return Icons.ids[Icons.standIns[name]] or ""
+	end
+	return id
 end
 
 --- An ImageLabel showing the icon, `size` units square, centred on `position` (a UDim2) in its parent.

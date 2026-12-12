@@ -24,6 +24,7 @@ local M1Play = require(script.Parent.Parent.Fx.M1.M1Play)
 local Moves = require(ReplicatedStorage.Shared.Core.Moves)
 local Combat = require(ReplicatedStorage.Shared.Core.Combat)
 local SwingSound = require(ReplicatedStorage.Shared.Core.SwingSound)
+local SoundBeat = require(ReplicatedStorage.Shared.Core.SoundBeat)
 local Net = require(ReplicatedStorage.Shared.Net)
 local FeelTap = require(ReplicatedStorage.Shared.FeelTap)
 
@@ -146,6 +147,8 @@ function CombatController:KnitStart()
 	local sent = 0
 	local latest: number? = nil -- the swing out now: which punch, or nil for another move (its answers have no number)
 	local shownAt: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any -- contacts already shown here
+	-- when each attacker's last special hit was shown: a run of them is one sound (Core/SoundBeat)
+	local runHitAt: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
 
 	-- The class profile worn (Config/CombatConfig.Classes, the HT_Class attribute): it paces the M1.
 	local function profile(): any
@@ -263,7 +266,11 @@ function CombatController:KnitStart()
 					any = true
 					shownAt[target] = os.clock()
 					flash(target)
-					fx:ContactSound(target, if strength > 0 then strength else STUN_HIT_SIZE)
+					fx:ContactSound(
+						target,
+						if strength > 0 then strength else STUN_HIT_SIZE,
+						character
+					)
 				end
 			end
 			if any then
@@ -482,6 +489,9 @@ function CombatController:KnitStart()
 		buffered = nil
 		anim:PlaySwing(character, side, windup)
 		fx:Swing(character, SwingSound.weight(side, nil, punchCfg.ComboHits))
+		if side == "Uppercut" then
+			fx:UppercutWindup(character, windup)
+		end
 		self.PunchEvent:Fire("thrown")
 		return true
 	end
@@ -806,6 +816,9 @@ function CombatController:KnitStart()
 						)
 						M1Play.step(attacker, if type(step) == "number" then step else nil)
 						fx:KitSwing(attacker, side)
+						if side == "Uppercut" then
+							fx:UppercutWindup(attacker, upperCfg.Windup)
+						end
 					end
 				end)
 			end
@@ -851,10 +864,19 @@ function CombatController:KnitStart()
 							felt = true
 							shownAt[target] = nil
 						end
+						-- A special's hit (no M1 step) that follows the attacker's last one within a beat is part of
+						-- the same run: the run's first hit played the sound and it is left to ring (Core/SoundBeat;
+						-- the owner, 2026-12-11: never match the sound to the combat timings).
+						local quiet = false
+						if step == nil and attacker then
+							local now = os.clock()
+							quiet = not SoundBeat.starts(now, runHitAt[attacker])
+							runHitAt[attacker] = now
+						end
 						-- An uppercut's arc leaves a trail behind the body it threw.
 						if anim:LastSwing(attacker) == "Uppercut" then
 							fx:LaunchTrail(target)
-							fx:UppercutHit(target)
+							fx:UppercutHit(target, attacker)
 						end
 						if not felt then
 							flash(target)
@@ -873,7 +895,7 @@ function CombatController:KnitStart()
 						-- A kit's attack skill lands with its own hit, in its kit's look.
 						local swing = anim:LastSwing(attacker)
 						if swing and (Abilities.KitSwings :: any)[swing] then
-							fx:KitHit(target, attacker, swing, strength)
+							fx:KitHit(target, attacker, swing, strength, quiet)
 						else
 							-- A stunning punch (strength 0) still lands as a hit, sized like a light one.
 							M1Play.pin(attacker, landed)
@@ -882,7 +904,8 @@ function CombatController:KnitStart()
 								attacker,
 								if strength > 0 then strength else STUN_HIT_SIZE,
 								anim:StrikeTip(attacker),
-								felt
+								felt or quiet,
+								swing == "Uppercut" and fx:OwnUppercut(attacker)
 							)
 							M1Play.pin(attacker, nil)
 							local shake = CombatConfig.Punch.HitShake

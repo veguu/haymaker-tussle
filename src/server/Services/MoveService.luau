@@ -76,6 +76,8 @@ type Record = {
 	counterCredit: number?, -- how long that press took to get here (capped)
 	lastCounter: number,
 	blockLockedUntil: number, -- a missed counter leaves the block down until then
+	guard: number?, -- the guard left after the last hit the block took (Moves.guardTake; nil: full)
+	guardAt: number?, -- and when that hit came
 	selfAir: Takeoff?, -- a jump or propulsion of their own, not yet landed or used
 	slam: Takeoff?, -- a slam diving: its landing is still to come
 	lastDash: number,
@@ -95,6 +97,9 @@ type Dash = {
 
 local records: { [Player]: Record } = {}
 local dashes: { [Model]: Dash } = {}
+-- A round's fill bots keep the same record, keyed by the body (design/bots/ai-rework-plan.md section 8): their
+-- block and counter run on exactly the rules a player's do (BlockAs, CounterAs).
+local botRecords: { [Model]: Record } = setmetatable({}, { __mode = "k" }) :: any
 
 local function trace(message: string)
 	if workspace:GetAttribute("HaymakerCombatDebug") then
@@ -118,6 +123,23 @@ local function recordFor(player: Player): Record
 			lastUppercut = -math.huge,
 		}
 		records[player] = record
+	end
+	return record
+end
+
+local function botRecordFor(model: Model): Record
+	local record = botRecords[model]
+	if not record then
+		record = {
+			down = {},
+			bucket = { tokens = INPUTS_PER_SECOND, at = os.clock() },
+			blocking = false,
+			lastCounter = -math.huge,
+			blockLockedUntil = 0,
+			lastDash = -math.huge,
+			lastUppercut = -math.huge,
+		}
+		botRecords[model] = record
 	end
 	return record
 end
@@ -240,7 +262,7 @@ function MoveService:Defend(
 		return { result = "counter", launch = 0, stagger = 0, hitstun = 0, shove = 0 }
 	end
 	local player = Combatants.playerOf(target)
-	local record = player and records[player]
+	local record = if player then records[player] else botRecords[target]
 	local blocking = record ~= nil
 		and record.blocking
 		and target:GetAttribute(BLOCK_ATTRIBUTE) ~= nil
@@ -259,6 +281,19 @@ function MoveService:Defend(
 	)
 	if defence.result == "none" then
 		return defence
+	end
+	-- THE GUARD (Moves.guardTake, balance pass 3): a block pays each hit's stagger; the hit that empties it breaks it.
+	if defence.result == "block" and record then
+		local now = os.clock()
+		local left, broken = Moves.guardTake(cfg.Block, record.guard, record.guardAt, now, stagger)
+		record.guard, record.guardAt = left, now
+		if broken then
+			record.guard, record.guardAt = nil, nil
+			defence =
+				Moves.defend(cfg.Block, true, nil, now, launch, stagger, hitstun, true, nil, nil)
+		end
+	elseif defence.result == "break" and record then
+		record.guard, record.guardAt = nil, nil -- a guard broken by a heavy hit is full again after it
 	end
 	self._defence:FireAllClients(target, attacker, defence.result, defence.hitstun)
 	trace(`{target.Name} {defence.result}: {attacker.Name}'s hit of {math.floor(launch)}`)
@@ -294,6 +329,89 @@ function MoveService:Defend(
 		end
 	end
 	return defence
+end
+
+--- A fill bot raises or drops its guard (its F held or let go), on the same rules as a player's: the guard only
+--- opens when it may act, is not punching, has no counter lock and no committed special. Returns whether it is up.
+function MoveService:BlockAs(model: Model, on: boolean): boolean
+	local record = botRecordFor(model)
+	if not on then
+		if record.blocking then
+			setBlocking(record, model, false)
+		end
+		return false
+	end
+	local now = os.clock()
+	if
+		not record.blocking
+		and canAct(model)
+		and now >= record.blockLockedUntil
+		and not ((cfg.Input.PunchHoldsJumpBlock or 0) >= 0.5 and Knit.GetService("EndlagService")
+			:IsPunchBusy(model, now))
+		and Knit.GetService("SpecialService"):GuardAsked(model)
+	then
+		setBlocking(record, model, true)
+	end
+	return record.blocking
+end
+
+--- A fill bot's counter (M1 while blocking), on a player's rules: its cooldown, its catch window, and a whiff that
+--- leaves the guard down for MissLock. A bot's press has no travel time, so it gets no ping credit.
+function MoveService:CounterAs(model: Model)
+	local record = botRecordFor(model)
+	local now = os.clock()
+	if not record.blocking or now - record.lastCounter < cfg.Block.CounterCooldown then
+		return
+	end
+	record.lastCounter = now
+	record.counterAt = now
+	record.counterCredit = 0
+	trace(`{model.Name} counter attempt`)
+	task.delay(cfg.Block.CounterWindow + 0.03, function()
+		if record.counterAt == now then
+			setBlocking(record, model, false)
+			record.blockLockedUntil = os.clock() + cfg.Block.MissLock
+			if model.Parent then
+				self._defence:FireAllClients(model, nil, "counterMiss")
+			end
+			trace(`{model.Name} counter missed`)
+		end
+	end)
+end
+
+--- A fill bot's jump (Space), on a player's rules: its takeoff is recorded for a slam. Returns the takeoff strength,
+--- or nil when it may not jump now. DummyService lifts the body.
+function MoveService:JumpAs(model: Model): number?
+	return self._jumpAs and self._jumpAs(model)
+end
+
+--- A fill bot's slam toward `aim` (a point on the floor), only after a jump of its own. Returns where the dive may
+--- land (Moves.slamTarget, inside the takeoff's allowance), or nil when refused. Every client plays the slam.
+function MoveService:SlamAs(model: Model, aim: Vector3): Vector3?
+	if not self._slamAs then
+		return nil
+	end
+	return (self._slamAs(model, aim))
+end
+
+--- A fill bot's dive touched down: the slam lands, as a player's does.
+function MoveService:SlamLandAs(model: Model)
+	if self._slamLandAs then
+		self._slamLandAs(model)
+	end
+end
+
+--- How much of a fill bot's guard is left, 0 to 1 (Moves.guardTake keeps it; full when it has not blocked lately).
+function MoveService:GuardShareOf(model: Model): number
+	local record = botRecords[model]
+	if not record then
+		return 1
+	end
+	local left = Moves.guardLeft(cfg.Block, record.guard, record.guardAt, os.clock())
+	if left == math.huge then
+		return 1
+	end
+	return math.clamp(left / math.max(cfg.Block.GuardMax, 1), 0, 1)
 end
 
 --- Is this fighter holding a block right now?
@@ -710,7 +828,13 @@ function MoveService:KnitStart()
 	end
 
 	-- The slam's landing: everyone around it is stunned and staggered, with no sideways launch.
-	local function slamLand(player: Player, record: Record, character: Model, now: number)
+	local function slamLand(
+		who: string,
+		profile: any,
+		record: Record,
+		character: Model,
+		now: number
+	)
 		local dive = record.slam
 		record.slam = nil
 		local root = Combatants.rootOf(character)
@@ -754,7 +878,6 @@ function MoveService:KnitStart()
 			then dive.strength
 			else 0
 		local impact = Moves.slamImpact(cfg.Slam, commit, closing)
-		local profile = profileOf(player)
 		local gain = if impact.tier == "heavy"
 			then cfg.Bloodlust.HeavyGain
 			elseif impact.tier == "medium" then cfg.Bloodlust.LaunchGain
@@ -792,13 +915,80 @@ function MoveService:KnitStart()
 		endlag:Start(character, if impact.tier == "heavy" then "DiveSlamHeavy" else "DiveSlam", now)
 		self._started:FireAllClients(character, "slamLand", impact.strength, root.Position)
 		trace(
-			`{player.Name} slam lands: {impact.tier}, strength {string.format(
-				"%.2f",
-				impact.strength
-			)}, closing {math.floor(closing)}, range {math.floor(range)} of {math.floor(
-				dive.allowance or 0
-			)}, radius {impact.radius}, {hits} hit(s)`
+			`{who} slam lands: {impact.tier}, strength {string.format("%.2f", impact.strength)}, closing {math.floor(
+				closing
+			)}, range {math.floor(range)} of {math.floor(dive.allowance or 0)}, radius {impact.radius}, {hits} hit(s)`
 		)
+	end
+
+	-- A ROUND'S FILL BOT jumps and slams on a player's rules (bot plan section 8): the same floor, knock-lock and
+	-- punch checks, the same takeoff record (so a slam is only allowed after a jump of its own), the same landing.
+	-- Its body is moved by DummyService with the player's own numbers. A bot's class is its body's.
+	local function botProfile(model: Model): any
+		return Moves.class(cfg.Classes, model:GetAttribute(CLASS_ATTRIBUTE))
+	end
+	self._jumpAs = function(model: Model): number?
+		local record = botRecordFor(model)
+		local now = os.clock()
+		if not canAct(model) or not nearFloor(model, JUMP_FLOOR_REACH) then
+			return nil
+		end
+		if
+			Knit.GetService("KnockbackService"):KnockLocked(model, now, speedOf(model))
+			or punching(model, now, "Jump")
+		then
+			return nil
+		end
+		local root = Combatants.rootOf(model)
+		if not root then
+			return nil
+		end
+		local speed = speedOf(model)
+		local running = speed >= cfg.Input.MoveSpeed
+		local strength =
+			Moves.takeoffStrength(running, speed, cfg.Movement.MaxSpeed, cfg.Jump.StandingStrength)
+		record.selfAir = { strength = strength, at = now, origin = root.Position }
+		trace(`{model.Name} jump: strength {string.format("%.2f", strength)}`)
+		return strength
+	end
+	self._slamAs = function(model: Model, aim: Vector3): (Vector3?, number?)
+		local record = botRecordFor(model)
+		local now = os.clock()
+		if botProfile(model).AirShot or not canAct(model) then
+			return nil, nil
+		end
+		local takeoff = record.selfAir
+		local root = Combatants.rootOf(model)
+		if not takeoff or now - takeoff.at > cfg.Jump.SelfAirSeconds or not root then
+			return nil, nil
+		end
+		record.selfAir = nil
+		local allowance = Moves.slamAllowance(cfg.Slam, takeoff.strength)
+		record.slam = {
+			strength = takeoff.strength,
+			at = now,
+			origin = takeoff.origin,
+			allowance = allowance,
+		}
+		self._started:FireAllClients(model, "slam", takeoff.strength, aim)
+		local tx, tz = Moves.slamTarget(
+			takeoff.origin.X,
+			takeoff.origin.Z,
+			root.Position.X,
+			root.Position.Z,
+			aim.X,
+			aim.Z,
+			allowance,
+			cfg.Slam.LocalDive
+		)
+		trace(`{model.Name} slam dives, allowance {math.floor(allowance)} studs`)
+		return Vector3.new(tx, aim.Y, tz), takeoff.strength
+	end
+	self._slamLandAs = function(model: Model)
+		local record = botRecords[model]
+		if record and record.slam then
+			task.spawn(slamLand, model.Name, botProfile(model), record, model, os.clock())
+		end
 	end
 
 	self._input.OnServerEvent:Connect(function(player: Player, kind: any, a: any, b: any, ...)
@@ -852,7 +1042,7 @@ function MoveService:KnitStart()
 				return
 			end
 			if a == "slamLand" then
-				slamLand(player, record, character, now)
+				slamLand(player.Name, profileOf(player), record, character, now)
 				return
 			elseif a == "dashEnd" then
 				-- A dash punch arrived (short of its full length, at its aim point): its punch goes now.

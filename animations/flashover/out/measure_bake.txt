@@ -1,12 +1,12 @@
 == bake against the study (visible frames 37-254 and 0-18)
-   Torso      centre worst 0.021 at 127 (median 0.000) | turn worst 0.78 deg at 16 (median 0.07)
-   Head       centre worst 0.024 at 16 (median 0.001) | turn worst 2.84 deg at 16 (median 0.19)
-   Right Arm  centre worst 0.031 at 127 (median 0.001) | turn worst 1.30 deg at 127 (median 0.12)
-   Left Arm   centre worst 0.039 at 16 (median 0.002) | turn worst 3.34 deg at 16 (median 0.13)
-   Right Leg  centre worst 0.054 at 135 (median 0.000) | turn worst 3.48 deg at 135 (median 0.08)
-   Left Leg   centre worst 0.017 at 16 (median 0.000) | turn worst 2.01 deg at 16 (median 0.08)
-   fist tip   worst 0.043 at 17 (median 0.002)
-   press 52-119: fist within 0.0153 of one point (study: 0.007)
+   Torso      centre worst 0.021 at 127 (median 0.000) | turn worst 0.78 deg at 16 (median 0.13)
+   Head       centre worst 0.024 at 16 (median 0.002) | turn worst 2.84 deg at 16 (median 0.26)
+   Right Arm  centre worst 0.031 at 127 (median 0.003) | turn worst 1.29 deg at 127 (median 0.22)
+   Left Arm   centre worst 0.039 at 16 (median 0.000) | turn worst 3.34 deg at 16 (median 0.15)
+   Right Leg  centre worst 0.054 at 135 (median 0.000) | turn worst 3.48 deg at 135 (median 0.10)
+   Left Leg   centre worst 0.017 at 16 (median 0.000) | turn worst 2.01 deg at 16 (median 0.17)
+   fist tip   worst 0.043 at 17 (median 0.006)
+   press 52-119: fist within 0.0149 of one point (study: 0.007)
 
 == the study's measuring, on the bake
 CONTACT tip (root space) x -0.002, 3.302 up, 2.485 ahead; GAP (root to root) 3.015; the target chest centre at z -3.015
@@ -38,20 +38,20 @@ CONTACT tip (root space) x -0.002, 3.302 up, 2.485 ahead; GAP (root to root) 3.0
       CLOSE/OVERLAP: {'Left Arm|Torso(low half)': -0.04, 'Right Leg|Torso(below hip)': 0.05, 'Left Leg|Torso(below hip)': 0.18, 'Right Leg|Left Leg': -0.05}
  52 settled         R tip 3.30 up +2.61 ahead -0.00 side | to chest face +0.03 | chest yaw +26 lean 15 | face err 1 (yaw +0) | knee R -0.29 L -0.02 | foot-hip R 0.69 L 0.84 | loose R 0.00 L 0.02 | soles -0.000 +0.000
       CLOSE/OVERLAP: {'Left Arm|Torso(low half)': -0.04, 'Right Leg|Torso(below hip)': 0.05, 'Left Leg|Torso(below hip)': 0.2}
- 60 surge 1         R tip 3.30 up +2.60 ahead -0.00 side | to chest face +0.03 | chest yaw +27 lean 16 | face err 3 (yaw +3) | knee R -0.33 L -0.02 | foot-hip R 0.65 L 0.87 | loose R 0.00 L 0.06 | soles -0.000 +0.000
-      CLOSE/OVERLAP: {'Left Arm|Torso(low half)': -0.05, 'Right Leg|Torso(below hip)': 0.05, 'Left Leg|Torso(below hip)': 0.19}
- 74 press           R tip 3.30 up +2.61 ahead -0.00 side | to chest face +0.03 | chest yaw +28 lean 16 | face err 2 (yaw +2) | knee R -0.35 L -0.02 | foot-hip R 0.62 L 0.90 | loose R 0.00 L 0.09 | soles -0.000 +0.000
-      CLOSE/OVERLAP: {'Left Arm|Torso(low half)': -0.05, 'Right Leg|Torso(below hip)': 0.04, 'Left Leg|Torso(below hip)': 0.19}
- 88 drive           R tip 3.30 up +2.60 ahead -0.00 side | to chest face +0.03 | chest yaw +29 lean 17 | face err 3 (yaw +2) | knee R -0.37 L -0.02 | foot-hip R 0.58 L 0.95 | loose R 0.00 L 0.14 | soles -0.000 -0.000
-      CLOSE/OVERLAP: {'Left Arm|Torso(low half)': -0.04, 'Right Leg|Torso(below hip)': 0.05, 'Left Leg|Torso(below hip)': 0.17}
- 96 surge 2         R tip 3.31 up +2.60 ahead -0.00 side | to chest face +0.03 | chest yaw +32 lean 19 | face err 3 (yaw -1) | knee R -0.42 L -0.02 | foot-hip R 0.53 L 1.02 | loose R 0.00 L 0.21 | soles -0.002 +0.000
-      CLOSE/OVERLAP: {'Left Arm|Torso(low half)': -0.04, 'Right Leg|Torso(below hip)': 0.11, 'Left Leg|Torso(below hip)': 0.15}
-100 surge 2 peak    R tip 3.30 up +2.60 ahead -0.00 side | to chest face +0.03 | chest yaw +33 lean 19 | face err 3 (yaw +0) | knee R -0.44 L -0.02 | foot-hip R 0.50 L 1.07 | loose R 0.00 L 0.25 | soles -0.000 -0.000
-      CLOSE/OVERLAP: {'Right Leg|Torso(below hip)': 0.14, 'Left Leg|Torso(below hip)': 0.15}
-101 BOOM            R tip 3.31 up +2.60 ahead +0.00 side | to chest face +0.03 | chest yaw +32 lean 18 | face err 2 (yaw +0) | knee R -0.45 L -0.02 | foot-hip R 0.55 L 1.00 | loose R 0.00 L 0.20 | soles -0.002 -0.000
-      CLOSE/OVERLAP: {'Right Leg|Torso(below hip)': 0.13, 'Left Leg|Torso(below hip)': 0.17}
+ 60 surge 1         R tip 3.30 up +2.60 ahead -0.00 side | to chest face +0.03 | chest yaw +29 lean 17 | face err 1 (yaw +1) | knee R -0.35 L -0.02 | foot-hip R 0.58 L 0.95 | loose R 0.00 L 0.13 | soles +0.000 +0.000
+      CLOSE/OVERLAP: {'Left Arm|Torso(low half)': -0.04, 'Right Leg|Torso(below hip)': 0.04, 'Left Leg|Torso(below hip)': 0.17}
+ 74 press           R tip 3.30 up +2.60 ahead -0.00 side | to chest face +0.03 | chest yaw +29 lean 17 | face err 0 (yaw +0) | knee R -0.35 L -0.02 | foot-hip R 0.58 L 0.95 | loose R 0.00 L 0.13 | soles +0.000 +0.000
+      CLOSE/OVERLAP: {'Left Arm|Torso(low half)': -0.04, 'Right Leg|Torso(below hip)': 0.04, 'Left Leg|Torso(below hip)': 0.17}
+ 88 drive           R tip 3.30 up +2.60 ahead -0.00 side | to chest face +0.03 | chest yaw +29 lean 17 | face err 0 (yaw -0) | knee R -0.35 L -0.02 | foot-hip R 0.58 L 0.95 | loose R 0.00 L 0.13 | soles +0.000 +0.000
+      CLOSE/OVERLAP: {'Left Arm|Torso(low half)': -0.04, 'Right Leg|Torso(below hip)': 0.04, 'Left Leg|Torso(below hip)': 0.17}
+ 96 surge 2         R tip 3.30 up +2.60 ahead -0.00 side | to chest face +0.03 | chest yaw +29 lean 17 | face err 1 (yaw -0) | knee R -0.35 L -0.02 | foot-hip R 0.58 L 0.95 | loose R 0.00 L 0.13 | soles +0.000 +0.000
+      CLOSE/OVERLAP: {'Left Arm|Torso(low half)': -0.04, 'Right Leg|Torso(below hip)': 0.04, 'Left Leg|Torso(below hip)': 0.17}
+100 surge 2 peak    R tip 3.30 up +2.60 ahead -0.00 side | to chest face +0.03 | chest yaw +29 lean 17 | face err 1 (yaw +0) | knee R -0.35 L -0.02 | foot-hip R 0.58 L 0.95 | loose R 0.00 L 0.13 | soles +0.000 +0.000
+      CLOSE/OVERLAP: {'Right Leg|Torso(below hip)': 0.04, 'Left Leg|Torso(below hip)': 0.17}
+101 BOOM            R tip 3.30 up +2.61 ahead -0.00 side | to chest face +0.03 | chest yaw +28 lean 16 | face err 4 (yaw +0) | knee R -0.37 L -0.02 | foot-hip R 0.62 L 0.91 | loose R 0.00 L 0.10 | soles -0.000 -0.000
+      CLOSE/OVERLAP: {'Right Leg|Torso(below hip)': 0.06, 'Left Leg|Torso(below hip)': 0.18}
 104 rocked          R tip 3.30 up +2.61 ahead -0.00 side | to chest face +0.03 | chest yaw +24 lean 10 | face err 15 (yaw -1) | knee R -0.42 L -0.02 | foot-hip R 0.80 L 0.68 | loose R 0.00 L 0.00 | soles -0.000 -0.000
-      CLOSE/OVERLAP: {'Right Leg|Torso(below hip)': 0.13, 'Left Leg|Torso(below hip)': 0.18, 'Head|Left Arm': -0.02, 'Right Leg|Left Leg': -0.01}
+      CLOSE/OVERLAP: {'Right Leg|Torso(below hip)': 0.13, 'Left Leg|Torso(below hip)': 0.18, 'Head|Left Arm': -0.01, 'Right Leg|Left Leg': -0.01}
 108 rocked          R tip 3.30 up +2.61 ahead -0.00 side | to chest face +0.03 | chest yaw +24 lean 11 | face err 7 (yaw -0) | knee R -0.38 L -0.02 | foot-hip R 0.79 L 0.70 | loose R 0.00 L 0.00 | soles -0.000 -0.000
       CLOSE/OVERLAP: {'Right Leg|Torso(below hip)': 0.11, 'Left Leg|Torso(below hip)': 0.18, 'Right Leg|Left Leg': -0.03}
 113 gather          R tip 3.30 up +2.60 ahead -0.00 side | to chest face +0.03 | chest yaw +26 lean 14 | face err 1 (yaw +0) | knee R -0.35 L -0.02 | foot-hip R 0.72 L 0.79 | loose R 0.00 L 0.00 | soles -0.000 -0.000
@@ -66,41 +66,41 @@ CONTACT tip (root space) x -0.002, 3.302 up, 2.485 ahead; GAP (root to root) 3.0
       CLOSE/OVERLAP: {'Left Arm|Torso(low half)': -0.04, 'Right Leg|Torso(below hip)': 0.11, 'Left Leg|Torso(below hip)': -0.0}
 137 foot passing    R tip 3.83 up +3.32 ahead +0.62 side | chest yaw +45 lean 17 | face err 0 (yaw -0) | knee R -0.88 L -0.02 | foot-hip R 0.52 L 0.67 | loose R 0.02 L 0.12 | soles +0.178 +0.000
       CLOSE/OVERLAP: {'Left Arm|Torso(low half)': -0.04, 'Right Leg|Torso(below hip)': 0.2}
-140 foot swinging   R tip 3.84 up +3.39 ahead +0.66 side | chest yaw +46 lean 17 | face err 0 (yaw -0) | knee R -0.55 L -0.02 | foot-hip R 0.36 L 0.67 | loose R 0.07 L 0.10 | soles +0.224 -0.007
+140 foot swinging   R tip 3.84 up +3.39 ahead +0.66 side | chest yaw +46 lean 17 | face err 0 (yaw +0) | knee R -0.55 L -0.02 | foot-hip R 0.36 L 0.67 | loose R 0.07 L 0.10 | soles +0.224 -0.007
       CLOSE/OVERLAP: {'Left Arm|Torso(low half)': -0.03, 'Right Leg|Torso(below hip)': 0.21, 'Left Leg|Torso(below hip)': -0.04}
 143 WIDE cut        R tip 3.81 up +3.45 ahead +0.70 side | chest yaw +46 lean 15 | face err 0 (yaw -0) | knee R -0.27 L -0.02 | foot-hip R 0.46 L 0.67 | loose R 0.06 L 0.06 | soles +0.150 -0.000
       CLOSE/OVERLAP: {'Left Arm|Torso(low half)': -0.03, 'Right Leg|Torso(below hip)': 0.11, 'Left Leg|Torso(below hip)': 0.04}
-149 foot lands      R tip 3.75 up +3.53 ahead +0.78 side | chest yaw +46 lean 12 | face err 1 (yaw -0) | knee R -0.02 L -0.02 | foot-hip R 0.48 L 0.68 | loose R 0.00 L 0.00 | soles -0.000 -0.000
-      CLOSE/OVERLAP: {'Left Arm|Torso(low half)': -0.05, 'Right Leg|Torso(below hip)': 0.01, 'Left Leg|Torso(below hip)': 0.14}
-160 hold            R tip 3.77 up +3.51 ahead +0.86 side | chest yaw +45 lean 11 | face err 0 (yaw -0) | knee R -0.02 L -0.02 | foot-hip R 0.45 L 0.68 | loose R 0.00 L 0.00 | soles +0.000 -0.000
-      CLOSE/OVERLAP: {'Left Arm|Torso(low half)': -0.04, 'Right Leg|Torso(below hip)': 0.0, 'Left Leg|Torso(below hip)': 0.12}
-176 END of shots    R tip 3.75 up +3.47 ahead +0.94 side | chest yaw +44 lean 10 | face err 0 (yaw -0) | knee R -0.02 L -0.02 | foot-hip R 0.45 L 0.66 | loose R 0.00 L 0.00 | soles -0.000 -0.000
-      CLOSE/OVERLAP: {'Left Arm|Torso(low half)': -0.05, 'Right Leg|Torso(below hip)': 0.01, 'Left Leg|Torso(below hip)': 0.1}
-208 flight hold     R tip 3.67 up +3.39 ahead +1.05 side | chest yaw +40 lean 9 | face err 1 (yaw -0) | knee R -0.02 L -0.02 | foot-hip R 0.46 L 0.63 | loose R 0.00 L 0.00 | soles -0.000 -0.000
-      CLOSE/OVERLAP: {'Left Arm|Torso(low half)': -0.04, 'Right Leg|Torso(below hip)': -0.01, 'Left Leg|Torso(below hip)': 0.1}
-240 flight hold     R tip 3.60 up +3.30 ahead +1.12 side | chest yaw +39 lean 8 | face err 1 (yaw +0) | knee R -0.02 L -0.02 | foot-hip R 0.49 L 0.59 | loose R 0.00 L 0.00 | soles +0.000 +0.000
-      CLOSE/OVERLAP: {'Left Arm|Torso(low half)': -0.04, 'Right Leg|Torso(below hip)': -0.0, 'Left Leg|Torso(below hip)': 0.07}
-254 dip             R tip 2.47 up +3.08 ahead +0.79 side | chest yaw +37 lean 6 | face err 0 (yaw -0) | knee R -0.02 L -0.02 | foot-hip R 0.50 L 0.57 | loose R 0.00 L 0.00 | soles +0.000 +0.000
-      CLOSE/OVERLAP: {'Left Arm|Torso(low half)': -0.03, 'Right Leg|Torso(below hip)': 0.0, 'Left Leg|Torso(below hip)': 0.06}
+149 foot lands      R tip 3.74 up +3.53 ahead +0.78 side | chest yaw +46 lean 12 | face err 1 (yaw -1) | knee R -0.02 L -0.02 | foot-hip R 0.47 L 0.68 | loose R 0.00 L 0.00 | soles +0.000 +0.000
+      CLOSE/OVERLAP: {'Left Arm|Torso(low half)': -0.03, 'Right Leg|Torso(below hip)': 0.0, 'Left Leg|Torso(below hip)': 0.12}
+160 hold            R tip 3.75 up +3.52 ahead +0.79 side | chest yaw +46 lean 12 | face err 0 (yaw +0) | knee R -0.02 L -0.02 | foot-hip R 0.47 L 0.68 | loose R 0.00 L 0.00 | soles +0.000 +0.000
+      CLOSE/OVERLAP: {'Left Arm|Torso(low half)': -0.03, 'Right Leg|Torso(below hip)': 0.0, 'Left Leg|Torso(below hip)': 0.12}
+176 END of shots    R tip 3.74 up +3.49 ahead +0.80 side | chest yaw +46 lean 12 | face err 0 (yaw +0) | knee R -0.02 L -0.02 | foot-hip R 0.47 L 0.68 | loose R 0.00 L 0.00 | soles +0.000 +0.000
+      CLOSE/OVERLAP: {'Left Arm|Torso(low half)': -0.03, 'Right Leg|Torso(below hip)': 0.0, 'Left Leg|Torso(below hip)': 0.12}
+208 flight hold     R tip 3.71 up +3.44 ahead +0.83 side | chest yaw +46 lean 12 | face err 1 (yaw -0) | knee R -0.02 L -0.02 | foot-hip R 0.47 L 0.68 | loose R 0.00 L 0.00 | soles +0.000 +0.000
+      CLOSE/OVERLAP: {'Left Arm|Torso(low half)': -0.03, 'Right Leg|Torso(below hip)': 0.0, 'Left Leg|Torso(below hip)': 0.12}
+240 flight hold     R tip 3.66 up +3.38 ahead +0.90 side | chest yaw +46 lean 12 | face err 0 (yaw -0) | knee R -0.02 L -0.02 | foot-hip R 0.47 L 0.68 | loose R 0.00 L 0.00 | soles +0.000 +0.000
+      CLOSE/OVERLAP: {'Left Arm|Torso(low half)': -0.03, 'Right Leg|Torso(below hip)': 0.0, 'Left Leg|Torso(below hip)': 0.12}
+254 dip             R tip 2.42 up +3.16 ahead +0.53 side | chest yaw +44 lean 8 | face err 0 (yaw -0) | knee R -0.02 L -0.02 | foot-hip R 0.50 L 0.61 | loose R 0.00 L 0.00 | soles +0.000 -0.000
+      CLOSE/OVERLAP: {'Left Arm|Torso(low half)': -0.03, 'Right Leg|Torso(below hip)': 0.01, 'Left Leg|Torso(below hip)': 0.07}
 
 == closest approach per pair, every visible frame
    Right Arm|Torso(low half)          +0.277 at 1
-   Right Leg|Torso(below hip)         +0.215 at 139
-   Left Leg|Torso(below hip)          +0.207 at 63
+   Left Leg|Torso(below hip)          +0.217 at 102
+   Right Leg|Torso(below hip)         +0.216 at 139
    Head|Right Arm                     +0.167 at 1
    Left Arm|Torso(low half)           +0.071 at 12
    Left Arm|Left Leg                  +0.061 at 0
    Right Leg|Left Leg                 +0.016 at 47
-   Head|Left Arm                      -0.017 at 104
+   Head|Left Arm                      -0.010 at 104
    Right Arm|Left Arm                 -0.041 at 0
    Right Arm|Right Leg                -0.045 at 0
    Left Arm|Right Leg                 -0.401 at 1
    Right Arm|Left Leg                 -0.543 at 0
-   Head|Left Leg                      -0.964 at 99
-   Head|Right Leg                     -1.061 at 137
+   Head|Left Leg                      -1.006 at 119
+   Head|Right Leg                     -1.062 at 137
 
 == frames over the limits (visible frames 5..END; 0..4 are the game's InfStance easing out)
-   Head|Left Arm                    limit -0.02: 1 frames, 104, worst -0.017
+   Head|Left Arm                    limit -0.02: 1 frames, 104, worst -0.010
 
 == right hand speed (studs/frame) and chest turn (deg/frame), 37..60
     37 hand 0.057  chest turn   1.3  torso move 0.000  tip 3.28 up -2.03 ahead +1.47 side
@@ -119,18 +119,18 @@ CONTACT tip (root space) x -0.002, 3.302 up, 2.485 ahead; GAP (root to root) 3.0
     50 hand 0.020  chest turn   2.5  torso move 0.031  tip 3.30 up 2.59 ahead -0.00 side
     51 hand 0.005  chest turn   1.5  torso move 0.024  tip 3.30 up 2.60 ahead -0.00 side
     52 hand 0.005  chest turn   1.0  torso move 0.014  tip 3.30 up 2.61 ahead -0.00 side
-    53 hand 0.004  chest turn   0.8  torso move 0.013  tip 3.30 up 2.61 ahead -0.00 side
-    54 hand 0.001  chest turn   0.6  torso move 0.014  tip 3.30 up 2.61 ahead -0.00 side
-    55 hand 0.002  chest turn   0.4  torso move 0.012  tip 3.30 up 2.61 ahead -0.00 side
+    53 hand 0.004  chest turn   1.0  torso move 0.020  tip 3.30 up 2.61 ahead -0.00 side
+    54 hand 0.001  chest turn   0.9  torso move 0.026  tip 3.30 up 2.61 ahead +0.00 side
+    55 hand 0.002  chest turn   0.8  torso move 0.026  tip 3.30 up 2.61 ahead -0.00 side
 
 == hand pinned 52..119: max drift 0.015 studs (at 118); 47..52 the push travels 0.120
    coil hold 37..41: hand moves 0.067 max per frame
    drive: hand peak 1.280 at 47, chest turn peak 19.5 at 47; at the contact the hand moves 1.280 (= 100% of its peak)
-   torso still share (bodystats rule), all frames 0.55, visible 0.59, 52..119 0.47
+   torso still share (bodystats rule), all frames 0.61, visible 0.65, 52..119 0.74
    knee rule on planted frames: worst -0.013 at 16 (Left Leg); frames over 0.10: 0
    lowest corner: min -0.011 at 17 Left Leg; a planted foot is within 0.02 of the floor on 237 of 237 frames
    leg top outside the torso box (act's loose): worst 0.283 at 1 (Left Leg)
-   planted foot slide: worst 0.000 per frame at 137 (Left Leg)
+   planted foot slide: worst 0.000 per frame at 138 (Left Leg)
 
 == repo checks on v3_clip.json 4.23 s
    torso speed 4 frames before the hit         0.28  ok
@@ -142,19 +142,19 @@ CONTACT tip (root space) x -0.002, 3.302 up, 2.485 ahead; GAP (root to root) 3.0
    elbow first: none
 
 InfUltV3 4.23 s
-  Torso      ..::....   .:::::::::::........   ... . .:-=+++:::.....          ...          ..             ...... ::::    .............::::::...................... ....   ...    ...    ...    ....    ....     ..      ..      ..      ..      ..      ..            ...  
-  Head       -++=::.. -+*+-:.:::..............     . ..:-=--............ ..... .....   .... .....               .:-:.........   ......::::........................ ....  .....  .....  .....   ....    ....    ....    ....    ...     ....    ....    ....    ...    .... 
-  Right Arm  -=+=:::::..:--====-------:::::... .:....:-*#%@@:..                                                                     :::::::::::................... ....  .....   ...    ...    .....            ..                                                  :-===-:
-  Left Arm   .:----::::::-:::------------:::.. .:. ...-=+***=--:.....        .....        ....         ........:::*%#*-:..:::::::::::::::::::...............................     ........    .......  .............           .....  ........   ...     ..        ........ 
-  Right Leg  ..::...    ..::::..::::------:::. ...   .:--===:....                                                .::.         ........:::...:::::::-----:::::::..                                                                                                          
-  Left Leg    .....      ..:::..::::...::::::. ...   .:--==-....                                                 ....           ................................                                                                                                           
-  stops between poses: 5 at [8, 33, 37, 39, 108];  parts peak 15.1 frames apart;  roughness 0.51
-  kinks: none   most spin in a frame: {'Right Arm': '7 at 15', 'Left Arm': '22 at 102', 'Right Leg': '14 at 46', 'Left Leg': '13 at 46'}
+  Torso      ..::....   .:::::::::::........   ... . .:-=+++:::......                                            .::.    .............::::::.....................                                                                                                    ..... 
+  Head       -++=::.. -+*+-:.:::..............     . ..:-=--.........                                            :::.........   ......::::.......................                                                                                                    ..... 
+  Right Arm  -=+=:::::..:--====-------:::::... .:....:-*#%@@:..                                                                     :::::::::::..................                                                                                                   :-===-:
+  Left Arm   .:----::::::-:::------------:::.. .:. ...-=+***=--:.:::..                                         .::*%#*-:..:::::::::::::::::::....................                                                                                                   ..:::..
+  Right Leg  ..::...    ..::::..::::------:::. ...   .:--===:........                                            .::.         ........:::...:::::::-----:::::::..                                                                                                          
+  Left Leg    .....      ..:::..::::...::::::. ...   .:--==-....                                                  ...           ................................                                                                                                           
+  stops between poses: 5 at [8, 33, 37, 39, 108];  parts peak 15.1 frames apart;  roughness 0.47
+  kinks: {'Left Arm': [101]}   most spin in a frame: {'Right Arm': '7 at 250', 'Left Arm': '21 at 102', 'Right Leg': '14 at 46', 'Left Leg': '13 at 46'}
   arm through the body: never
    knees.report (share on heel, worst, when): (0.0, -0.012955634158389878, np.float64(0.26666666666666666))
 v3_clip.json: foot past the knee 0.00 | planted foot slides 0.000 a frame | leg top from torso 0.47
    Right Arm's fist end inside the body: 0.24 deep, frames 1 to 2
-   bodystats: [('leg gap, middle', 0.01), ('leg gap, worst tenth', 0.2), ('torso lean, most (deg)', 18.46), ('torso sinks (studs)', 0.21), ('torso rises', 0.01), ('torso twist range', 117.51), ('feet apart, most', 2.1), ('feet apart, middle', 2.03), ('legs differ in angle, most', 32.3), ('head turns on the neck', 72.3), ('shoulder slides, most', 1.58), ('off hand travel', np.float64(2.4)), ('lead hand travel', np.float64(2.76)), ('still share (torso under 1 stud/s, 15 deg/s)', 0.24), ('fastest twist deg/s', 774.47), ('fastest move studs/s', 6.29)]
+   bodystats: [('leg gap, middle', 0.0), ('leg gap, worst tenth', 0.18), ('torso lean, most (deg)', 17.75), ('torso sinks (studs)', 0.2), ('torso rises', 0.01), ('torso twist range', 117.51), ('feet apart, most', 2.1), ('feet apart, middle', 2.03), ('legs differ in angle, most', 32.3), ('head turns on the neck', 72.26), ('shoulder slides, most', 1.58), ('off hand travel', np.float64(2.28)), ('lead hand travel', np.float64(2.31)), ('still share (torso under 1 stud/s, 15 deg/s)', 0.57), ('fastest twist deg/s', 774.47), ('fastest move studs/s', 6.29)]
 
 == repo checks on v3_vis.json 3.62 s
    torso speed 4 frames before the hit         0.28  ok
@@ -166,15 +166,15 @@ v3_clip.json: foot past the knee 0.00 | planted foot slides 0.000 a frame | leg 
    elbow first: none
 
 InfUltV3vis 3.62 s
-  Torso       . .:-=+++:::.....          ...          ..             ...... ::::    .............::::::...................... ....   ...    ...    ...    ....    ....     ..      ..      ..      ..      ..      ..            ...  
-  Head        . ..:-=--............ ..... .....   .... .....               .:-:.........   ......::::........................ ....  .....  .....  .....   ....    ....    ....    ....    ...     ....    ....    ....    ...    .... 
-  Right Arm  ...:-*#%@@:..                                                                     :::::::::::................... ....  .....   ...    ...    .....            ..                                                  :-===-:
-  Left Arm    ...-=+***=--:.....        .....        ....         ........:::*%#*-:..:::::::::::::::::::...............................     ........    .......  .............           .....  ........   ...     ..        ........ 
-  Right Leg     .:--===:....                                                .::.         ........:::...:::::::-----:::::::..                                                                                                          
-  Left Leg      .:--==-....                                                 ....           ................................                                                                                                           
-  stops between poses: 1 at [71];  parts peak 34.0 frames apart;  roughness 0.46
-  kinks: none   most spin in a frame: {'Right Arm': '5 at 214', 'Left Arm': '22 at 65', 'Right Leg': '14 at 9', 'Left Leg': '13 at 9'}
+  Torso       . .:-=+++:::......                                            .::.    .............::::::.....................                                                                                                    ..... 
+  Head        . ..:-=--.........                                            :::.........   ......::::.......................                                                                                                    ..... 
+  Right Arm  ...:-*#%@@:..                                                                     :::::::::::..................                                                                                                   :-===-:
+  Left Arm    ...-=+***=--:.:::..                                         .::*%#*-:..:::::::::::::::::::....................                                                                                                   ..:::..
+  Right Leg     .:--===:........                                            .::.         ........:::...:::::::-----:::::::..                                                                                                          
+  Left Leg      .:--==-....                                                  ...           ................................                                                                                                           
+  stops between poses: 1 at [71];  parts peak 34.0 frames apart;  roughness 0.41
+  kinks: {'Left Arm': [64]}   most spin in a frame: {'Right Arm': '7 at 213', 'Left Arm': '21 at 65', 'Right Leg': '14 at 9', 'Left Leg': '13 at 9'}
   arm through the body: never
-   knees.report (share on heel, worst, when): (0.0, -0.01760974555534256, np.float64(0.9333333333333333))
-v3_vis.json: foot past the knee 0.00 | planted foot slides 0.000 a frame | leg top from torso 0.25
-   bodystats: [('leg gap, middle', 0.0), ('leg gap, worst tenth', 0.14), ('torso lean, most (deg)', 18.54), ('torso sinks (studs)', 0.16), ('torso rises', 0.01), ('torso twist range', 114.01), ('feet apart, most', 2.03), ('feet apart, middle', 2.01), ('legs differ in angle, most', 34.73), ('head turns on the neck', 115.3), ('shoulder slides, most', 1.06), ('off hand travel', np.float64(1.82)), ('lead hand travel', np.float64(2.21)), ('still share (torso under 1 stud/s, 15 deg/s)', 0.26), ('fastest twist deg/s', 859.91), ('fastest move studs/s', 6.82)]
+   knees.report (share on heel, worst, when): (0.0, -0.01781776775497068, np.float64(1.5))
+v3_vis.json: foot past the knee 0.00 | planted foot slides 0.000 a frame | leg top from torso 0.20
+   bodystats: [('leg gap, middle', 0.0), ('leg gap, worst tenth', 0.13), ('torso lean, most (deg)', 18.03), ('torso sinks (studs)', 0.14), ('torso rises', 0.01), ('torso twist range', 114.01), ('feet apart, most', 2.03), ('feet apart, middle', 2.01), ('legs differ in angle, most', 34.73), ('head turns on the neck', 116.0), ('shoulder slides, most', 1.06), ('off hand travel', np.float64(1.68)), ('lead hand travel', np.float64(1.69)), ('still share (torso under 1 stud/s, 15 deg/s)', 0.66), ('fastest twist deg/s', 859.91), ('fastest move studs/s', 6.82)]

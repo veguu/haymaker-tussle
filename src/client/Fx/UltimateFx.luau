@@ -476,8 +476,32 @@ local KITS: { [string]: { [string]: (Context, State) -> () } } = {
 }
 KITS.Inferno.launch = function() end -- the comet's tail is already on them
 
+-- Off (the owner, 2026-12-11, after playing Flashover: "those sfx and vfx gotta go bruh esp the weird vibrating noise and
+-- the knockback vfx", and "also applies to the haymaker which we gotta redo as well"). Both ultimates play with no
+-- effects and no sounds until they are redone; the code stays for that.
+local CUES_ON = false
+-- With the rest off, Flashover's burning fist still plays (the owner, 2026-12-11: "Fist fire on"): it lights, trails,
+-- flares at the punch and goes out at the boom; none of the move's other effects or sounds.
+local FIST_ONLY = FlashoverFx.fistCues({
+	sound = sound :: any,
+	foreground = foreground :: any,
+	drawn = drawn,
+})
+
 --- Plays the cue `name` of `ctx.kit`'s ultimate.
 function UltimateFx.cue(name: string, ctx: Context)
+	if not CUES_ON then
+		local play = ctx.kit == "Inferno" and FIST_ONLY[name]
+		if play then
+			local state = states[ctx]
+			if not state then
+				state = { sounds = {}, voice = {} }
+				states[ctx] = state
+			end
+			task.spawn(play, ctx, state)
+		end
+		return
+	end
 	if name == "charge" then
 		task.spawn(charge, ctx)
 		return

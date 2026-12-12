@@ -42,6 +42,15 @@ return "WROTE " .. PATH .. " " .. #s .. ":" .. h .. (if ok then "" else " (by So
 """
 
 
+
+def studio_place(x: dict):
+    """A Studio window's place id: its placeId field, or (the MCP's list since 2026-12) the "(placeId: N)" in its name."""
+    if x.get("placeId") is not None:
+        return x["placeId"]
+    import re as _re
+    m = _re.search(r"placeId: (\d+)", x.get("name") or "")
+    return int(m.group(1)) if m else None
+
 def long_string(text: str) -> str:
     level = 1
     while ("]" + "=" * level + "]") in text:
@@ -54,7 +63,7 @@ s = g.Studio()
 try:
     ids = json.loads((root / g.PROJECT_FILE).read_text(encoding="utf8")).get("servePlaceIds") or []
     studios = json.loads(s.tool("list_roblox_studios", {})).get("studios", [])
-    right = [x for x in studios if x.get("placeId") in ids]
+    right = [x for x in studios if studio_place(x) in ids]
     if len(right) != 1:
         raise SystemExit(f"need exactly one Studio window on place {ids}; found {len(right)}")
     if right[0].get("mode", "Edit") != "Edit":

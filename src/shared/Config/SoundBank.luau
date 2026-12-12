@@ -170,6 +170,15 @@ local SoundBank: { [string]: Entry } = {
 		name = "victim impact punch hit sfx attack",
 		creator = "Roblox audio library",
 	},
+	-- The Bruiser's uppercut landing: ONE sound in place of m1_finish + launch (design/kits/
+	-- bruiser_uppercut_fx_plan_v1.md, "Sound"). The owner's pick, round brzup1 (2026-12-11, on headphones): "best"
+	-- of 12. Its audible part is about 0.66 s. `volume` starts at m1_finish's 0.5; not yet heard in a play test.
+	["bruiser_up_hit"] = {
+		takes = { { id = 100623874053653, length = 1.62, start = 0, volume = 0.5 } },
+		looped = false,
+		name = "uppercut_hit",
+		creator = "Thunderclad In (Roblox audio library)",
+	},
 	-- The ultimate meter filling (Ui/UltimateNotice plays it up to 2.6 s, nothing under it): a big beefy impact
 	-- with a glowing tonal tail. Its hit is 0.07 s in.
 	["ult_ready"] = {
@@ -289,12 +298,16 @@ local SoundBank: { [string]: Entry } = {
 		name = "HT skill_ready",
 		creator = "Haymaker Tussle (synthesised, make_ui_sounds.py)",
 	},
-	-- ko: the standing count falls
+	-- ko: the KO hit, for everyone, on a hit the server predicts will carry a fighter off (Net KoHit, Core/KoPredict,
+	-- RingOutSoundController, flat; the owner chose "Predict at the hit" 2026-12-11).
+	-- The owner's pick, 2026-12-11, round ringout3 (design/sound_ringout_plan.md): "crit_hit" marked good,
+	-- after asking for "a SHINE sound with impact, like super smash". Its louder twin "critical-hit-sounds-
+	-- effect-Loud" (135698842254153) was also good but "good for a gun game, not sounds for a battle".
 	["ring_out"] = {
-		takes = { { id = 117168801692223, length = 0.18, start = 0, volume = 0.22 } },
+		takes = { { id = 109324530741350, length = 0.93, start = 0, volume = 0.5 } },
 		looped = false,
-		name = "HT ring_out",
-		creator = "Haymaker Tussle (synthesised, make_ui_sounds.py)",
+		name = "crit_hit",
+		creator = "f0Iys",
 	},
 	-- the last-players popup, 5
 	["last_5"] = {
@@ -475,15 +488,15 @@ local SoundBank: { [string]: Entry } = {
 		name = "speed woosh compressed cloth sfx dash",
 		creator = "Axellatic",
 	},
-	-- One bomb of the Trickster's Roll going off, played at that bomb in 3D, once per bomb (each cuts the last one's
-	-- tail). The firecrackers' trick_pops went with them (design/kits/plans_v2/trickster_bombs_plan_v1.md, section 5).
-	-- STAND-IN until the owner's blind round picks the real one: boom_mid's recording, which reads as weight, not as
-	-- a bomb. Not fire_blast or its family (the Inferno's).
+	-- The Trickster's Roll bombs going off: ONE sound for all three, started by the first bomb, in 3D (the owner: never
+	-- match a sound to the combat timings). Dirt Explosion 2, the owner's best of the blind round trick_bomb
+	-- (2026-12-11, "almost (best, but too fast progression with cutoffs. the other audios sound like drums)"); the
+	-- cutoffs were the bang-per-bomb playback, now gone. Not fire_blast or its family (the Inferno's).
 	["trick_bomb"] = {
-		takes = { { id = 1837830667, length = 3.14, start = 0.045, volume = 0.8 } },
+		takes = { { id = 9114086744, length = 1.43, start = 0, volume = 0.7 } },
 		looped = false,
-		name = "STAND-IN BOOM-Mid Boom 07 (Trickster Roll bomb, until the sound round)",
-		creator = "APMOfficial",
+		name = "Dirt Explosion 2 (Trickster Roll bombs, one for all three)",
+		creator = "Roblox",
 	},
 	-- 2026-12-06: the Firefly whoosh (marked "bad") swapped for combat_weapon_whoosh4, marked "good" when heard blind FOR
 	-- this role (sort-game_kits-22). Its recording is about 8 dB louder than the old one, hence the lower volume.

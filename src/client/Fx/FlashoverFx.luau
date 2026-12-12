@@ -150,8 +150,8 @@ local BODY_SEED = 2 -- flames born at the light (born small, they grow: the fire
 local BODY_PULL = 5 -- the body's pull, along the lean (not world up, or the flames rise straight while the crown leans)
 local TONGUE_PULL = 6 -- the tongues' pull, along the same lean
 local BODY_DASH_RATE = 26 -- on the dash, so the flames left behind join into one streak (not a row of candles)
-local BODY_LOW_RATE = 4 -- once the fist is buried in the chest: a low lick at the wrist
-local BODY_LOW_SIZE = 0.7 -- the body's size then, as a share of its full size
+local BODY_LOW_RATE = 18 -- at the punch: the fist burns BIGGER so it shows over the target (owner 2026-12-11, "Burn bigger")
+local BODY_LOW_SIZE = 1.3 -- the body's size then, as a share of its full size (was 0.7, a low lick the punch shot hid)
 local TONGUE_RATE = 5 -- a tear about every 0.2 s; 3 if it reads too busy
 local SCRAP_RATE = 10
 
@@ -181,10 +181,10 @@ local function fistRoot(): { [string]: any }
 		-- cotton puffball round the knuckles), smaller and with less glow, so it is a small gold root under the body
 		tex = FIST_BODY_TEX,
 		count = 1,
-		size = { { 0, 0.35 }, { 0.35, 0.6 }, { 1, 0.4 } },
+		size = { { 0, 0.5 }, { 0.35, 0.9 }, { 1, 0.6 } }, -- glow pass: a bigger hot heart
 		life = { 0.2, 0.28 },
-		bright = 1,
-		emit = 0.2,
+		bright = 1.4, -- glow pass (owner: "flat in color while the ref is bright and glowy"): was 1; 2 read cream-white in game
+		emit = 0.35, -- glow pass: was 0.2; 0.5 read cream-white in game
 		speed = { 0.5, 1 },
 		accel = Vector3.new(0, 2, 0),
 		spread = { 15, 15 },
@@ -204,10 +204,10 @@ local function fistBody(): { [string]: any }
 		squash = { { 0, 0 }, { 0.35, 0.3 }, { 1, 0.6 } }, -- taller as it rises, about 1.6 times as tall as wide
 		life = { 0.45, 0.6 },
 		transp = { { 0, 0 }, { 0.55, 0 }, { 1, 1 } },
-		bright = 1,
+		bright = 1.3, -- glow pass: was 1; 1.6 read cream-white in game
 		-- fix 1: 0.12 (was 0.2). Bigger flames overlap more, and at 0.2 five overlaps added up to a cream-yellow body for
 		-- the first 0.3 s (seen on the board); the body still glows a little. Never back to 0.6.
-		emit = 0.12,
+		emit = 0.2, -- glow pass: was 0.12 (flat in game); 0.25 read cream-white in game
 		-- fix 1: out fast and settling (was 1.5 to 3, drag 2): about the same rise, reached sooner, so the fire is at full
 		-- height by about 0.16 s (seen on the board)
 		speed = { 3.2, 5 },
@@ -228,8 +228,8 @@ local function fistTongues(): { [string]: any }
 		life = { 0.35, 0.45 },
 		-- 11 drawn frames in a 16-cell grid: gone by 65 per cent of its life, before the empty cells
 		transp = { { 0, 0 }, { 0.4, 0 }, { 0.65, 1 }, { 1, 1 } },
-		bright = 1,
-		emit = 0.3, -- fix 1: was 0.2, which read muddy brown on the sky
+		bright = 1.4, -- glow pass: was 1
+		emit = 0.45, -- glow pass: was 0.3 (fix 1 raised it from 0.2, which read muddy brown on the sky)
 		speed = { 3, 5 },
 		accel = Vector3.new(0, TONGUE_PULL, 0), -- turned onto the lean every frame (cues.light)
 		spread = { 15, 15 },
@@ -297,6 +297,28 @@ local function fistOut(state: any)
 	end
 	for _, burning in state.fist or {} do
 		burning.Enabled = false
+		burning:Clear() -- flames still alive would burn on into the white boom
+	end
+end
+
+-- The fist's own beats, shared by the full cues and the fist-only cues (FlashoverFx.fistCues).
+-- On the dash a moving torch trails its flame: more of them, so the trail is one streak.
+local function fistDash(state: any)
+	if state.fistBody and not (state.fistOut or state.fistLow) then
+		state.fistBody.Rate = BODY_DASH_RATE
+	end
+end
+
+-- At the punch the fist flares bigger (owner, "Burn bigger"); tongues burn on.
+local function fistHit(state: any)
+	state.fistLow = true
+	if state.fistBody and not state.fistOut then
+		state.fistBody.Rate = BODY_LOW_RATE
+		local low = {}
+		for _, pair in bodySize(BODY_LOW_SIZE) do
+			table.insert(low, NumberSequenceKeypoint.new(pair[1], pair[2]))
+		end
+		state.fistBody.Size = NumberSequence.new(low)
 	end
 end
 
@@ -410,15 +432,15 @@ function FlashoverFx.cues(tools: Tools): { [string]: (any, any) -> () }
 		local root = fire(fist, fistRoot())
 		root.Orientation = Enum.ParticleOrientation.FacingCameraWorldUp
 		-- pale gold only at birth, the Inferno's light orange for most of its life (fix 1: was cream for 40 per cent)
-		root.Color = keys({ { 0, HOT }, { 0.15, HOT }, { 0.5, FIST_LIGHT }, { 1, FIST_LIGHT } })
+		root.Color = keys({ { 0, HOT }, { 0.25, HOT }, { 0.6, FIST_LIGHT }, { 1, FIST_LIGHT } }) -- glow pass: hot heart longer
 		local body = fire(base, fistBody())
 		body.Orientation = Enum.ParticleOrientation.FacingCameraWorldUp
 		-- hot only where it is born, red where it dies: the reference's root-to-tip order
 		body.Color = keys({
 			{ 0, HOT },
-			{ 0.06, HOT }, -- fix 1: was 0.12 and 0.25; the flames are full size sooner, so the hot part is kept as short
-			{ 0.18, FIST_LIGHT },
-			{ 0.6, FIST_RED },
+			{ 0.08, HOT }, -- glow pass: a short white-yellow core (0.15 washed the flame out to cream in game)
+			{ 0.22, FIST_LIGHT },
+			{ 0.6, FIST_RED }, -- orange-red rim and tips, as the reference
 			{ 1, FIST_DEEP },
 		})
 		local tongues = fire(crown, fistTongues())
@@ -432,7 +454,28 @@ function FlashoverFx.cues(tools: Tools): { [string]: (any, any) -> () }
 		-- The lean (fix 1): the body and the tongues rise along the leaning line (their pull turned onto it) and their
 		-- upright pictures are turned on screen by the same lean, so the flame itself leans and the crown, on that line,
 		-- sits where the body's flames really are. A turned picture keeps the turn it was born with; only new ones follow.
+		-- Follow the punch (owner 2026-12-11, "Follow the punch"): from the hit on, the fire moves to whichever fist is in
+		-- the target (the game's clip hits with the left first, then the right). It changes arm only when the other fist
+		-- is clearly closer, so it never flickers between them.
+		local arms = { arm, partOf(ctx.attacker, "Left Arm") }
+		local function follow()
+			local torso = partOf(ctx.target, "Torso") or partOf(ctx.target, "UpperTorso")
+			if not (state.fistLow and torso) then
+				return
+			end
+			local hand = function(part: BasePart): number
+				return (part.CFrame * Vector3.new(0, -0.9, 0) - torso.Position).Magnitude
+			end
+			for _, other in arms do
+				if other and other ~= arm and other.Parent and hand(other) < hand(arm) - 0.5 then
+					arm = other
+					fist.Parent, base.Parent, crown.Parent = other, other, other
+				end
+			end
+		end
+
 		local function place()
+			follow()
 			local away = -arm.CFrame.UpVector -- shoulder to hand
 			away = Vector3.new(away.X, 0, away.Z)
 			local up = if away.Magnitude > 0.2
@@ -480,10 +523,7 @@ function FlashoverFx.cues(tools: Tools): { [string]: (any, any) -> () }
 	end
 
 	function cues.dash(ctx, state)
-		-- a moving torch trails its flame: more of them, so the trail is one streak
-		if state.fistBody and not (state.fistOut or state.fistLow) then
-			state.fistBody.Rate = BODY_DASH_RATE
-		end
+		fistDash(state)
 		local root = partOf(ctx.attacker, "HumanoidRootPart")
 		local floor = root and FxKit.floorUnder(root.Position, 8, { ctx.attacker, ctx.target })
 		if floor then
@@ -495,18 +535,9 @@ function FlashoverFx.cues(tools: Tools): { [string]: (any, any) -> () }
 	-- THE PUNCH: the kit's own hit at full size, and a glow left burning in the chest. The swell under it is timed so its
 	-- boom (1.6 s in) lands on ours.
 	function cues.hit(ctx, state)
-		-- The fist is buried in the chest and the chest becomes the fire: the fist drops to a low lick at the wrist, so
-		-- no tall flame stands up through the victim's chest and face. Root and scraps burn on; tongues stop.
-		state.fistLow = true
-		if state.fistBody and not state.fistOut then
-			state.fistBody.Rate = BODY_LOW_RATE
-			local low = {}
-			for _, pair in bodySize(BODY_LOW_SIZE) do
-				table.insert(low, NumberSequenceKeypoint.new(pair[1], pair[2]))
-			end
-			state.fistBody.Size = NumberSequence.new(low)
-			state.fistTongues.Enabled = false
-		end
+		-- The fist flares bigger at the punch so it reads over the target (owner 2026-12-11: the low lick was hidden in
+		-- the shot from behind the attacker). Root, scraps and tongues burn on.
+		fistHit(state)
 
 		local torso = partOf(ctx.target, "Torso") or partOf(ctx.target, "UpperTorso")
 		if not torso then
@@ -782,6 +813,24 @@ function FlashoverFx.cues(tools: Tools): { [string]: (any, any) -> () }
 	end
 
 	return cues
+end
+
+--- Only the burning fist, for while the rest of the ultimate's effects are off (owner 2026-12-11, "Fist fire on"):
+--- it lights, trails on the dash, flares at the punch and goes out at the boom; nothing else plays.
+function FlashoverFx.fistCues(tools: Tools): { [string]: (any, any) -> () }
+	local full = FlashoverFx.cues(tools)
+	return {
+		light = full.light,
+		dash = function(_ctx, state)
+			fistDash(state)
+		end,
+		hit = function(_ctx, state)
+			fistHit(state)
+		end,
+		boom = function(_ctx, state)
+			fistOut(state)
+		end,
+	}
 end
 
 return FlashoverFx

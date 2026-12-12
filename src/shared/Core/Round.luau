@@ -138,15 +138,101 @@ function Round.batchDue(arena: ArenaSettings, firstOutAt: number?, now: number):
 end
 
 --- After a batch, with this many still standing: "fight" on, a "winner", or "none" (everyone left went
---- out together). `players` is how many of them are real people: with none left, bots do not fight on
---- among themselves and nobody wins. Leave it out to let them.
-function Round.settle(standing: number, players: number?): string
+--- out together). Whoever they are: with no player left, the bots fight on to a winner (the owner,
+--- 2026-12-11: "Let the bots fight on"). A bots-only fight is kept from stalling by `shrinkStep` and
+--- `BotsOnlyLimitSeconds` (design/bots/ai-rework-plan.md, section 7).
+--- The place of everyone settled out in one batch (HUD area 1, plan 5.9): one more than the fighters still standing
+--- once the whole batch is out, shared by the batch. Never better than 2nd: when a batch takes everyone who was left,
+--- nobody wins (see `settle`), so nobody is 1st.
+function Round.place(standingAfter: number): number
+	return math.max(2, standingAfter + 1)
+end
+
+function Round.settle(standing: number): string
 	if standing >= 2 then
-		return if players == 0 then "none" else "fight"
+		return "fight"
 	elseif standing == 1 then
 		return "winner"
 	end
 	return "none"
+end
+
+export type BotsOnlySettings = {
+	BotsOnlyLimitSeconds: number,
+	BotsOnlyQuietSeconds: number,
+	BotsOnlyShrinkPerSecond: number,
+}
+
+--- A bots-only fight's shrink, one step on: how many studs the out line has closed in. It closes only
+--- once the fight has been quiet (no ring-out) for `BotsOnlyQuietSeconds`; a ring-out holds it where it
+--- is for that long again. `closed` never goes back.
+function Round.shrinkStep(
+	cfg: BotsOnlySettings,
+	closed: number,
+	quietFor: number,
+	dt: number
+): number
+	if quietFor < cfg.BotsOnlyQuietSeconds or dt <= 0 then
+		return closed
+	end
+	return closed + cfg.BotsOnlyShrinkPerSecond * dt
+end
+
+--- The out line after a shrink of `closed` studs: the arena's own oval closed in by that much (not the
+--- wider play area: once it shrinks, its edge is the line), never smaller than `finalRadius` on either
+--- axis. With nothing closed it is the usual play area (see `isOut`).
+function Round.shrunkAxes(
+	arena: ArenaSettings,
+	closed: number,
+	finalRadius: number
+): (number, number)
+	local a, b = Round.semiAxes(arena)
+	return math.max(a - closed, finalRadius), math.max(b - closed, finalRadius)
+end
+
+--- Is a body out of a shrunk arena? Below the elimination line, or past the closed-in oval.
+function Round.isOutShrunk(
+	arena: ArenaSettings,
+	closed: number,
+	finalRadius: number,
+	x: number,
+	y: number,
+	z: number
+): boolean
+	if closed <= 0 then
+		return Round.isOut(arena, x, y, z)
+	end
+	if y < arena.CenterY - arena.EliminationDepth then
+		return true
+	end
+	local a, b = Round.shrunkAxes(arena, closed, finalRadius)
+	local dx, dz = x - arena.CenterX, z - arena.CenterZ
+	return (dx / a) ^ 2 + (dz / b) ^ 2 > 1
+end
+
+export type LimitEntry = { id: string, ringOuts: number, fromCentre: number }
+
+--- A bots-only fight that reached `BotsOnlyLimitSeconds`: the winner is whoever has the most ring-outs
+--- this round, then whoever stands nearest the centre, then the first by id (so it never depends on
+--- table order). nil with nobody standing.
+function Round.limitWinner(entries: { LimitEntry }): string?
+	local best: LimitEntry? = nil
+	for _, entry in entries do
+		local b = best
+		if
+			not b
+			or entry.ringOuts > b.ringOuts
+			or (entry.ringOuts == b.ringOuts and entry.fromCentre < b.fromCentre)
+			or (
+				entry.ringOuts == b.ringOuts
+				and entry.fromCentre == b.fromCentre
+				and entry.id < b.id
+			)
+		then
+			best = entry
+		end
+	end
+	return if best then best.id else nil
 end
 
 --- The phase after this one, and how long it lasts. Intermission's length only runs while enough

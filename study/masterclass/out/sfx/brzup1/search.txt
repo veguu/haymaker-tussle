@@ -1,0 +1,960 @@
+955
+76512955942579|Light Punch 3|GleonoffG|0.00|punch|1|G
+90934857711965|Light Punch 1|GleonoffG|1.00|punch|2|G
+71392183665330|Light Punch 4|GleonoffG|0.00|punch|3|G
+135726637805863|Light Punch 7|GleonoffG|2.00|punch|4|G
+130557119011094|Strong Punch 1|GleonoffG|0.00|punch|5|G
+91900779086800|Energy Punch|GleonoffG|2.00|punch|6|G
+71837635821621|Light Punch 1|GleonoffG|1.00|punch|7|G
+131176791053398|Gut Punch|GleonoffG|0.00|punch|8|G
+132731907839963|Light Punch 5|GleonoffG|1.00|punch|9|G
+111404240748563|Gut Punch|GleonoffG|1.00|punch|10|G
+123047870453308|Light Punch 2|GleonoffG|1.00|punch|11|G
+118360834688687|Light Punch 6|GleonoffG|0.00|punch|12|G
+98752968282794|Heavy Punch|GleonoffG|1.00|punch|13|G
+139929067012945|Punch 3|GleonoffG|1.00|punch|14|G
+83401611475510|Punch|GleonoffG|2.00|punch|15|G
+104211021164055|Light Punch 2|GleonoffG|1.00|punch|16|G
+134844232499849|Strong Punch 2|GleonoffG|0.00|punch|17|G
+83505730897834|Face Punch|GleonoffG|1.00|punch|18|G
+140198930867202|punch15|GleonoffG|0.00|punch|19|G
+98426377365247|Punch 1|GleonoffG|0.00|punch|20|G
+93020690558507|Heavy Distortion Punch 2|GleonoffG|2.00|punch|21|G
+105007260947549|Punch 4|GleonoffG|1.00|punch|22|G
+111539564776833|Light Punch 3|GleonoffG|1.00|punch|23|G
+84985960137681|Punch 2|GleonoffG|1.00|punch|24|G
+96590308391933|punch1|GleonoffG|0.00|punch|25|G
+113319617978028|punch22|GleonoffG|1.00|punch|26|G
+85847880960219|punch5|GleonoffG|0.00|punch|27|G
+104381133784018|punch17|GleonoffG|0.00|punch|28|G
+99290936901803|Melee Punch 4|GleonoffG|1.00|punch|29|G
+76668378478158|Melee Punch 1|GleonoffG|1.00|punch|30|G
+131129577463459|punch10|GleonoffG|0.00|punch|31|G
+72326430030417|Punch 6|GleonoffG|1.00|punch|32|G
+81190058537795|Blocked Punch 1|GleonoffG|1.00|punch|33|G
+106500192483807|Melee Punch 3|GleonoffG|0.00|punch|34|G
+94646236591817|Heavy Punch|GleonoffG|2.00|punch|35|G
+90403268314159|punch3|GleonoffG|0.00|punch|36|G
+92038442684672|punch19|GleonoffG|0.00|punch|37|G
+117945563152606|Punch 5|GleonoffG|1.00|punch|38|G
+123755127190134|zombieman ult move 2 punch or push idk|GleonoffG|1.00|punch|39|G
+119235988931261|punch2|GleonoffG|0.00|punch|40|G
+136003872405507|Kick punch fr|FooledPulse|2.00|punch|1|G
+132239386768492|Punch Swing Special|FooledPulse|0.00|punch|2|G
+71985943843802|Dio Punch Hit|FooledPulse|2.00|punch|3|G
+118791681297198|knuckleduster hard punch 1|FooledPulse|1.00|punch|4|G
+95692330425967|punch3|FooledPulse|0.00|punch|5|G
+117875011555479|Dio Punch|FooledPulse|2.00|punch|6|G
+111731581879227|punch4|FooledPulse|0.00|punch|7|G
+79619954604018|punch1|FooledPulse|0.00|punch|8|G
+90796824472863|punch6|FooledPulse|0.00|punch|9|G
+133190910654413|punch7|FooledPulse|0.00|punch|10|G
+83459172182201|punch5|FooledPulse|0.00|punch|11|G
+94605561453871|chrg_punch_sm02|FooledPulse|1.00|punch|12|G
+128264328906981|punch2|FooledPulse|0.00|punch|13|G
+71935064612118|smash6|FooledPulse|1.00|punch|14|G
+135847631817120|combat_melee_punch3|BWMixezz|1.00|punch|1|G
+103352944555252|combat_melee_punch2|BWMixezz|1.00|punch|2|G
+106534774615584|combat_melee_punch1|BWMixezz|1.00|punch|3|G
+118906620040842|combat_melee_punch4.5|BWMixezz|1.00|punch|4|G
+130899029677060|simple_combat_punch5|BWMixezz|1.00|punch|5|G
+96703653543864|combat_melee_punch3.5|BWMixezz|1.00|punch|6|G
+86675091589617|combat_melee_punch1.5|BWMixezz|1.00|punch|7|G
+85865378255350|combat_melee_punch2.5|BWMixezz|1.00|punch|8|G
+80464384640788|combat_melee_punch4|BWMixezz|2.00|punch|9|G
+96359585058783|victim impact punch hit sfx attack|Axellatic|2.00|punch|1|G
+137499859855978|heavy punch hit sfx|Axellatic|2.00|punch|2|G
+102109874814687|blastaway throw punch heavy sfx hit|Axellatic|2.00|punch|3|G
+71581957959299|big throw blastaway punch hit sfx|Axellatic|2.00|punch|4|G
+101778114926367|one punch man hit sfx heavy|Axellatic|2.00|punch|5|G
+96478382958151|fist clash sfx punch hit|Axellatic|1.00|punch|6|G
+95801559782723|one punch man barrage hit sfx|Axellatic|2.00|punch|7|G
+108575892208319|punch barrage sfx|Axellatic|2.00|punch|8|G
+74818841014000|punch kick beefy hit sfx dash|Axellatic|1.00|punch|9|G
+74972949980673|fist clamp punch mahoraga sfx jjk|Axellatic|0.00|punch|10|G
+139691026616274|punch kick beefy hit sfx 5|Axellatic|1.00|punch|11|G
+128839787876043|big punch blastaway sfx|Axellatic|2.00|punch|12|G
+76673854191773|punch kick beefy hit sfx 4|Axellatic|0.00|punch|13|G
+78108149531620|punch kick beefy hit sfx 3|Axellatic|0.00|punch|14|G
+118144268555193|dash heavy punch hit sfx|Axellatic|2.00|punch|15|G
+115083346323841|zip swing spin punch sfx|Axellatic|1.00|punch|16|G
+91224837711053|opm one punch man crater sfx|Axellatic|2.00|punch|17|G
+78653518278347|heavy hitter punch knock sfx|Axellatic|2.00|punch|18|G
+130516792791520|punch kick beefy hit sfx dash|Axellatic|1.00|punch|19|G
+70604063243248|one inch punch startup sfx|Axellatic|2.00|punch|20|G
+79591785768788|punch hit attack sfx|Axellatic|1.00|punch|21|G
+76133711204992|0.5 punch uppercut hit sfx|Axellatic|2.00|punch|22|G
+77287611330132|strike punch sfx|Axellatic|1.00|punch|23|G
+119538823912599|grab punch hit sfx|Axellatic|1.00|punch|24|G
+135331829547776|sae curve shot hit sfx|Axellatic|2.00|punch|25|G
+131230679713067|kagami hit sfx|Axellatic|2.00|punch|26|G
+137574358033549|header sfx|Axellatic|1.00|punch|27|G
+103370726627698|sfx HeavyHit|Axellatic|2.00|punch|28|G
+72241099265940|pass blue lock sfx|Axellatic|1.00|punch|29|G
+116960797667774|cursed energy explosion sfx|Axellatic|1.00|punch|30|G
+114699749991979|kaiser target lock sfx|Axellatic|1.00|punch|31|G
+126313575822438|cutscene start knb sfx|Axellatic|1.00|punch|32|G
+133068399068479|energy chargeup sfx|Axellatic|1.00|punch|33|G
+117976262422327|ball hit sfx blue lock 4|Axellatic|2.00|punch|34|G
+114303603199822|Metal Bat Hit|GleonoffG|1.00|hit|1|G
+137545490038565|Magic Burst Hit|GleonoffG|1.00|hit|2|G
+131827079767703|Katana Hit 1|GleonoffG|1.00|hit|3|G
+133850299035625|Chainsaw Hit|GleonoffG|1.00|hit|4|G
+126421203319100|Katana Hit 2|GleonoffG|1.00|hit|5|G
+82243172488255|Heavy Blood Hit (SFX)|GleonoffG|2.00|hit|6|G
+94491850236707|Metal Bat Hit 2|GleonoffG|1.00|hit|7|G
+83740975910780|Metal Bat Hit 3|GleonoffG|0.00|hit|8|G
+135370885522783|Heavy Hit 1|GleonoffG|2.00|hit|9|G
+82337225796108|Shockwave Hit 2 SFX|GleonoffG|2.00|hit|10|G
+96723815217563|Claw Hit|GleonoffG|0.00|hit|11|G
+77907277746491|Heavy Hit SFX 4|GleonoffG|1.00|hit|12|G
+133642118780990|Heavy Hit (SFX)|GleonoffG|2.00|hit|13|G
+80313991944310|Magic Hit|GleonoffG|1.00|hit|14|G
+107888700325504|Cloth Small Light Hit|GleonoffG|1.00|hit|15|G
+76337344433562|Bullet Hit|GleonoffG|1.00|hit|16|G
+79065679498560|Heavy Hit 1 SFX|GleonoffG|1.00|hit|17|G
+84627676264168|Barrage Single Hit|GleonoffG|0.00|hit|18|G
+126341254471970|Metal Hit|GleonoffG|1.00|hit|19|G
+131171022442142|Wind Spin Hit|GleonoffG|1.00|hit|20|G
+72710117702513|Metal Hit 1|GleonoffG|1.00|hit|21|G
+94263689957700|Blood Hit|GleonoffG|1.00|hit|22|G
+123174637959105|Metal Hit 3|GleonoffG|1.00|hit|23|G
+75295210251210|Normal Hit 1|GleonoffG|1.00|hit|24|G
+90833584992021|Fruit Hit|GleonoffG|1.00|hit|25|G
+97784080638507|Metal Hit 2|GleonoffG|1.00|hit|26|G
+103767985883089|Metal Hit|GleonoffG|1.00|hit|27|G
+100223528448959|shinji new m1s hit 1|GleonoffG|1.00|hit|28|G
+109247469777507|Martial Artist Hit 9|GleonoffG|0.00|hit|29|G
+135550417103150|zombieman axe move startup crater hit|GleonoffG|2.00|hit|30|G
+102975737461835|Martial Artist Hit 2|GleonoffG|1.00|hit|31|G
+80441297459473|Heavy Hit SFX 3|GleonoffG|0.00|hit|32|G
+96347743422729|Swift Sweep Hit 2|GleonoffG|1.00|hit|33|G
+83211991862989|Heavy Shockwave Hit|GleonoffG|1.00|hit|34|G
+124677511590545|Heavy Hit|GleonoffG|1.00|hit|35|G
+80922711052665|Heavy Hit With Ear Ringing SFX|GleonoffG|1.00|hit|36|G
+83530290486217|Normal Hit 3|GleonoffG|0.00|hit|37|G
+128726040896079|Martial Artist Hit 6|GleonoffG|2.00|hit|38|G
+84724721029579|Normal Hit 2|GleonoffG|1.00|hit|39|G
+116944115274857|Martial Artist Hit 7|GleonoffG|1.00|hit|40|G
+127975957327134|sfx_hit_grab02|FooledPulse|0.00|hit|1|G
+121666760679562|sfx_hit_bone_break02|FooledPulse|1.00|hit|2|G
+93231068379151|sfx_hit_block_large01|FooledPulse|0.00|hit|3|G
+134303211611230|sfx_hit_body_lrg01|FooledPulse|1.00|hit|4|G
+81274978768432|knuckleduster hard hit 2|FooledPulse|2.00|hit|6|G
+78100946894251|sfx_hit_uppercut01|FooledPulse|1.00|hit|7|G
+138475530167523|sfx_hit_body_xlrg02|FooledPulse|1.00|hit|8|G
+92572473828472|sfx_hit_body_med01|FooledPulse|0.00|hit|9|G
+123970316001429|knuckleduster hit mid 2|FooledPulse|1.00|hit|10|G
+137251351038037|knuckleduster face hit 2|FooledPulse|1.00|hit|11|G
+126164439689154|Knunckleduster face hit 1|FooledPulse|0.00|hit|12|G
+118065662848620|charge_hit_lg02|FooledPulse|1.00|hit|13|G
+139890294541073|combat_melee_hit1|BWMixezz|1.00|hit|1|G
+106617636342358|combat_melee_hit3|BWMixezz|1.00|hit|2|G
+110562992588060|combat_melee_hit2|BWMixezz|1.00|hit|3|G
+81084757918128|combat_melee_hit4|BWMixezz|1.00|hit|4|G
+124985206957459|combat_sword_hit1|BWMixezz|1.00|hit|5|G
+86860520324860|combat_sword_hit2|BWMixezz|1.00|hit|6|G
+128259652372039|combat_slash_hit2|BWMixezz|2.00|hit|7|G
+94684249585798|combat_sword_hit4|BWMixezz|1.00|hit|8|G
+92559694945310|combat_sword_hit3|BWMixezz|1.00|hit|9|G
+92493206834197|skateboard_hit_retro|BWMixezz|1.00|hit|10|G
+107724736532723|combat_weapon_hit1|BWMixezz|1.00|hit|11|G
+104937460624061|hit_cut5|BWMixezz|2.00|hit|12|G
+113987603003581|combat_weapon_hit3|BWMixezz|1.00|hit|13|G
+87595628480370|combat_weapon_hit4|BWMixezz|1.00|hit|14|G
+80148317819013|combat_weapon_hit2|BWMixezz|1.00|hit|15|G
+129589854718544|combat_melee_hitbarrage1|BWMixezz|1.00|hit|16|G
+95707457138024|watershoot|BWMixezz|2.00|hit|17|G
+127083126906441|sword m1 hit 1 sfx|Axellatic|1.00|hit|2|G
+96944301354568|sword m1 hit 3 sfx|Axellatic|1.00|hit|3|G
+116006481740892|tiny blood hit sfx|Axellatic|2.00|hit|4|G
+90072340210870|sword m1 hit 2 sfx|Axellatic|1.00|hit|6|G
+87776360409294|sfx sword m1 hit 4|Axellatic|1.00|hit|9|G
+108077049514411|mini blood bullet hit sfx|Axellatic|0.00|hit|10|G
+95730979227071|metal guard sfx hit|Axellatic|1.00|hit|11|G
+86043432719999|ball hit ground 2 sfx|Axellatic|1.00|hit|12|G
+129192783568393|m1 swing 2 hit sfx|Axellatic|1.00|hit|14|G
+139628793264662|heavy uppercut hit sfx|Axellatic|2.00|hit|15|G
+95492961747033|mini blood bullet hit sfx 2|Axellatic|0.00|hit|17|G
+100772359505150|sukuna dismantle hit tick sfx|Axellatic|2.00|hit|18|G
+90592766061301|ball hit sfx blue lock 3|Axellatic|2.00|hit|19|G
+126945308559806|panther hit sfx stomp|Axellatic|2.00|hit|20|G
+75078525822313|hard hit 1 sfx|Axellatic|1.00|hit|22|G
+131988533144845|monster hit sfx|Axellatic|2.00|hit|23|G
+122119646641463|tackle hit player sfx|Axellatic|1.00|hit|24|G
+117763797942916|m1 heavyhit sfx swing hit|Axellatic|1.00|hit|26|G
+81199721754541|hard metal hit sfx 2|Axellatic|2.00|hit|27|G
+107592567114174|metal hit 2 sfx|Axellatic|2.00|hit|29|G
+122299281938901|small wind burst hit sfx|Axellatic|1.00|hit|30|G
+117445463261007|ball hit flick sfx blue lock|Axellatic|2.00|hit|31|G
+106537522026906|reversal red behind hit sfx|Axellatic|2.00|hit|34|G
+119459694021532|knockback hit sfx|Axellatic|2.00|hit|35|G
+95307122278692|holywood metal hit sfx|Axellatic|2.00|hit|38|G
+80475643187533|ball hit ground 1 sfx|Axellatic|1.00|hit|39|G
+73564352000505|formless kick shot hit shidou sfx|Axellatic|2.00|hit|40|G
+102075295279575|hit2|Holtels|2.00|hit|1|G
+74714713399832|hit3|Holtels|2.00|hit|2|G
+127019226037608|hithard1|Holtels|2.00|hit|3|G
+89315755890441|hitmed3|Holtels|1.00|hit|4|G
+73083434651401|2 twice hit|Holtels|2.00|hit|5|G
+120733625500061|hitmed2|Holtels|1.00|hit|6|G
+131610593017101|hitmed1|Holtels|1.00|hit|7|G
+93765528848377|hit1|Holtels|1.00|hit|8|G
+115163143171771|Ground Rocks Impact Small Slam|GleonoffG|1.00|impact|1|G
+138488212707530|Kick Impact|GleonoffG|1.00|impact|2|G
+108718140641031|Rock Impact SFX|GleonoffG|2.00|impact|3|G
+110755540328538|Shockwave Impact|GleonoffG|2.00|impact|4|G
+102723399230332|Explosion Impact|GleonoffG|2.00|impact|5|G
+89334239186778|Shockwave Impact|GleonoffG|2.00|impact|6|G
+76633089644799|Dash Impact|GleonoffG|1.00|impact|7|G
+114525111360950|Explosion Impact|GleonoffG|2.00|impact|8|G
+115881287161374|Rock Impact|GleonoffG|1.00|impact|9|G
+138155323787206|Speedy Dash Burst Impact|GleonoffG|2.00|impact|10|G
+97005077227469|Strong Impact|GleonoffG|2.00|impact|11|G
+110351126204783|Impact Ground SFX|GleonoffG|2.00|impact|12|G
+129198052755378|Metal Heavy Impact|GleonoffG|1.00|impact|13|G
+130341947102994|Impact 2|GleonoffG|1.00|impact|14|G
+91630426414954|Hit Impact|GleonoffG|1.00|impact|15|G
+95649786798924|Impact SFX|GleonoffG|1.00|impact|16|G
+98202351413933|Burst Impact|GleonoffG|1.00|impact|17|G
+94861305736224|slime impact|GleonoffG|1.00|impact|18|G
+112891149928058|Cursed Energy flame impact jjk 3|Axellatic|2.00|impact|2|G
+99972181998608|Cursed Energy Flame impact jjk 1|Axellatic|2.00|impact|3|G
+79554619160692|jjk blood impact explosion sfx 3|Axellatic|1.00|impact|4|G
+91432178949710|impact frames infinity sfx|Axellatic|1.00|impact|5|G
+104865564321575|Kaiser Impact Magnus sfx blue lock|Axellatic|2.00|impact|6|G
+78934946201101|eye glimmer impact frames sfx|Axellatic|2.00|impact|7|G
+124411935706106|electric buildup impact charge sfx|Axellatic|2.00|impact|8|G
+120175296568135|impact glass break hit kill rin sfx|Axellatic|2.00|impact|9|G
+132069725752569|impact frames preparation explode sfx|Axellatic|2.00|impact|10|G
+94023457563992|heavy small impact sfx m1|Axellatic|1.00|impact|11|G
+85285691528074|triple impact combo sfx|Axellatic|2.00|impact|12|G
+98084023171542|ball shot sfx blue lock|Axellatic|2.00|impact|13|G
+76839361289461|sword clashing yuta sfx|Axellatic|2.00|impact|14|G
+115076492586078|dragon head crush sfx|Axellatic|2.00|impact|15|G
+85675804946603|glass building break sfx|Axellatic|2.00|impact|16|G
+132397914213898|domain break startup sfx jjk jujutsu kaisen|Axellatic|2.00|impact|17|G
+98394358406434|dismantle hit building sfx|Axellatic|2.00|impact|20|G
+132740066982385|dragon header shidou sfx|Axellatic|2.00|impact|21|G
+97636480625992|metal clang hit sfx|Axellatic|1.00|impact|23|G
+98146209929688|sae counter hit sfx|Axellatic|2.00|impact|24|G
+91755680680971|Stance change sfx blue lock|Axellatic|2.00|impact|25|G
+98857230038668|double impact|Holtels|2.00|impact|1|G
+108749254385254|Rocket Launch SFX|GleonoffG|2.00|launch|1|G
+119573908217733|Dash Wind Burst|GleonoffG|2.00|launch|2|G
+118653538059051|combat_melee_doubleImpact|BWMixezz|2.00|launch|2|G
+98277936754844|rocket release launcher sfx|Axellatic|2.00|launch|1|G
+123420934370384|Chigiri - Accelerate!|Axellatic|2.00|launch|3|G
+73635736585022|Chigiri - Reach it!|Axellatic|2.00|launch|4|G
+132355626044792|Itadori - Black Flash!|Axellatic|2.00|launch|5|G
+81528571773153|Kunigami - Header|Axellatic|2.00|launch|6|G
+132301422773951|dismantle hit sfx|Axellatic|2.00|launch|12|G
+71171721965531|Golden Defense hit don lorenzo|Axellatic|2.00|launch|14|G
+99822167591546|domain amplification sfx|Axellatic|2.00|launch|15|G
+125825070699638|Brick 2 sfx blue lock|Axellatic|2.00|launch|16|G
+131658013756267|hanamiya snatch|Axellatic|2.00|launch|17|G
+99448979906222|formless dash shidou sfx|Axellatic|2.00|launch|18|G
+90851038526048|Akashi - Move it!|Axellatic|2.00|launch|19|G
+123163801189835|cursed energy imbue sfx hand black flash|Axellatic|1.00|launch|20|G
+102527285112802|barou chop sfx|Axellatic|2.00|launch|21|G
+75044908832317|nagi shot sfx blue lock(1)|Axellatic|2.00|launch|23|G
+90850090813728|power 2 shot sfx|Axellatic|2.00|launch|26|G
+138298931510885|kaiser speed burst sfx blue lock|Axellatic|2.00|launch|27|G
+130806684872330|Uppercut 1|ElSpeakerCuh|1.00|uppercut|1
+124837936201770|uppercut swing|dncjoshua|0.00|uppercut|2
+100623874053653|uppercut_hit|Thunderclad Inc|2.00|uppercut|3
+122092682836218|Stun Uppercut|Epicy12312|1.00|uppercut|4
+96735851329083|uppercut_whoosh_fixeddd|cin5petrus2042|1.00|uppercut|6
+80977840483163|TSB Uppercut Hit|Huevito_ReyALT|1.00|uppercut|7
+112704922999494|Pizza Tower Uppercut2|goldenlightingrod|2.00|uppercut|8
+99492105131885|uppercut_hit|cin5petrus2042|2.00|uppercut|9
+122475669295379|killbot jjs sawblade uppercut|loadingscreengaming|2.00|uppercut|10
+126640246708893|Uppercut miss|Nifimekhe|1.00|uppercut|11
+94429979212313|UpperCut Miss|fluff5050|1.00|uppercut|12
+130933569958317|uppercut|CI_CUDET|1.00|uppercut|13
+105701577974641|jjs_punch_uppercut|ShotUGMG|1.00|uppercut|14
+108609847156526|Uppercut hit|Nifimekhe|1.00|uppercut|15
+93561518118590|uppercut [twinzo]|Twinnie_games|1.00|uppercut|16
+114343598874703|Uppercut Wind|GleonoffG|2.00|uppercut|17
+86422018798772|Uppercut|GleonoffG|2.00|uppercut|19
+118300992463673|Uppercut|tiapar|2.00|uppercut|20
+137121538597187|uppercut|ConeExpierence|1.00|uppercut|21
+123618220754622|hit_uppercut02|Kotak16ac|1.00|uppercut|23
+87028005183885|TSB Uppercut Whiff|Huevito_ReyALT|1.00|uppercut|24
+76635481196978|TIGER UPPERCUT|tempo_zoid|1.00|uppercut|25
+100383498927244|Uppercut for Battlegrounds|Us3C0|1.00|uppercut|26
+109193996148463|Uppercut|GumiTheInsaneSensei|1.00|uppercut|27
+125741185218685|tinky winky uppercut|loadingscreengaming|1.00|uppercut|28
+134344246503536|uppercutsfx|TR_Gavin|2.00|uppercut|29
+87335539128596|uppercutlanding (1)|tupa_dura48|2.00|uppercut|30
+94381708323147|killbot jjs sawblade uppercut hit|loadingscreengaming|2.00|uppercut|31
+73481732134556|uppercutlanding (4)|tupa_dura48|2.00|uppercut|32
+133355092773380|uppercuthit|Ambassadler|1.00|uppercut|33
+137269446959929|lilac_uppercut2|Heroes of Avalice|1.00|uppercut|34
+79724759010778|UppercutHit|cursedidoits|1.00|uppercut|35
+72178604179575|Powerfist_uppercuts|ricky_fungo|2.00|uppercut|36
+106646492236859|c-moon uppercut thing|pettergamesrock|1.00|uppercut|37
+118342869523338|Doomfist Rising Uppercut|littlepea23|2.00|uppercut|38
+104172027711953|Super_Uppercut_Sword_Equip_sound.mp3|coorrodius|2.00|uppercut|39
+79528500279416|Uppercut - Addon|ConeExpierence|2.00|uppercut|40
+127429272097426|heavy Punch|SillyShippo|2.00|heavy punch|1
+124469494822166|saitama - Heavy_Hard_Punch_Hit|lcirino4576|1.00|heavy punch|2
+82235785832022|Heavy_punch_impact_#3-1770242809040|MegaBloxxy|1.00|heavy punch|4
+127326122953949|Undertale gigapunch | Heavy punch|BABULKA42|1.00|heavy punch|6
+9120728815|Whoosh Heavy Punches 1 (SFX)|Pro Sound Effects|1.00|heavy punch|7
+76385508400544|Heavy Punch|Vxsion_Fear|1.00|heavy punch|9
+100970228713833|Heavy Punch 3|projay2951|0.00|heavy punch|10
+99021683276237|Heavy_Punch_1|aarondeminecraft1|1.00|heavy punch|11
+133956026304837|heavy punch|LLamentful|2.00|heavy punch|12
+9120729007|Whoosh Heavy Punches 3 (SFX)|Pro Sound Effects|1.00|heavy punch|13
+107087808596282|heavy punch 2|tarvoski|2.00|heavy punch|14
+84036791652457|Punch heavy swing|waxver|2.00|heavy punch|15
+138379788001813|Heavy Punch|projay2951|0.00|heavy punch|16
+113091296358308|Wind up heavy punch
+|378djk|2.00|heavy punch|17
+9120728883|Whoosh Heavy Punches 2 (SFX)|Pro Sound Effects|1.00|heavy punch|18
+116267880651229|Sticky Fingers - Heavy Punch/Final Blow|reelx1ty|2.00|heavy punch|19
+132950051811085|punch_heavy|star000654|2.00|heavy punch|20
+9120729339|Whoosh Heavy Punches 7 (SFX)|Pro Sound Effects|1.00|heavy punch|21
+82124644036300|Heavy Punch (2)|waynecarry|1.00|heavy punch|22
+101282471204020|Heavy Punch|waynecarry|1.00|heavy punch|23
+111670668616468|heavy thud punch 4|lolhethunbhelajsi|0.00|heavy punch|24
+70800091882813|heavy punch 1|tarvoski|1.00|heavy punch|25
+9120729005|Whoosh Heavy Punches 4 (SFX)|Pro Sound Effects|1.00|heavy punch|26
+121579114597803|Heavy Punch|NOOO0bb3|1.00|heavy punch|27
+9120729412|Whoosh Heavy Punches 8 (SFX)|Pro Sound Effects|1.00|heavy punch|28
+5522358037|killer queen heavy punch|manywavingstars|1.00|heavy punch|31
+97017965051157|heavy punch|GATYNET|2.00|heavy punch|32
+134316742337517|Heavy Punch 1|ffffffg1d|2.00|heavy punch|33
+134171279440877|Heavy Punch Swing|TwstatTSUNDARE|2.00|heavy punch|34
+4903365729|Golden Experience Requiem Heavy Punch|valentino2016|1.00|heavy punch|35
+74390733429671|punch_heavy 1|mapyl8|2.00|heavy punch|36
+18328986806|Deltarune Heavy Punch|FraizBlox|2.00|heavy punch|37
+106565783041744|dragon-ball-z-heavy-punch|xxpacco22|2.00|heavy punch|39
+85595876344253|yba heavy punch wind up|Mogorik777|1.00|heavy punch|40
+139841988614067|DBZ Punch in down strong|JAMISON_GOKU|2.00|strong punch|1
+6185097708|Doppio Strong Punch HIT Sound|TheTrueEric|1.00|strong punch|2
+138931126799112|strong punch|Rouxgyn|2.00|strong punch|3
+4766119678|punch_strong|thienbao2109|1.00|strong punch|4
+548348185|DBZ Sound effect Strong Punch|firemomo45|1.00|strong punch|5
+135776702519593|Super Smash Bros. 64 - Strong Punch Sound|LudwidTheSecond|1.00|strong punch|6
+131124066846924|strong punch|Monochrosetta|2.00|strong punch|7
+136620949940404|Tw strong punch sfx|BiblicalHeaven|1.00|strong punch|9
+4713302191|Super Smash Bros. Melee - Strong Punch Sound|mwnjuice|0.00|strong punch|10
+3552369081|Gold Experience Requiem - Strong Punch SFX|Nibbleicious|1.00|strong punch|11
+74468077420198|DBZ Strong Punch SFX|Driift_er|2.00|strong punch|12
+93027302902425|Dragon Ball Z Strong Punch|NotJ4mesAnimates|1.00|strong punch|13
+72301126806790|Strong Punch2|min_user|1.00|strong punch|14
+106004689335924|AUT: Gold Experience Strong Punch Hit|fnfDani00|1.00|strong punch|16
+90117967310035|strong punch|BORIS_PILANTRINHA|1.00|strong punch|17
+121650804278836|Strong Punch!|INeverGetHacked2020|2.00|strong punch|18
+84173095597864|ASTRO strong punch charching|vgvgvvgvggvgb|2.00|strong punch|19
+93386544342191|Gojo strong punch|isiahjen8|2.00|strong punch|20
+100216677561626|mixkit-impact-of-a-strong-punch-2155|tammmmmkung|2.00|strong punch|21
+113623058172573|one-punch-man---saitama---i've-become-too-strong-m|NobleLeaderA259|2.00|strong punch|22
+124627750402558|Strong Punch|Alpha_Knight2009|1.00|strong punch|23
+6054339796|Fem GE Strong Punch|StarcrusherSwarmKing|2.00|strong punch|24
+1081285635|Strong Punch1 GT|unadmin12|1.00|strong punch|25
+128237712843022|Strong Punch|Moisey99|1.00|strong punch|26
+3885462200|propane nightmare Strong punch|Planktaker|2.00|strong punch|27
+86185771182085|KoF Strong punch sfx |Merkava_NoctiZ|1.00|strong punch|28
+5131979250|Soft and wet strong punch|CleanBonez|1.00|strong punch|29
+135223751912541|sp_strong_punch_voice|GAfggfguf|1.00|strong punch|30
+126813238402300|sp_strong_punch_hit_sfx|GAfggfguf|1.00|strong punch|31
+101889081419527|Strong Punch|alex022009|1.00|strong punch|32
+78170900611943|sp_strong_punch_whoosh|GAfggfguf|1.00|strong punch|33
+5930263267|Nep Strong punch|hiseukeullipeu|1.00|strong punch|34
+4861606696|Froge strong punch|ArcenIcee|0.00|strong punch|35
+107526574046751|Rayman's punch strong|Dithsa17|0.00|strong punch|36
+3888239615|Noob platinum strong punch or donut move|Planktaker|2.00|strong punch|37
+120779915131290|boxing-strong-punch|RobloxCreatorGame78|0.00|strong punch|38
+93449751982592|12899830685-arcade_sp_strong_punch_sfx|Ildarik201228|1.00|strong punch|39
+137787700198184|AUT: Gold Experience Strong Punch SFX|fnfDani00|1.00|strong punch|40
+129130671822636|peter voiceline big punch!|theprecept|2.00|big punch|3
+86275643760221|8d82b5_Street_Fighter_Big_Punch_Sound_Effect|renanmanbrportugues|0.00|big punch|4
+129962372948239|big punch|Valinki33|2.00|big punch|5
+138059412309406|Big punch|Kingslayerthecringe|1.00|big punch|6
+117417829767745|tpg big punch|mariofan_64|1.00|big punch|7
+72697243073887|big punch|Ltoo_theratio|1.00|big punch|8
+107935389340031|big-punch-with-whoosh-103638|XLordbruhLordX|1.00|big punch|9
+140255020042448|acbog big acid punch|Whentheimlosterissoo|2.00|big punch|10
+98093155845935|Scream mega punch big|killerguest7964|2.00|big punch|11
+77569614352627|bigger punch|Ltoo_theratio|1.00|big punch|12
+111460340168920|Big punch|NovaDull|1.00|big punch|13
+129109120699253|hit 2|spongeloI|0.00|big punch|14
+117429283428559|hith1|Juanignacio1123|1.00|big punch|15
+82538927286601|hith1|Lobotomized Scoundrels|1.00|big punch|16
+127144722597471|kick type2 02|Xepay|1.00|big punch|17
+74574761009554|punch3|Ein_Mayo|1.00|big punch|18
+71960215039935|hit3|M0RTALATED|1.00|big punch|19
+119876769199044|sfx_m4|cin5petrus2042|2.00|big punch|20
+109952648615582|atk1-2|bunnyfanclubb|1.00|big punch|21
+85664193828102|####|adrian30567x|0.00|big punch|22
+115524512009779|gojo2|The_under0|1.00|big punch|23
+72101839169008|hit x1|ConeExpierence|1.00|big punch|24
+123697305860591|Hit4|soniczanjoe20|1.00|big punch|25
+90820818619240|Gaiden Kiryu - HeavyHit5|evertonjonh|1.00|big punch|26
+71854224710325|BodyHit-2|SoundEffectsRoblox|1.00|big punch|27
+125067605355808|kick type3 02|Xepay|1.00|big punch|28
+18363869311|Punch 9|nancysse|2.00|big punch|29
+138382448405483|punchhit5|0btain_TheGrain|1.00|big punch|30
+79775322925094|punch_boxing_facehit4|saffinb|1.00|big punch|31
+119973121705644|hit 3|spongeloI|0.00|big punch|32
+88250594048066|Normal Hit|B1ozeh|2.00|big punch|33
+122943468832931|Black Souls damage1 sound effect|Sadmad_dab|2.00|big punch|34
+135228588908614|damage01|EtherealHindsight|2.00|big punch|35
+123732376743848|Kiryu Punch 3|Fishack Studios|0.00|big punch|36
+98168954865521|Brawler Punch 3|Mastercool06|0.00|big punch|37
+140626490819228|punch7|ProKartallar165456|0.00|big punch|38
+84168736164752|K_Hit2|Barreltree|0.00|big punch|39
+113853698376165|punch14|F2nky|0.00|big punch|40
+95269360422470|punch launch|LLamentful|1.00|punch launch|1
+135439236702677|Arrow Shot|Best_gamerkevin|0.00|punch launch|2
+102118978263616|Lemu-death-RORR|Nicolas_050908|1.00|punch launch|3
+106274486875719|HitImpact_21|NexusN51|1.00|punch launch|4
+137949677950515|forceStaff|mt23xc|1.00|punch launch|5
+97473154075048|ronaldokickwithvoices_122965697382800|BilgincHakan|2.00|punch launch|6
+123008255566539|MusoBasaraSecondHit|SuperPocus|1.00|punch launch|7
+107661664535922|lays1 (1)|Bodshadspru|1.00|punch launch|8
+8595983255|hit_punch_m|h3artevil|1.00|punch launch|9
+133283745579876|hit_kick_h|FunnyThingsIsTrue|1.00|punch launch|10
+8595974357|hit_kick_h|h3artevil|1.00|punch launch|11
+110220791280377|vergil_judgement_cut_2|EffortlesslyRare|1.00|punch launch|12
+120268395667643|nagi usss|Noobynoob066|2.00|punch launch|13
+103130106241037|Sora Sonic Blade Dash 3|fakegunky|1.00|punch launch|14
+8595977193|hit_punch_h|h3artevil|1.00|punch launch|15
+84201439618760|BLD_MACH_RUSH|nyxchimei|2.00|punch launch|16
+87950231155857|Wild hunt hit1|Zeeltora|1.00|punch launch|17
+84853292159772|skysfx-wingdrop|AmikkuHedgehog|1.00|punch launch|18
+115811457780098|SE_BTL_CMN_FaultlessStart|Tanu_Qs|1.00|punch launch|19
+84754530854344|M2 Hit|GabrielZinhoMCdemg|1.00|punch launch|20
+105738994698105|hit|Robloxianr1h4d7j5t|2.00|punch launch|21
+104120749893370|Poof SFX|C1RAXY|1.00|punch launch|22
+78273133575207|Impluse shockwave|Vexhat3sU|2.00|punch launch|23
+93553988742550|DanPowerAttackStrikeI|skyecallummurder|1.00|punch launch|24
+133918649603412|guardbreak_hit|R0de0_61|1.00|punch launch|25
+124763639765850|109411722457176|topfloorsaga|2.00|punch launch|26
+116510889345412|#2-KIL-KIL|Oversplat68421|1.00|punch launch|27
+80330939084692|DanPowerAttackStrikeI|armaninas|1.00|punch launch|28
+112407584113554|Baiken Kabari Slash|ShepardOfTheDark|1.00|punch launch|29
+110273506990819|JJS m1 hit 3|LionlyEpicness|0.00|punch launch|30
+82851845869677|Naruto Dash effect|Supermouse290|1.00|punch launch|31
+6586242440|Exit Ghost World|Wayward_Spade|1.00|punch launch|32
+71974347907012|Audio_asg|FunnyThingsIsTrue|2.00|punch launch|33
+79337648639987|sae shot|BONYATACA|2.00|punch launch|34
+86166005231837|ThrowSfxComeback|dadkill829|1.00|punch launch|35
+82176600262333|GGST Baiken Kakusei Hit|ShepardOfTheDark|2.00|punch launch|36
+136827420764027|Terumi sfx 5|BONYATACA|1.00|punch launch|37
+4612377122|powerup_collect|thienbao2109|1.00|punch launch|38
+89054381663713|JJS m1 hit 2|LionlyEpicness|0.00|punch launch|39
+128261503418561|charge finish|andyisaiah07|2.00|punch launch|40
+120493915706249|shell launch and hit border gerson|pittury|1.00|launch hit|1
+109292379605507|launch hit shed|morganou2030|2.00|launch hit|2
+3406813517|Power_Up|thienbao2109|2.00|launch hit|6
+78328291558879|Ameri_Atk|T94T|2.00|launch hit|7
+84872960927850|PowerUp.mp3|Teriyaki's Games|2.00|launch hit|8
+117800148661480|CurseKing3|Freshbursty|2.00|launch hit|10
+105416725635496|Jetpack_Joyride_powerup_collect|3ndless_Abyssal|1.00|launch hit|11
+137825769816644|Naoya|JustLuXes|2.00|launch hit|14
+125919160875544|Snowball Explosion|THESE_BISCUITS987|2.00|launch hit|15
+97342519217281|stun_killer_bite_by_night|frostpiggyfriendly|2.00|launch hit|17
+120805350216529|Oia|victor6463|1.00|launch hit|18
+119460353618642|ava GUARDBREAK 2|Whentheimlosterissoo|2.00|launch hit|19
+104555473404795|Letz_Activate|shadowclip_3|2.00|launch hit|21
+116683199446511|vector overdrive|qqkyoqq|2.00|launch hit|22
+71436401765212|Cast_Great_fire|dogenvk|1.00|launch hit|23
+113516337499564|colors3|Freshbursty|2.00|launch hit|24
+90646533794715|Counter Balance|edugo|2.00|launch hit|25
+94742974271377|Door Open|roblox_user_1288266504|2.00|launch hit|27
+91561330012831|AstroDuchess_tear2 - 副本|yanggengmianshi|1.00|launch hit|29
+129189382910306|meu kokusen|cartum_n|2.00|launch hit|30
+4817498564|Jeff_Susto1|CaptainSpinxs|2.00|launch hit|32
+125776902878751|1113(1)|phonghhvf|2.00|launch hit|34
+138687282544947|air cero2|RELITH212|2.00|launch hit|35
+109072365157413|SE_BTL_ASK_21|DesiredRequiem|2.00|launch hit|36
+99592350809343|sp1(1)|jamefann|1.00|launch hit|38
+133920738391539|blaze stun success 2|isupportpeas|2.00|launch hit|39
+129461205530926|FORSAKEN HITSOUND AAAAAAAA|TjeNekoLindo|2.00|launch hit|40
+9116673678|Metal Impact Heavy Clunking Hits Scraping 1 (SFX)|Pro Sound Effects|1.00|heavy hit|3
+84636875169658|Heavy Sword Hit 1|prescr_ption|2.00|heavy hit|5
+140684498459080|Heavy Hit Akuma|Skrewny|2.00|heavy hit|6
+75881627871349|heavy hitmarker|jadenA2007|1.00|heavy hit|8
+132769681336644|JJS Heavy Hit|zoeirogame123456|1.00|heavy hit|9
+87860406137843|hit_blunt_heavy_00_0|Sanya790228|1.00|heavy hit|10
+137848807573884|Heavy_Hit|957tyler|2.00|heavy hit|11
+9116673944|Metal Impact Heavy Clunking Hits Scraping 4 (SFX)|Pro Sound Effects|1.00|heavy hit|12
+80224696046174|Heavy Sword Hit 2|prescr_ption|2.00|heavy hit|13
+88385100345706|Heavy Sword Hit 3|prescr_ption|2.00|heavy hit|14
+4898185564|Undertale - Heavy Hit|Offtopic Studios|2.00|heavy hit|18
+5951832571|Sword Hit heavy 4 beyond x OTH|tushai|1.00|heavy hit|19
+103011710386221|hit_blunt_heavy_04_0|Sanya790228|1.00|heavy hit|20
+123458238003078|hit heavy 3|MEMPHISHEYS1|1.00|heavy hit|21
+137801102288848|Hit_Heavy|a_lex group|1.00|heavy hit|22
+75578825782702|skibidi_toilet_hit_heavy (1)|ChairDarystalius|1.00|heavy hit|23
+7823511893|Smash Heavy Hit|dokso|2.00|heavy hit|24
+115350843704045|hit_heavy_baseball_wooden_01_0|SadXcryinXGP|1.00|heavy hit|25
+85925803423765|SFX_Hit_Sword_Body_Heavy_10|Seqator_RP|1.00|heavy hit|26
+105853770867642|dbz heavy hit 2|Squilliam_Ok|2.00|heavy hit|27
+139500930640452|heavy hit 2|957tyler|0.00|heavy hit|28
+6324692247|Smash Ultimate heavy hit sound|timmyhapp|2.00|heavy hit|30
+9116673771|Metal Impact Heavy Clunking Hits Scraping 2 (SFX)|Pro Sound Effects|1.00|heavy hit|31
+94516343841443|Decaying Winter Heavy Hit|ashtonmp4|1.00|heavy hit|32
+3041191430|Heavy Hit Sound Effect|MlgArcOfOz|2.00|heavy hit|33
+121250681193743|attack_fist_heavy_hit_2_wes|BoyCharizard65|1.00|heavy hit|35
+139631500349940|Rivals of Aether 2 - Heavy Hit|Lord_Exetior|1.00|heavy hit|36
+76133357186868|Fast heavy hit4|spectre504|1.00|heavy hit|40
+138232937818879|Heavy critical impact 1|spinelsnowydoggo|1.00|heavy impact|3
+89594750263139|rock_impact_heavy_slam_03|ManicxToast|1.00|heavy impact|5
+115023588700035|heavy impact 1|Sopnatt|2.00|heavy impact|6
+107467482558699|ice heavy impact|AmikkuHedgehog|2.00|heavy impact|7
+102683443968763|vehicle_impact_heavy1|KumaWar2|2.00|heavy impact|8
+124633350149628|Heavy kick Impact|Mobpsycho0601|1.00|heavy impact|9
+122136604441453|heavy sword clang impact|RellemstraF|2.00|heavy impact|11
+136993996804202|vehicle_impact_heavy1|bonnieless_MT|2.00|heavy impact|12
+122153668864137|Heavy Impact 1|brainbrain25|1.00|heavy impact|13
+115072706547038|vehicle_impact_heavy4|KumaWar2|1.00|heavy impact|14
+73920066788279|Ed, edd n' Eddy heavy impact 2|NullPo1nterExcept1on|2.00|heavy impact|15
+90822706961149|Vehicle_Impact_Heavy_2|KumaWar2|1.00|heavy impact|16
+123957311853414|vehicle_impact_heavy2|KumaWar2|1.00|heavy impact|17
+106930903251689|v8_impact_heavy4|Boogerblud|1.00|heavy impact|18
+98104144367102|attack_heavy_impact22|Drokstr5748|1.00|heavy impact|19
+72825720450224|attack_heavy_impact21|Drokstr5748|1.00|heavy impact|20
+91878976864413|attack_heavy_impact19|Drokstr5748|1.00|heavy impact|21
+74688659489068|attack_heavy_impact18|Drokstr5748|1.00|heavy impact|22
+132586077592996|Heavy Impact|lilsebas23|1.00|heavy impact|23
+108084061698269|attack_heavy_impact29|Drokstr5748|0.00|heavy impact|24
+116590680467323|attack_heavy_impact27|Drokstr5748|1.00|heavy impact|25
+76894017342209|Bullet impact Heavy |Choooms4|1.00|heavy impact|26
+85529982379355|attack_heavy_impact20|Drokstr5748|1.00|heavy impact|27
+86665364960659|attack_heavy_impact26|Drokstr5748|1.00|heavy impact|28
+125317016080932|Vehicle_Impact_Heavy_1|KumaWar2|2.00|heavy impact|29
+82980202397447|attack_heavy_impact31|Drokstr5748|0.00|heavy impact|30
+77395684824974|attack_heavy_impact32|Drokstr5748|0.00|heavy impact|31
+139465823110289|attack_heavy_impact28|Drokstr5748|0.00|heavy impact|32
+97920695875884|v8_impact_heavy2|yanggengmianshi|1.00|heavy impact|33
+84664324976455|attack_heavy_impact30|Drokstr5748|0.00|heavy impact|35
+131800672806993|Heavy Impact|PixelBlue15|1.00|heavy impact|36
+96089295052629|Heavy metal impact SFX|pc_gamer2231|2.00|heavy impact|37
+76376648533275|Heavy Impact Wave On Rocks 8|The Noise Nook|2.00|heavy impact|38
+112551887137396|Heavy Impact|Jaoofy|1.00|heavy impact|39
+2561290769|andy_grunt_impact_heavy_02|Guap_Man|1.00|heavy impact|40
+128962076005007|anime punch|NinjaRedBuster2|2.00|anime punch|1
+90957493694295|Anime Nice Punch|TheRobloxBoi1O1|2.00|anime punch|2
+6417943635|Anime Punch|r0lfu|2.00|anime punch|3
+127192183612713|Anime Punch - Sound Effect_[cut_2sec]|A_I30K|2.00|anime punch|4
+139639467201923|anime punch|kennybutters12|2.00|anime punch|5
+93566714934028|Anime Smash Punch Sound Effect(MP3_160K)|ZENITSU_TRT|2.00|anime punch|6
+110336816449628|anime-punch|S3ng123|1.00|anime punch|7
+86850268790165|Anime Punch|Goodguyboy5|2.00|anime punch|8
+120035542393585|Anime Punch|roblox_user_4549174458|2.00|anime punch|9
+87925293690448|Flash_SFX_3|LuneValentine|2.00|anime punch|11
+73163152382471|knight sword throw|Frostbliz789|2.00|anime punch|12
+96973334801749|knight sword throw (2)|Frostbliz789|2.00|anime punch|13
+133057229986188|flash|kmonone|2.00|anime punch|14
+83851824213927|soulwarp|bc_yeet|2.00|anime punch|16
+94780300663545|sis_02|mokou_x0|2.00|anime punch|17
+109735549169421|Hitcancel|Sator1Komeiji|2.00|anime punch|18
+128142382119539|NewSliceV2|yvlgrim|1.00|anime punch|19
+100298041703919|Malzeno Teleport (Short)|Tea_Surplus|1.00|anime punch|21
+82453950959303|hit sfx ult 2|qtvynl|2.00|anime punch|22
+136227226934977|shot|Lunayix|1.00|anime punch|24
+82981498485233|uni blade 2|hibiskitty|1.00|anime punch|25
+92302672018439|ts1|kr1smas_eve|2.00|anime punch|26
+4612383790|ui_count_complete|thienbao2109|2.00|anime punch|27
+111044884172919|Crystal Break|jmlopes08|2.00|anime punch|32
+102991829571794|Crystal Break|jmlopes08|2.00|anime punch|33
+126562434331336|double|burgeuur|2.00|anime punch|34
+85678215548562|Clear Spin - Tetr.io|CloudyGhostyyy|2.00|anime punch|35
+79990613684914|Counter|Nifimekhe|2.00|anime punch|36
+106744281830642|double2|scaredchange|1.00|anime punch|37
+121178597249813|196-S_oramuda_st|oayd|1.00|anime punch|38
+103933534863433|darn sword|morithzfrlol|1.00|anime punch|39
+90986455390895|damage02|Doguin_023|2.00|anime punch|40
+130834059049708|Anime_Baseball_Bat_Hit_Sound_1|toastypagi|1.00|anime hit|1
+8789851536|Anime critical hit|RiceCultured|2.00|anime hit|2
+123464486116204|Anime Bamboo Hit Sound|the zenocks|0.00|anime hit|3
+18845052483|Anime Bamboo Hit|HuyMC64|1.00|anime hit|4
+127603364123445|explosivey scifi 90's anime hit sound|HelpIHaveBeenHackD|1.00|anime hit|5
+132415021799726|third anime hit|erikos58|0.00|anime hit|6
+123414859652273|Anime Fire Hit|AaronZK16_Alt1|2.00|anime hit|7
+82786649807475|MenuSelect.mp3|Teriyaki's Games|2.00|anime hit|8
+86488607363887|Angel_C-Release|secretcodeterminal|2.00|anime hit|13
+88823383255626|[Double-Barrel_SG] (33)|Zee Hood Enviroment|1.00|anime hit|14
+115160927174695|[Double-Barrel_SG]|radiantatheart|1.00|anime hit|15
+93484874237318|[Double-Barrel_SG]|radiantatheart|1.00|anime hit|16
+130671991953096|db_shoot|Tropical Association!|1.00|anime hit|17
+138495465899607|aquaaaaaa|Do Game Studios|1.00|anime hit|18
+98160554396166|[Double-Barrel_SG]|Dvsjesper|1.00|anime hit|19
+4612386227|ui_starbar_impact_2|thienbao2109|2.00|anime hit|21
+111912485125241|C Hitsound|OneFrown|2.00|anime hit|22
+137158819314398|sfxSparkleImpact|G0TH1C11Z|2.00|anime hit|23
+2789426501|Quick_match|thienbao2109|2.00|anime hit|24
+105976828307070|DeadStarBurst|capdelkas|2.00|anime hit|25
+124841393448472|StarBurst|TheBaconHair_745|2.00|anime hit|26
+112670894256968|DeadStarBurst|thisandthatgsngrnmst|2.00|anime hit|27
+122683427036490|AvatarDeadStarBurst|Konto3430|2.00|anime hit|28
+118081777006756|fxcrac|DUIELN1NJ4|2.00|anime hit|29
+4612386064|ui_starbar_impact_1|thienbao2109|2.00|anime hit|30
+122634120952443|snd_board_bossdamage|EndermanPierce|2.00|anime hit|31
+119137294477375|Audio_asgore_monarchsfx|FunnyThingsIsTrue|2.00|anime hit|33
+9045122943|Ghost With The Most - Hit1|Spot On|2.00|anime hit|34
+75613884772817|Bright Bash|RealLunky|1.00|anime hit|35
+131999546232546|Castle Crashers - "sound_magic_king"|Noah’s Buddies|2.00|anime hit|36
+1848254640|Thunder - Hit|Spot On|2.00|anime hit|37
+1801886166|Misc. Noise #3|Everyedit|2.00|anime hit|38
+87561416369452|Undertale Yellow Soul Transformation|DaRuK672|2.00|anime hit|39
+118989332112830|skeleton leave to lobby sfx|kerelluuo|1.00|anime hit|40
+124999100181347|DBZ Super Punch Audio|baconisepic_pro|1.00|super punch|2
+101945766073976|goomba super john punch sound 2|ObitRabbit|1.00|super punch|3
+81353322063665|Super Punch|eltucu05|2.00|super punch|4
+73255358998789|Super punch|Ghuhtbjhfubvu|1.00|super punch|6
+77598969252901|Super Brainz SFX - Punch (bum 2)|GabJesus_Oficial|1.00|super punch|7
+82554633339312|super jump punch
+|NanoViridescence|1.00|super punch|8
+86678264310487|goomba super john punch sound|ObitRabbit|1.00|super punch|9
+96156929169937|Super punch |Bro_pigeon|2.00|super punch|10
+122585496808466|Super Brainz SFX - Punch (bum 1)|GabJesus_Oficial|1.00|super punch|11
+101809133822264|super punch or something ion really knoe|zoioland|1.00|super punch|12
+91521637902957|Super Smash Bros. 64 - Moderate Punch Sound|LudwidTheSecond|1.00|super punch|13
+117593809071520|Super Brainz SFX - Punch (bam 1)|GabJesus_Oficial|0.00|super punch|14
+136704301243577|Super Brainz SFX - Punch (bim 1) |GabJesus_Oficial|0.00|super punch|15
+109531048565515|super punch|LOUCO8123|2.00|super punch|16
+137342901075594|Super Punch|JustOneToad|1.00|super punch|17
+120603944160498|Super Brainz SFX - Punch (bam 2)|GabJesus_Oficial|1.00|super punch|18
+108992753356916|Super Punch|Usercyborgnova789|2.00|super punch|19
+80145116906223|Super Brainz SFX - Punch (bim 2)|GabJesus_Oficial|0.00|super punch|20
+75016199363511|super goblin punch|dans_gguy|2.00|super punch|21
+73563320499768|kath super punch|shybrat|2.00|super punch|22
+93553566180924|super punch 6|SinusKukruza|2.00|super punch|23
+112465292300821|SUPER PUNCH|bastiana2013|0.00|super punch|24
+87206438769326|Gotenks Miracle Super Punch|manual_restart|2.00|super punch|25
+106946746727248|Superman super punch |EY3ZAYA|1.00|super punch|26
+79250961889338|punchh|Juanignacio1123|0.00|super punch|27
+109089678653290|sfx_hit_face_combo_end01|plrsatyt|1.00|super punch|34
+75987122856088|sfx_hit_face_combo_end01|Blawgisnotfunny|1.00|super punch|35
+87947521501759|хит3 1|PISUN_22353|1.00|super punch|36
+95822368399207|sfx_hit_face_combo_end01|LumiyaNikki|1.00|super punch|37
+109316755832781|Punch hit.|x_iifran|1.00|super punch|38
+92225533195636|Katakuri - Power Mochi Punch|Cheeeeeesemaster|1.00|power punch|1
+125932642475962|Katakuri - Power Mochi Punch2|Cheeeeeesemaster|2.00|power punch|2
+100731634624363|power up  punch|creeperana0|2.00|power punch|3
+119858809307757|Glimpse_of_Power_Gut_Punch|Negative1X_X1|2.00|power punch|4
+112532112891013|Little Mac Power Punch Charge|KatsuyaSempai|2.00|power punch|5
+136957089035366|Power-Up Punch|Idkwhatthisaccisbro|2.00|power punch|6
+120982508277043|Glimpse of Power Gut Punch|subscuwu|2.00|power punch|7
+80353830484794|punch8|F2nky|0.00|power punch|8
+119864484349843|dpunch7|222maplee|0.00|power punch|15
+93662867657476|kick2|mostimayuri|0.00|power punch|17
+135448977656112|p-skill-hit-iori (1)|xzphp|0.00|power punch|18
+140326851429056|WOU_blight-barrage-hit_SFX|lcirino4576|0.00|power punch|19
+70603591014206|tpunch17|222maplee|0.00|power punch|21
+91666276228456|punch21|GleonoffG|0.00|power punch|23
+71689527050003|M1s|aarondeminecraft1|0.00|power punch|25
+89459889789312|Gut Punch Alt|F2nky|0.00|power punch|26
+130342359505641|tpunch1|222maplee|0.00|power punch|27
+134239478336854|tpunch21|222maplee|0.00|power punch|28
+106685608076122|rush2fifth|GRISAlLLE|0.00|power punch|30
+110877859670130|rush2first|GRISAlLLE|0.00|power punch|31
+129543289894240|rush2first|Ziggyriggyy|0.00|power punch|32
+81426114710380|sfx_hit_face_hi02|grendelar|0.00|power punch|33
+138878910339586|rush2first|maryue724|0.00|power punch|34
+75638578888623|punch10|loadingscreengaming|0.00|power punch|36
+113585365521788|Jab|F2nky|0.00|power punch|37
+98452404082304|tpunch10|222maplee|0.00|power punch|38
+101916041225872|Punch 1|FantasticFDAdam|0.00|power punch|39
+114637695466966|Kick Hit 1|Generic_Username3510|0.00|power punch|40
+76697996592088|se_bayonetta_hit01|AbstractPHF|0.00|brutal punch|1
+105305174628865|JunHit3|roboloc2200|1.00|brutal punch|2
+114583651368122|s3|Robloxiana8o0e9j3t|1.00|brutal punch|3
+89806114134028|punch11|222maplee|0.00|brutal punch|4
+108946939774998|hit x2|ConeExpierence|1.00|brutal punch|5
+85816536845909|punch3|222maplee|0.00|brutal punch|6
+140139514810063|punch11|GRISAlLLE|0.00|brutal punch|7
+94197481990296|Punch Hit 4 ALT|Generic_Username3510|1.00|brutal punch|8
+78309677994453|Y0FinishingBlow8|Zlompyz|1.00|brutal punch|9
+138252198343732|K_Brawler2|Barreltree|1.00|brutal punch|10
+136418574994417|jun_m1_hit_3_1|onat1456|1.00|brutal punch|11
+89745945306526|jun m1 hit 3 (1)|ConeExpierence|1.00|brutal punch|12
+91278439448706|battle_se_default [3]|EgoBrain7|1.00|brutal punch|13
+74816207125044|battle_se_default#3|MightyTrash39|1.00|brutal punch|14
+138898065721947|2 punch ichiban |PrimaryMachine|1.00|brutal punch|15
+75810154993837|tsmash6|222maplee|1.00|brutal punch|16
+78017550738955|s1|Robloxiana8o0e9j3t|1.00|brutal punch|17
+91546205679450|s4|Robloxiana8o0e9j3t|1.00|brutal punch|19
+131236009186567|hit (4)|TJCruzS|0.00|brutal punch|20
+113828106042161|punch1|GRISAlLLE|1.00|brutal punch|23
+117637832392030|beast light_what (1)|jsdtv6|0.00|brutal punch|29
+135550406796614|tinky tank 2nd m1 hit|loadingscreengaming|1.00|brutal punch|33
+139843914636658|Gojo_Infinity_Blow_2|SoundEffectsRoblox|2.00|brutal punch|34
+74040615631082|beast light_what (3)|jsdtv6|0.00|brutal punch|36
+118549306455628|Hit Light|KATASTR0PHIES|1.00|brutal punch|37
+82101398107117|M1 TWO STUNT|freddyjay7|1.00|brutal punch|38
+107607928594917|beast_light (2)|jsdtv6|1.00|brutal punch|39
+135889878090085|punch10|222maplee|1.00|brutal punch|40
+132606549220927|Gravity knockback|StickBugDistraction|1.00|knockback|1
+116749249835197|SFX_Wukong_Finisher_s05_Knockback_ogg|PyramidNurse|1.00|knockback|2
+72343124033633|Sword_Knockback_attack1|jamber01254|1.00|knockback|3
+96009524582377|knockback hit minecraft|Taracien|0.00|knockback|4
+105393615037097|Soulshatter Knockback|EpiclySlashUrNeck|1.00|knockback|6
+79262015832373|knockback1|adhdpersonified|1.00|knockback|7
+112019694517315|knockback3|RxLF_Gaming|1.00|knockback|8
+131394656880190|Knockback_attack2|ZelKayser|1.00|knockback|9
+129768004660782|super_knockback|badtomsann|1.00|knockback|10
+6981042451|Blowaway Knockback|dgwingnut|2.00|knockback|11
+115931513477019|Knockback Attack (MC)|3lemeNtal_155R|1.00|knockback|12
+85719517209559|M1 Knockback|donysl|1.00|knockback|13
+78923606822926|Knockback_attack2|dozyoreo|1.00|knockback|14
+103430331137011|Red hawk knockback|donysl|2.00|knockback|15
+134382719816607|knockback3|carbsnogg|1.00|knockback|16
+103673836718254|knockback4|matthieuppk|1.00|knockback|17
+125860051540346|knockback hit|SoullessVoyager|1.00|knockback|18
+127677053491701|knockback2|Levent_Ardel|1.00|knockback|19
+111021020669546|Knockbackforcross|goros_pancake|2.00|knockback|20
+118140594565278|knockback2|matthieuppk|1.00|knockback|21
+132223882341645|TDS Banned Brawler Hit Knockback|nogan_2305|1.00|knockback|22
+95652970817323|DBFZ Hit_knockback|Gribonator|2.00|knockback|23
+18950104907|KnockBack|ᔕOᑎIᑕ TᕼE ᕼEᗪGEᕼOG|1.00|knockback|24
+121319753112674|knockback3|adhdpersonified|1.00|knockback|25
+76227242221627|Knockback: "Try Harder" - Killsound|blurry dsi|2.00|knockback|26
+73380126379636|knockback3|matthieuppk|1.00|knockback|27
+104536529336509|Vergil - Knockback|heckertry|1.00|knockback|28
+75921415417147|knockback4|Curlyfrie1234567890|1.00|knockback|29
+136766923944533|crafter knockback4|Runtel1345|1.00|knockback|30
+90230668875655|Knockback_attack1|kalpers_wk|1.00|knockback|31
+126814468640692|crafter knockback3|Runtel1345|1.00|knockback|32
+86943378897178|knockback4|adhdpersonified|1.00|knockback|33
+77252085844550|Knockback_attack3|kalpers_wk|1.00|knockback|34
+118604868468223|knockback4|carbsnogg|1.00|knockback|35
+86052152058416|crafter knockback2|Runtel1345|0.00|knockback|36
+121550044642322|Knockback_attack2|kalpers_wk|1.00|knockback|37
+100173048293044|Cleak Knockback|ItsMrL0CK|1.00|knockback|38
+129800884115385|Knockback|freddyfazbear56324|1.00|knockback|39
+91788197967427|knockback2|carbsnogg|1.00|knockback|40
+77547824779627|I KNOCK YOU UP|CursedIsak|1.00|knock up|1
+122700848740861|ILL KNOCK YOU UP|ion0029|2.00|knock up|2
+110966237687280|Doors The Hotel Ambience Sound 11|BaconHair_Gameing123|1.00|knock up|3
+96012307024790|Doors The Hotel Ambience Sound 4|BaconHair_Gameing123|1.00|knock up|4
+104548727773113|Minecraft Shield-Blocking|Deathnoar|0.00|knock up|5
+115232983172408|tormentor_door_knock|ROOF_0076|2.00|knock up|6
+137593949820770|Eyesaur Footsteps|Chetzalovania|1.00|knock up|7
+70864126196669|FSKY_HL2_physics_plaster_drywall_footstep4_v1|Tabbygabby77|1.00|knock up|8
+9120918199|Wood Knock 5 (SFX)|Pro Sound Effects|2.00|knock up|9
+137937001842543|cardboard_box_impact_soft3|daon2000|0.00|knock up|10
+135325249298081|cardboard_box_impact_hard3|daon2000|0.00|knock up|11
+114988936878685|Doors The Hotel Ambience Sound 5|BaconHair_Gameing123|1.00|knock up|12
+85260125655384|mixkit-knocking-on-a-thick-wooden-door-197|PixelLineup|1.00|knock up|13
+121384432718744|DoorKnock Vexus|hamzashimario1|1.00|knock up|14
+91626117091295|metal3|Creativity1241|1.00|knock up|15
+86799490338432|SE_Knock_WoodDoor|user392328484895443|1.00|knock up|16
+124261163838785|FSKY_HL2_physics_plaster_drywall_footstep2_v1|Tabbygabby77|0.00|knock up|17
+123497288100925|kncoking|FootFungusBungus|2.00|knock up|18
+106775061596399|Decel4|KVERTH|0.00|knock up|19
+107741103361844|sound walk on metal plate-2|mister9967437|1.00|knock up|20
+107070338913559|Luana_Mitxu Passos|DraxynSoulx|2.00|knock up|21
+116140177933689|micha passos|DraxynSoulx|2.00|knock up|22
+97601535276894|passos rashad|fernandoplay9090|2.00|knock up|23
+89746938623207|action_footsteps_plastic fer|fernandoplay9090|2.00|knock up|24
+138461319527579|action_footsteps_plastic|sukyaik|2.00|knock up|25
+73727131594911|tocar-puertas|papa_pejelagarto0801|1.00|knock up|26
+102787458285871|glass land 3|Dima63945|1.00|knock up|27
+9116999077|Mountain Bike Land 6 (SFX)|Pro Sound Effects|1.00|knock up|28
+113014488096749|cardboard_box_impact_hard4|daon2000|0.00|knock up|29
+125940038313958|action_footsteps_plastic_LOUD|DraxynSoulx|2.00|knock up|30
+140376123465288|TOC TOC RAPPZ4|R4 SQUAD|1.00|knock up|31
+105211645449821|16621776051|hhvked|1.00|knock up|32
+96354323226893|Fun game for kids|Ghuhtbjhfubvu|2.00|knock up|33
+77510754611589|Black Souls wood walk sound effect|Sadmad_dab|1.00|knock up|34
+91168254607377|Door Knock|InterTMCH|1.00|knock up|35
+7641312805|Door knocking sound|DevDiederik|1.00|knock up|36
+81895231838705|afh1|Rezixtxc|1.00|knock up|37
+128817477009347|door-knock-screen-door-2_m10pgg4d|timyr15687|1.00|knock up|38
+73156287986989|StationStep|NolikiAlcogoliki123|2.00|knock up|39
+86655262961522|metal_solid_step_run_09|Dima63945|0.00|knock up|40
+12222065|Launching rocket.wav|Roblox|2.00|launcher|1
+134201956270955|Rocket Launcher Explosion (OLD ROBLOX)|ninjadude15893|2.00|launcher|2
+132188255620885|smoke_grenade_launcher|kakeman123|1.00|launcher|3
+100753572745319|rocket launcher fire sfx|feril964|1.00|launcher|4
+115462099844464|Grenade Launcher|H3xQu33n|1.00|launcher|5
+2853035419|Rocket Launcher Fire|Guap_Man|1.00|launcher|6
+109250662480677|missile_launch|TheBaconHair_745|2.00|launcher|7
+123619882242196|rocket_launch|DzmitryGri|1.00|launcher|8
+109515285989353|Poppy Playtime Grabpack Launch 1|ProDoriwinner|1.00|launcher|9
+100747600452749|Rocket launcher Reload Sound Made By Zelgraz|Zelgraz|2.00|launcher|10
+79387335575828|Missile_launch|koctr_top5|1.00|launcher|11
+121306762149693|fireball launch|francis_gif|1.00|launcher|12
+124807383431117|Grenade Launcher Fire|NickySergal|0.00|launcher|13
+332186658|Launch Alarm|The_Sink|2.00|launcher|14
+9120629110|Web Shoot Short Juicy Launch 2 (SFX)|Pro Sound Effects|1.00|launcher|15
+73927669453998|Grenade Launcher SFX|Frostyflossy111|0.00|launcher|16
+79307196411649|Roaring Knight Tracking Sword Launch|pittury|1.00|launcher|17
+135881403766527|Grenade Launcher Reload|NickySergal|2.00|launcher|18
+80568077150111|launch shoot missle idk|SonicYea352|1.00|launcher|19
+125432045038097|Rocket launcher Equip Sound Made By Zelgraz|Zelgraz|1.00|launcher|20
+509177476|SeaRAM missile launch|ZuluCenturion|2.00|launcher|21
+8717291375|Gravity Gun Launch 1|Czlopek|1.00|launcher|22
+124768773389891|169-rocket-pod-launch|WhirlwindRampage|1.00|launcher|23
+84530679244634|roaring knight tracking sword (pre launch)|TaI0nGaminR0bl0x|1.00|launcher|24
+101176984676433|Firework_launch|intdade14|2.00|launcher|25
+101424285640483|DCS F18C RWR - Missile Launched|BIenderFruit|0.00|launcher|26
+137037898921802|ULTRAKILL SRS Cannon Rocket Launcher SFX|ige942|2.00|launcher|27
+135624333916274|Roblox rocket launcher sfx|Capattack123|1.00|launcher|28
+116655212036028|Rocket_launch|TheBaconHair_745|1.00|launcher|29
+133323208996943|Firework Launch 1|slyfrv|2.00|launcher|30
+95736948748942|minecraft-firework-launch|Cybean94|1.00|launcher|31
+114672339046479|Grenade Launcher |coolguyVicaso|1.00|launcher|32
+5649195279|Missile Launch|2124578t9364rg|2.00|launcher|33
+137854175881704|bo1 grenade launcher|Time_4trouble|2.00|launcher|34
+1060176341|half_life_rocket_launch|VicPoweredODST|1.00|launcher|35
+138347676574598|Doom Rocket launch|BendyBoiRBX|1.00|launcher|36
+7129285028|Grenade Launcher Reload Close|RMSTray|1.00|launcher|37
+130909074006591|rocket launcher shoot
+|spritz_239|1.00|launcher|38
+6919791162|smash bros launch|HenHenMan|1.00|launcher|39
+140137259827090|grenade_launcher_shellout|eminelmir20009|0.00|launcher|40
+9125869797|Rock Drops Smashes Impacts Hits Some Rocking (SFX)|Pro Sound Effects|1.00|smash hit|1
+9125869505|Rock Drops Smashes Impacts Hits Some Rocking (SFX)|Pro Sound Effects|2.00|smash hit|2
+107321119653126|finishing-hit-super-smash-bros-ultimate|weter22_0|1.00|smash hit|3
+117033067079633|Smash Bros Hit Sound (MADE FOR FORSAKEN)|vividlyanttt|1.00|smash hit|4
+9125869814|Rock Drops Smashes Impacts Hits Some Rocking (SFX)|Pro Sound Effects|2.00|smash hit|5
+129851957455210|My summer car car smash/hit 4|diman's group|2.00|smash hit|7
+133560402752369|My summer car car smash/hit 3|diman's group|1.00|smash hit|8
+91376758365811|My summer car car smash/hit 2|diman's group|1.00|smash hit|9
+83265001936311|Super smash bros Critical Hit|kikibabyboy|2.00|smash hit|10
+71913844467931|Super Smash Bros. 64 - Moderate Sword Hit Sound|LudwidTheSecond|1.00|smash hit|11
+106598646851411|My summer car car smash/hit 1|diman's group|1.00|smash hit|13
+72310251680599|Volleyball spike smash hit |yinyan161|2.00|smash hit|14
+6324690450|Smash Ultimate heavy hit sound 2|timmyhapp|1.00|smash hit|15
+88103233534691|Smash Ultimate Sword hit M SSBU|MarkapooIsCrazy|1.00|smash hit|16
+87124211489138|hit blast head smash sfx|Axellatic|2.00|smash hit|17
+3509954660|Smash Big Hit Medium|xXmlg_romanXx|1.00|smash hit|18
+3509949417|Smash Big Hit Large|xXmlg_romanXx|2.00|smash hit|19
+71589018126132|Smash a Pumpkin sound sfx2_hit2|RealFuno7|0.00|smash hit|20
+100755871470677|finishing-hit-super-smash-bros-ultimate|Ktw_Squad|1.00|smash hit|21
+3509973055|Smash Final Hit|xXmlg_romanXx|1.00|smash hit|22
+85745022889572|Smash a Pumpkin sound sfx2_hit4|RealFuno7|0.00|smash hit|23
+101832996530237|Smash crit hit|EmilioMarioSans|2.00|smash hit|24
+71671016267652|Super Smash Bros. 64 - Smash Hit Sound|LudwidTheSecond|1.00|smash hit|25
+124515544014140|Smash Hit|NewMrCherik|1.00|smash hit|26
+95728613148112|Smash Hit S|mariokart3911|0.00|smash hit|27
+94544410586868|Smash Ultimate Electric Hit Light SSBU|MarkapooIsCrazy|1.00|smash hit|28
+113410103512894|Smash hit 2|lilsebas23|2.00|smash hit|29
+111489136781849|Hunter_Hit_Smash|Tilted_Laced|1.00|smash hit|30
+120939342937662|Smash a Pumpkin sound sfx2_hit1|RealFuno7|0.00|smash hit|31
+121597871721006|Joker hit smash|lololzbeubzbeub|1.00|smash hit|32
+128736291662871|Terry medium hit smash sfx|L0unce|0.00|smash hit|33
+96576487378168|joker hit smash v2|lololzbeubzbeub|1.00|smash hit|34
+96903176332578|Smash hit|lilsebas23|2.00|smash hit|35
+79652999327746|Smash Hit M|mariokart3911|1.00|smash hit|36
+108833397192064|Smash Flare hit|TheFallenAegis|1.00|smash hit|37
+93111913353941|Kai Guy SMASH HIT Effect (Pilgrammed)|STRBLOXY|2.00|smash hit|38
+84745874435786|Skull Crusher ground 3|Kiwy2021|2.00|smash hit|40
+79899552465132|Body Blow|Tyvantaty|1.00|body blow|1
+117087756621577|FoxBlast2|LooseLipLucyy|2.00|body blow|2
+110322184619793|knockdown|bacon_tjhjgn|2.00|body blow|3
+111116497334458|knockdown v2|bacon_tjhjgn|2.00|body blow|4
+140329340555711|Rubble - Debris - Downslam - Detritus|lorenzosaudiostash|1.00|body blow|5
+90288931463263|Backflip|PeaInThePod30|1.00|body blow|6
+98805370259126|swing_weapon3|thisandthatgsngrnmst|1.00|body blow|7
+85587165518445|swing2|thisandthatgsngrnmst|1.00|body blow|8
+133642252884970|player|Content Slop Inc|2.00|body blow|9
+117684077964367|yuji3|siops1o1|2.00|body blow|10
+82131389361395|heavy woosh|Holtels|2.00|body blow|11
+127520747777934|grass3|MrNub02|1.00|body blow|12
+106342424620029|Wind Up|fla1ro|2.00|body blow|13
+89367266913023|Telekinetic combo 2 sfx|Higherrankcorrect|2.00|body blow|14
+113865037876780|woosh 1|ConeExpierence|1.00|body blow|15
+110060277226520|Brutal Demon Beatdown Whiff|Huevito_ReyALT|2.00|body blow|16
+125473933827561|Manji Startup|Nifimekhe|1.00|body blow|17
+119717738661975|luck dash|FunnyThingsIsTrue|1.00|body blow|18
+76222723604840|footsteps_walk_carpet_3|rileyroo0302|1.00|body blow|19
+117876432046196|se_marth_swing_l|LLamentful|1.00|body blow|20
+120640187964992|hit down|nagia4811|2.00|body blow|21
+87503969456536|18_enmes_cmn_fall|THE AUDIO RESOURCE|1.00|body blow|22
+121595348324159|rstep2|HeProf1|0.00|body blow|23
+9120271740|Truck Seat Impacts 2 (SFX)|Pro Sound Effects|1.00|body blow|24
+121435417686653|ChiFall - MissVariant|QUALLIFE|1.00|body blow|25
+88299952384838|ShieldRushWindup|Star Stream Studio|2.00|body blow|26
+85263922556645|Sekiro_Kick_Impact|FireGuy2228|0.00|body blow|27
+85632125452725|############################|nuber1scerplayrdavid|2.00|body blow|28
+104277440834299|g666_dashground|morganou2030|2.00|body blow|29
+73284736117565|################################|nuber1scerplayrdavid|1.00|body blow|30
+74818885604525|Woosh - Fast - Gust - Wind - Swing - Dash|lorenzosaudiostash|1.00|body blow|31
+102325049581873|M1 Peak|sayveonamirwilliom|1.00|body blow|32
+109927648932090|Wesker dodge|Furyalak95|2.00|body blow|33
+75459632689446|sfx 3|3vil_bruh|2.00|body blow|34
+78533844160318|Hunter's Grasp Throw|zyaeth|2.00|body blow|35
+109811766922228|Aerial woosh|PlatinumMadeOfStar|1.00|body blow|36
+114866244357584|triplestriker|Fade's Group!!!|2.00|body blow|37
+113056565534102|sukuna set up 3|ornkhawmark1234|2.00|body blow|38
+82103625352585|Uncle Samsonite TP|tsuru1ggd|2.00|body blow|39
+105922983119893|Fixed dash sound
+|Beef ゴ|1.00|body blow|40
+89813706331397|erix punch slam|micro_luffy146|2.00|slam punch|1
+5925447743|Shield bash|Proxteus|1.00|slam punch|2
+109950075241030|ScreenRecording_11-01-2026 07-14-32_1 2|littlenoahqt|1.00|slam punch|4
+95930382080594|hit sounds2|sans_underscor9|1.00|slam punch|7
+120501704272010|hitstop1|SAPEQUINHA568|1.00|slam punch|8
+108639592491546|atk_s_02_0|222maplee|1.00|slam punch|9
+114622361908461|rushheavy5|222maplee|1.00|slam punch|10
+84224280478883|atk_s_02_0|GleonoffG|1.00|slam punch|11
+127040495793465|GRAB|GremlinPlayz456|0.00|slam punch|12
+104371952260756|impctkporstk|QUALLIFE|1.00|slam punch|14
+111229063087625|FH Finisher hit|Sco0o0oB|1.00|slam punch|15
+123034170089855|smash3|Windy319|1.00|slam punch|16
+110229458513699|tsmash3|222maplee|1.00|slam punch|17
+136609873759539|m3 hit|sayveonamirwilliom|1.00|slam punch|18
+101185156757136|Audioheavyfist|BLOCKYNOOBLOL51|1.00|slam punch|19
+118926833073476|saitama - Audioheavyfist|lcirino4576|1.00|slam punch|20
+111893577400151|DevilLanceFootSwing|Jank_v|1.00|slam punch|21
+134827438390050|rush heavy (3)|jsdtv6|1.00|slam punch|22
+101797976455327|Bossbird_Longbird_Hori|Foizzle07|1.00|slam punch|23
+106680162403281|judgement2_3|Robloxiann9i8s8h1c|1.00|slam punch|24
+113364714484752|Bossbird_Longbird_Hori|DN_Fhmmai|1.00|slam punch|25
+95423343137892|judgement 3 L. Corp|ANDYOHNE|1.00|slam punch|26
+106839396562387|Bossbird_Longbird_Hori|erikspeed1106|1.00|slam punch|28
+129445181356904|espadazo|HFUHFUSPIFHG|1.00|slam punch|29
+109773468422333|Melty Blood: Lumina - Hit_PunchD|tsbrumati|1.00|slam punch|30
+110559383406024|Hit_PunchD|Xepay|1.00|slam punch|31
+109555890895486|Hero Hunter M1 Hit|Huevito_ReyALT|1.00|slam punch|32
+133366719658075|Hit_Punch4|Shiftdor43|1.00|slam punch|33
+136722407951726|Hit_PunchD|LuneValentine|1.00|slam punch|34
+120012634628749|Hit_PunchD|gatorbyteisfun|1.00|slam punch|40
+112991339829497|knuckles ground punch|303topgabre666|2.00|ground punch|1
+96899708565334|Ground punch|ThatOneBoiLEL|1.00|ground punch|2
+98330897555423|punch2|GRISAlLLE|0.00|ground punch|3
+113207951402694|a4|thisandthatgsngrnmst|0.00|ground punch|5
+6506292904|Blade hit|Gumballixx123|0.00|ground punch|6
+78366304065160|lock_second_hit|GAfggfguf|0.00|ground punch|7
+103675683013240|kickhit2|GRISAlLLE|0.00|ground punch|8
+117169958012416|Spiraling_Storm_Hit|DesiredRequiem|0.00|ground punch|9
+128996387297125|melee_character_fist_plr_07|RYZER_GANG123|1.00|ground punch|10
+113670234271181|melee_character_fist_plr_05|RYZER_GANG123|1.00|ground punch|11
+86606595617536|doc_CC_Punch_Torso_Soft1_2|Elitefrags20mobile|0.00|ground punch|12
+100836459621915|doc_CC_Punch_Torso_Soft1_2|Elitefrags20mobile|0.00|ground punch|13
+127365386941529|battle_se_mine [33]|EgoBrain7|0.00|ground punch|14
+82177000146074|melee_character_fist_plr_08|RYZER_GANG123|1.00|ground punch|15
+121751068879186|Blade hit|yghhehehehgygg|0.00|ground punch|16
+94670292877896|AUT: Grabbed|fnfDani00|0.00|ground punch|17
+114182750768746|受击打 拳头3|alalorrw|0.00|ground punch|18
+125838388011764|body_slam03|CandiedRX1|1.00|ground punch|19
+95049226188395|body_slam03|Agent_A2521|1.00|ground punch|20
+18305696948|punch agent B6|hoanganhviu|1.00|ground punch|21
+97019432447649|hit_body03|sansthepro164|0.00|ground punch|22
+103830470920705|hit_body03|BustaWolfon|0.00|ground punch|23
+85556644444636|rush light (3)|jsdtv6|1.00|ground punch|24
+159504677|Cinematic Punch|Mukar|1.00|ground punch|25
+135338261651355|格挡3|alalorrw|1.00|ground punch|26
+89173266974723|Normal Punch|ColaGuyVerf|1.00|ground punch|27
+116309305821243|Pan Hit|Jaoofy|0.00|ground punch|28
+123767884934088|PillowPunch2|Elitefrags20mobile|1.00|ground punch|29
+93078415655475|格挡2|alalorrw|1.00|ground punch|30
+81961589659645|brawler light (3)|jsdtv6|0.00|ground punch|31
+140637369337231|16621776521|hhvked|0.00|ground punch|32
+136333029798877|RagCom body_medium_impact_hard4|hawker_o|0.00|ground punch|33
+110747531848532|Audio_hit_2_1|Bacon_goodlolpo|1.00|ground punch|34
+95527776691988|hit2|GRISAlLLE|1.00|ground punch|35
+102101784494410|JunHit1|roboloc2200|1.00|ground punch|36
+122302866580182|Audio_hit_2_1|Bacon_goodlolpo|1.00|ground punch|37
+140025518477459|Audio_hit_2_1|whytailsla|1.00|ground punch|38
+128249900286606|boris swipe|amegelsm|1.00|ground punch|39
+109376195176387|cold|Friggmen|1.00|ground punch|40

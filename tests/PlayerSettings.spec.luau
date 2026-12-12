@@ -45,4 +45,12 @@ return {
 		assert(richer and richer.off and richer.off.shake, "a Coins change keeps them")
 		assert(AbilityKit.sanitize(BOOK, { off = "junk" }).off == nil)
 	end,
+	["the music switch is a setting (combat-cinematics plan, the Music control)"] = function()
+		local changed, off = PlayerSettings.set(nil, "music", false)
+		assert(changed and off and off.music == true)
+	end,
+	["the vibration switch is a setting (HUD area 1, plan section 6)"] = function()
+		local changed, off = PlayerSettings.set(nil, "vibration", false)
+		assert(changed and off and off.vibration == true)
+	end,
 }

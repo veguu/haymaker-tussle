@@ -322,3 +322,27 @@ Needed before building: 1, 2, 3, 4, 11. The rest have a default I will follow un
   `design/kits/out/trickster_bomb/first_play_test_real_speed.mp4` (set off near the arena's edge, so the roll left it).
 - Not done: the Roblox library sound search, the real blast from the shortlist, a clean film in mid-arena, and
   judging the bombs' landing and fuses on screen (a client scan could not run in the background).
+
+### Blast fix 1, 2026-12-11 (the owner's "Fix it" on v1; the reviewer had said restart)
+
+- "Only the last blast shows" was not the code: a timer logged all three bangs' effect spots at 10.50, 10.64 and 10.76 s (0.12-0.14 s apart). The v1 film runs at about 7 fps and the first two bangs are small at first; the drawings had loaded (fetch status Success for all six).
+- Fire: glow down (core brightness 2, light emission 0.6; lobes 1.5 and 0.2), colours start at gold instead of white-yellow, four lobes that rise (speed 4-8, lift 8), so it reads orange with dark-red edges instead of a lemon dome.
+- Smoke: the dark smoke drawing (1144) read as black ink on every tint, so it is dropped (and out of VfxLibrary); the smoke is now the torn smoke drawing (335) tinted charcoal (70,66,68) to grey, from 0.25 transparency, raised 3.2 studs so no straight line runs along the floor; the haze comes earlier (0.25 s) and lasts 1.5 s.
+- Arcs 6 to 13 studs, brighter red (190,40,20), so they curl round the fire. Embers bigger (1.1), 16 of them, longer life.
+- Films: blast_fix1_side_real_speed.mp4 (a held side camera, 20 studs off) and blast_fix1_close.png.
+- Still open: the fire is a rounder dome than the reference's lumpy, taller fire; no scorch; the white floor ring still barely reads on the white plaza (shockwaves stay white).
+- Saved with blast fix 1 in it: place version 1118 (owner's "Yes, save").
+
+### Blast fix 2, 2026-12-11 (the open items after fix 1)
+
+- Scorch: VFX Studio 610 "crater-dissolve" (13452217224, 4x4, unused elsewhere), flat on the floor, near-black, 7.5 studs, dissolving over 2 s.
+- Floor ring: a soft dark ring (30,26,26) just under the white shockwave so the reach reads on pale floors; the shockwave stays white.
+- Fire: six lobes (spread 60, rise 10) and a crown of three smaller flames lifting off the top, so it reads lumpy and a little taller; still squat beside the Inferno.
+- Sound: one Dirt Explosion 2 for all three bombs (commit a0f0583).
+- Not filmed yet: the game window was taken by another test (kit Inferno) when I tried; synced to the place by Rojo.
+
+## Fix 2 filmed, two more fixes (2026-12-11)
+
+Filmed in the game at real speed on the snow map and the grass map, with the single Dirt Explosion 2 bang (the raw films were wiped by a Studio restart; the frame sheets are `blast_fix2_snow_close.png`, `blast_fix2_snow_sheet.png` and `blast_fix3_grass_close.png`). Two plain flaws were found and fixed in place. First, a square box showed around the fire for its first tenths of a second: the explosionfire drawing (983) has a solid dark background, and at LightEmission 0.6 it showed. The fire core is now fully additive (emit 1), and the grass film shows no box. Second, the scorch never showed on either floor: its ZOffset of -3 pushed the flat mark 3 studs away from the camera, under the floor. It is now 0.1. That fix is in the code but not filmed yet, because Studio hung starting Play. The grey dot in the middle of the smoke in the snow film is the game's aim dot at the centre of the screen, not part of the effect. The round HUD's bot portraits filled the whole screen during the test (23 ViewportFrames at full-screen size, HT_Round.Portraits); that is outside this piece and went to the backlog.
+
+Filmed after both fixes on the white plaza (`blast_fix3_real_speed.mp4`, sheet `blast_fix3_sheet.png`): no box around the fire, and the dark cracked scorch now shows on the floor under the smoke. Studio's client hitched in that take: the last seconds repeat one frame, so the smoke's fade and the scorch's dissolve can't be judged from it. The first take after a fresh Play showed only black blobs, most likely drawings still loading; the retake was normal.

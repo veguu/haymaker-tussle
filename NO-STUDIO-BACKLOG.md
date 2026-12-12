@@ -9,7 +9,14 @@ How sessions use it:
   two sessions don't take the same one.
 - Tick it when it is finished and add one line saying where the result is.
 - Don't add to "To do" yourself. Put ideas under "Suggested by sessions" and the owner moves the
+- (UI round 2, 2026-12-11) Play-test the new side cluster, Quests, Codes, Shop and emote wheel at 1920x1080, 1280x720 and a phone; free test purchase; redeem HAYMAKER twice.
+- (UI round 2) Make the 4 coin-pack developer products (49/99/199/449 R$) on the owner's word and put their ids in Config/Shop.Packs.
+- (UI round 2) A touch button for the emote wheel on phones (EmoteController.Toggle exists; phones have no T).
+- (UI round 2) Owner to name the release code (stand-in HAYMAKER in src/server/CodesList.luau).
   ones they want.
+- Since 2026-12-11 this is also where every session's follow-ups go (fixes spotted in passing, the
+  next piece, ideas), one line each with the session's name, in place of starting a new session.
+  Studio work may go here too: mark it "(Studio)".
 
 ## To do
 
@@ -17,4 +24,11 @@ How sessions use it:
 
 ## Suggested by sessions
 
+- (Cinematics, 2026-12-11) Sync slices 2-4 into the game place with `tools/sync_guard.py` (CinematicController, UltimateController, RoundEndCinematic, CameraTracksEclipse, RoundService, MapSounds, MenuController, InterimHud, Core/PlayerSettings, new Core/RoundCinema), then a quick round in play: ring-out camera, final two, launch streaks, and listen to the new winner sting and launch wind (neither heard yet), and try the Music switch.
+- (Cinematics) Still unbuilt from `design/combat-cinematics-plan.md`: M1 opening (per-map arena shot + one ready move per kit), both cameras keyed in Blender; the wind and the Music switch are built (2026-12-11).
+- (Trickster bombs session) In a round, the bot portraits in `HT_Round.Portraits` showed at full-screen size (23 ViewportFrames of 1597x584 over the whole view, seen in Play 2026-12-11), so the fight could not be seen. Probably from the HUD fighter-row work; not checked which commit.
+
 ## Done
+
+- Cross Burn (study piece): bodies splined from R6 clips (study/masterclass/out/crossburn/r6_spline.mp4); next per plan 02: rewrite fx_crossburn.py from the markers, scene place, Studio visits for the takes.
+- (ring-out sound session, 2026-12-11) `design/sound_verdicts.json` lost entries twice to two sessions writing it at once (one read an old copy, then wrote it back). Make `verdicts.py` and the round loggers re-read the file and merge just before writing, or keep one file per round.

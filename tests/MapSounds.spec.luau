@@ -51,6 +51,12 @@ return {
 		eq(MapSounds.musicOn("Intermission"), false, "between rounds")
 		eq(MapSounds.musicOn(nil), false, "no round state")
 	end,
+	["musicOn: the lobby's music (when = always) plays in every phase"] = function()
+		eq(MapSounds.musicOn("Intermission", "always"), true, "between rounds")
+		eq(MapSounds.musicOn("Fighting", "always"), true, "fighting")
+		eq(MapSounds.musicOn(nil, "always"), true, "no round state")
+		eq(MapSounds.musicOn("Starting", "fight"), false, "an unknown `when` is the fight rule")
+	end,
 	["bearing: x is 0, z is a quarter turn"] = function()
 		eq(MapSounds.bearing(1, 0), 0, "x")
 		assert(math.abs(MapSounds.bearing(0, 1) - math.pi / 2) < 1e-9, "z")

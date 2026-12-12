@@ -36,12 +36,14 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local Bloodlust = require(ReplicatedStorage.Shared.Core.Bloodlust)
 local Ultimates = require(ReplicatedStorage.Shared.Core.Ultimates)
 local Combatants = require(script.Parent.Parent.Combatants)
+local BotStyles = require(ReplicatedStorage.Shared.Config.BotStyles)
 
 local cfg = GameConfig.Ultimate
 local lust: Bloodlust.Settings = CombatConfig.Bloodlust
 local lustCfg: any = CombatConfig.Bloodlust
 local ROLE_ATTRIBUTE = "HT_Ultimate"
 local FIGHTER_TAG = "HT_Fighter"
+local FILL_ATTRIBUTE = "HT_FillBot" -- a round's fill bot (DummyService): it holds Bloodlust of its own, by its body
 local PUBLISH_SECONDS = 0.25
 
 local UltimateService = Knit.CreateService({
@@ -50,8 +52,10 @@ local UltimateService = Knit.CreateService({
 
 -- My Bloodlust toward each fighter, and the finisher openings I hold (until when), both by the target's body:
 -- a new body is a new fighter, so nothing stale survives a respawn.
-local meters: { [Player]: { [Model]: Bloodlust.Meter } } = {}
-local windows: { [Player]: { [Model]: number } } = {}
+-- The owner is the Player, or a round's fill bot's own body (bot plan section 8: the same rules for a bot).
+type Owner = Instance
+local meters: { [Owner]: { [Model]: Bloodlust.Meter } } = setmetatable({}, { __mode = "k" }) :: any
+local windows: { [Owner]: { [Model]: number } } = setmetatable({}, { __mode = "k" }) :: any
 local sent: { [Player]: string } = {}
 local stateRemote: RemoteEvent? = nil
 -- A bot or dummy being carried through an ultimate: DummyService asks for its pose here.
@@ -61,6 +65,8 @@ export type Carried = {
 	startedAt: number, -- on the shared server clock
 	flightFrom: Vector3?,
 	flightEnd: Vector3,
+	role: string?, -- "attacker" for a bot throwing the ultimate (posed to attackerFree); nil for its target
+	attackerStart: Vector3?,
 }
 local carried: { [Model]: Carried } = setmetatable({}, { __mode = "k" }) :: any
 
@@ -68,9 +74,31 @@ local function weak(): any
 	return setmetatable({}, { __mode = "k" })
 end
 
+-- Who holds Bloodlust for this body: its player, or itself when it is a round's fill bot.
+local function ownerOf(model: Model): Owner?
+	local player = Combatants.playerOf(model)
+	if player then
+		return player
+	end
+	return if model:GetAttribute(FILL_ATTRIBUTE) ~= nil then model else nil
+end
+
+local function isPlayer(owner: Owner): boolean
+	return owner:IsA("Player")
+end
+
+-- The kit an owner wears: a player's, or the bot body's own HT_Kit.
+local function kitOf(owner: Owner): string?
+	if isPlayer(owner) then
+		return Knit.GetService("AbilityService"):KitOf(owner :: Player)
+	end
+	local kit = owner:GetAttribute("HT_Kit")
+	return if typeof(kit) == "string" then kit else nil
+end
+
 -- Free practice on the training grounds: every meter counts as full.
-local function valueToward(player: Player, target: Model, now: number): number
-	if player:GetAttribute("HT_TrainingFree") == true then
+local function valueToward(player: Owner, target: Model, now: number): number
+	if isPlayer(player) and player:GetAttribute("HT_TrainingFree") == true then
 		return lust.Max
 	end
 	local mine = meters[player]
@@ -78,7 +106,10 @@ local function valueToward(player: Player, target: Model, now: number): number
 end
 
 -- Tells the owner where every meter stands, and keeps the badge's two attributes on the highest.
-local function publish(player: Player)
+local function publish(player: Owner)
+	if not isPlayer(player) then
+		return -- a bot has no screen to tell
+	end
 	local now = os.clock()
 	local list = {}
 	local best = 0
@@ -106,7 +137,7 @@ local function publish(player: Player)
 	local key = table.concat(signature, "|")
 	if sent[player] ~= key and stateRemote then
 		sent[player] = key
-		stateRemote:FireClient(player, list)
+		stateRemote:FireClient(player :: Player, list)
 	end
 end
 
@@ -115,9 +146,10 @@ local function busy(model: Model): boolean
 end
 
 --- A hit by `attacker` on `target` worth `amount` Bloodlust (CombatConfig.Bloodlust.SetupGain, LaunchGain or
---- HeavyGain). It fills the attacker's meter toward that target, and no other. Only players have meters.
+--- HeavyGain). It fills the attacker's meter toward that target, and no other. Players and a round's fill bots
+--- have meters.
 function UltimateService:Gain(attacker: Model, target: Model, amount: number)
-	local player = Combatants.playerOf(attacker)
+	local player = ownerOf(attacker)
 	if not player or busy(attacker) or target == attacker then
 		return
 	end
@@ -132,14 +164,14 @@ end
 
 --- This attacker's Bloodlust toward this target right now, 0 to Max.
 function UltimateService:Toward(attacker: Model, target: Model): number
-	local player = Combatants.playerOf(attacker)
+	local player = ownerOf(attacker)
 	return if player then valueToward(player, target, os.clock()) else 0
 end
 
 --- `attacker` just launched `target` this hard (studs/s; math.huge for a slam-down). A launch of at least
 --- OpeningLaunch, with full Bloodlust toward that target, opens the finisher on them.
 function UltimateService:OpenWindow(attacker: Model, target: Model, launch: number)
-	local player = Combatants.playerOf(attacker)
+	local player = ownerOf(attacker)
 	if not player or launch ~= launch or launch < lustCfg.OpeningLaunch then
 		return
 	end
@@ -150,7 +182,7 @@ function UltimateService:OpenWindow(attacker: Model, target: Model, launch: numb
 	if busy(attacker) or busy(target) or not Combatants.isAlive(target) then
 		return
 	end
-	if not Ultimates.timeline(Knit.GetService("AbilityService"):KitOf(player)) then
+	if not Ultimates.timeline(kitOf(player)) then
 		return
 	end
 	local open = windows[player]
@@ -159,8 +191,17 @@ function UltimateService:OpenWindow(attacker: Model, target: Model, launch: numb
 		windows[player] = open
 	end
 	open[target] = now + lustCfg.OpeningSeconds
-	self._window:FireClient(player, target, lustCfg.OpeningSeconds)
-	publish(player)
+	if isPlayer(player) then
+		self._window:FireClient(player :: Player, target, lustCfg.OpeningSeconds)
+		publish(player)
+	else
+		-- A bot always takes its finisher (the owner: "always"), a person's reaction time after the opening.
+		task.delay(BotStyles.Level.ReactionSeconds, function()
+			if self._tryStart then
+				self._tryStart(player, attacker, target)
+			end
+		end)
+	end
 end
 
 --- Is this fighter in an ultimate (either side of it)?
@@ -180,13 +221,13 @@ local function release(model: Model)
 	end
 end
 
-local function start(self: any, player: Player, attacker: Model, target: Model)
+local function start(self: any, player: Owner, attacker: Model, target: Model)
 	local attackerRoot = Combatants.rootOf(attacker)
 	local targetRoot = Combatants.rootOf(target)
 	if not attackerRoot or not targetRoot then
 		return
 	end
-	local kitId = Knit.GetService("AbilityService"):KitOf(player)
+	local kitId = kitOf(player)
 	local line = Ultimates.timeline(kitId)
 	if not line then
 		return
@@ -214,6 +255,17 @@ local function start(self: any, player: Player, attacker: Model, target: Model)
 	target:SetAttribute(ROLE_ATTRIBUTE, "target")
 	-- Whatever the string left on them ends; the timeline holds them now.
 	Knit.GetService("StatusService"):Release(target)
+	-- A bot throwing it is posed by DummyService on the same timeline, as a player's own client poses them.
+	if not Combatants.playerOf(attacker) then
+		carried[attacker] = {
+			line = line,
+			anchor = anchor,
+			startedAt = startedAt,
+			flightEnd = flightEnd,
+			role = "attacker",
+			attackerStart = attackerStart,
+		}
+	end
 	if not Combatants.playerOf(target) then
 		carried[target] = {
 			line = line,
@@ -260,11 +312,8 @@ end
 
 function UltimateService:KnitStart()
 	-- G. The request may name the fighter aimed at; it is only ever a hint. Everything is checked again here.
-	self._request.OnServerEvent:Connect(function(player: Player, wanted: any, ...)
-		if select("#", ...) ~= 0 then
-			return
-		end
-		local attacker = player.Character
+	-- Taking an opening: everything checked again. `wanted` is only a hint (a player's aim, or a bot's target).
+	local function tryStart(player: Owner, attacker: Model?, wanted: any)
 		local attackerRoot = attacker and Combatants.rootOf(attacker)
 		local open = windows[player]
 		if
@@ -311,6 +360,13 @@ function UltimateService:KnitStart()
 		if chosen then
 			start(self, player, attacker, chosen)
 		end
+	end
+	self._tryStart = tryStart
+	self._request.OnServerEvent:Connect(function(player: Player, wanted: any, ...)
+		if select("#", ...) ~= 0 then
+			return
+		end
+		tryStart(player, player.Character, wanted)
 	end)
 
 	-- Fading meters and closing openings are told to their owner a few times a second.

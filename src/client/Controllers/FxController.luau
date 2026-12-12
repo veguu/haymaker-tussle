@@ -26,6 +26,7 @@ local Abilities = require(ReplicatedStorage.Shared.Config.Abilities)
 local AirFx = require(script.Parent.Parent.Fx.AirFx)
 local BeastFx = require(script.Parent.Parent.Fx.BeastFx)
 local BruiserFx = require(script.Parent.Parent.Fx.BruiserFx)
+local BruiserUpFx = require(script.Parent.Parent.Fx.BruiserUpFx)
 local ClashFx = require(script.Parent.Parent.Fx.ClashFx)
 local DashFx = require(script.Parent.Parent.Fx.DashFx)
 local DrawnImpact = require(script.Parent.Parent.Fx.DrawnImpact)
@@ -353,10 +354,13 @@ function FxController:AirPunchGust(character: Model, direction: Vector3)
 end
 
 -- The kit a body is wearing, for the looks a kit gives its ordinary moves (its own punch hit, its own
--- landing). Nil for bots and bodies with no player.
+-- landing): a player's HT_Kit, or a round bot's own. Nil otherwise.
 local function kitOf(character: Model?): string?
 	local player = character and Players:GetPlayerFromCharacter(character)
-	local kit = player and player:GetAttribute("HT_Kit")
+	local kit = if player
+		then player:GetAttribute("HT_Kit")
+		else character
+			and character:GetAttribute("HT_Kit") -- a round's bot wears its kit on its body (DummyService)
 	return if typeof(kit) == "string" then kit else nil
 end
 
@@ -369,12 +373,27 @@ local function hitSound(root: BasePart, strength: number)
 	)
 end
 
+-- A kit's own uppercut that brings its own one landing sound (the Bruiser's, SoundBank bruiser_up_hit), in place
+-- of m1_finish + launch. Nil for every other hit.
+local function ownUpSound(attacker: Model?): string?
+	if kitOf(attacker) ~= "Bruiser" then
+		return nil
+	end
+	local anim = Knit.GetController("AnimController")
+	return if anim:LastSwing(attacker) == "Uppercut" then "bruiser_up_hit" else nil
+end
+
 --- This player's own punch has just met `target` on their own screen: the hit's sound, now. HitBurst is told it was
 --- heard, so the server's word doesn't play it again.
-function FxController:ContactSound(target: Model, strength: number)
+function FxController:ContactSound(target: Model, strength: number, attacker: Model?)
 	local root = target:FindFirstChild("HumanoidRootPart")
 	if root and root:IsA("BasePart") then
-		hitSound(root, strength)
+		local own = ownUpSound(attacker)
+		if own then
+			Sfx.play(own, root, PITCH_VARY)
+		else
+			hitSound(root, strength)
+		end
 	end
 end
 
@@ -384,7 +403,8 @@ function FxController:HitBurst(
 	attacker: Model?,
 	strength: number,
 	tip: Vector3?,
-	heard: boolean?
+	heard: boolean?,
+	soundOnly: boolean? -- the move draws its own hit (a kit's own uppercut): only the sound and the launch smoke
 )
 	local root = target:FindFirstChild("HumanoidRootPart") :: BasePart? -- lihfolk-ignore: findfirstchild-chain (a type cast, nil-checked just below)
 	if not root then
@@ -405,7 +425,7 @@ function FxController:HitBurst(
 	-- The hit itself. An M1 of one of the four kits lands in that kit's own look (Fx/M1/M1Play, on the victim's
 	-- torso); anything else keeps the old punch spark (Fx/PunchHitFx). Cosmetic only: the hit is the same hit.
 	local wears = kitOf(attacker)
-	if not M1Play.hit(target, attacker, strength) then
+	if not soundOnly and not M1Play.hit(target, attacker, strength) then
 		if wears == "Frost" then
 			FrostFx.punch(center, strong)
 		elseif wears == "Inferno" then
@@ -417,12 +437,19 @@ function FxController:HitBurst(
 		end
 	end
 
+	local own = if soundOnly then ownUpSound(attacker) else nil
 	if not heard then
-		hitSound(root, strength)
+		if own then
+			Sfx.play(own, root, PITCH_VARY)
+		else
+			hitSound(root, strength)
+		end
 	end
-	-- a strong hit's launch has its whoosh as well
+	-- a strong hit's launch has its whoosh as well (a kit uppercut's own sound already carries its rush of air)
 	if strong then
-		Sfx.play("launch", root, PITCH_VARY)
+		if not own then
+			Sfx.play("launch", root, PITCH_VARY)
+		end
 		-- Smoke left along the flight path, so a big launch is readable across the arena (Fx/AirFx).
 		AirFx.trail(root, cfg.TrailPuffs * cfg.TrailPuffSeconds)
 	end
@@ -460,7 +487,9 @@ function FxController:BumpPuff(a: Model, b: Model, knock: number?)
 end
 
 --- One of the barrage's punches meeting in the middle of a clash. Small and quick, and only for show.
-function FxController:ClashPulse(a: Model, b: Model)
+--- `quiet`: a later pulse of the same clash; only the first one sounds, and its sound is left to ring (the owner,
+--- 2026-12-11: never match the sound to the combat timings).
+function FxController:ClashPulse(a: Model, b: Model, quiet: boolean?)
 	local rootA = a:FindFirstChild("HumanoidRootPart") :: BasePart? -- lihfolk-ignore: findfirstchild-chain (a type cast, nil-checked just below)
 	local rootB = b:FindFirstChild("HumanoidRootPart") :: BasePart? -- lihfolk-ignore: findfirstchild-chain (a type cast, nil-checked just below)
 	if not rootA or not rootB then
@@ -472,7 +501,9 @@ function FxController:ClashPulse(a: Model, b: Model)
 	local center = middle + jitter * 0.8
 	-- Black hatch, a white-hot spot with green spikes, a small ticked ring (Fx/ClashFx).
 	ClashFx.pulse(center)
-	Sfx.play("bump", rootA, PITCH_VARY)
+	if not quiet then
+		Sfx.play("bump", rootA, PITCH_VARY)
+	end
 end
 
 --- A third party's punch bouncing off a clash: a hard flash where they connected, thrown back at them.
@@ -1457,8 +1488,14 @@ function FxController:KitSwingCancel(character: Model)
 end
 
 --- A kit's attack skill landing on `target` (side = its skill id), in its kit's look, in place of the
---- ordinary hit.
-function FxController:KitHit(target: Model, attacker: Model?, side: string, strength: number)
+--- ordinary hit. `quiet`: a later hit of the same run (Core/SoundBeat), drawn but not sounded.
+function FxController:KitHit(
+	target: Model,
+	attacker: Model?,
+	side: string,
+	strength: number,
+	quiet: boolean?
+)
 	local root = target:FindFirstChild("HumanoidRootPart") :: BasePart? -- lihfolk-ignore: findfirstchild-chain (a type cast, nil-checked just below)
 	if not root then
 		return
@@ -1485,12 +1522,14 @@ function FxController:KitHit(target: Model, attacker: Model?, side: string, stre
 	elseif side == "Backfist" then
 		TricksterFx.hit(root, away)
 	else
-		self:HitBurst(target, attacker, strength)
+		self:HitBurst(target, attacker, strength, nil, quiet)
 		return
 	end
 	-- The same finisher as a string's launching hit (m1_finish), and the launch's whoosh.
-	Sfx.playLayered("m1_finish", root, M1_PITCH_VARY)
-	Sfx.play("launch", root, PITCH_VARY)
+	if not quiet then
+		Sfx.playLayered("m1_finish", root, M1_PITCH_VARY)
+		Sfx.play("launch", root, PITCH_VARY)
+	end
 	-- Smoke left along the flight path, so the throw is readable across the arena.
 	AirFx.trail(root, cfg.TrailPuffs * cfg.TrailPuffSeconds)
 	local mine = Players.LocalPlayer.Character
@@ -1499,11 +1538,34 @@ function FxController:KitHit(target: Model, attacker: Model?, side: string, stre
 	end
 end
 
---- The Uppercut landing on `target`: a column over the ordinary hit (Fx/SkillFx).
-function FxController:UppercutHit(target: Model)
+--- Whether `attacker`'s uppercut has its own look in place of the shared column and the M1 burst (Fx/BruiserUpFx).
+function FxController:OwnUppercut(attacker: Model?): boolean
+	return kitOf(attacker) == "Bruiser"
+end
+
+--- An uppercut's wind-up on `character`, over `windup` seconds: only a kit with its own uppercut shows one.
+function FxController:UppercutWindup(character: Model, windup: number?)
+	if not self:OwnUppercut(character) then
+		return
+	end
+	local root = character:FindFirstChild("HumanoidRootPart")
+	if root and root:IsA("BasePart") then
+		local arm = Knit.GetController("AnimController"):SwingArm(character) :: BasePart?
+		BruiserUpFx.windup(root, arm, windup or GameConfig.Uppercut.Windup)
+	end
+end
+
+--- The Uppercut landing on `target`: a column over the ordinary hit (Fx/SkillFx), or the attacker's kit's own
+--- uppercut (Fx/BruiserUpFx), which replaces the ordinary hit's look as well.
+function FxController:UppercutHit(target: Model, attacker: Model?)
 	local root = target:FindFirstChild("HumanoidRootPart")
 	if root and root:IsA("BasePart") then
-		SkillFx.uppercutHit(root)
+		if self:OwnUppercut(attacker) then
+			local from = attacker and attacker:FindFirstChild("HumanoidRootPart")
+			BruiserUpFx.hit(root, if from and from:IsA("BasePart") then from else nil)
+		else
+			SkillFx.uppercutHit(root)
+		end
 		local mine = Players.LocalPlayer.Character
 		if mine then
 			local myRoot = mine:FindFirstChild("HumanoidRootPart")

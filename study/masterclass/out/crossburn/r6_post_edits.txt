@@ -1,0 +1,6 @@
+rig Target; frame 200; ground L; ground R; move 'Left Arm' x -0.3 body; key all; frame 336; copy all 200; frame 376; copy all 200; frame 383; copy all 200; frame 342; move 'Left Arm' x -0.3 body; key 'Left Arm'
+; rig Target; frame 200; turn 'Left Arm' z -15 body; key 'Left Arm'; frame 336; copy 'Left Arm' 200; frame 376; copy 'Left Arm' 200; frame 383; copy 'Left Arm' 200; frame 342; turn 'Left Arm' z -15 body; key 'Left Arm'
+; rig Fighter; frame 20; copy all 0
+; rig Fighter; frame 56; ground L; ground R; seat L; seat R; key all; frame 160; copy all 56; frame 169; seat L; seat R; key all
+; rig Fighter; frame 172; aim 'Right Arm' -1.6 0.6 -1.6 body; aim 'Left Arm' 1.6 0.8 -1.6 body; key 'Right Arm'; key 'Left Arm'; frame 174; aim 'Right Arm' 2.2 1.3 -2.2 body; aim 'Left Arm' -2.2 1.3 -2.2 body; key 'Right Arm'; key 'Left Arm'; frame 176; aim 'Right Arm' 4 1.5 -0.4 body; aim 'Left Arm' -4 1.5 -0.4 body; key 'Right Arm'; key 'Left Arm'; frame 184; aim 'Right Arm' 4 1.0 1.0 body; aim 'Left Arm' -4 1.0 1.0 body; key 'Right Arm'; key 'Left Arm'
+; rig Fighter; frame 172; aim 'Left Arm' 1.6 0.1 -1.4 body; key 'Left Arm'

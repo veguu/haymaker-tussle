@@ -25816,6 +25816,5376 @@
      "a whoosh 0.23"
     ]
    }
+  },
+  {
+   "id": "sort-ringout1-1",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout1, sound 1: bw_melee_whoosh_hit (Roblox id 103793098478977), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call (a player counted out, heard by all, flat). Owner's note on the round: 'i want it to be more like starry/energetic like super smash bros or like brawl halla'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout/bw_melee_whoosh_hit.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout/bw_melee_whoosh_hit.wav": {
+     "sub": -3.9,
+     "body": -3.8,
+     "lowmid": -9.5,
+     "mid": -14.6,
+     "high": -15.7,
+     "sub_minus_body": -0.1,
+     "body_minus_mid": 10.8,
+     "over_2k_pct": 3.7,
+     "low_tone": -5.8,
+     "crest": 11.4,
+     "seconds": 2.36,
+     "attack_ms": 1040,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 590
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout/bw_melee_whoosh_hit.wav": [
+     "a fire explosion 0.42",
+     "a heavy body blow 0.40",
+     "an explosion 0.36"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout1-2",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout1, sound 2: ax_kaiser_speed_burst (Roblox id 138298931510885), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call (a player counted out, heard by all, flat). Owner's note on the round: 'i want it to be more like starry/energetic like super smash bros or like brawl halla'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout/ax_kaiser_speed_burst.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout/ax_kaiser_speed_burst.wav": {
+     "sub": -4.3,
+     "body": -4.7,
+     "lowmid": -9.6,
+     "mid": -9.2,
+     "high": -12.1,
+     "sub_minus_body": 0.5,
+     "body_minus_mid": 4.5,
+     "over_2k_pct": 10.2,
+     "low_tone": -5.4,
+     "crest": 13.7,
+     "seconds": 1.64,
+     "attack_ms": 185,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 1175
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout/ax_kaiser_speed_burst.wav": [
+     "a fire explosion 0.50",
+     "an explosion 0.42",
+     "a drum 0.30"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout1-3",
+   "date": "2026-12-11",
+   "verdict": "ok",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout1, sound 3: gg_explosion_impact (Roblox id 102723399230332), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call (a player counted out, heard by all, flat). Owner's note on the round: 'i want it to be more like starry/energetic like super smash bros or like brawl halla'",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout/gg_explosion_impact.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout/gg_explosion_impact.wav": {
+     "sub": -4.2,
+     "body": -5.2,
+     "lowmid": -9.9,
+     "mid": -9.2,
+     "high": -10.3,
+     "sub_minus_body": 1.1,
+     "body_minus_mid": 4.0,
+     "over_2k_pct": 14.1,
+     "low_tone": -5.9,
+     "crest": 15.7,
+     "seconds": 1.95,
+     "attack_ms": 85,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 75
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout/gg_explosion_impact.wav": [
+     "an explosion 0.45",
+     "a fire explosion 0.41",
+     "a deep boom 0.24"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout1-4",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout1, sound 4: ax_double_impact_uppercut (Roblox id 99660879334216), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call (a player counted out, heard by all, flat). Owner's note on the round: 'i want it to be more like starry/energetic like super smash bros or like brawl halla'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout/ax_double_impact_uppercut.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout/ax_double_impact_uppercut.wav": {
+     "sub": -2.6,
+     "body": -6.0,
+     "lowmid": -11.7,
+     "mid": -12.0,
+     "high": -11.8,
+     "sub_minus_body": 3.4,
+     "body_minus_mid": 6.0,
+     "over_2k_pct": 9.0,
+     "low_tone": -7.0,
+     "crest": 12.8,
+     "seconds": 3.03,
+     "attack_ms": 1045,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 970
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout/ax_double_impact_uppercut.wav": [
+     "a fire explosion 0.55",
+     "an explosion 0.50",
+     "a deep boom 0.26"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout1-5",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout1, sound 5: pse_rake_whoosh_slow7 (Roblox id 9118039306), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call (a player counted out, heard by all, flat). Owner's note on the round: 'i want it to be more like starry/energetic like super smash bros or like brawl halla'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout/pse_rake_whoosh_slow7.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout/pse_rake_whoosh_slow7.wav": {
+     "sub": -10.5,
+     "body": -6.2,
+     "lowmid": -1.9,
+     "mid": -17.1,
+     "high": -32.8,
+     "sub_minus_body": -4.3,
+     "body_minus_mid": 11.0,
+     "over_2k_pct": 0.3,
+     "low_tone": -7.9,
+     "crest": 21.0,
+     "seconds": 1.59,
+     "attack_ms": 550,
+     "lows_peak_after_ms": -5,
+     "lows_last_ms": 120
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout/pse_rake_whoosh_slow7.wav": [
+     "a whoosh 0.38",
+     "a punch 0.18",
+     "scratching 0.17"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout1-6",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout1, sound 6: short_bassy_explosion (Roblox id 74540927621079), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call (a player counted out, heard by all, flat). Owner's note on the round: 'i want it to be more like starry/energetic like super smash bros or like brawl halla'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout/short_bassy_explosion.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout/short_bassy_explosion.wav": {
+     "sub": -1.4,
+     "body": -10.2,
+     "lowmid": -8.5,
+     "mid": -15.3,
+     "high": -17.9,
+     "sub_minus_body": 8.8,
+     "body_minus_mid": 5.0,
+     "over_2k_pct": 2.7,
+     "low_tone": -10.6,
+     "crest": 14.0,
+     "seconds": 1.4,
+     "attack_ms": 40,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 90
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout/short_bassy_explosion.wav": [
+     "an explosion 0.48",
+     "a punch 0.46",
+     "a fire explosion 0.44"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout1-7",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout1, sound 7: gg_energy_explosion (Roblox id 140726534248280), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call (a player counted out, heard by all, flat). Owner's note on the round: 'i want it to be more like starry/energetic like super smash bros or like brawl halla'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout/gg_energy_explosion.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout/gg_energy_explosion.wav": {
+     "sub": -2.4,
+     "body": -5.5,
+     "lowmid": -11.0,
+     "mid": -14.2,
+     "high": -15.7,
+     "sub_minus_body": 3.0,
+     "body_minus_mid": 8.8,
+     "over_2k_pct": 3.8,
+     "low_tone": -7.1,
+     "crest": 14.1,
+     "seconds": 2.38,
+     "attack_ms": 45,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 160
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout/gg_energy_explosion.wav": [
+     "a fire explosion 0.52",
+     "an explosion 0.51",
+     "a deep boom 0.32"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout1-8",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout1, sound 8: pse_subwoofer_boom (Roblox id 9126009589), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call (a player counted out, heard by all, flat). Owner's note on the round: 'i want it to be more like starry/energetic like super smash bros or like brawl halla'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout/pse_subwoofer_boom.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout/pse_subwoofer_boom.wav": {
+     "sub": -1.0,
+     "body": -7.2,
+     "lowmid": -19.4,
+     "mid": -33.0,
+     "high": -69.6,
+     "sub_minus_body": 6.3,
+     "body_minus_mid": 25.7,
+     "over_2k_pct": 0.0,
+     "low_tone": -14.5,
+     "crest": 11.9,
+     "seconds": 1.72,
+     "attack_ms": 415,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 745
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout/pse_subwoofer_boom.wav": [
+     "a deep boom 0.50",
+     "a drum 0.42",
+     "an explosion 0.26"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout1-9",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout1, sound 9: crowd_gasp (Roblox id 114139134420967), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call (a player counted out, heard by all, flat). Owner's note on the round: 'i want it to be more like starry/energetic like super smash bros or like brawl halla'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout/crowd_gasp.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout/crowd_gasp.wav": {
+     "sub": -33.3,
+     "body": -8.5,
+     "lowmid": -1.3,
+     "mid": -9.4,
+     "high": -21.2,
+     "sub_minus_body": -24.8,
+     "body_minus_mid": 0.9,
+     "over_2k_pct": 1.2,
+     "low_tone": -7.4,
+     "crest": 18.3,
+     "seconds": 3.52,
+     "attack_ms": 805,
+     "lows_peak_after_ms": 15,
+     "lows_last_ms": 605
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout/crowd_gasp.wav": [
+     "a whoosh 0.08",
+     "a heavy body blow 0.07",
+     "a fire explosion 0.07"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout1-10",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout1, sound 10: crowd_ooh_sitcom (Roblox id 129780458701452), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call (a player counted out, heard by all, flat). Owner's note on the round: 'i want it to be more like starry/energetic like super smash bros or like brawl halla'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout/crowd_ooh_sitcom.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout/crowd_ooh_sitcom.wav": {
+     "sub": -34.8,
+     "body": -10.8,
+     "lowmid": -0.5,
+     "mid": -14.7,
+     "high": -27.2,
+     "sub_minus_body": -23.9,
+     "body_minus_mid": 3.8,
+     "over_2k_pct": 0.3,
+     "low_tone": -10.1,
+     "crest": 13.5,
+     "seconds": 1.88,
+     "attack_ms": 590,
+     "lows_peak_after_ms": 675,
+     "lows_last_ms": 405
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout/crowd_ooh_sitcom.wav": [
+     "a drum 0.07",
+     "a whoosh 0.06",
+     "a heavy body blow 0.05"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout1-11",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout1, sound 11: pse_whoosh_boom_rev2 (Roblox id 9120704341), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call (a player counted out, heard by all, flat). Owner's note on the round: 'i want it to be more like starry/energetic like super smash bros or like brawl halla'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout/pse_whoosh_boom_rev2.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout/pse_whoosh_boom_rev2.wav": {
+     "sub": -0.6,
+     "body": -18.0,
+     "lowmid": -9.6,
+     "mid": -23.2,
+     "high": -32.3,
+     "sub_minus_body": 17.4,
+     "body_minus_mid": 5.3,
+     "over_2k_pct": 0.2,
+     "low_tone": -23.9,
+     "crest": 14.7,
+     "seconds": 1.93,
+     "attack_ms": 15,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 820
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout/pse_whoosh_boom_rev2.wav": [
+     "a drum 0.44",
+     "a punch 0.24",
+     "a musical note 0.22"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout1-12",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout1, sound 12: pse_boom_thump_crunch (Roblox id 9113551983), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call (a player counted out, heard by all, flat). Owner's note on the round: 'i want it to be more like starry/energetic like super smash bros or like brawl halla'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout/pse_boom_thump_crunch.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout/pse_boom_thump_crunch.wav": {
+     "sub": -0.3,
+     "body": -11.9,
+     "lowmid": -20.0,
+     "mid": -39.0,
+     "high": -46.9,
+     "sub_minus_body": 11.5,
+     "body_minus_mid": 27.1,
+     "over_2k_pct": 0.0,
+     "low_tone": -17.6,
+     "crest": 10.6,
+     "seconds": 1.13,
+     "attack_ms": 20,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 455
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout/pse_boom_thump_crunch.wav": [
+     "a drum 0.44",
+     "a deep boom 0.33",
+     "a punch 0.29"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout1-13",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout1, sound 13: gg_debris_explosion (Roblox id 120212342534790), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call (a player counted out, heard by all, flat). Owner's note on the round: 'i want it to be more like starry/energetic like super smash bros or like brawl halla'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout/gg_debris_explosion.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout/gg_debris_explosion.wav": {
+     "sub": -1.3,
+     "body": -7.6,
+     "lowmid": -12.2,
+     "mid": -17.4,
+     "high": -21.1,
+     "sub_minus_body": 6.2,
+     "body_minus_mid": 9.8,
+     "over_2k_pct": 1.2,
+     "low_tone": -9.2,
+     "crest": 9.1,
+     "seconds": 2.71,
+     "attack_ms": 260,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 695
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout/gg_debris_explosion.wav": [
+     "a fire explosion 0.51",
+     "an explosion 0.44",
+     "a deep boom 0.33"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout1-14",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout1, sound 14: deathblow (Roblox id 71087933684155), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call (a player counted out, heard by all, flat). Owner's note on the round: 'i want it to be more like starry/energetic like super smash bros or like brawl halla'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout/deathblow.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout/deathblow.wav": {
+     "sub": -2.0,
+     "body": -5.5,
+     "lowmid": -11.5,
+     "mid": -18.6,
+     "high": -24.0,
+     "sub_minus_body": 3.5,
+     "body_minus_mid": 13.1,
+     "over_2k_pct": 0.7,
+     "low_tone": -7.3,
+     "crest": 14.2,
+     "seconds": 1.89,
+     "attack_ms": 90,
+     "lows_peak_after_ms": 200,
+     "lows_last_ms": 465
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout/deathblow.wav": [
+     "a deep boom 0.40",
+     "an explosion 0.39",
+     "a fire explosion 0.39"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout1-15",
+   "date": "2026-12-11",
+   "verdict": "ok",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout1, sound 15: gg_shockwave_impact2 (Roblox id 89334239186778), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call (a player counted out, heard by all, flat). Owner's note on the round: 'i want it to be more like starry/energetic like super smash bros or like brawl halla'",
+   "words": "ok (best)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout/gg_shockwave_impact2.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout/gg_shockwave_impact2.wav": {
+     "sub": -2.9,
+     "body": -7.7,
+     "lowmid": -9.1,
+     "mid": -8.6,
+     "high": -12.8,
+     "sub_minus_body": 4.8,
+     "body_minus_mid": 0.9,
+     "over_2k_pct": 11.0,
+     "low_tone": -6.5,
+     "crest": 14.5,
+     "seconds": 1.58,
+     "attack_ms": 40,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 315
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout/gg_shockwave_impact2.wav": [
+     "a fire explosion 0.37",
+     "an explosion 0.36",
+     "a punch 0.29"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout1-16",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout1, sound 16: pse_gong_whoosh5 (Roblox id 9114631628), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call (a player counted out, heard by all, flat). Owner's note on the round: 'i want it to be more like starry/energetic like super smash bros or like brawl halla'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout/pse_gong_whoosh5.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout/pse_gong_whoosh5.wav": {
+     "sub": -20.9,
+     "body": -6.4,
+     "lowmid": -3.1,
+     "mid": -5.7,
+     "high": -24.4,
+     "sub_minus_body": -14.5,
+     "body_minus_mid": -0.7,
+     "over_2k_pct": 3.7,
+     "low_tone": -4.6,
+     "crest": 13.6,
+     "seconds": 2.78,
+     "attack_ms": 940,
+     "lows_peak_after_ms": 410,
+     "lows_last_ms": 275
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout/pse_gong_whoosh5.wav": [
+     "an explosion 0.40",
+     "a fire explosion 0.38",
+     "a deep boom 0.30"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout1-17",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout1, sound 17: cinematic_impact_boom (Roblox id 119977062667102), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call (a player counted out, heard by all, flat). Owner's note on the round: 'i want it to be more like starry/energetic like super smash bros or like brawl halla'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout/cinematic_impact_boom.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout/cinematic_impact_boom.wav": {
+     "sub": -0.4,
+     "body": -11.7,
+     "lowmid": -17.7,
+     "mid": -26.8,
+     "high": -42.3,
+     "sub_minus_body": 11.3,
+     "body_minus_mid": 15.1,
+     "over_2k_pct": 0.0,
+     "low_tone": -32.7,
+     "crest": 9.2,
+     "seconds": 2.4,
+     "attack_ms": 800,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 705
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout/cinematic_impact_boom.wav": [
+     "a drum 0.35",
+     "a punch 0.25",
+     "a deep boom 0.20"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout1-18",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout1, sound 18: blade_falling_fast_whoosh (Roblox id 102171486321955), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call (a player counted out, heard by all, flat). Owner's note on the round: 'i want it to be more like starry/energetic like super smash bros or like brawl halla'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout/blade_falling_fast_whoosh.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout/blade_falling_fast_whoosh.wav": {
+     "sub": -5.0,
+     "body": -7.1,
+     "lowmid": -6.7,
+     "mid": -6.6,
+     "high": -12.6,
+     "sub_minus_body": 2.1,
+     "body_minus_mid": -0.5,
+     "over_2k_pct": 12.0,
+     "low_tone": -4.1,
+     "crest": 13.6,
+     "seconds": 0.28,
+     "attack_ms": 155,
+     "lows_peak_after_ms": -25,
+     "lows_last_ms": 100
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout/blade_falling_fast_whoosh.wav": [
+     "a punch 0.35",
+     "a heavy body blow 0.29",
+     "a whoosh 0.29"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout1-19",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout1, sound 19: apm_deep_boom01 (Roblox id 1837830192), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call (a player counted out, heard by all, flat). Owner's note on the round: 'i want it to be more like starry/energetic like super smash bros or like brawl halla'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout/apm_deep_boom01.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout/apm_deep_boom01.wav": {
+     "sub": -1.5,
+     "body": -5.8,
+     "lowmid": -16.3,
+     "mid": -19.6,
+     "high": -30.3,
+     "sub_minus_body": 4.2,
+     "body_minus_mid": 13.8,
+     "over_2k_pct": 0.3,
+     "low_tone": -11.1,
+     "crest": 13.4,
+     "seconds": 2.8,
+     "attack_ms": 1280,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 350
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout/apm_deep_boom01.wav": [
+     "a deep boom 0.52",
+     "a drum 0.49",
+     "an explosion 0.41"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout1-20",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout1, sound 20: elimination_sound (Roblox id 77447940073777), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call (a player counted out, heard by all, flat). Owner's note on the round: 'i want it to be more like starry/energetic like super smash bros or like brawl halla'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout/elimination_sound.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout/elimination_sound.wav": {
+     "sub": -13.7,
+     "body": -1.6,
+     "lowmid": -14.0,
+     "mid": -13.5,
+     "high": -7.2,
+     "sub_minus_body": -12.0,
+     "body_minus_mid": 11.9,
+     "over_2k_pct": 20.5,
+     "low_tone": -12.4,
+     "crest": 15.9,
+     "seconds": 1.65,
+     "attack_ms": 60,
+     "lows_peak_after_ms": 1020,
+     "lows_last_ms": 310
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout/elimination_sound.wav": [
+     "an electric zap 0.35",
+     "ice or glass cracking 0.13",
+     "a punch 0.09"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout1-21",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout1, sound 21: daily_deep_impact_boom (Roblox id 94978851787238), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call (a player counted out, heard by all, flat). Owner's note on the round: 'i want it to be more like starry/energetic like super smash bros or like brawl halla'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout/daily_deep_impact_boom.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout/daily_deep_impact_boom.wav": {
+     "sub": -0.1,
+     "body": -17.5,
+     "lowmid": -22.7,
+     "mid": -22.9,
+     "high": -32.9,
+     "sub_minus_body": 17.4,
+     "body_minus_mid": 5.4,
+     "over_2k_pct": 0.2,
+     "low_tone": -23.9,
+     "crest": 14.9,
+     "seconds": 1.8,
+     "attack_ms": 15,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 820
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout/daily_deep_impact_boom.wav": [
+     "a drum 0.46",
+     "a deep boom 0.28",
+     "a punch 0.20"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout1-22",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout1, sound 22: pse_boom_distant2 (Roblox id 9125402735), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call (a player counted out, heard by all, flat). Owner's note on the round: 'i want it to be more like starry/energetic like super smash bros or like brawl halla'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout/pse_boom_distant2.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout/pse_boom_distant2.wav": {
+     "sub": -0.7,
+     "body": -10.2,
+     "lowmid": -14.1,
+     "mid": -17.9,
+     "high": -23.5,
+     "sub_minus_body": 9.4,
+     "body_minus_mid": 7.8,
+     "over_2k_pct": 0.8,
+     "low_tone": -22.4,
+     "crest": 11.1,
+     "seconds": 2.4,
+     "attack_ms": 955,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 460
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout/pse_boom_distant2.wav": [
+     "a drum 0.48",
+     "a punch 0.42",
+     "a whoosh 0.32"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout1-23",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout1, sound 23: pse_whoosh_boom_rev1 (Roblox id 9120704346), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call (a player counted out, heard by all, flat). Owner's note on the round: 'i want it to be more like starry/energetic like super smash bros or like brawl halla'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout/pse_whoosh_boom_rev1.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout/pse_whoosh_boom_rev1.wav": {
+     "sub": -0.2,
+     "body": -13.0,
+     "lowmid": -31.0,
+     "mid": -35.4,
+     "high": -44.7,
+     "sub_minus_body": 12.8,
+     "body_minus_mid": 22.4,
+     "over_2k_pct": 0.0,
+     "low_tone": -19.0,
+     "crest": 15.2,
+     "seconds": 1.15,
+     "attack_ms": 40,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 360
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout/pse_whoosh_boom_rev1.wav": [
+     "a drum 0.49",
+     "a deep boom 0.45",
+     "a fire explosion 0.45"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout1-24",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout1, sound 24: pse_boom_thump_rumble (Roblox id 9113552058), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call (a player counted out, heard by all, flat). Owner's note on the round: 'i want it to be more like starry/energetic like super smash bros or like brawl halla'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout/pse_boom_thump_rumble.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout/pse_boom_thump_rumble.wav": {
+     "sub": -1.0,
+     "body": -7.2,
+     "lowmid": -19.4,
+     "mid": -33.1,
+     "high": -69.1,
+     "sub_minus_body": 6.3,
+     "body_minus_mid": 25.9,
+     "over_2k_pct": 0.0,
+     "low_tone": -14.4,
+     "crest": 14.9,
+     "seconds": 3.59,
+     "attack_ms": 415,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 745
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout/pse_boom_thump_rumble.wav": [
+     "a deep boom 0.60",
+     "a drum 0.59",
+     "a fire explosion 0.39"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout1-25",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout1, sound 25: gg_wind_burst_heavy_shock (Roblox id 133639929570919), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call (a player counted out, heard by all, flat). Owner's note on the round: 'i want it to be more like starry/energetic like super smash bros or like brawl halla'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout/gg_wind_burst_heavy_shock.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout/gg_wind_burst_heavy_shock.wav": {
+     "sub": -2.9,
+     "body": -4.5,
+     "lowmid": -10.9,
+     "mid": -15.7,
+     "high": -15.9,
+     "sub_minus_body": 1.7,
+     "body_minus_mid": 11.1,
+     "over_2k_pct": 3.6,
+     "low_tone": -5.4,
+     "crest": 16.1,
+     "seconds": 3.45,
+     "attack_ms": 405,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 235
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout/gg_wind_burst_heavy_shock.wav": [
+     "a fire explosion 0.51",
+     "an explosion 0.50",
+     "a deep boom 0.29"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout1-26",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout1, sound 26: gg_shockwave_impact (Roblox id 110755540328538), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call (a player counted out, heard by all, flat). Owner's note on the round: 'i want it to be more like starry/energetic like super smash bros or like brawl halla'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout/gg_shockwave_impact.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout/gg_shockwave_impact.wav": {
+     "sub": -1.4,
+     "body": -6.3,
+     "lowmid": -14.4,
+     "mid": -20.7,
+     "high": -26.9,
+     "sub_minus_body": 4.9,
+     "body_minus_mid": 14.4,
+     "over_2k_pct": 0.5,
+     "low_tone": -8.8,
+     "crest": 12.8,
+     "seconds": 1.32,
+     "attack_ms": 245,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 10
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout/gg_shockwave_impact.wav": [
+     "a fire explosion 0.56",
+     "an explosion 0.48",
+     "a deep boom 0.33"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout1-27",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout1, sound 27: boom_catch_whoosh (Roblox id 71567399603444), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call (a player counted out, heard by all, flat). Owner's note on the round: 'i want it to be more like starry/energetic like super smash bros or like brawl halla'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout/boom_catch_whoosh.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout/boom_catch_whoosh.wav": {
+     "sub": -2.0,
+     "body": -9.1,
+     "lowmid": -7.1,
+     "mid": -14.0,
+     "high": -26.1,
+     "sub_minus_body": 7.1,
+     "body_minus_mid": 4.9,
+     "over_2k_pct": 0.5,
+     "low_tone": -7.0,
+     "crest": 15.5,
+     "seconds": 3.37,
+     "attack_ms": 75,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 415
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout/boom_catch_whoosh.wav": [
+     "an explosion 0.55",
+     "a fire explosion 0.50",
+     "a deep boom 0.44"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout1-28",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout1, sound 28: apm_deep_boom13 (Roblox id 1837830278), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call (a player counted out, heard by all, flat). Owner's note on the round: 'i want it to be more like starry/energetic like super smash bros or like brawl halla'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout/apm_deep_boom13.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout/apm_deep_boom13.wav": {
+     "sub": -3.7,
+     "body": -3.3,
+     "lowmid": -11.2,
+     "mid": -16.3,
+     "high": -26.9,
+     "sub_minus_body": -0.4,
+     "body_minus_mid": 13.1,
+     "over_2k_pct": 0.7,
+     "low_tone": -6.1,
+     "crest": 16.6,
+     "seconds": 3.11,
+     "attack_ms": 30,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 1285
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout/apm_deep_boom13.wav": [
+     "a drum 0.51",
+     "a deep boom 0.48",
+     "an explosion 0.40"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout1-29",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout1, sound 29: bw_melee_08whoosh (Roblox id 96946079301469), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call (a player counted out, heard by all, flat). Owner's note on the round: 'i want it to be more like starry/energetic like super smash bros or like brawl halla'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout/bw_melee_08whoosh.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout/bw_melee_08whoosh.wav": {
+     "sub": -2.9,
+     "body": -4.6,
+     "lowmid": -10.9,
+     "mid": -13.7,
+     "high": -17.9,
+     "sub_minus_body": 1.8,
+     "body_minus_mid": 9.1,
+     "over_2k_pct": 2.8,
+     "low_tone": -7.9,
+     "crest": 12.4,
+     "seconds": 1.56,
+     "attack_ms": 765,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 410
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout/bw_melee_08whoosh.wav": [
+     "a heavy body blow 0.46",
+     "a fire explosion 0.41",
+     "a punch 0.37"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout1-30",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout1, sound 30: universfield_impact_boom (Roblox id 127773567218772), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call (a player counted out, heard by all, flat). Owner's note on the round: 'i want it to be more like starry/energetic like super smash bros or like brawl halla'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout/universfield_impact_boom.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout/universfield_impact_boom.wav": {
+     "sub": -0.4,
+     "body": -11.7,
+     "lowmid": -17.7,
+     "mid": -26.8,
+     "high": -42.3,
+     "sub_minus_body": 11.3,
+     "body_minus_mid": 15.1,
+     "over_2k_pct": 0.0,
+     "low_tone": -32.7,
+     "crest": 9.2,
+     "seconds": 2.4,
+     "attack_ms": 800,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 705
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout/universfield_impact_boom.wav": [
+     "a drum 0.35",
+     "a punch 0.24",
+     "a deep boom 0.20"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout1-31",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout1, sound 31: fp_melee_impt_ring_out03 (Roblox id 80925432176486), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call (a player counted out, heard by all, flat). Owner's note on the round: 'i want it to be more like starry/energetic like super smash bros or like brawl halla'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout/fp_melee_impt_ring_out03.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout/fp_melee_impt_ring_out03.wav": {
+     "sub": -2.3,
+     "body": -8.3,
+     "lowmid": -10.7,
+     "mid": -10.2,
+     "high": -11.0,
+     "sub_minus_body": 6.0,
+     "body_minus_mid": 2.0,
+     "over_2k_pct": 10.4,
+     "low_tone": -10.4,
+     "crest": 15.7,
+     "seconds": 2.22,
+     "attack_ms": 430,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 650
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout/fp_melee_impt_ring_out03.wav": [
+     "a punch 0.43",
+     "a drum 0.37",
+     "an explosion 0.34"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout1-32",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout1, sound 32: pse_deep_reverb_booms (Roblox id 9125484367), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call (a player counted out, heard by all, flat). Owner's note on the round: 'i want it to be more like starry/energetic like super smash bros or like brawl halla'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout/pse_deep_reverb_booms.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout/pse_deep_reverb_booms.wav": {
+     "sub": -0.3,
+     "body": -11.7,
+     "lowmid": -28.3,
+     "mid": -42.1,
+     "high": -59.4,
+     "sub_minus_body": 11.3,
+     "body_minus_mid": 30.5,
+     "over_2k_pct": 0.0,
+     "low_tone": -17.8,
+     "crest": 17.8,
+     "seconds": 3.65,
+     "attack_ms": 85,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 105
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout/pse_deep_reverb_booms.wav": [
+     "a deep boom 0.63",
+     "a fire explosion 0.47",
+     "a drum 0.45"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout1-33",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout1, sound 33: gg_shockwave_burst (Roblox id 113285113773524), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call (a player counted out, heard by all, flat). Owner's note on the round: 'i want it to be more like starry/energetic like super smash bros or like brawl halla'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout/gg_shockwave_burst.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout/gg_shockwave_burst.wav": {
+     "sub": -1.8,
+     "body": -6.2,
+     "lowmid": -14.0,
+     "mid": -17.3,
+     "high": -14.5,
+     "sub_minus_body": 4.4,
+     "body_minus_mid": 11.1,
+     "over_2k_pct": 4.2,
+     "low_tone": -8.1,
+     "crest": 16.0,
+     "seconds": 2.77,
+     "attack_ms": 235,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 570
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout/gg_shockwave_burst.wav": [
+     "a fire explosion 0.53",
+     "an explosion 0.47",
+     "a deep boom 0.32"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout1-34",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout1, sound 34: explosion_blast_impact_boom (Roblox id 138533090376585), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call (a player counted out, heard by all, flat). Owner's note on the round: 'i want it to be more like starry/energetic like super smash bros or like brawl halla'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout/explosion_blast_impact_boom.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout/explosion_blast_impact_boom.wav": {
+     "sub": -1.7,
+     "body": -6.8,
+     "lowmid": -11.9,
+     "mid": -15.1,
+     "high": -16.7,
+     "sub_minus_body": 5.1,
+     "body_minus_mid": 8.3,
+     "over_2k_pct": 3.1,
+     "low_tone": -8.9,
+     "crest": 18.4,
+     "seconds": 2.53,
+     "attack_ms": 140,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 170
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout/explosion_blast_impact_boom.wav": [
+     "a fire explosion 0.48",
+     "an explosion 0.41",
+     "a deep boom 0.35"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout1-35",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout1, sound 35: apm_deep_boom12 (Roblox id 1837830263), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call (a player counted out, heard by all, flat). Owner's note on the round: 'i want it to be more like starry/energetic like super smash bros or like brawl halla'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout/apm_deep_boom12.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout/apm_deep_boom12.wav": {
+     "sub": -4.0,
+     "body": -2.9,
+     "lowmid": -11.5,
+     "mid": -16.8,
+     "high": -34.4,
+     "sub_minus_body": -1.1,
+     "body_minus_mid": 13.9,
+     "over_2k_pct": 0.3,
+     "low_tone": -7.3,
+     "crest": 15.2,
+     "seconds": 2.73,
+     "attack_ms": 130,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 1095
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout/apm_deep_boom12.wav": [
+     "a deep boom 0.44",
+     "a drum 0.44",
+     "an explosion 0.37"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout1-36",
+   "date": "2026-12-11",
+   "verdict": "ok",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout1, sound 36: elimination_redcurson (Roblox id 6455272657), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call (a player counted out, heard by all, flat). Owner's note on the round: 'i want it to be more like starry/energetic like super smash bros or like brawl halla'",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout/elimination_redcurson.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout/elimination_redcurson.wav": {
+     "sub": -4.7,
+     "body": -4.3,
+     "lowmid": -11.1,
+     "mid": -11.0,
+     "high": -8.7,
+     "sub_minus_body": -0.4,
+     "body_minus_mid": 6.7,
+     "over_2k_pct": 16.3,
+     "low_tone": -6.3,
+     "crest": 14.0,
+     "seconds": 0.89,
+     "attack_ms": 30,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 200
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout/elimination_redcurson.wav": [
+     "an explosion 0.36",
+     "a punch 0.35",
+     "a fire explosion 0.29"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout1-37",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout1, sound 37: pse_boom_distant1 (Roblox id 9125404320), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call (a player counted out, heard by all, flat). Owner's note on the round: 'i want it to be more like starry/energetic like super smash bros or like brawl halla'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout/pse_boom_distant1.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout/pse_boom_distant1.wav": {
+     "sub": -2.6,
+     "body": -6.7,
+     "lowmid": -9.2,
+     "mid": -10.9,
+     "high": -15.5,
+     "sub_minus_body": 4.1,
+     "body_minus_mid": 4.3,
+     "over_2k_pct": 4.8,
+     "low_tone": -6.4,
+     "crest": 18.2,
+     "seconds": 2.83,
+     "attack_ms": 380,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 500
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout/pse_boom_distant1.wav": [
+     "a fire explosion 0.45",
+     "an explosion 0.37",
+     "a deep boom 0.28"
+    ]
+   }
+  },
+  {
+   "id": "pick-trick_bomb-A",
+   "date": "2026-12-11",
+   "verdict": "no",
+   "theme": "explosion",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Trickster bomb bang, 3 bangs 0.15 s apart with 0.08 s cutoffs",
+   "words": null,
+   "reading": [],
+   "files": [
+    "../../sfx-lab/trick_bomb/bang_pse_9117982781.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "pick-trick_bomb-B",
+   "date": "2026-12-11",
+   "verdict": "no",
+   "theme": "explosion",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Trickster bomb bang, 3 bangs 0.15 s apart with 0.08 s cutoffs",
+   "words": "the other audios sound like drums",
+   "reading": [],
+   "files": [
+    "../../sfx-lab/trick_bomb/bang_pse_9114363540.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "pick-trick_bomb-C",
+   "date": "2026-12-11",
+   "verdict": "almost",
+   "theme": "explosion",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Trickster bomb bang, 3 bangs 0.15 s apart with 0.08 s cutoffs",
+   "words": "best, but too fast progression with cutoffs",
+   "reading": [],
+   "files": [
+    "../../sfx-lab/trick_bomb/bang_pse_9114086744.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "pick-trick_bomb-D",
+   "date": "2026-12-11",
+   "verdict": "no",
+   "theme": "explosion",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Trickster bomb bang, 3 bangs 0.15 s apart with 0.08 s cutoffs",
+   "words": "the other audios sound like drums",
+   "reading": [],
+   "files": [
+    "../../sfx-lab/trick_bomb/bang_pse_9117982785.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "pick-trick_bomb-E",
+   "date": "2026-12-11",
+   "verdict": "no",
+   "theme": "explosion",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Trickster bomb bang, 3 bangs 0.15 s apart with 0.08 s cutoffs",
+   "words": "the other audios sound like drums",
+   "reading": [],
+   "files": [
+    "../../sfx-lab/trick_bomb/bang_pse_9114363528.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "pick-trick_bomb-F",
+   "date": "2026-12-11",
+   "verdict": "almost",
+   "theme": "explosion",
+   "rung": "skill",
+   "kind": "single",
+   "sure": true,
+   "what": "Trickster bomb bang, 3 bangs 0.15 s apart with 0.08 s cutoffs",
+   "words": "sounds like laser",
+   "reading": [],
+   "files": [
+    "../../sfx-lab/trick_bomb/bang_sonniss_esm_small_blast_03.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout2-1",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 1: level_won_sparkle_burst (Roblox id 118178929949496), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/level_won_sparkle_burst.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/level_won_sparkle_burst.wav": {
+     "sub": -34.1,
+     "body": -29.8,
+     "lowmid": -3.1,
+     "mid": -6.1,
+     "high": -5.7,
+     "sub_minus_body": -4.3,
+     "body_minus_mid": -23.7,
+     "over_2k_pct": 30.0,
+     "low_tone": -19.1,
+     "crest": 16.3,
+     "seconds": 1.29,
+     "attack_ms": 180,
+     "lows_peak_after_ms": -165,
+     "lows_last_ms": 180
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/level_won_sparkle_burst.wav": [
+     "a punch 0.28",
+     "a bell or chime 0.22",
+     "a slap 0.21"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout2-2",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 2: gg_magic_burst3 (Roblox id 106453542043313), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/gg_magic_burst3.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/gg_magic_burst3.wav": {
+     "sub": -2.6,
+     "body": -6.7,
+     "lowmid": -8.6,
+     "mid": -14.2,
+     "high": -12.0,
+     "sub_minus_body": 4.1,
+     "body_minus_mid": 7.5,
+     "over_2k_pct": 7.6,
+     "low_tone": -7.9,
+     "crest": 16.4,
+     "seconds": 1.57,
+     "attack_ms": 345,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 20
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/gg_magic_burst3.wav": [
+     "a punch 0.49",
+     "an explosion 0.40",
+     "a fire explosion 0.37"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout2-3",
+   "date": "2026-12-11",
+   "verdict": "ok",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 3: bw_prismblow_end (Roblox id 93657614322986), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/bw_prismblow_end.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/bw_prismblow_end.wav": {
+     "sub": -6.5,
+     "body": -3.2,
+     "lowmid": -9.1,
+     "mid": -10.7,
+     "high": -10.4,
+     "sub_minus_body": -3.3,
+     "body_minus_mid": 7.5,
+     "over_2k_pct": 11.3,
+     "low_tone": -6.8,
+     "crest": 16.1,
+     "seconds": 0.94,
+     "attack_ms": 10,
+     "lows_peak_after_ms": 90,
+     "lows_last_ms": 455
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/bw_prismblow_end.wav": [
+     "a punch 0.44",
+     "an explosion 0.41",
+     "an electric zap 0.35"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout2-4",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 4: gg_magic_burst (Roblox id 134087451755906), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/gg_magic_burst.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/gg_magic_burst.wav": {
+     "sub": -4.2,
+     "body": -5.9,
+     "lowmid": -8.6,
+     "mid": -11.1,
+     "high": -8.3,
+     "sub_minus_body": 1.7,
+     "body_minus_mid": 5.2,
+     "over_2k_pct": 17.9,
+     "low_tone": -5.3,
+     "crest": 16.8,
+     "seconds": 1.45,
+     "attack_ms": 200,
+     "lows_peak_after_ms": 155,
+     "lows_last_ms": 265
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/gg_magic_burst.wav": [
+     "an explosion 0.36",
+     "a fire explosion 0.35",
+     "a punch 0.32"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout2-5",
+   "date": "2026-12-11",
+   "verdict": "ok",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 5: gg_explosion_impact (Roblox id 102723399230332), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/gg_explosion_impact.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/gg_explosion_impact.wav": {
+     "sub": -4.2,
+     "body": -5.2,
+     "lowmid": -9.9,
+     "mid": -9.2,
+     "high": -10.3,
+     "sub_minus_body": 1.1,
+     "body_minus_mid": 4.0,
+     "over_2k_pct": 14.1,
+     "low_tone": -5.9,
+     "crest": 15.9,
+     "seconds": 1.95,
+     "attack_ms": 85,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 75
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/gg_explosion_impact.wav": [
+     "an explosion 0.44",
+     "a fire explosion 0.41",
+     "a deep boom 0.24"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout2-6",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 6: confetti_explode02 (Roblox id 90545833604265), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/confetti_explode02.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/confetti_explode02.wav": {
+     "sub": -11.9,
+     "body": -5.3,
+     "lowmid": -4.8,
+     "mid": -6.6,
+     "high": -10.3,
+     "sub_minus_body": -6.6,
+     "body_minus_mid": 1.4,
+     "over_2k_pct": 14.8,
+     "low_tone": -3.6,
+     "crest": 21.9,
+     "seconds": 1.74,
+     "attack_ms": 10,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 15
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/confetti_explode02.wav": [
+     "a fire explosion 0.44",
+     "an explosion 0.36",
+     "thunder 0.17"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout2-7",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 7: anime_impact_noise1 (Roblox id 76282244357184), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/anime_impact_noise1.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/anime_impact_noise1.wav": {
+     "sub": -5.0,
+     "body": -6.9,
+     "lowmid": -6.6,
+     "mid": -9.2,
+     "high": -8.4,
+     "sub_minus_body": 1.8,
+     "body_minus_mid": 2.3,
+     "over_2k_pct": 17.7,
+     "low_tone": -5.4,
+     "crest": 11.9,
+     "seconds": 2.64,
+     "attack_ms": 680,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 25
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/anime_impact_noise1.wav": [
+     "a fire explosion 0.45",
+     "an explosion 0.44",
+     "a punch 0.28"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout2-8",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 8: pse_synth_sparkle_burst1 (Roblox id 9126076030), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/pse_synth_sparkle_burst1.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/pse_synth_sparkle_burst1.wav": {
+     "sub": -27.2,
+     "body": -43.3,
+     "lowmid": -52.5,
+     "mid": -13.5,
+     "high": -0.2,
+     "sub_minus_body": 16.1,
+     "body_minus_mid": -29.8,
+     "over_2k_pct": 95.3,
+     "low_tone": -18.8,
+     "crest": 20.2,
+     "seconds": 0.81,
+     "attack_ms": 5,
+     "lows_peak_after_ms": 5,
+     "lows_last_ms": 35
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/pse_synth_sparkle_burst1.wav": [
+     "an electric zap 0.28",
+     "a musical note 0.27",
+     "a bell or chime 0.26"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout2-9",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 9: gg_ground_slam_lightning (Roblox id 103538150600971), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/gg_ground_slam_lightning.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/gg_ground_slam_lightning.wav": {
+     "sub": -2.1,
+     "body": -6.6,
+     "lowmid": -11.1,
+     "mid": -13.3,
+     "high": -14.6,
+     "sub_minus_body": 4.5,
+     "body_minus_mid": 6.7,
+     "over_2k_pct": 4.9,
+     "low_tone": -8.0,
+     "crest": 10.4,
+     "seconds": 2.47,
+     "attack_ms": 695,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 430
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/gg_ground_slam_lightning.wav": [
+     "a fire explosion 0.41",
+     "an explosion 0.31",
+     "a heavy body blow 0.25"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout2-10",
+   "date": "2026-12-11",
+   "verdict": "ok",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 10: magic_fire_small_hard_explosion (Roblox id 71835143192892), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "ok (starting sound is good; rest bad)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/magic_fire_small_hard_explosion.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/magic_fire_small_hard_explosion.wav": {
+     "sub": -6.6,
+     "body": -4.3,
+     "lowmid": -7.9,
+     "mid": -9.6,
+     "high": -8.5,
+     "sub_minus_body": -2.3,
+     "body_minus_mid": 5.3,
+     "over_2k_pct": 18.5,
+     "low_tone": -4.5,
+     "crest": 13.4,
+     "seconds": 3.2,
+     "attack_ms": 200,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 115
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/magic_fire_small_hard_explosion.wav": [
+     "a fire explosion 0.49",
+     "an explosion 0.41",
+     "a punch 0.24"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout2-11",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 11: pse_magic_glow_bursts9 (Roblox id 9116393976), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/pse_magic_glow_bursts9.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/pse_magic_glow_bursts9.wav": {
+     "sub": -5.1,
+     "body": -1.7,
+     "lowmid": -19.0,
+     "mid": -41.7,
+     "high": -64.3,
+     "sub_minus_body": -3.4,
+     "body_minus_mid": 40.0,
+     "over_2k_pct": 0.0,
+     "low_tone": -9.5,
+     "crest": 17.8,
+     "seconds": 1.2,
+     "attack_ms": 280,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 40
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/pse_magic_glow_bursts9.wav": [
+     "a whoosh 0.22",
+     "a deep boom 0.14",
+     "a heavy body blow 0.07"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout2-12",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 12: pse_energy_blasts4 (Roblox id 9114314399), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/pse_energy_blasts4.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/pse_energy_blasts4.wav": {
+     "sub": -11.0,
+     "body": -10.2,
+     "lowmid": -9.5,
+     "mid": -7.2,
+     "high": -2.8,
+     "sub_minus_body": -0.8,
+     "body_minus_mid": -3.0,
+     "over_2k_pct": 58.0,
+     "low_tone": -5.1,
+     "crest": 17.5,
+     "seconds": 2.47,
+     "attack_ms": 100,
+     "lows_peak_after_ms": 870,
+     "lows_last_ms": 170
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/pse_energy_blasts4.wav": [
+     "an electric zap 0.44",
+     "a fire explosion 0.37",
+     "an explosion 0.29"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout2-13",
+   "date": "2026-12-11",
+   "verdict": "ok",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 13: bw_magic_projection_new (Roblox id 71420705984052), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/bw_magic_projection_new.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/bw_magic_projection_new.wav": {
+     "sub": -4.0,
+     "body": -6.7,
+     "lowmid": -10.7,
+     "mid": -8.9,
+     "high": -7.6,
+     "sub_minus_body": 2.7,
+     "body_minus_mid": 2.2,
+     "over_2k_pct": 23.8,
+     "low_tone": -7.8,
+     "crest": 15.7,
+     "seconds": 3.17,
+     "attack_ms": 2145,
+     "lows_peak_after_ms": -110,
+     "lows_last_ms": 275
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/bw_magic_projection_new.wav": [
+     "a punch 0.43",
+     "an explosion 0.41",
+     "an electric zap 0.37"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout2-14",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 14: magic_explosion_arty (Roblox id 117819952372183), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/magic_explosion_arty.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/magic_explosion_arty.wav": {
+     "sub": -4.7,
+     "body": -3.5,
+     "lowmid": -10.4,
+     "mid": -11.0,
+     "high": -13.8,
+     "sub_minus_body": -1.2,
+     "body_minus_mid": 7.5,
+     "over_2k_pct": 6.7,
+     "low_tone": -7.0,
+     "crest": 12.9,
+     "seconds": 2.22,
+     "attack_ms": 75,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 2000
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/magic_explosion_arty.wav": [
+     "a fire explosion 0.40",
+     "an explosion 0.37",
+     "a punch 0.30"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout2-15",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 15: star_shine (Roblox id 138164002773706), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/star_shine.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/star_shine.wav": {
+     "sub": -43.2,
+     "body": -35.9,
+     "lowmid": -24.1,
+     "mid": -8.4,
+     "high": -0.7,
+     "sub_minus_body": -7.3,
+     "body_minus_mid": -27.5,
+     "over_2k_pct": 96.2,
+     "low_tone": -3.3,
+     "crest": 16.2,
+     "seconds": 1.9,
+     "attack_ms": 340,
+     "lows_peak_after_ms": -125,
+     "lows_last_ms": 590
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/star_shine.wav": [
+     "an electric zap 0.42",
+     "a punch 0.30",
+     "an explosion 0.20"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout2-16",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 16: galaxy_star_burst (Roblox id 136661828719897), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/galaxy_star_burst.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/galaxy_star_burst.wav": {
+     "sub": -15.4,
+     "body": -4.7,
+     "lowmid": -5.5,
+     "mid": -5.1,
+     "high": -13.8,
+     "sub_minus_body": -10.7,
+     "body_minus_mid": 0.4,
+     "over_2k_pct": 19.3,
+     "low_tone": -3.3,
+     "crest": 13.4,
+     "seconds": 3.17,
+     "attack_ms": 10,
+     "lows_peak_after_ms": 1240,
+     "lows_last_ms": 410
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/galaxy_star_burst.wav": [
+     "an explosion 0.55",
+     "a fire explosion 0.51",
+     "a deep boom 0.30"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout2-17",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 17: magic_heavy_explosion_scifi (Roblox id 133571008896378), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/magic_heavy_explosion_scifi.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/magic_heavy_explosion_scifi.wav": {
+     "sub": -4.0,
+     "body": -3.7,
+     "lowmid": -13.3,
+     "mid": -12.7,
+     "high": -11.2,
+     "sub_minus_body": -0.4,
+     "body_minus_mid": 9.0,
+     "over_2k_pct": 9.9,
+     "low_tone": -9.4,
+     "crest": 11.2,
+     "seconds": 3.18,
+     "attack_ms": 975,
+     "lows_peak_after_ms": -250,
+     "lows_last_ms": 770
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/magic_heavy_explosion_scifi.wav": [
+     "a fire explosion 0.54",
+     "an explosion 0.48",
+     "a deep boom 0.29"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout2-18",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 18: pse_magic_burst5 (Roblox id 9116385087), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/pse_magic_burst5.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/pse_magic_burst5.wav": {
+     "sub": -7.0,
+     "body": -4.6,
+     "lowmid": -8.6,
+     "mid": -9.8,
+     "high": -6.8,
+     "sub_minus_body": -2.4,
+     "body_minus_mid": 5.3,
+     "over_2k_pct": 25.9,
+     "low_tone": -4.1,
+     "crest": 19.9,
+     "seconds": 1.68,
+     "attack_ms": 80,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 210
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/pse_magic_burst5.wav": [
+     "a punch 0.45",
+     "an electric zap 0.30",
+     "an explosion 0.29"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout2-19",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 19: energy_explosion (Roblox id 101106634403084), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/energy_explosion.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/energy_explosion.wav": {
+     "sub": -0.6,
+     "body": -10.5,
+     "lowmid": -15.9,
+     "mid": -18.0,
+     "high": -20.6,
+     "sub_minus_body": 9.9,
+     "body_minus_mid": 7.5,
+     "over_2k_pct": 1.2,
+     "low_tone": -14.6,
+     "crest": 7.9,
+     "seconds": 2.64,
+     "attack_ms": 1420,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 280
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/energy_explosion.wav": [
+     "a fire explosion 0.56",
+     "an explosion 0.48",
+     "a deep boom 0.37"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout2-20",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 20: pse_magic_burst2 (Roblox id 9116384473), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/pse_magic_burst2.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/pse_magic_burst2.wav": {
+     "sub": -4.7,
+     "body": -5.2,
+     "lowmid": -9.4,
+     "mid": -9.7,
+     "high": -8.6,
+     "sub_minus_body": 0.5,
+     "body_minus_mid": 4.5,
+     "over_2k_pct": 20.1,
+     "low_tone": -6.0,
+     "crest": 18.0,
+     "seconds": 1.64,
+     "attack_ms": 25,
+     "lows_peak_after_ms": 5,
+     "lows_last_ms": 290
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/pse_magic_burst2.wav": [
+     "a punch 0.50",
+     "an explosion 0.46",
+     "a deep boom 0.38"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout2-21",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 21: ax_fireworks_explosion (Roblox id 75191072171555), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/ax_fireworks_explosion.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/ax_fireworks_explosion.wav": {
+     "sub": -9.2,
+     "body": -3.7,
+     "lowmid": -7.3,
+     "mid": -6.9,
+     "high": -12.3,
+     "sub_minus_body": -5.5,
+     "body_minus_mid": 3.2,
+     "over_2k_pct": 12.3,
+     "low_tone": -4.0,
+     "crest": 15.8,
+     "seconds": 2.81,
+     "attack_ms": 660,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 365
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/ax_fireworks_explosion.wav": [
+     "a fire explosion 0.56",
+     "an explosion 0.51",
+     "a deep boom 0.30"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout2-22",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 22: grenade_explosion_scifi_energy (Roblox id 104577593010326), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/grenade_explosion_scifi_energy.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/grenade_explosion_scifi_energy.wav": {
+     "sub": -1.8,
+     "body": -5.5,
+     "lowmid": -13.1,
+     "mid": -19.3,
+     "high": -22.7,
+     "sub_minus_body": 3.7,
+     "body_minus_mid": 13.8,
+     "over_2k_pct": 0.8,
+     "low_tone": -9.4,
+     "crest": 10.2,
+     "seconds": 2.08,
+     "attack_ms": 100,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 1030
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/grenade_explosion_scifi_energy.wav": [
+     "a fire explosion 0.41",
+     "an explosion 0.41",
+     "a deep boom 0.32"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout2-23",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 23: gg_magic_energy_charge_burst (Roblox id 122439012218772), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/gg_magic_energy_charge_burst.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/gg_magic_energy_charge_burst.wav": {
+     "sub": -5.1,
+     "body": -4.0,
+     "lowmid": -10.0,
+     "mid": -12.8,
+     "high": -8.4,
+     "sub_minus_body": -1.1,
+     "body_minus_mid": 8.8,
+     "over_2k_pct": 16.3,
+     "low_tone": -9.3,
+     "crest": 13.5,
+     "seconds": 1.96,
+     "attack_ms": 460,
+     "lows_peak_after_ms": 45,
+     "lows_last_ms": 90
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/gg_magic_energy_charge_burst.wav": [
+     "an electric zap 0.41",
+     "a punch 0.32",
+     "a wet splat 0.15"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout2-24",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 24: pse_synth_sparkle_burst2 (Roblox id 9119834248), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/pse_synth_sparkle_burst2.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/pse_synth_sparkle_burst2.wav": {
+     "sub": -39.3,
+     "body": -48.6,
+     "lowmid": -43.0,
+     "mid": -7.8,
+     "high": -0.8,
+     "sub_minus_body": 9.4,
+     "body_minus_mid": -40.9,
+     "over_2k_pct": 99.9,
+     "low_tone": -10.4,
+     "crest": 13.0,
+     "seconds": 0.65,
+     "attack_ms": 40,
+     "lows_peak_after_ms": -35,
+     "lows_last_ms": 40
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/pse_synth_sparkle_burst2.wav": [
+     "a bell or chime 0.30",
+     "ice or glass cracking 0.19",
+     "a punch 0.17"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout2-25",
+   "date": "2026-12-11",
+   "verdict": "ok",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 25: elimination_redcurson (Roblox id 6455272657), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/elimination_redcurson.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/elimination_redcurson.wav": {
+     "sub": -4.7,
+     "body": -4.3,
+     "lowmid": -11.1,
+     "mid": -11.0,
+     "high": -8.7,
+     "sub_minus_body": -0.4,
+     "body_minus_mid": 6.7,
+     "over_2k_pct": 16.3,
+     "low_tone": -6.3,
+     "crest": 14.0,
+     "seconds": 0.89,
+     "attack_ms": 30,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 200
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/elimination_redcurson.wav": [
+     "an explosion 0.37",
+     "a punch 0.35",
+     "a fire explosion 0.30"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout2-26",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 26: aether_magic_explosion (Roblox id 111581434772923), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/aether_magic_explosion.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/aether_magic_explosion.wav": {
+     "sub": -2.3,
+     "body": -7.2,
+     "lowmid": -11.9,
+     "mid": -10.1,
+     "high": -12.7,
+     "sub_minus_body": 4.9,
+     "body_minus_mid": 2.9,
+     "over_2k_pct": 10.1,
+     "low_tone": -8.1,
+     "crest": 14.4,
+     "seconds": 3.13,
+     "attack_ms": 2085,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 130
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/aether_magic_explosion.wav": [
+     "a fire explosion 0.55",
+     "an explosion 0.51",
+     "a deep boom 0.28"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout2-27",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 27: gg_wind_burst_shockwave (Roblox id 100130858076942), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/gg_wind_burst_shockwave.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/gg_wind_burst_shockwave.wav": {
+     "sub": -3.5,
+     "body": -5.7,
+     "lowmid": -9.7,
+     "mid": -10.7,
+     "high": -10.4,
+     "sub_minus_body": 2.3,
+     "body_minus_mid": 5.0,
+     "over_2k_pct": 9.6,
+     "low_tone": -5.2,
+     "crest": 18.1,
+     "seconds": 1.53,
+     "attack_ms": 305,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 145
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/gg_wind_burst_shockwave.wav": [
+     "a fire explosion 0.36",
+     "a punch 0.33",
+     "an explosion 0.31"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout2-28",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 28: shooting_star_gravity (Roblox id 126514829014480), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/shooting_star_gravity.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/shooting_star_gravity.wav": {
+     "sub": -7.1,
+     "body": -5.1,
+     "lowmid": -4.8,
+     "mid": -9.2,
+     "high": -13.5,
+     "sub_minus_body": -2.0,
+     "body_minus_mid": 4.1,
+     "over_2k_pct": 8.4,
+     "low_tone": -3.5,
+     "crest": 17.1,
+     "seconds": 2.16,
+     "attack_ms": 525,
+     "lows_peak_after_ms": -90,
+     "lows_last_ms": 285
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/shooting_star_gravity.wav": [
+     "a fire explosion 0.42",
+     "an explosion 0.27",
+     "a drum 0.18"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout2-29",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 29: big_magic_explosion (Roblox id 122258480286280), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/big_magic_explosion.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/big_magic_explosion.wav": {
+     "sub": -3.9,
+     "body": -3.8,
+     "lowmid": -9.9,
+     "mid": -14.4,
+     "high": -14.2,
+     "sub_minus_body": -0.0,
+     "body_minus_mid": 10.5,
+     "over_2k_pct": 4.9,
+     "low_tone": -6.3,
+     "crest": 12.5,
+     "seconds": 1.99,
+     "attack_ms": 405,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 585
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/big_magic_explosion.wav": [
+     "an explosion 0.51",
+     "a fire explosion 0.46",
+     "a deep boom 0.39"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout2-30",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 30: sparkle_impact1 (Roblox id 93903618419602), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/sparkle_impact1.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/sparkle_impact1.wav": {
+     "sub": -3.3,
+     "body": -8.3,
+     "lowmid": -11.4,
+     "mid": -8.7,
+     "high": -7.5,
+     "sub_minus_body": 5.0,
+     "body_minus_mid": 0.4,
+     "over_2k_pct": 24.5,
+     "low_tone": -7.8,
+     "crest": 15.0,
+     "seconds": 1.17,
+     "attack_ms": 5,
+     "lows_peak_after_ms": 400,
+     "lows_last_ms": 175
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/sparkle_impact1.wav": [
+     "a punch 0.47",
+     "an explosion 0.45",
+     "a fire explosion 0.39"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout2-31",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 31: gg_magic_burst_hit (Roblox id 137545490038565), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/gg_magic_burst_hit.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/gg_magic_burst_hit.wav": {
+     "sub": -1.9,
+     "body": -5.9,
+     "lowmid": -13.9,
+     "mid": -16.9,
+     "high": -14.8,
+     "sub_minus_body": 4.0,
+     "body_minus_mid": 11.0,
+     "over_2k_pct": 3.8,
+     "low_tone": -9.8,
+     "crest": 15.2,
+     "seconds": 1.11,
+     "attack_ms": 60,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 40
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/gg_magic_burst_hit.wav": [
+     "a punch 0.50",
+     "an electric zap 0.45",
+     "a heavy body blow 0.32"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout2-32",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 32: shooting_star (Roblox id 130824783935615), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/shooting_star.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/shooting_star.wav": {
+     "sub": -59.7,
+     "body": -51.8,
+     "lowmid": -38.2,
+     "mid": -14.4,
+     "high": -0.2,
+     "sub_minus_body": -7.9,
+     "body_minus_mid": -37.5,
+     "over_2k_pct": 100.0,
+     "low_tone": -4.1,
+     "crest": 16.1,
+     "seconds": 1.13,
+     "attack_ms": 280,
+     "lows_peak_after_ms": 225,
+     "lows_last_ms": 325
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/shooting_star.wav": [
+     "an electric zap 0.19",
+     "ice or glass cracking 0.10",
+     "a whoosh 0.08"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout2-33",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 33: anime_shine (Roblox id 86611831132015), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/anime_shine.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/anime_shine.wav": {
+     "sub": -26.0,
+     "body": -26.9,
+     "lowmid": -16.2,
+     "mid": -1.2,
+     "high": -6.8,
+     "sub_minus_body": 0.9,
+     "body_minus_mid": -25.7,
+     "over_2k_pct": 83.9,
+     "low_tone": -8.0,
+     "crest": 16.4,
+     "seconds": 2.78,
+     "attack_ms": 30,
+     "lows_peak_after_ms": -20,
+     "lows_last_ms": 80
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/anime_shine.wav": [
+     "an explosion 0.14",
+     "a whoosh 0.12",
+     "a heavy body blow 0.10"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout2-34",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 34: launch_star_blast (Roblox id 7386173144), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/launch_star_blast.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/launch_star_blast.wav": {
+     "sub": -5.6,
+     "body": -2.9,
+     "lowmid": -9.3,
+     "mid": -10.6,
+     "high": -20.4,
+     "sub_minus_body": -2.7,
+     "body_minus_mid": 7.7,
+     "over_2k_pct": 3.1,
+     "low_tone": -5.1,
+     "crest": 13.9,
+     "seconds": 2.41,
+     "attack_ms": 330,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 650
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/launch_star_blast.wav": [
+     "a fire explosion 0.37",
+     "an explosion 0.34",
+     "a punch 0.23"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout2-35",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 35: firework_explode (Roblox id 118238322532880), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/firework_explode.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/firework_explode.wav": {
+     "sub": -33.2,
+     "body": -7.2,
+     "lowmid": -2.4,
+     "mid": -7.8,
+     "high": -11.5,
+     "sub_minus_body": -26.0,
+     "body_minus_mid": 0.6,
+     "over_2k_pct": 12.5,
+     "low_tone": -7.9,
+     "crest": 21.9,
+     "seconds": 2.84,
+     "attack_ms": 5,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 60
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/firework_explode.wav": [
+     "a fire explosion 0.34",
+     "an explosion 0.31",
+     "a whoosh 0.23"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout2-36",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 36: gg_star_glint (Roblox id 140492589616175), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/gg_star_glint.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/gg_star_glint.wav": {
+     "sub": -3.5,
+     "body": -7.0,
+     "lowmid": -9.3,
+     "mid": -10.7,
+     "high": -8.1,
+     "sub_minus_body": 3.5,
+     "body_minus_mid": 3.7,
+     "over_2k_pct": 17.5,
+     "low_tone": -6.1,
+     "crest": 17.2,
+     "seconds": 2.01,
+     "attack_ms": 220,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 210
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/gg_star_glint.wav": [
+     "a punch 0.44",
+     "an explosion 0.43",
+     "an electric zap 0.42"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout2-37",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 37: pse_magic_burst1 (Roblox id 9116384485), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/pse_magic_burst1.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/pse_magic_burst1.wav": {
+     "sub": -4.7,
+     "body": -6.1,
+     "lowmid": -8.7,
+     "mid": -8.8,
+     "high": -8.1,
+     "sub_minus_body": 1.4,
+     "body_minus_mid": 2.7,
+     "over_2k_pct": 24.4,
+     "low_tone": -5.6,
+     "crest": 16.8,
+     "seconds": 1.99,
+     "attack_ms": 80,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 215
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/pse_magic_burst1.wav": [
+     "a punch 0.51",
+     "an electric zap 0.37",
+     "a drum 0.35"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout2-38",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 38: sparkle_impact2 (Roblox id 86938818744813), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/sparkle_impact2.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/sparkle_impact2.wav": {
+     "sub": -3.3,
+     "body": -8.3,
+     "lowmid": -11.4,
+     "mid": -8.7,
+     "high": -7.6,
+     "sub_minus_body": 5.0,
+     "body_minus_mid": 0.4,
+     "over_2k_pct": 24.5,
+     "low_tone": -7.8,
+     "crest": 15.0,
+     "seconds": 1.17,
+     "attack_ms": 5,
+     "lows_peak_after_ms": 400,
+     "lows_last_ms": 175
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/sparkle_impact2.wav": [
+     "a punch 0.48",
+     "an explosion 0.47",
+     "a fire explosion 0.40"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout2-39",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 39: shimmer_impact (Roblox id 90377354922163), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/shimmer_impact.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/shimmer_impact.wav": {
+     "sub": -29.3,
+     "body": -16.4,
+     "lowmid": -3.7,
+     "mid": -5.0,
+     "high": -6.3,
+     "sub_minus_body": -12.9,
+     "body_minus_mid": -11.4,
+     "over_2k_pct": 26.5,
+     "low_tone": -3.2,
+     "crest": 20.7,
+     "seconds": 1.6,
+     "attack_ms": 75,
+     "lows_peak_after_ms": -70,
+     "lows_last_ms": 115
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/shimmer_impact.wav": [
+     "a drum 0.35",
+     "a punch 0.32",
+     "an explosion 0.26"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout2-40",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 40: gg_energy_orb_blast1 (Roblox id 131794614393147), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/gg_energy_orb_blast1.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/gg_energy_orb_blast1.wav": {
+     "sub": -1.7,
+     "body": -6.7,
+     "lowmid": -11.8,
+     "mid": -16.0,
+     "high": -17.4,
+     "sub_minus_body": 5.0,
+     "body_minus_mid": 9.3,
+     "over_2k_pct": 2.7,
+     "low_tone": -9.5,
+     "crest": 13.7,
+     "seconds": 2.65,
+     "attack_ms": 365,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 150
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/gg_energy_orb_blast1.wav": [
+     "an explosion 0.47",
+     "a fire explosion 0.45",
+     "a deep boom 0.43"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout2-41",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 41: gg_shockwave_impact2 (Roblox id 89334239186778), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/gg_shockwave_impact2.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/ringout2/gg_shockwave_impact2.wav": {
+     "sub": -3.4,
+     "body": -6.0,
+     "lowmid": -9.6,
+     "mid": -9.2,
+     "high": -12.1,
+     "sub_minus_body": 2.6,
+     "body_minus_mid": 3.2,
+     "over_2k_pct": 11.0,
+     "low_tone": -6.1,
+     "crest": 15.6,
+     "seconds": 1.88,
+     "attack_ms": 115,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 380
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/ringout2/gg_shockwave_impact2.wav": [
+     "a fire explosion 0.37",
+     "a punch 0.31",
+     "an explosion 0.31"
+    ]
+   }
+  },
+  {
+   "id": "brzup1-1",
+   "date": "2026-12-11",
+   "verdict": "good",
+   "theme": "bruiser_up_hit",
+   "rung": "brzup1",
+   "kind": "single",
+   "sure": true,
+   "what": "Punch 4 (GleonoffG) 105007260947549",
+   "words": null,
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/brzup1/u105007260947549.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/brzup1/u105007260947549.wav": {
+     "sub": -1.2,
+     "body": -9.2,
+     "lowmid": -13.5,
+     "mid": -14.3,
+     "high": -14.7,
+     "sub_minus_body": 8.0,
+     "body_minus_mid": 5.1,
+     "over_2k_pct": 5.1,
+     "low_tone": -8.4,
+     "crest": 10.0,
+     "seconds": 0.39,
+     "attack_ms": 30,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 105
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/brzup1/u105007260947549.wav": [
+     "a punch 0.59",
+     "a heavy body blow 0.51",
+     "a wet splat 0.29"
+    ]
+   }
+  },
+  {
+   "id": "brzup1-2",
+   "date": "2026-12-11",
+   "verdict": "good",
+   "theme": "bruiser_up_hit",
+   "rung": "brzup1",
+   "kind": "single",
+   "sure": true,
+   "what": "JunHit3 (roboloc2200) 105305174628865",
+   "words": "very good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/brzup1/u105305174628865.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/brzup1/u105305174628865.wav": {
+     "sub": -1.5,
+     "body": -8.2,
+     "lowmid": -15.4,
+     "mid": -12.2,
+     "high": -12.6,
+     "sub_minus_body": 6.7,
+     "body_minus_mid": 4.0,
+     "over_2k_pct": 7.6,
+     "low_tone": -11.1,
+     "crest": 8.0,
+     "seconds": 0.48,
+     "attack_ms": 100,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 115
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/brzup1/u105305174628865.wav": [
+     "a punch 0.52",
+     "a heavy body blow 0.50",
+     "a wet splat 0.32"
+    ]
+   }
+  },
+  {
+   "id": "brzup1-3",
+   "date": "2026-12-11",
+   "verdict": "bad",
+   "theme": "bruiser_up_hit",
+   "rung": "brzup1",
+   "kind": "single",
+   "sure": true,
+   "what": "Anime Punch cut (A_I30K) 127192183612713",
+   "words": null,
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/brzup1/u127192183612713.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/brzup1/u127192183612713.wav": {
+     "sub": -1.7,
+     "body": -7.0,
+     "lowmid": -12.8,
+     "mid": -12.9,
+     "high": -18.2,
+     "sub_minus_body": 5.4,
+     "body_minus_mid": 5.9,
+     "over_2k_pct": 3.5,
+     "low_tone": -8.2,
+     "crest": 7.5,
+     "seconds": 1.42,
+     "attack_ms": 95,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 1120
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/brzup1/u127192183612713.wav": [
+     "a fire explosion 0.58",
+     "an explosion 0.58",
+     "a deep boom 0.41"
+    ]
+   }
+  },
+  {
+   "id": "brzup1-4",
+   "date": "2026-12-11",
+   "verdict": "ok",
+   "theme": "bruiser_up_hit",
+   "rung": "brzup1",
+   "kind": "single",
+   "sure": true,
+   "what": "Heavy critical impact 1 (spinelsnowydog) 138232937818879",
+   "words": null,
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/brzup1/u138232937818879.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/brzup1/u138232937818879.wav": {
+     "sub": -3.0,
+     "body": -4.5,
+     "lowmid": -13.7,
+     "mid": -14.1,
+     "high": -11.9,
+     "sub_minus_body": 1.4,
+     "body_minus_mid": 9.6,
+     "over_2k_pct": 8.0,
+     "low_tone": -8.2,
+     "crest": 9.5,
+     "seconds": 0.45,
+     "attack_ms": 75,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 180
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/brzup1/u138232937818879.wav": [
+     "a drum 0.50",
+     "a punch 0.49",
+     "a heavy body blow 0.41"
+    ]
+   }
+  },
+  {
+   "id": "brzup1-5",
+   "date": "2026-12-11",
+   "verdict": "good",
+   "theme": "bruiser_up_hit",
+   "rung": "brzup1",
+   "kind": "single",
+   "sure": true,
+   "what": "Gut Punch (GleonoffG) 111404240748563",
+   "words": "music in the background??",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/brzup1/u111404240748563.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/brzup1/u111404240748563.wav": {
+     "sub": -1.9,
+     "body": -6.8,
+     "lowmid": -11.2,
+     "mid": -13.7,
+     "high": -14.7,
+     "sub_minus_body": 4.9,
+     "body_minus_mid": 6.9,
+     "over_2k_pct": 4.5,
+     "low_tone": -6.8,
+     "crest": 10.5,
+     "seconds": 1.15,
+     "attack_ms": 140,
+     "lows_peak_after_ms": 265,
+     "lows_last_ms": 105
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/brzup1/u111404240748563.wav": [
+     "a fire explosion 0.40",
+     "an explosion 0.33",
+     "a punch 0.32"
+    ]
+   }
+  },
+  {
+   "id": "brzup1-6",
+   "date": "2026-12-11",
+   "verdict": "bad",
+   "theme": "bruiser_up_hit",
+   "rung": "brzup1",
+   "kind": "single",
+   "sure": true,
+   "what": "knockdown v2 (bacon_tjhjgn) 111116497334458",
+   "words": null,
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/brzup1/u111116497334458.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/brzup1/u111116497334458.wav": {
+     "sub": -7.0,
+     "body": -4.2,
+     "lowmid": -5.0,
+     "mid": -10.9,
+     "high": -16.7,
+     "sub_minus_body": -2.8,
+     "body_minus_mid": 6.7,
+     "over_2k_pct": 3.5,
+     "low_tone": -6.1,
+     "crest": 15.9,
+     "seconds": 1.18,
+     "attack_ms": 790,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 50
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/brzup1/u111116497334458.wav": [
+     "a heavy body blow 0.58",
+     "a punch 0.33",
+     "a fire explosion 0.22"
+    ]
+   }
+  },
+  {
+   "id": "brzup1-7",
+   "date": "2026-12-11",
+   "verdict": "ok",
+   "theme": "bruiser_up_hit",
+   "rung": "brzup1",
+   "kind": "single",
+   "sure": true,
+   "what": "Stun Uppercut (Epicy12312) 122092682836218",
+   "words": null,
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/brzup1/u122092682836218.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/brzup1/u122092682836218.wav": {
+     "sub": -2.2,
+     "body": -7.6,
+     "lowmid": -13.5,
+     "mid": -11.5,
+     "high": -9.8,
+     "sub_minus_body": 5.4,
+     "body_minus_mid": 3.9,
+     "over_2k_pct": 12.9,
+     "low_tone": -10.9,
+     "crest": 9.3,
+     "seconds": 0.82,
+     "attack_ms": 280,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 100
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/brzup1/u122092682836218.wav": [
+     "a punch 0.58",
+     "a heavy body blow 0.54",
+     "a wet splat 0.49"
+    ]
+   }
+  },
+  {
+   "id": "brzup1-8",
+   "date": "2026-12-11",
+   "verdict": "good",
+   "theme": "bruiser_up_hit",
+   "rung": "brzup1",
+   "kind": "single",
+   "sure": true,
+   "what": "uppercut_hit (Thunderclad In) 100623874053653",
+   "words": "best",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/brzup1/u100623874053653.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/brzup1/u100623874053653.wav": {
+     "sub": -0.7,
+     "body": -10.7,
+     "lowmid": -16.9,
+     "mid": -17.5,
+     "high": -17.2,
+     "sub_minus_body": 10.1,
+     "body_minus_mid": 6.8,
+     "over_2k_pct": 2.4,
+     "low_tone": -12.3,
+     "crest": 11.7,
+     "seconds": 0.66,
+     "attack_ms": 80,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 80
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/brzup1/u100623874053653.wav": [
+     "a punch 0.46",
+     "a heavy body blow 0.46",
+     "a fire explosion 0.43"
+    ]
+   }
+  },
+  {
+   "id": "brzup1-9",
+   "date": "2026-12-11",
+   "verdict": "bad",
+   "theme": "bruiser_up_hit",
+   "rung": "brzup1",
+   "kind": "single",
+   "sure": true,
+   "what": "Super Punch (eltucu05) 81353322063665",
+   "words": null,
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/brzup1/u81353322063665.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/brzup1/u81353322063665.wav": {
+     "sub": -4.2,
+     "body": -4.0,
+     "lowmid": -8.4,
+     "mid": -12.7,
+     "high": -16.2,
+     "sub_minus_body": -0.2,
+     "body_minus_mid": 8.7,
+     "over_2k_pct": 3.8,
+     "low_tone": -6.6,
+     "crest": 14.5,
+     "seconds": 1.8,
+     "attack_ms": 160,
+     "lows_peak_after_ms": 5,
+     "lows_last_ms": 915
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/brzup1/u81353322063665.wav": [
+     "a punch 0.42",
+     "a fire explosion 0.39",
+     "a heavy body blow 0.33"
+    ]
+   }
+  },
+  {
+   "id": "brzup1-10",
+   "date": "2026-12-11",
+   "verdict": "bad",
+   "theme": "bruiser_up_hit",
+   "rung": "brzup1",
+   "kind": "single",
+   "sure": true,
+   "what": "punch_strong (thienbao2109) 4766119678",
+   "words": null,
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/brzup1/u4766119678.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/brzup1/u4766119678.wav": {
+     "sub": -5.6,
+     "body": -4.8,
+     "lowmid": -13.1,
+     "mid": -5.8,
+     "high": -10.8,
+     "sub_minus_body": -0.8,
+     "body_minus_mid": 1.0,
+     "over_2k_pct": 21.3,
+     "low_tone": -8.6,
+     "crest": 7.5,
+     "seconds": 1.03,
+     "attack_ms": 155,
+     "lows_peak_after_ms": -5,
+     "lows_last_ms": 370
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/brzup1/u4766119678.wav": [
+     "a fire explosion 0.52",
+     "an explosion 0.50",
+     "a punch 0.39"
+    ]
+   }
+  },
+  {
+   "id": "brzup1-11",
+   "date": "2026-12-11",
+   "verdict": "ok",
+   "theme": "bruiser_up_hit",
+   "rung": "brzup1",
+   "kind": "single",
+   "sure": true,
+   "what": "Glimpse_of_Power_Gut_Punch (Negative1X_X1) 119858809307757",
+   "words": null,
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/brzup1/u119858809307757.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/brzup1/u119858809307757.wav": {
+     "sub": -1.7,
+     "body": -6.1,
+     "lowmid": -13.7,
+     "mid": -17.5,
+     "high": -18.1,
+     "sub_minus_body": 4.4,
+     "body_minus_mid": 11.3,
+     "over_2k_pct": 1.9,
+     "low_tone": -8.9,
+     "crest": 7.6,
+     "seconds": 1.06,
+     "attack_ms": 280,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 205
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/brzup1/u119858809307757.wav": [
+     "a fire explosion 0.52",
+     "an explosion 0.50",
+     "a punch 0.41"
+    ]
+   }
+  },
+  {
+   "id": "brzup1-12",
+   "date": "2026-12-11",
+   "verdict": "ok",
+   "theme": "bruiser_up_hit",
+   "rung": "brzup1",
+   "kind": "single",
+   "sure": true,
+   "what": "HitImpact_21 (NexusN51) 106274486875719",
+   "words": null,
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/brzup1/u106274486875719.wav"
+   ],
+   "source": "chat 2026-12-11",
+   "numbers": {
+    "study/masterclass/out/sfx/brzup1/u106274486875719.wav": {
+     "sub": -4.1,
+     "body": -6.1,
+     "lowmid": -11.4,
+     "mid": -11.0,
+     "high": -6.7,
+     "sub_minus_body": 2.0,
+     "body_minus_mid": 4.9,
+     "over_2k_pct": 24.6,
+     "low_tone": -8.4,
+     "crest": 10.5,
+     "seconds": 0.64,
+     "attack_ms": 75,
+     "lows_peak_after_ms": 0,
+     "lows_last_ms": 340
+    }
+   },
+   "heard": {
+    "study/masterclass/out/sfx/brzup1/u106274486875719.wav": [
+     "a punch 0.56",
+     "an explosion 0.48",
+     "a fire explosion 0.45"
+    ]
+   }
+  },
+  {
+   "id": "sort-ringout3-1",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout3, sound 1: perfect_hit (Roblox id 79199578568336), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call; the round asked for a shine with an impact (owner: 'more like a SHINE sound with impact, like super smash')",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout3/perfect_hit.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout3-2",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout3, sound 2: gg_metal_bat_hit2 (Roblox id 94491850236707), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call; the round asked for a shine with an impact (owner: 'more like a SHINE sound with impact, like super smash')",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout3/gg_metal_bat_hit2.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout3-3",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout3, sound 3: special_hit_06 (Roblox id 88699416537506), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call; the round asked for a shine with an impact (owner: 'more like a SHINE sound with impact, like super smash')",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout3/special_hit_06.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout3-4",
+   "date": "2026-12-11",
+   "verdict": "ok",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout3, sound 4: gg_glint1 (Roblox id 135270007096559), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call; the round asked for a shine with an impact (owner: 'more like a SHINE sound with impact, like super smash')",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout3/gg_glint1.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout3-5",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout3, sound 5: special_hit_2 (Roblox id 77299636162674), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call; the round asked for a shine with an impact (owner: 'more like a SHINE sound with impact, like super smash')",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout3/special_hit_2.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout3-6",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout3, sound 6: bw_magic_projection_new (Roblox id 71420705984052), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call; the round asked for a shine with an impact (owner: 'more like a SHINE sound with impact, like super smash')",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout3/bw_magic_projection_new.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout3-7",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout3, sound 7: parry_fx1 (Roblox id 15057057706), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call; the round asked for a shine with an impact (owner: 'more like a SHINE sound with impact, like super smash')",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout3/parry_fx1.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout3-8",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout3, sound 8: pse_bat_power_hit (Roblox id 9125380872), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call; the round asked for a shine with an impact (owner: 'more like a SHINE sound with impact, like super smash')",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout3/pse_bat_power_hit.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout3-9",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout3, sound 9: pse_anvil_ring1 (Roblox id 9125362690), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call; the round asked for a shine with an impact (owner: 'more like a SHINE sound with impact, like super smash')",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout3/pse_anvil_ring1.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout3-10",
+   "date": "2026-12-11",
+   "verdict": "ok",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout3, sound 10: ax_anime_flash (Roblox id 135922881851213), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call; the round asked for a shine with an impact (owner: 'more like a SHINE sound with impact, like super smash')",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout3/ax_anime_flash.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout3-11",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout3, sound 11: fp_hit_uppercut01 (Roblox id 78100946894251), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call; the round asked for a shine with an impact (owner: 'more like a SHINE sound with impact, like super smash')",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout3/fp_hit_uppercut01.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout3-12",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout3, sound 12: gg_energy_charge_glint (Roblox id 95193053333231), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call; the round asked for a shine with an impact (owner: 'more like a SHINE sound with impact, like super smash')",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout3/gg_energy_charge_glint.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout3-13",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout3, sound 13: ko_punch_hit (Roblox id 86874684235601), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call; the round asked for a shine with an impact (owner: 'more like a SHINE sound with impact, like super smash')",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout3/ko_punch_hit.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout3-14",
+   "date": "2026-12-11",
+   "verdict": "liked",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout3, sound 14: crit_hit (Roblox id 109324530741350), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call; the round asked for a shine with an impact (owner: 'more like a SHINE sound with impact, like super smash')",
+   "words": "good",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout3/crit_hit.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout3-15",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout3, sound 15: gg_sword_shine (Roblox id 80952954498341), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call; the round asked for a shine with an impact (owner: 'more like a SHINE sound with impact, like super smash')",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout3/gg_sword_shine.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout3-16",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout3, sound 16: elimination_redcurson (Roblox id 6455272657), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call; the round asked for a shine with an impact (owner: 'more like a SHINE sound with impact, like super smash')",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout3/elimination_redcurson.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout3-17",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout3, sound 17: gg_glint2 (Roblox id 76202129652612), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call; the round asked for a shine with an impact (owner: 'more like a SHINE sound with impact, like super smash')",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout3/gg_glint2.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout3-18",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout3, sound 18: ax_blastaway_punch_hit (Roblox id 102109874814687), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call; the round asked for a shine with an impact (owner: 'more like a SHINE sound with impact, like super smash')",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout3/ax_blastaway_punch_hit.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout3-19",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout3, sound 19: pse_metal_impacts2 (Roblox id 9116682109), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call; the round asked for a shine with an impact (owner: 'more like a SHINE sound with impact, like super smash')",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout3/pse_metal_impacts2.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout3-20",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout3, sound 20: gg_explosion_impact (Roblox id 102723399230332), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call; the round asked for a shine with an impact (owner: 'more like a SHINE sound with impact, like super smash')",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout3/gg_explosion_impact.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout3-21",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout3, sound 21: gg_shine_burst (Roblox id 139859677256057), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call; the round asked for a shine with an impact (owner: 'more like a SHINE sound with impact, like super smash')",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout3/gg_shine_burst.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout3-22",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout3, sound 22: bw_slash_hit2 (Roblox id 128259652372039), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call; the round asked for a shine with an impact (owner: 'more like a SHINE sound with impact, like super smash')",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout3/bw_slash_hit2.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout3-23",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout3, sound 23: gg_glint3 (Roblox id 128282942655751), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call; the round asked for a shine with an impact (owner: 'more like a SHINE sound with impact, like super smash')",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout3/gg_glint3.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout3-24",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout3, sound 24: anime_bat_hit (Roblox id 130834059049708), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call; the round asked for a shine with an impact (owner: 'more like a SHINE sound with impact, like super smash')",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout3/anime_bat_hit.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout3-25",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout3, sound 25: bw_prismblow_end (Roblox id 93657614322986), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call; the round asked for a shine with an impact (owner: 'more like a SHINE sound with impact, like super smash')",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout3/bw_prismblow_end.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout3-26",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout3, sound 26: parry_clash (Roblox id 5763723309), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call; the round asked for a shine with an impact (owner: 'more like a SHINE sound with impact, like super smash')",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout3/parry_clash.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout3-27",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout3, sound 27: gg_metal_bat_hit (Roblox id 114303603199822), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call; the round asked for a shine with an impact (owner: 'more like a SHINE sound with impact, like super smash')",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout3/gg_metal_bat_hit.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout3-28",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout3, sound 28: pse_magic_chime_hit (Roblox id 9116395089), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call; the round asked for a shine with an impact (owner: 'more like a SHINE sound with impact, like super smash')",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout3/pse_magic_chime_hit.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout3-29",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout3, sound 29: bonk_hammer_ko (Roblox id 83822353443535), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call; the round asked for a shine with an impact (owner: 'more like a SHINE sound with impact, like super smash')",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout3/bonk_hammer_ko.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout3-30",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout3, sound 30: bw_melee_double_impact (Roblox id 118653538059051), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call; the round asked for a shine with an impact (owner: 'more like a SHINE sound with impact, like super smash')",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout3/bw_melee_double_impact.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout3-31",
+   "date": "2026-12-11",
+   "verdict": "liked",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout3, sound 31: critical_hit_loud (Roblox id 135698842254153), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call; the round asked for a shine with an impact (owner: 'more like a SHINE sound with impact, like super smash')",
+   "words": "good (good for a gun game, not sounds for a battle. i liek that feel though)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout3/critical_hit_loud.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout3-32",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout3, sound 32: fp_hit_body_xlrg02 (Roblox id 138475530167523), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call; the round asked for a shine with an impact (owner: 'more like a SHINE sound with impact, like super smash')",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout3/fp_hit_body_xlrg02.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout3-33",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout3, sound 33: magic_final_hit (Roblox id 124166489391790), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call; the round asked for a shine with an impact (owner: 'more like a SHINE sound with impact, like super smash')",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout3/magic_final_hit.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout3-34",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout3, sound 34: sparkle_get_hit (Roblox id 88542590400780), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call; the round asked for a shine with an impact (owner: 'more like a SHINE sound with impact, like super smash')",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout3/sparkle_get_hit.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout3-35",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout3, sound 35: frame_freeze_shatter (Roblox id 138690892117059), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call; the round asked for a shine with an impact (owner: 'more like a SHINE sound with impact, like super smash')",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout3/frame_freeze_shatter.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout3-36",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout3, sound 36: heavy_hit_ko (Roblox id 9557867669), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call; the round asked for a shine with an impact (owner: 'more like a SHINE sound with impact, like super smash')",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout3/heavy_hit_ko.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout3-37",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout3, sound 37: gg_heavy_hit1 (Roblox id 135370885522783), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call; the round asked for a shine with an impact (owner: 'more like a SHINE sound with impact, like super smash')",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout3/gg_heavy_hit1.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout3-38",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout3, sound 38: gg_glint4 (Roblox id 118051249590460), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call; the round asked for a shine with an impact (owner: 'more like a SHINE sound with impact, like super smash')",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout3/gg_glint4.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout3-39",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout3, sound 39: crit_hit_wanderer (Roblox id 120838944870716), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call; the round asked for a shine with an impact (owner: 'more like a SHINE sound with impact, like super smash')",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout3/crit_hit_wanderer.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout3-40",
+   "date": "2026-12-11",
+   "verdict": "ok",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout3, sound 40: sparkling_attack_hit (Roblox id 84113820641536), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call; the round asked for a shine with an impact (owner: 'more like a SHINE sound with impact, like super smash')",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout3/sparkling_attack_hit.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout3-41",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout3, sound 41: gg_shockwave_hit2 (Roblox id 82337225796108), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call; the round asked for a shine with an impact (owner: 'more like a SHINE sound with impact, like super smash')",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout3/gg_shockwave_hit2.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout3-42",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout3, sound 42: bw_melee_hit3 (Roblox id 106617636342358), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call; the round asked for a shine with an impact (owner: 'more like a SHINE sound with impact, like super smash')",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout3/bw_melee_hit3.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-kill1-1",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 1: glock_c3, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single music box note, bright plinky metallic tone, short ring, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/glock_c3.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-2",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 2: brass_c4, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single short brass stab, trumpet and french horn, played softly, warm, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/brass_c4.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-3",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 3: glock_a3, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single toy glockenspiel note, bright plinky metallic tone, short ring, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/glock_a3.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-4",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 4: chime_c1, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single celesta note, one clear high note, long shimmering ring, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/chime_c1.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-5",
+   "date": "2026-12-11",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 5: chime_b1, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single crystal glass chime, one clear high note, long shimmering ring, in a large hall. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/chime_b1.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-6",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 6: brass_a1, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single short brass stab, trumpet and french horn, played hard, bright, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/brass_a1.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-7",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 7: chime_a3, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single crystal glass chime, one clear high note, long shimmering ring, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/chime_a3.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-8",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 8: glock_a1, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single toy glockenspiel note, bright plinky metallic tone, short ring, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/glock_a1.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-9",
+   "date": "2026-12-11",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 9: bell_c3, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Boxing ring bell, single soft strike, warm metallic ding ringing out, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/bell_c3.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-10",
+   "date": "2026-12-11",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 10: chime_a1, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single crystal glass chime, one clear high note, long shimmering ring, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/chime_a1.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-11",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 11: brass_b1, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single short brass stab, trumpet and french horn, played hard, bright, in a large hall. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/brass_b1.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-12",
+   "date": "2026-12-11",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 12: bell_b4, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Boxing ring bell, single strike, bright metallic ding ringing out, in a large arena. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/bell_b4.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-13",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 13: glock_b3, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single toy glockenspiel note, bright plinky metallic tone, short ring, in a large hall. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/glock_b3.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-14",
+   "date": "2026-12-11",
+   "verdict": "liked",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 14: bell_a1, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Boxing ring bell, single strike, bright metallic ding ringing out, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/bell_a1.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-15",
+   "date": "2026-12-11",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 15: chime_b3, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single crystal glass chime, one clear high note, long shimmering ring, in a large hall. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/chime_b3.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-16",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 16: chime_a4, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single crystal glass chime, one clear high note, long shimmering ring, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/chime_a4.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-17",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 17: glock_a2, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single toy glockenspiel note, bright plinky metallic tone, short ring, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/glock_a2.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-18",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 18: brass_c3, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single short brass stab, trumpet and french horn, played softly, warm, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/brass_c3.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-19",
+   "date": "2026-12-11",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 19: chime_b4, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single crystal glass chime, one clear high note, long shimmering ring, in a large hall. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/chime_b4.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-20",
+   "date": "2026-12-11",
+   "verdict": "liked",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 20: brass_b2, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single short brass stab, trumpet and french horn, played hard, bright, in a large hall. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/brass_b2.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-21",
+   "date": "2026-12-11",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 21: bell_b3, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Boxing ring bell, single strike, bright metallic ding ringing out, in a large arena. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/bell_b3.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-22",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 22: chime_c4, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single celesta note, one clear high note, long shimmering ring, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/chime_c4.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-23",
+   "date": "2026-12-11",
+   "verdict": "liked",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 23: brass_a4, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single short brass stab, trumpet and french horn, played hard, bright, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/brass_a4.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-24",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 24: glock_c2, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single music box note, bright plinky metallic tone, short ring, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/glock_c2.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-25",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 25: chime_a2, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single crystal glass chime, one clear high note, long shimmering ring, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/chime_a2.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-26",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 26: chime_c3, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single celesta note, one clear high note, long shimmering ring, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/chime_c3.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-27",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 27: glock_c1, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single music box note, bright plinky metallic tone, short ring, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/glock_c1.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-28",
+   "date": "2026-12-11",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 28: bell_a4, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Boxing ring bell, single strike, bright metallic ding ringing out, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/bell_a4.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-29",
+   "date": "2026-12-11",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 29: bell_c4, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Boxing ring bell, single soft strike, warm metallic ding ringing out, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/bell_c4.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-30",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 30: glock_c4, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single music box note, bright plinky metallic tone, short ring, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/glock_c4.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-31",
+   "date": "2026-12-11",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 31: chime_b2, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single crystal glass chime, one clear high note, long shimmering ring, in a large hall. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/chime_b2.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-32",
+   "date": "2026-12-11",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 32: bell_c2, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Boxing ring bell, single soft strike, warm metallic ding ringing out, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/bell_c2.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-33",
+   "date": "2026-12-11",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 33: bell_b1, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Boxing ring bell, single strike, bright metallic ding ringing out, in a large arena. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/bell_b1.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-34",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 34: glock_b1, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single toy glockenspiel note, bright plinky metallic tone, short ring, in a large hall. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/glock_b1.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-35",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 35: chime_c2, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single celesta note, one clear high note, long shimmering ring, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/chime_c2.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-36",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 36: glock_b4, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single toy glockenspiel note, bright plinky metallic tone, short ring, in a large hall. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/glock_b4.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-37",
+   "date": "2026-12-11",
+   "verdict": "liked",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 37: brass_b3, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single short brass stab, trumpet and french horn, played hard, bright, in a large hall. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/brass_b3.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-38",
+   "date": "2026-12-11",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 38: brass_a2, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single short brass stab, trumpet and french horn, played hard, bright, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/brass_a2.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-39",
+   "date": "2026-12-11",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 39: brass_c2, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single short brass stab, trumpet and french horn, played softly, warm, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/brass_c2.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-40",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 40: bell_c1, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Boxing ring bell, single soft strike, warm metallic ding ringing out, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/bell_c1.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-41",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 41: glock_b2, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single toy glockenspiel note, bright plinky metallic tone, short ring, in a large hall. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/glock_b2.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-42",
+   "date": "2026-12-11",
+   "verdict": "liked",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 42: brass_b4, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single short brass stab, trumpet and french horn, played hard, bright, in a large hall. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/brass_b4.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-43",
+   "date": "2026-12-11",
+   "verdict": "liked",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 43: bell_a3, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Boxing ring bell, single strike, bright metallic ding ringing out, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/bell_a3.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-44",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 44: brass_c1, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single short brass stab, trumpet and french horn, played softly, warm, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/brass_c1.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-45",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 45: bell_a2, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Boxing ring bell, single strike, bright metallic ding ringing out, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/bell_a2.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-46",
+   "date": "2026-12-11",
+   "verdict": "liked",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 46: brass_a3, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single short brass stab, trumpet and french horn, played hard, bright, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/brass_a3.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-47",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 47: glock_a4, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Single toy glockenspiel note, bright plinky metallic tone, short ring, close-mic. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/glock_a4.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill1-48",
+   "date": "2026-12-11",
+   "verdict": "liked",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill1, sound 48: bell_b2, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Boxing ring bell, single strike, bright metallic ding ringing out, in a large arena. Heard blind, shuffled, matched loudness, on headphones, as YOUR OWN knockout note.",
+   "words": "all of these significantly lack impact, pls look at valorant kill banners like champs 21, reaver, primordium, prelude, araxys, sovereign, mystbloom, elderflame, etc for good impact",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill1t/bell_b2.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
   }
  ],
  "references": [
@@ -26175,6 +31545,60 @@
    "why": "the owner called both 'a bit too heavy' at pitch 1, so lower is worse; a third to half a step up, not the extreme, by the don't-jump-to-extremes taste",
    "outcome": "Whoosh_low2 at pitch 1.0 'best', at 0.85 good ('also pretty good, for heavier hitting'), 1.15 and 1.3 ok; m1 small whoosh bad at every pitch",
    "right": "wrong"
+  },
+  {
+   "n": 34,
+   "date": "2026-12-11",
+   "about": "sort ringout1: the ring-out sound, 37 library sounds (designed booms and impacts, GleonoffG shockwaves and explosions, falling whooshes, two crowd reactions, two generic elimination stings), 6 s each",
+   "expect": "good: the deep designed booms with a short tail (apm_deep_boom12/01, pse_subwoofer_boom, daily_deep_impact_boom) and GleonoffG's shockwave impacts; bad: the crowd sounds alone, the slow rake/gong whooshes (no punch), the blade whoosh (too small), and the generic elimination stings (too game-UI)",
+   "why": "the plan's 'falling whoosh into a low boom' and the owner's punchy-fight-calls answer; the owner picked boom_low and heavy hits from the same APM/PSE family before; whooshes alone have never been liked for a big moment",
+   "outcome": "3 ok of 37 (gg_explosion_impact, gg_shockwave_impact2 best, elimination_redcurson), no good; owner wants starry/energetic like Smash or Brawlhalla; my dark deep-boom direction was wrong",
+   "right": "wrong"
+  },
+  {
+   "n": 35,
+   "date": "2026-12-11",
+   "about": "sort ringout2: the ring-out sound, 41 bright/sparkly/energetic library sounds (GleonoffG magic bursts and shockwaves, PSE magic bursts and synth sparkles, magic and energy explosions, shines and twinkles, fireworks and confetti, shooting stars), with round 1's three oks as anchors, 6 s each",
+   "expect": "good: bright energetic blasts with a sparkle tail (galaxy_star_burst, gg_magic_burst, aether_magic_explosion, launch_star_blast, firework_explode) and gg_shockwave_impact2 (round 1's best); bad: the thin sparkles and shines alone (pse_synth_sparkle bursts, star_shine, sparkle_impact, level_won), confetti, and the long charge-ups (gg_magic_energy_charge_burst, bw_magic_projection)",
+   "why": "owner asked for starry/energetic like Smash or Brawlhalla's KO; those are a blast plus a bright sparkle, not a sparkle alone; round 1's best was a GleonoffG shockwave impact",
+   "outcome": "5 ok of 41, no good: bw_prismblow_end, gg_explosion_impact (again), magic_fire_small_hard_explosion (its start only), bw_magic_projection_new, elimination_redcurson (again); none of my predicted goods; owner: 'more like a SHINE sound with impact, like super smash'. Sparkle-only and explosion-only both miss; the target is one sound that is a bright shine ring plus a punchy hit",
+   "right": "wrong"
+  },
+  {
+   "n": 36,
+   "date": "2026-12-11",
+   "about": "brzup1 sorting round (Bruiser uppercut hit, 12 sounds)",
+   "expect": "2 to 4 good, mostly the heavier GleonoffG-style blows; thin or cartoon ones bad",
+   "why": "taste score top 12 of 41; owner's earlier good punches were heavy dry thumps",
+   "outcome": "4 good (8 best, 2 very good, 1, 5), 4 ok, 4 bad; listened on headphones",
+   "right": "partly"
+  },
+  {
+   "n": "37",
+   "date": "2026-12-11",
+   "about": "sort kill1: your own knockout note, 48 ElevenLabs v3 takes, 4 classes x 3 one-word-ladder prompts x 4 takes (bell, brass stab, glass chime/celesta, toy glockenspiel/music box; base close-mic, a large-hall twin, and one changed word)",
+   "expect": "good: the close-mic glass chimes and glockenspiel notes (clean single tones, my measure says strongly pitched); bad: most brass stabs (generated brass sounds synthetic) and the large-hall twins (the owner's taste runs dry); bells mixed",
+   "why": "first generated round with short concrete prompts; owner says ElevenLabs 'has the potential but the results have been poor so far'; the dry-not-roomy taste from earlier sound rounds",
+   "outcome": "7 good of 48, all brass (5: brass_b hall 3, brass_a 2) or bell (bell_a 1, bell_b 1); every glockenspiel, music box and celesta bad; owner: all lack impact, look at Valorant kill banners. Opposite of the prediction: the roomy hall twins did best, the clean small tones worst",
+   "right": "wrong"
+  },
+  {
+   "n": 38,
+   "date": "2026-12-11",
+   "about": "sort ringout3 (restored twice: lost to concurrent writes of this file by other sessions): 42 shine-with-impact library sounds, round 2's five oks as anchors",
+   "expect": "good: a hit and a bright ring at once (gg_shine_burst, bw_prismblow_end, crit_hit_wanderer, special_hit_06, heavy_hit_ko, parry_fx1, pse_anvil_ring1); bad: glints alone, plain body hits, bat hits, the bonk",
+   "why": "owner: more like a SHINE sound with impact, like super smash",
+   "outcome": "2 good: crit_hit (f0Iys 109324530741350, now SoundBank ring_out) and critical_hit_loud (owner: good for a gun game, not sounds for a battle, i like that feel though); 3 ok: gg_glint1, ax_anime_flash, sparkling_attack_hit. None of my predicted goods",
+   "right": "wrong"
+  },
+  {
+   "n": 39,
+   "date": "2026-12-11",
+   "about": "sort kill2: your own knockout note round 2, 64 ElevenLabs v3 takes from the Valorant kill-banner study (low impact layer, chord, double hit, big space), 4 classes (bell Brawler, brass Inferno, ice Frost, toy Trickster) x 4 prompts (1-3 plus a bigger fifth-kill 5) x 4 takes",
+   "expect": "Bell and brass prompts get most goods (lead: brass1 and brass2, the hall brass that won round 1 plus a sub layer); ice middling; toy mostly bad again (toy tones failed in round 1); the *5 fifth-kill takes rank above the plain ones of the same instrument.",
+   "why": "round 1 (prediction 37): 7 good of 48, all brass or bell, the hall brass best, every glockenspiel/music box/celesta bad; owner said all lacked impact and pointed to Valorant kill banners, so round 2 adds the impact layer",
+   "outcome": null,
+   "right": null
   }
  ],
  "limits": [

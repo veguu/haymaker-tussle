@@ -18,6 +18,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local StarterGui = game:GetService("StarterGui")
 local TextService = game:GetService("TextService")
 local UserInputService = game:GetService("UserInputService")
 
@@ -26,10 +27,15 @@ local Abilities = require(ReplicatedStorage.Shared.Config.Abilities)
 local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local AbilityKit = require(ReplicatedStorage.Shared.Core.AbilityKit)
+local CandyLook = require(ReplicatedStorage.Shared.Core.CandyLook)
+local RoundHud = require(ReplicatedStorage.Shared.Core.RoundHud)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Tokens = require(ReplicatedStorage.Shared.Tokens)
-local Typography = require(ReplicatedStorage.Shared.Typography)
+local Candy = require(script.Parent.Parent.Ui.Candy)
 local Icons = require(script.Parent.Parent.Ui.Icons)
+local QuestsPanel = require(script.Parent.Parent.Ui.QuestsPanel)
+local CodesPanel = require(script.Parent.Parent.Ui.CodesPanel)
+local ShopPanel = require(script.Parent.Parent.Ui.ShopPanel)
 local Look = require(script.Parent.Parent.Ui.InterimHud)
 
 local spec = Look.Spec
@@ -48,15 +54,16 @@ local REFUSALS: { [string]: string } = {
 
 local InterimHudController = Knit.CreateController({ Name = "InterimHudController" })
 
---- The height of `text` as body text wrapped at `width` units; two lines if it cannot be measured.
+--- The height of `text` in the display face at the blurb's size, wrapped at `width` units; two lines if it cannot
+--- be measured.
 local function measure(text: string, width: number): number
 	local params = Instance.new("GetTextBoundsParams")
 	params.Text = text
-	params.Font = Typography.face(Enum.FontWeight.SemiBold)
-	params.Size = math.max(spec.Text.Body, Tokens.textFloor)
+	params.Font = Font.new(Candy.DisplayFamily, Enum.FontWeight.Bold)
+	params.Size = math.max(spec.Text.Blurb, Tokens.textFloor)
 	params.Width = width
 	local ok, bounds = pcall(TextService.GetTextBoundsAsync, TextService, params)
-	return if ok then math.ceil(bounds.Y) else spec.Text.Body * 2 + 4
+	return if ok then math.ceil(bounds.Y) + 4 else spec.Text.Blurb * 2 + 8
 end
 
 ---------------------------------------------------------------------------------------------------------------------
@@ -64,89 +71,128 @@ end
 
 type Strip = {
 	gui: Frame,
-	kits: Look.Plate,
-	settings: Look.Plate,
-	afk: Look.Plate?,
-	afkIcon: ImageLabel?,
+	kits: Candy.IconButton,
+	shop: Candy.IconButton,
+	quests: Candy.IconButton,
+	codes: Candy.IconButton,
+	settings: Candy.IconButton,
+	afk: Candy.IconButton?,
+	afkHolder: GuiObject?,
 	hints: { GuiObject },
 }
 
+-- The side cluster (design/ui-style-plan-round2.md section 2): two columns of glossy pictures that ARE the
+-- buttons, each with its word under it. Kits and Shop, Quests and Codes, Settings and AFK.
 local function buildStrip(parent: Instance, withAfk: boolean, canHint: () -> boolean): Strip
-	local size = spec.Strip.Button
+	local s = spec.Strip
+	local cell = Vector2.new(s.Button, s.Button + s.Label)
+	local count = if withAfk then 6 else 5
+	local rows = math.ceil(count / s.Columns)
 	local gui = Instance.new("Frame")
 	gui.Name = "Strip"
 	gui.BackgroundTransparency = 1
 	gui.AnchorPoint = Vector2.new(0, 0.5)
-	gui.Position = UDim2.new(0, spec.Edge, spec.Strip.Height, 0)
-	gui.Size = UDim2.fromOffset(size, size * 3 + spec.Gap * 2)
+	gui.Position = UDim2.new(0, spec.Edge, s.Height, 0)
+	gui.Size = UDim2.fromOffset(
+		cell.X * s.Columns + s.Across * (s.Columns - 1),
+		cell.Y * rows + s.Down * (rows - 1)
+	)
 	gui.ZIndex = 6 -- above the dim
 	gui.Parent = parent
-	local column = Instance.new("UIListLayout")
-	column.Padding = UDim.new(0, spec.Gap)
-	column.SortOrder = Enum.SortOrder.LayoutOrder
-	column.Parent = gui
+	local grid = Instance.new("UIGridLayout")
+	grid.CellSize = UDim2.fromOffset(cell.X, cell.Y)
+	grid.CellPadding = UDim2.fromOffset(s.Across, s.Down)
+	grid.FillDirection = Enum.FillDirection.Horizontal
+	grid.FillDirectionMaxCells = s.Columns
+	grid.SortOrder = Enum.SortOrder.LayoutOrder
+	grid.Parent = gui
 
 	local hints: { GuiObject } = {}
-	local function button(order: number, name: string, words: string): Look.Plate
-		local plate = Look.plate(gui, name, "TextButton", Vector2.new(size, size), Tokens.radius.m)
-		plate.gui.LayoutOrder = order
-		-- The hint: a plate like the button's, beside it, shown under the pointer while no panel is open.
-		local hint = Look.plate(plate.gui, "Hint", "Frame", Vector2.new(0, 32), Tokens.radius.s)
-		hint.gui.Active = false
-		hint.gui.AnchorPoint = Vector2.new(0, 0.5)
-		hint.gui.Position = UDim2.new(1, spec.Gap, 0.5, 0)
-		hint.gui.AutomaticSize = Enum.AutomaticSize.X
-		hint.gui.Visible = false
-		hint.gui:SetAttribute("UICheckIgnore", true)
+	local function button(
+		order: number,
+		name: string,
+		label: string,
+		words: string,
+		icon: string
+	): (Candy.IconButton, GuiObject)
+		local holder = Instance.new("Frame")
+		holder.Name = name
+		holder.BackgroundTransparency = 1
+		holder.LayoutOrder = order
+		holder.Parent = gui
+		local b = Candy.iconButton(holder, "Button", s.Button, Icons.id(icon))
+		local under = Candy.words(holder, "Label", s.LabelText)
+		under.Text = label
+		under.AnchorPoint = Vector2.new(0.5, 1)
+		under.Position = UDim2.new(0.5, 0, 1, 0)
+		under.Size = UDim2.new(1, 20, 0, s.Label)
+		under.TextTruncate = Enum.TextTruncate.None
+		under.ZIndex = 4
+		-- The hint: a pill beside it, shown under the pointer while no panel is open.
+		local hint = Candy.pill(holder, "Hint", Vector2.new(0, 32))
+		hint.AnchorPoint = Vector2.new(0, 0.5)
+		hint.Position = UDim2.new(1, spec.Gap, 0, s.Button / 2)
+		hint.AutomaticSize = Enum.AutomaticSize.X
+		hint.Visible = false
+		hint.ZIndex = 8
+		hint:SetAttribute("UICheckIgnore", true)
 		local inset = Instance.new("UIPadding")
-		inset.PaddingLeft = UDim.new(0, 10)
-		inset.PaddingRight = UDim.new(0, 10)
-		inset.Parent = hint.gui
-		local label = Look.text(hint.gui, "Words", spec.Text.Body, tone.Text)
-		label.Text = words
-		label.AutomaticSize = Enum.AutomaticSize.X
-		label.Size = UDim2.fromScale(0, 1)
-		label.TextTruncate = Enum.TextTruncate.None
-		table.insert(hints, hint.gui)
-		plate.gui.MouseEnter:Connect(function()
-			hint.gui.Visible = canHint()
+		inset.PaddingLeft = UDim.new(0, 12)
+		inset.PaddingRight = UDim.new(0, 12)
+		inset.Parent = hint
+		local text = Candy.words(hint, "Words", spec.Text.Body)
+		text.Text = words
+		text.AutomaticSize = Enum.AutomaticSize.X
+		text.Size = UDim2.fromScale(0, 1)
+		text.TextTruncate = Enum.TextTruncate.None
+		text.ZIndex = 9
+		table.insert(hints, hint)
+		b.gui.MouseEnter:Connect(function()
+			hint.Visible = canHint()
 		end)
-		plate.gui.MouseLeave:Connect(function()
-			hint.gui.Visible = false
+		b.gui.MouseLeave:Connect(function()
+			hint.Visible = false
 		end)
-		return plate
-	end
-	local function icon(plate: Look.Plate, name: string): ImageLabel
-		local image = Icons.image(plate.gui, name, spec.Strip.Icon)
-		image.ImageColor3 = colour(tone.Text) -- white line art
-		return image
+		return b, holder
 	end
 
-	local kits = button(1, "Kits", `Kits ({spec.KitsKey})`)
-	Look.cardsMark(kits.gui, spec.Strip.Mark)
-	local settings = button(2, "Settings", "Settings")
-	icon(settings, "toolSettings")
-	local afk, afkIcon = nil, nil
+	local kits = button(1, "Kits", "KITS", `Kits ({spec.KitsKey})`, "strip_kits")
+	local shop = button(2, "Shop", "SHOP", "Shop", "strip_shop")
+	local quests = button(3, "Quests", "QUESTS", "Daily quests", "strip_quests")
+	local codes = button(4, "Codes", "CODES", "Codes", "strip_codes")
+	local settings = button(5, "Settings", "SETTINGS", "Settings", "strip_settings")
+	local afk, afkHolder = nil, nil
 	if withAfk then
-		afk = button(3, "Afk", "AFK: sit out the next rounds")
-		afkIcon = icon(afk :: Look.Plate, "toolAfk")
+		afk, afkHolder = button(6, "Afk", "AFK", "AFK: sit out the next rounds", "strip_afk")
 	end
 	return {
 		gui = gui,
 		kits = kits,
+		shop = shop,
+		quests = quests,
+		codes = codes,
 		settings = settings,
 		afk = afk,
-		afkIcon = afkIcon,
+		afkHolder = afkHolder,
 		hints = hints,
 	}
 end
-
-type Card = { plate: Look.Plate, name: TextLabel, value: TextLabel, ring: Frame, ringEdge: UIStroke }
+type Card = {
+	slab: Candy.Slab,
+	name: TextLabel,
+	portrait: ImageLabel,
+	badge: Candy.Slab,
+	word: TextLabel,
+	coin: ImageLabel,
+	mark: ImageLabel,
+	rays: ImageLabel,
+}
 type Kits = {
 	panel: Look.Panel,
 	cards: { [string]: Card },
 	coins: TextLabel,
 	blurb: TextLabel,
+	about: Frame,
 	mobility: TextLabel,
 	attack: TextLabel,
 	blurbHeight: { [string]: number },
@@ -156,68 +202,154 @@ type Kits = {
 
 local function buildKits(parent: Instance): Kits
 	local k = spec.Kits
-	local pad, band = spec.Panel.Pad, spec.Panel.Band
+	local pad = spec.Panel.Pad
+	local top = Look.top()
 	local rows = math.ceil(#book.Order / k.Columns)
-	local width = k.Columns * k.Card.X + (k.Columns - 1) * spec.Gap
-	local gridHeight = rows * k.Card.Y + (rows - 1) * spec.Gap
+	local width = k.Columns * k.Card.X + (k.Columns - 1) * k.Gap
+	local gridHeight = rows * k.Card.Y + (rows - 1) * k.Gap
 	local function bodyFor(blurb: number): number
-		return gridHeight + spec.Gap + blurb + k.Lines + k.Skills
+		return gridHeight + k.Gap + blurb + k.Lines + k.Skills + 16
 	end
 
 	local blurbHeight: { [string]: number } = {}
 	local tallest = 0
 	for _, id in book.Order do
-		blurbHeight[id] = measure(book.Kits[id].blurb, width)
+		blurbHeight[id] = measure(book.Kits[id].blurb, width - 8)
 		tallest = math.max(tallest, blurbHeight[id])
 	end
 
-	local panel = Look.panel(parent, "Kits", "KITS", width + pad * 2, bodyFor(tallest))
+	local panel = Look.panel(
+		parent,
+		"Kits",
+		"KITS",
+		width + pad * 2,
+		bodyFor(tallest),
+		"kits",
+		Icons.id("strip_kits")
+	)
 
-	-- Coins at the right of the title band: the ring, then the count.
+	-- Coins at the right of the header: the coin, then the count.
 	local purse = Instance.new("UIListLayout")
 	purse.FillDirection = Enum.FillDirection.Horizontal
 	purse.HorizontalAlignment = Enum.HorizontalAlignment.Right
 	purse.VerticalAlignment = Enum.VerticalAlignment.Center
-	purse.Padding = UDim.new(0, 7)
+	purse.Padding = UDim.new(0, 6)
 	purse.SortOrder = Enum.SortOrder.LayoutOrder
 	purse.Parent = panel.readout
-	local headRing = Look.ring(panel.readout, 14, UDim2.new())
-	headRing.LayoutOrder = 1
-	local coins = Look.text(panel.readout, "Coins", spec.Text.Name, tone.Text)
+	local headCoin = Icons.image(panel.readout, "candyCoin", 30)
+	headCoin.LayoutOrder = 1
+	headCoin.ZIndex = 5
+	local coins = Candy.words(panel.readout, "Coins", 22)
 	coins.LayoutOrder = 2
 	coins.AutomaticSize = Enum.AutomaticSize.X
-	coins.Size = UDim2.fromOffset(0, 22)
+	coins.Size = UDim2.fromOffset(0, 28)
 	coins.TextTruncate = Enum.TextTruncate.None
+	coins.ZIndex = 5
 
 	local cards: { [string]: Card } = {}
 	for index, id in book.Order do
 		local col, row = (index - 1) % k.Columns, (index - 1) // k.Columns
-		local plate = Look.plate(panel.gui, "Kit" .. id, "TextButton", k.Card, Tokens.radius.m)
-		plate.gui.Position =
-			UDim2.fromOffset(pad + col * (k.Card.X + spec.Gap), band + row * (k.Card.Y + spec.Gap))
-		local name = Look.text(plate.gui, "Name", spec.Text.Name, tone.Text)
+		local slab = Candy.slab(panel.gui, "Kit" .. id, k.Card, "plain", true)
+		-- the kit's own colour (Tokens class.*; the Boxer is the Base class): the owner, 2026-12-11
+		local kitColour = Tokens.hex["class." .. id] or Tokens.hex["class.Base"]
+		slab.tint(kitColour)
+		local kitTones = CandyLook.tinted(kitColour, "rest")
+		slab.gui.Position =
+			UDim2.fromOffset(pad + col * (k.Card.X + k.Gap), top + row * (k.Card.Y + k.Gap))
+		-- the portrait, with the rays behind it while this kit is described
+		local frame = Instance.new("Frame")
+		frame.Name = "Portrait"
+		frame.BackgroundTransparency = 1
+		frame.AnchorPoint = Vector2.new(0.5, 0)
+		frame.Position = UDim2.new(0.5, 0, 0, 8)
+		frame.Size = UDim2.new(1, -16, 0, k.Portrait)
+		frame.ZIndex = 3
+		frame.ClipsDescendants = true
+		frame.Parent = slab.face
+		-- a deeper well of the kit's colour behind the grey fighter, so the pale portrait stands out
+		frame.BackgroundTransparency = 0
+		frame.BackgroundColor3 = Color3.new(1, 1, 1)
+		local wellCorner = Instance.new("UICorner")
+		wellCorner.CornerRadius = UDim.new(0, 10)
+		wellCorner.Parent = frame
+		local wellLight = Instance.new("UIGradient")
+		wellLight.Rotation = 90
+		wellLight.Color = ColorSequence.new(
+			Color3.fromHex(CandyLook.mix(kitTones.base, CandyLook.Ink, 0.15)),
+			Color3.fromHex(kitTones.lip)
+		)
+		wellLight.Parent = frame
+		local wellEdge = Instance.new("UIStroke")
+		wellEdge.Color = Color3.fromHex(CandyLook.Ink)
+		wellEdge.Thickness = 2
+		wellEdge.Parent = frame
+		local rays = Candy.rays(frame, Icons.id("rays"), k.Portrait * 1.6)
+		rays.ZIndex = 3
+		local portrait = Icons.image(frame, "portrait_" .. id, k.Portrait)
+		portrait.ZIndex = 4
+		local name = Candy.words(slab.face, "Name", spec.Text.Name)
 		name.Text = book.Kits[id].name
-		name.Position = UDim2.fromOffset(12, 8)
-		name.Size = UDim2.new(1, -24, 0, 20)
-		local ring, ringEdge = Look.ring(plate.gui, k.Ring, UDim2.fromOffset(18, 38))
-		local value = Look.text(plate.gui, "Value", spec.Text.Body, tone.Quiet)
-		value.Position = UDim2.fromOffset(12, 29)
-		value.Size = UDim2.new(1, -36, 0, 18)
-		cards[id] = { plate = plate, name = name, value = value, ring = ring, ringEdge = ringEdge }
+		name.Position = UDim2.fromOffset(6, 8 + k.Portrait + 2)
+		name.Size = UDim2.new(1, -12, 0, 26)
+		name.ZIndex = 4
+		local badge = Candy.slab(slab.face, "Badge", k.Badge, "money", false)
+		badge.gui.AnchorPoint = Vector2.new(0.5, 1)
+		badge.gui.Position = UDim2.new(0.5, 0, 1, -8)
+		badge.gui.ZIndex = 4
+		-- the badge's contents get their own holder: the face also holds the shine strip, which a
+		-- row layout on the face would count as an item and push the word off the badge
+		local content = Instance.new("Frame")
+		content.Name = "Content"
+		content.BackgroundTransparency = 1
+		content.Size = UDim2.fromScale(1, 1)
+		content.ZIndex = 5
+		content.Parent = badge.face
+		local row_ = Instance.new("UIListLayout")
+		row_.FillDirection = Enum.FillDirection.Horizontal
+		row_.HorizontalAlignment = Enum.HorizontalAlignment.Center
+		row_.VerticalAlignment = Enum.VerticalAlignment.Center
+		row_.Padding = UDim.new(0, 3)
+		row_.SortOrder = Enum.SortOrder.LayoutOrder
+		row_.Parent = content
+		local coin = Icons.image(content, "candyCoin", k.Coin)
+		coin.LayoutOrder = 1
+		coin.ZIndex = 5
+		local mark = Icons.image(content, "candyTick", k.Coin)
+		mark.LayoutOrder = 1
+		mark.ZIndex = 5
+		local word = Candy.words(content, "Word", spec.Text.Badge)
+		word.LayoutOrder = 2
+		word.AutomaticSize = Enum.AutomaticSize.X
+		word.Size = UDim2.fromOffset(0, k.Badge.Y - 8)
+		word.TextTruncate = Enum.TextTruncate.None
+		word.ZIndex = 5
+		cards[id] = {
+			slab = slab,
+			name = name,
+			portrait = portrait,
+			badge = badge,
+			word = word,
+			coin = coin,
+			mark = mark,
+			rays = rays,
+		}
 	end
 
 	-- Under the grid: the described kit's blurb at its real height, then its two skills behind their keys.
-	local about = Instance.new("Frame")
-	about.Name = "About"
-	about.BackgroundTransparency = 1
-	about.Position = UDim2.fromOffset(pad, band + gridHeight + spec.Gap)
-	about.Size = UDim2.fromOffset(width, tallest + k.Lines + k.Skills)
-	about.Parent = panel.gui
+	-- They sit on a block of the panel's own colour (Pet Simulator 99's coloured side blocks), in white.
+	local about = Candy.block(panel.gui, "About", panel.tones)
+	about.Position = UDim2.fromOffset(pad - 8, top + gridHeight + k.Gap)
+	about.Size = UDim2.fromOffset(width + 16, tallest + k.Lines + k.Skills + 16)
+	local inset = Instance.new("UIPadding")
+	inset.PaddingLeft = UDim.new(0, 12)
+	inset.PaddingRight = UDim.new(0, 12)
+	inset.PaddingTop = UDim.new(0, 8)
+	inset.Parent = about
 	local stack = Instance.new("UIListLayout")
 	stack.Padding = UDim.new(0, k.Lines)
 	stack.SortOrder = Enum.SortOrder.LayoutOrder
 	stack.Parent = about
-	local blurb = Look.text(about, "Blurb", spec.Text.Body, tone.Text, Enum.FontWeight.SemiBold)
+	local blurb = Candy.words(about, "Blurb", spec.Text.Blurb)
 	blurb.LayoutOrder = 1
 	blurb.TextWrapped = true
 	blurb.TextTruncate = Enum.TextTruncate.None
@@ -226,7 +358,7 @@ local function buildKits(parent: Instance): Kits
 	line.Name = "Skills"
 	line.BackgroundTransparency = 1
 	line.LayoutOrder = 2
-	line.Size = UDim2.fromOffset(width, k.Skills)
+	line.Size = UDim2.fromOffset(width - 8, k.Skills)
 	line.Parent = about
 	local across = Instance.new("UIListLayout")
 	across.FillDirection = Enum.FillDirection.Horizontal
@@ -235,8 +367,13 @@ local function buildKits(parent: Instance): Kits
 	across.SortOrder = Enum.SortOrder.LayoutOrder
 	across.Parent = line
 	local function skill(order: number, letter: string): TextLabel
-		Look.keyCap(line, letter, k.Key).LayoutOrder = order
-		local label = Look.text(line, "Skill" .. letter, spec.Text.Body, tone.Text)
+		local cap = Candy.slab(line, "Key" .. letter, Vector2.new(k.Key, k.Key + 2), "plain", false)
+		cap.gui.LayoutOrder = order
+		local glyph = Candy.words(cap.face, "Letter", spec.Text.Body)
+		glyph.Text = letter
+		glyph.Size = UDim2.fromScale(1, 1)
+		glyph.ZIndex = 4
+		local label = Candy.words(line, "Skill" .. letter, spec.Text.Blurb)
 		label.LayoutOrder = order + 1
 		label.AutomaticSize = Enum.AutomaticSize.X
 		label.Size = UDim2.fromOffset(0, k.Skills)
@@ -256,6 +393,7 @@ local function buildKits(parent: Instance): Kits
 		cards = cards,
 		coins = coins,
 		blurb = blurb,
+		about = about,
 		mobility = mobility,
 		attack = attack,
 		blurbHeight = blurbHeight,
@@ -264,35 +402,38 @@ local function buildKits(parent: Instance): Kits
 	}
 end
 
-type Switch = { plate: Look.Plate, word: TextLabel }
-type Settings = { panel: Look.Panel, switches: { [string]: Switch } }
+type Settings = { panel: Look.Panel, switches: { [string]: Candy.Toggle } }
 
 local function buildSettings(parent: Instance): Settings
 	local s = spec.Settings
-	local pad, band = spec.Panel.Pad, spec.Panel.Band
+	local pad = spec.Panel.Pad
+	local top = Look.top()
 	local count = #spec.Switches
 	local panel = Look.panel(
 		parent,
 		"Settings",
 		"SETTINGS",
 		s.Width,
-		count * s.Switch.Y + (count - 1) * s.Between
+		count * s.Switch.Y + (count - 1) * s.Between,
+		"settings",
+		Icons.id("strip_settings")
 	)
-	local switches: { [string]: Switch } = {}
+	local switches: { [string]: Candy.Toggle } = {}
 	for index, entry in spec.Switches do
-		local y = band + (index - 1) * (s.Switch.Y + s.Between)
-		local label = Look.text(panel.gui, entry.id, spec.Text.Name, tone.Text)
+		local y = top + (index - 1) * (s.Switch.Y + s.Between)
+		-- each switch sits on a block of the panel's colour, its name in white
+		local row = Candy.block(panel.gui, "Row_" .. entry.id, panel.tones)
+		row.Position = UDim2.fromOffset(pad - 8, y - 3)
+		row.Size = UDim2.new(1, -(pad - 8) * 2, 0, s.Switch.Y + 6)
+		local label = Candy.words(panel.gui, entry.id, spec.Text.Row)
+		label.ZIndex = 3
 		label.Text = entry.label
 		label.Position = UDim2.fromOffset(pad, y)
 		label.Size = UDim2.new(1, -(pad * 2 + s.Switch.X + spec.Gap), 0, s.Switch.Y)
-		local plate =
-			Look.plate(panel.gui, "Switch_" .. entry.id, "TextButton", s.Switch, Tokens.radius.m)
-		plate.gui.AnchorPoint = Vector2.new(1, 0)
-		plate.gui.Position = UDim2.new(1, -pad, 0, y)
-		local word = Look.text(plate.gui, "Word", spec.Text.Name, tone.Ink, Enum.FontWeight.Heavy)
-		word.Size = UDim2.fromScale(1, 1)
-		word.TextXAlignment = Enum.TextXAlignment.Center
-		switches[entry.id] = { plate = plate, word = word }
+		local toggle = Candy.toggle(panel.gui, "Switch_" .. entry.id, s.Switch)
+		toggle.gui.AnchorPoint = Vector2.new(1, 0)
+		toggle.gui.Position = UDim2.new(1, -pad, 0, y)
+		switches[entry.id] = toggle
 	end
 	return { panel = panel, switches = switches }
 end
@@ -348,6 +489,20 @@ function InterimHudController:KnitStart()
 	end)
 	local kits = buildKits(hud)
 	local settings = buildSettings(hud)
+	-- round 2's panels (design/ui-style-plan-round2.md), each in its own module; keyed by the name show() takes
+	local quests = QuestsPanel.build(hud, spec)
+	local codes = CodesPanel.build(hud, spec)
+	local shop = ShopPanel.build(hud, spec)
+	local extras: { [string]: Look.Panel } =
+		{ quests = quests.panel, codes = codes.panel, shop = shop.panel }
+	local shopState = Net.client("ShopState")
+	if shopState then
+		shopState.OnClientEvent:Connect(function(view: any, said: any)
+			if typeof(view) == "table" then
+				shop.setSaved(view, if typeof(said) == "string" then said else nil)
+			end
+		end)
+	end
 	local bar, readouts = self:_speedBar(hud, staff)
 
 	-- One scale for every piece; a panel's is the one that fits it.
@@ -360,6 +515,9 @@ function InterimHudController:KnitStart()
 	scaleWith(strip.gui)
 	scaleWith(kits.panel.gui, kits.panel)
 	scaleWith(settings.panel.gui, settings.panel)
+	for _, panel in extras do
+		scaleWith(panel.gui, panel)
+	end
 	if bar then
 		scaleWith(bar)
 	end
@@ -371,6 +529,9 @@ function InterimHudController:KnitStart()
 		dimGui.Enabled = open ~= nil
 		kits.panel.gui.Visible = open == "kits"
 		settings.panel.gui.Visible = open == "settings"
+		for name, panel in extras do
+			panel.gui.Visible = open == name
+		end
 		if bar then
 			bar.Visible = open == nil
 		end
@@ -384,13 +545,22 @@ function InterimHudController:KnitStart()
 		end
 
 		-- The strip.
-		strip.kits.set(tone.Plate, if open == "kits" then tone.Picked else nil)
-		strip.settings.set(tone.Plate, if open == "settings" then tone.Picked else nil)
-		if strip.afk and strip.afkIcon then
+		strip.kits.mark(
+			if open == "kits" then tone.Open else nil,
+			if open == "kits" then 4 else nil
+		)
+		strip.settings.mark(
+			if open == "settings" then tone.Open else nil,
+			if open == "settings" then 4 else nil
+		)
+		for name, button in { shop = strip.shop, quests = strip.quests, codes = strip.codes } do
+			button.mark(if open == name then tone.Open else nil)
+		end
+		strip.quests.dot(quests.ready())
+		if strip.afk and strip.afkHolder then
 			local away = player:GetAttribute("HT_AFK") == true
-			strip.afk.set(if away then tone.On else tone.Plate, if away then tone.On else nil)
-			strip.afkIcon.ImageColor3 = colour(if away then tone.Ink else tone.Text)
-			strip.afk.gui.Visible = player:GetAttribute("HT_InRound") ~= true
+			strip.afk.set(if away then "go" else "menu")
+			strip.afkHolder.Visible = player:GetAttribute("HT_InRound") ~= true
 		end
 
 		-- The kit panel.
@@ -398,40 +568,39 @@ function InterimHudController:KnitStart()
 		local worn = player:GetAttribute("HT_Kit")
 		local owned = AbilityKit.decodeOwned(book, player:GetAttribute("HT_OwnedKits"))
 		local locked = not dev and player:GetAttribute("HT_InRound") == true
+		local described = state.picked or worn
 		kits.coins.Text = tostring(player:GetAttribute("HT_Coins") or 0)
 		for id, card in kits.cards do
 			local sunk = locked and id ~= worn
-			local word, wordTone, priced = "", tone.Text, false
+			local word, job, priced, ticked = "", "plain", false, false
 			if id == worn then
-				word, wordTone, priced = "WORN", tone.On, false
+				word, job, ticked = "WORN", "go", true
 			elseif id == state.armed then
-				word, wordTone, priced = "PRESS AGAIN", tone.Text, false
+				word, job = "BUY!", "go"
 			elseif owned[id] or dev then
-				word, wordTone, priced = "OWNED", tone.Quiet, false
+				word, job = "WEAR", "menu"
 			else
-				word, wordTone, priced = tostring(book.Kits[id].price), tone.Text, true
+				word, job, priced = tostring(book.Kits[id].price), "money", true
 			end
-			if sunk then
-				wordTone = tone.Locked
-			end
-			card.value.Text = word
-			card.value.TextColor3 = colour(wordTone)
-			card.value.Position = UDim2.fromOffset(if priced then 30 else 12, 29)
-			card.ring.Visible = priced
-			card.ringEdge.Color = colour(if sunk then tone.Locked else tone.Text)
-			card.name.TextColor3 = colour(if sunk then tone.Locked else tone.Text)
-			local outline = if id == worn
-				then tone.On
-				elseif id == state.picked then tone.Picked
-				else nil
-			card.plate.set(if sunk then tone.Panel else tone.Plate, outline)
+			card.word.Text = word
+			card.coin.Visible = priced
+			card.mark.Visible = ticked
+			card.badge.set(job, sunk)
+			card.slab.set("plain", sunk)
+			card.slab.mark(
+				if id == state.picked then tone.Choice else nil,
+				if id == state.picked then 4 else nil
+			)
+			card.rays.Visible = id == described
+			card.portrait.ImageTransparency = if sunk then 0.45 else 0
 		end
-		local described = state.picked or worn
 		local kit = book.Kits[described]
 		if kit then
 			local height = kits.blurbHeight[described]
 			kits.blurb.Text = kit.blurb
-			kits.blurb.Size = UDim2.fromOffset(kits.width, height)
+			kits.blurb.Size = UDim2.fromOffset(kits.width - 8, height)
+			kits.about.Size =
+				UDim2.fromOffset(kits.width + 16, height + spec.Kits.Lines + spec.Kits.Skills + 16)
 			kits.mobility.Text = kit.mobility.name
 			kits.attack.Text = kit.attack.name
 			kits.panel.setBody(kits.bodyFor(height))
@@ -446,11 +615,7 @@ function InterimHudController:KnitStart()
 		settings.panel.foot.Text = Look.Hint
 		settings.panel.foot.TextColor3 = colour(tone.Quiet)
 		for _, entry in spec.Switches do
-			local switch = settings.switches[entry.id]
-			local on = menu:GetSetting(entry.id) ~= false
-			switch.word.Text = if on then "ON" else "OFF"
-			switch.word.TextColor3 = colour(if on then tone.Ink else tone.Quiet)
-			switch.plate.set(if on then tone.On else tone.Off, if on then tone.On else nil)
+			settings.switches[entry.id].set(menu:GetSetting(entry.id) ~= false)
 		end
 	end
 
@@ -464,9 +629,34 @@ function InterimHudController:KnitStart()
 		state.picked, state.armed = nil, nil
 		note(nil)
 		render()
+		local opened = if state.open == "kits"
+			then kits.panel
+			elseif state.open == "settings" then settings.panel
+			elseif state.open then extras[state.open]
+			else nil
+		if state.open == "quests" then
+			quests.ask() -- the board may have moved on since it was last sent
+		elseif state.open == "codes" then
+			codes.clear()
+		elseif state.open == "shop" then
+			shop.tab("coins")
+		end
+		for _, entry in scales do
+			if opened and entry.panel == opened then
+				Candy.pop(entry.scale, entry.scale.Scale) -- springs in from a little smaller
+			end
+		end
 		if shiftLock.FreeMouse then
 			shiftLock:FreeMouse(state.open ~= nil) -- in shift lock the mouse must come free to press anything
 		end
+	end
+
+	-- the emote key with nothing on the wheel opens the Shop on Emotes (EmoteController)
+	self.OpenShop = function(_self: any, tab: string)
+		if state.open ~= "shop" then
+			show("shop")
+		end
+		shop.tab(tab)
 	end
 
 	local buy = Net.client("AbilityBuy")
@@ -503,12 +693,12 @@ function InterimHudController:KnitStart()
 	end
 
 	for id, card in kits.cards do
-		(card.plate.gui :: TextButton).Activated:Connect(function()
+		(card.slab.gui :: TextButton).Activated:Connect(function()
 			pressKit(id)
 		end)
 	end
 	for id, switch in settings.switches do
-		(switch.plate.gui :: TextButton).Activated:Connect(function()
+		switch.gui.Activated:Connect(function()
 			local remote = Net.client("SettingSet")
 			if remote then
 				remote:FireServer(id, menu:GetSetting(id) == false) -- drawn when the saved copy comes back
@@ -521,12 +711,30 @@ function InterimHudController:KnitStart()
 	(strip.settings.gui :: TextButton).Activated:Connect(function()
 		show("settings")
 	end)
+	for name, button in { shop = strip.shop, quests = strip.quests, codes = strip.codes } do
+		button.gui.Activated:Connect(function()
+			show(name)
+		end)
+	end
+	for _, panel in extras do
+		panel.close.Activated:Connect(function()
+			show(nil)
+		end)
+	end
+	(quests :: any).onChanged(render)
+	quests.ask()
 	if strip.afk and afkRemote then
 		(strip.afk.gui :: TextButton).Activated:Connect(function()
 			afkRemote:FireServer() -- no arguments, ever: the server flips it and limits how often
 		end)
 	end
 	dim.Activated:Connect(function()
+		show(nil)
+	end)
+	kits.panel.close.Activated:Connect(function()
+		show(nil)
+	end)
+	settings.panel.close.Activated:Connect(function()
 		show(nil)
 	end)
 	UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
@@ -610,15 +818,15 @@ function InterimHudController:_speedBar(
 	track.AnchorPoint = Vector2.new(0.5, 1)
 	track.Position = UDim2.fromScale(0.5, b.Y)
 	track.Size = UDim2.fromOffset(b.Width, b.Height)
-	track.BackgroundColor3 = colour(tone.Panel)
+	track.BackgroundColor3 = colour(tone.BarTrack)
 	track.BorderSizePixel = 0
 	track.Parent = parent
 	local round = Instance.new("UICorner")
-	round.CornerRadius = UDim.new(0, 3)
+	round.CornerRadius = UDim.new(0, math.floor(b.Height / 2)) -- round ends, the candy family's
 	round.Parent = track
 	local trackEdge = Instance.new("UIStroke")
 	trackEdge.Thickness = spec.Stroke
-	trackEdge.Color = colour(tone.Line)
+	trackEdge.Color = colour(tone.Ink)
 	trackEdge.Parent = track
 
 	local fill = Instance.new("Frame")
@@ -640,7 +848,7 @@ function InterimHudController:_speedBar(
 	local tick = Instance.new("Frame")
 	tick.Name = "Tick"
 	tick.BorderSizePixel = 0
-	tick.BackgroundColor3 = colour(tone.Text)
+	tick.BackgroundColor3 = colour(tone.BarTick)
 	tick.AnchorPoint = Vector2.new(0, 0.5)
 	tick.Position = UDim2.fromScale(0, 0.5)
 	tick.Size = UDim2.fromOffset(b.Tick.X, b.Tick.Y)
@@ -652,9 +860,7 @@ function InterimHudController:_speedBar(
 	tickEdge.Parent = tick
 
 	local function readout(holder: Instance, name: string): TextLabel
-		local label = Look.text(holder, name, spec.Text.Body, tone.Text)
-		label.TextStrokeTransparency = 0.3
-		label.TextStrokeColor3 = colour(tone.Ink)
+		local label = Candy.words(holder, name, spec.Text.Body)
 		label.TextTruncate = Enum.TextTruncate.None
 		label.TextXAlignment = Enum.TextXAlignment.Center
 		label.Visible = developer
@@ -676,8 +882,8 @@ function InterimHudController:_speedBar(
 		local run = math.floor(movement.RunSpeed + 0.5)
 		local filled = math.clamp(speed / top, 0, 1)
 		fill.Size = UDim2.fromScale(filled, 1)
-		fill.BackgroundColor3 = colour(if speed > run then tone.Full else tone.Quiet)
-		notch.BackgroundColor3 = colour(if filled > floorAt then tone.Ink else tone.Quiet)
+		fill.BackgroundColor3 = colour(if speed > run then tone.BarFull else tone.BarFill)
+		notch.BackgroundColor3 = colour(if filled > floorAt then tone.Ink else tone.BarFill)
 		notch.Position = UDim2.fromScale(math.clamp(run / top, 0, 1), 0)
 		local at = filled
 		tick.AnchorPoint = Vector2.new(at, 0.5)
@@ -701,6 +907,18 @@ function InterimHudController:_speedBar(
 	lust.Position = UDim2.new(1, -spec.Edge, 0.42, 0)
 	lust.Size = UDim2.fromOffset(190, 150)
 	lust.TextXAlignment = Enum.TextXAlignment.Right
+	-- On a phone the Bloodlust box hides while Roblox's chat is open (design/hud-area1-plan.md section 7): the
+	-- opened chat and the round HUD take that room. Checked twice a second.
+	task.spawn(function()
+		while lust.Parent do
+			local view = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize
+				or Vector2.zero
+			local touch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+			local ok, chatOpen = pcall(StarterGui.GetCore, StarterGui, "ChatActive")
+			lust.Visible = not (RoundHud.isPhone(view.X, view.Y, touch) and ok and chatOpen == true)
+			task.wait(0.5)
+		end
+	end)
 
 	local lastStatus, lastLust = "", ""
 	RunService.RenderStepped:Connect(function()
