@@ -27,7 +27,7 @@ function BotLooks.deal(cfg: any, n: number): Look
 		shirt = shirt.Id,
 		colour = shirt.Colour,
 		skin = skins[(index * 5 + lap) % #skins + 1],
-		name = string.format(pattern, look.Id) .. (if round > 0 then ` {round + 1}` else ""),
+		name = string.format(pattern, look.Id) .. (if round > 0 then `{round + 1}` else ""),
 		number = index + 1,
 	}
 end

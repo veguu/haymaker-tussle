@@ -425,6 +425,12 @@ function DummyService:Spawn(spec: Spec): Model
 	humanoid:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
 	humanoid:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
 	humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	-- A round's bot wears its name over its head as a player does (Roblox's own name display), with nothing that
+	-- marks it as a bot (the owner, 2026-12-11: "i dont want ppl to know if a bot is a bot actually").
+	if spec.fill then
+		humanoid.DisplayName = spec.name
+		humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.Viewer
+	end
 	model.Parent = workspace
 	local root = model:WaitForChild("HumanoidRootPart") :: BasePart
 	root:SetNetworkOwner(nil)
@@ -455,7 +461,7 @@ function DummyService:Spawn(spec: Spec): Model
 		toB = true,
 		align = align,
 		tracks = loadTracks(humanoid),
-		label = addLabel(model),
+		label = if spec.fill then nil else addLabel(model), -- (training dummies keep their label)
 		steerX = 0,
 		steerZ = 0,
 	}

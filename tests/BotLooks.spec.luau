@@ -34,7 +34,10 @@ return {
 			assert(not pairs_[both], `{both} twice`)
 			assert(not names[look.name], `{look.name} twice`)
 			pairs_[both], names[look.name] = true, true
-			assert(string.sub(look.name, 1, 4) == "BOT ", "a bot always says it is one")
+			assert(
+				not string.find(string.upper(look.name), "BOT", 1, true),
+				"no name gives a bot away (the owner, 2026-12-11)"
+			)
 		end
 	end,
 
