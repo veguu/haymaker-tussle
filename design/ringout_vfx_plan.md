@@ -1,251 +1,326 @@
-# The ring-out light (plan, 2026-12-11, waiting for the owner's review)
+# Ring-out finishers: one scene per class, and the light (plan v2, 2026-12-11, waiting for the owner's review)
 
-The owner, 2026-12-11: "ringout should also have its own vfx like super smash where u can see light in the air where
-they fall". Smash Bros is the example of the idea, not something to copy: a burst of light at the place a fighter
-leaves the stage, seen by everyone. It belongs with the ring-out sound (`design/sound_ringout_plan.md`), whose
-latest brief is "more like a SHINE sound with impact, like super smash". The two are one moment, so this plan
-times the light to the sound: a bright shine with a hard start.
+## What the owner asked for
 
-Nothing here is built yet. Every step is marked **Studio** or **no Studio**; the no-Studio steps come first and the
-Studio steps are one short visit at the end.
+The owner, 2026-12-11, in four messages:
+
+1. "ringout should also have its own vfx like super smash where u can see light in the air where they fall".
+2. After the first draft (v1, commit 6cb171f, a single column of light for everyone): "note that each ring out vfx
+   should be different according to each class".
+3. "or i mean like the class of the pusher not the one getting pushed".
+4. "like a dragon player would show the victim getting eaten or something by a dragon or something for that ringout
+   anim".
+
+So this is no longer one effect. It is a **ring-out finisher**: a short scene, two to three seconds long, played
+where the victim went out, in the theme of **the class of whoever knocked them off**. A Dragon's ring-out shows a
+dragon eating the victim. Someone who fell off on their own, with nobody credited, gets the plain light from v1,
+which stays in this plan as the "no class" finisher. The Smash idea survives in every one of them: it happens at the
+exact place the fighter left, it rises from there into everyone's view, and it ends in a column of light that can be
+seen from anywhere on the arena.
+
+It belongs with the ring-out sound (`design/sound_ringout_plan.md`), which another session is choosing; its latest
+brief is "more like a SHINE sound with impact, like super smash". The finisher and the sound start on the same
+frame (see "When it starts", which proposes moving both).
+
+The Dragon's scene is the owner's own idea. **The other seven are my proposals** for the owner to accept, change or
+replace: the owner plans the moves and their look, and nothing of mine goes in without their word.
+
+Nothing is built. Every step below is marked **Studio** or **no Studio**; all no-Studio work comes first.
 
 ## What is there now, read from the code
 
 When someone goes out today, nothing marks the spot. The server (`src/server/Services/RoundService.luau`) checks
 every fighter on each Heartbeat (`checkOuts`). A fighter is out once their root is more than 30 studs below the arena
 (`Arena.EliminationDepth`, so below Y 70 on the arena whose floor sits at `CenterY` 100) or more than 60 studs past
-the live map's oval (`Arena.PlayAreaMargin`), using `Round.isOut` on `ActiveArena.get()`. At that moment `noteOut`
-writes down the victim's name, the time and, already, **the root's position** (`out.pos`; nil only for someone who
-left, reset or died, because they have no root to read). Outs then wait half a second
-(`Arena.EliminationBatchSeconds = 0.5`) so that people knocked off together settle together. `settleOuts` then fires
-the `RingOut` remote to every client with `(victimName, creditedName?, "knocked" | "fell" | "left")`, and sends the
-victim to the lobby. The position the server wrote down is used only for the round-end camera (`lastOutAt`); it is
-never sent to the clients.
+the live map's oval (`Arena.PlayAreaMargin`), by `Round.isOut` on `ActiveArena.get()`. At that moment `noteOut` writes
+down the victim's name, the time and, already, **the root's position** (`out.pos`, nil only for someone who left,
+reset or died). Outs then wait half a second (`Arena.EliminationBatchSeconds = 0.5`) so that people knocked off
+together settle together. `settleOuts` then works out the credit (`Round.credit`: whoever last hit them, if within
+`Round.CreditSeconds` 4 of going out), fires the `RingOut` remote to every client with
+`(victimName, creditedName?, "knocked" | "fell" | "left")`, pays the pusher's coins through `lastHitters[model]` (the
+pusher's Model, written by `NoteHit`), and sends the victim to the lobby. The position is used only by the round-end
+camera (`lastOutAt`); it is never sent to clients.
 
-On the client, `src/client/Controllers/RingOutSoundController.luau` listens to that remote and plays the `ring_out`
-sound flat, once per batch and never for "left", through the pure rule `src/shared/Core/RingOutCall.luau`. The
-admin preview (`src/server/Services/HudPreviewService.luau`, lines 92-94) also fires a `RingOut` with only a name,
-a credit and a cause. The `RingOut` remote is made by RoundService itself rather than declared in `src/shared/Net.luau`;
-that is how it was before this plan and this plan does not change it.
+On the client, `src/client/Controllers/RingOutSoundController.luau` plays the `ring_out` sound flat, once per batch,
+never for "left", through the pure rule `src/shared/Core/RingOutCall.luau`. The admin HUD preview
+(`src/server/Services/HudPreviewService.luau`, lines 92-94) also fires `RingOut`, with only a name, a credit and a
+cause. The `RingOut` remote is made by RoundService itself rather than declared in `src/shared/Net.luau`; this plan
+leaves that as it is.
 
-So what a player sees now: the victim slides off the edge at speed (knockback is the upright bumper-car slide), drops
-below the rim out of sight, and between about half a second and a second later (the 30-stud drop, plus up to half a
-second of batching) is counted out and vanishes to the lobby. Unless you were watching them fall, you don't know
-anyone went out, or where.
+**Classes.** A player's class is the `HT_Class` attribute, which `MoveService.wearClass` keeps equal to the class of
+the kit they wear (`Config/Abilities`). The eight active kits give eight classes: **Brawler** (the Boxer kit),
+**Inferno**, **Frost**, **Tempest**, **Trickster**, **Beast**, **Dragon** and **Bruiser**. Samurai (class Slayer)
+and Archer (class Sniper) are archived weapon kits that no one can wear, and Berserker has no kit. Fill bots have no
+`HT_Class`; the bot plan has them on the Boxer until they get kits, so a bot counts as a Brawler. Each class already
+has its own palette and textures for its hits in `src/client/Fx/Kits/KitM1Sets.luau`, and the finishers draw on
+those so a class's ring-out matches its punches.
 
-## What the reference does (research, measured)
+What a player sees today: the victim slides off the edge (knockback is the upright bumper-car slide), drops below
+the rim out of sight, and half a second to a second later is counted out and vanishes to the lobby. Unless you were
+watching them fall, you don't know anyone went out, where, or who did it.
 
-There is no ring-out or Smash reference in the vault's `63 VFX Creation/VFX Reference Library.md` (searched for
-"smash", "ring out", "KO", "blast", "pillar"); the nearest filed things are the GPO Pika "star-flash explosions"
-(`Id2g8uuzRNE`, filed for the glint sound) and the shine-type textures in the game's library. So I found the
-reference myself:
+## References and what they teach (research)
 
-* **"Super Smash Bros Ultimate Blast Zone Green screen"**, YouTube `NEEb2ellrkU` (3 s, 1280x720, 50 fps): one blast
-  KO through the bottom blast line, cut out on green. I read it frame by frame at 25 fps
-  (sheets in my scratchpad, not kept in the repo).
-* **"Smash Ultimate Kill Screen And Blast Effect At The Same Time Glitch"**, `9h5tHc5QE6E` (10 s): the same blast in
-  a real match, to see it against a stage and a camera.
-* SmashWiki, [Blast line](https://www.ssbwiki.com/blast_line) and [KO](https://www.ssbwiki.com/KO): every fighter has
-  the same KO blast, a large colourful burst that extends in the direction the fighter was sent, in the colour of
-  their player slot; corner KOs point it diagonally only so it is easier to see.
+There is nothing on ring-outs, Smash or kill effects in the vault's `63 VFX Creation/VFX Reference Library.md`
+(searched for "smash", "ring out", "KO", "blast", "pillar", "kill effect"). I found these myself:
 
-What the bottom blast does, beat by beat at 25 fps (40 ms a frame), from the green-screen clip:
+**The Smash Ultimate blast KO**, for the light. "Super Smash Bros Ultimate Blast Zone Green screen", YouTube
+`NEEb2ellrkU` (one bottom blast cut out on green, 50 fps), read frame by frame at 25 fps; "Smash Ultimate Kill Screen
+And Blast Effect At The Same Time Glitch", `9h5tHc5QE6E`, the same blast in a match; SmashWiki,
+[Blast line](https://www.ssbwiki.com/blast_line) and [KO](https://www.ssbwiki.com/KO) (every fighter's blast is the same,
+in their player-slot colour, pointing the way they were sent; corner KOs tilt it only to be easier to see). Beat by
+beat at 25 fps: frame 0 a short wide tongue of light at the bottom edge; frame 1 already at full height, a flame-shaped
+column with a flat white body and a thin coloured edge, ragged at the tip; frames 1 to 11 (to 0.48 s) its height
+**jumps every frame in no order** (tall, middle, short, tall, tall, short...), with thin vertical lines flicking up
+beside it; frames 12 to 15 it narrows to a sliver; to about 0.96 s only small four-point sparkles drift up; then
+nothing. No smoke, ring or debris. The principle: **start at the exit point and point back at the stage, full size in
+one or two frames, white body with a coloured edge, flicker instead of tween, half a second bright and a second in
+all, end in sparkles.**
 
-1. **Frame 0 (0.00 s).** A short, wide tongue of light appears at the bottom edge, about a third of its full height.
-2. **Frame 1 (0.04 s).** It is at full height already: a tall flame-shaped column from the bottom of the screen to
-   about 15 % from the top, roughly an eighth of the screen wide. Its body is flat pure white; its edge is a thin band
-   of the player's colour (red in this clip), with a few darker coloured streaks inside the edge. The tip is ragged,
-   like a flame, not a smooth point.
-3. **Frames 1 to 11 (0.04-0.48 s).** It does not grow or shrink smoothly. Its height jumps every frame, in an
-   irregular order: tall, middle, short, tall, tall, short, middle, tallest, middle, middle, tall. Thin straight
-   vertical lines flick up beside it on some frames. This frame-by-frame flicker is what makes it read as energy and
-   not as a solid object.
-4. **Frames 12 to 15 (0.48-0.64 s).** The column narrows to a sliver a quarter of its width and gets shorter.
-5. **Frames 15 to 23 (0.64-0.96 s).** Only small white four-point sparkles and specks are left, drifting up and a
-   little outward from where the column stood, fewer each frame.
-6. **About 1.0 s.** Gone. There is no smoke, no ring and no debris.
+**Roblox BedWars kill effects**, for the scenes. "*UPDATED* All Kill Effect SHOWCASE Roblox Bedwars", YouTube
+`K4TNS3WCfRI` (35 s), read at 2 fps; the longer rankings "ALL Kill Effects Ranked from Worst to Best (Roblox BedWars)"
+`Q8WDQphk7-c` and "All Kit Contract Kill Effects" `lzTWdNTQFL4` are next to study in full before each scene is built.
+What the showcase shows: the victim's body stays where they died while the effect happens to it (the body is shut in a
+coffin, turned into a snowman, wrapped in a gift box, lifted by a green UFO beam, spun away by wind); each lasts about
+1.5 to 3 seconds; each is one clear idea a stranger can name ("a UFO took him"); and each is themed on the killer's
+cosmetic, which is exactly the owner's "class of the pusher". What does not carry over: BedWars plays them on the
+floor in front of the killer. Ours happen under the rim, below the floor, so every scene must **rise into view**.
 
-The principle to learn, in my words: **the light starts at the exact place the fighter left the play area and points
-back toward the stage, so its length crosses into everyone's view even when the fighter is off-screen; it is at full
-size in one or two frames; it is a white body with a coloured edge; it flickers in height frame by frame instead of
-tweening; the bright part lasts about half a second and the whole thing about a second; it ends in a few rising
-sparkles, never in smoke.** The sound and the light start on the same frame in the match clip.
+What is my own reasoning and not from a reference: the height everything reaches (below), the two-part shape of
+every finisher (scene, then the class's light), the use of a copy of the victim's body, and all seven class scenes
+except the Dragon's.
 
-What does **not** carry over: Smash's camera always frames every fighter, so its blast only needs to reach the
-screen's edge. Haymaker's camera is behind one fighter on a wide oval arena, and the fall point is under the rim,
-below the floor. So the height of our column is set by what a player across the arena can see, not by Smash. That
-part is my own reasoning, below.
+## The shape every finisher shares
 
-## Where it goes: decided from the code
+Every finisher, plain or class, has the same skeleton, so they read as one family and cost the same:
 
-**The server sends the position; the client places the light.** `RingOut` gains a fourth argument, the `out.pos` the
-server already writes down (a Vector3, nil for "left"). It is added at the end, so the sound controller and the HUD,
-which read only the first three, are not affected.
+1. **The catch (0 to 0.1 s).** On the frame the fighter crosses the out line, a one-frame flash marks the spot and
+   the victim's body stops there: the client hides the real body and puts a **copy of it** at the crossing point,
+   posed as it was, so the scene has someone to act on (as BedWars keeps the body). The real body carries on to the
+   lobby unseen.
+2. **The scene (0.1 to about 2 s).** The class's idea happens to the copy, and it **rises**: the copy and whatever
+   takes it climb from the crossing point (Y about 70, under the rim) to about 40 to 50 studs above the arena floor,
+   where everyone on the arena sees it. A scene that stayed under the rim would be seen only by someone leaning over
+   the edge.
+3. **The light (the last 0.5 s, about 0.5 s long, then about 0.5 s of sparkles).** The scene ends in a column of
+   light in the class's colours, built like the Smash blast (instant, flickering, white body with a coloured edge,
+   sparkles), standing up from the crossing point to about 50 studs above the floor and leaning about 15 degrees in
+   toward the arena's centre. This is the "light in the air where they fall" from the owner's first message, and it
+   is what a player who was looking elsewhere catches in the corner of their eye.
+4. **Gone by about 3 s at the most.** Nothing stays.
 
-I considered letting the client find the victim's body itself and use its last position, and I'm against it, for three
-reasons read from the code. The remote carries a display name (`nameOf(model)`), not the model, and two fighters can
-share one (fill bots), so a name can match the wrong body. `settleOuts` fires the remote and then calls
-`SendToLobby` in the same step, so by the time the client handles the event the body may already have moved to the
-lobby. And the body has kept falling for up to half a second since it crossed the line, about 50 to 100 studs lower,
-so its last position is not where it went out. The server's `out.pos` is the true crossing point, recorded on the
-frame the rule fired. It costs twelve bytes per out.
+Why 50 studs above the floor: the arena's radius is 97, so a fighter on the far side is about 200 studs away; 50 studs
+there is about 14 degrees of their view, about a quarter of the screen's height. Seen, not screen-filling. It is my
+number, to be checked in the first film.
 
-The HUD preview fires no position, so the light just doesn't play there, which is right for a HUD preview.
+**Direction.** Out through the bottom (the usual case), the light stands up and leans 15 degrees inward, and the scene
+rises straight up. Out past the side (someone launched far out while still high, which uppercuts and slams can do),
+the light leans 45 degrees inward, aimed back over the arena as Smash tilts its corner blasts, and the scene plays
+where they are with no rise. The arena's centre comes from `ActiveArena.get()`, which the client already reads in
+`MovementController`.
 
-**Which way it points.** Like Smash, it points back toward the stage:
+**Many at once.** Each victim gets their own finisher at their own spot, so three knocked off together are three
+scenes around the rim. At most four play at a time; a fifth at the same moment gets only the light.
 
-* Out through the bottom (the usual case: `pos.Y` at or below `CenterY - EliminationDepth`): the column stands
-  **straight up**, leaning **15 degrees inward** toward the arena's centre, so its top rises over the rim instead of
-  standing in the open air beside it. The centre comes from `ActiveArena.get()` (shared, already read by the client's
-  `MovementController`).
-* Out past the side (`pos.Y` above that line: someone launched far out while still high, which uppercuts and slams
-  can do): the column leans **45 degrees inward** from upright, aimed back over the arena, the way Smash tilts its
-  corner blasts.
+**Who sees it.** Everyone, in the world (not on the screen): the fighters on the arena and the eliminated players
+watching from the lobby. The victim is in the lobby by then.
 
-This choice is a pure rule, `src/shared/Core/RingOutLight.luau`: given the cause, the position and the arena, it
-returns the light's base CFrame, or nil (for "left", for no position, or for a position that isn't a number). It gets a
-spec, `tests/RingOutLight.spec.luau`: up for a bottom out, leaning inward and the right way for each side of the oval,
-45 degrees for a side out, nil for "left" and nil for no position.
+**Size and cost.** Each scene is one small model (a few MeshParts made in Blender), one keyed animation, the copy of
+the victim (an R6 body, six parts plus accessories) and a handful of emitters. FxKit's phone share of particles
+applies as everywhere.
 
-**When it plays.** With the sound, on the same event: when the server settles the batch, not when the body crosses the
-line. The light and the sound are one moment, and this keeps them on the same frame with no second remote. The cost is
-that the light can come up to half a second after the crossing. Since the body is under the rim by then and the light
-appears where it crossed, I expect this to read fine; the alternative is question 2.
+## The plain finisher (fell on their own, or a class with no finisher yet)
 
-**How many.** Unlike the sound, the light plays **once per victim**, because each fall has its own place: three
-knocked off at once is three columns around the rim, which is the moment. At most four at a time (four pooled rigs);
-a fifth in the same batch reuses the oldest.
+The v1 light alone, no scene: the one-frame flash at the crossing point, then the column (white body, a warm gold edge,
+flickering for half a second), then sparkles, gone in about a second. No copy of the victim. It also plays for an
+unknown or archived class, so a future kit shows something until its own finisher is made.
 
-**Who sees it.** Everyone, the victim included, wherever they are: fighters on the arena and the eliminated players
-watching from the lobby. It is a 3D effect in the world, not on the screen.
+Built from the game's library, not from the fire pillar (which v1 proposed; the fire pillar now belongs to the
+Inferno): the column from VFX Studio's `Images/SparkLong` (`VsLongStar`, a plain white streak) stretched tall, two
+layers (a wider, dimmer gold one behind a narrower white one), each emitting eight to ten overlapping column particles
+over the half second with random 0.08 to 0.2 s lives at 60 to 110 % of full height, so the top edge jumps like
+Smash's; the flash from `VsRayStar` (VFX Studio "pureblast"); thin side lines from `LibLensLine`; a soft glow at the
+base and one PointLight (warm white, range about 40, fading over 0.4 s) so the rim is lit for a moment; then 12 to 16
+sparkles from `SparkleThin` drifting up. The tall shape needs Squash or, if Squash can't stretch a particle that far
+(the vault's beam tutorial T18 uses Squash from -3 to 3; I haven't found Roblox's limit documented), a Beam with the
+same texture. Brightness is set by eye in Studio, starting low (pro values of 10 to 18 come out as a white ball here).
 
-## What it looks like, part by part
+## The class finishers
 
-One reference, the Smash bottom blast, built as our own effect. White core, one warm gold edge for everyone (question
-1), bigger than Smash in height because of the camera, over in one second. Sizes use FxKit's measures: H is one
-character height, 5 studs, and a particle draws twice its Size across (measured in play earlier, `FxKit.luau`).
+Each is described with its idea, its beats, what it is made of, and what keeps it from looking like another class.
+Every model is made in Blender (Blender MCP), grey with colour from Blender-made textures, and every animation is keyed
+in Blender and exported as a baked track through the project's exporter; no Roblox plugin creates anything. Effects
+come from the game's VFX library and each class's own textures in `KitM1Sets`, and the owner's rule that a kit's hit
+must be recognisable with the colour removed holds here too: each finisher has its own shapes, not a recolour.
 
-**The base it is made from.** The owner's rule is to edit a pro original, not to fill empty emitters
-(`56 Field Notes/Adapting a Pro Effect - Edit the Original, Do Not Rebuild It.md`). The closest original we already
-have is the artist's fire pillar, `src/client/Fx/Pack/FirePillar.rbxm` ("flame spell os"). I read it with Lune: its
-`Explosion` attachment holds an emitter named "Upwards flame pillar" (a 4x4 flipbook, VelocityParallel, Size 0 to 10,
-0.3 s, Speed 55), "Upwards impact 5", "Fire9" and "LightningNew3" of the same build, a soft glow ("Blurred Spec 11",
-the masterclass soft glow 284205403), and a `Particles` part of small sparkle dots and specks. That is exactly the
-anatomy of the Smash blast (an upward flame-shaped column, side lines, a glow and rising specks), so I'd build from a
-copy of it through `PackFx`, the same way Inferno's leap uses it, and edit it:
+### Dragon: the dragon eats them (the owner's idea)
 
-* keep "Upwards flame pillar" and "Upwards impact 5" as the column, "LightningNew3" as the thin side lines, the
-  soft glow, and the small sparkle dots;
-* drop every smoke, scorch, wind, ember and dark layer (Smash has none, and they would make it read as fire);
-* recolour from orange to white with the gold edge;
-* scale it up and stretch it tall (below);
-* set its emit counts and lifetimes so it flickers (below).
+The copy hangs at the crossing point for a beat, arms up, as if it had stopped falling. Then a dragon's head and long
+neck surge up from below it in one curving strike, jaws wide: the jaws close on the copy at about 0.4 s and the head
+keeps climbing with it, the copy's legs kicking out of the mouth, up past the rim to about 40 studs above the floor
+by 1.0 s. There it throws its head back and swallows (the legs are gone at 1.3 s), holds a moment with its throat
+glowing gold, then breathes a column of gold-and-green fire straight up (the class's light, 1.5 to 2.0 s) and
+sinks back down out of sight as the fire becomes sparkles and embers. Gone by about 2.6 s.
 
-Because Inferno's leap uses the same file, the risk is that it reads as Inferno's move. Three things keep them apart:
-ours is white and gold, not orange with black smoke; it is several times taller; and it stands at the rim where
-someone fell, not under a fighter. If the first film still reads as Inferno's pillar, I'd switch the column's
-texture to one from the game's library (VFX Studio's `Images/SparkLong`, `VsLongStar`, stretched, which is a plain
-white streak) and say so. That is question 4.
+Made of: a dragon head, jaw and neck in Blender (the jaw a separate bone so it can open and close; the neck a chain of
+bones so it can curve like a snake striking, not a stiff pole), scaled so the open jaws are about two character heights
+across; the Dragon palette (gold `hot`/`light`, green `mid`, deep green `dark`); its fire from the Dragon's own
+`StylizedFireSlash` and the gold flame burst its hits use. The swallow is the readable moment, so the camera of anyone
+across the arena must see the jaws close: the strike comes up on the arena's side of the copy, not behind it.
 
-**Beat 1, the cue (frame 0, 0 s).** A one-frame white glint at the base, the start the sound's impact lands on: the
-library's `VsRayStar` (VFX Studio "pureblast", a star of many thin uneven rays), Size about 2 H, gone in 3 frames at
-60 fps. Smash has no separate cue, but FxKit's house style (a one-frame cue, then the main shape at full size) asks for
-one and it gives the sound's hit something to land on. It is small enough that, if it's wrong, removing it changes
-nothing else.
+What I'm unsure of: how much of a dragon to show. A head and neck is the smallest that reads as "a dragon ate him";
+wings opening behind it at the top would make it unmistakable but double the model work. My pick is head and neck
+for the first build, with wings as a later add if the owner wants them.
 
-**Beat 2, the column (0 to 0.5 s).** It is at a third of its height on the first frame and full height by the third
-(0.05 s), like Smash. Full height is about **16 H, 80 studs**, from the crossing point (Y about 70) to about Y 150,
-which is 50 studs, ten character heights, above the arena floor. That number is mine, not Smash's: a fighter
-standing on the far side of a 97-stud-radius arena, about 200 studs away, sees a 50-stud column above the rim at
-about 14 degrees of their view, roughly a quarter of the screen's height, clearly seen without filling the screen.
-Width at the base about **2.5 H, 12 studs**, tapering to a ragged tip. It is drawn as two stacked layers, the way the
-Smash column is a white body inside a coloured band: a gold layer slightly wider and dimmer behind, a white layer
-narrower and brighter in front, both with LightEmission 1. Brightness is set by eye in Studio, starting low,
-because pro Brightness values of 10 to 18 come out as a white ball in this game (memory "pro brightness clips here").
+### Inferno: burnt to cinders (my proposal)
 
-The flicker is the important part. Instead of one particle that grows, each layer emits **8 to 10 overlapping column
-particles** across the half second, each living a random 0.08 to 0.2 s at a random 60 to 110 % of the full height,
-so the top edge jumps every few frames the way Smash's does, in no pattern. The tall shape comes from
-Squash; the vault's beam tutorial (T18, TerKungTH `HJoVSZfK2Dw`) uses Squash between -3 and 3, and I haven't
-checked whether that is Roblox's limit, so the first Studio step reads what Squash accepts. If it can't stretch far
-enough, the column becomes a Beam between two attachments with the same texture and its width keyed to flicker,
-which has no such limit.
+A fire pillar erupts up from below the copy at 0.1 s and carries it up inside the flames to about 40 studs above the
+floor. The copy blackens to charcoal on the way up (its parts' colour tweened to near black), and at the top it
+crumbles: its parts break into glowing embers that drift up and out. The pillar becomes the class's light: white-hot
+core, orange edge. Gone by about 2.2 s. Made of the artist's fire pillar `Fx/Pack/FirePillar.rbxm` (already Inferno's,
+for its leap), scaled several times taller, with its smoke kept short; the Inferno palette; embers from
+`GlowingEmbers`. No new model, only the copy's crumble (parts unanchored with small outward velocities) and keyed
+timing.
 
-**Beat 3, the side lines (0.03 to 0.45 s).** Three to five thin straight white lines flick up beside the column, a
-little outside its edge, each shown for 2 to 4 frames: "LightningNew3" from the original, or the library's
-`LibLensLine` (Yona Lines) if it reads too much like lightning.
+### Frost: frozen and shattered (my proposal)
 
-**Beat 4, the shine on the rim (0 to 0.4 s).** The soft glow at the base, about 6 H across, and one PointLight there,
-warm white, Range about 40, fading from Brightness 3 to 0 over 0.4 s, so the arena's edge and anyone standing near it
-are lit from below for a moment. This is what makes it a "shine" up close and not just a sticker in the air. One
-light per ring-out, removed when it ends.
+Ice grows over the copy in two or three frames, sealing it in a block, and a spike of ice shoots up from below and
+carries the block up above the rim. At the top the block cracks and shatters: the pieces split into smaller pieces
+instead of shrinking (the ice break the owner approved worked that way), glinting, and fall away; the light is a pale
+cyan column. Gone by about 2.4 s. Made of: an ice block and spike modelled in Blender with the Frost kit's baked frost
+texture, and FrostFx's approved ice pieces and chunk timing (white-hot 0.2 s, then glowing ice).
 
-**Beat 5, the narrowing (0.5 to 0.65 s).** The last column particles are a quarter as wide and shorter, as Smash's
-column narrows to a sliver before it goes.
+### Tempest: carried off by the wind (my proposal)
 
-**Beat 6, the sparkles (0.5 to 1.0 s).** About 12 to 16 small white and pale-gold four-point sparkles drift up and a
-little outward from along the column's lower two thirds, slowing as they rise (Drag), each 0.3 to 0.5 s, fewer
-toward the end. From the original's sparkle dots, or the library's `SparkleThin` flipbook (sent textures, 4x4, 16
-frames). They are the only thing left after 0.65 s, and by 1.0 s nothing is.
+A green tornado spins up from the spot, the copy caught in it, turning round the funnel and climbing, up past the rim
+and on up into the sky until it is a speck that ends in a single star twinkle (the cartoon "blasted off" exit). The
+tornado thins away beneath it and the light is a green-white column. Gone by about 2.8 s. Made of the Tempest's own
+`Fx/Kits/Tornado.luau` (bands, rings and sweeps, already built for Twister), much taller and narrower; the copy's spin
+is keyed, not computed.
 
-No smoke, no ring, no debris, no camera shake. Phones get FxKit's quality share of the particle counts, as every
-other effect does.
+### Trickster: shot off as a firework (my proposal)
 
-## What it needs from the project
+A puff of magenta and violet smoke covers the copy; out of it a striped cartoon rocket with a fizzing fuse launches up,
+the copy riding it, whistling up above the rim, and bursts into a star-shaped firework of confetti and sparkles that
+spells the class's colours. The light is the firework's own fall of sparkles. Gone by about 2.5 s. Made of: the rocket
+in Blender, in the look of the Trickster's bomb model (`HT_KitModels.TricksterBomb`, same paint); the Trickster's
+`VsSparkles` and confetti.
 
-* `src/server/Services/RoundService.luau`, `settleOuts`: pass `out.pos` as the fourth argument to
-  `ringOut:FireAllClients`, and say so in the module's header where the remote's contract is written. One line plus
-  the comment. **No Studio.**
-* `src/shared/Core/RingOutLight.luau` and `tests/RingOutLight.spec.luau`: the placement rule above. **No Studio.**
-* `src/client/Fx/Pack/PackFx.luau`: a new entry, `RingOutShine`, built from `FirePillar` with the edits above. I'll
-  read how the existing entries express drops, recolours and scales before writing it. **No Studio** to write,
-  **Studio** to judge.
-* `src/client/Controllers/RingOutFxController.luau`: a new controller beside the sound controller, listening to the
-  same remote the same way (it hooks `HT_RoundState` when it appears), asking `RingOutLight` for the CFrame and
-  playing the effect there. Separate from the sound so neither can break the other, and cosmetic only: wrapped in
-  `pcall`, never touching the round.
-* The four checks (`rojo build`, `lune run test`, `selene src`, `stylua --check`) before each commit.
-* The place: nothing new. Before the play test, the build stamp check (memory "place can be ahead of Git").
+### Beast: dragged under by a giant claw (my proposal)
+
+Three glowing claw marks slash across the air where the copy hangs (the Beast's claw marks, huge), and a giant clawed
+hand of rust-and-bone light reaches up from below, closes round the copy and drags it down out of sight. Where it went
+down, the three marks stay hanging in the air for half a second and then fade upward into the class's light. Gone by
+about 2.2 s. It is the only one that goes down instead of up, so the marks are what everyone sees above the rim. Made
+of: the hand in Blender (it can reuse the shapes of the Beast's claws model); the Beast palette; the claw marks from
+`Tex.Claw`.
+
+### Bruiser: punched into the sky by the ground (my proposal)
+
+A giant fist of rock erupts up from below the copy and uppercuts it: the copy flies straight up far above the arena
+and ends in a star twinkle, while the rock fist cracks and crumbles into chunks and dust that fall back. The light is
+a warm white column where the fist stood. Gone by about 2.3 s. Made of: the rock fist in Blender with a stone
+texture; the Bruiser's rock chips and dust (`KitM1Sets` Bruiser), clouds that merge into one mass (no round puffs).
+
+### Brawler (the Boxer, and every bot): the knockout bell (my proposal)
+
+The basic kit stays basic. The copy is struck up out of the crossing by a big white punch-star burst, spins once as it
+rises above the rim, and a ring bell's "ding" is shown as a burst of three bright four-point stars round it (the
+cartoon knocked-out stars) before it fades; the light is the plain white-and-gold column. Gone by about 1.8 s. No new
+model. Because every fill bot is a Brawler, this is the one players will see most, so it must not wear out: short,
+clean, no gag.
+
+## When it starts, and what the server sends
+
+**When.** The scene must start **when the fighter crosses the out line**, not when the batch settles half a second
+later: by then the body has fallen another 50 studs or more and the moment is gone. Everything the finisher needs is
+known at the crossing: `noteOut` already has the position, and the credit (`Round.credit` with `lastHits[model]` and
+the out's time) can be worked out right there, the same way `settleOuts` works it out later. So the server fires a new
+moment at the crossing.
+
+**What is sent.** A new RemoteEvent `RingOutFinisher` beside `RingOut` in `HT_RoundState`, fired to all clients from
+`noteOut` for every out that is not "left", with: the victim's character Model (so the client can copy it), the
+crossing position (Vector3), and the pusher's class (a string, or nil when nobody is credited). The pusher's class is
+`HT_Class` on the pusher's player, read through `lastHitters[model]` and `Combatants.playerOf`; a bot pusher is
+"Brawler". `RingOut` itself, the feed and the coins are not changed.
+
+The client can't work these out itself: `RingOut` carries display names, which bots can share; and the real body has
+moved on by the time anything arrives.
+
+**The sound.** Since the finisher and the sound are one moment, the ring-out sound should start on this new event
+too, not half a second later on the settle. That is a change in `RingOutSoundController` (another session's file), so
+I'd hand it to the sound session as a note rather than edit it. The once-per-batch rule still works, because outs in
+one batch cross within half a second of each other. Until then the sound comes up to half a second after the
+finisher starts.
+
+**The copy of the victim.** On receiving the event the client clones the victim's Model (setting `Archivable` on its own
+copy first, which is client-side only), strips scripts, the Humanoid's state and anything physical, anchors it at the
+crossing point in the pose it had, and makes the real body locally invisible (`LocalTransparencyModifier`) until it is
+sent away. If the Model isn't on this client (nil because of streaming, or already gone), the finisher plays without
+the copy (the creature still strikes, the light still rises). Whether the place has streaming on is not in
+`default.project.json`; I'll read it from the place before building.
+
+## The code (all no Studio to write)
+
+- `src/server/Services/RoundService.luau`: make the `RingOutFinisher` remote in `KnitInit` beside `RingOut`, fire it
+  from `noteOut` (not for "left"), and describe it in the module's header where the contract is written. About 15 lines.
+- `src/shared/Core/RingOutFinisher.luau` with `tests/RingOutFinisher.spec.luau`: the pure rules. Which finisher plays
+  (the class's, or "Plain" for no class, an unknown class or an archived one; nothing for "left"); where its base goes
+  and which way the light leans (straight up leaning 15 degrees inward for a bottom out, 45 degrees for a side out,
+  the right way on every side of the oval); whether a fifth at once gets only the light.
+- `src/client/Controllers/RingOutFinisherController.luau`: listens to the new remote (hooking `HT_RoundState` when it
+  appears, as the sound controller does), makes the copy, asks the rule which finisher and where, and plays it. Every
+  call in `pcall`: a failed finisher never touches the round or the sound.
+- `src/client/Fx/RingOut/`: one module per finisher (`Plain`, `Dragon`, `Inferno`, `Frost`, `Tempest`, `Trickster`,
+  `Beast`, `Bruiser`, `Brawler`) with a shared `Common` (the catch flash, the class light with its palette, the copy
+  helpers), so each class module holds only its own scene.
+- The models and animations: Blender files under `design/ringout/`, exported through the project's exporter; models
+  reach the game the way the kit models do (`Fx/KitModels`), and the tracks as data.
+- The four checks (`rojo build`, `lune run test`, `selene src`, `stylua --check`) before every commit.
+
+## Order of work
+
+1. **No Studio.** The server moment, the pure rules with their spec, the controller, the plain finisher and the shared
+   parts. Read the place's streaming setting with Lune.
+2. **No Studio.** Study the BedWars kill-effect rankings (`Q8WDQphk7-c`, `lzTWdNTQFL4`) in full for the creature and
+   grab ones, and find a reference for a snake-like strike (a real snake or eel strike, and a Roblox dragon
+   attack) before keying the Dragon. Write what each teaches into the Dragon's section above.
+3. **No Studio.** The Dragon in Blender: head, jaw and neck model, its texture, its strike-swallow-breathe animation
+   with the copy's kicking legs keyed as one performance, exported.
+4. **Studio, one visit.** The plain finisher and the Dragon in a play test against fill bots: the Dragon knocking a bot
+   off, filmed at real speed from the game camera, from the knocker's view and from the far side of the arena; a bot
+   that falls on its own (plain); two at once. Save, stop Play, close.
+5. **The owner judges the Dragon and the plain light** as the one complete example (my rules: a new kind of thing gets
+   one complete example first).
+6. Then the other seven, as agreed, without stopping: each built no-Studio first, all filmed in one more visit, sent
+   together. Committed and pushed on `combat-study` as each is done.
 
 ## What I'm unsure of
 
-* What the gold edge looks like against each map's sky; the first film shows it on the current map only.
-* Whether Squash can stretch a particle 6 to 7 times taller than wide (checked in the first Studio minute).
-* Whether particles this tall are culled or thinned at 200 studs on lower graphics levels. I haven't found it
-  documented; the film from the far side of the arena is the check.
-* How "Upwards flame pillar" looks recoloured white: its flipbook may carry shading that looks grey rather than white.
-  If so, the column swaps to the library streak (question 4).
-
-## The Studio visit (one, about 20 minutes)
-
-Opened through `studio.ps1` only; the game place, Play against fill bots.
-
-1. Check the build stamp; read Squash's accepted range on a test emitter.
-2. Knock a bot off the edge and film at real speed from the game camera, from the knocker's view. Then from the far
-   side of the arena (another bot knocked off while I stand opposite). Then two bots knocked off together. Then a
-   self-fall ("fell"). Then one launched out past the side, if a move can do it in the test.
-3. Save, stop Play, close the window.
+- Whether the place streams characters, so whether a client always has the victim's Model to copy.
+- Whether Squash can stretch a particle seven times taller than wide (or the column becomes a Beam).
+- Whether particles this tall thin out at 200 studs on lower graphics levels; the far-side film is the check.
+- How a copy of a character with many accessories looks when cloned and anchored mid-pose; the first film shows it.
+- How busy four finishers at once look in a 25-player round; the "fifth gets only the light" cap may need to be lower.
 
 ## How to judge it
 
-Watch the real-speed films. From the knocker's view, a column of white light with a gold edge goes up from below the
-rim where the bot went over, on the same frame as the ring-out sound, flickers for about half a second, and leaves a
-few sparkles; nothing is left after about a second. From the far side, it is clearly visible above the far rim without
-covering the fight. Two bots out together give two columns at their two places and one sound. A self-fall looks the
-same as a knock-off. It does not read as Inferno's fire pillar. No smoke, no square textures, no error in the output.
+In the real-speed films: from the knocker's view, the moment the bot goes over the edge, a flash marks the spot, a
+dragon's head comes up out of the drop, closes its jaws on the bot and climbs into plain view above the rim, swallows,
+and breathes a gold-and-green column of light into the sky; it is all gone in under three seconds. From the far side,
+the dragon's head and the column are clearly seen above the far rim without covering the fight. A bot that falls by
+itself gets only the white-and-gold light. Two bots knocked off by the Dragon at once give two dragons at two places.
+Nothing is left behind, nothing errors in the output, and the fight around it never stutters.
 
 ## Questions for the owner
 
-1. **Colour.** Smash colours each blast with the player's slot colour. Haymaker has no player colours, and the game UI
-   dropped kit colours. I'd use one warm gold edge for everyone. Or the victim's kit colour, or plain white?
-2. **Timing.** I'd play it when the out is counted, with the ring-out sound (up to half a second after the body
-   crosses the line, at the crossing point). The alternative is a second moment at the crossing itself, which would
-   move the sound there too, since they are one moment. Keep it with the count?
-3. **Height.** About 50 studs above the floor (ten character heights) so it is seen from the far side of the arena. If
-   the first film shows it too tall or too short I'll change it in place.
-4. **Base.** Built from the fire pillar the Inferno leap already uses (recoloured white and gold, smoke removed, much
-   taller), with a plain white streak texture as the fallback if it still reads as fire. Fine?
-
-My suggestion beyond the brief, not part of the plan unless you want it: the round-end camera already looks at the
-last ring-out's position (`EndOutAt`); the final ring-out's column could hold a little longer (say 1.5 s instead of 1)
-so the winner's moment opens on it.
+1. **The seven proposals.** Dragon: eaten (yours). Inferno: burnt to cinders in a fire pillar. Frost: frozen in a block
+   and shattered. Tempest: carried off by a tornado to a twinkle in the sky. Trickster: shot off on a firework. Beast:
+   dragged under by a giant claw, leaving three claw marks in the air. Bruiser: uppercut into the sky by a rock fist.
+   Brawler: struck up with knocked-out stars, kept short because every bot is a Brawler. Which to keep, and which to
+   change?
+2. **When.** Start at the moment the fighter crosses the line (my pick, so the scene acts on them as they fall), with
+   the ring-out sound moved there too?
+3. **Length.** About two to three seconds each, all of it at the rim, while the fight goes on. Or shorter?
+4. **The Dragon's size.** Head and neck only for the first build, wings later if you want them?
+5. **Fell on their own.** The plain white-and-gold light, no scene?
