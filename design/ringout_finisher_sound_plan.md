@@ -202,3 +202,12 @@ Then: "make sure to find references for the kind of sfx we want before we find o
 What the measurements say against the owner's past marks: the owner's good marks have had their loudest band under 90 Hz for hits, but sounds near 94 % lows with no top were called "muffled". The dragon references sit right there. So the bite and fire pools need roars with a top to them, not just rumble. That is my reading, for the owner's ear.
 
 **Reference round `ringout_refs1`** (`study/masterclass/out/picks/ringout_refs1.html`). These six clips are grouped by moment, and the owner marks the KIND of sound wanted for each. The search words and the candidate pools follow from the marks.
+
+**Round `ringout_refs1` answered** (`sort "ringout_refs1 1=b 2=g(muffled but good impact) 3=g(low quality sounding and i dont like the voice over part but the feel is good) 4=b 5=b 6=b(so quiet) | on=headphones"`):
+
+- **The light: good kind.** Smash's Blast KO ("muffled but good impact") and Final KO (the feel; not the quality, not the voice-over).
+- **The light: bad kind.** The Star KO's twinkle. So the light is a big impact at full level from its first instant, with a long, even tail of 2.8 to 4 s. It is clean, has no voice and no twinkle, and less muffled than the Blast KO.
+  - This clashes with my plan's 1.2 to 1.6 s, set to end with the picture. Both liked references ring 2.8 to 4 s, so the reference wins: a tail of up to about 3 s, ringing under the sparkles and after them. My reading, to be checked in the film.
+- **The dragon: all three were bad** (the Hanzo dragon, a realistic roar, a realistic breath "so quiet"). The deep, realistic beast kind is out.
+
+**Round `ringout_refs2`** (fire only). YouTube began asking for sign-in on most videos, so only one anime clip came down (Fairy Tail's Fire Dragon's Roar, `BBLB809yZzA`, bright, centre 1.5 kHz). The Shenron (Dragon Ball) roar `devfrcWaiVw` and summon `kS5ESX0C0dA` are to be retried later, not worked around. The rest of the round is fire sounds from the owner's own downloaded effects, two of them already marked good alone (FireHit, FireBurst2). Bite references are still missing.
