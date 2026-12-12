@@ -274,3 +274,8 @@ Round ace4 marks: every Inferno version ok, Frost's falling ones (V to home, sam
 to the octave ok. The owner: "its more of a ba-bum ba-DUM": the first pair soft, the second carries the accent. Round
 ace5: first pair at 0.45 and 0.7 gain, plain; second pair at 0.6 and 1.0, the last hit bright and ringing; three of four
 progressions end high.
+
+Round ace5 marks: Inferno V then home (grace +5, accent +7, grace +2, accent home, ba-bum soft, ba-DUM bright) good; the
+other Inferno high endings ok or bad; every Frost version bad. The owner: "notes toooo high especially the first babum.
+also the two babum badum are too far apart so they sound distinct when it should be one whole melody." Round ace6: the
+second pair 0.3 s after the first (was 0.6), grace 0.1 s before each accent, and lower first pairs.
