@@ -24,6 +24,9 @@ How sessions use it:
 
 ## Suggested by sessions
 
+- (Flashover, 2026-12-11) Redo Flashover's effects and sounds from R6 refs (all ultimate cues are off: `CUES_ON = false` in Fx/UltimateFx.luau); the owner disliked the vibrating bed sound and the knockback effect.
+- (Flashover, 2026-12-11) Redo the Haymaker ultimate (owner: "the haymaker which we gotta redo"); its effects and sounds are off too, and its target still somersaults (flightTurn default 360).
+- (Flashover, 2026-12-11) A flame shows at the target's head in the v5 press shot with effects off: trace where it comes from (unchecked).
 - (Cinematics, 2026-12-11) Sync slices 2-4 into the game place with `tools/sync_guard.py` (CinematicController, UltimateController, RoundEndCinematic, CameraTracksEclipse, RoundService, MapSounds, MenuController, InterimHud, Core/PlayerSettings, new Core/RoundCinema), then a quick round in play: ring-out camera, final two, launch streaks, and listen to the new winner sting and launch wind (neither heard yet), and try the Music switch.
 - (Cinematics) Still unbuilt from `design/combat-cinematics-plan.md`: M1 opening (per-map arena shot + one ready move per kit), both cameras keyed in Blender; the wind and the Music switch are built (2026-12-11).
 - (Trickster bombs session) In a round, the bot portraits in `HT_Round.Portraits` showed at full-screen size (23 ViewportFrames of 1597x584 over the whole view, seen in Play 2026-12-11), so the fight could not be seen. Probably from the HUD fighter-row work; not checked which commit.
@@ -32,6 +35,3 @@ How sessions use it:
 
 - Cross Burn (study piece): bodies splined from R6 clips (study/masterclass/out/crossburn/r6_spline.mp4); next per plan 02: rewrite fx_crossburn.py from the markers, scene place, Studio visits for the takes.
 - (ring-out sound session, 2026-12-11) `design/sound_verdicts.json` lost entries twice to two sessions writing it at once (one read an old copy, then wrote it back). Make `verdicts.py` and the round loggers re-read the file and merge just before writing, or keep one file per round.
-- (Flashover, 2026-12-11) Redo Flashover's effects and sounds from R6 refs (all ultimate cues are off: `CUES_ON = false` in Fx/UltimateFx.luau); the owner disliked the vibrating bed sound and the knockback effect.
-- (Flashover, 2026-12-11) Redo the Haymaker ultimate (owner: "the haymaker which we gotta redo"); its effects and sounds are off too, and its target still somersaults (flightTurn default 360).
-- (Flashover, 2026-12-11) A flame shows at the target's head in the v5 press shot with effects off: trace where it comes from (unchecked).
