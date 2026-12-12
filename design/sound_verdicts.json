@@ -27429,6 +27429,678 @@
     "../../sfx-lab/trick_bomb/bang_sonniss_esm_small_blast_03.wav"
    ],
    "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout2-1",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 1: level_won_sparkle_burst (Roblox id 118178929949496), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/level_won_sparkle_burst.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout2-2",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 2: gg_magic_burst3 (Roblox id 106453542043313), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/gg_magic_burst3.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout2-3",
+   "date": "2026-12-11",
+   "verdict": "ok",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 3: bw_prismblow_end (Roblox id 93657614322986), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/bw_prismblow_end.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout2-4",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 4: gg_magic_burst (Roblox id 134087451755906), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/gg_magic_burst.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout2-5",
+   "date": "2026-12-11",
+   "verdict": "ok",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 5: gg_explosion_impact (Roblox id 102723399230332), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/gg_explosion_impact.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout2-6",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 6: confetti_explode02 (Roblox id 90545833604265), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/confetti_explode02.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout2-7",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 7: anime_impact_noise1 (Roblox id 76282244357184), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/anime_impact_noise1.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout2-8",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 8: pse_synth_sparkle_burst1 (Roblox id 9126076030), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/pse_synth_sparkle_burst1.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout2-9",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 9: gg_ground_slam_lightning (Roblox id 103538150600971), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/gg_ground_slam_lightning.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout2-10",
+   "date": "2026-12-11",
+   "verdict": "ok",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 10: magic_fire_small_hard_explosion (Roblox id 71835143192892), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "ok (starting sound is good; rest bad)",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/magic_fire_small_hard_explosion.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout2-11",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 11: pse_magic_glow_bursts9 (Roblox id 9116393976), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/pse_magic_glow_bursts9.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout2-12",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 12: pse_energy_blasts4 (Roblox id 9114314399), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/pse_energy_blasts4.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout2-13",
+   "date": "2026-12-11",
+   "verdict": "ok",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 13: bw_magic_projection_new (Roblox id 71420705984052), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/bw_magic_projection_new.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout2-14",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 14: magic_explosion_arty (Roblox id 117819952372183), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/magic_explosion_arty.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout2-15",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 15: star_shine (Roblox id 138164002773706), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/star_shine.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout2-16",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 16: galaxy_star_burst (Roblox id 136661828719897), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/galaxy_star_burst.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout2-17",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 17: magic_heavy_explosion_scifi (Roblox id 133571008896378), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/magic_heavy_explosion_scifi.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout2-18",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 18: pse_magic_burst5 (Roblox id 9116385087), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/pse_magic_burst5.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout2-19",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 19: energy_explosion (Roblox id 101106634403084), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/energy_explosion.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout2-20",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 20: pse_magic_burst2 (Roblox id 9116384473), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/pse_magic_burst2.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout2-21",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 21: ax_fireworks_explosion (Roblox id 75191072171555), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/ax_fireworks_explosion.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout2-22",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 22: grenade_explosion_scifi_energy (Roblox id 104577593010326), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/grenade_explosion_scifi_energy.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout2-23",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 23: gg_magic_energy_charge_burst (Roblox id 122439012218772), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/gg_magic_energy_charge_burst.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout2-24",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 24: pse_synth_sparkle_burst2 (Roblox id 9119834248), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/pse_synth_sparkle_burst2.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout2-25",
+   "date": "2026-12-11",
+   "verdict": "ok",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 25: elimination_redcurson (Roblox id 6455272657), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "ok",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/elimination_redcurson.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout2-26",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 26: aether_magic_explosion (Roblox id 111581434772923), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/aether_magic_explosion.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout2-27",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 27: gg_wind_burst_shockwave (Roblox id 100130858076942), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/gg_wind_burst_shockwave.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout2-28",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 28: shooting_star_gravity (Roblox id 126514829014480), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/shooting_star_gravity.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout2-29",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 29: big_magic_explosion (Roblox id 122258480286280), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/big_magic_explosion.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout2-30",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 30: sparkle_impact1 (Roblox id 93903618419602), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/sparkle_impact1.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout2-31",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 31: gg_magic_burst_hit (Roblox id 137545490038565), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/gg_magic_burst_hit.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout2-32",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 32: shooting_star (Roblox id 130824783935615), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/shooting_star.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout2-33",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 33: anime_shine (Roblox id 86611831132015), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/anime_shine.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout2-34",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 34: launch_star_blast (Roblox id 7386173144), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/launch_star_blast.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout2-35",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 35: firework_explode (Roblox id 118238322532880), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/firework_explode.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout2-36",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 36: gg_star_glint (Roblox id 140492589616175), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/gg_star_glint.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout2-37",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 37: pse_magic_burst1 (Roblox id 9116384485), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/pse_magic_burst1.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout2-38",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 38: sparkle_impact2 (Roblox id 86938818744813), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/sparkle_impact2.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout2-39",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 39: shimmer_impact (Roblox id 90377354922163), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/shimmer_impact.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout2-40",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 40: gg_energy_orb_blast1 (Roblox id 131794614393147), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/gg_energy_orb_blast1.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "sort-ringout2-41",
+   "date": "2026-12-11",
+   "verdict": "rejected",
+   "theme": "round",
+   "rung": "ring_out",
+   "kind": "single",
+   "sure": true,
+   "what": "Ring-out round ringout2, sound 41: gg_shockwave_impact2 (Roblox id 89334239186778), heard blind, shuffled, matched loudness, on headphones, up to 6 s, as the round's ring-out call. Owner's note on the round: 'i realize its more like a SHINE sound with impact. like super smash'",
+   "words": "bad",
+   "reading": [],
+   "files": [
+    "study/masterclass/out/sfx/ringout2/gg_shockwave_impact2.wav"
+   ],
+   "source": "chat 2026-12-11"
+  },
+  {
+   "id": "brzup1-1",
+   "date": "2026-12-11",
+   "verdict": "good",
+   "theme": "bruiser_up_hit",
+   "rung": "brzup1",
+   "kind": "single",
+   "sure": true,
+   "what": "Punch 4 (GleonoffG) 105007260947549",
+   "words": null,
+   "reading": [],
+   "files": [
+    "out/sfx/brzup1/u105007260947549.wav"
+   ],
+   "source": "chat 2026-12-11"
   }
  ],
  "references": [
@@ -27804,6 +28476,24 @@
    "about": "sort ringout2: the ring-out sound, 41 bright/sparkly/energetic library sounds (GleonoffG magic bursts and shockwaves, PSE magic bursts and synth sparkles, magic and energy explosions, shines and twinkles, fireworks and confetti, shooting stars), with round 1's three oks as anchors, 6 s each",
    "expect": "good: bright energetic blasts with a sparkle tail (galaxy_star_burst, gg_magic_burst, aether_magic_explosion, launch_star_blast, firework_explode) and gg_shockwave_impact2 (round 1's best); bad: the thin sparkles and shines alone (pse_synth_sparkle bursts, star_shine, sparkle_impact, level_won), confetti, and the long charge-ups (gg_magic_energy_charge_burst, bw_magic_projection)",
    "why": "owner asked for starry/energetic like Smash or Brawlhalla's KO; those are a blast plus a bright sparkle, not a sparkle alone; round 1's best was a GleonoffG shockwave impact",
+   "outcome": "5 ok of 41, no good: bw_prismblow_end, gg_explosion_impact (again), magic_fire_small_hard_explosion (its start only), bw_magic_projection_new, elimination_redcurson (again); none of my predicted goods; owner: 'more like a SHINE sound with impact, like super smash'. Sparkle-only and explosion-only both miss; the target is one sound that is a bright shine ring plus a punchy hit",
+   "right": "wrong"
+  },
+  {
+   "n": 36,
+   "date": "2026-12-11",
+   "about": "brzup1 sorting round (Bruiser uppercut hit, 12 sounds)",
+   "expect": "2 to 4 good, mostly the heavier GleonoffG-style blows; thin or cartoon ones bad",
+   "why": "taste score top 12 of 41; owner's earlier good punches were heavy dry thumps",
+   "outcome": null,
+   "right": null
+  },
+  {
+   "n": 37,
+   "date": "2026-12-11",
+   "about": "sort ringout3: the ring-out sound, 42 shine-with-impact library sounds (GleonoffG shine/glints/heavy hits, BWMixezz prism and melee hits, crit/perfect/special hits, parries, KO hits, metal rings, bat hits), round 2's five oks as anchors, 6 s each",
+   "expect": "good: sounds that are a hit and a bright ring at once (gg_shine_burst, bw_prismblow_end, crit_hit_wanderer, special_hit_06, heavy_hit_ko, parry_fx1, pse_anvil_ring1); bad: glints alone (gg_glint1-4), plain body hits with no shine (fp_hit_body, bw_melee_hit3), bat hits, and the bonk",
+   "why": "owner: 'more like a SHINE sound with impact, like super smash'; round 2's oks were bw_prismblow_end (a prism ring + hit) and the start of a hard explosion",
    "outcome": null,
    "right": null
   }
