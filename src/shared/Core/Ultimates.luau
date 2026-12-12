@@ -154,6 +154,9 @@ export type Timeline = {
 	track: { from: number, to: number, frames: { { number } } }?,
 	-- kits-8m: while `from` <= t < `to` the attacker's whole body is hidden on every screen (a flash step)
 	vanish: { from: number, to: number }?,
+	-- how far the flight turns the body over on top of the turning it carries in (degrees by its end); default
+	-- FLIGHT_EXTRA_TURN. Flashover sets 0: the owner on its tumbling target, 2026-12-11: "why is he rolling"
+	flightTurn: number?,
 	-- kits-8i: PAUSES. At each `t` the cutscene's clock stops for `seconds` of real time (a drawn impact run plays over
 	-- it), then runs on. Every time in this timeline is cutscene time; Ultimates.clock turns real seconds into it and
 	-- Ultimates.realAt the other way. Sorted by `t`.
@@ -1412,7 +1415,7 @@ function Ultimates.flight(
 	local spin = (tiltEnd.X - Ultimates.tilt(line, cinematic - step).X) / step
 	local faces = anchor:PointToWorldSpace(endAt + Vector3.new(0, 0, 1))
 	local base = Ultimates.targetCFrame(flightFrom, faces, tiltEnd)
-	local turned = spin * (t - cinematic) + FLIGHT_EXTRA_TURN * u * u
+	local turned = spin * (t - cinematic) + (line.flightTurn or FLIGHT_EXTRA_TURN) * u * u
 	return CFrame.new(here) * (base.Rotation * CFrame.Angles(math.rad(turned), 0, 0)), velocity
 end
 

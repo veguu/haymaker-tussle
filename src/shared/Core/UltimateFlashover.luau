@@ -46,6 +46,8 @@ return {
 	name = "Flashover",
 	-- hidden from GO to the reappearance on every screen (the controller does it, not an effect)
 	vanish = { from = DASH, to = APPEAR },
+	-- thrown upright and flies upright: no somersault in the flight ("why is he rolling", 2026-12-11)
+	flightTurn = 0,
 	cinematic = THROWN,
 	attackerFree = ATTACKER_FREE,
 	grade = { tint = { 255, 246, 236 }, saturation = 0.1, contrast = 0.14, brightness = 0 },
