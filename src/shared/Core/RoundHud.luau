@@ -4,8 +4,8 @@
 --
 -- What is here, each with the plan section it comes from:
 --   * the scale rule and the phone test (5.1), the room beside Roblox's buttons (2)
---   * the one name rule: shrink to the floor, then cut whole characters with three full stops, a bot's name never
---     cut (5.1); a feed line fitted as one (5.4)
+--   * the one name rule, the same for players and bots (bots carry no mark, the owner 2026-12-11): shrink to the
+--     floor, then cut whole characters with three full stops (5.1); a feed line fitted as one (5.4)
 --   * the fighters' row: heads, the "+N" tab, the last five as cards whose width follows the names, the phone's
 --     count plate and big heads (5.3); the crown is RosterLogic.leader
 --   * the last-player calls (5.5), the two sign slots and their order (5.5, 5.9, 5.10)
@@ -64,11 +64,6 @@ function RoundHud.ordinal(n: number): string
 	return `{n}{if one == 1 then "st" elseif one == 2 then "nd" elseif one == 3 then "rd" else "th"}`
 end
 
---- A name the game built itself (a bot's, or the test bot's): it never loses a letter anywhere.
-function RoundHud.isBotName(name: string): boolean
-	return string.sub(name, 1, 4) == "BOT " or name == "TestBot1"
-end
-
 export type Measure = (text: string, em: number) -> number
 
 --- Width of `text` at `em` px drawn from a letter sheet's spacing table (Config/LilitaSheet), with the mock's spacing.
@@ -98,8 +93,8 @@ function RoundHud.sheetCovers(glyphs: { [number]: any }, text: string): boolean
 end
 
 --- The one name rule: shrink half a pixel at a time to `floor`; then cut whole characters and end in "...".
---- Nil when fewer than three characters would be left (the piece then uses its picture form). A bot's name is
---- never cut: nil instead.
+--- Nil when fewer than three characters would be left (the piece then uses its picture form). Bots' names follow
+--- the same rule as players' (nothing on screen tells a bot apart, the owner 2026-12-11).
 function RoundHud.fitName(
 	name: string,
 	room: number,
@@ -114,9 +109,6 @@ function RoundHud.fitName(
 	if measure(name, e) <= room then
 		return name, e
 	end
-	if RoundHud.isBotName(name) then
-		return nil, e
-	end
 	local cut = name
 	while #cut > 1 and measure(cut .. "...", e) > room do
 		cut = string.sub(cut, 1, #cut - 1)
@@ -129,8 +121,8 @@ end
 
 export type Line = { a: string, verb: string, b: string?, width: number, em: number }
 
---- One feed line, fitted as one (plan 5.4): the whole line shrinks together to the floor; then a bot's name keeps
---- every letter and a player's name is cut into what is left (of two players, the shorter takes what it needs).
+--- One feed line, fitted as one (plan 5.4): the whole line shrinks together to the floor; then the names are cut
+--- into what is left (of two names, the shorter takes what it needs).
 --- Nil when the line must be drawn in its picture form.
 function RoundHud.fitLine(
 	a: string,
@@ -159,16 +151,8 @@ function RoundHud.fitLine(
 	if b then
 		table.insert(names, b)
 	end
-	local fixed = 0
-	local loose = {}
-	for _, n in names do
-		if RoundHud.isBotName(n) then
-			fixed += measure(n, e)
-		else
-			table.insert(loose, n)
-		end
-	end
-	local rest = room - vw - gap * #names - fixed
+	local loose = names
+	local rest = room - vw - gap * #names
 	if #loose == 0 or rest <= 0 then
 		return nil
 	end
@@ -199,7 +183,7 @@ function RoundHud.fitLine(
 		a = fitted[a] or a,
 		verb = verb,
 		b = if b then fitted[b] or b else nil,
-		width = fixed + used + vw + gap * #names,
+		width = used + vw + gap * #names,
 		em = e,
 	}
 end

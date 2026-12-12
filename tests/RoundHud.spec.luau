@@ -53,14 +53,14 @@ return {
 		for code = 32, 126 do
 			assert(LilitaSheet.Glyphs[code], `missing {string.char(code)}`)
 		end
-		assert(RoundHud.sheetCovers(LilitaSheet.Glyphs, "BOT Granite Junior 2"))
+		assert(RoundHud.sheetCovers(LilitaSheet.Glyphs, "its_GranitePlayz2"))
 		assert(not RoundHud.sheetCovers(LilitaSheet.Glyphs, "Zoë"))
 		-- "TUSSLE!" measured by the proof at 0.79 of Fredoka One; it is about 3.4 em wide in Lilita One
 		local w = measure("TUSSLE!", 1)
 		assert(w > 3 and w < 4, `TUSSLE! is {w} em`)
 	end,
 
-	["a name shrinks to the floor before it is cut, and a bot's name is never cut"] = function()
+	["a name shrinks to the floor before it is cut, the same rule for every name"] = function()
 		local name, em = RoundHud.fitName("Kairo", 500, 20, 13, measure)
 		assert(name == "Kairo" and em == 20)
 		local long = string.rep("W", 20)
@@ -71,43 +71,27 @@ return {
 			name and string.sub(name, -3) == "..." and em == 13,
 			"then cut with three full stops"
 		)
-		name = RoundHud.fitName("BOT Granite Junior 2", 60, 20, 13, measure)
-		assert(name == nil, "a bot's name goes to the picture form rather than lose a letter")
+		-- bots carry no mark (the owner, 2026-12-11): a bot's name is cut like anyone's
+		name = RoundHud.fitName("GranitePlayz2", measure("Granit...", 13), 20, 13, measure)
+		assert(name == "Granit...", "a bot's name is cut like a player's")
 		name = RoundHud.fitName("Abcdef", 25, 20, 13, measure)
 		assert(name == nil, "under three letters: the picture form")
 	end,
 
-	["a feed line between bots prints whole on every screen (plan 5.4's room)"] = function()
+	["a feed line between the two longest bot names prints whole on every screen (plan 5.4's room)"] = function()
 		-- the proof's room on the smallest wide screen (tablet, 323 px) at the feed's size
-		local line = RoundHud.fitLine(
-			"BOT Granite Junior 2",
-			"KO",
-			"BOT Champ Junior 2",
-			323,
-			19.8 * 0.8,
-			4,
-			13,
-			measure
-		)
-		assert(line and line.a == "BOT Granite Junior 2" and line.b == "BOT Champ Junior 2")
+		local line =
+			RoundHud.fitLine("GranitePlayz2", "KO", "its_Granite2", 323, 19.8 * 0.8, 4, 13, measure)
+		assert(line and line.a == "GranitePlayz2" and line.b == "its_Granite2")
 		local long = string.rep("W", 20)
-		local cut = RoundHud.fitLine(long, "KO", "BOT Rook", 323, 16, 4, 13, measure)
+		local cut = RoundHud.fitLine(long .. long, "KO", "Rook", 323, 16, 4, 13, measure)
 		assert(
-			cut and cut.b == "BOT Rook" and string.sub(cut.a, -3) == "...",
-			"the player's name is cut, not the bot's"
+			cut and cut.b == "Rook" and string.sub(cut.a, -3) == "...",
+			"the long name is cut, the short one keeps what it needs"
 		)
 		assert(cut.width <= 323 + 1e-6)
 		assert(
-			RoundHud.fitLine(
-				"BOT Granite Junior 2",
-				"KO",
-				"BOT Granite Junior",
-				120,
-				16,
-				4,
-				13,
-				measure
-			) == nil
+			RoundHud.fitLine("GranitePlayz2", "KO", "its_Granite2", 60, 16, 4, 13, measure) == nil
 		)
 	end,
 
@@ -119,18 +103,7 @@ return {
 		assert(r.under, "25 go under the bar on 1280 x 720")
 		r = RoundHud.row(75, 1190, 0.8, 164, 0, 0, false, 0, true, 58)
 		assert(r.more > 0 and r.shown + r.more == 75 and r.size >= 36 - 1e-6)
-		r = RoundHud.row(
-			5,
-			1920,
-			1,
-			164,
-			0,
-			0,
-			false,
-			measure("BOT Granite Junior 2", 13),
-			true,
-			58
-		)
+		r = RoundHud.row(5, 1920, 1, 164, 0, 0, false, measure("GranitePlayz2", 13), true, 58)
 		assert(r.mode == "cards" and r.cardWidth >= 186 and r.cardWidth <= 250)
 		for _, s in SCREENS do
 			local w, h, touch = s[1], s[2], s[3]
@@ -228,11 +201,11 @@ return {
 		assert(#all == 2, "the count form prints no names")
 		local none, back = RoundHud.calloutTake(nil, { 4 }, 0, false)
 		assert(none == nil and back[1] == 4, "when it cannot show, the feed has the line")
-		assert(RoundHud.calloutWords(1, "BOT Rook") == "KO BOT Rook")
+		assert(RoundHud.calloutWords(1, "its_Rook") == "KO its_Rook")
 		assert(RoundHud.calloutWords(3, nil) == "KO x3")
 	end,
 
 	["a feed line is not pushed out before it can be read"] = function()
-		assert(math.abs(RoundHud.readTime("BOT Rook KO Kairo") - 17 / 17) < 1e-9)
+		assert(math.abs(RoundHud.readTime("its_Rook KO Kairo") - 17 / 17) < 1e-9)
 	end,
 }

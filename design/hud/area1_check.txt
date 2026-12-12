@@ -1,9 +1,9 @@
 HUD area 1 layout proof, written 2026-12-11
 font measured: LilitaOne-Regular.ttf (the real Lilita One)
   cap height 0.704 em, line 1.143 em, widest name letter 'W' = 0.953 em, '0' = 0.639 em
-bot names built by Core/BotLooks.deal for n = 1..50: 50 names, longest 'BOT Granite Junior 2' (20 characters)
-  first eight: BOT Rook, BOT Spike, BOT Dock, BOT Granite, BOT Hush, BOT Cloud, BOT Ace, BOT Champ
-  n 9, 17, 25, 33, 41, 49: BOT Rook Junior, BOT Old Rook, BOT Rook 2, BOT Rook Junior 2, BOT Old Rook 2, BOT Rook 3
+bot names built by Core/BotLooks.deal for n = 1..50: 50 names, longest 'GranitePlayz2' (13 characters)
+  first eight: Rook, Spike, Dock, Granite, Hush, Cloud, Ace, Champ
+  n 9, 17, 25, 33, 41, 49: its_Rook, RookPlayz, Rook2, its_Rook2, RookPlayz2, Rook3
 the largest round: 75 standing (25 players + 50 bots); Total measured to 999
 
 phone 667x375            phone   scale 0.900   411840 situations   0 with faults
@@ -105,120 +105,120 @@ THE ROW, by how many stand (Roblox's buttons at 164 px, a player, normal text; t
        5: row (5 cards, 149 px each), x 194-996, y 2-70
        2: row (2 cards, 149 px each), x 436-754, y 2-70
 
-NAMES ON A CARD (five or fewer standing; every name is printed as the game builds it, 'BOT ' included; the cards
+NAMES ON A CARD (five or fewer standing; every name is printed as the game builds it, bots with no mark; the cards
 widen for the longest name on them; Roblox's buttons at 164 px, five cards, normal text and 1.3 times text):
   tablet 1024x768 touch
       short names: row (5 cards, 149 px each, under the bar), name room 94 px
-          Kairo -> Kairo (15.4 px); BOT Rook -> BOT Rook (15.4 px); BOT Ace -> BOT Ace (15.4 px); Zed -> Zed (15.4 px); TestBot1 -> TestBot1 (15.4 px)
+          Kairo -> Kairo (15.4 px); Rook -> Rook (15.4 px); Ace -> Ace (15.4 px); Zed -> Zed (15.4 px); TestBot1 -> TestBot1 (15.4 px)
           at 1.3 times text the same names are drawn at 20.1, 20.1, 20.1, 20.1, 20.1 px
-      the five longest bot names: row (5 cards, 174 px each, under the bar), name room 120 px
-          BOT Granite Junior 2 -> BOT Granite Junior 2 (13.0 px); BOT Champ Junior 2 -> BOT Champ Junior 2 (13.4 px); BOT Granite Junior -> BOT Granite Junior (14.4 px); BOT Cloud Junior 2 -> BOT Cloud Junior 2 (14.4 px); BOT Spike Junior 2 -> BOT Spike Junior 2 (14.4 px)
-          at 1.3 times text the same names are drawn at 13.1, 13.6, 14.1, 14.1, 14.6 px
+      the five longest bot names: row (5 cards, 149 px each, under the bar), name room 94 px
+          GranitePlayz2 -> GranitePlayz2 (14.9 px); ChampPlayz2 -> ChampPlayz2 (15.4 px); GranitePlayz -> GranitePlayz (15.4 px); its_Granite2 -> its_Granite2 (15.4 px); CloudPlayz2 -> CloudPlayz2 (15.4 px)
+          at 1.3 times text the same names are drawn at 15.1, 15.6, 16.6, 16.6, 17.1 px
       two worst display names: row (5 cards, 184 px each, under the bar), name room 129 px
-          WWWWWWWWWWWWWWWWWWWW -> WWWWWWWWW... (13.0 px); WWWWWWWWWWWWWWWWWWWW -> WWWWWWWWW... (13.0 px); BOT Granite Junior 2 -> BOT Granite Junior 2 (13.9 px); TestBot1 -> TestBot1 (15.4 px); BOT Old Granite 2 -> BOT Old Granite 2 (15.4 px)
-          at 1.3 times text the same names are drawn at 13.0, 13.0, 14.1, 20.1, 16.1 px
+          WWWWWWWWWWWWWWWWWWWW -> WWWWWWWWW... (13.0 px); WWWWWWWWWWWWWWWWWWWW -> WWWWWWWWW... (13.0 px); GranitePlayz2 -> GranitePlayz2 (15.4 px); TestBot1 -> TestBot1 (15.4 px); GranitePlayz2 -> GranitePlayz2 (15.4 px)
+          at 1.3 times text the same names are drawn at 13.0, 13.0, 20.1, 20.1, 20.1 px
       every game-built bot name alone on a card: whole 51 of 51
   computer 1280x720
       short names: row (5 cards, 149 px each), name room 94 px
-          Kairo -> Kairo (15.4 px); BOT Rook -> BOT Rook (15.4 px); BOT Ace -> BOT Ace (15.4 px); Zed -> Zed (15.4 px); TestBot1 -> TestBot1 (15.4 px)
+          Kairo -> Kairo (15.4 px); Rook -> Rook (15.4 px); Ace -> Ace (15.4 px); Zed -> Zed (15.4 px); TestBot1 -> TestBot1 (15.4 px)
           at 1.3 times text the same names are drawn at 20.1, 20.1, 20.1, 20.1, 20.1 px
-      the five longest bot names: row (5 cards, 174 px each, under the bar), name room 120 px
-          BOT Granite Junior 2 -> BOT Granite Junior 2 (13.0 px); BOT Champ Junior 2 -> BOT Champ Junior 2 (13.4 px); BOT Granite Junior -> BOT Granite Junior (14.4 px); BOT Cloud Junior 2 -> BOT Cloud Junior 2 (14.4 px); BOT Spike Junior 2 -> BOT Spike Junior 2 (14.4 px)
-          at 1.3 times text the same names are drawn at 13.1, 13.6, 14.1, 14.1, 14.6 px
+      the five longest bot names: row (5 cards, 149 px each), name room 94 px
+          GranitePlayz2 -> GranitePlayz2 (14.9 px); ChampPlayz2 -> ChampPlayz2 (15.4 px); GranitePlayz -> GranitePlayz (15.4 px); its_Granite2 -> its_Granite2 (15.4 px); CloudPlayz2 -> CloudPlayz2 (15.4 px)
+          at 1.3 times text the same names are drawn at 15.1, 15.6, 16.6, 16.6, 17.1 px
       two worst display names: row (5 cards, 200 px each, under the bar), name room 146 px
-          WWWWWWWWWWWWWWWWWWWW -> WWWWWWWWWW... (13.0 px); WWWWWWWWWWWWWWWWWWWW -> WWWWWWWWWW... (13.0 px); BOT Granite Junior 2 -> BOT Granite Junior 2 (15.4 px); TestBot1 -> TestBot1 (15.4 px); BOT Old Granite 2 -> BOT Old Granite 2 (15.4 px)
-          at 1.3 times text the same names are drawn at 13.0, 13.0, 16.1, 20.1, 18.6 px
+          WWWWWWWWWWWWWWWWWWWW -> WWWWWWWWWW... (13.0 px); WWWWWWWWWWWWWWWWWWWW -> WWWWWWWWWW... (13.0 px); GranitePlayz2 -> GranitePlayz2 (15.4 px); TestBot1 -> TestBot1 (15.4 px); GranitePlayz2 -> GranitePlayz2 (15.4 px)
+          at 1.3 times text the same names are drawn at 13.0, 13.0, 20.1, 20.1, 20.1 px
       every game-built bot name alone on a card: whole 51 of 51
   computer 1920x1080
       short names: row (5 cards, 186 px each), name room 119 px
-          Kairo -> Kairo (19.3 px); BOT Rook -> BOT Rook (19.3 px); BOT Ace -> BOT Ace (19.3 px); Zed -> Zed (19.3 px); TestBot1 -> TestBot1 (19.3 px)
+          Kairo -> Kairo (19.3 px); Rook -> Rook (19.3 px); Ace -> Ace (19.3 px); Zed -> Zed (19.3 px); TestBot1 -> TestBot1 (19.3 px)
           at 1.3 times text the same names are drawn at 25.1, 25.1, 25.1, 25.1, 25.1 px
-      the five longest bot names: row (5 cards, 187 px each), name room 120 px
-          BOT Granite Junior 2 -> BOT Granite Junior 2 (13.3 px); BOT Champ Junior 2 -> BOT Champ Junior 2 (13.3 px); BOT Granite Junior -> BOT Granite Junior (14.3 px); BOT Cloud Junior 2 -> BOT Cloud Junior 2 (14.3 px); BOT Spike Junior 2 -> BOT Spike Junior 2 (14.3 px)
-          at 1.3 times text the same names are drawn at 13.1, 13.6, 14.1, 14.1, 14.6 px
+      the five longest bot names: row (5 cards, 186 px each), name room 119 px
+          GranitePlayz2 -> GranitePlayz2 (18.8 px); ChampPlayz2 -> ChampPlayz2 (19.3 px); GranitePlayz -> GranitePlayz (19.3 px); its_Granite2 -> its_Granite2 (19.3 px); CloudPlayz2 -> CloudPlayz2 (19.3 px)
+          at 1.3 times text the same names are drawn at 19.1, 20.1, 20.6, 21.1, 21.6 px
       two worst display names: row (5 cards, 250 px each, under the bar), name room 183 px
-          WWWWWWWWWWWWWWWWWWWW -> WWWWWWWWWWWWW... (13.0 px); WWWWWWWWWWWWWWWWWWWW -> WWWWWWWWWWWWW... (13.0 px); BOT Granite Junior 2 -> BOT Granite Junior 2 (19.3 px); TestBot1 -> TestBot1 (19.3 px); BOT Old Granite 2 -> BOT Old Granite 2 (19.3 px)
-          at 1.3 times text the same names are drawn at 13.0, 13.0, 20.1, 25.1, 23.1 px
+          WWWWWWWWWWWWWWWWWWWW -> WWWWWWWWWWWWW... (13.0 px); WWWWWWWWWWWWWWWWWWWW -> WWWWWWWWWWWWW... (13.0 px); GranitePlayz2 -> GranitePlayz2 (19.3 px); TestBot1 -> TestBot1 (19.3 px); GranitePlayz2 -> GranitePlayz2 (19.3 px)
+          at 1.3 times text the same names are drawn at 13.0, 13.0, 25.1, 25.1, 25.1 px
       every game-built bot name alone on a card: whole 51 of 51
   short window 1190x536
       short names: row (5 cards, 149 px each), name room 94 px
-          Kairo -> Kairo (15.4 px); BOT Rook -> BOT Rook (15.4 px); BOT Ace -> BOT Ace (15.4 px); Zed -> Zed (15.4 px); TestBot1 -> TestBot1 (15.4 px)
+          Kairo -> Kairo (15.4 px); Rook -> Rook (15.4 px); Ace -> Ace (15.4 px); Zed -> Zed (15.4 px); TestBot1 -> TestBot1 (15.4 px)
           at 1.3 times text the same names are drawn at 20.1, 20.1, 20.1, 20.1, 20.1 px
-      the five longest bot names: row (5 cards, 174 px each, under the bar), name room 120 px
-          BOT Granite Junior 2 -> BOT Granite Junior 2 (13.0 px); BOT Champ Junior 2 -> BOT Champ Junior 2 (13.4 px); BOT Granite Junior -> BOT Granite Junior (14.4 px); BOT Cloud Junior 2 -> BOT Cloud Junior 2 (14.4 px); BOT Spike Junior 2 -> BOT Spike Junior 2 (14.4 px)
-          at 1.3 times text the same names are drawn at 13.1, 13.6, 14.1, 14.1, 14.6 px
+      the five longest bot names: row (5 cards, 149 px each), name room 94 px
+          GranitePlayz2 -> GranitePlayz2 (14.9 px); ChampPlayz2 -> ChampPlayz2 (15.4 px); GranitePlayz -> GranitePlayz (15.4 px); its_Granite2 -> its_Granite2 (15.4 px); CloudPlayz2 -> CloudPlayz2 (15.4 px)
+          at 1.3 times text the same names are drawn at 15.1, 15.6, 16.6, 16.6, 17.1 px
       two worst display names: row (5 cards, 200 px each, under the bar), name room 146 px
-          WWWWWWWWWWWWWWWWWWWW -> WWWWWWWWWW... (13.0 px); WWWWWWWWWWWWWWWWWWWW -> WWWWWWWWWW... (13.0 px); BOT Granite Junior 2 -> BOT Granite Junior 2 (15.4 px); TestBot1 -> TestBot1 (15.4 px); BOT Old Granite 2 -> BOT Old Granite 2 (15.4 px)
-          at 1.3 times text the same names are drawn at 13.0, 13.0, 16.1, 20.1, 18.6 px
+          WWWWWWWWWWWWWWWWWWWW -> WWWWWWWWWW... (13.0 px); WWWWWWWWWWWWWWWWWWWW -> WWWWWWWWWW... (13.0 px); GranitePlayz2 -> GranitePlayz2 (15.4 px); TestBot1 -> TestBot1 (15.4 px); GranitePlayz2 -> GranitePlayz2 (15.4 px)
+          at 1.3 times text the same names are drawn at 13.0, 13.0, 20.1, 20.1, 20.1 px
       every game-built bot name alone on a card: whole 51 of 51
 
-NAMES IN THE FEED (the line shrinks as one to the 13 px floor; then bots keep every letter and players are cut; a player's screen):
+NAMES IN THE FEED (the line shrinks as one to the 13 px floor; then names are cut, bots like players; a player's screen):
   tablet 1024x768 touch: line room 323 px at 15.8 px lettering
-      the two longest bot names in one line: 310 px wide at 15.8 px; at 1.3 times text: 315 px wide at 16.1 px
+      the two longest bot names in one line: 221 px wide at 15.8 px; at 1.3 times text: 285 px wide at 20.6 px
       every bot name against the longest, whole at full size: 50 of 50
-      two worst display names: 319 px wide at 13.0 px; a worst name and the longest bot name: 315 px wide at 13.0 px
+      two worst display names: 319 px wide at 13.0 px; a worst name and the longest bot name: 316 px wide at 13.0 px
       typical names (xX_Shadow_Xx KO ImNotARobot_99): 268 px wide at 15.8 px
   computer 1280x720: line room 413 px at 15.8 px lettering
-      the two longest bot names in one line: 310 px wide at 15.8 px; at 1.3 times text: 401 px wide at 20.6 px
+      the two longest bot names in one line: 221 px wide at 15.8 px; at 1.3 times text: 285 px wide at 20.6 px
       every bot name against the longest, whole at full size: 50 of 50
-      two worst display names: 395 px wide at 13.0 px; a worst name and the longest bot name: 403 px wide at 13.3 px
+      two worst display names: 395 px wide at 13.0 px; a worst name and the longest bot name: 406 px wide at 14.8 px
       typical names (xX_Shadow_Xx KO ImNotARobot_99): 268 px wide at 15.8 px
   computer 1920x1080: line room 628 px at 19.8 px lettering
-      the two longest bot names in one line: 388 px wide at 19.8 px; at 1.3 times text: 501 px wide at 25.7 px
+      the two longest bot names in one line: 277 px wide at 19.8 px; at 1.3 times text: 356 px wide at 25.7 px
       every bot name against the longest, whole at full size: 50 of 50
-      two worst display names: 620 px wide at 15.3 px; a worst name and the longest bot name: 597 px wide at 19.8 px
+      two worst display names: 620 px wide at 15.3 px; a worst name and the longest bot name: 541 px wide at 19.8 px
       typical names (xX_Shadow_Xx KO ImNotARobot_99): 335 px wide at 19.8 px
   short window 1190x536: line room 381 px at 15.8 px lettering
-      the two longest bot names in one line: 310 px wide at 15.8 px; at 1.3 times text: 372 px wide at 19.1 px
+      the two longest bot names in one line: 221 px wide at 15.8 px; at 1.3 times text: 285 px wide at 20.6 px
       every bot name against the longest, whole at full size: 50 of 50
-      two worst display names: 370 px wide at 13.0 px; a worst name and the longest bot name: 377 px wide at 13.0 px
+      two worst display names: 370 px wide at 13.0 px; a worst name and the longest bot name: 379 px wide at 13.8 px
       typical names (xX_Shadow_Xx KO ImNotARobot_99): 268 px wide at 15.8 px
 
 A BOT AS THE WINNER (the longest game-built name, a watcher's screen, Roblox's buttons at 164 px):
-  phone 667x375, text x1.0: winner call 302 x 86 px, the name whole
-  phone 667x375, text x1.3: winner call 302 x 86 px, the name whole
-  phone 844x390 notch, text x1.0: winner call 314 x 89 px, the name whole
-  phone 844x390 notch, text x1.3: winner call 314 x 89 px, the name whole
-  tablet 1024x768 touch, text x1.0: winner call 510 x 176 px, the name whole
-  tablet 1024x768 touch, text x1.3: winner call 510 x 176 px, the name whole
-  computer 1280x720, text x1.0: winner call 580 x 165 px, the name whole
-  computer 1280x720, text x1.3: winner call 580 x 165 px, the name whole
-  computer 1920x1080, text x1.0: winner call 869 x 247 px, the name whole
-  computer 1920x1080, text x1.3: winner call 869 x 247 px, the name whole
-  short window 1190x536, text x1.0: winner call 431 x 123 px, the name whole
-  short window 1190x536, text x1.3: winner call 431 x 123 px, the name whole
+  phone 667x375, text x1.0: winner call 223 x 86 px, the name whole
+  phone 667x375, text x1.3: winner call 223 x 86 px, the name whole
+  phone 844x390 notch, text x1.0: winner call 232 x 89 px, the name whole
+  phone 844x390 notch, text x1.3: winner call 232 x 89 px, the name whole
+  tablet 1024x768 touch, text x1.0: winner call 456 x 176 px, the name whole
+  tablet 1024x768 touch, text x1.3: winner call 456 x 176 px, the name whole
+  computer 1280x720, text x1.0: winner call 428 x 165 px, the name whole
+  computer 1280x720, text x1.3: winner call 428 x 165 px, the name whole
+  computer 1920x1080, text x1.0: winner call 641 x 247 px, the name whole
+  computer 1920x1080, text x1.3: winner call 641 x 247 px, the name whole
+  short window 1190x536, text x1.0: winner call 318 x 123 px, the name whole
+  short window 1190x536, text x1.3: winner call 318 x 123 px, the name whole
 
 THE OUT CARD AND THE KNOCKOUT CALLOUT (Roblox's buttons at 164 px, 6 standing after the batch; the worst place is '402nd'):
   phone 667x375
-      player, text x1.0: OUT card 198 x 40 px (10.7 % of the height), y 61-101; callout worst name (whole name at 14.3 px): 328 x 30 px; callout longest bot (whole name at 15.3 px): 192 x 30 px; callout short name (whole name at 15.3 px): 90 x 30 px; callout count (count form, 4 pictures): 162 x 30 px
-      player, text x1.3: OUT card 198 x 40 px (10.7 % of the height), y 61-101; callout worst name (whole name at 14.4 px): 329 x 30 px; callout longest bot (whole name at 19.9 px): 233 x 30 px; callout short name (whole name at 19.9 px): 101 x 30 px; callout count (count form, 4 pictures): 162 x 30 px
-      staff, text x1.0: OUT card 198 x 40 px (10.7 % of the height), y 61-101; callout worst name (cut to 'WWWWWWWWWWWWWWWW...'): 243 x 30 px; callout longest bot (whole name at 15.3 px): 192 x 30 px; callout short name (whole name at 15.3 px): 90 x 30 px; callout count (count form, 4 pictures): 162 x 30 px
-      staff, text x1.3: OUT card 198 x 40 px (10.7 % of the height), y 61-101; callout worst name (cut to 'WWWWWWWWWWWWWWWW...'): 243 x 30 px; callout longest bot (whole name at 19.9 px): 233 x 30 px; callout short name (whole name at 19.9 px): 101 x 30 px; callout count (count form, 4 pictures): 162 x 30 px
+      player, text x1.0: OUT card 198 x 40 px (10.7 % of the height), y 61-101; callout worst name (whole name at 14.3 px): 328 x 30 px; callout longest bot (whole name at 15.3 px): 149 x 30 px; callout short name (whole name at 15.3 px): 90 x 30 px; callout count (count form, 4 pictures): 162 x 30 px
+      player, text x1.3: OUT card 198 x 40 px (10.7 % of the height), y 61-101; callout worst name (whole name at 14.4 px): 329 x 30 px; callout longest bot (whole name at 19.9 px): 177 x 30 px; callout short name (whole name at 19.9 px): 101 x 30 px; callout count (count form, 4 pictures): 162 x 30 px
+      staff, text x1.0: OUT card 198 x 40 px (10.7 % of the height), y 61-101; callout worst name (cut to 'WWWWWWWWWWWWWWWW...'): 243 x 30 px; callout longest bot (whole name at 15.3 px): 149 x 30 px; callout short name (whole name at 15.3 px): 90 x 30 px; callout count (count form, 4 pictures): 162 x 30 px
+      staff, text x1.3: OUT card 198 x 40 px (10.7 % of the height), y 61-101; callout worst name (cut to 'WWWWWWWWWWWWWWWW...'): 243 x 30 px; callout longest bot (whole name at 19.9 px): 177 x 30 px; callout short name (whole name at 19.9 px): 101 x 30 px; callout count (count form, 4 pictures): 162 x 30 px
   phone 844x390 notch
-      player, text x1.0: OUT card 220 x 45 px (11.4 % of the height), y 61-106; callout worst name (whole name at 15.5 px): 355 x 32 px; callout longest bot (whole name at 17.0 px): 212 x 32 px; callout short name (whole name at 17.0 px): 99 x 32 px; callout count (count form, 4 pictures): 176 x 32 px
-      player, text x1.3: OUT card 220 x 45 px (11.4 % of the height), y 61-106; callout worst name (whole name at 15.6 px): 357 x 32 px; callout longest bot (whole name at 22.1 px): 258 x 32 px; callout short name (whole name at 22.1 px): 111 x 32 px; callout count (count form, 4 pictures): 176 x 32 px
-      staff, text x1.0: OUT card 220 x 45 px (11.4 % of the height), y 61-106; callout worst name (whole name at 13.0 px): 304 x 32 px; callout longest bot (whole name at 17.0 px): 212 x 32 px; callout short name (whole name at 17.0 px): 99 x 32 px; callout count (count form, 4 pictures): 176 x 32 px
-      staff, text x1.3: OUT card 220 x 45 px (11.4 % of the height), y 61-106; callout worst name (whole name at 13.1 px): 306 x 32 px; callout longest bot (whole name at 22.1 px): 258 x 32 px; callout short name (whole name at 22.1 px): 111 x 32 px; callout count (count form, 4 pictures): 176 x 32 px
+      player, text x1.0: OUT card 220 x 45 px (11.4 % of the height), y 61-106; callout worst name (whole name at 15.5 px): 355 x 32 px; callout longest bot (whole name at 17.0 px): 164 x 32 px; callout short name (whole name at 17.0 px): 99 x 32 px; callout count (count form, 4 pictures): 176 x 32 px
+      player, text x1.3: OUT card 220 x 45 px (11.4 % of the height), y 61-106; callout worst name (whole name at 15.6 px): 357 x 32 px; callout longest bot (whole name at 22.1 px): 196 x 32 px; callout short name (whole name at 22.1 px): 111 x 32 px; callout count (count form, 4 pictures): 176 x 32 px
+      staff, text x1.0: OUT card 220 x 45 px (11.4 % of the height), y 61-106; callout worst name (whole name at 13.0 px): 304 x 32 px; callout longest bot (whole name at 17.0 px): 164 x 32 px; callout short name (whole name at 17.0 px): 99 x 32 px; callout count (count form, 4 pictures): 176 x 32 px
+      staff, text x1.3: OUT card 220 x 45 px (11.4 % of the height), y 61-106; callout worst name (whole name at 13.1 px): 306 x 32 px; callout longest bot (whole name at 22.1 px): 196 x 32 px; callout short name (whole name at 22.1 px): 111 x 32 px; callout count (count form, 4 pictures): 176 x 32 px
   tablet 1024x768 touch
-      player, text x1.0: OUT card 247 x 52 px (6.8 % of the height), y 73-125; callout worst name (cut to 'WWWWWWWWWWWWWWWWWW...'): 300 x 41 px; callout longest bot (whole name at 24.0 px): 297 x 41 px; callout short name (whole name at 24.0 px): 137 x 41 px; callout count (count form, 4 pictures): 236 x 41 px
-      player, text x1.3: OUT card 247 x 52 px (6.8 % of the height), y 73-125; callout worst name (cut to 'WWWWWWWWWWWWWWWWWW...'): 300 x 41 px; callout longest bot (whole name at 24.7 px): 303 x 41 px; callout short name (whole name at 31.2 px): 154 x 41 px; callout count (count form, 4 pictures): 236 x 41 px
-      staff, text x1.0: OUT card 247 x 52 px (6.8 % of the height), y 73-125; callout worst name (cut to 'WWWWWWWWWWWWWWWWWW...'): 300 x 41 px; callout longest bot (whole name at 24.0 px): 297 x 41 px; callout short name (whole name at 24.0 px): 137 x 41 px; callout count (count form, 4 pictures): 236 x 41 px
-      staff, text x1.3: OUT card 247 x 52 px (6.8 % of the height), y 73-125; callout worst name (cut to 'WWWWWWWWWWWWWWWWWW...'): 300 x 41 px; callout longest bot (whole name at 24.7 px): 303 x 41 px; callout short name (whole name at 31.2 px): 154 x 41 px; callout count (count form, 4 pictures): 236 x 41 px
+      player, text x1.0: OUT card 247 x 52 px (6.8 % of the height), y 73-125; callout worst name (cut to 'WWWWWWWWWWWWWWWWWW...'): 300 x 41 px; callout longest bot (whole name at 24.0 px): 229 x 41 px; callout short name (whole name at 24.0 px): 137 x 41 px; callout count (count form, 4 pictures): 236 x 41 px
+      player, text x1.3: OUT card 247 x 52 px (6.8 % of the height), y 73-125; callout worst name (cut to 'WWWWWWWWWWWWWWWWWW...'): 300 x 41 px; callout longest bot (whole name at 31.2 px): 274 x 41 px; callout short name (whole name at 31.2 px): 154 x 41 px; callout count (count form, 4 pictures): 236 x 41 px
+      staff, text x1.0: OUT card 247 x 52 px (6.8 % of the height), y 73-125; callout worst name (cut to 'WWWWWWWWWWWWWWWWWW...'): 300 x 41 px; callout longest bot (whole name at 24.0 px): 229 x 41 px; callout short name (whole name at 24.0 px): 137 x 41 px; callout count (count form, 4 pictures): 236 x 41 px
+      staff, text x1.3: OUT card 247 x 52 px (6.8 % of the height), y 73-125; callout worst name (cut to 'WWWWWWWWWWWWWWWWWW...'): 300 x 41 px; callout longest bot (whole name at 31.2 px): 274 x 41 px; callout short name (whole name at 31.2 px): 154 x 41 px; callout count (count form, 4 pictures): 236 x 41 px
   computer 1280x720
-      player, text x1.0: OUT card 247 x 52 px (7.2 % of the height), y 73-125; callout worst name (whole name at 16.0 px): 378 x 41 px; callout longest bot (whole name at 24.0 px): 297 x 41 px; callout short name (whole name at 24.0 px): 137 x 41 px; callout count (count form, 4 pictures): 236 x 41 px
-      player, text x1.3: OUT card 247 x 52 px (7.2 % of the height), y 73-125; callout worst name (whole name at 16.2 px): 382 x 41 px; callout longest bot (whole name at 31.2 px): 362 x 41 px; callout short name (whole name at 31.2 px): 154 x 41 px; callout count (count form, 4 pictures): 236 x 41 px
-      staff, text x1.0: OUT card 247 x 52 px (7.2 % of the height), y 73-125; callout worst name (whole name at 16.0 px): 378 x 41 px; callout longest bot (whole name at 24.0 px): 297 x 41 px; callout short name (whole name at 24.0 px): 137 x 41 px; callout count (count form, 4 pictures): 236 x 41 px
-      staff, text x1.3: OUT card 247 x 52 px (7.2 % of the height), y 73-125; callout worst name (whole name at 16.2 px): 382 x 41 px; callout longest bot (whole name at 31.2 px): 362 x 41 px; callout short name (whole name at 31.2 px): 154 x 41 px; callout count (count form, 4 pictures): 236 x 41 px
+      player, text x1.0: OUT card 247 x 52 px (7.2 % of the height), y 73-125; callout worst name (whole name at 16.0 px): 378 x 41 px; callout longest bot (whole name at 24.0 px): 229 x 41 px; callout short name (whole name at 24.0 px): 137 x 41 px; callout count (count form, 4 pictures): 236 x 41 px
+      player, text x1.3: OUT card 247 x 52 px (7.2 % of the height), y 73-125; callout worst name (whole name at 16.2 px): 382 x 41 px; callout longest bot (whole name at 31.2 px): 274 x 41 px; callout short name (whole name at 31.2 px): 154 x 41 px; callout count (count form, 4 pictures): 236 x 41 px
+      staff, text x1.0: OUT card 247 x 52 px (7.2 % of the height), y 73-125; callout worst name (whole name at 16.0 px): 378 x 41 px; callout longest bot (whole name at 24.0 px): 229 x 41 px; callout short name (whole name at 24.0 px): 137 x 41 px; callout count (count form, 4 pictures): 236 x 41 px
+      staff, text x1.3: OUT card 247 x 52 px (7.2 % of the height), y 73-125; callout worst name (whole name at 16.2 px): 382 x 41 px; callout longest bot (whole name at 31.2 px): 274 x 41 px; callout short name (whole name at 31.2 px): 154 x 41 px; callout count (count form, 4 pictures): 236 x 41 px
   computer 1920x1080
-      player, text x1.0: OUT card 309 x 65 px (6.0 % of the height), y 89-154; callout worst name (whole name at 25.0 px): 575 x 50 px; callout longest bot (whole name at 30.0 px): 371 x 50 px; callout short name (whole name at 30.0 px): 171 x 50 px; callout count (count form, 4 pictures): 293 x 50 px
-      player, text x1.3: OUT card 309 x 65 px (6.0 % of the height), y 89-154; callout worst name (whole name at 25.0 px): 575 x 50 px; callout longest bot (whole name at 39.0 px): 452 x 50 px; callout short name (whole name at 39.0 px): 192 x 50 px; callout count (count form, 4 pictures): 293 x 50 px
-      staff, text x1.0: OUT card 309 x 65 px (6.0 % of the height), y 89-154; callout worst name (whole name at 25.0 px): 575 x 50 px; callout longest bot (whole name at 30.0 px): 371 x 50 px; callout short name (whole name at 30.0 px): 171 x 50 px; callout count (count form, 4 pictures): 293 x 50 px
-      staff, text x1.3: OUT card 309 x 65 px (6.0 % of the height), y 89-154; callout worst name (whole name at 25.0 px): 575 x 50 px; callout longest bot (whole name at 39.0 px): 452 x 50 px; callout short name (whole name at 39.0 px): 192 x 50 px; callout count (count form, 4 pictures): 293 x 50 px
+      player, text x1.0: OUT card 309 x 65 px (6.0 % of the height), y 89-154; callout worst name (whole name at 25.0 px): 575 x 50 px; callout longest bot (whole name at 30.0 px): 287 x 50 px; callout short name (whole name at 30.0 px): 171 x 50 px; callout count (count form, 4 pictures): 293 x 50 px
+      player, text x1.3: OUT card 309 x 65 px (6.0 % of the height), y 89-154; callout worst name (whole name at 25.0 px): 575 x 50 px; callout longest bot (whole name at 39.0 px): 343 x 50 px; callout short name (whole name at 39.0 px): 192 x 50 px; callout count (count form, 4 pictures): 293 x 50 px
+      staff, text x1.0: OUT card 309 x 65 px (6.0 % of the height), y 89-154; callout worst name (whole name at 25.0 px): 575 x 50 px; callout longest bot (whole name at 30.0 px): 287 x 50 px; callout short name (whole name at 30.0 px): 171 x 50 px; callout count (count form, 4 pictures): 293 x 50 px
+      staff, text x1.3: OUT card 309 x 65 px (6.0 % of the height), y 89-154; callout worst name (whole name at 25.0 px): 575 x 50 px; callout longest bot (whole name at 39.0 px): 343 x 50 px; callout short name (whole name at 39.0 px): 192 x 50 px; callout count (count form, 4 pictures): 293 x 50 px
   short window 1190x536
-      player, text x1.0: OUT card 247 x 52 px (9.7 % of the height), y 73-125; callout worst name (whole name at 15.0 px): 357 x 41 px; callout longest bot (whole name at 24.0 px): 297 x 41 px; callout short name (whole name at 24.0 px): 137 x 41 px; callout count (count form, 4 pictures): 236 x 41 px
-      player, text x1.3: OUT card 247 x 52 px (9.7 % of the height), y 73-125; callout worst name (whole name at 14.7 px): 351 x 41 px; callout longest bot (whole name at 30.2 px): 353 x 41 px; callout short name (whole name at 31.2 px): 154 x 41 px; callout count (count form, 4 pictures): 236 x 41 px
-      staff, text x1.0: OUT card 247 x 52 px (9.7 % of the height), y 73-125; callout worst name (whole name at 15.0 px): 357 x 41 px; callout longest bot (whole name at 24.0 px): 297 x 41 px; callout short name (whole name at 24.0 px): 137 x 41 px; callout count (count form, 4 pictures): 236 x 41 px
-      staff, text x1.3: OUT card 247 x 52 px (9.7 % of the height), y 73-125; callout worst name (whole name at 14.7 px): 351 x 41 px; callout longest bot (whole name at 30.2 px): 353 x 41 px; callout short name (whole name at 31.2 px): 154 x 41 px; callout count (count form, 4 pictures): 236 x 41 px
+      player, text x1.0: OUT card 247 x 52 px (9.7 % of the height), y 73-125; callout worst name (whole name at 15.0 px): 357 x 41 px; callout longest bot (whole name at 24.0 px): 229 x 41 px; callout short name (whole name at 24.0 px): 137 x 41 px; callout count (count form, 4 pictures): 236 x 41 px
+      player, text x1.3: OUT card 247 x 52 px (9.7 % of the height), y 73-125; callout worst name (whole name at 14.7 px): 351 x 41 px; callout longest bot (whole name at 31.2 px): 274 x 41 px; callout short name (whole name at 31.2 px): 154 x 41 px; callout count (count form, 4 pictures): 236 x 41 px
+      staff, text x1.0: OUT card 247 x 52 px (9.7 % of the height), y 73-125; callout worst name (whole name at 15.0 px): 357 x 41 px; callout longest bot (whole name at 24.0 px): 229 x 41 px; callout short name (whole name at 24.0 px): 137 x 41 px; callout count (count form, 4 pictures): 236 x 41 px
+      staff, text x1.3: OUT card 247 x 52 px (9.7 % of the height), y 73-125; callout worst name (whole name at 14.7 px): 351 x 41 px; callout longest bot (whole name at 31.2 px): 274 x 41 px; callout short name (whole name at 31.2 px): 154 x 41 px; callout count (count form, 4 pictures): 236 x 41 px
 
 THE BIG PIECES (a player, Roblox's buttons at 164 px, 25 standing):
   phone 667x375

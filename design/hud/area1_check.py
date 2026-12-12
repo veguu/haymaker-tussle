@@ -2,7 +2,8 @@
 #
 # Written fresh on 2026-12-11 from the plan's sources (the code, the owner-reviewed mock, the inventory and research in
 # design/hud/area1_sources). Fixed in place the same day on the owner's word ("Fix it") and his answers: Roblox's player
-# list is OFF from Starting to RoundOver and back on in the lobby; every bot name is printed whole, "BOT " included;
+# list is OFF from Starting to RoundOver and back on in the lobby; every name is printed as the game builds it
+# (bots carry no BOT mark since the owner's "Yes, drop BOT tags", 2026-12-11, and follow the one name rule);
 # 3-2-1 and TUSSLE! are leaned images and are shown to fighters only; the ADMIN opener stands beside the interim strip.
 # The plates are candy slabs since the owner's "Yes, all four" (design/ui-style-plan.md, 2026-12-11): every plate's box
 # is unchanged, its lip is inside the box, and a 3-unit ink outline is drawn OUTSIDE it on all four sides. The old glass
@@ -120,7 +121,7 @@ WIDEST = max("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_", 
 DOTS = "..."           # the cut mark: three full stops, which every face and the letter sheet have
 
 # ------------------------------------------------------------------ strings, copied from the code that builds them
-BOT_PATTERNS = ["BOT %s", "BOT %s Junior", "BOT Old %s"]                          # Config/BotLooks.luau:78
+BOT_PATTERNS = ["%s", "its_%s", "%sPlayz"]                                         # Config/BotLooks.luau:79
 BOT_LOOKS = ["Rook", "Spike", "Dock", "Granite", "Hush", "Cloud", "Ace", "Champ"]  # Config/BotLooks.luau:16-40
 
 def bot_name(n):  # Core/BotLooks.deal, lines 17-33
@@ -128,14 +129,15 @@ def bot_name(n):  # Core/BotLooks.deal, lines 17-33
     place, lap = index % len(BOT_LOOKS), index // len(BOT_LOOKS)
     pattern = BOT_PATTERNS[lap % len(BOT_PATTERNS)]
     rnd = lap // len(BOT_PATTERNS)
-    return pattern % BOT_LOOKS[place] + ((" %d" % (rnd + 1)) if rnd > 0 else "")
+    return pattern % BOT_LOOKS[place] + (("%d" % (rnd + 1)) if rnd > 0 else "")
 
 BOT_NAMES = [bot_name(n) for n in range(1, 51)]            # Config/Admin MaxBots = 50
+LONGEST_BOT = max(BOT_NAMES, key=lambda nm: tw(nm, 1.0))   # the widest real bot name (50 bots)
 TEST_BOT = "TestBot1"                                      # DummyService.luau:1376
 WORST_PLAYER = WIDEST * 20                                 # a display name at its 20-character worst
 TYPICAL_PLAYERS = ["Kairo", "xX_Shadow_Xx", "builderman", "CoolKid2015", "ImNotARobot_99"]
-def is_bot(name):                                          # a name the game built itself: it must never lose a letter
-    return name.startswith("BOT ") or name == TEST_BOT
+def is_bot(name):                                          # a name the game built itself (reports only: no rule of its own)
+    return name in BOT_NAMES or name == TEST_BOT
 
 STRIP_NEXT = "NEXT ROUND"        # HudLogic.luau:67
 STRIP_STANDING = "STANDING"      # HudLogic.luau:81
@@ -339,8 +341,6 @@ def row_wide(scene, n, W, H, k, buttons, sl, sr, names, big_text):
             fitted, em = fit_name(name, col, em_name, EM_FLOOR_WIDE)
             if fitted is None:
                 scene.fault("row: no part of '%s' fits a card" % name)
-            elif is_bot(name) and fitted != name:
-                scene.fault("row: the bot name '%s' is cut on a card (%s)" % (name, fitted))
         return cy + h / 2 + o
     pitch_floor = HEAD_FLOOR_WIDE / 0.84
     pitch_max = max(64 * k, pitch_floor)
@@ -425,7 +425,7 @@ SIGNS = {  # name: (words, plate w, plate h, mock font size, number block, kind)
 }
 CALLOUTS = {  # plan 5.10: name -> the victim's name, or None for the count form (several in one batch)
     "callout worst name": WIDEST * 20,
-    "callout longest bot": "BOT Granite Junior 2",
+    "callout longest bot": LONGEST_BOT,
     "callout short name": "Kairo",
     "callout count": None,
 }
@@ -516,10 +516,9 @@ def callout_box(scene, name, k, phone, big_text, room):
             break
         e = max(floor, e - 0.5)
     fixed = pic + gap + tw(KO_WORD, floor) + gap
-    if not is_bot(victim):
-        fitted, _ = fit_name(victim, room - fixed, floor, floor)
-        if fitted is not None:
-            return fixed + tw(fitted, floor), pic + 6, "cut to '%s'" % fitted
+    fitted, _ = fit_name(victim, room - fixed, floor, floor)
+    if fitted is not None:
+        return fixed + tw(fitted, floor), pic + 6, "cut to '%s'" % fitted
     wdt = pic + gap + tw(KO_WORD, em_game)                   # the picture form: the name stays in the feed
     if wdt > room + 0.5:
         scene.fault("callout: not even its picture form (%.0f px) fits its room (%.0f px)" % (wdt, room))
@@ -585,7 +584,7 @@ def picture_line_w(pic, em):
 
 def fit_line(a, verb, b, room, em, gap):
     """One feed line (plan 5.4). The whole line shrinks together, half a pixel at a time, to the 13 px floor. If it
-    still does not fit, the names the game built (bots) keep every letter and a player's name is cut into what is left.
+    still does not fit, the names are cut into what is left (one rule for players and bots).
     Returns (width, em) or None when the line must be drawn in the picture form."""
     e = em
     while True:
@@ -597,11 +596,11 @@ def fit_line(a, verb, b, room, em, gap):
             break
         e = max(EM_FLOOR_WIDE, e - 0.5)
     names = [nm for nm in (a, b) if nm]
-    fixed = sum(tw(nm, e) for nm in names if is_bot(nm))
-    loose = [nm for nm in names if not is_bot(nm)]
-    rest = room - vw - gap * len(names) - fixed
+    fixed = 0.0                          # one rule for every name (Core/RoundHud.fitLine): all of them may be cut
+    loose = names
+    rest = room - vw - gap * len(names)
     if not loose or rest <= 0:
-        return None                      # a bot's name would lose letters: the picture form
+        return None
     used, share = 0.0, rest / len(loose)
     if len(loose) == 2:                  # the shorter name takes what it needs, the longer one the remainder
         short = min(tw(loose[0], e), tw(loose[1], e))
@@ -642,8 +641,6 @@ def feed_wide(scene, lines, k, x_edge, top, room, big_text):
 
 def feed_pictures(scene, count, x_right, top, pic, em, floor):
     em_ok(scene, "picture feed word", em, floor)
-    if tw("BOT", em) > pic + 8:
-        scene.fault("picture feed: BOT (%.0f px) is wider than its picture" % tw("BOT", em))
     if count:
         scene.add("feed (%d picture lines)" % count, x_right - picture_line_w(pic, em), top, x_right, top + count * (pic + 6))
 
@@ -800,8 +797,6 @@ def build(screen, buttons, staff, big_text, sit):
             if fitted is None:
                 sc.fault("winner: '%s' cannot be cut to fit" % who)
                 fitted = who[:3]
-            elif is_bot(who) and fitted != who:
-                sc.fault("winner: the bot name '%s' is cut (%s)" % (who, fitted))
             ww = max(p + 0.4 * em_n + tw(fitted, em_fit), tw("WINS!", em_w))
             if ww > room + 0.5:
                 sc.fault("winner call is wider than its room")
@@ -834,18 +829,18 @@ def build(screen, buttons, staff, big_text, sit):
 FEEDS = {
     "no feed": [],
     "feed 1": [(WORST_PLAYER, "KO", WORST_PLAYER)],
-    "feed 4 worst": [(WORST_PLAYER, "KO", WORST_PLAYER), ("BOT Granite Junior 2", "KO", WORST_PLAYER),
+    "feed 4 worst": [(WORST_PLAYER, "KO", WORST_PLAYER), (LONGEST_BOT, "KO", WORST_PLAYER),
                      (WORST_PLAYER, "FELL", None), (WORST_PLAYER, "LEFT", None)],
-    "feed 4 bots": [("BOT Granite Junior", "KO", "BOT Old Granite"), ("BOT Champ Junior 2", "KO", "BOT Granite Junior 2"),
-                    ("BOT Granite Junior 2", "FELL", None), (TEST_BOT, "LEFT", None)],
+    "feed 4 bots": [("its_Granite", "KO", "GranitePlayz"), ("its_Champ2", "KO", LONGEST_BOT),
+                    (LONGEST_BOT, "FELL", None), (TEST_BOT, "LEFT", None)],
 }
 LONG_BOTS = sorted(BOT_NAMES, key=lambda nm: -tw(nm, 1.0))[:5]
-SHORT_NAMES = ["Kairo", "BOT Rook", "BOT Ace", "Zed", TEST_BOT]
+SHORT_NAMES = ["Kairo", "Rook", "Ace", "Zed", TEST_BOT]
 EDGES = (1, 2, 5, 6, 10, 11, 17, 18, 25, 26, 51, 75)   # counts at which a rule switches on some screen
 
 def situations(touch):
     out = []
-    worst = [WORST_PLAYER, WORST_PLAYER, "BOT Granite Junior 2", TEST_BOT, "BOT Old Granite 2"]
+    worst = [WORST_PLAYER, WORST_PLAYER, LONGEST_BOT, TEST_BOT, "GranitePlayz2"]
     chats = [False, True] if touch else [False]
     watchers = ("knocked out", "lobby", "afk", "training", "late joiner")
     lobby_signs = [[], ["AFK on"], ["AFK off"], ["TRAINING AREA"], ["LOBBY AREA"], ["quest note"], ["PAUSED"],
@@ -946,7 +941,7 @@ def situations(touch):
                                     phase="RoundOver", you=you, piece="row", n=1, names=worst, signs=signs, feed=FEEDS[fname], chat=chat))
                     out.append(dict(label="RoundOver, the hold, nobody standing, you %s, signs %s, %s%s" % (you, signs, fname, tail),
                                     phase="RoundOver", you=you, piece="none", signs=signs, feed=FEEDS[fname], chat=chat))
-                    winners = [WORST_PLAYER, "BOT Granite Junior 2", TEST_BOT, "Kairo"] + (["YOU"] if you == "fighter" else [])
+                    winners = [WORST_PLAYER, LONGEST_BOT, TEST_BOT, "Kairo"] + (["YOU"] if you == "fighter" else [])
                     for who in winners:
                         out.append(dict(label="RoundOver, winner '%s', you %s, signs %s, %s%s" % (who, you, signs, fname, tail),
                                         phase="RoundOver", you=you, piece="none", signs=signs, feed=FEEDS[fname], winner=who, chat=chat))
@@ -1021,7 +1016,7 @@ def main():
             r = sc.rects[0]
             print("      %2d: %s, x %.0f-%.0f, y %.0f-%.0f" % (n, r[0], r[1], r[3], r[2], r[4]))
     print()
-    print("NAMES ON A CARD (five or fewer standing; every name is printed as the game builds it, 'BOT ' included; the cards")
+    print("NAMES ON A CARD (five or fewer standing; every name is printed as the game builds it, bots with no mark; the cards")
     print("widen for the longest name on them; Roblox's buttons at 164 px, five cards, normal text and 1.3 times text):")
     for screen in SCREENS:
         name, W, H, touch, sl, sr, sb = screen
@@ -1033,7 +1028,7 @@ def main():
         em = max(19.3 * k, EM_FLOOR_WIDE)
         print("  %s" % name)
         for tag, names in (("short names", SHORT_NAMES), ("the five longest bot names", LONG_BOTS),
-                           ("two worst display names", [WORST_PLAYER, WORST_PLAYER, "BOT Granite Junior 2", TEST_BOT, "BOT Old Granite 2"])):
+                           ("two worst display names", [WORST_PLAYER, WORST_PLAYER, LONGEST_BOT, TEST_BOT, "GranitePlayz2"])):
             sc = Scene("report")
             row_wide(sc, 5, W, H, k, 164, sl, sr, names, 1.0)
             r = sc.rects[0]
@@ -1048,7 +1043,7 @@ def main():
                     if fit_name(nm, max(186 * k, tw(nm, EM_FLOOR_WIDE) + 1 + inner) - inner, em, EM_FLOOR_WIDE)[0] == nm)
         print("      every game-built bot name alone on a card: whole %d of %d" % (whole, len(BOT_NAMES) + 1))
     print()
-    print("NAMES IN THE FEED (the line shrinks as one to the 13 px floor; then bots keep every letter and players are cut; a player's screen):")
+    print("NAMES IN THE FEED (the line shrinks as one to the 13 px floor; then names are cut, bots like players; a player's screen):")
     for screen in SCREENS:
         name, W, H, touch, sl, sr, sb = screen
         if is_phone(W, H, touch):
@@ -1074,7 +1069,7 @@ def main():
     for screen in SCREENS:
         name, W, H, touch, sl, sr, sb = screen
         for bt in (1.0, 1.3):
-            sit = dict(label="report", you="lobby", piece="none", signs=[], feed=[], winner="BOT Granite Junior 2", phase="RoundOver")
+            sit = dict(label="report", you="lobby", piece="none", signs=[], feed=[], winner=LONGEST_BOT, phase="RoundOver")
             sc = build(screen, 164, False, bt, sit)
             r = [x for x in sc.rects if x[0] == "winner call"][0]
             print("  %s, text x%.1f: winner call %.0f x %.0f px, %s" % (

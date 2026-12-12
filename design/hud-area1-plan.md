@@ -14,10 +14,17 @@ owner's voice lines, the area signs, the AFK note, and two signs that are design
 clash, name tags, the spectate panel, the payout, settings) are not designed here. This plan only keeps their room
 clear.
 
+**Changed 2026-12-11, later: no BOT marks.** The owner's "Yes, drop BOT tags": bots must look like players, so
+nothing in area 1 marks a bot. `Config/BotLooks.luau` now builds player-like names ("%s", "its_%s", "%sPlayz"), names
+are printed exactly as the game builds them, bots follow the one name rule like everyone (no "never cut" exception:
+there is no longer any way to tell a bot by its name), the callout reads "KO <name>", the winner call shows a bot like
+a player, and the grey silhouette fallback carries no mark. Older figures in sections 5.3, 5.4 and 5.10 that were
+measured on the old, longer "BOT ..." names are replaced by the proof's current output in `design/hud/area1_check.txt`.
+
 **Fixed in place, 2026-12-11.** The owner's answers of that day are written into the plan and recorded in section
 12: the mock's colours (so my purple for LAST ONE is gone, section 5.1); Roblox's player list off during a round;
-upright lettering, with only 3-2-1 and TUSSLE! as leaned images (section 3); every bot name printed whole, "BOT "
-included (section 5.3); when a bot's portrait is made and what stands in for it (section 5.3); who sees what
+upright lettering, with only 3-2-1 and TUSSLE! as leaned images (section 3); every name printed as the game builds it
+(section 5.3; the BOT marks were later dropped, see the note above); when a bot's portrait is made and what stands in for it (section 5.3); who sees what
 (section 5.8, new); the countdown's "one thin ink outline" (section 5.6); and the proof rerun (section 8). Added
 after that, on his answer to Q11 ("Design them here"): the OUT card (section 5.9) and the knockout callout (section
 5.10), with the shared module `Ui/Candy` now read from its real code (section 5.1).
@@ -202,10 +209,10 @@ HT_Fighter.
 - A fighter who leaves the game, dies or resets produces a RingOut with cause "left". It is a real out and it is in
   the feed.
 - Names are display names (a bot's is its model name). They are not unique and carry no user id.
-- Bot names are built by `Core/BotLooks.deal` from exactly three patterns, "BOT %s", "BOT %s Junior" and "BOT Old
-  %s", over eight looks (Rook, Spike, Dock, Granite, Hush, Cloud, Ace, Champ), with " 2" added from the 25th bot and
-  " 3" from the 49th. The longest is "BOT Granite Junior 2", 20 characters. The proof builds all 50 from the same
-  rule. The test bot is named exactly "TestBot1", exists whenever exactly one player is in the server (live servers
+- Bot names are built by `Core/BotLooks.deal` from exactly three player-like patterns, "%s", "its_%s" and
+  "%sPlayz" (`Config/BotLooks.luau:79`, no BOT mark since the owner's word of 2026-12-11), over eight looks (Rook,
+  Spike, Dock, Granite, Hush, Cloud, Ace, Champ), with "2" added from the 25th bot and "3" from the 49th. The
+  longest is "GranitePlayz2", 13 characters. The proof builds all 50 from the same rule. The test bot is named exactly "TestBot1", exists whenever exactly one player is in the server (live servers
   too), and has no stored look, so `Ui/BotPortrait` returns nothing for it.
 - Total never shrinks in a round and grows when an admin spawns bots into a round in progress. The start of a round
   caps at 25, but `AdminSpawn` has no such cap: with 25 players and the 50-bot limit, 75 can stand at once, and Total
@@ -369,7 +376,7 @@ job colours are the game's (`Shared/Tokens`); the others are the mock's.
 | Orange #ffb46e | the word FELL | feed lettering |
 | Pale cyan #9be8ee | the word LEFT | feed lettering |
 | Purple slab #A63CD6 | a fact about the round (the clock, the count, the last ones, which area) | NEXT ROUND, N / T STANDING, FINAL TWO, LAST ONE, 5 LEFT, 4 LEFT, 3 LEFT, FINAL 2, LOBBY AREA |
-| Slate slab | quiet, nothing to do | ROUND OVER, notes, PAUSED, ENDS IN, SPECTATING, the OUT card (5.9), the "+N" tab, the BOT mark on a feed picture |
+| Slate slab | quiet, nothing to do | ROUND OVER, notes, PAUSED, ENDS IN, SPECTATING, the OUT card (5.9), the "+N" tab |
 | Teal slab #1FCFC0 | the training area | TRAINING AREA |
 | Grey (no hue) | a picture that is not live | an out fighter's greyed picture, the silhouette that stands in for a missing picture |
 | Ink | no meaning: outline, stroke and lip shadow | every outline and stroke |
@@ -428,9 +435,9 @@ closes in 0.18 s. Sizes are animated with a UIScale and never by tweening an out
 note). With Roblox's Reduced Motion setting on (`HudMotion.reduced()`), nothing slams, slides, bobs or drifts: pieces
 fade in over 0.12 s and out over 0.12 s, the band stands still and the shine is off.
 
-**The one name rule.** Every name is printed as the game holds it. A bot's name keeps its "BOT " (the tag agreed in
-`design/bots/plan.md`, line 34, "so players never feel tricked into thinking they beat a person"), on cards, in the
-feed, on the winner's line and anywhere else. A name that does not fit its room first shrinks, half a pixel at a
+**The one name rule.** Every name is printed as the game holds it, a bot's exactly like a player's: nothing marks a
+bot (the owner, 2026-12-11, "Yes, drop BOT tags", replacing the tag agreed earlier in `design/bots/plan.md`), on
+cards, in the feed, on the winner's line and anywhere else. A name that does not fit its room first shrinks, half a pixel at a
 time, down to the floor (13 px on a card and in the feed, where the whole line shrinks together; 16 px on the
 winner's line, 14 on a phone). If it still does not fit it is cut to whole characters and ends in three full stops. If fewer than three characters would be left, the piece uses its
 picture form in place of the name. A name is never squeezed or wrapped. Only the cards may grow for a name, once,
@@ -557,7 +564,7 @@ round ends (`DummyService:ClearFill`, line 1297). So the portrait is made early 
   as that bot is still standing. Once a portrait is made it replaces the fallback where it is shown.
 - If the body is already gone (someone who joins late sees a seat marked out; a body that was never streamed in
   before it fell), no portrait can be made for that bot this round, and the fallback stays.
-- The fallback picture is one plain grey bot silhouette, a small image made in Blender, with the slate BOT mark.
+- The fallback picture is one plain grey silhouette, a small image made in Blender, with no mark.
   TestBot1 always gets it, because it has no stored look.
 
 I could not check whether the place streams bodies at all (it needs the place file or Studio); if it does not, the
@@ -597,17 +604,15 @@ candy slab like every plate and stands straight (section 3); the lettering on it
 white edge; the crown sits on the card's
 top right corner.
 
-A card prints the fighter's whole name, and a bot's is its whole game name: "BOT Rook", "BOT Rook Junior", "BOT
-Old Rook", "BOT Granite Junior 2". The earlier draft dropped the "BOT " on cards and put a BOT tab on the picture;
-that was my invention, it went against the tag agreed in `design/bots/plan.md`, and it is gone. Printing the whole
-name broke the old card: measured in the real font, 16 of the 51 bot names were cut on a 186-wide card on the three
-smaller wide screens ("BOT Rook Juni..."). So the rule changed, not the number: **the cards' width follows the
-names.** When the cards form, all of them take one width: the mock's 186, widened by as much as the longest name on
+A card prints the fighter's whole name, a bot's exactly as the game builds it ("Rook", "its_Rook", "RookPlayz",
+"GranitePlayz2"), with no BOT mark or tab (the owner, 2026-12-11). With the old "BOT ..." names, 16 of the 51 were
+cut on a 186-wide card on the three smaller wide screens, so the rule changed, not the number: **the cards' width
+follows the names.** When the cards form, all of them take one width: the mock's 186, widened by as much as the longest name on
 those cards needs to print whole at the 13 px floor, up to 250. That width is set once and kept for the rest of the
 round, so cards do not breathe as fighters go out. The cards stand in Roblox's bar when they fit beside Roblox's
 buttons at that width, and under the bar when they do not. The proof's numbers, with Roblox's buttons at 164 px: on 1920 by 1080 five cards
-carrying the five longest bot names are 187 px each and stay in the bar, with "BOT Granite Junior 2" whole at
-13.3 px. On 1280 by 720 and in the 1190 by 536 window, cards with short names are 149 px (the mock's 186 at that
+carrying the five longest bot names stay in the bar with every name whole (these figures were measured on the old
+"BOT ..." names; the current ones are in the proof's output). On 1280 by 720 and in the 1190 by 536 window, cards with short names are 149 px (the mock's 186 at that
 scale) in the bar, and cards carrying the longest bot names are 174 px and stand under the bar, every name whole at
 13 px or more. On the tablet five cards are under the bar either way. Two twenty-W display names push the cards to
 their widest (200 px on the smaller screens, 250 on 1920, under the bar) and are still cut, to ten letters and to
@@ -634,7 +639,7 @@ round's first second on a slow connection: until it does, the frame shows the gr
 **Acceptance.** Start a round with 25: every head is in the row, yours first with a white edge, all showing 0.
 Knock one out: its head greys, is crossed, sinks, and the row has closed within 1.2 s; your tab reads 1 and the crown
 is on you. With six left knock one out: the five heads stretch into cards in under half a second and no name
-overlaps its card's edge, and every bot's card reads "BOT" and its whole name. Knock a bot off the map and wait two
+overlaps its card's edge, and every bot's card shows its name exactly as built, with no BOT mark. Knock a bot off the map and wait two
 seconds: its line in the feed (picture form) and its crossed head still show its own portrait, not the grey
 silhouette. At 1190 by 536 no head is smaller than 36 px by measurement of the screenshot.
 
@@ -661,24 +666,23 @@ arrive at once, the newest four show.
 
 **Its room.** The feed may use the width from its right edge to 16 px short of the widest sign, and while a big call
 is up, to 16 px short of the call. The earlier draft gave each of a line's two names half of what the verb left;
-with whole bot names that rule cut "BOT Granite Junior 2" beside a three-letter name, so it is replaced. **The line
+with the old long bot names that rule cut one beside a three-letter name, so it is replaced. **The line
 is fitted as one:** if the whole line does not fit, the whole line shrinks together, half a pixel at a time, to the
-13 px floor. If it still does not fit, a bot's name keeps every letter and a player's name is cut into what is
-left (when both are players, the shorter takes what it needs and the longer the rest). If a bot's name alone would
-not fit, or a player's name would be cut under three letters, that line is drawn in the picture form. The feed's
+13 px floor. If it still does not fit, the names are cut into what is left, the same for players and bots (the
+shorter takes what it needs and the longer the rest). If a name would be cut under three letters, that line is drawn
+in the picture form. The feed's
 edge is settled once and never moves: it also stays 16 px short of the widest the knockout callout may ever be
 (30 % of the screen's width, section 5.10), so a callout arriving beside a full feed moves nothing. That took room
 from the feed, and the numbers here are the new ones. The proof's numbers on a player's
 screen: a line has 413 px on 1280 by 720 (it had 468 before the callout), 381 px in the 1190 by 536 window (423),
-323 px on the tablet (340) and 628 px on 1920 by 1080 (745). The two longest bot names in one line ("BOT Granite
-Junior 2 KO BOT Champ Junior 2") need 310 px at full size on the three smaller screens and 388 px on 1920, so every
-line between bots still prints whole at full size on every screen, and whole at larger text too (to do it the line
-shrinks from 20.6 px to 16.1 on the tablet and to 19.1 in the short window). Two twenty-W names shrink to 13 px
-and are then cut on the three smaller screens; on 1920 by 1080 they print whole at 15.3 px. Where a staff readout or a big call squeezes the room further, a line with a bot
-in it goes to the picture form rather than lose a letter.
+323 px on the tablet (340) and 628 px on 1920 by 1080 (745). The longest bot names now ("GranitePlayz2",
+"its_Granite2") are shorter than the old "BOT ..." ones, which already printed whole in one line at full size on
+every screen; the proof's output has the current widths. Two twenty-W names shrink to 13 px
+and are then cut on the three smaller screens; on 1920 by 1080 they print whole at 15.3 px. Where a staff readout or a big call squeezes the room further, a name is cut by the same rule, or the line takes
+the picture form.
 
 **The picture form (phones always; elsewhere as the fallback).** Two small head pictures with the verb between them:
-attacker, KO, victim; or one picture and FELL or LEFT. A bot's picture is marked BOT, yours has the white edge. On a
+attacker, KO, victim; or one picture and FELL or LEFT. No picture carries a BOT mark; yours has the white edge. On a
 phone the pictures are 24 px, the word 12 px, at most two lines, in the top right corner, and each
 line stays at least 1.0 s.
 
@@ -700,7 +704,7 @@ anything else in the controller, so no early line is lost.
 **Unsure.** Whether right-aligned lines under a centred row read as one group or two on a very wide screen. Only
 play shows it.
 
-**Acceptance.** Knock a bot out: "YOU KO BOT Rook" is on screen within half a second, white, ringed and readable
+**Acceptance.** Knock a bot out: "YOU KO its_Rook" is on screen within half a second, white, ringed and readable
 over the snow map's sky. Three go out in one batch: three lines arrive together. Stand still for six seconds: the
 feed is empty. On the phone screen the same knockout shows two pictures with KO between them and no names.
 
@@ -866,9 +870,9 @@ has already removed the fighter tags.
 At 0.8 the row leaves (0.26 s) and the winner call arrives in the band above your fighter: the winner's head
 picture and name on one line (letters 7.5 % of the height, the picture 1.3 times that, the name fitted by the name
 rule into at most half the screen's width: it shrinks to 16 px, 14 on a phone, before any letter is cut, and the
-proof finds no screen or state where a bot's name loses a letter), and under it "WINS!" at 13 % of the height, white with the ink stroke, slammed in
-like a banner. A bot winner shows its portrait (the stored one, section 5.3) and its whole name, "BOT " included;
-this part is the owner's answer and is not waiting on Q4. On the winner's own screen the call is "YOU WIN!"
+proof checks every screen and state with the longest real names), and under it "WINS!" at 13 % of the height, white with the ink stroke, slammed in
+like a banner. A bot winner shows its portrait (the stored one, section 5.3) and its name exactly like a player's, with no BOT
+mark (the owner, 2026-12-11); this part is not waiting on Q4. On the winner's own screen the call is "YOU WIN!"
 alone, at 16 % of the height. Passing signs wait while it is up. It stays 3.0 s and leaves over 0.26 s.
 
 At 4.1 the centre is free for the payout, a later area. Area 1 shows the slate "ROUND OVER" strip at the top until
@@ -885,7 +889,7 @@ players). Area 1 cannot name a bot the server did not name, so that ending shows
 bot named there too, the server has to pick one (the crowned bot would be the natural pick); that was question Q13.
 
 **Q13 answered 2026-12-11: "Let the bots fight on".** So the server rule changes: when no player is left and two or
-more bots stand, the round goes on until one bot is left, and that bot is the winner, named with BOT and its
+more bots stand, the round goes on until one bot is left, and that bot is the winner, named with its name (no BOT mark) and its
 portrait like any one-bot win (answer (g)). The change is one rule: `Round.settle` stops returning "none" for
 `players == 0` (its spec in `tests/` changes with it; the two calls at `RoundService.luau:408` and `:504` stay as
 they are). Everyone left is watching then, so area 1 shows the watcher's view from the per-viewer table (5.8) with
@@ -1210,18 +1214,19 @@ the PASSING slot of section 5.5, centred under the top piece (under a state sign
 fighter's head. From the left: **the picture of the fighter you knocked out** (a player's head shot or a bot's
 stored portrait, section 5.3), grey and darkened and crossed in red exactly as that fighter's head is being
 crossed in the row at the same moment; 44 px on the stage, never under 24. Then the word **KO**, the feed's own
-verb, white. Then **the name**, white, as the game holds it, a bot's with its "BOT ". Exactly as built it reads:
-picture, "KO BOT Rook". The lettering is 30 px on the stage (2.8 % of the height) and 17 px on the phone page,
+verb, white. Then **the name**, white, exactly as the game holds it, a bot's like a player's. As built it reads:
+picture, "KO its_Rook". The lettering is 30 px on the stage (2.8 % of the height) and 17 px on the phone page,
 against the feed's 19.8 and 12, never under 13 px (12 on a phone); with its picture the callout is 50 px tall on
 1920 by 1080 (4.6 % of the height), 41 px on the three smaller wide screens and 30 to 32 px on the phones.
 
 Its width is capped, and the cap is what lets the feed's edge stay still (section 5.4): at most 30 % of the
 screen's width on a wide screen and half the safe width on a phone, and never wider than the centre column. Inside
 that room the line is fitted as one, by the feed's rule: the whole line shrinks together, half a pixel at a time,
-to the floor; then a player's name is cut to whole characters with three full stops, and a bot's name is never
-cut. If a bot's name could not print whole, or a player's would be cut under three letters, the callout would be
-the picture and KO alone and the name would stay where it can print, in the feed. A name follows the larger-text
-setting and shrinks back before anything is cut, as everywhere. The proof's numbers: "BOT Granite Junior 2", the
+to the floor; then the name is cut to whole characters with three full stops, a bot's like a player's. If it would
+be cut under three letters, the callout is the picture and KO alone and the name stays where it can print, in the
+feed. A name follows the larger-text
+setting and shrinks back before anything is cut, as everywhere. The proof's numbers (measured on the old "BOT Granite Junior 2", longer than any name built now; current ones in
+the proof's output): it
 longest name the game builds, prints whole at full size on every screen (371 px wide at 30 px on 1920 by 1080;
 297 px at 24 px on the three smaller wide screens; 192 px at 15.3 px on the small phone), and still whole at
 larger text. Twenty letter W print whole at 25 px on 1920, at 16 on 1280 by 720, at 15 in the short window and at
@@ -1235,7 +1240,7 @@ four, and "KO x2" (the number is how many, to "KO x74" in the proof), and it pri
 feed, where those lines are added as usual, because the callout is not saying them. If a second credited batch
 arrives while a callout is still up, the callout does not stack and does not queue: it changes in place to the
 count form for all of them so far, its life starts again, and the name it was printing goes to the feed as the
-line it always was. So a streak reads "KO BOT Rook", then "KO x2", then "KO x3", each change a small pop, and the
+line it always was. So a streak reads "KO its_Rook", then "KO x2", then "KO x3", each change a small pop, and the
 count goes back to nothing once a callout has left.
 
 **No double-showing.** Three things on screen answer one knockout, and each says something different. The
@@ -1296,7 +1301,7 @@ round's end. *The spectate area later:* a watcher has no callout, so there is no
 the Fighters folder for the victim's picture. Nothing more. The `NoteHit` guard above is a fix this piece made
 visible, not something it needs in order to work.
 
-**Preserve.** Lettering only on the world, with its stroke. A bot's name whole, with "BOT ". One callout per
+**Preserve.** Lettering only on the world, with its stroke. Every name as the game builds it, no BOT mark. One callout per
 batch. Nothing gold that is not money. Nothing over your fighter, and nothing below its head.
 
 **Unsure.** Whether all of one batch's RingOut events reach a client in the same frame; the rule that a later
@@ -1307,9 +1312,9 @@ Whether two seconds is long enough to enjoy and short enough not to delay a call
 the width is the right cap; the proof fixes only that it fits.
 
 **Acceptance.** Punch a bot off the edge with ten standing: when it vanishes, with the ring-out call, its crossed
-portrait and "KO BOT Rook" slam in under the row, white with a dark stroke, readable over the snow map's sky; a
-phone or gamepad pulses once; your tab reads one more; the feed on your screen does not also say "YOU KO BOT
-Rook", and on a second client's screen it does. Two seconds later the callout is gone. Send two bots off with one
+portrait and "KO its_Rook" slam in under the row, white with a dark stroke, readable over the snow map's sky; a
+phone or gamepad pulses once; your tab reads one more; the feed on your screen does not also say "YOU KO
+its_Rook", and on a second client's screen it does. Two seconds later the callout is gone. Send two bots off with one
 hit: one callout, two crossed portraits and "KO x2", one pulse, and both names in your feed. Knock out the sixth
 fighter: your callout shows first and "5 LEFT" after it. Knock out the last opponent: no callout, "YOU WIN!", and
 the line in the feed. Hit a bot that then climbs back and walks off the far edge by itself five seconds later: no
@@ -1424,24 +1429,24 @@ screen in Fighting at every count that can be left standing, alone, with the las
 caused, with an area sign or the AFK note, under PAUSED and ENDS IN, and in RoundOver through the hold, above
 every kind of winner call and with no winner; always with its widest place, "402nd" (the widest of all the places
 from 2nd to 999th in the real font). The knockout callout: on a standing fighter's screen in Fighting at every
-count from 75 down to 2, in four forms (a twenty-W display name, "BOT Granite Junior 2", a short name, and the
+count from 75 down to 2, in four forms (a twenty-W display name, the widest real bot name, a short name, and the
 count form at "KO x74"), alone, with a last-player call queued behind it, under PAUSED and ENDS IN, and in a
 RoundOver that has no winner. That is 2,043,828 situations: 411,840 on each touch screen and 269,436 on each
 computer screen. (It was 1,596,420 before the two pieces were added, and 1,907,208 before the "list kept" half of
 the computer runs went.)
 
-**What it checks.** Every string is built the way the code builds it (bot names from the same dealing rule and
-printed whole, "BOT " included, on cards, in the feed and on the winner's line; strip words from `HudLogic`; the AFK
+**What it checks.** Every string is built the way the code builds it (bot names from the same dealing rule, with no
+BOT mark, on cards, in the feed and on the winner's line; strip words from `HudLogic`; the AFK
 and quest sentences as written) and measured with the real font file. Every piece of area 1 is placed by the rules
 in section 5 and every other thing on screen by its code. Every plate is measured as a candy slab: its box, plus the
 ink outline outside it on all four sides (4.5 px on the stage, 3 px on the phone page), with its words required to
 fit the face above the lip. The three numbers and TUSSLE! are measured as leaned images. A fault is: two things
 overlapping, a piece off the screen or in a notch, lettering or a picture under its floor, words not fitting their
-plate or its face, a name that cannot be fitted or cut, a big call squeezed under its minimum, and, new, any name
-the game built itself losing a letter anywhere. For the two personal pieces: the OUT card's picture under 24 px,
+plate or its face, a name that cannot be fitted or cut, and a big call squeezed under its minimum. (Until the BOT marks were
+dropped it also faulted any bot name losing a letter; bots now follow the one name rule like players, so that check
+is gone, and the report still prints how the longest real bot names come out.) For the two personal pieces: the OUT card's picture under 24 px,
 its place not fitting the slab's face or its contents not fitting the slab, and a callout whose count form or
-whose picture form does not fit its room. A bot's name can never be cut in a callout by construction (it goes to
-the picture form instead, as in the feed), and the report prints which form each worst string took.
+whose picture form does not fit its room. The report prints which form each worst string took.
 
 **What it found on the way.** An early run of the first draft had 143 kinds of fault. Each one changed a rule in
 this plan rather than a number in the script: the feed starts under the top piece, not beside it; signs are limited
@@ -1574,7 +1579,7 @@ and the row centred. From his answers of 2026-12-11: candy slabs and Lilita One 
 the colour jobs (gold, green, red); upright lettering with only 3-2-1 and TUSSLE! as leaned images; Roblox's player
 list off during a round; the count plate on a phone until ten are left; the winning bot named with its portrait;
 the admin opener beside the interim strip and chat hidden under the admin panel; the count for fighters only. From
-`design/bots/plan.md`: every bot name printed with its "BOT ".
+`design/bots/plan.md`: every bot name printed as built (no BOT mark since the owner's word of 2026-12-11).
 
 **From measurement of other games (research):** the one-second beat with each number at rest most of it; a go word
 bigger than the numbers that hides nothing; feed lives of 5 to 7 s and a short cap; fixed, findable slots for
@@ -1610,7 +1615,7 @@ reading speed for how long a sentence stays.
 19. The sound beat sheet and the haptics proposal.
 20. Moving the staff readouts out of area 1's way.
 21. The drifting band on the slabs, and slabs that do not answer the pointer.
-22. Larger text never costing a name a letter, and a bot's name never cut anywhere.
+22. Larger text never costing a name a letter, and bots' names following the same rule as players' (no BOT mark).
 23. Setting the player list again from the phase after a cutscene or the admin hide-HUD switch.
 24. The reading that watchers still see the row during Starting (Q12).
 25. The place rule: one more than the fighters left standing after your batch, shared by everyone in the batch,
@@ -1705,9 +1710,9 @@ New questions from the OUT card and the callout (Q11):
 - **Q19. A vibration when YOU are knocked out. ANSWERED 2026-12-11: "Agree with all" (my recommendation taken).** Your answer to Q8 covered TUSSLE! and your own knockouts. Add one
   for being knocked out, under the same Vibration switch? My recommendation: yes, one longer, softer pulse (about
   150 ms), different in the hand from the sharp one for a knockout of your own.
-- **Q20. The callout's words, and your feed. ANSWERED 2026-12-11: "Agree with all" (my recommendation taken).** "KO BOT Rook" beside the crossed picture, or the feed's whole
-  sentence "YOU KO BOT Rook"? And while the callout names a fighter, that line is left out of your own feed so
-  it is not on your screen twice; everyone else still gets it. My recommendation: the short "KO BOT Rook", and
+- **Q20. The callout's words, and your feed. ANSWERED 2026-12-11: "Agree with all" (my recommendation taken).** "KO its_Rook" beside the crossed picture, or the feed's whole
+  sentence "YOU KO its_Rook"? (Examples updated 2026-12-11: bots now carry no BOT mark.) And while the callout names a fighter, that line is left out of your own feed so
+  it is not on your screen twice; everyone else still gets it. My recommendation: the short "KO <name>", and
   yes, leave the line out of your feed.
 
 ## 13. What I could not check, and what I found wrong in the sources
