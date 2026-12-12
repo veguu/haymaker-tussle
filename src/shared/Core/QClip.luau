@@ -5,15 +5,20 @@
 -- WHY: each Q clip is keyed to its run's shape (Core/QShape), so when the run goes its whole way the clip simply
 -- plays at real speed. A run can also end early: a wall, a landing, a stun. Then the body has stopped while the clip
 -- would still show it flying. The clip jumps to its `free` frame instead, where the arrival starts, so the arrival
--- and recovery begin when the body really stops. A stun or a knock takes the body away from the clip altogether.
+-- and recovery begin when the body really stops. A clip whose frames after `free` run on into the Sprint (the Jet
+-- Dash, `early = "stop"`) has no arrival to jump to: cut short, it fades out instead (no one-frame jump of the
+-- limbs). A stun or a knock takes the body away from the clip altogether.
 
 local QClip = {}
 
-export type Clip = { strike: number?, free: number?, seconds: number }
+export type Clip = { strike: number?, free: number?, seconds: number, early: string? }
+
+-- How long a clip with `early = "stop"` takes to fade out when its run is cut short (seconds).
+QClip.EarlyStopFade = 0.15
 
 --- What the clip does when its run ends for `reason` (MovementController's flight: "arrived", "landed", "contact",
 --- "blocked", "stunned", "knocked") while it is at `at` seconds. Returns "keep" (play on), "jump" with the time to
---- jump to, or "stop".
+--- jump to, or "stop" with the fade time (nil: the controller's own quick fade).
 function QClip.onRunEnd(clip: Clip, reason: string, at: number): (string, number?)
 	if reason == "stunned" or reason == "knocked" then
 		return "stop", nil
@@ -23,6 +28,9 @@ function QClip.onRunEnd(clip: Clip, reason: string, at: number): (string, number
 	end
 	local free = clip.free :: number
 	if at < free then
+		if clip.early == "stop" then
+			return "stop", QClip.EarlyStopFade
+		end
 		return "jump", free
 	end
 	return "keep", nil

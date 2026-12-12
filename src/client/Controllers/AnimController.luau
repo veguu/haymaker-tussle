@@ -1403,7 +1403,7 @@ function AnimController:QRunEnded(model: Model?, reason: string)
 	if what == "jump" and to then
 		track.TimePosition = to
 	elseif what == "stop" then
-		self:CancelSwing(model)
+		self:CancelSwing(model, to)
 	end
 end
 

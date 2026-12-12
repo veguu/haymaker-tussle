@@ -26,6 +26,18 @@ return {
 		local what = QClip.onRunEnd(JET, "blocked", 0.7)
 		assert(what == "keep")
 	end,
+	["a clip that runs on into the Sprint fades out when its run is cut short"] = function()
+		local clip: any = { strike = 5 / 60, free = 38 / 60, seconds = 50 / 60, early = "stop" }
+		for _, reason in { "blocked", "landed", "contact" } do
+			local what, fade = QClip.onRunEnd(clip, reason, 0.2)
+			assert(what == "stop" and fade == QClip.EarlyStopFade, reason)
+		end
+		assert(QClip.onRunEnd(clip, "blocked", 0.7) == "keep")
+		assert(QClip.onRunEnd(clip, "arrived", 0.2) == "keep")
+	end,
+	["the Jet Dash fades out when cut short, never jumps"] = function()
+		assert(BlenderMoves.InfT and (BlenderMoves.InfT :: any).early == "stop")
+	end,
 	["a stun or a knock takes the body from the clip"] = function()
 		for _, reason in { "stunned", "knocked" } do
 			assert(QClip.onRunEnd(JET, reason, 0.2) == "stop", reason)
