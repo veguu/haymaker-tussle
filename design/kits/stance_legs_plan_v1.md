@@ -167,3 +167,12 @@ game's leg bend, which it was designed around. It moves onto `STANCE_OWN_LEGS` o
 
 **Order.** The Tempest first, legs and arms together, as one complete example for you. Then the rest without stopping,
 one at a time, each rendered and reviewed before the next.
+
+## 7. Section 6 is replaced (2026-12-11)
+
+The Tempest K16, built from section 6, came back: "yeah honestly the spread out legs still look weird. i think we
+shoudlnt base our anims off real poses but rather just focus on r6 references since our human to r6 rig translation is
+not great". Then "Redo from pick". Section 6's designs reasoned from real martial-arts stances, and are dropped. The next
+step: R6 stance references only (battlegrounds gameplay and R6 animation showcases, collected in
+`out/stance_legs/r6_refs/`), sorted into 3 or 4 leg layouts shown as pictures. The owner picks one, and the Tempest
+stance is redone from that pick (not from K16). Steps A (STANCE_OWN_LEGS) and B's R6 measurements still stand.
