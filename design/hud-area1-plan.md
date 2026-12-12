@@ -1690,22 +1690,22 @@ New questions from this fix:
 
 New questions from the OUT card and the callout (Q11):
 
-- **Q16. The OUT card's colour.** A quiet slate card whose only red is the cross over your own picture, or a whole
+- **Q16. The OUT card's colour. ANSWERED 2026-12-11: "Agree with all" (my recommendation taken).** A quiet slate card whose only red is the cross over your own picture, or a whole
   red card? My recommendation: slate. Red keeps one meaning and one place (the cross), and you have called a red
   look "overdoing it" once before.
-- **Q17. Ties for a place.** Fighters who go out in the same half-second batch share the better place (three off
+- **Q17. Ties for a place. ANSWERED 2026-12-11: "Agree with all" (my recommendation taken).** Fighters who go out in the same half-second batch share the better place (three off
   together with four left standing are all 5th), and when the last ones go out together they are all 2nd and
   nobody is 1st, as the game already says nobody wins. The other way is to split a batch by the exact instant
   each crossed the line. My recommendation: share. The server does not settle a batch in the order it happened,
   so a split would sometimes be decided by chance.
-- **Q18. A sound of your own for a knockout, or for being knocked out.** The agreed ring-out call already plays on
+- **Q18. A sound of your own for a knockout, or for being knocked out. ANSWERED 2026-12-11: "Agree with all" (my recommendation taken).** The agreed ring-out call already plays on
   both moments, for everyone. Add nothing (so the feed tap and the "brighter knock" of my earlier beat sheet go),
   or add a second, personal sound on top of the call? My recommendation: nothing. One event, one sound; your own
   knockout is marked by the callout and the vibration.
-- **Q19. A vibration when YOU are knocked out.** Your answer to Q8 covered TUSSLE! and your own knockouts. Add one
+- **Q19. A vibration when YOU are knocked out. ANSWERED 2026-12-11: "Agree with all" (my recommendation taken).** Your answer to Q8 covered TUSSLE! and your own knockouts. Add one
   for being knocked out, under the same Vibration switch? My recommendation: yes, one longer, softer pulse (about
   150 ms), different in the hand from the sharp one for a knockout of your own.
-- **Q20. The callout's words, and your feed.** "KO BOT Rook" beside the crossed picture, or the feed's whole
+- **Q20. The callout's words, and your feed. ANSWERED 2026-12-11: "Agree with all" (my recommendation taken).** "KO BOT Rook" beside the crossed picture, or the feed's whole
   sentence "YOU KO BOT Rook"? And while the callout names a fighter, that line is left out of your own feed so
   it is not on your screen twice; everyone else still gets it. My recommendation: the short "KO BOT Rook", and
   yes, leave the line out of your feed.
