@@ -70,6 +70,13 @@ Icons.ids = {
 
 -- Until a candy icon is uploaded, the older art it replaces stands in, so no button goes blank.
 Icons.standIns = {
+	-- round 2 (design/ui-style-plan-round2.md): until the art session uploads these, round 1's art stands in
+	strip_kits = "candyGlove",
+	strip_settings = "candyGear",
+	strip_afk = "candyMoon",
+	strip_shop = "candyCoin",
+	strip_quests = "candyTick",
+	strip_codes = "candyLock",
 	candyCoin = "coin",
 	candyGear = "toolSettings",
 	candyMoon = "toolAfk",

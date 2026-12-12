@@ -68,29 +68,41 @@ end
 
 type Strip = {
 	gui: Frame,
-	kits: Candy.Slab,
-	settings: Candy.Slab,
-	afk: Candy.Slab?,
+	kits: Candy.IconButton,
+	shop: Candy.IconButton,
+	quests: Candy.IconButton,
+	codes: Candy.IconButton,
+	settings: Candy.IconButton,
+	afk: Candy.IconButton?,
 	afkHolder: GuiObject?,
 	hints: { GuiObject },
 }
 
+-- The side cluster (design/ui-style-plan-round2.md section 2): two columns of glossy pictures that ARE the
+-- buttons, each with its word under it. Kits and Shop, Quests and Codes, Settings and AFK.
 local function buildStrip(parent: Instance, withAfk: boolean, canHint: () -> boolean): Strip
 	local s = spec.Strip
-	local cell = s.Button + s.Label
-	local count = if withAfk then 3 else 2
+	local cell = Vector2.new(s.Button, s.Button + s.Label)
+	local count = if withAfk then 6 else 5
+	local rows = math.ceil(count / s.Columns)
 	local gui = Instance.new("Frame")
 	gui.Name = "Strip"
 	gui.BackgroundTransparency = 1
 	gui.AnchorPoint = Vector2.new(0, 0.5)
 	gui.Position = UDim2.new(0, spec.Edge, s.Height, 0)
-	gui.Size = UDim2.fromOffset(s.Button, cell * count + spec.Gap * (count - 1))
+	gui.Size = UDim2.fromOffset(
+		cell.X * s.Columns + s.Across * (s.Columns - 1),
+		cell.Y * rows + s.Down * (rows - 1)
+	)
 	gui.ZIndex = 6 -- above the dim
 	gui.Parent = parent
-	local column = Instance.new("UIListLayout")
-	column.Padding = UDim.new(0, spec.Gap)
-	column.SortOrder = Enum.SortOrder.LayoutOrder
-	column.Parent = gui
+	local grid = Instance.new("UIGridLayout")
+	grid.CellSize = UDim2.fromOffset(cell.X, cell.Y)
+	grid.CellPadding = UDim2.fromOffset(s.Across, s.Down)
+	grid.FillDirection = Enum.FillDirection.Horizontal
+	grid.FillDirectionMaxCells = s.Columns
+	grid.SortOrder = Enum.SortOrder.LayoutOrder
+	grid.Parent = gui
 
 	local hints: { GuiObject } = {}
 	local function button(
@@ -99,27 +111,27 @@ local function buildStrip(parent: Instance, withAfk: boolean, canHint: () -> boo
 		label: string,
 		words: string,
 		icon: string
-	): (Candy.Slab, GuiObject)
+	): (Candy.IconButton, GuiObject)
 		local holder = Instance.new("Frame")
 		holder.Name = name
 		holder.BackgroundTransparency = 1
 		holder.LayoutOrder = order
-		holder.Size = UDim2.fromOffset(s.Button, cell)
 		holder.Parent = gui
-		local slab = Candy.slab(holder, "Button", Vector2.new(s.Button, s.Button), "menu", true)
-		local image = Icons.image(slab.face, icon, s.Icon)
-		image.ZIndex = 4
-		local under = Candy.words(holder, "Label", spec.Text.Label)
+		local b = Candy.iconButton(holder, "Button", s.Button, Icons.id(icon))
+		local under = Candy.words(holder, "Label", s.LabelText)
 		under.Text = label
 		under.AnchorPoint = Vector2.new(0.5, 1)
 		under.Position = UDim2.new(0.5, 0, 1, 0)
-		under.Size = UDim2.new(1, 16, 0, s.Label)
+		under.Size = UDim2.new(1, 20, 0, s.Label)
+		under.TextTruncate = Enum.TextTruncate.None
+		under.ZIndex = 4
 		-- The hint: a pill beside it, shown under the pointer while no panel is open.
 		local hint = Candy.pill(holder, "Hint", Vector2.new(0, 32))
 		hint.AnchorPoint = Vector2.new(0, 0.5)
 		hint.Position = UDim2.new(1, spec.Gap, 0, s.Button / 2)
 		hint.AutomaticSize = Enum.AutomaticSize.X
 		hint.Visible = false
+		hint.ZIndex = 8
 		hint:SetAttribute("UICheckIgnore", true)
 		local inset = Instance.new("UIPadding")
 		inset.PaddingLeft = UDim.new(0, 12)
@@ -130,33 +142,38 @@ local function buildStrip(parent: Instance, withAfk: boolean, canHint: () -> boo
 		text.AutomaticSize = Enum.AutomaticSize.X
 		text.Size = UDim2.fromScale(0, 1)
 		text.TextTruncate = Enum.TextTruncate.None
+		text.ZIndex = 9
 		table.insert(hints, hint)
-		local b = slab.gui :: TextButton
-		b.MouseEnter:Connect(function()
+		b.gui.MouseEnter:Connect(function()
 			hint.Visible = canHint()
 		end)
-		b.MouseLeave:Connect(function()
+		b.gui.MouseLeave:Connect(function()
 			hint.Visible = false
 		end)
-		return slab, holder
+		return b, holder
 	end
 
-	local kits = button(1, "Kits", "KITS", `Kits ({spec.KitsKey})`, "candyGlove")
-	local settings = button(2, "Settings", "SETTINGS", "Settings", "candyGear")
+	local kits = button(1, "Kits", "KITS", `Kits ({spec.KitsKey})`, "strip_kits")
+	local shop = button(2, "Shop", "SHOP", "Shop", "strip_shop")
+	local quests = button(3, "Quests", "QUESTS", "Daily quests", "strip_quests")
+	local codes = button(4, "Codes", "CODES", "Codes", "strip_codes")
+	local settings = button(5, "Settings", "SETTINGS", "Settings", "strip_settings")
 	local afk, afkHolder = nil, nil
 	if withAfk then
-		afk, afkHolder = button(3, "Afk", "AFK", "AFK: sit out the next rounds", "candyMoon")
+		afk, afkHolder = button(6, "Afk", "AFK", "AFK: sit out the next rounds", "strip_afk")
 	end
 	return {
 		gui = gui,
 		kits = kits,
+		shop = shop,
+		quests = quests,
+		codes = codes,
 		settings = settings,
 		afk = afk,
 		afkHolder = afkHolder,
 		hints = hints,
 	}
 end
-
 type Card = {
 	slab: Candy.Slab,
 	name: TextLabel,

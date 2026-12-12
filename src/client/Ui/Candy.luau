@@ -346,6 +346,113 @@ function Candy.panel(
 	}
 end
 
+export type IconButton = {
+	gui: TextButton,
+	image: ImageLabel,
+	-- the open look (grown and tilted) while `colour` is given; nil = at rest. Same call shape as Slab.mark.
+	mark: (colour: string?, thickness: number?) -> (),
+	set: (job: string, locked: boolean?) -> (), -- "go" rings it green (on); anything else, no ring
+	dot: (count: number) -> (), -- the red notice dot with a count; 0 hides it
+}
+
+--- A side button that IS its picture (Pet Simulator 99's side buttons, design/ui-style-plan-round2.md section 2): no
+--- box, the glossy Blender picture `size` units square. Under the pointer it grows to 1.1 and tilts 6 degrees on the
+--- springy curve; pressed it dips 3 units; open, it keeps the grown, tilted look.
+function Candy.iconButton(parent: Instance, name: string, size: number, image: string): IconButton
+	local gui = blank("TextButton", name, parent) :: TextButton
+	gui.Size = UDim2.fromOffset(size, size)
+	gui.Active = true
+	local picture = blank("ImageLabel", "Picture", gui) :: ImageLabel
+	picture.Image = image
+	picture.ScaleType = Enum.ScaleType.Fit
+	picture.AnchorPoint = Vector2.new(0.5, 0.5)
+	picture.Position = UDim2.fromScale(0.5, 0.5)
+	picture.Size = UDim2.fromScale(1, 1)
+	picture.ZIndex = 3
+	local scale = Instance.new("UIScale")
+	scale.Parent = picture
+
+	-- "on" (the AFK moon while away): a green ring round the picture
+	local ring = blank("Frame", "Ring", gui) :: Frame
+	ring.AnchorPoint = Vector2.new(0.5, 0.5)
+	ring.Position = UDim2.fromScale(0.5, 0.5)
+	ring.Size = UDim2.new(1, 8, 1, 8)
+	ring.Visible = false
+	ring.ZIndex = 2
+	corner(ring, size)
+	rim(ring, 4, CandyLook.Jobs.go.base)
+
+	local dotSize = math.floor(size * 0.34)
+	local dotFrame = blank("Frame", "Dot", gui) :: Frame
+	dotFrame.BackgroundTransparency = 0
+	dotFrame.BackgroundColor3 = hex(CandyLook.Jobs.no.base)
+	dotFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+	dotFrame.Position = UDim2.new(1, -4, 0, 4)
+	dotFrame.Size = UDim2.fromOffset(dotSize, dotSize)
+	dotFrame.Visible = false
+	dotFrame.ZIndex = 5
+	corner(dotFrame, dotSize)
+	rim(dotFrame, 2, CandyLook.Ink)
+	local dotWords = Candy.words(dotFrame, "Count", math.floor(dotSize * 0.7))
+	dotWords.Size = UDim2.fromScale(1, 1)
+	dotWords.ZIndex = 6
+
+	local pointed, pressed, open = false, false, false
+	local function paint()
+		local up = pointed or open
+		tween(scale, 0.15, { Scale = if up then 1.1 else 1 }, Enum.EasingStyle.Back)
+		tween(picture, 0.15, {
+			Rotation = if up then -6 else 0,
+			Position = UDim2.new(0.5, 0, 0.5, if pressed then 3 else 0),
+		}, Enum.EasingStyle.Back)
+	end
+	gui.MouseEnter:Connect(function()
+		pointed = true
+		paint()
+	end)
+	gui.MouseLeave:Connect(function()
+		pointed, pressed = false, false
+		paint()
+	end)
+	gui.MouseButton1Down:Connect(function()
+		pressed = true
+		paint()
+	end)
+	gui.MouseButton1Up:Connect(function()
+		pressed = false
+		paint()
+	end)
+	gui.SelectionGained:Connect(function()
+		pointed = true
+		paint()
+	end)
+	gui.SelectionLost:Connect(function()
+		pointed = false
+		paint()
+	end)
+	return {
+		gui = gui,
+		image = picture,
+		mark = function(colour: string?, _thickness: number?)
+			open = colour ~= nil
+			paint()
+		end,
+		set = function(job: string, _locked: boolean?)
+			ring.Visible = job == "go"
+		end,
+		dot = function(count: number)
+			local was = dotFrame.Visible
+			dotFrame.Visible = count > 0
+			dotWords.Text = tostring(count)
+			if count > 0 and not was then
+				local pop = dotFrame:FindFirstChildOfClass("UIScale") or Instance.new("UIScale")
+				pop.Parent = dotFrame
+				Candy.pop(pop :: UIScale, 1)
+			end
+		end,
+	}
+end
+
 --- A dark rounded pill `size` units with an ink outline (for a count, a hint or a note).
 function Candy.pill(parent: Instance, name: string, size: Vector2): Frame
 	local p = blank("Frame", name, parent) :: Frame

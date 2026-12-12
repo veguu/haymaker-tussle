@@ -52,7 +52,16 @@ InterimHud.Spec = {
 	Gap = 10,
 	Dim = 0.45,
 	Text = { Title = 24, Name = 20, Body = 16, Badge = 16, Label = 13 },
-	Strip = { Button = 52, Icon = 38, Label = 16, Height = 0.36 },
+	-- the side cluster: pictures that ARE the buttons, two columns (round 2, section 2)
+	Strip = {
+		Button = 64,
+		Label = 20,
+		LabelText = 15,
+		Columns = 2,
+		Across = 12,
+		Down = 10,
+		Height = 0.42,
+	},
 	Panel = { Band = 44, Pad = 20, Foot = 34 },
 	Kits = {
 		Columns = 4,
@@ -178,7 +187,8 @@ end
 function InterimHud.fitScale(view: Vector2, size: Vector2): number
 	local base = InterimHud.scaleFor(view)
 	local roomY = (view.Y - spec.Edge * 2) / size.Y
-	local roomX = (view.X - (spec.Edge + spec.Strip.Button * base + spec.Gap) * 2) / size.X
+	local cluster = (spec.Strip.Button * spec.Strip.Columns + spec.Strip.Across) * base
+	local roomX = (view.X - (spec.Edge + cluster + spec.Gap) * 2) / size.X
 	return math.max(math.min(base, roomY, roomX), 0.1)
 end
 
