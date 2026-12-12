@@ -1117,3 +1117,12 @@ Everything below is on `combat-study`. The cameras are keyed in `animations/came
   - M8 (a) the launched state: the streak overlay needs a texture from the library.
   - M9's duck under big hits.
   - The Music volume control, which needs the new HUD's settings screen.
+- **Slice 3 (2026-12-11, combat-study 74897dc):**
+  - The music dips 3.5 dB when your own fighter is launched. The duck is an equalizer on the music, so MapSounds' fades are untouched. "Launched" means airborne and moving flat out at `AirRecovery.LaunchMinSpeed` (15) or more.
+  - The finisher muffles the world (M7a) on the two fighters' screens: sounds in the world and the music go dull, and the finisher's own flat sounds stay clear. Everything comes back on the release frame.
+  - M7b, the finisher words, is dropped by question 7.
+- **Still to build after slice 3:**
+  - M1, the opening: a keyed arena shot per map, which needs each map's geometry in Blender, and one ready move per kit.
+  - M8a's streaks, waiting on the owner for a texture: a white-on-black radial speed-lines frame, 1024 px, empty in its middle 60 %, 4 frames for a flicker.
+  - M8a's wind loop.
+  - The Music volume control, which needs the new HUD's settings screen.
