@@ -19,8 +19,8 @@ MOVES = {  # the clip's name in the game: its bake and its markers (frames at 60
     # by animations/hand/q/inft/inft_bake.py. Its frames after `free` run on into the Sprint, so a run cut short fades
     # it out instead of jumping there (early = "stop", Core/QClip).
     "InfT": dict(bake="animations/hand/out/jet_dash.json", strike=5, free=38, early="stop"),
-    # the Inferno's ultimate, Flashover, the attacker (design/kits/flashover_attacker_plan_v3.md): animations/flashover/infult_v3_blender.py
-    "InfUlt": dict(bake="animations/flashover/out/infult_v3_bake.json", strike=47),
+    # the Inferno's ultimate, Flashover, the attacker (design/kits/flashover_attacker_plan_v4_r6.md, R6 refs): animations/flashover/infult_v4_blender.py
+    "InfUlt": dict(bake="animations/flashover/out/infult_v4_bake.json", strike=47),
 }
 JOINTS = ["Torso", "Head", "Right Arm", "Left Arm", "Right Leg", "Left Leg"]
 
