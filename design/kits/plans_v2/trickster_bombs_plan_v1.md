@@ -332,3 +332,11 @@ Needed before building: 1, 2, 3, 4, 11. The rest have a default I will follow un
 - Films: blast_fix1_side_real_speed.mp4 (a held side camera, 20 studs off) and blast_fix1_close.png.
 - Still open: the fire is a rounder dome than the reference's lumpy, taller fire; no scorch; the white floor ring still barely reads on the white plaza (shockwaves stay white).
 - Saved with blast fix 1 in it: place version 1118 (owner's "Yes, save").
+
+### Blast fix 2, 2026-12-11 (the open items after fix 1)
+
+- Scorch: VFX Studio 610 "crater-dissolve" (13452217224, 4x4, unused elsewhere), flat on the floor, near-black, 7.5 studs, dissolving over 2 s.
+- Floor ring: a soft dark ring (30,26,26) just under the white shockwave so the reach reads on pale floors; the shockwave stays white.
+- Fire: six lobes (spread 60, rise 10) and a crown of three smaller flames lifting off the top, so it reads lumpy and a little taller; still squat beside the Inferno.
+- Sound: one Dirt Explosion 2 for all three bombs (commit a0f0583).
+- Not filmed yet: the game window was taken by another test (kit Inferno) when I tried; synced to the place by Rojo.

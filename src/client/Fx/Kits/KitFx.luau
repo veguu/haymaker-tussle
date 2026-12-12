@@ -1025,20 +1025,41 @@ local function bombBlast(at: Vector3, floorY: number?)
 			name = "fire lobes",
 			tex = Lib.BombFireLobes,
 			delay = 0.03,
-			count = 4,
-			size = { { 0, 1.5 }, { 0.05, 4.5 }, { 0.2, 6.5 }, { 0.5, 7.5 }, { 1, 8 } },
-			life = { 0.45, 0.6 },
+			count = 6,
+			size = { { 0, 1.5 }, { 0.05, 4 }, { 0.2, 5.8 }, { 0.5, 6.8 }, { 1, 7.2 } },
+			life = { 0.4, 0.62 },
 			over = { gold, BLAST_FIRE[2], Color3.fromRGB(215, 70, 20), deep },
 			transp = { { 0, 0 }, { 0.5, 0.05 }, { 0.75, 0.4 }, { 1, 1 } },
 			bright = 1.5,
 			emit = 0.2,
-			speed = { 4, 8 },
+			speed = { 4, 11 },
 			drag = 5,
-			spread = { 40, 40 },
-			accel = Vector3.new(0, 8, 0),
+			spread = { 60, 60 },
+			accel = Vector3.new(0, 10, 0),
 			rot = { 0, 360 },
-			spin = { -30, 30 },
+			spin = { -40, 40 },
 			z = 1,
+		}),
+		-- Fix 2: a crown of smaller flames lifting off the top (the reference's fire is lumpy and stands taller than a
+		-- dome), still squat beside the Inferno's pillar.
+		L({
+			name = "fire crown",
+			tex = Lib.BombFireLobes,
+			delay = 0.09,
+			count = 3,
+			size = { { 0, 2 }, { 0.15, 3.8 }, { 0.6, 4.6 }, { 1, 4.2 } },
+			life = { 0.38, 0.5 },
+			over = { gold, BLAST_FIRE[2], deep },
+			transp = { { 0, 0.05 }, { 0.6, 0.2 }, { 1, 1 } },
+			bright = 1.5,
+			emit = 0.2,
+			speed = { 9, 13 },
+			drag = 4,
+			spread = { 22, 22 },
+			accel = Vector3.new(0, 12, 0),
+			rot = { 0, 360 },
+			spin = { -60, 60 },
+			z = 1.2,
 		}),
 		L({
 			name = "dark-red arcs",
@@ -1131,7 +1152,39 @@ local function bombBlast(at: Vector3, floorY: number?)
 	if floorY then
 		burst("FlipTrap", CFrame.new(at.X, floorY + 0.15, at.Z), {
 			groundRing(Lib.VsRingShock, 1, cfg.Radius * 2, "white", 0.25),
+			-- Fix 2: a soft dark ring just under the white one, so the reach reads on a pale floor too (the white ring
+			-- vanished on the white plaza); the shockwave itself stays white.
+			L({
+				name = "ring shadow",
+				tex = Lib.VsRingShock,
+				orient = "flat",
+				size = { { 0, 1.2 }, { 0.35, cfg.Radius * 2 * 0.88 }, { 1, cfg.Radius * 2.05 } },
+				life = { 0.28 },
+				over = { Color3.fromRGB(30, 26, 26), Color3.fromRGB(30, 26, 26) },
+				transp = { { 0, 0.45 }, { 0.6, 0.6 }, { 1, 1 } },
+				bright = 1,
+				emit = 0,
+				z = 0.3,
+			}),
 		}, 1, nil, 0.8)
+		-- Fix 2: the scorch (plan section 4): VFX Studio's crater-dissolve laid on the floor near-black, its cracks
+		-- dissolving over about 2 s.
+		burst("FlipTrap", CFrame.new(at.X, floorY + 0.08, at.Z), {
+			L({
+				name = "scorch",
+				tex = Lib.BombScorch,
+				orient = "flat",
+				delay = 0.05,
+				size = { { 0, 5 }, { 0.1, 7 }, { 1, 7.5 } },
+				life = { 2 },
+				over = { Color3.fromRGB(28, 22, 20), Color3.fromRGB(45, 40, 38) },
+				transp = { { 0, 0.15 }, { 0.6, 0.35 }, { 1, 1 } },
+				bright = 1,
+				emit = 0,
+				rot = { 0, 360 },
+				z = -3,
+			}),
+		}, 1, nil, 2.3)
 	end
 end
 

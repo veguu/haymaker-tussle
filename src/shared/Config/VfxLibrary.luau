@@ -228,6 +228,15 @@ local VfxLibrary: { [string]: Texture } = {
 	BombHaze = t(335, "vfxstudio", "realistic smoke that tears apart", 11989899750, 4, 4, 16),
 	BombArc = t(3331, "vfxstudio", "brush arc, black with white hairs", 15149886056, 1, 1, 1),
 	BombEmbers = t(1244, "vfxstudio", "scattered red-orange dots", 81341549421996, 4, 4, 16),
+	BombScorch = t(
+		610,
+		"vfxstudio",
+		"crater-dissolve, cracked crater mark that dissolves",
+		13452217224,
+		4,
+		4,
+		16
+	),
 }
 
 return VfxLibrary
