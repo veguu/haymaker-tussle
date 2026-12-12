@@ -31984,6 +31984,462 @@
    "source": "elevenlabs",
    "numbers": null,
    "heard": "headphones"
+  },
+  {
+   "id": "sort-kill3-1",
+   "date": "2026-12-12",
+   "verdict": "liked",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill3, sound 1: infstep_1, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Heavy orchestral brass hit with a timpani strike under it, fifth chord, quick second brass stab, big hall reverb. Heard blind in groups, matched loudness, headphones.",
+   "words": "ok to preface, disregard the new take rule, the pitch shift is fine the problem was just the audio i shoulda clarified that",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill3t/infstep_1.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill3-2",
+   "date": "2026-12-12",
+   "verdict": "liked",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill3, sound 2: infstep_2, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Heavy orchestral brass hit with a timpani strike under it, fifth chord, quick second brass stab, big hall reverb. Heard blind in groups, matched loudness, headphones.",
+   "words": "ok to preface, disregard the new take rule, the pitch shift is fine the problem was just the audio i shoulda clarified that",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill3t/infstep_2.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill3-3",
+   "date": "2026-12-12",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill3, sound 3: infstep_4, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Heavy orchestral brass hit with a timpani strike under it, fifth chord, quick second brass stab, big hall reverb. Heard blind in groups, matched loudness, headphones.",
+   "words": "ok to preface, disregard the new take rule, the pitch shift is fine the problem was just the audio i shoulda clarified that",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill3t/infstep_4.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill3-4",
+   "date": "2026-12-12",
+   "verdict": "liked",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill3, sound 4: infstep_3, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Heavy orchestral brass hit with a timpani strike under it, fifth chord, quick second brass stab, big hall reverb. Heard blind in groups, matched loudness, headphones.",
+   "words": "ok to preface, disregard the new take rule, the pitch shift is fine the problem was just the audio i shoulda clarified that",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill3t/infstep_3.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill3-5",
+   "date": "2026-12-12",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill3, sound 5: inf5choir_1, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Huge orchestral brass and choir chord hit with a heavy timpani strike, triumphant, two quick stabs, big hall reverb. Heard blind in groups, matched loudness, headphones.",
+   "words": "ok to preface, disregard the new take rule, the pitch shift is fine the problem was just the audio i shoulda clarified that",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill3t/inf5choir_1.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill3-6",
+   "date": "2026-12-12",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill3, sound 6: inf5choir_4, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Huge orchestral brass and choir chord hit with a heavy timpani strike, triumphant, two quick stabs, big hall reverb. Heard blind in groups, matched loudness, headphones.",
+   "words": "i want something more dramatic like the valorant ace sound. the baba badum thing. dont just copy it though, probably the besst reference for this is the reaver ace sound which is like a bell drop which i really like.",
+   "note": "",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill3t/inf5choir_4.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill3-7",
+   "date": "2026-12-12",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill3, sound 7: inf5crash_3, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Massive orchestral brass chord hit with timpani and a cymbal crash, full major chord, three quick stabs, big hall reverb. Heard blind in groups, matched loudness, headphones.",
+   "words": "ok to preface, disregard the new take rule, the pitch shift is fine the problem was just the audio i shoulda clarified that",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill3t/inf5crash_3.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill3-8",
+   "date": "2026-12-12",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill3, sound 8: inf5choir_2, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Huge orchestral brass and choir chord hit with a heavy timpani strike, triumphant, two quick stabs, big hall reverb. Heard blind in groups, matched loudness, headphones.",
+   "words": "ok to preface, disregard the new take rule, the pitch shift is fine the problem was just the audio i shoulda clarified that",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill3t/inf5choir_2.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill3-9",
+   "date": "2026-12-12",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill3, sound 9: inf5choir_3, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Huge orchestral brass and choir chord hit with a heavy timpani strike, triumphant, two quick stabs, big hall reverb. Heard blind in groups, matched loudness, headphones.",
+   "words": "ok to preface, disregard the new take rule, the pitch shift is fine the problem was just the audio i shoulda clarified that",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill3t/inf5choir_3.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill3-10",
+   "date": "2026-12-12",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill3, sound 10: inf5crash_4, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Massive orchestral brass chord hit with timpani and a cymbal crash, full major chord, three quick stabs, big hall reverb. Heard blind in groups, matched loudness, headphones.",
+   "words": "ok to preface, disregard the new take rule, the pitch shift is fine the problem was just the audio i shoulda clarified that",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill3t/inf5crash_4.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill3-11",
+   "date": "2026-12-12",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill3, sound 11: inf5crash_2, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Massive orchestral brass chord hit with timpani and a cymbal crash, full major chord, three quick stabs, big hall reverb. Heard blind in groups, matched loudness, headphones.",
+   "words": "ok to preface, disregard the new take rule, the pitch shift is fine the problem was just the audio i shoulda clarified that",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill3t/inf5crash_2.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill3-12",
+   "date": "2026-12-12",
+   "verdict": "mixed",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill3, sound 12: inf5crash_1, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Massive orchestral brass chord hit with timpani and a cymbal crash, full major chord, three quick stabs, big hall reverb. Heard blind in groups, matched loudness, headphones.",
+   "words": "ok to preface, disregard the new take rule, the pitch shift is fine the problem was just the audio i shoulda clarified that",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill3t/inf5crash_1.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill3-13",
+   "date": "2026-12-12",
+   "verdict": "liked",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill3, sound 13: brawl_3, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Heavy orchestral brass hit with a timpani strike and a boxing ring bell clang, fifth chord, quick second stab, big hall reverb. Heard blind in groups, matched loudness, headphones.",
+   "words": "ok to preface, disregard the new take rule, the pitch shift is fine the problem was just the audio i shoulda clarified that",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill3t/brawl_3.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill3-14",
+   "date": "2026-12-12",
+   "verdict": "liked",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill3, sound 14: brawl_4, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Heavy orchestral brass hit with a timpani strike and a boxing ring bell clang, fifth chord, quick second stab, big hall reverb. Heard blind in groups, matched loudness, headphones.",
+   "words": "ok to preface, disregard the new take rule, the pitch shift is fine the problem was just the audio i shoulda clarified that",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill3t/brawl_4.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill3-15",
+   "date": "2026-12-12",
+   "verdict": "liked",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill3, sound 15: brawl_2, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Heavy orchestral brass hit with a timpani strike and a boxing ring bell clang, fifth chord, quick second stab, big hall reverb. Heard blind in groups, matched loudness, headphones.",
+   "words": "ok to preface, disregard the new take rule, the pitch shift is fine the problem was just the audio i shoulda clarified that",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill3t/brawl_2.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill3-16",
+   "date": "2026-12-12",
+   "verdict": "liked",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill3, sound 16: brawl_1, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Heavy orchestral brass hit with a timpani strike and a boxing ring bell clang, fifth chord, quick second stab, big hall reverb. Heard blind in groups, matched loudness, headphones.",
+   "words": "ok to preface, disregard the new take rule, the pitch shift is fine the problem was just the audio i shoulda clarified that",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill3t/brawl_1.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill3-17",
+   "date": "2026-12-12",
+   "verdict": "liked",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill3, sound 17: frost_3, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Heavy orchestral brass hit with a timpani strike and shattering ice, fifth chord, quick second stab, big hall reverb. Heard blind in groups, matched loudness, headphones.",
+   "words": "ok to preface, disregard the new take rule, the pitch shift is fine the problem was just the audio i shoulda clarified that",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill3t/frost_3.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill3-18",
+   "date": "2026-12-12",
+   "verdict": "liked",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill3, sound 18: frost_1, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Heavy orchestral brass hit with a timpani strike and shattering ice, fifth chord, quick second stab, big hall reverb. Heard blind in groups, matched loudness, headphones.",
+   "words": "ok to preface, disregard the new take rule, the pitch shift is fine the problem was just the audio i shoulda clarified that",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill3t/frost_1.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill3-19",
+   "date": "2026-12-12",
+   "verdict": "liked",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill3, sound 19: frost_2, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Heavy orchestral brass hit with a timpani strike and shattering ice, fifth chord, quick second stab, big hall reverb. Heard blind in groups, matched loudness, headphones.",
+   "words": "ok to preface, disregard the new take rule, the pitch shift is fine the problem was just the audio i shoulda clarified that",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill3t/frost_2.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill3-20",
+   "date": "2026-12-12",
+   "verdict": "rejected",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill3, sound 20: frost_4, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Heavy orchestral brass hit with a timpani strike and shattering ice, fifth chord, quick second stab, big hall reverb. Heard blind in groups, matched loudness, headphones.",
+   "words": "ok to preface, disregard the new take rule, the pitch shift is fine the problem was just the audio i shoulda clarified that",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill3t/frost_4.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill3-21",
+   "date": "2026-12-12",
+   "verdict": "liked",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill3, sound 21: trick_1, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Heavy orchestral brass hit with a timpani strike and a bright xylophone chord, fifth chord, quick second stab, big hall reverb. Heard blind in groups, matched loudness, headphones.",
+   "words": "ok to preface, disregard the new take rule, the pitch shift is fine the problem was just the audio i shoulda clarified that",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill3t/trick_1.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill3-22",
+   "date": "2026-12-12",
+   "verdict": "liked",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill3, sound 22: trick_4, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Heavy orchestral brass hit with a timpani strike and a bright xylophone chord, fifth chord, quick second stab, big hall reverb. Heard blind in groups, matched loudness, headphones.",
+   "words": "ok to preface, disregard the new take rule, the pitch shift is fine the problem was just the audio i shoulda clarified that",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill3t/trick_4.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill3-23",
+   "date": "2026-12-12",
+   "verdict": "liked",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill3, sound 23: trick_2, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Heavy orchestral brass hit with a timpani strike and a bright xylophone chord, fifth chord, quick second stab, big hall reverb. Heard blind in groups, matched loudness, headphones.",
+   "words": "ok to preface, disregard the new take rule, the pitch shift is fine the problem was just the audio i shoulda clarified that",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill3t/trick_2.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
+  },
+  {
+   "id": "sort-kill3-24",
+   "date": "2026-12-12",
+   "verdict": "liked",
+   "theme": "kill_note",
+   "rung": null,
+   "kind": "sort",
+   "sure": true,
+   "what": "Knockout note round kill3, sound 24: trick_3, ElevenLabs eleven_text_to_sound_v3, influence 0.3, auto length, prompt: Heavy orchestral brass hit with a timpani strike and a bright xylophone chord, fifth chord, quick second stab, big hall reverb. Heard blind in groups, matched loudness, headphones.",
+   "words": "ok to preface, disregard the new take rule, the pitch shift is fine the problem was just the audio i shoulda clarified that",
+   "note": "Said of the whole round.",
+   "reading": null,
+   "files": [
+    "study/masterclass/out/sfx/kill3t/trick_3.wav"
+   ],
+   "source": "elevenlabs",
+   "numbers": null,
+   "heard": "headphones"
   }
  ],
  "references": [
@@ -32404,6 +32860,15 @@
    "about": "sort kill3: your own knockout note round 3, 24 ElevenLabs v3 takes all built on the liked Inferno brass (brass hit, timpani, chord, second stab, big hall): Inferno kills 1-4 (infstep), fifth kill as cymbal crash (inf5crash) or choir (inf5choir), Brawler + ring bell, Frost + shattering ice, Trickster + xylophone, 4 takes each",
    "expect": "Inferno kill 1 to 4 takes mostly good (same prompt went 4 of 4 last round); of the fifths, the cymbal-crash ones beat the choir ones; Brawler best of the other classes, Trickster worst (xylophone reads soft).",
    "why": "The infstep prompt is the brass prompt that went 4 of 4 in kill2; a crash adds attack where a choir adds a soft swell; a bell's hard metal attack fits the brass hit, a xylophone's short wooden tick is soft against it.",
+   "outcome": "19 good of 24: Inferno steps 3 of 4 good; fifths: no good (crash and choir both mixed or bad; owner wants a dramatic Reaver-ace-like bell drop); Brawler, Frost, Trickster nearly all good",
+   "right": "partly: Inferno steps right; Trickster worst wrong (all classes good); fifth crash-vs-choir moot, neither good"
+  },
+  {
+   "n": 41,
+   "date": "2026-12-11",
+   "about": "sort ace1",
+   "expect": "brassbells and threebells (brass and timpani named, matching the liked Inferno) beat belldrop and bababoom; the bell drop may read too churchy.",
+   "why": "",
    "outcome": null,
    "right": null
   }
