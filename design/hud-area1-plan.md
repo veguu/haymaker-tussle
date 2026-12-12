@@ -1236,9 +1236,8 @@ New questions from this fix:
   until one bot is left, which wins with its name and portrait (section 5.7).
 - **Q14. The lean. ANSWERED 2026-12-11: "Straight plates".** Plates and cards are the shared candy slabs, standing
   straight; only 3-2-1 and TUSSLE! lean, as images.
-- **Q15. Two colours the new jobs touch. PARTLY ANSWERED 2026-12-11: "Green shadow".** TUSSLE! is white with a
-  green block shadow (green = go). Still open: the crown stays gold, counted as a prize (first place, and knockouts
-  pay coins): agree?
+- **Q15. Two colours the new jobs touch. ANSWERED 2026-12-11: "Green shadow" and "Keep crown gold".** TUSSLE! is
+  white with a green block shadow (green = go); the leader's crown stays gold, counted as a prize.
 
 ## 13. What I could not check, and what I found wrong in the sources
 
