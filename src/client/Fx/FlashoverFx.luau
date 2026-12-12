@@ -297,6 +297,7 @@ local function fistOut(state: any)
 	end
 	for _, burning in state.fist or {} do
 		burning.Enabled = false
+		burning:Clear() -- flames still alive would burn on into the white boom
 	end
 end
 
