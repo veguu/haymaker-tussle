@@ -1203,7 +1203,9 @@ the phone feed).
 - **Q4. Winner call. ANSWERED 2026-12-11: a bots-only ending names the winning bot with its portrait, and "Add
   winner call" for players.** "NAME WINS!" with the winner's picture for 3 s, and "YOU WIN!" on the winner's own
   screen, as section 5.7 describes.
-- **Q5. Voice lines.** Where are the four recorded lines? They are not in the vault or anywhere I searched on this
+- **Q5. Voice lines. ANSWERED 2026-12-11: "Skip voice for now".** Area 1 is built with no voice: the last-player
+  calls and the count are sound only, and the voice slots stay empty until the owner brings voice back. (Original
+  question:) Where are the four recorded lines? They are not in the vault or anywhere I searched on this
   PC. And do you want to record "three", "two", "one" and "tussle" for the count? (Still open. For now the count is
   sound only; that was a session's reading on 2026-12-11, not your pick, and question 1 of
   `design/ui-sounds-plan.md` stays open with it.)
@@ -1213,8 +1215,8 @@ the phone feed).
 - **Q7. Phones with more than ten fighters. ANSWERED 2026-12-11 ("go with all your recommendations"): a count plate
   until ten are left, then heads.**
 - **Q8. Haptics.** A short vibration on TUSSLE! and on your own knockouts, with a Vibration switch: yes or no?
-- **Q9. Count sound.** Once the numbers are recorded: voice with a soft tick under it, or the voice alone? (Still
-  open, with Q5.)
+- **Q9. Count sound.** Once the numbers are recorded: voice with a soft tick under it, or the voice alone? (Set
+  aside with Q5 on 2026-12-11, "Skip voice for now".)
 - **Q10. Numbers for watchers. ANSWERED 2026-12-11 (the owner's word, relayed by another session): during 3-2-1 and
   TUSSLE!, "Fighters only"; lobby players keep their lobby screen.** In the plan: sections 5.6 and 5.8.
 - **Q11. Not in this plan.** `research.md` also proposes a card when you are knocked out ("OUT, 7th") and a callout
