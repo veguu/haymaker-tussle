@@ -72,7 +72,7 @@ return {
 
 	-- M8a's launch streaks over the screen while your own fighter flies: VFX Studio no. 758 "ring pull 2", a 4x4
 	-- flipbook (cell = one frame's pixels, measured in Studio). Opacity from min at the launch speed to max at fullAt
-	-- times it; cover = the streak circle's width in screen widths
+	-- times it; cover = the streak ring's size in screen sizes (stretched to the screen)
 	streaks = {
 		image = "rbxassetid://14057339637",
 		grid = 4,
@@ -82,7 +82,7 @@ return {
 		fullAt = 2.5,
 		fadeIn = 0.08,
 		fadeOut = 0.25,
-		cover = 1.3,
+		cover = 1.15,
 		grace = 0.15, -- seconds after a knockback before slowing under the launch speed ends it
 	},
 }

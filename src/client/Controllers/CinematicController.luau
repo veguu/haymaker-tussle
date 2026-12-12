@@ -615,7 +615,9 @@ local function streakLabel(): ImageLabel
 	image.AnchorPoint = Vector2.new(0.5, 0.5)
 	image.Position = UDim2.fromScale(0.5, 0.5)
 	image.Size = UDim2.fromScale(s.cover, s.cover)
-	image.SizeConstraint = Enum.SizeConstraint.RelativeXX -- a circle of streaks, as wide as the screen
+	-- stretched to the screen's shape, so the streak band runs along every edge (a circle on a wide screen left the top
+	-- and bottom bare and read as a grey smudge at the sides, filmed 2026-12-11)
+	image.SizeConstraint = Enum.SizeConstraint.RelativeXY
 	image.Image = s.image
 	image.ImageColor3 = Color3.new(1, 1, 1)
 	image.ImageRectSize = Vector2.new(s.cell, s.cell)
