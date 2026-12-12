@@ -44,6 +44,12 @@ export type Settings = {
 	GuardDistance: number, -- an attacker this near, facing it and closing, is an approach
 	GuardHoldSeconds: number, -- the longest it holds one guard
 	GuardLowShare: number, -- below this share of its guard left, it stops blocking
+	SpecialEvery: number, -- the least seconds between its skills
+	SpecialChance: number, -- share of decisions with a skill chance that take it
+	SkillFacing: number, -- it must face the target this squarely (dot of facing and the way to them)
+	AttackReach: number, -- its attack skill only on a target this near (the Boxer's Barrage lane is 12)
+	MobilityMin: number, -- its mobility skill only on a target this far ...
+	MobilityMax: number, -- ... to this far (the Boxer's Gut Punch run is 37 at most)
 	JumpEvery: number, -- the least seconds between its jumps
 	JumpChance: number, -- share of decisions with a slam chance that take it
 	SlamAfter: number, -- seconds into its jump before it dives
@@ -85,6 +91,7 @@ export type Memory = {
 	guardSince: number?,
 	countered: boolean?, -- its one counter for this approach is spent
 	jumpedAt: number?, -- its last jump
+	specialAt: number?, -- its last skill
 	slamAimX: number?, -- where that jump means to slam
 	slamAimZ: number?,
 }
@@ -99,6 +106,8 @@ export type Me = {
 	guardShare: number?, -- how much of its guard is left, 0 to 1 (full if left out)
 	airborne: boolean?, -- off the floor on a jump of its own
 	jumpReady: boolean?, -- on the floor and free to jump
+	attackReady: boolean?, -- its kit's attack skill is off cooldown
+	mobilityReady: boolean?, -- its kit's mobility skill is off cooldown
 }
 
 export type Decision = {
@@ -111,6 +120,7 @@ export type Decision = {
 	block: boolean, -- hold the guard up (F)
 	counter: boolean, -- press the counter (M1 while blocking)
 	jump: boolean,
+	special: string?, -- "attack" or "mobility": its kit's skill, aimed at (aimX, aimZ)
 	slam: boolean, -- dive onto (aimX, aimZ)
 	aimX: number,
 	aimZ: number,
@@ -645,6 +655,78 @@ local function jumpAndSlam(
 	end
 end
 
+--- ITS KIT'S SKILLS (plan section 4.4). Used like a person uses them, for what they are for, not on cooldown: the
+--- attack skill (the Boxer's Barrage, a lane of punches that walks them back and throws them on the last) only
+--- on a target close in front, near enough an edge or stunned, so the lane carries them out; the mobility skill
+--- (the Boxer's Gut Punch run) only to close a gap on a target straight ahead, with floor past them to stop on.
+--- Never two skills inside SpecialEvery seconds, never on a blocker, a held string or in the air.
+local function specials(
+	cfg: Settings,
+	arena: Arena,
+	me: Me,
+	others: { View },
+	memory: Memory,
+	now: number,
+	decision: Decision
+)
+	local view = me.view
+	if
+		decision.jump
+		or decision.slam
+		or decision.block
+		or decision.counter
+		or decision.punch
+		or me.airborne
+		or not me.canSwing
+		or view.knocked
+		or decision.target == nil
+		or now - (memory.specialAt or -math.huge) < cfg.SpecialEvery
+		or memory.slip >= cfg.SpecialChance
+	then
+		return
+	end
+	local pick: View? = nil
+	for _, other in others do
+		if other.id == decision.target then
+			pick = other
+		end
+	end
+	if
+		not pick
+		or pick.blocking
+		or pick.knocked
+		or (pick.lockedBy ~= nil and pick.lockedBy ~= view.id)
+	then
+		return
+	end
+	local dx, dz = pick.x - view.x, pick.z - view.z
+	local distance = math.sqrt(dx * dx + dz * dz)
+	if distance < 0.5 then
+		return
+	end
+	local fx, fz = dx / distance, dz / distance
+	local facing = view.facingX * fx + view.facingZ * fz
+	local _, _, targetEdge = BotMind.outward(arena, pick.x, pick.z)
+	local attack = me.attackReady
+		and distance <= cfg.AttackReach
+		and facing >= cfg.SkillFacing
+		and (targetEdge < cfg.AngleWithin or pick.stunned)
+	local mobility = not attack
+		and me.mobilityReady
+		and distance >= cfg.MobilityMin
+		and distance <= cfg.MobilityMax
+		and facing >= cfg.SkillFacing
+		and BotMind.runway(arena, view.x, view.z, fx, fz) >= distance + cfg.EdgeMargin
+	if attack or mobility then
+		decision.special = if attack then "attack" else "mobility"
+		decision.aimX, decision.aimZ = pick.x, pick.z
+		decision.dash = false
+		decision.stickX, decision.stickZ = 0, 0
+		memory.specialAt = now
+		decision.note ..= `, {decision.special} skill on {pick.id}`
+	end
+end
+
 --- One decision: the plays (decideMoves), then the guard and the jump on top.
 function BotMind.decide(
 	cfg: Settings,
@@ -660,6 +742,7 @@ function BotMind.decide(
 	if decision.mode ~= "recover" then
 		guard(cfg, me, others, memory, now, decision)
 		jumpAndSlam(cfg, arena, me, others, memory, now, decision)
+		specials(cfg, arena, me, others, memory, now, decision)
 	end
 	return decision
 end

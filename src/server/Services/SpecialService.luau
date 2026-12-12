@@ -62,7 +62,7 @@ local SpecialService = Knit.CreateService({
 
 type Cast = {
 	id: string,
-	player: Player,
+	player: Player?, -- nil for a round's fill bot (CastAs)
 	cancelled: boolean,
 	armored: boolean, -- an ordinary hit on the caster does not end it (its ArmoredWindup, from the press)
 	pressedAt: number, -- when the server took the press
@@ -117,6 +117,7 @@ local casts: { [Model]: Cast } = {}
 -- on the thrower still ends them.
 local loose: { [Cast]: Model } = {}
 local lastUse: { [Player]: { [string]: number } } = {}
+local botUse: { [Model]: { [string]: number } } = setmetatable({}, { __mode = "k" }) :: any -- a fill bot's, by body
 local lastRequest: { [Player]: number } = {}
 
 local function trace(message: string)
@@ -255,6 +256,15 @@ function SpecialService:Evade(target: Model, attacker: Model): boolean
 	return true
 end
 
+--- A round's fill bot presses its kit's `slot` ("attack" or "mobility"), aimed at `aim` (a point; its facing if
+--- nil). Returns the skill's id and numbers when it starts, nil when refused (cooldown, busy, blocking, no skill).
+function SpecialService:CastAs(model: Model, slot: string, aim: Vector3?): (string?, any)
+	if not self._castAs then
+		return nil, nil
+	end
+	return self._castAs(model, slot, aim)
+end
+
 function SpecialService:IsCasting(character: Model): boolean
 	local cast = casts[character]
 	return cast ~= nil and not cast.cancelled
@@ -298,7 +308,8 @@ function SpecialService:KnitStart()
 		if cast.cancelled then
 			return nil
 		end
-		local profile = Moves.class(CombatConfig.Classes, cast.player:GetAttribute("HT_Class"))
+		local owner: Instance = cast.player or character
+		local profile = Moves.class(CombatConfig.Classes, owner:GetAttribute("HT_Class"))
 		local _ = profile -- the specials carry their own numbers: a class profile scales only the basics
 		numbers.away = away
 		return combat:Strike(character, target, numbers)
@@ -1696,6 +1707,80 @@ function SpecialService:KnitStart()
 			end
 		end)
 	end)
+
+	-- A ROUND'S FILL BOT casts its kit's skill on a player's rules (bot plan section 8): the same kit lookup (its
+	-- body's HT_Kit), the same refusals, cooldown, cast record and run. Its body is moved by DummyService.
+	self._castAs = function(model: Model, slot: string, aim: Vector3?): (string?, any)
+		local now = os.clock()
+		if not Combatants.isAlive(model) or casts[model] then
+			return nil, nil
+		end
+		local kit = book.Kits[model:GetAttribute("HT_Kit") or ""]
+		local skill = kit and kit[slot]
+		local cfg = skill and specials[skill.id]
+		if not skill or not cfg or not run[skill.id] then
+			return nil, nil
+		end
+		local id: string = skill.id
+		if
+			not canAct(model)
+			or model:GetAttribute("HT_Blocking") ~= nil
+			or endlag:IsBusy(model, now)
+		then
+			return nil, nil
+		end
+		local used = botUse[model]
+		if not used then
+			used = {}
+			botUse[model] = used
+		end
+		if now - (used[id] or -math.huge) < cfg.Cooldown then
+			return nil, nil
+		end
+		used[id] = now
+		local flat = flatLook(model)
+		local aim3 = flat
+		if aim then
+			local root = Combatants.rootOf(model)
+			local toward = if root then aim - root.Position else aim
+			local level = Vector3.new(toward.X, 0, toward.Z)
+			if level.Magnitude > 0.05 then
+				flat = level.Unit
+				aim3 = flat
+			end
+		end
+		local cast: Cast = {
+			id = id,
+			player = nil,
+			cancelled = false,
+			armored = cfg.ArmoredWindup == true,
+			pressedAt = now,
+			beatsOpen = false,
+			from = (Combatants.rootOf(model) :: BasePart).Position,
+		}
+		casts[model] = cast
+		model:SetAttribute(CAST_ATTRIBUTE, id)
+		endlag:Start(model, id, now, CombatConfig.specialLead(id))
+		self._started:FireAllClients(model, id, aim3)
+		trace(`{model.Name} {id} starts (bot)`)
+		task.spawn(function()
+			local ok, problem = pcall(run[id], cast, model, flat, aim3, cfg)
+			if not ok then
+				warn(`[Haymaker Tussle] special {id} failed: {problem}`)
+			end
+			loose[cast] = nil
+			if casts[model] == cast then
+				casts[model] = nil
+			end
+			if model.Parent and casts[model] == nil then
+				model:SetAttribute(CAST_ATTRIBUTE, nil)
+			end
+			if not cast.cancelled then
+				self._ended:FireAllClients(model, id, "done")
+			end
+		end)
+		return id, cfg
+	end
 
 	local function onPlayer(player: Player)
 		player.CharacterRemoving:Connect(function(character)

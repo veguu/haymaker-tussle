@@ -155,6 +155,16 @@ type Dummy = {
 		vz: number,
 		maxSpeed: number,
 	}?,
+	skillReadyAt: { [string]: number }?, -- a fill bot's kit skills, by slot: when each is off cooldown
+	-- a fill bot's skill run (the Boxer's Gut Punch: the client's Fly for a player, SpecialController)
+	run: {
+		startAt: number,
+		dirX: number,
+		dirZ: number,
+		speed: number,
+		left: number,
+		contact: number,
+	}?,
 }
 
 local DummyService = Knit.CreateService({
@@ -806,13 +816,17 @@ local function mindThink(dummy: Dummy, root: BasePart, now: number): (number, nu
 			crowd = 0,
 		},
 		speed = dummy.state.speed,
-		canSwing = not resting and now - (dummy.lastPunch or -math.huge) >= punchCfg.Cooldown,
+		canSwing = not resting
+			and now - (dummy.lastPunch or -math.huge) >= punchCfg.Cooldown
+			and dummy.model:GetAttribute("HT_Casting") == nil,
 		nextIsFinisher = finisher,
 		dashReady = (dummy.state.propelCooldownLeft or 0) <= 0
 			and (dummy.state.propelLeft or 0) <= 0,
 		hitstunOver = dummy.model:GetAttribute("HT_Stunned") == nil,
 		guardShare = Knit.GetService("MoveService"):GuardShareOf(dummy.model),
 		airborne = dummy.jumpFromY ~= nil and not dummy.grounded,
+		attackReady = now >= ((dummy.skillReadyAt or {}).attack or 0),
+		mobilityReady = now >= ((dummy.skillReadyAt or {}).mobility or 0),
 		jumpReady = dummy.grounded == true
 			and dummy.jumpFromY == nil
 			and now >= (dummy.jumpReadyAt or 0),
@@ -866,6 +880,35 @@ local function mindThink(dummy: Dummy, root: BasePart, now: number): (number, nu
 				vz = moving.Z,
 				maxSpeed = math.min(slam.MaxSteerSpeed, math.max(entry, slam.MinSteerSpeed)),
 			}
+		end
+	end
+	-- its kit's skill, pressed as a player presses it (SpecialService:CastAs)
+	local slot = decision.special
+	if slot then
+		local id, skill = Knit.GetService("SpecialService"):CastAs(
+			dummy.model,
+			slot,
+			Vector3.new(decision.aimX, root.Position.Y, decision.aimZ)
+		)
+		if id and skill then
+			local ready = dummy.skillReadyAt or {}
+			ready[slot] = now + skill.Cooldown
+			dummy.skillReadyAt = ready
+			BotMind.noteHit(memory, now, nil)
+			local toward =
+				Vector3.new(decision.aimX - root.Position.X, 0, decision.aimZ - root.Position.Z)
+			if id == "GutPunch" and toward.Magnitude > 1 then
+				-- the run: straight at where it aimed, no further than the run's cap or just past the target
+				dummy.run = {
+					startAt = now + skill.Startup,
+					dirX = toward.Unit.X,
+					dirZ = toward.Unit.Z,
+					speed = skill.Speed,
+					left = math.min(skill.Speed * skill.MaxSeconds, toward.Magnitude + 2),
+					contact = skill.Contact,
+				}
+			end
+			return 0, 0
 		end
 	end
 	if decision.punch then
@@ -1294,6 +1337,51 @@ local function stepDummy(
 		end
 	end
 
+	-- A FILL BOT'S SKILL RUN (the Boxer's Gut Punch): planted through its startup, then straight along its aim at
+	-- the skill's speed until it has gone its length or someone is within Contact ahead (SpecialService's run then
+	-- throws the punch), then a skid. A hit, a throw or the floor going stops it. Any other skill plants it.
+	local run = dummy.run
+	if run then
+		if stunned or air ~= nil or not grounded and now > run.startAt + 0.1 or run.left <= 0 then
+			dummy.run = nil
+			if not stunned and air == nil then
+				dummy.state = Momentum.moving(dummy.state, run.dirX, run.dirZ, 12)
+			end
+		else
+			humanoid.WalkSpeed = 0
+			humanoid:Move(Vector3.zero, false)
+			local dir = Vector3.new(run.dirX, 0, run.dirZ)
+			dummy.align.CFrame = CFrame.lookAt(Vector3.zero, dir)
+			if now < run.startAt then
+				root.AssemblyLinearVelocity = Vector3.new(0, root.AssemblyLinearVelocity.Y, 0)
+				return
+			end
+			for _, other in CollectionService:GetTagged(Combatants.TAG) do
+				local otherRoot = other ~= dummy.model and Combatants.rootOf(other)
+				if otherRoot then
+					local offset = otherRoot.Position - root.Position
+					local flat = Vector3.new(offset.X, 0, offset.Z)
+					if
+						flat.Magnitude <= run.contact
+						and flat:Dot(dir) > 0
+						and math.abs(offset.Y) <= 6
+					then
+						run.left = 0
+					end
+				end
+			end
+			if run.left > 0 then
+				run.left -= run.speed * dt
+				root.AssemblyLinearVelocity = Vector3.new(
+					run.dirX * run.speed,
+					root.AssemblyLinearVelocity.Y,
+					run.dirZ * run.speed
+				)
+				return
+			end
+		end
+	end
+
 	-- A launched body loses its push at the same rate as on the floor, so an uppercut
 	-- carries as far as any other hit of that strength.
 	local inputX, inputZ = 0, 0
@@ -1304,6 +1392,10 @@ local function stepDummy(
 	elseif fighting and not air and not stunned then
 		if dummy.spec.fill then
 			inputX, inputZ = mindThink(dummy, root, now)
+			-- a skill being cast plants it (the Barrage stands its ground), as a player's client does
+			if dummy.model:GetAttribute("HT_Casting") ~= nil then
+				inputX, inputZ = 0, 0
+			end
 		else
 			inputX, inputZ = think(dummy, root, now)
 		end

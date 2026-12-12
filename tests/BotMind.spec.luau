@@ -291,4 +291,39 @@ return {
 		)
 		assert(not again.jump, "not again before JumpEvery")
 	end,
+
+	["it uses its kit's skills for what they are for, not on cooldown"] = function()
+		local function skill(
+			mine: BotMind.View,
+			other: BotMind.View,
+			fields: { [string]: any }?
+		): BotMind.Decision
+			local memory = BotMind.newMemory(-10)
+			memory.slip = 0
+			local all: { [string]: any } = { attackReady = true, mobilityReady = true }
+			for key, value in fields or {} do
+				all[key] = value
+			end
+			return decide(me(mine, all), { other }, memory, 0)
+		end
+		local lane = skill(view("me", 62, 0), view("a", 70, 0))
+		assert(
+			lane.special == "attack" and lane.aimX == 70,
+			"a target close in front: the attack skill"
+		)
+		local spent = skill(
+			view("me", 62, 0),
+			view("a", 70, 0),
+			{ attackReady = false, mobilityReady = false }
+		)
+		assert(spent.special == nil, "nothing on cooldown")
+		local guarded = skill(view("me", 62, 0), view("a", 70, 0, { blocking = true }))
+		assert(guarded.special == nil, "never into a guard")
+		local gap = skill(view("me", 0, 0), view("a", 24, 0))
+		assert(gap.special == "mobility", "a gap straight ahead: the run")
+		local behind = skill(view("me", 0, 0, { facingX = -1 }), view("a", 24, 0))
+		assert(behind.special == nil, "not while facing away")
+		local cliff = skill(view("me", 60, 0), view("a", 84, 0))
+		assert(cliff.special ~= "mobility", "no run with no floor past them to stop on")
+	end,
 }

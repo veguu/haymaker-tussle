@@ -36,6 +36,12 @@ return {
 		GuardDistance = 14,
 		GuardHoldSeconds = 1.2,
 		GuardLowShare = 0.35,
+		SpecialEvery = 2.5,
+		SpecialChance = 0.08, -- per decision while a skill fits
+		SkillFacing = 0.9,
+		AttackReach = 9,
+		MobilityMin = 14,
+		MobilityMax = 32,
 		JumpEvery = 5,
 		JumpChance = 0.05, -- per decision (about 30 a second) while a slam is on
 		SlamAfter = 0.3,
