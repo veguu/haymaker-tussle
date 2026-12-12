@@ -259,3 +259,13 @@ Why round ace2 sounded "weird and not very melodically pleasing" (the owner): it
 (an octave up, a fourth up, home) and each rang on under the next, so notes clashed, and the octave-up strike was a
 pitch-shift artefact; none of the seven skins does that. Round ace3 keeps every strike on one note and each new strike
 stops the last.
+
+## Round ace3 and the "babam badum" (2026-12-12)
+
+ace3 marks: only Frost, two quick home strikes, good ("8 is pretty good"); the rest ok or bad. The owner: "i think u forgot
+the melodic chord progression aspect, like the baba badum thing", then "maybe its more of a babam badum". Measured more
+finely (20 ms steps after each fifth starts): Reaver's fifth is two pairs about 0.6 s apart, each a grace hit 50 ms
+before the strong one; Champions 2024 moves through G# B D, then E D B, then G# E, then B D F inside 0.8 s, a chord
+progression rather than one chord repeated. Reading of chroma at this speed is rough (4096-sample window), so the exact
+chords are not confirmed. Round ace4 builds the babam badum from the class note: grace (0.6 gain) then strong hit 0.12 s
+later, the second pair at 0.6 s, as four progressions (V to home, same-note pairs, IV and V to home, climb to the octave).
