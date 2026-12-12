@@ -1,6 +1,35 @@
-# Your own knockout: a class note and a class mark (plan v1, 2026-12-11, waiting for the owner's review)
+# Your own knockout: a class note and a class mark (plan v1, 2026-12-11, agreed with the owner's answers below; being built)
 
-## What the owner asked for
+## The owner's answers (2026-12-11), which win over anything below
+
+1. The eight instruments: "sure".
+2. "rise for streaks, but should have a limit sorta like how valorant has a pentakill sound but nothing higher". So
+   one step per knockout in a round, the fifth is the top, and nothing goes past it (Core/KillMark, MAX_STEP = 5).
+3. The mark may take its class's colour in the fight HUD: "yes".
+4. "i think the crit hit plays on the hit that sends them off, then the note plays when they actually die". So the
+   note plays when the out is settled (the batch), which is built. Moving `crit_hit` to "the hit that sends them off"
+   needs one more decision, because the server only knows a hit sent someone off once they cross the out line
+   (see "When crit_hit plays" below). Until then `crit_hit` stays where it is.
+5. "lets start small for now and see where that takes us". Round 1 is four classes (Brawler, Inferno, Frost,
+   Trickster: the four most different instruments). It cost 384 credits, not the 2,900 I estimated: a v3 take with
+   automatic length costs 8 credits here.
+
+### When crit_hit plays (open)
+
+The server cannot tell at the moment of a hit that it will send someone off: a launched fighter can still be saved
+or hit again, which is why the knockout callout waits for the batch (hud-area1-plan.md 5.10). Two honest ways to
+put `crit_hit` on "the hit that sends them off":
+
+- **At the crossing.** Play it the instant the victim crosses the out line (RoundService already fires
+  `RingOutFinisher` there), and the note when the batch settles, up to half a second later. Never wrong; it lands
+  late on a long fall.
+- **Predicted at the hit, like Smash's KO zoom.** The server checks each hit's launch and plays `crit_hit` on the hit
+  if the launch will carry them out. On the frame of the hit, but sometimes wrong: a fighter who steers back gets a
+  crit with no knockout, and a fighter who drifts out after a weak hit gets a knockout with no crit.
+
+My pick: at the crossing. The owner decides.
+
+
 
 The owner, 2026-12-11, in three messages sent close together:
 
