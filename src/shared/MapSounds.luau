@@ -71,8 +71,10 @@ function MapSounds.new(model: Model, cfg: any, touch: boolean): Sounds?
 	end
 
 	-- the map's theme (`music`; allowed since 2026-12-11): heard everywhere, not placed in the world. It follows the round:
-	-- from the start on FIGHT, rising over `rise` seconds, out over `fall` seconds when the fight is over (Core.musicOn).
+	-- from the start on FIGHT, rising over `rise` seconds, out over `fall` seconds when the fight is over (Core.musicOn);
+	-- `when = "always"` (the lobby) plays the whole time the map is up. A map with music and no cues needs no `fps`/`loop`.
 	local music: Sound? = nil
+	local musicFall = 1.5
 	local musicTween: Tween? = nil
 	local phaseWatch: RBXScriptConnection? = nil
 	local m = d.music
@@ -88,6 +90,7 @@ function MapSounds.new(model: Model, cfg: any, touch: boolean): Sounds?
 		end
 		s.Parent = SoundService
 		music = s
+		musicFall = m.fall or 1.5
 		local playing = false
 		local function fade(to: number, seconds: number, after: (() -> ())?)
 			if musicTween then
@@ -109,7 +112,7 @@ function MapSounds.new(model: Model, cfg: any, touch: boolean): Sounds?
 			tw:Play()
 		end
 		local function follow(phase: any)
-			local want = Core.musicOn(phase)
+			local want = Core.musicOn(phase, m.when)
 			if want and not playing then
 				playing = true
 				s.TimePosition = 0
@@ -195,6 +198,9 @@ function MapSounds.new(model: Model, cfg: any, touch: boolean): Sounds?
 	end
 
 	function self.step(_self: Sounds, clock: number)
+		if not (fps and loop) then
+			return -- a map with music only (no clock-timed cues)
+		end
 		local u = (clock * fps) % loop
 		local az: number? = nil
 		if dragonNode then
@@ -247,8 +253,18 @@ function MapSounds.new(model: Model, cfg: any, touch: boolean): Sounds?
 			musicTween = nil
 		end
 		if music then
-			music:Destroy()
+			-- the map is going: its music fades out rather than stopping dead (the Sound lives in SoundService)
+			local s = music
 			music = nil
+			if s.IsPlaying and s.Volume > 0 then
+				local tw = TweenService:Create(s, TweenInfo.new(musicFall), { Volume = 0 })
+				tw.Completed:Connect(function()
+					s:Destroy()
+				end)
+				tw:Play()
+			else
+				s:Destroy()
+			end
 		end
 		for _, a in made do
 			a:Destroy()

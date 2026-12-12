@@ -88,3 +88,9 @@ Write `study/masterclass/tools/qbake.py <master.blend> --rigs Fighter,Target --o
 through `q_rig.part_world(rig, part)`, converted to Roblox axes with `r6_rig.M` inverse, relative to each body root as
 `moon_blender.py` line 305 writes them (the format twobody.py and moon_clips.py read). Check with a round trip through
 `moon_clips.py` (the v4 round trip gave 0.000024). Moonburst will use it, not write a second. Do this first, before the target.
+
+## Bake (2026-12-12)
+
+`tools/qbake.py` written and checked: worst rebuild 0.000006, moon_clips round trip 0.000013. Both right-foot plants (34, 88)
+grounded (they sat 0.2 under). Left for splining: in-between dips up to 0.12 (L 47-55, L 171, R 236-239).
+twobody: the fighter's left arm cuts 0.27 into the target's left arm at 173 (the pass): fix it when the target's guard is blocked.

@@ -271,7 +271,9 @@ def surface_cut():
     floor_piece("turf")
     MF = _FLOOR["mod"]
     area = {}
-    for layer in ("turf", "tramp", "earth", "lip"):
+    # M4 (2026-12-11): the fuller stands are their own flat piece (Floor_Lush) once meadow_floor_lush.json exists
+    layers = ("turf", "tramp", "earth", "lip") + (("lush",) if "lush" in _FLOOR["shapes"] else ())
+    for layer in layers:
         part, key = MF.PIECES[layer][0].split("_", 1)[1], MF.PIECES[layer][1]
         bm = floor_piece(layer)
         up, down = _area_up(bm)
@@ -288,7 +290,7 @@ def surface_cut():
     assert abs(sum(area.values()) + pond_area - disc) < 1.0, ("the cut floor does not add up", area, pond_area, disc)
     print(f"FLOOR radius {RADIUS}, cut: trampled {area['tramp'] / disc:.1%}, earth {(area['earth'] + area['lip']) / disc:.1%} of the floor", flush=True)
     DATA["floor"] = {"colour": list(GRASS_GAME), "material": "Grass"}  # the collider's (what footsteps and dust read)
-    DATA["floor_studs"] = dict(FLOOR_STUDS, colours={f"Map_{NAME}_{MF.PIECES[k][0]}": list(MF.C[MF.PIECES[k][1]]) for k in ("turf", "tramp", "earth", "lip")})
+    DATA["floor_studs"] = dict(FLOOR_STUDS, colours={f"Map_{NAME}_{MF.PIECES[k][0]}": list(MF.C[MF.PIECES[k][1]]) for k in layers})
 
 
 def surface():

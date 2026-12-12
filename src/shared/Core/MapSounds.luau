@@ -43,8 +43,11 @@ end
 
 --- Whether the map's theme plays in round phase `phase` (Server/RoundService's ReplicatedStorage.HT_RoundState "Phase"):
 --- from FIGHT until the round is over. The countdown before it stays quiet, and so do the round's end and the lobby
---- (design/combat-cinematics-plan.md, M9).
-function MapSounds.musicOn(phase: any): boolean
+--- (design/combat-cinematics-plan.md, M9). `when = "always"` (the lobby's music) plays whatever the round is doing.
+function MapSounds.musicOn(phase: any, when: any): boolean
+	if when == "always" then
+		return true
+	end
 	return phase == "Fighting"
 end
 

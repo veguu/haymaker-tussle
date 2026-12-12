@@ -21,8 +21,9 @@
 #   mock sizes   design/style/hud_page/hud.src.html (1920 x 1080 stage; phone page 844 x 390)
 #
 # WHAT IS ASSUMED, NOT MEASURED (each is a Studio step in the plan; change the constant and rerun):
-#   FONT         Lilita One is not on this PC and not in Roblox (plan section 3). Widths are measured from Roblox's own
-#                FredokaOne-Regular.ttf, the nearest heavy rounded face on disk, with 5 % added. Rerun with the real file.
+#   FONT         measured from the real Lilita One (design/hud/fonts/LilitaOne-Regular.ttf, Google Fonts, OFL),
+#                downloaded on the owner's word 2026-12-11. Until then a stand-in (Roblox's FredokaOne + 5 %) was used;
+#                it was 8-21 % wider than Lilita One, so every fit it passed still fits.
 #   TOPBAR 58    Roblox's reserved top space; BUTTONS 164 / 200 / 260 px for Roblox's own buttons at the left
 #   CHAT         the moved chat window's box on a computer; the opened chat's box on touch
 #   LIST         the size of Roblox's player list
@@ -31,13 +32,12 @@
 
 import glob, math, os, re, struct, sys
 
-# ------------------------------------------------------------------ the font (stand-in, see above)
+# ------------------------------------------------------------------ the font (real Lilita One, see above)
 def find_font():
-    base = os.path.join(os.environ.get("LOCALAPPDATA", ""), "Roblox", "Versions")
-    hits = sorted(glob.glob(os.path.join(base, "*", "content", "fonts", "FredokaOne-Regular.ttf")))
-    if not hits:
-        sys.exit("FAULT: no FredokaOne-Regular.ttf under %s" % base)
-    return hits[-1]
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts", "LilitaOne-Regular.ttf")
+    if not os.path.isfile(path):
+        sys.exit("FAULT: no font file at %s" % path)
+    return path
 
 def read_font(path):
     d = open(path, "rb").read()
@@ -89,7 +89,7 @@ def read_font(path):
 
 FONT_PATH = find_font()
 FONT = read_font(FONT_PATH)
-MARGIN = 1.05          # added to every measured width because the font is a stand-in
+MARGIN = 1.0           # the real font is measured, so nothing is added
 SPACING = 0.01         # the mock's letter-spacing on the glass skin (hud.src.html:431-432), in em
 CAP = FONT["cap"]
 
@@ -757,7 +757,7 @@ def situations(touch):
 # ------------------------------------------------------------------ run
 def main():
     print("HUD area 1 layout proof, written 2026-12-11")
-    print("font measured: %s (a STAND-IN for Lilita One, +5 %%)" % os.path.basename(FONT_PATH))
+    print("font measured: %s (the real Lilita One)" % os.path.basename(FONT_PATH))
     print("  cap height %.3f em, line %.3f em, widest name letter '%s' = %.3f em, '0' = %.3f em" % (
         CAP, FONT["line"], WIDEST, adv(WIDEST), adv("0")))
     print("bot names built by Core/BotLooks.deal for n = 1..50: %d names, longest '%s' (%d characters)" % (

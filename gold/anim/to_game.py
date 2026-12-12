@@ -60,7 +60,7 @@ MOVES = {  # the clip's name in the game: its script, the hit frame and the fram
 }
 # their other moves (<kit>_moves.py): what lands, and the skills, which land when the skill fires
 KITS = {
-    "inferno": ("Inf", dict(Up="Left Arm", Slam="Right Arm", Ctr="Left Arm", Dash="Right Arm", R=13, Ult=None, UltHit=None)),
+    "inferno": ("Inf", dict(Up="Left Arm", Slam="Right Arm", Ctr="Left Arm", Dash="Right Arm", R=13, UltHit=None)),  # InfUlt: keyed in Blender (animations/hand/blender_moves.py)
     "frost": ("Frs", dict(Up="Right Leg", Slam="Right Leg", Ctr="Right Arm", Dash="Right Arm", R=18, T=5)),
     "tempest": ("Tmp", dict(Up="Right Leg", Slam="Right Leg", Ctr="Left Leg", Dash="Right Leg", T=6)),
     "trickster": ("Trk", dict(Up="Right Arm", Ctr="Left Arm", Dash="Left Arm", R=5)),

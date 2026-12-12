@@ -476,8 +476,16 @@ local KITS: { [string]: { [string]: (Context, State) -> () } } = {
 }
 KITS.Inferno.launch = function() end -- the comet's tail is already on them
 
+-- Off (the owner, 2026-12-11, after playing Flashover: "those sfx and vfx gotta go bruh esp the weird vibrating noise and
+-- the knockback vfx", and "also applies to the haymaker which we gotta redo as well"). Both ultimates play with no
+-- effects and no sounds until they are redone; the code stays for that.
+local CUES_ON = false
+
 --- Plays the cue `name` of `ctx.kit`'s ultimate.
 function UltimateFx.cue(name: string, ctx: Context)
+	if not CUES_ON then
+		return
+	end
 	if name == "charge" then
 		task.spawn(charge, ctx)
 		return
