@@ -10,6 +10,9 @@ How sessions use it:
 - Tick it when it is finished and add one line saying where the result is.
 - Don't add to "To do" yourself. Put ideas under "Suggested by sessions" and the owner moves the
   ones they want.
+- Since 2026-12-11 this is also where every session's follow-ups go (fixes spotted in passing, the
+  next piece, ideas), one line each with the session's name, in place of starting a new session.
+  Studio work may go here too: mark it "(Studio)".
 
 ## To do
 
