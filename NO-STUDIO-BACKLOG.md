@@ -32,3 +32,6 @@ How sessions use it:
 
 - Cross Burn (study piece): bodies splined from R6 clips (study/masterclass/out/crossburn/r6_spline.mp4); next per plan 02: rewrite fx_crossburn.py from the markers, scene place, Studio visits for the takes.
 - (ring-out sound session, 2026-12-11) `design/sound_verdicts.json` lost entries twice to two sessions writing it at once (one read an old copy, then wrote it back). Make `verdicts.py` and the round loggers re-read the file and merge just before writing, or keep one file per round.
+- (Flashover, 2026-12-11) Redo Flashover's effects and sounds from R6 refs (all ultimate cues are off: `CUES_ON = false` in Fx/UltimateFx.luau); the owner disliked the vibrating bed sound and the knockback effect.
+- (Flashover, 2026-12-11) Redo the Haymaker ultimate (owner: "the haymaker which we gotta redo"); its effects and sounds are off too, and its target still somersaults (flightTurn default 360).
+- (Flashover, 2026-12-11) A flame shows at the target's head in the v5 press shot with effects off: trace where it comes from (unchecked).
