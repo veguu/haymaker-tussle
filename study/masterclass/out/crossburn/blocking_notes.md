@@ -171,3 +171,12 @@ left with the X toward the lens, the fighter small on the right with his back tu
 `tools/cross_cam1.py`: opening side view from (15, 3, -4.6) to (14.4, 2.9, -4.6) by 160, aim (0, 2.4, -4.6), lens 30 -> 28;
 from 175 aim (3, 2.8, -9.5). The crouch now sits whole in frame. Flick: Juni 245 (arm up and out) on 478, Juni 237 (snapped
 down and out) on 482, Juni 204 (rest) on 490; reads from behind. Pass (172-176) still the Dash clip's forward arms.
+
+## Splined (2026-12-12, plan 2b)
+
+`r6_recipe.json` with interp BEZIER and sharp (VECTOR) keys on 172/174/176/184/482 (fighter) and 184/342 (target), then
+`r6_post_edits.txt` through q_edit (crouch grounded and seated at 56/160/169, the 0-20 hold an exact copy of 0, the frozen
+target grounded with its left arm swung clear). Re-run order: cross_src -> q_edit post-edits -> cross_break 384 -> qbake.
+Plants: fighter [0,20] [56,169] [250,570]; target [0,176] [200,570]. Checks: twobody PASS every frame; no sole more than
+0.1 under the floor; knees fail where the clips themselves lead with a foot (fighter's skid 201, target's jolt 342, the
+crouch's front foot) - kept, the reference wins. Film: out/crossburn/r6_spline.mp4.

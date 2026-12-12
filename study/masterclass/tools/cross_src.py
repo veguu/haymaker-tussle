@@ -15,7 +15,8 @@ Recipe:
                       {"f": 40, "same": 0},                                     a hold: the pose of frame 0 again
                       {"f": 60, "src": "guard", "at": 30, "x": 0, "z": -14, "h": 180, "parts": ["Head", "Right Arm"]}],
              "plant": {"L": [[0, 120], [150, 570]], "R": [[0, 570]]}}}}            planted spans [land, last planted]
-"parts" keys only those controls (the others keep the frame's pose from the keys before). "plant" spans are applied
+"parts" keys only those controls (the others keep the frame's pose from the keys before). "interp" sets every control key's interpolation (CONSTANT for blocking, BEZIER for the spline), and "sharp": [frames]
+gives those keys VECTOR handles (snaps and impacts). "plant" spans are applied
 after all keys with q_rig.land(floor 0) and q_rig.lift, so a planted sole is pinned where the clip put it.
 --proof F: no recipe; re-keys frame F of every rig from its own evaluated parts and prints the worst difference.
 """
@@ -169,6 +170,9 @@ def run(recipe):
                 if "plant" not in fc.data_path:
                     for kp in fc.keyframe_points:
                         kp.interpolation = spec["interp"]
+                        if int(round(kp.co.x)) in spec.get("sharp", []):
+                            kp.handle_left_type = kp.handle_right_type = "VECTOR"
+                    fc.update()
     if "--save" in argv:
         bpy.ops.wm.save_mainfile()
         print("cross_src: saved", bpy.data.filepath)
