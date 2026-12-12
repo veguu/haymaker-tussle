@@ -593,64 +593,122 @@ local function duckMusic()
 	end
 end
 
--- M8a, the launched state: speed streaks at the screen's edges while your own fighter flies (VFX Studio no. 758,
--- a 4x4 flipbook of radial streaks round an empty centre, so the ring stays readable). Stronger the faster you fly.
+-- M8a, the launched state: speed streaks while your own fighter flies. Each streak is its own thin needle (VFX
+-- Studio no. 1753) born at a random angle in the screen's outer band, pointing at the centre, shooting outward and
+-- fading within a quarter second; more of them the faster you fly. The middle of the screen stays clear.
+-- (The first version stamped one ring texture over the screen; the owner: "it looks so cheaply made".)
+type Streak = {
+	label: ImageLabel,
+	born: number,
+	life: number,
+	angle: number,
+	r0: number,
+	size: number,
+	peak: number,
+}
 local streakGui: ScreenGui? = nil
-local streakImage: ImageLabel? = nil
+local streakPool: { ImageLabel } = {}
+local streaksLive: { Streak } = {}
 local streakStrength = 0 -- 0..1, eased toward the target each frame
-local streakClock = 0
+local streakOwed = 0 -- fractional streaks carried between frames
+local streakRandom = Random.new()
 
-local function streakLabel(): ImageLabel
-	if streakImage and streakImage.Parent then
-		return streakImage
+local function streakScreen(): ScreenGui
+	if streakGui and streakGui.Parent then
+		return streakGui
 	end
-	local s = Cfg.streaks
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "HT_LaunchStreaks"
 	gui.IgnoreGuiInset = true
 	gui.ResetOnSpawn = false
 	gui.DisplayOrder = 940
-	local image = Instance.new("ImageLabel")
-	image.BackgroundTransparency = 1
-	image.AnchorPoint = Vector2.new(0.5, 0.5)
-	image.Position = UDim2.fromScale(0.5, 0.5)
-	image.Size = UDim2.fromScale(s.cover, s.cover)
-	-- stretched to the screen's shape, so the streak band runs along every edge (a circle on a wide screen left the top
-	-- and bottom bare and read as a grey smudge at the sides, filmed 2026-12-11)
-	image.SizeConstraint = Enum.SizeConstraint.RelativeXY
-	image.Image = s.image
-	image.ImageColor3 = Color3.new(1, 1, 1)
-	image.ImageRectSize = Vector2.new(s.cell, s.cell)
-	image.ImageTransparency = 1
-	image.Parent = gui
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
-	streakGui, streakImage = gui, image
-	return image
+	streakGui = gui
+	streakPool = {}
+	streaksLive = {}
+	return gui
+end
+
+local function between(range: { number }): number
+	return range[1] + (range[2] - range[1]) * streakRandom:NextNumber()
+end
+
+local function spawnStreak(gui: ScreenGui, now: number)
+	local s = Cfg.streaks
+	local label = table.remove(streakPool)
+	if not label then
+		local made = Instance.new("ImageLabel")
+		made.BackgroundTransparency = 1
+		made.AnchorPoint = Vector2.new(0.5, 0.5)
+		made.Image = s.image
+		made.ImageColor3 = Color3.new(1, 1, 1)
+		made.Parent = gui
+		label = made
+	end
+	local streak = label :: ImageLabel
+	streak.Visible = true
+	table.insert(streaksLive, {
+		label = streak,
+		born = now,
+		life = between(s.life),
+		angle = streakRandom:NextNumber() * 2 * math.pi,
+		r0 = between(s.spawnRadius),
+		size = between(s.length),
+		peak = between(s.opacity) * streakStrength,
+	})
 end
 
 local function stepStreaks(dt: number, target: number)
 	local s = Cfg.streaks
-	local rate = if target > streakStrength then 1 / s.fadeIn else 1 / s.fadeOut
 	if target > streakStrength then
-		streakStrength = math.min(target, streakStrength + dt * rate)
+		streakStrength = math.min(target, streakStrength + dt / s.fadeIn)
 	else
-		streakStrength = math.max(target, streakStrength - dt * rate)
+		streakStrength = math.max(target, streakStrength - dt / s.fadeOut)
 	end
-	if streakStrength <= 0 then
+	if streakStrength <= 0 and #streaksLive == 0 then
 		if streakGui then
 			streakGui.Enabled = false
 		end
 		return
 	end
-	local image = streakLabel()
-	if streakGui then
-		streakGui.Enabled = true
+	local gui = streakScreen()
+	gui.Enabled = true
+	local now = os.clock()
+	if streakStrength > 0 then
+		streakOwed += dt * (s.rate[1] + (s.rate[2] - s.rate[1]) * streakStrength)
+		while streakOwed >= 1 and #streaksLive < s.most do
+			streakOwed -= 1
+			spawnStreak(gui, now)
+		end
+		streakOwed = math.min(streakOwed, 1)
 	end
-	streakClock += dt
-	local frame = math.floor(streakClock * s.fps) % (s.grid * s.grid)
-	image.ImageRectOffset =
-		Vector2.new((frame % s.grid) * s.cell, math.floor(frame / s.grid) * s.cell)
-	image.ImageTransparency = 1 - streakStrength * s.strength.max
+	local screen = gui.AbsoluteSize
+	local half = Vector2.new(screen.X, screen.Y) / 2
+	local reach = math.max(half.X, half.Y)
+	for i = #streaksLive, 1, -1 do
+		local streak = streaksLive[i]
+		local age = (now - streak.born) / streak.life
+		if age >= 1 then
+			streak.label.Visible = false
+			table.insert(streakPool, streak.label)
+			table.remove(streaksLive, i)
+		else
+			-- out along its ray, fast then slowing (ease out); bright at once, then fading
+			local out = 1 - (1 - age) * (1 - age)
+			local r = streak.r0 + s.travel * out
+			local dir = Vector2.new(math.cos(streak.angle), math.sin(streak.angle))
+			local at = half + Vector2.new(dir.X * half.X, dir.Y * half.Y) * r
+			local length = streak.size * reach * (1 + s.stretch * out)
+			streak.label.Size = UDim2.fromOffset(length, length)
+			streak.label.Position = UDim2.fromOffset(at.X, at.Y)
+			-- the needle is drawn upright: turn it to lie along the ray
+			streak.label.Rotation = math.deg(math.atan2(dir.Y * half.Y, dir.X * half.X)) + 90
+			local fade = if age < s.flash
+				then age / s.flash
+				else 1 - (age - s.flash) / (1 - s.flash)
+			streak.label.ImageTransparency = 1 - streak.peak * fade
+		end
+	end
 end
 
 local function watchLaunches()
