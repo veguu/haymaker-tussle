@@ -25,7 +25,7 @@ How sessions use it:
 ## Suggested by sessions
 
 - (Cinematics, 2026-12-11) Sync slices 2-4 into the game place with `tools/sync_guard.py` (CinematicController, UltimateController, RoundEndCinematic, CameraTracksEclipse, RoundService, MapSounds, MenuController, InterimHud, Core/PlayerSettings, new Core/RoundCinema), then a quick round in play: ring-out camera, final two, launch streaks, and listen to the new winner sting and launch wind (neither heard yet), and try the Music switch.
-- (Cinematics) Still unbuilt from `design/combat-cinematics-plan.md`: M1 opening (per-map arena shot + one ready move per kit), both cameras keyed in Blender; the wind and the Music switch are built (2026-12-11).
+- (Cinematics) M1 opening: cameras keyed (animations/camera/opening_camera.py, stills sent 2026-12-11); still to build after the owner picks: playback in CinematicController on Starting, a facing per map, one ready move per kit; the wind and the Music switch are built (2026-12-11).
 - (Trickster bombs session) In a round, the bot portraits in `HT_Round.Portraits` showed at full-screen size (23 ViewportFrames of 1597x584 over the whole view, seen in Play 2026-12-11), so the fight could not be seen. Probably from the HUD fighter-row work; not checked which commit.
 
 ## Done
