@@ -29,6 +29,7 @@ return {
 		NoticeDistance = 45,
 		PunchLead = 0.1, -- Punch.Windup is 0.08
 		CloseTurnDistance = 10,
+		AirSteerShare = 1, -- thrown, it steers as hard as a player can (the test bot: TestBot.AirSteerShare)
 		TrackingLag = 0.2, -- positions it sees are this old (BotService keeps the history)
 	},
 	TrackingLag = 0.2, -- the same, for the caller

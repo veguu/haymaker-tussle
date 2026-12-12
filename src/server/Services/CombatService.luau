@@ -1349,10 +1349,29 @@ function CombatService:Strike(attacker: Model, target: Model, spec: { [string]: 
 	return if defence.result == "break" then "break" else "hit"
 end
 
+--- What a round's fill bot may know of a fighter's fight right now (Core/BotMind), as a person watching would:
+--- whether a swing of theirs is out (its windup shows), and who holds them in a string.
+function CombatService:BotSees(model: Model): (boolean, Model?)
+	local hold = holdAhead[model]
+	return punches[model] ~= nil, if hold then hold.by else nil
+end
+
+--- A bot's own string as it stands: whether its next punch would be the string's last (the finisher), and whether
+--- it is resting after a string.
+function CombatService:BotString(model: Model): (boolean, boolean)
+	local now = os.clock()
+	local step = Combat.comboStep(punchCfg :: any, botSteps[model], now, botLastComboHit[model])
+	return step >= punchCfg.ComboHits, not Combat.restOver(botRestUntil[model], now)
+end
+
 --- A punch by the test bot, which its own brain decides to throw. The same hit rules as a player's,
 --- but slower to land so it can be dodged. A `wild` swing goes wide and hits nobody, and pays for the
 --- miss like anyone else.
-function CombatService:PunchAs(model: Model, wild: boolean?)
+---
+--- A round's fill bot (`fill`, design/bots/ai-rework-plan.md section 8) throws as a player does: at running speed the
+--- tap is the one running punch (its speed measured here, as for a player: SpeedAuditService), and with no extra
+--- windup (TestBot.ExtraWindup is the test bot's handicap, not theirs).
+function CombatService:PunchAs(model: Model, wild: boolean?, fill: boolean?)
 	local now = os.clock()
 	-- A stunned bot can't punch any more than a stunned player can.
 	if model:GetAttribute("HT_Stunned") ~= nil then
@@ -1363,6 +1382,39 @@ function CombatService:PunchAs(model: Model, wild: boolean?)
 		return
 	end
 	local side = Combat.comboSwing(punchCfg, botSides[model] or "Right", now, botLastSwing[model])
+	if fill then
+		local vx, vz = Knit.GetService("SpeedAuditService"):GetVelocity(model)
+		local speed = HitRules.creditedSpeed(rules, math.sqrt(vx * vx + vz * vz))
+		if HitRules.kind(rules, speed) == "momentum" then
+			local timing = HitRules.timing(
+				CombatConfig.Timing,
+				"momentum",
+				punchCfg.ComboHits,
+				punchCfg.ComboHits
+			)
+			botLastSwing[model] = now
+			botSides[model] = Combat.nextSwing(side)
+			botSteps[model] = 1 -- a running punch never advances the string: it starts over
+			self._punchStarted:FireAllClients(model, side, punchCfg.ComboHits, nil, "momentum", 0)
+			startPunch(
+				self,
+				model,
+				nil,
+				side,
+				now,
+				timing.startup,
+				0,
+				wild == true,
+				nil,
+				punchCfg.ComboHits,
+				nil,
+				"momentum",
+				HitRules.outcome(rules, "momentum", punchCfg.ComboHits, punchCfg.ComboHits, speed),
+				timing
+			)
+			return
+		end
+	end
 	local step = Combat.comboStep(punchCfg :: any, botSteps[model], now, botLastComboHit[model])
 	botLastSwing[model] = now
 	botSides[model] = Combat.nextSwing(side)
@@ -1373,7 +1425,7 @@ function CombatService:PunchAs(model: Model, wild: boolean?)
 		nil,
 		side,
 		now,
-		punchCfg.Windup + GameConfig.TestBot.ExtraWindup,
+		punchCfg.Windup + (if fill then 0 else GameConfig.TestBot.ExtraWindup),
 		0,
 		wild == true,
 		nil,
