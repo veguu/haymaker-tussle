@@ -6,24 +6,26 @@ Plan: design/push-dash-restart/landing-crouch-plan.md (second version: the first
 and read as the body shrinking, with both arms out like a shrug). The pose is now taken from R6 references, not from a
 real body: R6 has no knee, so the depth comes from ANGLED legs. The right leg is the kneeling leg, thrown back on a long
 diagonal standing on its toe edge (the top of the leg, the knee, low and forward, the foot far behind). The left leg is
-the front leg, its shin angled forward with the knee ahead of the foot. The hips drop and the torso pitches well
-forward over the front knee. The right hand reaches down toward the floor by the front foot; the left arm trails down
-and back for balance. The head comes up to look ahead.
+the front leg, laid out as the references do it (fix 2026-12-11, owner: "always follow the ref"): the whole leg is slid
+forward and up into the pitched torso, its foot planted ahead with the top of the leg behind it (tilted back 18), heel
+first. The hips drop and the torso pitches well forward. The right hand reaches down toward the floor by the front
+foot; the left arm is held down and out to the side for balance. The head comes up to look ahead.
 
 Timing (fix 2026-12-11, owner: "leg movement looks weird especially the start and easing"): lands with both legs
 nearly under the hips and the torso only 0.10 down; the torso leads the sink (leaves frame 0 at speed, two thirds of
 the way down by 5) and slows heavily into the hold by 12, with no overshoot and no ease back up; the legs follow a frame
-or two behind (the back foot swings back just off the floor and plants on its toe edge at 7, as in the references:
-toolbox 6:107428963708793 tilts its back leg 2-3 frames after the torso starts down). HOLDS STILL 12-40 (arms keyed at
-12 too, so the fists do not drift), rises on an S-curve to standing by 70; the back foot lifts first, carries in clear
-of the floor (0.28 up at 52) and plants under the hip at 62. 72 frames at 60 fps.
+or two behind (the front foot reaches forward just off the floor and plants heel first at 6 as the hips drop; the back
+foot swings back and plants on its toe edge at 7, as in the references: toolbox 6:107428963708793 tilts its back leg
+2-3 frames after the torso starts down). HOLDS STILL 12-40 (arms keyed at 12 too, so the fists do not drift), rises on
+an S-curve to standing by 70; the back foot steps in first (lifts 41, 0.26 up at 49, plants under the hip at 55), then
+the front foot steps back in under its hip (lifts 58, plants 66). 72 frames at 60 fps.
 
 How it is keyed (no per-frame solver, no formulas in time): a handful of key poses on F-curves, Auto Clamped handles,
-flat at the hold. Torso, head and arms are bone keys. The LEGS are a leg rig: per foot a Toe control at the front edge
-of the sole (planted through the landing and the hold = foot locking; the back toe steps in during the rise), and a
-Knee control keyed at the same beats; the leg stands on its toe edge (COPY_TRANSFORMS) and aims at the Knee
-(DAMPED_TRACK), and the leg bone copies the result. So a knee going forward lifts the heel instead of pushing the toe
-under the floor, and the sole cannot slide.
+flat at the hold. Torso, head and arms are bone keys. The LEGS are a leg rig: per foot a control at the sole edge it
+pivots on (the toe edge for the kneeling leg, the heel edge for the front leg; planted through the landing and the
+hold = foot locking; both step in during the rise), and a Knee control keyed at the same beats; the leg stands on that
+edge (COPY_TRANSFORMS) and aims at the Knee (DAMPED_TRACK), and the leg bone copies the result. So a tilting leg
+lifts its other edge instead of pushing it under the floor, and the planted edge cannot slide.
 
 The pose numbers below are the key poses, in the game's root space (x right, y up, z back; studs, degrees): what a
 pose looks like, not motion. Writes animations/hand/out/hard_land.json (every evaluated frame, r6 clip format, id and
@@ -53,9 +55,9 @@ JF = r6_rig.joint_frames()
 # reaching hand), roll < 0 dips the right side.   R6 references: drop 0.9-1.4, pitch 30-45, forward 0.1-0.9.
 TORSO = {
     0: (0.10, 8, -0.04, 0, 0),          # contact: barely down yet, but falling fast (the first key leaves at speed)
-    DEEP: (0.79, 28, -0.29, 5, -3),     # two thirds of the way down: the fast part of the sink
-    HOLD: (1.14, 38, -0.42, 7, -5),     # a long, heavy slow-down into the hold (no overshoot, no ease back up)
-    HOLD_END: (1.14, 38, -0.42, 7, -5),
+    DEEP: (0.66, 31, -0.30, 5, -3),     # two thirds of the way down: the fast part of the sink
+    HOLD: (0.98, 43, -0.44, 7, -5),     # a long, heavy slow-down into the hold (no overshoot, no ease back up)
+    HOLD_END: (0.98, 43, -0.44, 7, -5),
     UP: (0.0, 7, 0.0, 0, 0),            # standing, near the default Stance
     END: (0.0, 7, 0.0, 0, 0),
 }
@@ -71,38 +73,49 @@ R_ARM = {                               # the reaching hand: down and a little f
 }
 L_ARM = {                               # the balance arm: down, out a little and back (not flung out)
     0: (-0.62, -0.78, 0.05),
-    8: (-0.54, -0.76, 0.46),
-    HOLD: (-0.54, -0.76, 0.46),
-    HOLD_END: (-0.54, -0.76, 0.46),
+    8: (-0.86, -0.44, 0.26),
+    HOLD: (-0.86, -0.44, 0.26),
+    HOLD_END: (-0.86, -0.44, 0.26),
     UP: (-0.14, -1.0, -0.06),
     END: (-0.14, -1.0, -0.06),
 }
 # HEAD: frame -> look up (degrees, relative to the torso), turn
 HEAD = {0: (-4, 0), 7: (30, -3), HOLD_END: (28, -3), UP: (2, 0), END: (2, 0)}
-# LEGS: per leg, frame -> (toe edge x, toe edge z, lift, tilt forward, tilt out). The toe edge is the front edge of the
-# sole (it stands on the floor; lift raises it); tilt forward = how far the leg's top (the knee) leans ahead of the toe.
-# R6 references: back leg 50-70 degrees, knee 1.3-1.4 up, foot 1.5-1.8 behind; front leg near upright, knee forward.
+# LEGS: per leg, frame -> (edge x, edge z, lift, tilt forward, tilt out). The edge is the sole edge the leg pivots on:
+# the TOE edge (front of the sole) for the kneeling leg, the HEEL edge (back of the sole) for the front leg, whose foot
+# is ahead of its top. lift raises it off the floor; tilt forward = how far the leg's top leans ahead of its sole
+# (negative: the foot ahead of the top); tilt out = the top leaning out past the foot (foot tucked in under it).
+# R6 references, measured (fix 2026-12-11, the owner: "always follow the ref"):
+#   front leg: toolbox 6:107428963708793 -16 to -19 in its hold, redcube iamfishyhehe|120 -23, OUSMANEJUMP -13; its
+#     foot 0.5-0.8 ahead of its top and 1.1-1.5 ahead of the root; its top slid up INTO the torso (torso space y +0.1
+#     to +0.3, against -1.0 at the hip) and forward (torso space z -0.4 to -0.5), i.e. the whole leg is moved forward
+#     along the pitched torso, the foot leading, not hinged out from the hip.
+#   back leg: 50 in the toolbox hold (redcube 50 -> 71, OUSMANE 39 -> 71 at their deepest), tilted out 15 (foot under
+#     the body), foot 1.5-1.75 behind, its top kept at the hip (torso space y -1.0) 1.27-1.43 above the floor.
 TOE_OUT = 6  # toes turned out, degrees, the whole clip
+HEEL = {"Left Leg"}  # legs that pivot on the back edge of the sole
 LEGS = {
     "Right Leg": {                      # the kneeling leg: lands under the hip, then trails back onto its toe edge
-        0: (0.60, 0.00, 0.10, 12, 1),   # contact: under the hip, just off the floor (the front foot takes the landing)
-        3: (0.55, 0.70, 0.13, 32, 2),   # swinging back behind the falling hips, a frame or two behind the torso
-        7: (0.50, 1.60, 0.0, 58, 3),    # planted on its toe edge, after the torso's fast part
-        HOLD: (0.50, 1.60, 0.0, 61, 3),
-        HOLD_END: (0.50, 1.60, 0.0, 61, 3),
-        45: (0.51, 1.45, 0.16, 54, 3),  # the rise: the back foot lifts first ...
-        52: (0.55, 0.60, 0.28, 30, 2),  # ... carries in clear of the floor ...
-        58: (0.61, -0.20, 0.12, 10, 1),
-        62: (0.63, -0.40, 0.0, 2, 0),   # ... and plants again under the hip
-        END: (0.63, -0.40, 0.0, 1, 0),
+        0: (0.58, 0.05, 0.08, 14, 4),   # contact: under the hip, just off the floor
+        3: (0.32, 0.66, 0.12, 34, 8),   # swinging back behind the falling hips, a frame or two behind the torso
+        7: (0.12, 1.22, 0.0, 53, 11),   # planted on its toe edge, after the torso's fast part
+        HOLD: (0.08, 1.22, 0.0, 55, 12),
+        HOLD_END: (0.08, 1.22, 0.0, 55, 12),
+        43: (0.12, 1.12, 0.14, 48, 11),  # the rise: the back foot lifts first ...
+        49: (0.38, 0.55, 0.26, 24, 6),   # ... carries in clear of the floor ...
+        55: (0.60, -0.40, 0.0, 2, 0),    # ... and plants again under the hip
+        END: (0.60, -0.40, 0.0, 1, 0),
     },
-    "Left Leg": {                       # the front leg: takes the landing where it is, its knee going forward
-        0: (-0.56, -0.58, 0.0, 4, 0),
-        6: (-0.56, -0.58, 0.0, 16, 0),
-        HOLD: (-0.56, -0.58, 0.0, 22, 0),
-        HOLD_END: (-0.56, -0.58, 0.0, 22, 0),
-        UP - 6: (-0.56, -0.58, 0.0, 3, 0),  # straightens where it stands (no sliding of the planted foot)
-        END: (-0.56, -0.58, 0.0, 1, 0),
+    "Left Leg": {                       # the front leg: reaches forward heel first and plants as the hips drop
+        0: (-0.58, -0.10, 0.06, -6, 0),
+        3: (-0.68, -0.62, 0.10, -12, -2),
+        6: (-0.72, -0.82, 0.0, -16, -7),  # the heel plants as the torso finishes its fast drop
+        HOLD: (-0.72, -0.82, 0.0, -18, -9),
+        HOLD_END: (-0.72, -0.82, 0.0, -18, -9),
+        57: (-0.72, -0.82, 0.0, -10, -5),  # pushes the body up off it, then steps back in under the hip
+        61: (-0.66, -0.40, 0.20, -4, -1),
+        66: (-0.56, 0.02, 0.0, 0, 0),
+        END: (-0.56, 0.02, 0.0, 0, 0),
     },
 }
 FAST_START = {"Torso": 0}  # the first key of these leaves at speed (the fall goes on into the sink)
@@ -198,6 +211,7 @@ toes, knees = {}, {}
 for leg, keys in LEGS.items():
     side = 1 if leg == "Right Leg" else -1
     turn = rot_y(-side * TOE_OUT)
+    heel = leg in HEEL
     toe = empty("Toe." + leg[0], base, turn, 0.6, "CIRCLE")
     toe.rotation_mode = "XYZ"
     knee = empty("Knee." + leg[0], base, Matrix.Identity(4), 0.25, "SPHERE")
@@ -216,7 +230,7 @@ for leg, keys in LEGS.items():
     c.target = toe
     c = ctl.constraints.new("DAMPED_TRACK")
     c.target, c.track_axis = knee, "TRACK_Y"
-    part = empty("LegPart." + leg[0], ctl, Matrix.Translation((0, 1, 0.5)))  # the leg's centre, from its toe edge
+    part = empty("LegPart." + leg[0], ctl, Matrix.Translation((0, 1, -0.5 if heel else 0.5)))  # centre, from the edge
     joint = empty("LegJoint." + leg[0], part, JF[leg][1])
     c = rig.pose.bones[leg].constraints.new("COPY_TRANSFORMS")
     c.name = "Leg rig"
@@ -294,11 +308,14 @@ for f in range(END + 1):
     tops = []
     for lg in ("Right Leg", "Left Leg"):
         top_local = pm["Torso"].inverted() @ (pm[lg] @ Vector((0, 1, 0)))
-        sole_edge = pm[lg] @ Vector((0, -1, -0.5))
+        sole_edge = pm[lg] @ Vector((0, -1, 0.5 if lg in HEEL else -0.5))
         ahead = (pm[lg] @ Vector((0, 1, 0))).z - (pm[lg] @ Vector((0, -1, 0))).z  # < 0: knee in front of the sole
         slide = (sole_edge - pins[lg]).length if lg in pins else 0.0
         pins[lg] = sole_edge.copy()
-        tops.append(f"{lg[0]} top({top_local.x:.2f},{top_local.y:.2f},{top_local.z:.2f}) knee-ahead {-ahead:+.2f} "
+        up = pm[lg].to_3x3() @ Vector((0, 1, 0))
+        tilt = math.degrees(math.atan2(-up.z, up.y))
+        sole_mid = pm[lg] @ Vector((0, -1, 0))
+        tops.append(f"{lg[0]} tilt {tilt:+.0f} foot z {sole_mid.z:+.2f} top({top_local.x:.2f},{top_local.y:.2f},{top_local.z:.2f}) knee-ahead {-ahead:+.2f} "
                     f"toe-move {slide:.3f}")
     head = (pm["Head"] @ Vector((0, 0.5, 0))).y
     fists = [(pm[a] @ Vector((0, -1, 0))).y + 3 for a in ("Right Arm", "Left Arm")]

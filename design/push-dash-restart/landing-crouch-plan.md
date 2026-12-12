@@ -32,9 +32,8 @@ are kept as they were.
   - The working range taken from them: torso 0.9-1.4 down, pitched 30-45 and carried forward; the KNEELING leg on a long
     diagonal, 50-70 degrees, its top (the knee) 1.3-1.4 above the floor and its foot 1.5-1.8 behind; the FRONT leg near
     upright with its foot ahead; one hand low and forward, the other down and out at the side; the head up.
-- **What is not copied.** Every pro front leg has its foot 0.4-0.5 ahead of its top (the knee rule's "foot in front").
-  Here the front leg leans the other way, its knee 0.75 ahead of its foot, so `gold/anim/knees.py` passes. Pro front
-  legs still end with their tops inside the torso (top 1.8-1.9 high); so does this one, hidden by the pitched torso.
+- **What is not copied (out of date).** The second version leaned the front leg the other way (knee ahead of the
+  foot) to pass the knee rule. Withdrawn for this clip by the owner: see "Front leg from the references" below.
 
 ## Fix of the start and the easing (2026-12-11)
 
@@ -49,7 +48,48 @@ leg 12 degrees under its hip and 0.10 off the floor; the torso leaves at speed a
 (0.79, pitch 28), then slows heavily into the hold pose by 12 (no overshoot); the back foot swings back and plants on its
 toe edge at 7, the front knee reaches 16 at 6. The rise step lifts first (0.16 at 45, 0.28 at 52) and plants at 62.
 Front foot at x -0.56 through the clip (it no longer slides sideways in the rise), back foot planted at x 0.63 after the
-step. The beats below are the second version's; where they differ, this section wins.
+step. The beats below are the second version's; where they differ, this section and the next win.
+
+## Front leg from the references (third fix, 2026-12-11)
+
+The owner on the kneeling-back front leg: "nono dont follow my rules they are highly specific. always follow the ref",
+and "its still possible: u just position the leg in front of the torso. im sure thats how the refs do it". The knee
+rule no longer applies to this clip (`gold/anim/knees.py` is information only for it). The three references were
+measured again frame by frame (each leg's tilt in the side view, its foot and top against the root, and the top of the
+leg in the TORSO's own space, where a leg hung from its hip sits at y -1.0):
+
+- **How the references do the front leg: they slide the whole leg, not hinge it.** Its top is moved up into the torso
+  along the torso's own up axis and forward: toolbox `6:107428963708793` holds it at torso-space (-0.51, +0.10, -0.46),
+  redcube `iamfishyhehe|120` at (-0.89, +0.29, -0.50), `OUSMANEJUMP` at (-0.57, -0.31, -0.10); that is 0.7-1.3 studs up
+  from the hip, and since the torso is pitched 30-45 degrees forward, "up the torso" is also forward. The leg is then
+  tilted BACK at its top, the foot leading: -16 to -19 degrees in the toolbox hold, -23 in redcube, -13 in OUSMANEJUMP,
+  with the foot 0.5-0.8 ahead of the leg's top and 1.1-1.5 ahead of the root, a little out to the side (side tilt 4-8,
+  the top inward). So both: the leg slides forward with the torso AND its foot reaches ahead of its top.
+- **The back leg** stays hung from its hip (torso-space y -1.0, x 0.5, z 0.0): tilted 50 in the toolbox hold (redcube
+  50 rising to 71, OUSMANEJUMP 39 to 71 at their deepest), tilted out 15 (the top outward, the foot tucked under the body,
+  x 0.2), foot 1.5-1.75 behind.
+- **Order of motion.** Toolbox: torso down from 10, its back leg tilts from 13 (2-3 frames behind), its front leg slides
+  up into the torso from 12 to 15 as the torso pitches. Redcube plants its back foot as the torso arrives.
+- **Depth.** The references' soles go 0.2-0.4 under the floor; ours may not, so the same body shape sits that much
+  higher. Torso taken as the toolbox hold: 0.98 down (toolbox 0.95), pitched 43 (toolbox 44), carried 0.44 forward.
+
+What the clip now does. Front (left) leg on a heel pivot: it lands just off the floor under the hip (tilt -6), reaches
+forward (tilt -12 at 3) and plants its heel at 6 as the torso finishes its fast drop, tilt -18 in the hold, side -9, its
+foot centre 1.29 ahead, its top at torso-space (-0.36, +0.27, -0.19), slid up into the pitched torso as in the
+references (hidden by it). Its toe is lifted a little off the floor (R6 cannot bend the ankle). Back (right) leg on its
+toe edge: swings back from under the hip and plants at 7, tilt 54 in the hold (toolbox 50; ours a little steeper to
+bring its top down to the hip without sinking the foot), side 12, foot centre 1.52 behind, its top at torso-space
+(0.65, -0.57, 0.13), 0.4 above the hip and inside the torso. The torso leads and the legs follow a frame or two behind,
+as before. Arms: the reaching right arm is unchanged; the balance arm is held further out to the side (root-space
+direction -0.86, -0.44, 0.26), closer to the references' (fist 2.0-2.1 out, 1.5-1.6 up) and clear of the front leg's
+slid-up top. Timing landmarks kept: 0, 12, 40, 70; the hold is dead still. The rise is two steps now, since the front
+foot is no longer under its hip: the back foot steps in first (lifts 41, plants under the hip at 55), then the front
+foot steps back (lifts 58, plants 66), never both off the floor.
+
+Readout of this bake: lowest corner +0.006 above the floor; both planted edges still to 0.000 through the hold; legs
+never through each other; the balance arm's root and the front leg's top share 0.11 studs inside the torso box in the
+hold (not visible: both are inside the torso, as in the references); the arm and the head box 0.04 (the head box is
+the generous 1.25 mesh box). `smooth.py`: 0 stops, roughness 0.16, no kinks, arm never through the body.
 
 ## Beat by beat (60 fps, clip starts on the landing frame, 72 frames = 1.2 s)
 
