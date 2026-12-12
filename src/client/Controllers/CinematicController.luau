@@ -269,7 +269,7 @@ end
 
 -- The world muffled (plan M3, P5's sound bracket): an EqualizerSoundEffect on every sound playing now or starting
 -- while it lasts. Returns the function that takes it off again.
-local function muffleWorld(): () -> ()
+local function muffleWorld(worldOnly: boolean?): () -> ()
 	local added: { Instance } = {}
 	local function muffle(sound: Instance)
 		if sound:IsA("Sound") and not sound:FindFirstChild("HT_Muffle") then
@@ -282,14 +282,24 @@ local function muffleWorld(): () -> ()
 			table.insert(added, eq)
 		end
 	end
+	-- worldOnly (the finisher): sounds in the world and the music, not the flat sounds of the screen's own cutscene
+	local function muffleThis(sound: Instance)
+		if
+			not worldOnly
+			or sound:IsDescendantOf(workspace)
+			or string.sub(sound.Name, 1, 12) == "HT_MapMusic_"
+		then
+			muffle(sound)
+		end
+	end
 	for _, root in { workspace, SoundService } do
 		for _, d in root:GetDescendants() do
-			muffle(d)
+			muffleThis(d)
 		end
 	end
 	local watches = {
-		workspace.DescendantAdded:Connect(muffle),
-		SoundService.DescendantAdded:Connect(muffle),
+		workspace.DescendantAdded:Connect(muffleThis),
+		SoundService.DescendantAdded:Connect(muffleThis),
 	}
 	return function()
 		for _, watch in watches do
@@ -600,6 +610,11 @@ local function watchLaunches()
 		end
 		wasLaunched = launched
 	end)
+end
+
+--- The world muffled for another cutscene (the finisher, plan M7a): returns the function that lifts it.
+function CinematicController:MuffleWorld(): () -> ()
+	return muffleWorld(true)
 end
 
 function CinematicController:KnitStart()

@@ -221,6 +221,15 @@ function UltimateController:KnitStart()
 		-- the timeline poses both bodies: their knocked-about blends stay off so the flinches show (kits-7i)
 		anim:SetCutscene(attacker, true)
 		anim:SetCutscene(target, true)
+		-- the world muffled on the two fighters' screens until the release (cinematics plan M7a, Blade Mode's sound
+		-- bracket): other fights and the map's music go dull; the finisher's own sounds, flat on these screens, stay clear
+		local unmuffle: (() -> ())? = nil
+		if role then
+			local ok, undo = pcall(function()
+				return Knit.GetController("CinematicController"):MuffleWorld()
+			end)
+			unmuffle = if ok then undo else nil
+		end
 		-- kits-8h, measured in a live ultimate: this body's facing constraint (MovementController's HT_Facing
 		-- AlignOrientation, infinite torque) stayed on with the heading from before the ultimate and twisted the root back
 		-- every physics step after it was set here, so the attacker faced 35-50 deg off the target all through the haymaker
@@ -287,6 +296,12 @@ function UltimateController:KnitStart()
 			part(function()
 				if removeGrade then
 					removeGrade()
+				end
+			end)
+			part(function()
+				if unmuffle then
+					unmuffle()
+					unmuffle = nil
 				end
 			end)
 			part(function()
@@ -527,6 +542,10 @@ function UltimateController:KnitStart()
 				)
 				-- any zoom punches the timeline still has (Haymaker Rush has none since kits-7e)
 				local kickFov = Ultimates.kick(line, t)
+				if unmuffle and t >= line.cinematic then -- the release: the whole world comes back at once
+					unmuffle()
+					unmuffle = nil
+				end
 				fov -= kickFov
 				local from = anchor:PointToWorldSpace(camAt)
 				local toward = anchor:PointToWorldSpace(lookAt)
