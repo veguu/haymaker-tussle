@@ -4,7 +4,7 @@
 -- lines going UP, not with a bigger burst; the wind-up gets one dark heavy smear; the contact a short flash; the
 -- light goes on the floor under the attacker. Every other kit keeps Fx/SkillFx's shared column until its turn.
 --
--- WIND-UP: a dark stone-and-dust smear left by the fist through the scoop (no glow), and dust kicked off the floor
+-- WIND-UP: a soft dust smear left by the fist through the scoop (no glow), and dust kicked off the floor
 -- at the bottom of it. HIT: a white flash and the kit's gold star chunk with its dark twin on the victim, stone chips
 -- thrown up; thin black and white lines rising past the victim for about a third of a second; a one-frame white-gold
 -- flare on the floor under the attacker's front foot, a white dust ring and a gold crack. All particles, this client
@@ -206,9 +206,11 @@ function BruiserUpFx.windup(root: BasePart, arm: BasePart?, windup: number)
 					local smear = Common.emitter(at, "Smear", Tex.Smoke, 60)
 					smear.FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4
 					smear.FlipbookMode = Enum.ParticleFlipbookMode.OneShot
+					-- Soft dust only (the owner, 2026-12-11, over the plan's dark stone smoke): the dark smear read as
+					-- dirt by the knee in the first film.
 					smear.Color = ColorSequence.new({
-						ColorSequenceKeypoint.new(0, STONE),
-						ColorSequenceKeypoint.new(1, DUST),
+						ColorSequenceKeypoint.new(0, DUST),
+						ColorSequenceKeypoint.new(1, FLOOR_DUST),
 					})
 					smear.LightEmission = 0
 					smear.Brightness = 1
@@ -217,7 +219,7 @@ function BruiserUpFx.windup(root: BasePart, arm: BasePart?, windup: number)
 						NumberSequenceKeypoint.new(0, 0.9),
 						NumberSequenceKeypoint.new(1, 0.6),
 					})
-					smear.Transparency = fade(0, 0.15, 0.5, 0.4, 1, 1)
+					smear.Transparency = fade(0, 0.35, 0.5, 0.55, 1, 1)
 					smear.Rotation = NumberRange.new(0, 360)
 					smear.RotSpeed = NumberRange.new(-40, 40)
 					smear.Acceleration = Vector3.new(0, 4, 0)
