@@ -1,0 +1,42 @@
+91900779086800|Energy Punch|GleonoffG|2.00|punch|6|G
+111404240748563|Gut Punch|GleonoffG|1.00|punch|10|G
+98752968282794|Heavy Punch|GleonoffG|1.00|punch|13|G
+139929067012945|Punch 3|GleonoffG|1.00|punch|14|G
+83401611475510|Punch|GleonoffG|2.00|punch|15|G
+83505730897834|Face Punch|GleonoffG|1.00|punch|18|G
+93020690558507|Heavy Distortion Punch 2|GleonoffG|2.00|punch|21|G
+105007260947549|Punch 4|GleonoffG|1.00|punch|22|G
+84985960137681|Punch 2|GleonoffG|1.00|punch|24|G
+113319617978028|punch22|GleonoffG|1.00|punch|26|G
+72326430030417|Punch 6|GleonoffG|1.00|punch|32|G
+81190058537795|Blocked Punch 1|GleonoffG|1.00|punch|33|G
+94646236591817|Heavy Punch|GleonoffG|2.00|punch|35|G
+117945563152606|Punch 5|GleonoffG|1.00|punch|38|G
+130806684872330|Uppercut 1|ElSpeakerCuh|1.00|uppercut|1
+127429272097426|heavy Punch|SillyShippo|2.00|heavy punch|1
+95269360422470|punch launch|LLamentful|1.00|punch launch|1
+128962076005007|anime punch|NinjaRedBuster2|2.00|anime punch|1
+132606549220927|Gravity knockback|StickBugDistraction|1.00|knockback|1
+79899552465132|Body Blow|Tyvantaty|1.00|body blow|1
+109292379605507|launch hit shed|morganou2030|2.00|launch hit|2
+8789851536|Anime critical hit|RiceCultured|2.00|anime hit|2
+105305174628865|JunHit3|roboloc2200|1.00|brutal punch|2
+96899708565334|Ground punch|ThatOneBoiLEL|1.00|ground punch|2
+100623874053653|uppercut_hit|Thunderclad Inc|2.00|uppercut|3
+138931126799112|strong punch|Rouxgyn|2.00|strong punch|3
+138232937818879|Heavy critical impact 1|spinelsnowydoggo|1.00|heavy impact|3
+6417943635|Anime Punch|r0lfu|2.00|anime punch|3
+100731634624363|power up  punch|creeperana0|2.00|power punch|3
+110322184619793|knockdown|bacon_tjhjgn|2.00|body blow|3
+122092682836218|Stun Uppercut|Epicy12312|1.00|uppercut|4
+82235785832022|Heavy_punch_impact_#3-1770242809040|MegaBloxxy|1.00|heavy punch|4
+4766119678|punch_strong|thienbao2109|1.00|strong punch|4
+106274486875719|HitImpact_21|NexusN51|1.00|punch launch|4
+127192183612713|Anime Punch - Sound Effect_[cut_2sec]|A_I30K|2.00|anime punch|4
+18845052483|Anime Bamboo Hit|HuyMC64|1.00|anime hit|4
+81353322063665|Super Punch|eltucu05|2.00|super punch|4
+119858809307757|Glimpse_of_Power_Gut_Punch|Negative1X_X1|2.00|power punch|4
+111116497334458|knockdown v2|bacon_tjhjgn|2.00|body blow|4
+129962372948239|big punch|Valinki33|2.00|big punch|5
+89594750263139|rock_impact_heavy_slam_03|ManicxToast|1.00|heavy impact|5
+139639467201923|anime punch|kennybutters12|2.00|anime punch|5
