@@ -331,3 +331,4 @@ Needed before building: 1, 2, 3, 4, 11. The rest have a default I will follow un
 - Arcs 6 to 13 studs, brighter red (190,40,20), so they curl round the fire. Embers bigger (1.1), 16 of them, longer life.
 - Films: blast_fix1_side_real_speed.mp4 (a held side camera, 20 studs off) and blast_fix1_close.png.
 - Still open: the fire is a rounder dome than the reference's lumpy, taller fire; no scorch; the white floor ring still barely reads on the white plaza (shockwaves stay white).
+- Saved with blast fix 1 in it: place version 1118 (owner's "Yes, save").
