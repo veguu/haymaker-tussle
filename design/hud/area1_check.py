@@ -7,6 +7,11 @@
 # The plates are candy slabs since the owner's "Yes, all four" (design/ui-style-plan.md, 2026-12-11): every plate's box
 # is unchanged, its lip is inside the box, and a 3-unit ink outline is drawn OUTSIDE it on all four sides. The old glass
 # plate's hard shadow dropped 5 px under the box is gone. Every plate is measured with its outline.
+# Added 2026-12-11 on the owner's answer to Q11 ("Design them here"), plan sections 5.9 and 5.10: the OUT card (a slate
+# slab in the state slot: your crossed picture, OUT, a dot and your place to three digits) and the knockout callout
+# (plateless, first in the passing slot: the victim's picture, KO and the name, or KO xN for several in one batch).
+# The slab's lip and outline were checked against the real module: Core/CandyLook.luau:44 (Lip = 5 units) and :47
+# (Outline = 3 units), Ui/Candy.luau:159-163 (the outline is a UIStroke on the lip frame, outside the box).
 # Run:
 #   "C:\Program Files\Blender Foundation\Blender 5.3\5.3\python\bin\python.exe" -I design/hud/area1_check.py > design/hud/area1_check.txt
 #
@@ -143,6 +148,18 @@ QUEST_ONE = "Quest done  \u00b7  claim it at the board"            # QuestServic
 QUEST_MANY = "10 quests done  \u00b7  claim them at the board"     # QuestService.luau:166, at two digits
 AREA_TRAINING, AREA_LOBBY = "TRAINING AREA", "LOBBY AREA"   # hud.src.html:1274, 1319
 ARENA_CLOSING, SPECTATING = "ARENA CLOSING", "SPECTATING"   # hud.src.html:1200, 1319 (both reserved: no live signal)
+
+def ordinal(n):                  # English ordinals: 1st 2nd 3rd 4th, 11th 12th 13th, 21st, 101st, 111th
+    if 10 <= n % 100 <= 20:
+        return "%dth" % n
+    return "%d%s" % (n, {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th"))
+
+OUT_WORD = "OUT"                 # plan 5.9: the card's word; the dot between it and the place is a drawn dot, not a character
+KO_WORD = "KO"                   # plan 5.10: the feed's own verb (plan 5.4)
+WORST_PLACE = max((ordinal(n) for n in range(2, 1000)), key=lambda t: tw(t, 1.0))   # places to three digits (Total has no ceiling)
+WORST_KO_COUNT = "KO x74"        # the count form: at most 74 can go out to one fighter (75 standing)
+CALLOUT_CAP_WIDE = 0.30          # plan 5.10: the callout is at most 30 % of the screen's width on a wide screen
+CALLOUT_CAP_PHONE = 0.50         # and half the safe width on a phone
 
 MAX_STANDING = 75   # 25 players (Round.MaxPlayers) + 50 bots (Admin.MaxBots): RoundService.AdminSpawn, lines 653-680
 MAX_TOTAL = 999     # Total never shrinks in a round and AdminSpawn can be repeated: three digits are measured
@@ -404,20 +421,31 @@ SIGNS = {  # name: (words, plate w, plate h, mock font size, number block, kind)
     "SPECTATING (reserved)": (SPECTATING, 250, 42, 20, None, "state"),
     "PAUSED": ("PAUSED", 200, 42, 20, None, "state"),
     "ENDS IN": ("ENDS IN 15:00", 280, 42, 20, None, "state"),
+    "OUT card": (OUT_WORD, 300, 56, 25, None, "state"),                     # plan 5.9 (its own box: out_card_box)
 }
-ORDER = {"call": 0, "area": 1, "toast": 2}
+CALLOUTS = {  # plan 5.10: name -> the victim's name, or None for the count form (several in one batch)
+    "callout worst name": WIDEST * 20,
+    "callout longest bot": "BOT Granite Junior 2",
+    "callout short name": "Kairo",
+    "callout count": None,
+}
+ORDER = {"callout": -1, "call": 0, "area": 1, "toast": 2}
+def kind_of(name):
+    return "callout" if name in CALLOUTS else SIGNS[name][5]
 PHONE_SIGN = 0.72   # the mock's phone ARENA CLOSING is 216 x 30 against 300 x 42 (hud.src.html:1396)
 
 def shown_signs(names, calling):
     """The sign rule (plan 5.5): one state slot (PAUSED before ENDS IN before SPECTATING) and one passing sign at a
     time, the rest wait their turn; while a big call is up, passing signs wait too."""
-    states = [n for n in names if SIGNS[n][5] == "state"]
-    passing = sorted([n for n in names if SIGNS[n][5] != "state"], key=lambda n: ORDER[SIGNS[n][5]])
+    states = [n for n in names if kind_of(n) == "state"]
+    passing = sorted([n for n in names if kind_of(n) != "state"], key=lambda n: ORDER[kind_of(n)])
     out = []
-    for pick in ("PAUSED", "ENDS IN", "SPECTATING (reserved)"):
+    # the OUT card has the state slot for its three seconds (plan 5.9); PAUSED or ENDS IN returns after it
+    for pick in ("OUT card", "PAUSED", "ENDS IN", "SPECTATING (reserved)"):
         if pick in states:
             out.append(pick)
             break
+    # a callout never waits (plan 5.10): while a big call is up its line goes to the feed instead
     if passing and not calling:
         out.append(passing[0])
     return out
@@ -429,7 +457,77 @@ def two_lines(words):
             best = i
     return [words[:best], words[best + 1:]]
 
+def out_card_box(scene, k, phone):
+    """The OUT card (plan 5.9): a slate slab holding your crossed picture, OUT, a drawn dot and your place, the place
+    1.25 times the word. Game words and numbers: the larger-text setting does not change it."""
+    words, w, h, fs, num, kind = SIGNS["OUT card"]
+    s = (PHONE_SIGN * k) if phone else k
+    em = fs * 1.04 * s
+    floor = EM_FLOOR_PHONE if phone else EM_FLOOR_WIDE
+    if em < floor:
+        s *= floor / em
+        em = floor
+    lip = (5.0 if phone else LIP) * s
+    pic = max(24.0, 0.62 * h * s)                    # your head picture, never under the feed picture's 24 px
+    ph = max(h * s, pic + lip + 6)                   # the picture stands on the face with 3 px above and below
+    em_place = 1.25 * em
+    lean = h * s * 0.42 / 2
+    gap = 8 * s
+    content = pic + gap + tw(OUT_WORD, em) + gap + 0.28 * em + gap + tw(WORST_PLACE, em_place)
+    pw = max(w * s, content + 2 * lean + 20 * s)
+    o = 3.0 * s if phone else 4.5 * s
+    if scene is not None:
+        em_ok(scene, "OUT card", em, floor)
+        if pic < 24.0 - 0.05:
+            scene.fault("OUT card: its picture is %.1f px, under 24" % pic)
+        if CAP * em_place + 4 > ph - lip + 0.5:
+            scene.fault("OUT card: the place (%.0f px tall) does not fit the slab's face (%.0f px)" % (CAP * em_place + 4, ph - lip))
+        plate_fit(scene, "OUT card", content, pw, lean + 10 * s)
+    return pw + 2 * o, ph + 2 * o
+
+def callout_cap(W, sl, sr, phone):
+    return CALLOUT_CAP_PHONE * (W - sl - sr) if phone else CALLOUT_CAP_WIDE * W
+
+def callout_box(scene, name, k, phone, big_text, room):
+    """The knockout callout (plan 5.10): no plate. The victim's crossed picture, KO and the name, fitted as one line
+    like a feed line: it shrinks together to the floor, then a player's name is cut and a bot's is not; where the
+    name cannot be printed the callout is the picture and KO alone and the line stays in the feed. Several victims in
+    one batch: up to four pictures and "KO xN" (the names are in the feed). Returns (w, h, form)."""
+    floor = EM_FLOOR_PHONE if phone else EM_FLOOR_WIDE
+    em_game = max((17 if phone else 30) * k, floor)          # KO is a game word: larger text does not change it
+    pic = max(24.0, (26 if phone else 44) * k)
+    gap = (5 if phone else 8) * k
+    victim = CALLOUTS[name]
+    em_ok(scene, "callout", em_game, floor)
+    if victim is None:
+        words = tw(WORST_KO_COUNT, em_game)
+        for pics in (4, 3, 2, 1):
+            wdt = pics * pic + (pics - 1) * 4 + gap + words
+            if wdt <= room + 0.5:
+                return wdt, max(pic + 6, CAP * em_game + 2 * em_game / 9 + 4), "count form, %d pictures" % pics
+        scene.fault("callout: the count form (%.0f px) does not fit its room (%.0f px)" % (wdt, room))
+        return wdt, pic + 6, "count form"
+    e = em_game * big_text                                   # a name follows the larger-text setting, then shrinks back
+    while True:
+        need = pic + gap + tw(KO_WORD, min(e, em_game)) + gap + tw(victim, e)
+        if need <= room:
+            return need, max(pic + 6, CAP * e + 2 * e / 9 + 4), "whole name at %.1f px" % e
+        if e <= floor:
+            break
+        e = max(floor, e - 0.5)
+    fixed = pic + gap + tw(KO_WORD, floor) + gap
+    if not is_bot(victim):
+        fitted, _ = fit_name(victim, room - fixed, floor, floor)
+        if fitted is not None:
+            return fixed + tw(fitted, floor), pic + 6, "cut to '%s'" % fitted
+    wdt = pic + gap + tw(KO_WORD, em_game)                   # the picture form: the name stays in the feed
+    if wdt > room + 0.5:
+        scene.fault("callout: not even its picture form (%.0f px) fits its room (%.0f px)" % (wdt, room))
+    return wdt, pic + 6, "picture form"
+
 def sign_box(name, k, phone, big_text, room=1e9):
+    if name == "OUT card":
+        return out_card_box(None, k, phone)
     words, w, h, fs, num, kind = SIGNS[name]
     s = (PHONE_SIGN * k) if phone else k
     em = fs * 1.04 * s
@@ -457,9 +555,16 @@ def sign_box(name, k, phone, big_text, room=1e9):
     ph = max(ph, need)                         # a slab is never shorter than its words plus its lip
     return pw + 2 * o, ph + 2 * o
 
-def sign_stack(scene, names, top, k, phone, cx, half_room, big_text):
+def sign_stack(scene, names, top, k, phone, cx, half_room, big_text, cap=1e9):
     y = top + (3 if phone else 10 * k)
     for i, name in enumerate(names):
+        if name in CALLOUTS:
+            pw, ph, form = callout_box(scene, name, k, phone, big_text, min(cap, 2 * half_room))
+            scene.add("%s (%s, slot %d)" % (name, form, i + 1), cx - pw / 2, y, cx + pw / 2, y + ph)
+            y += ph + (3 if phone else 9 * k)
+            continue
+        if name == "OUT card":
+            out_card_box(scene, k, phone)
         pw, ph = sign_box(name, k, phone, big_text, 2 * half_room)
         if pw / 2 > half_room + 0.5:
             scene.fault("sign '%s' (%.0f px) is wider than its room (%.0f px)" % (name, pw, 2 * half_room))
@@ -645,11 +750,12 @@ def build(screen, buttons, staff, big_text, sit):
     if phone and top > TOPBAR + 0.5 and len(signs) > 1:
         # On a phone whose top piece stands under the bar there is one sign slot, not two (plan 5.5): the passing
         # sign has it for its short life and the state sign steps aside, then returns.
-        signs = signs[-1:]
-    sign_stack(sc, signs, top, k, phone, cx, half_room, big_text)
+        # The OUT card is the exception (plan 5.9): it keeps the one slot for its three seconds and the passing sign waits.
+        signs = signs[:1] if signs[0] == "OUT card" else signs[-1:]
+    sign_stack(sc, signs, top, k, phone, cx, half_room, big_text, callout_cap(W, sl, sr, phone))
     state_bottom = top
     for r in sc.rects:
-        if r[0].startswith(("sign 'PAUSED'", "sign 'ENDS IN'", "sign 'SPECTATING")):
+        if r[0].startswith(("sign 'PAUSED'", "sign 'ENDS IN'", "sign 'SPECTATING", "sign 'OUT card'")):
             state_bottom = max(state_bottom, r[4])
 
     # --- the big pieces, in the band between the top pieces and your fighter's head
@@ -718,7 +824,8 @@ def build(screen, buttons, staff, big_text, sit):
         elif chat_open:
             feed_pictures(sc, min(4, len(sit["feed"])), W - sr - 10, TOPBAR + 8, pic, em_pic, EM_FLOOR_WIDE)
         else:
-            reserve = max(widest_sign(k, False, big_text) / 2, call_half) + 16 * k
+            # the feed's edge is settled once: short of the widest sign, of the callout's widest and of a big call
+            reserve = max(widest_sign(k, False, big_text) / 2, callout_cap(W, sl, sr, False) / 2, call_half) + 16 * k
             feed_wide(sc, sit["feed"], k, feed_x1, ftop, feed_x1 - (W / 2 + reserve), big_text)
     check(sc, W, H, sl, sr, sb)
     return sc
@@ -795,6 +902,27 @@ def situations(touch):
                                   ["ARENA CLOSING (reserved)"], ["SPECTATING (reserved)"]]
                     if last:
                         sign_sets.append(["ENDS IN", last, "PAUSED"])
+                # The OUT card (plan 5.9): on your own screen for three seconds from the batch that took you out, so
+                # at every count that can be left standing, alone, with the call your own out caused, with an area
+                # sign or the AFK note (you are in the lobby by then), and under a held or limited round.
+                if you == "knocked out":
+                    sign_sets += [["OUT card"], ["OUT card", "LOBBY AREA"], ["OUT card", "TRAINING AREA"], ["OUT card", "AFK on"]]
+                    if last:
+                        sign_sets += [["OUT card", last], ["OUT card", last, "AFK on", "LOBBY AREA"]]
+                    if n in EDGES:
+                        sign_sets += [["OUT card", "PAUSED"], ["OUT card", "ENDS IN", "PAUSED"]]
+                        if last:
+                            sign_sets.append(["OUT card", "ENDS IN", last, "PAUSED"])
+                # The knockout callout (plan 5.10): only for a fighter still standing (two or more stand, or the round
+                # would be over), with each worst string, alone, with the call the same batch caused queued behind
+                # it, and under a state sign.
+                if you == "fighter" and n >= 2:
+                    for c in CALLOUTS:
+                        sign_sets.append([c])
+                        if last:
+                            sign_sets.append([c, last])
+                        if n in EDGES:
+                            sign_sets += [[c, "PAUSED"], [c, "ENDS IN"]]
                 for signs in sign_sets:
                     for fname in (FEEDS.keys() if n in EDGES else ("no feed", "feed 4 worst")):
                         for chat in (chats if n in EDGES else [False]):
@@ -807,6 +935,10 @@ def situations(touch):
     for you in ("fighter",) + watchers:
         for fname in FEEDS:
             sets = [[], ["PAUSED"]] if you == "fighter" else [[], ["AFK on"], ["TRAINING AREA"], ["PAUSED"], ["PAUSED", "quest note"], ["quest note"]]
+            if you == "knocked out":     # you went out in the deciding batch: the card is up through the hold and the call
+                sets += [["OUT card"], ["OUT card", "PAUSED"], ["OUT card", "quest note"], ["OUT card", "AFK on"], ["OUT card", "TRAINING AREA"]]
+            if you == "fighter":         # an admin's limit or stop ended it with you standing and a credit in the last batch;
+                sets += [[c] for c in CALLOUTS] + [[c, "PAUSED"] for c in CALLOUTS]   # with a winner call it is not shown (5.10)
             for signs in sets:
                 for chat in chats:
                     tail = ", chat open" if chat else ""
@@ -923,7 +1055,7 @@ def main():
             continue
         k = scale_wide(W, H)
         em = max(19.8 * k, EM_FLOOR_WIDE)
-        room = (W - 28 * k) - (W / 2 + widest_sign(k, False, 1.0) / 2 + 16 * k)
+        room = (W - 28 * k) - (W / 2 + max(widest_sign(k, False, 1.0), callout_cap(W, sl, sr, False)) / 2 + 16 * k)
         gap = 5 * k
         def show(a, b, e0):
             got = fit_line(a, "KO", b, room, e0, gap)
@@ -947,6 +1079,24 @@ def main():
             r = [x for x in sc.rects if x[0] == "winner call"][0]
             print("  %s, text x%.1f: winner call %.0f x %.0f px, %s" % (
                 name, bt, r[3] - r[1], r[4] - r[2], "the name whole" if not sc.faults else "; ".join(sc.faults)))
+    print()
+    print("THE OUT CARD AND THE KNOCKOUT CALLOUT (Roblox's buttons at 164 px, 6 standing after the batch; the worst place is '%s'):" % WORST_PLACE)
+    for screen in SCREENS:
+        name, W, H, touch, sl, sr, sb = screen
+        print("  %s" % name)
+        for who in (False, True):
+            for bt in (1.0, 1.3):
+                sit = dict(label="report", you="knocked out", piece="row", n=6, names=[], signs=["OUT card"], feed=[], phase="Fighting")
+                sc = build(screen, 164, who, bt, sit)
+                r = [x for x in sc.rects if x[0].startswith("sign 'OUT card'")][0]
+                line = ["OUT card %.0f x %.0f px (%.1f %% of the height), y %.0f-%.0f" % (
+                    r[3] - r[1], r[4] - r[2], 100 * (r[4] - r[2]) / H, r[2], r[4])]
+                for c in CALLOUTS:
+                    sit = dict(label="report", you="fighter", piece="row", n=6, names=[], signs=[c], feed=[], phase="Fighting")
+                    sc = build(screen, 164, who, bt, sit)
+                    r = [x for x in sc.rects if x[0].startswith("callout")][0]
+                    line.append("%s: %.0f x %.0f px" % (r[0].replace(", slot 1", ""), r[3] - r[1], r[4] - r[2]))
+                print("      %s, text x%.1f: %s" % ("staff" if who else "player", bt, "; ".join(line)))
     print()
     print("THE BIG PIECES (a player, Roblox's buttons at 164 px, 25 standing):")
     for screen in SCREENS:

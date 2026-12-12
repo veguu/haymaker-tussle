@@ -1,8 +1,8 @@
 # HUD area 1: the round's information. Design plan (fourth attempt, written fresh 2026-12-11; fixed in place 2026-12-11 on the owner's word, "Fix it")
 
 Nothing in this plan is built. It is for the owner's review. The layout proof that goes with it is
-`design/hud/area1_check.py`, and its output is `design/hud/area1_check.txt` (rerun after the fixes of 2026-12-11:
-1,596,420 situations, 0 faults).
+`design/hud/area1_check.py`, and its output is `design/hud/area1_check.txt` (rerun 2026-12-11 with the OUT card and
+the knockout callout of sections 5.9 and 5.10 in it: 2,043,828 situations, 0 faults).
 
 ## 1. What this plan is, and what it rests on
 
@@ -18,7 +18,9 @@ clear.
 12: the mock's colours (so my purple for LAST ONE is gone, section 5.1); Roblox's player list off during a round;
 upright lettering, with only 3-2-1 and TUSSLE! as leaned images (section 3); every bot name printed whole, "BOT "
 included (section 5.3); when a bot's portrait is made and what stands in for it (section 5.3); who sees what
-(section 5.8, new); the countdown's "one thin ink outline" (section 5.6); and the proof rerun (section 8).
+(section 5.8, new); the countdown's "one thin ink outline" (section 5.6); and the proof rerun (section 8). Added
+after that, on his answer to Q11 ("Design them here"): the OUT card (section 5.9) and the knockout callout (section
+5.10), with the shared module `Ui/Candy` now read from its real code (section 5.1).
 
 **And a later decision the same day, which wins where the two clash.** The owner said "Yes, all four" to
 `design/ui-style-plan.md` (its line 3 and section 9): the fight HUD keeps its poster layout, and takes the menus'
@@ -136,9 +138,12 @@ the ink stroke already around each letter (the menus' look: Lilita One, white, a
 out from the sheet using the font's real spacing table, which the same Blender step writes out as a Luau table.
 Every game word in area 1 (NEXT ROUND, STANDING, KO, WINS!, the numbers on plates) and every name made of sheet
 characters is then real Lilita One with its ink stroke, at any size, on every device. The menus' shared module
-`src/client/Ui/Candy.luau` is to offer "outlined text"; it is being built in another session and I have not seen
-its API. If it turns out to draw Lilita One some other way that works in Roblox, area 1 uses that and drops its own
-module; a plain FontFace cannot be it, for the reason above. A display name can
+`src/client/Ui/Candy.luau` now exists (commit cfc7a1e, read 2026-12-11). Its outlined text is `Candy.words(parent,
+name, size)` (lines 101-117): a TextLabel in `Candy.DisplayFamily`, white, with an ink UIStroke of
+`CandyLook.stroke(size)`, a ninth of the size and never under 1.5 (`Core/CandyLook.luau:84-86`). It does not draw
+Lilita One: its header says so (lines 21-23), and `Candy.DisplayFamily` is Roblox's Fredoka One for now (line 35),
+"the one place to change" once the letter sheet exists. So area 1 still needs `Ui/SpriteText`, and when it is built
+the menus can switch to it in that one place. A display name can
 hold characters the sheet does not have; such a name is drawn in a Roblox font (the fallback below), upright, with a
 UIStroke outline. The difference is small at name size (13 to 20 px) and only on those names.
 
@@ -236,6 +241,12 @@ streaming can remove. So the plan asks for one addition, taken from `research.md
 - RingOut gains three arguments after the three it has: the victim's seat, the attacker's seat or nil, and the batch
   number. Old readers ignore them.
 - Winner stays as it is, and a new attribute WinnerSeat (0 for none) is set with it.
+- Added with the OUT card (section 5.9), one attribute more than Q2 named: each seat carries Place, 0 while the
+  fighter stands and their place once their out is settled (the larger of 2 and the standing count after their
+  batch plus one, the same for everyone in the batch), set before Out. `Core/Round` gains the pure rule and its
+  spec.
+- Found while reading the credit rule for the callout (section 5.10): `NoteHit` should ignore a victim who is no
+  longer standing, so a hit on a body already noted out cannot wipe the real hitter's credit. A fix with a spec.
 - The attacker's credit is captured when the hit lands (the hit note), so a credited attacker who leaves before the
   batch settles is still named.
 
@@ -282,14 +293,35 @@ is 27.7), and a knockout tab is never smaller than 20 px. When a floor and the s
 piece takes more room, which is why some rows drop under the bar on small windows.
 
 **The plate is a candy slab.** Every piece that has a background is drawn as the menus' slab, by the shared module
-`src/client/Ui/Candy.luau` (panel, slab, pill, toggle, outlined text). Another session is building that module as
-this is written; I have not seen its API, so no call is named here and the build reads the module first. What a
-slab is, from `design/ui-style-plan.md` section 3: two frames, a lip in the darker shade of the plate's colour at
-the plate's full height, and a face on top of it 5 units shorter, so 5 units of lip show under the face (units are
-at 1280 by 720: 7.5 px on the 1920 stage); the face carries a top-to-bottom gradient from the lit colour to the
-base colour and a thin white shine along its top edge; round the whole runs a 3-unit ink outline (4.5 px on the
-stage); the corners are round (this plan keeps the poster's radius of 14 on the stage). It is made of Roblox's own
-corner, stroke and gradient objects: no picture and no upload.
+`src/client/Ui/Candy.luau` (commit cfc7a1e; read 2026-12-11, with its rules in `src/shared/Core/CandyLook.luau`).
+The call is `Candy.slab(parent, name, size, job, button)` (`Candy.luau:146-241`), which returns the slab's `gui`
+(place and size this), its `face` (content goes here), its `outline`, `set(job, locked?)` and `mark(colour?,
+thickness?)`. What it builds, read from the code: a lip frame at the plate's full size in the job's darker tone
+(lines 159-162); a face on top of it `CandyLook.Lip` = 5 units shorter (line 168; `CandyLook.luau:44`), so 5 units
+of lip show under the face (units are at 1280 by 720: 7.5 px on the 1920 stage); the face carries a top-to-bottom
+gradient from the job's lit tone to its base tone (lines 171-173, 198) and a 3-unit white shine along its top edge
+that fades at both ends (lines 176-191); round the lip runs an ink UIStroke of `CandyLook.Outline` = 3 units (line
+163; `CandyLook.luau:47`), drawn outside the box (4.5 px on the stage); the corners are `CandyLook.Corner` = 14
+units (`CandyLook.luau:49`; 21 px on the stage, rounder than the poster's 14 px, and area 1 takes the module's
+figure so the family matches). It is made of Roblox's own corner, stroke and gradient objects: no picture and no
+upload. The lip and the outline are exactly the two figures the proof already measured with, so no plate's size
+changes (section 8).
+
+Three things the real module settles or leaves open. **It can make a plate that is not a button:** with `button`
+false the slab is a plain Frame with `Active` off and none of the pointer handlers (lines 153-155 and 208-226), so
+it neither grows under the pointer nor sinks; every area 1 plate is built that way. **Sizes are in units, not
+scaled:** the module sets sizes in plain pixels, so area 1 puts its slabs under one UIScale of its own (the scale
+rule above times 1.5 on wide screens, times 1 on a phone), which is what makes the outline 4.5 px on the stage and
+3 px on the phone page as the proof has them; each slab also carries its own UIScale for the pointer's grow (line
+156), which area 1 leaves alone. I could not check without Studio whether a UIStroke's thickness follows a UIScale
+above it; if it does not, area 1 sets it itself with the slab's own `mark(nil, thickness)` (lines 236-239), which
+exists for exactly that. **There is no purple and no teal job.** The jobs are go, no, menu, money and
+plain (`CandyLook.Jobs`, `CandyLook.luau:26-32`; plain is the slate), and `CandyLook.tones` stops with an error on
+any other name (line 56). The purple of the round's facts and the teal of the training sign therefore need two
+more entries in `CandyLook.Jobs`, each with its three tones (lit, base, lip), and a line in its spec; that file
+belongs to the menus' session, so it is a request to that session and a small edit at build step 6, not something
+area 1 paints over by hand. The slab also has no diagonal band (only `Candy.panel` has one, lines 267-281), so the
+drifting band below is a child area 1 adds to the slab's `face`.
 
 What the poster layout keeps: every plate stands where it stood and its box is the size it was. The lip is inside
 the box and the words are centred on the face above it. The outline is outside the box on all four sides, where the
@@ -329,15 +361,15 @@ job colours are the game's (`Shared/Tokens`); the others are the mock's.
 | Colour | Its one meaning in area 1 | Where |
 |---|---|---|
 | White lettering with an ink stroke | words and numbers | everywhere |
-| A WHITE EDGE around a picture | this one is YOU | your head or card in the row, your picture in the phone feed |
+| A WHITE EDGE around a picture | this one is YOU | your head or card in the row, your picture in the phone feed, your picture on the OUT card (5.9) |
 | A white tab with an ink number | a count of knockouts | the tab on a head, and nowhere else |
-| Red, stop.400 #F0525A | no: this fighter is OUT | the cross on a picture, and nothing else |
+| Red, stop.400 #F0525A | no: this fighter is OUT | the cross on a picture, and nothing else: in the row, on your own picture on the OUT card (5.9), on the picture of the fighter you knocked out in the callout (5.10) |
 | Gold, gold.400 #FFD23F | a prize: first place so far | the crown, and nothing else |
 | Green, go.400 #2EC27E | go | TUSSLE!'s block shadow, and nothing else |
 | Orange #ffb46e | the word FELL | feed lettering |
 | Pale cyan #9be8ee | the word LEFT | feed lettering |
 | Purple slab #A63CD6 | a fact about the round (the clock, the count, the last ones, which area) | NEXT ROUND, N / T STANDING, FINAL TWO, LAST ONE, 5 LEFT, 4 LEFT, 3 LEFT, FINAL 2, LOBBY AREA |
-| Slate slab | quiet, nothing to do | ROUND OVER, notes, PAUSED, ENDS IN, SPECTATING, the "+N" tab, the BOT mark on a feed picture |
+| Slate slab | quiet, nothing to do | ROUND OVER, notes, PAUSED, ENDS IN, SPECTATING, the OUT card (5.9), the "+N" tab, the BOT mark on a feed picture |
 | Teal slab #1FCFC0 | the training area | TRAINING AREA |
 | Grey (no hue) | a picture that is not live | an out fighter's greyed picture, the silhouette that stands in for a missing picture |
 | Ink | no meaning: outline, stroke and lip shadow | every outline and stroke |
@@ -425,9 +457,12 @@ names on cards and in the feed) by up to 1.3 times; game words and numbers keep 
 a name a letter: a name it has enlarged shrinks back, as far as the 13 px floor, before anything is cut. The proof runs every situation at 1.0 and at 1.3.
 
 **Unsure.** How the drifting band and the shine cost on a low-end phone with every plate on screen (the worst case
-is five cards plus a strip). What `Ui/Candy` actually offers and whether it can make a slab that does not answer the
-pointer. Whether the drifting band reads as texture or as noise on a small plate. All are checks for the build and
-the Studio visit.
+is five cards plus a strip). Whether the drifting band reads as texture or as noise on a small plate. Whether the
+plain job's light slate (`CandyLook.luau:31`, base #B9C4D8) is quiet enough behind white words with an ink stroke,
+or whether area 1's quiet plates want a darker slate: a look for the Studio visit. `Candy.words` cuts a string
+that does not fit with Roblox's own "..." (`TextTruncate.AtEnd`, `Candy.luau:107`); area 1 fits and cuts names by
+its own name rule before the label ever sees them, so that never fires. All are checks for the build and the
+Studio visit.
 
 **Acceptance.** In a Studio screenshot at 1920 by 1080 placed beside a menu button from the restyled menus, an area 1
 plate reads as the same family: the same lip, lit face, ink outline, corner and lettering; and placed over the
@@ -630,12 +665,16 @@ with whole bot names that rule cut "BOT Granite Junior 2" beside a three-letter 
 is fitted as one:** if the whole line does not fit, the whole line shrinks together, half a pixel at a time, to the
 13 px floor. If it still does not fit, a bot's name keeps every letter and a player's name is cut into what is
 left (when both are players, the shorter takes what it needs and the longer the rest). If a bot's name alone would
-not fit, or a player's name would be cut under three letters, that line is drawn in the picture form. The proof's numbers on a player's
-screen: a line has 468 px on 1280 by 720, 423 px in the 1190 by 536 window, 340 px on the tablet and 745 px on 1920
-by 1080. The two longest bot names in one line ("BOT Granite Junior 2 KO BOT Champ Junior 2") need 310 px at full
-size on the three smaller screens and 388 px on 1920, so every line between bots prints whole at full size on every
-screen, and whole at larger text too (on the tablet it shrinks from 20.6 to 17.1 px to do it). Two twenty-W names
-shrink to 13 px and are then cut. Where a staff readout or a big call squeezes the room further, a line with a bot
+not fit, or a player's name would be cut under three letters, that line is drawn in the picture form. The feed's
+edge is settled once and never moves: it also stays 16 px short of the widest the knockout callout may ever be
+(30 % of the screen's width, section 5.10), so a callout arriving beside a full feed moves nothing. That took room
+from the feed, and the numbers here are the new ones. The proof's numbers on a player's
+screen: a line has 413 px on 1280 by 720 (it had 468 before the callout), 381 px in the 1190 by 536 window (423),
+323 px on the tablet (340) and 628 px on 1920 by 1080 (745). The two longest bot names in one line ("BOT Granite
+Junior 2 KO BOT Champ Junior 2") need 310 px at full size on the three smaller screens and 388 px on 1920, so every
+line between bots still prints whole at full size on every screen, and whole at larger text too (to do it the line
+shrinks from 20.6 px to 16.1 on the tablet and to 19.1 in the short window). Two twenty-W names shrink to 13 px
+and are then cut on the three smaller screens; on 1920 by 1080 they print whole at 15.3 px. Where a staff readout or a big call squeezes the room further, a line with a bot
 in it goes to the picture form rather than lose a letter.
 
 **The picture form (phones always; elsewhere as the fallback).** Two small head pictures with the verb between them:
@@ -648,6 +687,11 @@ behind the map fade), because that is when Roblox's player list comes back to th
 screen together.
 
 **Preserve.** Lettering only. The mock's three verb colours. No kit colours. Pictures on phones.
+
+**Your own knockouts.** While the knockout callout of section 5.10 is naming a fighter you knocked out, that line is
+not also added to your feed: the callout is that line, moved to the middle of your screen. Everyone else's feed has
+it as usual, and so does yours whenever the callout cannot show or cannot print the name (section 5.10 gives the
+cases). A name is on your screen once.
 
 **Needs.** RingOut's added seat and batch arguments, and the Fighters folder for pictures. The connection to RingOut
 is made as soon as HT_RoundState appears (watching for it to be added, not waiting ten seconds for it), before
@@ -678,6 +722,12 @@ and four signs stacked failed there. One more rule came from the slab look: each
 pixels, and on the notched phone, with the top piece under the bar, a state sign and a call under it reached the
 fighter by 2 px. So on a phone whose top piece stands under the bar there is ONE slot: a passing sign has it for
 its short life, and the state sign (PAUSED, ENDS IN) steps aside and comes back when the passing sign has gone.
+
+Two personal pieces use these same slots and are designed in their own sections. The OUT card (5.9) takes the STATE
+slot for three seconds when you are knocked out, ahead of PAUSED and ENDS IN, which return after it; on a
+one-slot phone it keeps the slot for its whole life and a passing sign waits. The knockout callout (5.10) is a
+PASSING sign and goes first in the order, ahead of a last-player call; it never waits, and when it cannot show at
+once its line simply stays in the feed.
 
 **The last-player calls.** A banner with the number in a block at its left end: "5 LEFT", "4 LEFT", "3 LEFT"
 (300 by 50 on the stage, 25 px letters, the number 1.25 times that), then "FINAL 2" (320 by 50), all on purple
@@ -908,12 +958,18 @@ The table repeats that, piece by piece.
 | Viewer (what marks them) | Intermission | Starting | The TUSSLE! moment | Fighting | RoundOver |
 |---|---|---|---|---|---|
 | Held fighter (HT_InRound, own body HT_RoundHold) | not a fighter yet | row; 3, 2, 1; PAUSED on a held start; no strip; list off | becomes the next row | - | - |
-| Fighter in the fight (HT_InRound, no hold) | - | - | row; TUSSLE!; feed (leavers' lines) | row with your white edge; feed; last-player calls; PAUSED, ENDS IN | row hold; "YOU WIN!" if you won, else the winner call or ROUND OVER |
-| Knocked-out watcher (HT_Eliminated, HT_InLobby) | - | - | no word | row (your head gone); feed, your own line reads YOU; calls; state signs; area signs; no AFK note until the round ends | row hold; winner call or ROUND OVER |
+| Fighter in the fight (HT_InRound, no hold) | - | - | row; TUSSLE!; feed (leavers' lines); a knockout credited to you in this moment stays a feed line, no callout | row with your white edge; feed; last-player calls; PAUSED, ENDS IN; the knockout callout (5.10) for 2 s each time a batch credits you, first in the passing slot, in place of that line in your feed | row hold; "YOU WIN!" if you won (it stands for the deciding knockout: no callout), else the winner call or ROUND OVER; a callout only when the round ended with no winner and the last batch credited you |
+| Knocked-out watcher (HT_Eliminated, HT_InLobby) | - | - | no word; the OUT card (5.9) if your out was settled as the fight began (you reset or died in the count) | the OUT card (5.9) in the state slot for 3 s from the batch that took you out, then never again this round; row (your head gone); feed, your own line reads YOU; a knockout credited to you after you are out is a feed line, no callout; calls; state signs; area signs; no AFK note until the round ends | the OUT card if the deciding batch took you out, above the winner call; row hold; winner call or ROUND OVER |
 | AFK player (HT_AFK, HT_InLobby) | strip; PAUSED; area signs; AFK note; list on | row; no numbers; area signs; AFK note; list off | no word | row; feed; calls; state signs; area signs; AFK note | row hold; winner call or ROUND OVER |
 | Lobby player, not playing (HT_InLobby only) | strip; PAUSED; area signs; AFK note; list on | row; no numbers; area signs; AFK note; list off | no word | row; feed; calls; state signs; area signs; AFK note | row hold; winner call or ROUND OVER |
-| Late joiner (as a lobby player, RingOuts missed) | as a lobby player | row from the Fighters folder; no numbers | no word | row and counts from the Fighters folder; the feed starts empty; no call for a count already passed; state signs if the state still holds | winner call or ROUND OVER if WinnerSeat is set when they arrive and less than 3.8 s of RoundOver have passed; else ROUND OVER |
+| Late joiner (as a lobby player, RingOuts missed) | as a lobby player | row from the Fighters folder; no numbers | no word | row and counts from the Fighters folder; the feed starts empty; no call for a count already passed; state signs if the state still holds; never an OUT card or a callout (they hold no seat) | winner call or ROUND OVER if WinnerSeat is set when they arrive and less than 3.8 s of RoundOver have passed; else ROUND OVER |
 | Staff (HT_Admin or Studio) | as their kind above, plus readouts | the same | the same; a narrower TUSSLE! on small screens | the same | the same |
+
+The two personal pieces follow the same marks. The OUT card is shown to the one player whose own seat in the
+Fighters folder has just been marked out, which is the same moment the server sets their HT_Eliminated
+(`RoundService.luau:351`); AFK players, lobby players and late joiners hold no seat and never see one. The callout
+is shown only to a player who still has HT_InRound when a batch credits their seat; once they are out themselves,
+a credit that arrives late is an ordinary feed line with YOU in it.
 
 Three rules fall out of the table and the rest of the plan now agrees with them. The numbers and TUSSLE! are keyed
 to HT_InRound and the hold, never to the phase alone. "LOBBY AREA" needs HT_InLobby to be true at the moment
@@ -927,6 +983,338 @@ they may switch it in the lobby mid-round); I kept it because it answers their o
 **Acceptance.** With two clients in one play test, one fighting and one in the lobby: at the round's start only the
 fighter's screen shows 3, 2, 1 and TUSSLE!, both show the row, and both lose Roblox's player list at the same moment
 and get it back when the lobby clock returns.
+
+### 5.9 The OUT card
+
+**Based on:** the owner's answer to Q11, 2026-12-11: "Design them here", and his example of the words, "OUT · 7th".
+`research.md` for the need: Arsenal ends on "You placed: 1st!" under its podium (line 209), Murder Mystery 2 shows
+only the local player's own result (line 222), and the finding at line 211 reads them as "one fact first ... then
+the detail, including the local player's own place" and leaves a personal line "for the owner to decide"; the older
+`design/hud-plan.md` (line 487) also planned a sign "once, when you are knocked out". The mock draws no such card:
+I searched `hud.src.html` for it and found only the out sequence of a head in the row (line 1305), which this card
+reuses. The server's rules are read from `RoundService.luau`, `Core/Round.luau` and `RewardService.luau` on
+2026-12-11 and cited line by line below. The place rule, the card's contents, its slot, its timing and its colours
+are mine.
+
+**What is missing now.** When you are knocked out today the only thing that happens to you is that you are set down
+in the lobby (`RoundService.luau:352-354`). With the rest of this plan built, your head in the row is crossed and
+sinks and a feed line reads "NAME KO YOU", both of which look exactly like anyone else's out and both of which are
+gone within a second or six. Nothing says "that was you, you are out of this round" and nothing says how far you
+got. And the server never publishes a place at all: there is no place order anywhere in `RoundService`, only who
+is standing (`standing`, line 70) and who is waiting for the batch (`outs`, line 71). You can tell by being knocked
+off third from last in a round of 25: nothing tells you that you came third.
+
+**How the place is worked out, with the real tie rules.** The facts first. A fighter is noted out the moment the
+server sees them under the line, past the play area, dead, reset or gone (`checkOuts`, lines 373-401), but nothing
+is settled then: outs wait in `outs` until half a second after the first of them (`Round.batchDue`, `Round.luau:
+136-138`; `EliminationBatchSeconds = 0.5`, `GameConfig.luau:236`), and then `settleOuts` (lines 333-362) takes every
+one of them out of `standing` in one pass, in no fixed order (it walks a table keyed by the body), and only after
+the whole pass does it ask how many stand (`Round.settle(countStanding(), ...)`, lines 408 and 504). The game
+already treats one batch as one moment: its own rule is "if a batch takes everyone who was left, nobody wins"
+(`Round.luau:7-8`). So the batch is the tie, and the place rule follows the game's own:
+
+- **Your place is one more than the number of fighters still standing when your batch has been settled.** Seven
+  stand, you alone go out: six outlasted you, you are 7th. Bots are fighters and count like anyone, as they do in
+  the row and in Alive.
+- **Everyone who goes out in the same batch shares the same place, the better one.** Seven stand and three go out
+  together: four outlasted all three, so all three are 5th, and nobody is 6th or 7th in that round. This is the
+  ordinary way a tie is ranked (two runners who tie for second are both second and nobody is third), and it is the
+  only fair one here, because the server does not settle outs in the order they happened. I did not rank inside a
+  batch by the stored moment of each out (`out.at`, line 368): two fighters punched off the same edge by the same
+  hit would be split by which body the server's loop happened to look at first that frame.
+- **Nobody is 1st unless the server names a winner.** When a batch takes everyone who was left, nobody stands and
+  the rule above would call them all 1st, but the server says of exactly that case that nobody wins. So a place is
+  never better than 2nd on a card: the last fighters out together are all 2nd, and first place stays empty. In one
+  line of code: the place is the larger of 2 and the standing count plus one.
+- **A fighter who leaves the game, dies or resets takes a place like anyone.** Their out goes through the same
+  batch (`noteOut(model, true)`, lines 388-390 and 730-736) and lowers the standing count for everyone who goes
+  out after them. A player who quit when 20 stood was 20th, whether or not anyone is there to read it. Someone who
+  died or reset is still in the server, is out with the cause "left" and sees their card with their place.
+- **Bots fighting on change nothing for you.** By the owner's answer to Q13 the bots fight on after the last
+  player is out (section 5.7). Your place was fixed by your own batch: if three bots still stood, you were 4th,
+  and you stay 4th while they finish.
+- **A fighter still standing when an admin's time limit or stop ends the round has no place and no card.** They
+  were never out (`AdminStop` and the time limit settle whoever is already waiting and then call `finishRound(nil)`,
+  lines 498-501 and 587-590). Those who were waiting in that last batch get their places in the ordinary way.
+- **One staff-only oddity, said plainly.** An admin can add bots to a round in progress (`AdminSpawn`, lines
+  653-680), which raises the standing count. So in such a round a later out can carry a worse number than an
+  earlier one (out at 5th, then three bots are added, then the next one out is 7th). Each card is true when it is
+  shown and it is gone three seconds later, so nothing on screen contradicts itself; and it is why the card prints
+  the place alone and not "7th of 25": Total moves (it has no ceiling, section 4) and the shared places leave gaps.
+
+The place is worked out by the server, once, and published; the client never counts. A client that counted Alive
+itself could read it between two of the batch's changes arriving (the order in which attributes and the RingOut
+events reach a client is one of the things I could not check, section 13), and a wrong place shown for a second is
+worse than none.
+
+**What the card is, part by part.** One slate candy slab (`Candy.slab` with the plain job and `button` false,
+section 5.1), standing in the STATE slot of section 5.5: centred, directly under the top piece. On the 1920 by
+1080 stage it is 300 by 56, the height of the strip's plates, which is 5.2 % of the screen's height, or 6.0 % with
+its ink outline; it widens if a place ever needs more room and the proof measures it with the widest three-digit
+place there is, "402nd". With their outlines the proof's cards are 309 by 65 px on 1920 by 1080, 247 by 52 on
+1280 by 720, on the tablet and in the 1190 by 536 window, 198 by 40 on the small phone and 220 by 45 on the notched
+one.
+
+On it, from the left: **your own head picture**, the same head shot the row uses, with the WHITE EDGE that means
+YOU, turned grey and darkened to 72 % and crossed with the game's red cross: it is your head from the row, in the
+same state the row has just shown it in, so the card needs no word for "you". It is 62 % of the card's height
+(34.7 px on the stage) and never under 24 px, the feed picture's size. Then the word **OUT**, white with the ink
+stroke, in 26 px letters on the stage (never under 13 px, 12 on a phone). Then **a small round dot**, white with
+an ink ring, a drawn dot and not a character: the owner's example has "·" between the two, and that character is
+not among the 95 on the letter sheet (section 3). Then **the place**, "7th", in letters 1.25 times the word's, the
+same step by which a last-player call's number is bigger than its word: a number with its English ending in small
+letters (1st does not occur; 2nd, 3rd, 4th; 11th, 12th and 13th; 21st, 22nd, 23rd; 101st; 111th). Exactly as
+built, the card reads: picture, "OUT", dot, "7th". A bot never sees a card and no name is printed on it, so the
+name rule has nothing to do here. The larger-text setting does not change it: these are game words and a number.
+
+**Colour by job.** Slate, because slate is the quiet colour and from this moment you have nothing to do but watch;
+the white edge because the picture is you; the red cross because red's one meaning in area 1 is "this fighter is
+OUT", and the cross on a picture stays the only red there is. The card itself is not red: a whole red plate would
+be a second red thing, and the owner has already called a red look for the last five "overdoing it". No gold, on
+any place: gold is money and prizes only, and a place pays nothing. I checked: a round pays for playing, for hits,
+for ring-outs and for the win, and nothing for where you came (`Core/Payout.luau:40-63`; `Config/Abilities.luau:
+67-74`). So 2nd and 3rd get no medal colour, and the place is plain white lettering like every number. The choice
+of slate over red is question Q16.
+
+**Motion, beat by beat, from the frame your seat is marked out.** At 0.0 the card slams in on the spring that
+overshoots 14 %, over 0.30 s, like a banner (section 5.1); your picture arrives already grey. In the same frame,
+above it, your head in the row starts its own out sequence (section 5.3), so the head that greys in the row and
+the grey head on the card are seen as the same thing. At 0.30, as the card lands, the cross is drawn over the
+picture, the first bar in 0.12 s and the second 0.10 s later, the row's own timing. At 0.45 the place pops once,
+to 1.25 times and back over 0.32 s, the knockout tab's pop. Then it stands still. At 3.0 s it leaves over 0.26 s,
+sinking a little and fading, and it does not come back in that round. Three seconds is inside the two to four the
+vault gives a banner (`05 UI and UX/Notification and Toast Systems.md`, line 32) and close to the 3.3 s RIVALS
+gives its personal line (`research.md:182`); the card has two things to read and one of them matters to you, so I
+did not make it shorter. With Reduced Motion on it fades in over 0.12 s with its cross already drawn, and fades
+out.
+
+**Sound and haptic.** The card has no sound of its own, and that is a decision, not a gap. The ring-out call is
+already agreed and already built: one flat sound, heard by everyone, "the one who was rung out" included, once for
+the batch (`design/sound_ringout_plan.md`, lines 35-38, agreed 2026-12-11; `Core/RingOutCall.luau`;
+`RingOutSoundController.luau`). It plays on the very batch that puts the card up, so the card lands on the round's
+biggest sound, and a second sound for "you are out" on the same beat would be two sounds for one event, which the
+owner's sound rules forbid. When you are out because you died, reset or left, the call does not play (it plays
+nothing for "left", `RingOutCall.luau:13-17`) and the card arrives in silence, which fits: nobody knocked you out.
+The vibration is a question, Q19: his answer to Q8 covers TUSSLE! and your own knockouts, not being knocked out,
+so I have not added one; my recommendation is one pulse, under the same Vibration switch.
+
+**How it fits the rest.** *The sign slots:* it is the state slot's first occupant. PAUSED or ENDS IN step aside
+for its three seconds and return, and a passing sign under it (the last-player call your own out caused, an area
+sign as you walk the lobby, the AFK note) shows in the passing slot as usual. On a phone whose top piece stands
+under the bar there is one slot (section 5.5); there the card keeps it for its whole life and a passing sign
+waits, and a call that is out of date by then is dropped as always. *The row:* your head leaves the row as the
+card arrives, and after that you are a watcher whose seat is marked out. *The feed:* your own out is still a line
+there ("NAME KO YOU", "YOU FELL", "YOU LEFT"); it says who did it, which the card does not, so the two do not
+repeat each other. *A big call:* the band a big call stands in starts under the state slot, so when the deciding
+batch is the one that took you out, the card stands above the winner call through the hold and the call; the
+proof builds that on every screen. There the card says your place and the call says who was first. *The row and
+strip at the end* are untouched. *Coins:* nothing on the card is money. What the round paid you arrives at the
+round's end as it does today (`RewardService:RoundEnded`, lines 68-92) and belongs to the payout area. *The
+spectate area later:* SPECTATING is reserved as a state sign in this same slot (section 5.5), so the hand-over is
+already shaped: the card for three seconds, then, when a spectate controller exists, SPECTATING in the place the
+card has just left; and the older plan's "Press SPECTATE to watch" (`design/hud-plan.md:487`) can follow the card
+in the passing slot. Neither is built here. *A place at the round's end* (a line such as "You placed 7th" beside
+the payout) is that area's to design; the server's published place is there for it to read.
+
+**What it needs from the server.** The Fighters folder approved in Q2, and one thing more than Q2 named: **a Place
+attribute on each seat**, 0 while the fighter stands, set to their place when their out is settled. It costs one
+pure rule and a second pass: `Core/Round` gains `place(standingAfter)`, the larger of 2 and `standingAfter + 1`,
+with a spec for each tie above; and `settleOuts` first takes the whole batch out of `standing`, as it does now,
+and then stamps every seat of the batch with the same place before it marks them out. The seat's Out attribute is
+the card's trigger, not the RingOut event, so a client whose HUD was switched off for a cutscene at that instant
+still learns it. Place is set before Out; if the place has still not arrived a third of a second after Out, the
+card shows "OUT" alone and the place joins it when it comes. Nothing else is needed, and nothing is asked of a
+client.
+
+**Preserve.** One meaning for red. No gold on a place. Nothing over your fighter. The slots' rule that signs
+never pile.
+
+**Unsure.** Whether Place and Out, set in the same server step on the same object, can reach a client in two
+separate frames (hence the third-of-a-second rule). Whether three seconds feels right for someone who has just
+been set down in the lobby and is looking around: set in play. Whether your screen is covered for a moment when
+the server moves you to the lobby: I found no fade on a lone player's move (the only screen fade in the client is
+the map change's, `EnvironmentController.luau:69`), but I did not see it in play. Whether the plain job's light
+slate reads as quiet enough for a card this size.
+
+**Acceptance.** In a round of 25 with bots, get knocked off with six still standing: within half a second of
+vanishing, with the ring-out call, a slate card slams in under the row showing your own greyed, crossed head with
+its white edge, "OUT", a dot and "7th", and it is gone three seconds later and does not return. Stand next to a
+bot at the edge and get the two of you knocked off by one hit with five others standing: your card reads "6th"
+and the bot's seat carries the same place. Be one of the last two and go off together with the other: your card
+reads "2nd" and the strip reads ROUND OVER with no winner. Reset your character with ten others standing: the
+card reads "11th" and there is no ring-out call. Be the runner-up: your card reads "2nd" and stands above "NAME
+WINS!" without touching it. Nothing on the card is gold. On the small phone the card and a "5 LEFT" call are
+never on screen together.
+
+### 5.10 The knockout callout
+
+**Based on:** the owner's answer to Q11, "Design them here". `research.md:182`: in RIVALS, "separate from the
+global feed, the player who made the kill sees 'Eliminated <victim>'", with no plate, white with a heavy dark
+outline, for about 3.3 s with a fade of about a quarter of a second; that finding ends "raise it as a question for
+the owner; do not add it yourself", which Q11 did. The vault's `09 Gameplay Systems/Kill Credit, Assists, Kill
+Feed and Death Recaps.md` for how credit is usually decided, and `05 UI and UX/Notification and Toast Systems.md`
+for merging same-kind notices that arrive together. The mock has the line "YOU KO Bot 7" in its feed
+(`hud.src.html:1186`) and no personal callout. The credit rule is the server's, read from `Core/Round.luau:120-125`
+and `RoundService.luau` and cited below. The callout's form, its slot, the rule that it replaces your feed line,
+the count form and every timing are mine.
+
+**What is missing now.** When you knock someone out, the only thing that is yours is a feed line at the right edge
+among everyone else's, in the same size as theirs, and a tab on your head that ticks up. The knockout is the
+thing the whole game is about (a ring-out brawler), it earns you coins, and it is the one moment a player most
+wants to be told "that was you". You can tell by punching a bot off the edge in a crowd of 25 while two other
+knockouts land in the same second: three lines slide into the feed together and yours is one of them.
+
+**The credit window, as the server has it.** The callout shows a credit; it never decides one. This is what the
+server does, and what follows from it for the callout.
+
+- Every hit that knocks someone (a punch, a kick, a bump, a clash, a skill, an ultimate: twelve call sites in
+  five services) calls `RoundService:NoteHit(victim, by)`, which stores only the LATEST hitter and when
+  (`lastHits[victim] = { by = nameOf(by), at = os.clock() }`, lines 548-553). There are no assists and no "most
+  damage": the last hit takes it.
+- When the victim is noted out, that moment is stored (`out.at`, line 368): it is when the server first sees them
+  under the line, 30 studs below the arena (`EliminationDepth`, `GameConfig.luau:241`), or past the play area's
+  edge, not when the batch settles.
+- `Round.credit` gives the knockout to the last hitter if the hit was at most `CreditSeconds` = 4 before that
+  moment (`GameConfig.luau:252`; the owner's own rule, `design/game.json:141`: "within 4 s"), and to nobody
+  otherwise. A fighter who left, died or reset is credited to nobody whatever hit them (line 339). The cause is
+  "knocked" exactly when someone is credited (`Round.cause`, `Round.luau:128-133`).
+- The credit is settled with the batch, so it reaches you up to half a second after the victim crossed the line,
+  and so up to about four and a half seconds after your hit when the victim hung on for the whole window.
+
+What the callout takes from that. **It is fired by the batch and by nothing earlier.** Your client knows you
+landed a hit long before the server knows it was a knockout, and it would feel quicker to call it at the hit; I
+did not, because a victim who recovers, or whom someone else hits in the next four seconds, would have been
+called wrongly, and a callout that takes itself back is worse than one that is on time with the ring-out call.
+The batch is also when everyone hears that call, so your callout lands on the sound of your own knockout.
+**It is keyed to your seat, never your name.** Two players can share a display name (section 4); the attacker's
+seat is one of the RingOut arguments approved in Q2. **It needs no window of its own.** The four seconds are the
+server's; the client adds one rule of time only, the half-second lateness rule below. **Being out yourself does
+not lose you the credit, only the callout.** The server credits the stored hitter whether or not they still stand
+(nothing in `settleOuts` asks), and the knockout is added to their tally (`RewardService:RingOut`, lines 59-64).
+But a player who is out is showing the OUT card or is already a watcher, so their late credit is an ordinary feed
+line with YOU in it and a tick on their count. A trade, where you and your victim go off in the same batch, gives
+you the OUT card and that feed line.
+
+One thing in the window I could not close, and it is a server matter. `NoteHit` writes the latest hitter without
+asking whether the victim still stands, and `Round.credit` refuses a hit that is later than the out (`outAt >=
+last.at`, `Round.luau:121`). So a hit that landed on a body already noted out, in the half second before its batch,
+would replace the real hitter's entry and then be refused: the knockout would be settled as "fell" and the real
+hitter would get no credit, no coins and no callout. `RoundService:AllowsFight` (lines 531-545) answers no for a
+standing fighter against one who is noted out, which should stop such a hit before it lands; I did not trace all
+twelve call sites to see that each asks first. Build step 4 checks it and, either way, makes `NoteHit` ignore a
+victim who is no longer standing, with a spec. That is a fault fix on the server, not a change to the rule.
+
+**What the callout is, part by part.** No plate: lettering and a picture on the world, like the feed and like the
+RIVALS line it is based on, with the ink stroke that every word on the world carries (section 5.1). It stands in
+the PASSING slot of section 5.5, centred under the top piece (under a state sign when one is up), above your
+fighter's head. From the left: **the picture of the fighter you knocked out** (a player's head shot or a bot's
+stored portrait, section 5.3), grey and darkened and crossed in red exactly as that fighter's head is being
+crossed in the row at the same moment; 44 px on the stage, never under 24. Then the word **KO**, the feed's own
+verb, white. Then **the name**, white, as the game holds it, a bot's with its "BOT ". Exactly as built it reads:
+picture, "KO BOT Rook". The lettering is 30 px on the stage (2.8 % of the height) and 17 px on the phone page,
+against the feed's 19.8 and 12, never under 13 px (12 on a phone); with its picture the callout is 50 px tall on
+1920 by 1080 (4.6 % of the height), 41 px on the three smaller wide screens and 30 to 32 px on the phones.
+
+Its width is capped, and the cap is what lets the feed's edge stay still (section 5.4): at most 30 % of the
+screen's width on a wide screen and half the safe width on a phone, and never wider than the centre column. Inside
+that room the line is fitted as one, by the feed's rule: the whole line shrinks together, half a pixel at a time,
+to the floor; then a player's name is cut to whole characters with three full stops, and a bot's name is never
+cut. If a bot's name could not print whole, or a player's would be cut under three letters, the callout would be
+the picture and KO alone and the name would stay where it can print, in the feed. A name follows the larger-text
+setting and shrinks back before anything is cut, as everywhere. The proof's numbers: "BOT Granite Junior 2", the
+longest name the game builds, prints whole at full size on every screen (371 px wide at 30 px on 1920 by 1080;
+297 px at 24 px on the three smaller wide screens; 192 px at 15.3 px on the small phone), and still whole at
+larger text. Twenty letter W print whole at 25 px on 1920, at 16 on 1280 by 720, at 15 in the short window and at
+14.3 and 15.5 on the two phones; on the tablet they are cut to eighteen letters and, for staff on the small phone,
+whose readouts narrow the column, to sixteen. In the situations the proof's report prints, no bot's name needs
+the picture form.
+
+**Several at once: the count form.** A batch can credit you with two or more (one hit can send two bodies off).
+The callout is one per batch, never one per body: then it shows the victims' crossed pictures side by side, up to
+four, and "KO x2" (the number is how many, to "KO x74" in the proof), and it prints no names; the names are in the
+feed, where those lines are added as usual, because the callout is not saying them. If a second credited batch
+arrives while a callout is still up, the callout does not stack and does not queue: it changes in place to the
+count form for all of them so far, its life starts again, and the name it was printing goes to the feed as the
+line it always was. So a streak reads "KO BOT Rook", then "KO x2", then "KO x3", each change a small pop, and the
+count goes back to nothing once a callout has left.
+
+**No double-showing.** Three things on screen answer one knockout, and each says something different. The
+*callout* says who, to you alone. The *feed* says who knocked out whom, to everyone; on your own screen the line
+for a fighter the callout is naming is held back, so the same sentence is never on your screen twice (section
+5.4). Exactly one of the two always carries it: the feed line is added at once whenever the callout is not
+naming that fighter, which is when a big call is up, when you are out, when the callout is in its count form or
+its picture form, and when the callout was late; and if a callout is cut short (the round ends under it, the HUD
+is switched off for a cutscene) the line it was naming is put in the feed with what is left of its six seconds.
+The *knockout tab* on your head ticks up and pops and the crown may hop to you (section 5.3); those are your
+total and the lead, not this knockout. **And the callout shows no coins.** A credited knockout is worth 10 coins
+(`PerRingOut`, `Config/Abilities.luau:71`), but nothing is paid when it happens: the server only adds one to your
+tally (`RewardService:RingOut`, lines 59-64) and pays once, at the round's end, in one sum with its lines, "2
+ring-outs" among them (`RoundEnded`, lines 68-92; `Core/Payout.luau:57-58`), which the client shows then
+(`AbilityController.luau:355-362`) and which the payout area will show properly. A "+10" on the callout would
+show the same coins twice, and it would sometimes be false: a round pays nothing at all to a fighter with no
+counted hit or in a round too small to count (`Payout.luau:44-46`), and a player who leaves is never paid
+(`RewardService.luau:73-75`). So no coin, no number of coins and nothing gold is on the callout: gold is money and
+prizes only, and the callout is neither. White lettering, a grey picture, a red cross.
+
+**When it does not show.** While TUSSLE! or the winner call is up, or due: the callout never waits, because a
+callout that arrives late is no longer about the thing you just did. The deciding knockout has none at all: on
+your screen "YOU WIN!" is its callout, and its line is in the feed as section 5.7 already says. When you are out
+yourself. When your client learns of the batch more than half a second late, or the HUD is off for a cutscene at
+that moment. To anyone but the credited player. In every one of these the feed has the line.
+
+**Motion, beat by beat, from the frame the batch arrives.** At 0.0 the callout slams in over 0.30 s on the spring,
+the picture already grey. At 0.30 the cross is drawn over the picture, 0.12 s and then 0.10 s later, the row's
+own cross. It stands still. At 2.0 s it leaves over 0.26 s, drifting 24 px to the right as it fades, the way the
+last-player call leaves. Two seconds is the longest name's reading time at the research's seventeen characters a
+second (23 characters, 1.35 s) plus the slam; it is shorter than RIVALS's 3.3 s because a brawl has the next
+knockout coming and because a last-player call may be waiting behind it. A change to the count form is one pop of
+the number (0.32 s, to 1.25 times) and no new slam. With Reduced Motion on it fades in over 0.12 s with the cross
+drawn, and fades out.
+
+**Sound and haptic.** No sound of its own, for the same reason as the OUT card: the batch that fires the callout
+is the batch the ring-out call plays on, for everyone, once (`design/sound_ringout_plan.md:35-38`), and that plan
+says in so many words that the HUD's "knockout" sound role "becomes this same `ring_out`, so the two can never
+both play" (lines 52-53). The earlier beat sheet in section 6 had a soft tap for a feed line and "one brighter,
+rounder knock" for your own knockout; both were written before the ring-out call was agreed and built, and both
+would now land on its beat. They are withdrawn in section 6, and the question of a personal sound is put to the
+owner as Q18 with my recommendation, none. What makes the moment yours is the callout and the vibration: the
+90 ms medium pulse the owner agreed in Q8, played once per credited batch, never once per body (his rule that a
+multi-hit is not one sound per pop holds for the hand as well as the ear), started with the slam so its peak is
+within about 30 ms of the picture (the vault's feedback-timing note, line 40). It plays whether or not the callout
+can show, since it answers the credit and not the sign, and not at all with Vibration switched off.
+
+**How it fits the rest.** *The sign slots:* it is a passing sign and the first in the order, ahead of a
+last-player call, because it is the only passing sign that cannot wait. The call your own knockout caused ("5
+LEFT", when you took the sixth off) therefore shows after it, two seconds late for you alone, if it is still true
+then; the row has shown the count all along. A state sign above it (PAUSED, ENDS IN) is untouched. On a one-slot
+phone it has the slot for its two seconds like any passing sign. *The feed:* above. *The row:* above. *The winner
+call:* it never shares the screen with one. *The OUT card:* the two are never up together, since the callout is
+for a fighter still standing. *Coins and the payout:* above; the callout leaves the round's money entirely to the
+round's end. *The spectate area later:* a watcher has no callout, so there is nothing to fit.
+
+**What it needs from the server.** Only what Q2 approved: the attacker's seat and the batch number on RingOut, and
+the Fighters folder for the victim's picture. Nothing more. The `NoteHit` guard above is a fix this piece made
+visible, not something it needs in order to work.
+
+**Preserve.** Lettering only on the world, with its stroke. A bot's name whole, with "BOT ". One callout per
+batch. Nothing gold that is not money. Nothing over your fighter, and nothing below its head.
+
+**Unsure.** Whether all of one batch's RingOut events reach a client in the same frame; the rule that a later
+credit turns the callout into its count form makes the answer not matter, but a callout that names one fighter
+for a frame and then becomes "KO x2" would show it. Whether "KO NAME" reads as "you did this" without the word
+YOU; the feed's own sentence "YOU KO NAME" is the alternative and is four characters longer (question Q20).
+Whether two seconds is long enough to enjoy and short enough not to delay a call: set in play. Whether 30 % of
+the width is the right cap; the proof fixes only that it fits.
+
+**Acceptance.** Punch a bot off the edge with ten standing: when it vanishes, with the ring-out call, its crossed
+portrait and "KO BOT Rook" slam in under the row, white with a dark stroke, readable over the snow map's sky; a
+phone or gamepad pulses once; your tab reads one more; the feed on your screen does not also say "YOU KO BOT
+Rook", and on a second client's screen it does. Two seconds later the callout is gone. Send two bots off with one
+hit: one callout, two crossed portraits and "KO x2", one pulse, and both names in your feed. Knock out the sixth
+fighter: your callout shows first and "5 LEFT" after it. Knock out the last opponent: no callout, "YOU WIN!", and
+the line in the feed. Hit a bot that then climbs back and walks off the far edge by itself five seconds later: no
+callout, and the feed says it fell. Nowhere in any of these is there a coin or anything gold; at the round's end
+the pay notice lists the ring-outs once.
 
 ## 6. Sound, beat by beat, and haptics
 
@@ -954,9 +1342,10 @@ cd_1, round_go, ring_out, last_5 to last_2 in the sound bank) are not played; ea
 | NEXT ROUND clock | every second | none | The lobby stays quiet. |
 | 3, 2, 1 | the frame each number starts to appear | one short, soft, dry tick, the same for all three, low (mostly under 2 kHz), about 0.15 s | A beat marker, not a beep: "too retro" rules out a tone. Reference feel: Smash's count is a spoken number over near-silence. |
 | TUSSLE! | the frame the first letter lands | one whole hit about 0.5 s long: a padded bell or ring-bell strike with a short body, the single biggest area-1 sound | It lands with the release of the hold, so it doubles as "you can move". |
-| A knockout in the feed | once per batch, when its lines arrive | one very soft tap, about 0.1 s, 8 dB under the fight | One per batch even for five lines. The fight's own hit and ring-out sounds carry the event; this only says "the feed changed". |
-| YOUR knockout (you are credited) | with that batch, in place of the soft tap | one brighter, rounder knock, about 0.25 s | The one feed sound meant to feel good. |
-| 5, 4, 3 LEFT, FINAL 2 | the frame the sign lands | the owner's voice line and nothing else | "five-fighters-left" 1.52 s, "four-left" 1.20 s, "three-left" 1.16 s, "final-two" 1.51 s, each inside the sign's 1.8 s. The batch's feed tap is skipped on a beat that has a line. |
+| A knockout (a batch is settled) | once per batch, when its lines arrive | the ring-out call, and nothing from area 1 | Already agreed and built outside the HUD: one flat sound for everyone, once per batch, nothing for "left" (`design/sound_ringout_plan.md`, agreed 2026-12-11; `RingOutSoundController.luau`). That plan makes it the HUD's knockout sound, "so the two can never both play" (its lines 52-53). The soft feed tap this row used to hold is withdrawn: it would land on the call's beat. |
+| YOUR knockout (the callout, 5.10) | with that batch | no second sound; the ring-out call is its sound | The "brighter, rounder knock" this row used to hold is withdrawn for the same reason (question Q18). One 90 ms vibration per credited batch, never per body. |
+| YOU are knocked out (the OUT card, 5.9) | with that batch | no second sound; the ring-out call is its sound | You hear the call like everyone (it is played to "the one who was rung out" too). Silent when you died, reset or left: the call plays nothing for "left". A vibration only if the owner says so (Q19). |
+| 5, 4, 3 LEFT, FINAL 2 | the frame the sign lands | the owner's voice line and nothing else | "five-fighters-left" 1.52 s, "four-left" 1.20 s, "three-left" 1.16 s, "final-two" 1.51 s, each inside the sign's 1.8 s. The ring-out call of the same batch comes first; when voice is brought back (Q5) the line starts as the call dies away, and for the fighter whose own callout is up it starts with the sign, two seconds later (5.10). |
 | Winner call | 0.8 s into RoundOver, with the call | one rising two-note sting, about 0.8 s, soft attack | On your own "YOU WIN!" the same sting a little brighter; not a second sound. |
 | ROUND OVER with no winner | 0.8 s into RoundOver | one soft low settle, about 0.5 s | |
 | Area signs, AFK note, PAUSED, ENDS IN | | none | The AFK button already has its own press. |
@@ -976,10 +1365,14 @@ nothing and the tick stays under it at -6 dB: that is two sounds on one beat, th
 above, because the owner asked for "a voice AND sounds" there. If he would rather have the voice alone, the tick goes
 (question Q9). The last word should match the screen: "TUSSLE", not "fight".
 
-**Haptics (a proposal, question Q8).** On phones and gamepads: a 60 ms light pulse when TUSSLE! lands, a 90 ms
-medium pulse when you are credited with a knockout, and nothing else from area 1. It needs a Vibration switch in
-Settings, off by one tap, and it uses Roblox's HapticEffect. It is my invention from the vault's feedback-timing
-note; nothing in the owner's words asks for it.
+**Haptics (Q8, answered 2026-12-11: "Yes, with a switch").** On phones and gamepads: a 60 ms light pulse when
+TUSSLE! lands, a 90 ms medium pulse when you are credited with a knockout, and nothing else from area 1 unless Q19
+adds one. The knockout pulse is one per credited batch, started with the callout's slam (section 5.10), and it
+plays even when the callout itself cannot show. It needs a Vibration switch in Settings, off by one tap (one new
+id in `Core/PlayerSettings`'s KNOWN table, lines 11-16, with its spec), and it uses Roblox's HapticEffect. The
+patterns are my invention from the vault's feedback-timing note. Being knocked out has no pulse yet: `research.md`
+(line 49) proposed "two quick pulses" for it, the owner's answer named only TUSSLE! and his own knockouts, and so
+it is question Q19.
 
 ## 7. What changes in other pieces on screen
 
@@ -1026,9 +1419,16 @@ and off, with every sign that can be up and every mix that can queue, with no fe
 and four bot lines; RoundOver in its hold with one and with nobody standing, with a worst-case winner, a bot winner,
 TestBot1, a short name, you, and no winner. Because the cards' width now follows the names, every situation with
 cards is built three times: with two twenty-W names among them, with the five longest bot names, and with short
-names. That is 1,596,420 situations: 321,120 on each touch screen and 211,020 on each computer screen. (The count
-fell from 1,907,208 because the "list kept" half of the computer runs is gone, and rose again by the two extra sets
-of card names.)
+names. And the two personal pieces are built wherever they can appear. The OUT card: on a knocked-out player's
+screen in Fighting at every count that can be left standing, alone, with the last-player call their own out
+caused, with an area sign or the AFK note, under PAUSED and ENDS IN, and in RoundOver through the hold, above
+every kind of winner call and with no winner; always with its widest place, "402nd" (the widest of all the places
+from 2nd to 999th in the real font). The knockout callout: on a standing fighter's screen in Fighting at every
+count from 75 down to 2, in four forms (a twenty-W display name, "BOT Granite Junior 2", a short name, and the
+count form at "KO x74"), alone, with a last-player call queued behind it, under PAUSED and ENDS IN, and in a
+RoundOver that has no winner. That is 2,043,828 situations: 411,840 on each touch screen and 269,436 on each
+computer screen. (It was 1,596,420 before the two pieces were added, and 1,907,208 before the "list kept" half of
+the computer runs went.)
 
 **What it checks.** Every string is built the way the code builds it (bot names from the same dealing rule and
 printed whole, "BOT " included, on cards, in the feed and on the winner's line; strip words from `HudLogic`; the AFK
@@ -1038,7 +1438,10 @@ ink outline outside it on all four sides (4.5 px on the stage, 3 px on the phone
 fit the face above the lip. The three numbers and TUSSLE! are measured as leaned images. A fault is: two things
 overlapping, a piece off the screen or in a notch, lettering or a picture under its floor, words not fitting their
 plate or its face, a name that cannot be fitted or cut, a big call squeezed under its minimum, and, new, any name
-the game built itself losing a letter anywhere.
+the game built itself losing a letter anywhere. For the two personal pieces: the OUT card's picture under 24 px,
+its place not fitting the slab's face or its contents not fitting the slab, and a callout whose count form or
+whose picture form does not fit its room. A bot's name can never be cut in a callout by construction (it goes to
+the picture form instead, as in the feed), and the report prints which form each worst string took.
 
 **What it found on the way.** An early run of the first draft had 143 kinds of fault. Each one changed a rule in
 this plan rather than a number in the script: the feed starts under the top piece, not beside it; signs are limited
@@ -1055,8 +1458,19 @@ before a bot's name is cut (section 5.4). Three: a bot's name on the winner's li
 name now shrinks to its floor before any cut (section 5.7). Four: the slabs' outlines made a state sign with a call
 under it reach the fighter by 2 px on the notched phone with the top piece under the bar; such a phone has one sign
 slot (section 5.5). Five: a twenty-letter winner's name, shrunk and then cut, reached the interim strip on the
-small phone; the centre column now starts to the right of that strip (section 5.1). The run saved with this plan
-ends with 0 faults. Its last two lines are "TOTAL: 1596420 situations, 0 with faults" and "RESULT: 0 faults".
+small phone; the centre column now starts to the right of that strip (section 5.1).
+
+The run with the OUT card and the callout in it had no fault on its first pass. No number was bent to get there:
+the three places where the new pieces could have collided were settled as rules before the script was touched,
+from what the earlier runs had taught. One: a callout as wide as a twenty-letter name would have reached into the
+feed, so the callout has a cap (30 % of the width) and the feed's settled edge now stays short of that cap; the
+price is real and is stated in section 5.4 (the feed's room on 1280 by 720 fell from 468 to 413 px, on the tablet
+from 340 to 323), and the proof shows every line between bots still printing whole. Two: the OUT card is a state
+sign, so a big call sizes itself to the band under it exactly as it already did under PAUSED. Three: on a
+one-slot phone the card keeps the slot and a passing sign waits, the mirror of the rule the fourth fault above
+produced. The slab's lip and outline in the script were checked against the real `Core/CandyLook.luau` (5 and 3
+units) and needed no change. The run saved with this plan ends with 0 faults. Its last two lines are "TOTAL:
+2043828 situations, 0 with faults" and "RESULT: 0 faults".
 
 **What it cannot see, plainly.**
 
@@ -1064,9 +1478,10 @@ ends with 0 faults. Its last two lines are "TOTAL: 1596420 situations, 0 with fa
   Blender-rendered letter sheet and four leaned images; the sheet's spacing table must copy the file's advances,
   which the build checks, and the leaned images' real widths replace the proof's "upright plus the lean" estimate
   once they are rendered.
-- **The slab as `Ui/Candy` draws it.** The outline and lip are taken from `design/ui-style-plan.md` (3 and 5 units
-  at 1280 by 720). The module was not there to read; if its numbers differ, the two constants in the script change
-  and it is rerun.
+- **The slab as `Ui/Candy` draws it.** The outline and lip in the script (3 and 5 units at 1280 by 720) were
+  checked on 2026-12-11 against the real module and are the same (`Core/CandyLook.luau:44` and `:47`), so no plate
+  size changed. What is still unseen is Roblox's own drawing of them: whether a 3-unit UIStroke in Border mode sits
+  wholly outside the frame at every scale, which the Studio visit measures.
 - **Six assumed numbers**, each marked ASSUMED in the script: Roblox's bar at 58 px; the width of Roblox's buttons;
   the box of the moved chat on a computer and of the opened chat on touch; the size of Roblox's player list (and
   that it is open on tablets as well as computers, never on a phone); the top
@@ -1076,7 +1491,12 @@ ends with 0 faults. Its last two lines are "TOTAL: 1596420 situations, 0 with fa
   slab reads as one family with the menus and yet not as a button, whether a cut name looks acceptable: none of
   that is in a box.
 - **Motion and time.** It checks resting places. It cannot see a slide crossing another piece mid-move, a queue
-  running late, or the map fade's exact window.
+  running late, or the map fade's exact window. For the new pieces that means: it places a callout and an OUT card
+  at rest, and cannot see the rules of time (the half-second lateness rule, the change to the count form, the line
+  handed back to the feed, the card's third-of-a-second wait for its place); those go into the pure modules of
+  step 5 with specs.
+- **Whether a place is right.** It measures the widest place; the place rule itself is a server rule with its own
+  spec (step 4).
 - **Things between sizes.** It runs six screens, not every size. A window between two of them can still surprise;
   the pure layout module (step 5) gets a spec that sweeps widths and heights in steps.
 - **The interim panels.** They open over a full-screen dim, above area 1, so they are not drawn.
@@ -1100,21 +1520,31 @@ Each step is marked. All the no-Studio steps come first; Studio is one short vis
    end caps, the slanted card mask and the print tile of the earlier draft are dropped. Each picture is checked at
    its smallest drawn size before it is kept.
 4. **No Studio.** The server addition (section 4): the Fighters folder, RingOut's three added arguments, WinnerSeat,
-   credit captured at the hit. Pure parts in `src/shared/Core` with specs; the four project checks pass and the test
+   credit captured at the hit; each seat's Place from the new pure rule `Round.place` (section 5.9), stamped in a
+   second pass of `settleOuts`; and the `NoteHit` guard (section 5.10), after checking the twelve call sites. Pure parts in `src/shared/Core` with specs; the four project checks pass and the test
    count does not go down.
 5. **No Studio.** The pure rules of area 1 as Core modules with specs: the layout rules exactly as the proof has
    them (with a spec that sweeps screen sizes), the sign queue, the feed's batching and room, the name rule, the
-   countdown's beats and the late rule, the end-of-round timeline. `HudLogic` and `RosterLogic` are reused and
+   countdown's beats and the late rule, the end-of-round timeline; and for the two personal pieces, the ordinal
+   ending of a place, when the OUT card shows and for how long, and the callout's rules (who sees it, one per
+   batch, the count form, the half-second lateness rule, and which of the callout and the feed carries a line). `HudLogic` and `RosterLogic` are reused and
    extended, not replaced.
 6. **No Studio.** The client: one controller and its Ui modules (`SpriteText`, row, feed, signs, calls), with every
-   plate drawn by the shared `Ui/Candy` module. That module is being built in another session; its API is read
-   before this step starts, and if it is not there yet this step waits for it and does not write a second plate
-   module. All cosmetic code is isolated so a failure cannot break the round.
+   plate drawn by the shared `Ui/Candy` module (`Candy.slab` with `button` false, `Candy.words` until `SpriteText`
+   replaces its font; section 5.1). Before it starts, `CandyLook.Jobs` gets the two jobs area 1 needs and the menus
+   do not have, purple for the round's facts and teal for the training sign, with a line in its spec; that file is
+   the menus' session's, so it is agreed with that session first. No second plate module is written. All cosmetic
+   code is isolated so a failure cannot break the round.
 7. **No Studio.** The seven changes of section 7.
 8. **No Studio.** The sound round, from section 6's beat sheet, with its own ladders for the owner.
-9. **Needs the owner's word.** Upload the eight images (they leave the PC; his answer of 2026-12-11 said yes to
-   uploading the finished lettering images, and the other three are asked with them). Sounds and voice lines are uploaded without
-   asking, as agreed for this project, once the recordings are found.
+9. **Needs the owner's word. BLOCKED on this PC as of 2026-12-11:** there is no Roblox API key here and Studio's
+   own upload returned 401, so nothing can be uploaded until the owner restores one of the two. Every step before
+   this one can still be done; the pieces that need an uploaded image (the letter sheet, the leaned numbers and
+   TUSSLE!, the crown, the silhouette, the cross) show a stand-in in a play test until then (`Candy.words` in
+   Fredoka One for the lettering). When uploads work: upload the eight images (they leave the PC; his answer of
+   2026-12-11 said yes to uploading the finished lettering images, and the other three are asked with them). Sounds
+   and voice lines are uploaded without asking, as agreed for this project, once the recordings are found; they
+   wait on the same block.
 10. **Studio, one visit, through the window helper.** First, plain screenshots of the game with no area 1 at each of
     the six screens in the device emulator, a ruler over each: Roblox's bar and buttons, the chat box, the player
     list, your fighter's head. The numbers go into the proof and it is rerun before anything else. Then every state
@@ -1183,6 +1613,23 @@ reading speed for how long a sentence stays.
 22. Larger text never costing a name a letter, and a bot's name never cut anywhere.
 23. Setting the player list again from the phase after a cutscene or the admin hide-HUD switch.
 24. The reading that watchers still see the row during Starting (Q12).
+25. The place rule: one more than the fighters left standing after your batch, shared by everyone in the batch,
+    never better than 2nd on a card, leavers counted, worked out by the server and published as Place.
+26. The OUT card's contents and look: a slate slab with your own greyed, crossed, white-edged head, "OUT", a drawn
+    dot and the place 1.25 times the word; no gold on any place; the place alone, never "of N".
+27. The OUT card in the state slot for three seconds, ahead of PAUSED and ENDS IN, above a winner call, and
+    keeping the one slot on a small phone.
+28. The knockout callout's form: no plate, the victim's crossed picture, "KO" and the name, 30 px letters on the
+    stage, capped at 30 % of the width, fitted by the feed's line rule.
+29. The callout first in the passing slot, never waiting, never with a big call, and only for a fighter still
+    standing; "YOU WIN!" standing in for the deciding knockout.
+30. One callout per batch, the count form ("KO x2") for several and for a streak, with the names left to the feed.
+31. A name on your screen once: your own knockout's line held back from your feed while the callout names it, and
+    handed to the feed whenever the callout cannot.
+32. No coins on the callout, and no sound of its own for either piece: the agreed ring-out call is their sound,
+    and the feed tap and the "brighter knock" of the earlier beat sheet are withdrawn.
+33. The feed's settled edge kept short of the callout's cap.
+34. Two more jobs asked of `CandyLook.Jobs` (purple, teal), and area 1's slabs under one UIScale of their own.
 
 ## 12. Questions for the owner
 
@@ -1220,9 +1667,9 @@ the phone feed).
   aside with Q5 on 2026-12-11, "Skip voice for now".)
 - **Q10. Numbers for watchers. ANSWERED 2026-12-11 (the owner's word, relayed by another session): during 3-2-1 and
   TUSSLE!, "Fighters only"; lobby players keep their lobby screen.** In the plan: sections 5.6 and 5.8.
-- **Q11. Not in this plan.** `research.md` also proposes a card when you are knocked out ("OUT, 7th") and a callout
-  when you knock someone out. I left both out as belonging with the spectate and payout areas. Say if you want
-  either designed here.
+- **Q11. The OUT card and the knockout callout. ANSWERED 2026-12-11: "Design them here".** Both are designed in
+  this plan: the card you get when you are knocked out, with your place (section 5.9), and the personal callout
+  when you knock someone out (section 5.10). Both are in the proof. Their open points are Q16 to Q20 below.
 
 Also answered on 2026-12-11 ("go with all your recommendations") and written into the plan: **area 1 uses the
 mock's colours, and the interim controls come over when their area is done** (since narrowed by the later colour
@@ -1241,19 +1688,48 @@ New questions from this fix:
 - **Q15. Two colours the new jobs touch. ANSWERED 2026-12-11: "Green shadow" and "Keep crown gold".** TUSSLE! is
   white with a green block shadow (green = go); the leader's crown stays gold, counted as a prize.
 
+New questions from the OUT card and the callout (Q11):
+
+- **Q16. The OUT card's colour.** A quiet slate card whose only red is the cross over your own picture, or a whole
+  red card? My recommendation: slate. Red keeps one meaning and one place (the cross), and you have called a red
+  look "overdoing it" once before.
+- **Q17. Ties for a place.** Fighters who go out in the same half-second batch share the better place (three off
+  together with four left standing are all 5th), and when the last ones go out together they are all 2nd and
+  nobody is 1st, as the game already says nobody wins. The other way is to split a batch by the exact instant
+  each crossed the line. My recommendation: share. The server does not settle a batch in the order it happened,
+  so a split would sometimes be decided by chance.
+- **Q18. A sound of your own for a knockout, or for being knocked out.** The agreed ring-out call already plays on
+  both moments, for everyone. Add nothing (so the feed tap and the "brighter knock" of my earlier beat sheet go),
+  or add a second, personal sound on top of the call? My recommendation: nothing. One event, one sound; your own
+  knockout is marked by the callout and the vibration.
+- **Q19. A vibration when YOU are knocked out.** Your answer to Q8 covered TUSSLE! and your own knockouts. Add one
+  for being knocked out, under the same Vibration switch? My recommendation: yes, one longer, softer pulse (about
+  150 ms), different in the hand from the sharp one for a knockout of your own.
+- **Q20. The callout's words, and your feed.** "KO BOT Rook" beside the crossed picture, or the feed's whole
+  sentence "YOU KO BOT Rook"? And while the callout names a fighter, that line is left out of your own feed so
+  it is not on your screen twice; everyone else still gets it. My recommendation: the short "KO BOT Rook", and
+  yes, leave the line out of your feed.
+
 ## 13. What I could not check, and what I found wrong in the sources
 
 **Could not check:** how
 anything looks, moves or sounds in play (no Studio was opened for this plan); the place's own settings (streaming,
 which chat system is on, the server's player limit, StarterGui); the real sizes of Roblox's bar, buttons, chat and
 player list, and whether the list is open by default on a tablet (the proof assumes it is on everything but a
-phone); whether the place streams bodies (it decides how often a bot's portrait has to wait, section 5.3); the API
-of `Ui/Candy`, which did not exist in `src/client/Ui` when this was written; whether Roblox still caps text size
+phone); whether the place streams bodies (it decides how often a bot's portrait has to wait, section 5.3); how
+`Ui/Candy`'s slab looks and measures in Studio (its API was read on 2026-12-11, section 5.1; it has not been seen
+drawn); whether Roblox still caps text size
 near 100 px and how sharp large text is (the letter sheet avoids the question);
 what the larger-text setting really adds; whether UIStroke draws behind or over the fill; the cost of 25
 ViewportFrames on a phone; the order in which attributes and the RingOut event reach a client; whether
 `GetCore("ChatActive")` and the chat window's reported size behave as documented on touch; consoles; and, from the
-study of other games, Smash's two-player row, every reference's sounds, and how their counters animate.
+study of other games, Smash's two-player row, every reference's sounds, and how their counters animate. For the
+OUT card and the callout: whether a seat's Place and Out reach a client in the same frame, and whether one batch's
+RingOut events do; whether each of the twelve places that call `NoteHit` asks `AllowsFight` first (section
+5.10); whether a UIStroke's thickness follows a UIScale above it; whether the screen is covered for a moment when
+a knocked-out player is moved to the lobby; what HapticEffect really feels like on a phone (Studio cannot feel
+it); and whether anything can be uploaded at all (no Roblox API key on this PC and Studio's upload returned 401
+on 2026-12-11, section 9 step 9).
 
 **Wrong or stale in the sources:**
 
@@ -1275,6 +1751,14 @@ study of other games, Smash's two-player row, every reference's sounds, and how 
   need three digits.
 - Several findings in `research.md` describe the contents of the failed plan; I used its measurements and its
   readings of the code and docs, not its judgements of that plan.
+- This plan's own section 5.1 said that "every credited knockout pays coins" at `RoundService.luau:343-345`. Those
+  lines only add one to a tally; the coins are paid once, at the round's end (`RewardService.luau:59-64` and
+  68-92). The crown's reasoning stands (the tally is what is paid), but nothing is paid at the knockout, which is
+  why the callout shows no coins (section 5.10).
+- This plan's own section 6 planned a feed tap and a "brighter knock" for a knockout. The ring-out call, agreed and
+  built the same day, makes both a second sound on one beat; they are withdrawn there.
+- `research.md` does not contain the words "OUT, 7th" that the old Q11 quoted; its nearest findings are a personal
+  "you placed 3rd" line (211), Arsenal's "You placed: 1st!" (209) and RIVALS's "Eliminated <victim>" (182).
 
 **External study files** (frames and measurements from the Smash, Fall Guys and Fortnite videos) are in
 `C:\Users\spicy\AppData\Local\Temp\claude\s\783456169054\scratchpad\hud`; that folder is temporary.
