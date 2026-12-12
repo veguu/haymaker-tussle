@@ -94,3 +94,22 @@ through `q_rig.part_world(rig, part)`, converted to Roblox axes with `r6_rig.M` 
 `tools/qbake.py` written and checked: worst rebuild 0.000006, moon_clips round trip 0.000013. Both right-foot plants (34, 88)
 grounded (they sat 0.2 under). Left for splining: in-between dips up to 0.12 (L 47-55, L 171, R 236-239).
 twobody: the fighter's left arm cuts 0.27 into the target's left arm at 173 (the pass): fix it when the target's guard is blocked.
+
+## The target, blocked (2026-12-12)
+
+- Guard rebuilt as an R6 boxing guard: arms slid in 0.25 and forward 0.35, blocks near level with the fists at chin height,
+  angled in (the first try, 45 degrees up, read as a reach). Tightens at 56, retreat step 118-130 (rear foot 0.35 back),
+  creeps up to 160, held to 176. Flinch 184 (twist 10 away from the pass, head down 0.1, guard tighter), eased by 196.
+- Head over the left shoulder 70 by 210. Two pivoting steps: left foot 205-222 (pivot on the right, body heading 115),
+  right foot 228-248 (pivot on the left, heading 40 = facing the fighter's back and the camera). Hips 1.86-1.95.
+- Look down 25 at 285, arms hanging at the sides (pointing forward they foreshortened over the chest and hid the X);
+  right hand up a little in front at 318, under the X; breath 332; jolt 342 (chest back 8, head back 10); hang to 376; held to 384.
+- R6 lessons from it: (1) the two legs touch side by side, so a planted foot whose block is turned off the body's facing
+  pushes its corner into the other leg: `pivot L; pivot R` at every step pose. (2) A rigid leg cannot lift its foot: slide
+  the Knee up (`value Knee.L loc y 0.45`). (3) Rear foot 0.35 behind, not 0.5. (4) `delete all F0 F1` also deletes the plant
+  switch a `lift` keyed on F0+1: re-run the lift.
+- Fighter: near arm keyed at 173 trailing back and up (it swung through the target's guard). twobody passes on every frame
+  (closest 0.31). Left for splining: at 173 his left arm is 0.14 into his own left leg (one in-between frame mid-dash).
+
+Next: the props (wound 176+, floor X 186-205, flood 350-420, ember 380-470, the six Loose-* parts 384-450 with the target
+hidden from 384), the look channels, then splining.
