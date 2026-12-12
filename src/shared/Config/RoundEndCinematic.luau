@@ -84,6 +84,7 @@ return {
 		travel = 0.35,
 		length = { 0.1, 0.24 },
 		stretch = 0.4,
+		thin = 0.45, -- the needle squeezed to this share of its width (1 = as drawn, soft; 0.4 = crisp; checked in Studio)
 		opacity = { 0.45, 0.85 },
 		flash = 0.15,
 		most = 40,

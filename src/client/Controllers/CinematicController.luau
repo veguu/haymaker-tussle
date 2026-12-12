@@ -699,7 +699,7 @@ local function stepStreaks(dt: number, target: number)
 			local dir = Vector2.new(math.cos(streak.angle), math.sin(streak.angle))
 			local at = half + Vector2.new(dir.X * half.X, dir.Y * half.Y) * r
 			local length = streak.size * reach * (1 + s.stretch * out)
-			streak.label.Size = UDim2.fromOffset(length, length)
+			streak.label.Size = UDim2.fromOffset(length * s.thin, length) -- squeezed sideways: a crisper, thinner needle
 			streak.label.Position = UDim2.fromOffset(at.X, at.Y)
 			-- the needle is drawn upright: turn it to lie along the ray
 			streak.label.Rotation = math.deg(math.atan2(dir.Y * half.Y, dir.X * half.X)) + 90
