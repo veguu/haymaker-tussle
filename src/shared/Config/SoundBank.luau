@@ -489,14 +489,16 @@ local SoundBank: { [string]: Entry } = {
 		creator = "Axellatic",
 	},
 	-- The Trickster's Roll bombs going off: ONE sound for all three, started by the first bomb, in 3D (the owner: never
-	-- match a sound to the combat timings). Dirt Explosion 2, the owner's best of the blind round trick_bomb
-	-- (2026-12-11, "almost (best, but too fast progression with cutoffs. the other audios sound like drums)"); the
-	-- cutoffs were the bang-per-bomb playback, now gone. Not fire_blast or its family (the Inferno's).
+	-- match a sound to the combat timings), and ONE recording that itself holds the run of blasts (the owner: "a multi
+	-- explosion sound so its not layed"), in the exaggerated anime style ("like jojo killer queen or like mha bakugo").
+	-- "killer queen explosion" (DreamHac), the only yes of three blind rounds (trick_bomb_multi3 E, 2026-12-11,
+	-- headphones): four blasts at about 0.06, 0.45, 1.04 and 1.79 s. A community upload of an anime sound, so it can be
+	-- taken down. Not fire_blast or its family (the Inferno's). The volume is a starting value, not heard in play.
 	["trick_bomb"] = {
-		takes = { { id = 9114086744, length = 1.43, start = 0, volume = 0.7 } },
+		takes = { { id = 2686077452, length = 2.79, start = 0, volume = 0.7 } },
 		looped = false,
-		name = "Dirt Explosion 2 (Trickster Roll bombs, one for all three)",
-		creator = "Roblox",
+		name = "killer queen explosion (Trickster Roll bombs, one run for all three)",
+		creator = "DreamHac",
 	},
 	-- 2026-12-06: the Firefly whoosh (marked "bad") swapped for combat_weapon_whoosh4, marked "good" when heard blind FOR
 	-- this role (sort-game_kits-22). Its recording is about 8 dB louder than the old one, hence the lower volume.
